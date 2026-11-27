@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -76,8 +76,41 @@ Questions to settle and report:
 
 ## Steps
 
+- [x] Read the brief, required reading, and the candidates of every decision touched
+- [x] Core `tea.py`: routing types, `into`/`at`, handler sets, typed loop
+- [x] `declared.py` over the public surface only
+- [x] Program 1 by hand and declared, keyed list; program 2 with a fake device
+- [x] Tests (fail-stop, identity, late replies, device lifetime) and `type_checks.py`
+- [x] pyright strict, ruff, pytest clean; line counts; README; commit
+
 ## Decisions
+
+- Keyed constructor tag is `at(Row, id)`, a frozen dataclass that builds
+  `Row(id, payload)`: the Python form of a template with an id, and still data.
+- Declarations are per child (`child(Counter, counter)`), not a name-keyed
+  dict: Python has no mapped types, and a per-child object types
+  `model.get(COUNTER)`. `Kept` keys children by constructor class, so the
+  model holds no declaration object.
+- The combinator normalizes its batches (`_all`) rather than the core's
+  `batch`, keeping the core unchanged; the mismatch is reported.
+- No-instance for stale child replies, start-in-constructor for the handle,
+  optional brand: the cheapest answer, each reported as forced.
 
 ## Open Questions
 
+- Should the core's `batch` drop `NONE` and unwrap a lone node, so that
+  hand-written and declared parents compare equal without help?
+- Should Python's `Program` take `Msg` explicitly, given that pyright solves
+  it only from routed positions?
+
 ## Final report
+
+pyright strict 0 errors, ruff check and format clean, pytest 24 passed;
+`mutate.py` watches 7 guards go red. All front-runners compose; none
+conflicts. Against expectation: the core is 313 formatted / 239 non-blank
+lines; an unrouted message type is inferred `Never` (core and combinator);
+the `value` envelope rule does not apply in Python; the node-brand hole
+exists in Python through the public `Batch`. Device destroyed on stop,
+fail-stop and late arrival; its link to draws is only a name. No deviation
+from the brief's scope. Findings: `spikes/integrated-python/README.md`;
+expected errors: `type_checks.py`; tests: `*_test.py`.
