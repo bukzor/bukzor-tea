@@ -1,0 +1,25 @@
+[project]
+name = "python-loop"
+version = "0.0.0"
+description = "Spike: the first-order runtime loop, ported to Python"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pyright>=1.1.405", "pytest>=8.4.2", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+python_files = ["*_test.py"]
+norecursedirs = [".venv", "trash"]
+python_classes = ["Describe*", "When*", "Test*"]
+python_functions = ["it_*", "test_*"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+reportUnnecessaryTypeIgnoreComment = "error"
+exclude = [".venv", "__pycache__", "trash"]
+
+[tool.ruff]
+target-version = "py313"
+exclude = ["trash"]
