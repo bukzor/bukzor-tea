@@ -28,8 +28,8 @@ What it keeps:
 
 What it costs:
 
-- In TypeScript, the largest types: 128 lines, with a recursive type to
-  dig leaves out of nested routes for T2 ([type size][size]).
+- In TypeScript, about 31 lines of types, the most of the three by a
+  small margin and not recursive ([type size][size]).
 - A misspelt tag is reported nine levels deep, with a misleading hint
   ([errors][errors]).
 - A routed message carries its payload in `value` ([envelope][env]).
