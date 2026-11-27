@@ -27,5 +27,5 @@ source across routes.
 Evidence: [identity][rl], [what the constructor tag gives up][ct].
 
 [rl]: ../../../../spikes/runtime-loop/README.md#answers
-[ct]: ../../../../spikes/constructor-tags/README.md#what-this-gives-up
+[ct]: ../../../../spikes/constructor-tags/README.md#answers-to-the-brief
 [identity]: ../decisions.kb/subscription-identity.md

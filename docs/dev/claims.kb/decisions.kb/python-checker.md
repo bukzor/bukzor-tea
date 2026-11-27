@@ -16,16 +16,19 @@ under which T1 to T3 are promised.
 |---|---|---|
 | T1, a missed message variant | reported at the `match`, naming it | reported |
 | T2, a missing handler | reported | not reported once T3 fails |
-| T3, no annotations beyond model and message | holds | fails: every `update` needs a return annotation |
+| T3, no annotations beyond model and message | holds when every message is routed by some command or subscription; a message nothing routes needs an annotation | fails: every `update` needs a return annotation |
 | First-order string tags | hold, with two workarounds | fail to narrow |
 
-Evidence: [pyright][pyright], [mypy][mypy]. Other checkers (basedpyright,
+Evidence: [pyright][pyright], [mypy][mypy], and for the unrouted message
+[how pyright infers it][infer]. Other checkers (basedpyright,
 pyrefly, ty) were not tried.
 
 > [!DRAFT] agent-authored 2026-11-27, vetoable: recommend
 > [pyright strict][pyright-c]. It is the only checker tried under which
-> the spec's T3 is true, and under mypy a failure of T3 silently disables
-> T2.
+> the spec's T3 is true, for a program whose every message is routed (an
+> unrouted message needs an annotation, which the spec's T3 should say),
+> and under mypy a failure of T3 silently
+> disables T2.
 
 ## Ruling
 
@@ -33,3 +36,4 @@ pyrefly, ty) were not tried.
 [mypy-c]: python-checker.kb/mypy-strict.md
 [pyright]: ../findings.kb/pyright-strict-typing.md
 [mypy]: ../findings.kb/mypy-strict-typing.md
+[infer]: ../findings.kb/python-message-type-inference.md

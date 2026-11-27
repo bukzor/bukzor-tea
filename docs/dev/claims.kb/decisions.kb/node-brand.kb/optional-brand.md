@@ -3,6 +3,7 @@ label: NODE_BRAND_OPTIONAL
 standing: open
 why:
   - ../../findings.kb/forged-node-literals.md
+  - ../../findings.kb/python-forged-batch-node.md
 ---
 
 # The brand stays optional and the hole is accepted
@@ -23,6 +24,9 @@ What it costs:
 - A forged node, such as `{}` in the first-order design, type-checks as a
   command and bypasses T2. Nothing in the spikes does this by accident,
   but nothing stops it.
+- In Python a hand-built `Batch` passes as any command and fails at
+  runtime with a `LookupError`, which fail-stop turns into a stopped
+  instance.
 - The spec cannot claim T2 for every value; it claims it for the values
   the constructors make.
 

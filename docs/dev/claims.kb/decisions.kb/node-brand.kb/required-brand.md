@@ -3,6 +3,7 @@ label: NODE_BRAND_REQUIRED
 standing: open
 why:
   - ../../findings.kb/forged-node-literals.md
+  - ../../findings.kb/python-forged-batch-node.md
 ---
 
 # Every node carries a required marker
@@ -30,6 +31,9 @@ What it costs:
   that is plain data (a string field) survives both and widens the data a
   handler sees.
 - It stops accidental forgery only. Anyone can copy the marker.
+- In Python the cheap closure found is private node classes, a
+  convention and not a marker the checker sees. A required marker in
+  Python is not built.
 
 What it would change in `SPEC.md` if chosen:
 

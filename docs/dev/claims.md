@@ -43,6 +43,13 @@ non-claim-tokens:
   - D3
   - D4
   - D5
+  - B023
+  - NONE
+  - COUNTER
+  - PY
+  - CL
+  - SL
+  - TS7006
   - DRAFT
   - README
   - SPEC

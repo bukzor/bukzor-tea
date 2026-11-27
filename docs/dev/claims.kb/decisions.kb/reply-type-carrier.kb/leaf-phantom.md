@@ -4,6 +4,9 @@ standing: agent
 why:
   - ../../findings.kb/reply-type-on-leaf.md
   - ../../findings.kb/python-reply-type-variance-hole.md
+  - ../../findings.kb/front-runners-in-one-core.md
+  - ../../findings.kb/integrated-typescript-error-texts.md
+  - ../../findings.kb/typescript-inline-handler-inference.md
 ---
 
 # The adapter declares the reply type on its leaf
@@ -25,7 +28,11 @@ What it keeps:
 - One type drives both what `update` sees and what the handler set
   requires, so the adapter cannot state two answers.
 - It is the shape that exists in Python, where the leaf's class is the
-  carrier ([Python layout][py]).
+  carrier ([Python layout][py]). A command with no reply is a leaf whose
+  reply type is `Never`, and needs no route.
+- It composes with the other front-runners in both languages, and in
+  TypeScript it replaces the effect pair `Cmd.of<Q, R>`, so the leaf set
+  is the one parameter ([composition][comp]).
 
 What it costs:
 
@@ -34,6 +41,13 @@ What it costs:
 - The reply type rides on an optional property that does not exist at
   runtime. That is the same weakness that lets a hand-written node pass
   as a command ([forged nodes][forged]).
+- A route whose payload is not the leaf's reply type is a seven-line
+  TypeScript error that carries the `exactOptionalPropertyTypes` hint,
+  which is about the optional property and not the mistake
+  ([error texts][errors]).
+- The handler set is a second place from which the leaf set could be
+  inferred, so `run` must wrap it in `NoInfer`, or an inline handler's
+  parameters are implicitly `any` ([inference][noinfer]).
 - Two adapters that pick the same leaf `type` would merge their entries
   in the handler set's key. The spike did not check what then happens.
 - In Python the reply type must be made invariant by a method on the leaf
@@ -50,3 +64,6 @@ What it would change in `SPEC.md` if chosen:
 [py]: ../../findings.kb/reply-type-on-leaf.md
 [forged]: ../../findings.kb/forged-node-literals.md
 [pyv]: ../../findings.kb/python-reply-type-variance-hole.md
+[comp]: ../../findings.kb/front-runners-in-one-core.md
+[errors]: ../../findings.kb/integrated-typescript-error-texts.md
+[noinfer]: ../../findings.kb/typescript-inline-handler-inference.md

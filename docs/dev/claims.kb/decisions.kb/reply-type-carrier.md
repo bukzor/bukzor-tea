@@ -38,7 +38,14 @@ learns it.
 
 Both are certified to work in TypeScript by [the finding on where the
 reply type lives][fnd]; the Python row is certified by the same finding
-and by [the wrong-reply-type finding][pyv].
+and by [the wrong-reply-type finding][pyv]. Only the leaf phantom is
+built into the integrated cores, where it composes with the other
+front-runners in both languages ([composition][comp]). It has two costs
+there: a route whose payload is not the leaf's reply type is a
+seven-line TypeScript error under a misleading hint
+([error texts][errors]), and `run` must wrap its handler set in
+`NoInfer` for inline handlers to infer their parameters
+([inference][noinfer]).
 
 > [!DRAFT] agent-authored 2026-11-27, vetoable: recommend the
 > [leaf phantom][leaf]. It is the only carrier with a counterpart in
@@ -53,3 +60,6 @@ and by [the wrong-reply-type finding][pyv].
 [rr]: reply-routing.md
 [fnd]: ../findings.kb/reply-type-on-leaf.md
 [pyv]: ../findings.kb/python-reply-type-variance-hole.md
+[comp]: ../findings.kb/front-runners-in-one-core.md
+[errors]: ../findings.kb/integrated-typescript-error-texts.md
+[noinfer]: ../findings.kb/typescript-inline-handler-inference.md

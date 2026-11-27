@@ -6,6 +6,7 @@ why:
   - ../../findings.kb/handler-sync-reply-before-cancel.md
   - ../../findings.kb/effect-cancellation-finalizers.md
   - ../../findings.kb/python-cancel-return-type.md
+  - ../../findings.kb/void-handler-return-as-cancel.md
   - ../../findings.kb/worker-split-boundary.md
 ---
 
@@ -36,6 +37,11 @@ What it costs:
 - A bug family around timing: a handler that replies before the core holds
   its cancel function breaks the obvious code, in both languages
   ([sync reply][syncreply]).
+- In TypeScript a handler typed `Cancel | void` may return any value, so
+  the core must keep a return only if it is a function. A truthy check
+  stores a non-function, such as what a draw call returns, and calls it
+  on `stop`; under fail-stop the resulting `TypeError` replaces the real
+  error ([void return][void]).
 - Two commands that return the same cancel object would collide in the
   set. The Python spike notes this for both languages and did not test it.
 - In Python, `Cancel` has to return `object` so that `asyncio.Task.cancel`
@@ -45,13 +51,17 @@ What it costs:
 
 What it would change in `SPEC.md` if chosen:
 
-- Nothing in F9 or A.1 beyond the amendments already proposed
+- A.1: "A handler may return a function that cancels it; any other
+  return value is ignored." The core checks the type of the return, not
+  its truthiness.
+- Nothing else in F9 or A.1 beyond the amendments already proposed
   ([late replies][f9], [the cancel return type][a1]).
 
 [late]: ../../findings.kb/late-reply-guards.md
 [syncreply]: ../../findings.kb/handler-sync-reply-before-cancel.md
 [ef]: ../../findings.kb/effect-cancellation-finalizers.md
 [pycancel]: ../../findings.kb/python-cancel-return-type.md
+[void]: ../../findings.kb/void-handler-return-as-cancel.md
 [ws]: ../../findings.kb/worker-split-boundary.md
 [f9]: ../../spec-amendments.kb/f9-late-replies.md
 [a1]: ../../spec-amendments.kb/a1-cancel-return-type.md

@@ -28,7 +28,7 @@ the `with` block exits and re-raises there any error the program recorded
 | Forgetting `with` | runs anyway; nothing stops it and a swallowed error is never re-raised | does nothing, visibly |
 | Every started program has a matching exit | no | yes |
 | A failure while starting | the constructor raises; the loop stops the sources it started, and the caller never gets a handle | `__enter__` raises; `__exit__` is not called, so start must clean up the same way |
-| Tried in code | yes, with a test for the failing start | no |
+| Tried in code | yes, in the loop spike with a test for the failing start, and in the integrated core | no |
 
 Rows come from [the handle finding][handle] and [fail-stop's
 cost][cost], which shows the constructor stopping the sources it had
@@ -37,7 +37,10 @@ started when a start fails.
 A second question rides on this one, with no candidates yet and nothing
 tested: whether an `on_error` hook is needed beside the re-raise on exit,
 for an application that sits in `await` inside the `with` block and would
-otherwise learn of a bug only when the block ends.
+otherwise learn of a bug only when the block ends. TypeScript has the same
+question in larger form, since it has no exit at all; it is an open point
+inside the fail-stop candidate of [the failure policy][fp] ([where each
+error surfaces][surf]).
 
 No front-runner. What would produce one: a Python program written against
 both, in particular one that needs to start the loop outside a `with`
@@ -50,3 +53,5 @@ the block exits.
 [enter]: python-handle.kb/start-in-enter.md
 [handle]: ../findings.kb/python-context-manager-handle.md
 [cost]: ../findings.kb/fail-stop-cost.md
+[fp]: failure-policy.md
+[surf]: ../findings.kb/fail-stop-surfacing.md

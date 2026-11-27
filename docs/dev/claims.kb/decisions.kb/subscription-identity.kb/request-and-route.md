@@ -5,6 +5,7 @@ why:
   - ../../findings.kb/json-key-identity.md
   - ../../findings.kb/route-in-identity.md
   - ../../findings.kb/python-value-identity-hazards.md
+  - ../../findings.kb/front-runners-in-one-core.md
   - ../../findings.kb/effect-tea-subscription-keys.md
   - ../../findings.kb/prior-art-subscription-identity.md
 ---
@@ -27,7 +28,9 @@ What it keeps:
   ([Python values][py]).
 - It is what effect-tea does by other means ([effect-tea][ea]), and the
   runtime-loop and constructor-tag spikes pinned it by tests
-  ([route in identity][route]).
+  ([route in identity][route]). It composes with the other front-runners
+  in both languages, and a keyed list starts one source per row under
+  it ([composition][comp]).
 
 What it costs:
 
@@ -36,6 +39,11 @@ What it costs:
 - One listener per child for the same source, and no fan-out.
 - Two identical routed subscriptions collapse to one instance, so a list
   of items needs an id in each route.
+- A keyed row removed and added again within one drain keeps its old
+  source, because reconcile sees an unchanged request and route. A row
+  that owns a device would then never be told `ready` by a new source.
+  Argued, not tested; an instance number in the route would change the
+  identity and fix it (STALE_CHILD_REPLIES).
 - Its correctness is the correctness of equality on the request, which is
   [DATA_VALUE_DOMAIN][domain]: the JSON key misidentifies `NaN`, `-0`,
   `Date`, `Map`, functions, `BigInt` and `undefined` fields, and Python
@@ -53,5 +61,6 @@ What it would change in `SPEC.md` if chosen:
 [py]: ../../findings.kb/python-value-identity-hazards.md
 [ea]: ../../findings.kb/effect-tea-subscription-keys.md
 [route]: ../../findings.kb/route-in-identity.md
+[comp]: ../../findings.kb/front-runners-in-one-core.md
 [domain]: ../data-value-domain.md
 [shared]: ../../findings.kb/request-identity-shared-source.md

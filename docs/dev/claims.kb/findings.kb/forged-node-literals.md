@@ -39,12 +39,15 @@ of T2, since its request adds nothing to the set of handlers `run`
 requires. Code that never forges one, which is all code written through
 the core's constructors, is unaffected. Closing the hole takes a
 required marker property on every node, which costs a runtime value
-that does not exist today (see [node brand][nb]).
+that does not exist today (see [node brand][nb]). The integrated Python
+core has the same hole in its own node classes
+([forged batch][pyb]).
 
 Evidence: [first-order answers][fo], [constructor tags, forged node literals][ct],
 [Elm-style, type machinery][es].
 
 [nb]: ../decisions.kb/node-brand.md
+[pyb]: python-forged-batch-node.md
 [fo]: ../../../../spikes/first-order-types/README.md#first-order-types
 [ct]: ../../../../spikes/constructor-tags/README.md#answers-to-the-brief
 [es]: ../../../../spikes/elm-style-types/README.md#type-machinery-t2-t3

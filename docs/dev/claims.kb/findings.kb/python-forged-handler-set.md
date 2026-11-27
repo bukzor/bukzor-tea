@@ -16,13 +16,16 @@ pyright with no expected error, which is the check above. Only the
 reply type, should be public; `Handlers` itself should not be
 constructible by users.
 
-The spike has no equivalent of TypeScript's optional-brand hole for
-commands, because Python's `Cmd` is nominal; a bare `Keydown()` is not a
-`Cmd`. This hole is the one place a forged value passes in the Python
-core, and it sits on the handler side, not the command side. Compare
+The python-types spike has no equivalent of TypeScript's optional-brand
+hole for commands, because its `Cmd` is nominal; a bare `Keydown()` is
+not a `Cmd`. In that spike's core this hole is the one place a forged
+value passes, and it sits on the handler side. The integrated core adds
+one on the command side: its public node classes let a hand-built
+`Batch` pass as any command ([forged batch][pyb]). Compare
 [the TypeScript hole][ts].
 
 Evidence: [Python types, two holes][py].
 
 [ts]: forged-node-literals.md
+[pyb]: python-forged-batch-node.md
 [py]: ../../../../spikes/python-types/README.md#per-shape-t1-t2-t3-pyright-11414-strict-python-313

@@ -6,6 +6,8 @@ why:
   - ../../findings.kb/routing-type-machinery-size.md
   - ../../findings.kb/routing-error-texts.md
   - ../../findings.kb/constructor-tag-message-envelope.md
+  - ../../findings.kb/python-constructor-positional-call.md
+  - ../../findings.kb/front-runners-in-one-core.md
   - ../../findings.kb/pyright-strict-typing.md
   - ../../findings.kb/python-route-equality-and-pickling.md
 ---
@@ -35,11 +37,17 @@ What it keeps:
 - Errors are as readable as Elm-style's, and a misspelt route is one
   line where it is written ([errors][errors]).
 - In Python under pyright strict, T1 to T3 hold with no workarounds
-  ([pyright][pyright]).
+  ([pyright][pyright]), for a program whose every message is routed.
+- It composes with every other front-runner in both languages
+  ([composition][comp]); the TypeScript constructor is the same
+  `variant`, `Ctor` and `{$: "map", into, of}` as in the constructor-tag
+  spike, unchanged.
 
 What it costs:
 
-- A routed message carries its payload in `value` ([envelope][env]).
+- In TypeScript a routed message carries its payload in `value`
+  ([envelope][env]). In Python the class is called positionally, so the
+  payload field has any name ([positional][pos]).
 - A route cannot compute. A reply that should become one of several
   messages is routed in raw and decided in `update`.
 - A constructor is a function, so it must not be stored in a model or a
@@ -58,8 +66,8 @@ What it would change in `SPEC.md` if chosen:
   function to the type checker and its tag template to the runtime."
 - F6: "`map`, `batch` and `none`, where `map` takes a message
   constructor."
-- F2: add "A variant used to route replies or child messages carries its
-  payload in `value`."
+- F2: add "In TypeScript, a variant used to route replies or child
+  messages carries its payload in `value`."
 - F3 and the acceptance test's "no function appears in any ... command"
   stay as they are.
 
@@ -68,4 +76,6 @@ What it would change in `SPEC.md` if chosen:
 [errors]: ../../findings.kb/routing-error-texts.md
 [pyright]: ../../findings.kb/pyright-strict-typing.md
 [env]: ../../findings.kb/constructor-tag-message-envelope.md
+[pos]: ../../findings.kb/python-constructor-positional-call.md
+[comp]: ../../findings.kb/front-runners-in-one-core.md
 [pickle]: ../../findings.kb/python-route-equality-and-pickling.md

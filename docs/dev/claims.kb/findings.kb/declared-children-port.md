@@ -33,8 +33,9 @@ as the parent's own state lists them. It is 139 lines
 - Keyed rows start on add, drop on remove, and a late message for a
   dropped row returns the model unchanged.
 
-Not covered: it was not run under the real loop (`run` is only
-declared), an own message whose tag equals a child's name is accepted and
+Not covered by this spike: it was not run under the real loop (`run` is
+only declared; the integrated cores ran a combinator under their loops,
+over constructor tags, in [a later finding][later]), an own message whose tag equals a child's name is accepted and
 the child wins at runtime (effect-tea refuses it with `NoClash`), and a
 reset by assignment drops the child's `init` command. The check
 bounds the line count and confirms that every import in the layer is from
@@ -43,3 +44,4 @@ the core, `tea.ts`.
 Evidence: [declared-routing, the port][dr].
 
 [dr]: ../../../../spikes/declared-routing/README.md#the-port-srcdeclaredts
+[later]: declared-children-over-constructor-tags.md

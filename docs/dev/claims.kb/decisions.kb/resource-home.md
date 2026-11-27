@@ -18,10 +18,13 @@ that `stop` leaves nothing running.
 | Destroyed on `stop` by | the core, through the source's stop function | the application, calling `dispose()` itself | the application | nobody |
 | Loss and re-acquisition | more replies of the same source | a second subscription and a new command | the same, plus stale ids | invisible to the program |
 | Needs from the core | nothing new | a stop hook | a stop hook | a stop hook |
-| Coded in the spike | yes | yes | no | no |
+| Coded in the spike | yes, and in both integrated cores | yes | no | no |
 
 Evidence: [the leak][leak], [what a source can do][owned], [prior
-art][prior]. Which candidate is chosen is independent of
+art][prior], and [the integrated cores][comp], where the owning source
+is destroyed on `stop`, on fail-stop and when a device arrives late. The
+one cost they add is that a draw reaches its device by a name only
+([draw link][link]). Which candidate is chosen is independent of
 [where drawing happens][draw]: each candidate has a natural pairing, but
 a factory could emit draw commands and a source could draw in `render`.
 
@@ -40,4 +43,6 @@ a factory could emit draw commands and a source could draw in `render`.
 [leak]: ../findings.kb/factory-resource-leak.md
 [owned]: ../findings.kb/subscription-owned-resource.md
 [prior]: ../findings.kb/prior-art-resource-homes.md
+[comp]: ../findings.kb/front-runners-in-one-core.md
+[link]: ../findings.kb/draw-device-link-is-a-name.md
 [draw]: draw-placement.md

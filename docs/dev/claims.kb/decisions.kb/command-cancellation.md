@@ -29,20 +29,22 @@ about commands only.
 | State the core keeps per command | a set of cancel functions, a `done` flag, plus the shared `stopped` flag | a `done` flag and the `stopped` flag |
 | A handler that replies before it returns | needs the cancel variable pre-declared | no such case |
 | A handler that ignores its cancel | still replies, so the core must drop it | not applicable |
+| A handler typed `void` that returns a value anyway (TypeScript) | the core must check that the return is a function, or it calls the value on `stop` | the return is ignored |
 | Effect flavor | interrupts the fiber, running its finalizers | the fiber runs on after `stop` |
 | Python's `asyncio.Task.cancel` | fits once `Cancel` returns `object` | not needed for commands |
 | `update` deciding if a reply still applies | only after a cancel the handler ignored | always |
 
 Rows come from [the late-reply guards][late], [the cancel-timing
-bug][sync-bug], [Effect cancellation][ef], [effect-tea][et] and
-[Python's cancel type][pycancel]. The [worker split's pending-reply
+bug][sync-bug], [Effect cancellation][ef], [effect-tea][et],
+[Python's cancel type][pycancel] and [the void return][void]. The [worker split's pending-reply
 table][ws] serves both: it exists to drop late replies, which arrive
 either way.
 
 > [!DRAFT] agent-authored 2026-11-27, vetoable: recommend [cancel
 > functions][fn]. It is what the spec and both language spikes already
 > have, `stop` can leave nothing running, and the bookkeeping it costs is
-> small and was needed anyway for the late-reply guards. effect-tea's
+> small (one check that a return is a function, beyond the flags the
+> late-reply guards needed anyway). effect-tea's
 > reason for the opposite is that cancelling would cut an operation in
 > half; that is a property of its design (commands as plain data) and
 > nothing a spike here tested against it. The user can veto it if running
@@ -57,4 +59,5 @@ either way.
 [ef]: ../findings.kb/effect-cancellation-finalizers.md
 [et]: ../findings.kb/effect-tea-no-cancellation.md
 [pycancel]: ../findings.kb/python-cancel-return-type.md
+[void]: ../findings.kb/void-handler-return-as-cancel.md
 [ws]: ../findings.kb/worker-split-boundary.md

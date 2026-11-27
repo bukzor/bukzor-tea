@@ -14,8 +14,10 @@ verify: >-
 In the Python loop, a throw from anywhere in a drain stops the instance,
 records the error, and re-raises it. That is 4 lines in the drain (catch,
 record, stop, re-raise) plus 3 lines for the `error` attribute and the
-re-raise when the `with` block exits. The TypeScript spike predicted 3
-lines; only Python implemented it.
+re-raise when the `with` block exits. The integrated TypeScript core
+implements fail-stop too, but its cost there is not separable from the
+other changes that core made, and its error has no such exit to resurface
+at ([surfacing][sf]).
 
 After a throw:
 
@@ -29,13 +31,15 @@ After a throw:
   sits in `await` inside the `with` block learns of the bug only when the
   block ends.
 - A failure while the program starts stops the sources that had already
-  started. The TypeScript loop was never given that case; the spike
-  predicts it leaks them.
+  started. The integrated TypeScript core does the same: a `render` that
+  throws while starting makes `run` throw, and the source `init` had
+  started is stopped.
 
 The one `except` clause wraps the whole drain, so it covers every callback
 the drain runs. The tests exercise `update`, a handler and a source
 that fails to start. A throw from `observe` or `render` is covered by the
-same clause but was not tested.
+same clause but was not tested in Python. The integrated TypeScript core
+tests both.
 
 Removing the stop call, or the re-raise on exit, makes the tests fail
 (the command runs both removals).
@@ -43,3 +47,4 @@ Removing the stop call, or the re-raise on exit, makes the tests fail
 Evidence: [failure in the Python spike][pl].
 
 [pl]: ../../../../spikes/python-loop/README.md#failure-d3-fail-stop-is-cheap
+[sf]: fail-stop-surfacing.md

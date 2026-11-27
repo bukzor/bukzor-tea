@@ -19,6 +19,9 @@ What it keeps:
 - A removed child's late reply is refused even when its id is back, which
   is how effect-tea handles it ([instances][inst]).
 - Ids can be reused freely.
+- A row removed and added again within one drain gets a new source,
+  because the instance is part of its route and so of its identity
+  (argued, not tested).
 
 What it costs:
 
@@ -26,7 +29,7 @@ What it costs:
 - A view event that names a child carries no instance unless the view
   forwards one; effect-tea's tutorial still advises never reusing ids for
   that reason.
-- Not built or tested in the port; the cost above is the spike's
+- Not built or tested in any spike; the cost above is the spike's
   estimate.
 
 What it would change in `SPEC.md` if chosen:

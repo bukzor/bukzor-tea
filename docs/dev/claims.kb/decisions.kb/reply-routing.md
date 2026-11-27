@@ -28,14 +28,17 @@ spikes.
 | Test equality with no naming discipline | no | yes | yes |
 | TypeScript types, none recursive | ~22 lines | ~31 lines | ~29 lines |
 | TypeScript error for a misspelt route | one line, where written | nine levels deep | one line, where written |
-| Payload field of a routed message | any name | must be `value` | must be `value` |
+| Payload field of a routed message | any name | TypeScript: must be `value`; Python: not applicable | TypeScript: must be `value`; Python: any name, the class is called positionally |
 | A route that computes (ok vs error) | yes | no, decided in `update` | no, decided in `update` |
 | Python, under pyright strict | fits | needs two workarounds | fits; the tag is the class |
 
 Rows 1 to 4 come from [command data][ctor-data],
 [mapper equality][elm-eq], [type size][size] and [error texts][errors];
-row 5 from [envelope][envelope]; the Python row from [pyright][pyright]
-and [pickling][pickle].
+row 5 from [envelope][envelope] and [the positional call][pos]; the
+Python row from [pyright][pyright] and [pickling][pickle]. The
+constructor tag is the one built into the integrated cores, where it
+composes with the other front-runners in both languages
+([composition][comp]).
 
 The shape of a message the core dictates (the spec does not name one) is
 the fifth row, not a separate decision: it follows from this one.
@@ -65,5 +68,7 @@ decision: it writes routes for the parent under any candidate here.
 [size]: ../findings.kb/routing-type-machinery-size.md
 [errors]: ../findings.kb/routing-error-texts.md
 [envelope]: ../findings.kb/constructor-tag-message-envelope.md
+[pos]: ../findings.kb/python-constructor-positional-call.md
+[comp]: ../findings.kb/front-runners-in-one-core.md
 [pyright]: ../findings.kb/pyright-strict-typing.md
 [pickle]: ../findings.kb/python-route-equality-and-pickling.md

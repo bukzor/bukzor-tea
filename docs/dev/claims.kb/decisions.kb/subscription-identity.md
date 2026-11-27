@@ -46,7 +46,11 @@ source. The declared-routing spike proposed this but nobody built it.
 Whether two routes should share a source is the real question, and no
 spike measured a case where sharing was wrong or where one source per
 child cost something beyond one listener. The evidence is by tests of the
-mechanism, not by a program that needed one answer.
+mechanism, not by a program that needed one answer. The integrated cores
+run request and route in both languages, with a keyed list that starts one
+source per row ([composition][comp]); the TypeScript test fails if
+identity is the request alone, but that variant has no fan-out, so it
+says nothing about the request-shared candidate.
 
 Waits on [REPLY_ROUTING][routing]: "request and route" needs a route that
 is data, so it is available under the string tag and the constructor tag
@@ -74,3 +78,4 @@ and not under the Elm-style mapper.
 [py-f]: ../findings.kb/python-value-identity-hazards.md
 [ea]: ../findings.kb/effect-tea-subscription-keys.md
 [pa]: ../findings.kb/prior-art-subscription-identity.md
+[comp]: ../findings.kb/front-runners-in-one-core.md

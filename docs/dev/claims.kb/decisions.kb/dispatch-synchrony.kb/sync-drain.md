@@ -4,6 +4,7 @@ standing: agent
 why:
   - ../../findings.kb/reconcile-and-render-per-drain.md
   - ../../findings.kb/sync-drain-swallows-update-bugs.md
+  - ../../findings.kb/fail-stop-surfacing.md
   - ../../findings.kb/prior-art-dispatch-and-stop.md
   - ../../findings.kb/python-thread-affinity.md
 ---
@@ -20,7 +21,8 @@ either language.
 
 > [!DRAFT] agent-authored 2026-11-27, vetoable: the front-runner, on
 > condition that the failure policy defines where a bug in `update`
-> surfaces.
+> surfaces. In TypeScript that needs a notification beyond the recorded
+> error.
 
 What it keeps:
 
@@ -42,11 +44,14 @@ What it costs:
 - `update` runs inside the stack of whichever handler or source called
   `reply`. A bug in `update` becomes an exception in adapter code, where
   the common `.then(reply).catch(fallback)` idiom swallows it
-  ([swallowed][swallow]). The failure policy has to cover this; fail-stop
-  does.
-- If the failure policy re-raises outside the adapter's stack, TypeScript
-  may want `queueMicrotask` for that one purpose, which would keep the call
-  in F7 for error reporting only.
+  ([swallowed][swallow]). The failure policy has to cover this. Fail-stop
+  stops the program, and in Python re-raises at the handle's exit; in
+  TypeScript the recorded error reaches no one unless the application
+  calls `failure()` ([surfacing][surf]).
+- TypeScript needs a way to tell the application: an `onFailure` callback
+  in `run`'s options, which keeps F7 free of `queueMicrotask` and is the
+  spike's pick, or a `queueMicrotask` rethrow for that one purpose, which
+  would keep the call in F7 for error reporting only. Neither is built.
 
 What it would change in `SPEC.md` if chosen:
 
@@ -61,4 +66,5 @@ What it would change in `SPEC.md` if chosen:
 [threads]: ../../findings.kb/python-thread-affinity.md
 [pa]: ../../findings.kb/prior-art-dispatch-and-stop.md
 [swallow]: ../../findings.kb/sync-drain-swallows-update-bugs.md
+[surf]: ../../findings.kb/fail-stop-surfacing.md
 [f7]: ../../spec-amendments.kb/f7-language-neutral-environment.md

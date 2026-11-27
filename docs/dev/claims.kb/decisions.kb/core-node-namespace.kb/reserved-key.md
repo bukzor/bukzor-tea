@@ -9,7 +9,8 @@ why:
 
 The core's nodes carry a `$` field (`{$: "batch", of: [...]}`), and a
 leaf is any object without one. The user's `type` strings are all free.
-The first-order and constructor-tag spikes are built this way.
+The first-order and constructor-tag spikes and the integrated TypeScript
+core are built this way.
 
 What it keeps:
 
@@ -20,7 +21,7 @@ What it keeps:
 What it costs:
 
 - A request that has a `$` field is misread as a node. The
-  constructor-tag spike names this and did not test it.
+  constructor-tag spike names this and did not test it, and neither did the integrated core.
 - A reserved field name, instead of a reserved string, which is the same
   kind of convention. Nothing in the types stops an adapter from having
   the field unless the leaf type excludes it.
