@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -89,8 +89,61 @@ under `docs/dev/` (not `SPEC.md`, not `design-space-exploration.*`),
 
 ## Steps
 
+- [x] Read SPEC, plan, 11 READMEs, handoff open questions; load llm-kb and the three ledger skills
+- [x] Enumerate and categorize every item (in the manifest)
+- [x] Skeleton: `docs/dev/claims.{md,jsonschema.yaml}`, `claims.kb/` with three theories
+- [x] Exemplars: decisions (reply routing, Python checker), findings, spec amendments, user input
+- [x] Manifest with groups and disjoint file lists
+- [x] Validators and ledger scans clean; commit
+
 ## Decisions
+
+- Adopted `Skill(llm-claims-kb)`: one ledger, `docs/dev/claims.kb/`. Its
+  `standing:` is the constraint on voice made machine-readable (`open`
+  decision, `agent` front-runner, `user` ruling, `verdict:` for losers),
+  and `verify:` is exactly a finding's reproduce command, so findings are
+  certified (`bare`) and need no judge. Its scans (grounding, flatten)
+  serve wave 5 as they stand.
+- Adopted from `Skill(llm-design-kb)` only the decision-point practice
+  (candidates as files, losers kept struck), and its default home. Declined
+  its six-rung tower: the spikes' results are evidence about a design that
+  lives in `SPEC.md`, not a why/how chain; folding the spec in is proposed
+  in the manifest for after wave 5.
+- Declined `Skill(llm-discourse-graph)`: its five node types would need a
+  `sources.kb/` duplicating the READMEs and a `questions.kb/` beside
+  decisions, and its own skill sends normative content (decisions) to a
+  design record.
+- Three collections, not more. Spec defects and JavaScript-only sentences
+  are one type, an edit to the spec, so one `spec-amendments.kb/`. Prior
+  art enters as findings verified by pinned sources, not its own
+  collection. The user's input is a claim at the ledger root. Hypotheses
+  stay in the plan; their verdicts are a table in the manifest.
+- An edit that holds only if one candidate wins lives in that candidate,
+  not in amendments, so each spec change has one home.
+- Deviation: reply routing has three candidates, not four. Declared
+  routing reduces to `wrap` on the wire (DR), so it is its own decision
+  (`child-routing-declaration`), which composes with any routing answer.
+  The message envelope is a row of reply routing, not a decision.
+- Wrote eleven findings, not two or three: the two exemplar decisions and
+  three amendments needed their `why:` targets to exist for the link
+  validator.
+- The user rules by editing only the decision file's Ruling section; a
+  later agent propagates standings and verdicts.
 
 ## Open Questions
 
+- Is `standing: agent` right for amendments? Under llm-claims it means
+  "in force, silence is consent", but only the user edits `SPEC.md`.
+- `llm-claims-kb-ownership` reports 0 stipulations for the root
+  `docs/dev/claims.md`, so the shared vocabulary there is unpoliced.
+
 ## Final report
+
+- Checks: `llm.kb-validate docs/dev/` 39 files, 0 errors; link validator
+  0 broken; `llm-claims-kb-mentions` 0 unresolved; ownership 0 trespasses;
+  graph acyclic; all 11 findings' `verify:` commands exit 0.
+- Ledger: `docs/dev/claims.md` (shape, vocabulary, scans),
+  `docs/dev/claims.kb/` (CLAUDE.md, three theories, exemplars).
+- Manifest: `docs/dev/results-kb-manifest.md`: groups G1 to G5 with
+  disjoint files, the hypothesis verdict table for the plan, the spec-fold
+  proposal, and what is not persisted.
