@@ -48,10 +48,12 @@ compiled. Each names what would refute it.
 - [ ] [GPU resources][u4] -- hypothesis 10
 - [ ] [Effect flavor][u5] -- does Addendum A.3 compile and behave
 - [ ] [prior art][u6] -- how existing libraries settled D1 to D4
+- [ ] [worker split][u7] -- hypothesis 1's F7 leg: does a worker boundary
+      exclude Elm-style commands
 
 ## Wave 2 (coordinator)
 
-- [ ] Synthesize the six READMEs into a recommendation per decision, for the
+- [ ] Synthesize the spike READMEs into a recommendation per decision, for the
       user's ruling.
 
 ## Success criteria
@@ -66,3 +68,4 @@ with a command that reproduces the evidence.
 [u4]: design-space-exploration.kb/2026-11-27-004-gpu-resources.md
 [u5]: design-space-exploration.kb/2026-11-27-005-effect-flavor.md
 [u6]: design-space-exploration.kb/2026-11-27-006-prior-art.md
+[u7]: design-space-exploration.kb/2026-11-27-007-worker-split.md
