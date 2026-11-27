@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../claims.md
@@ -62,8 +62,53 @@ Not the manifest itself, not `SPEC.md`, not any spike.
 
 ## Steps
 
+- [x] Read required reading, the manifest's G5 lines and the cited READMEs
+- [x] Recount the line figures; write `findings.kb/core-line-counts.md`, verify exits 0
+- [x] Write `decisions.kb/line-budget.md`, its three candidates and schema
+- [x] Write the ten amendments
+- [x] `llm.kb-validate docs/dev/claims.kb`: 0 errors; `llm-claims-kb-mentions` clean on my files
+- [x] Commit
+
 ## Decisions
+
+- CORE_LINE_COUNTS gives two columns, not the manifest's four numbers. The
+  READMEs mix scales: 153 (runtime loop) and 227 (Python) are every
+  formatted line; 224 (Elm-style) and 188 (constructor tag) are formatted
+  non-blank, non-comment lines (full Prettier output is 259 and 242). The
+  manifest line read them as one scale.
+- "The Python formatter costs about 45 lines" is the 44 blank lines in the
+  file, not a measured formatter cost; the finding says so.
+- ACCEPTANCE_FUNCTION_WORDING does not use the manifest's "no closure or
+  lambda": that admits named module-level functions and so pre-judges
+  REPLY_ROUTING. It adds "a class used as a data type is not a function here".
+- A1_HANDLER_KEY: SPEC's A.1 has no sentence "keyed by `type`"; the spike's
+  table row was a summary. The amendment adds the missing sentence instead.
+- F7_ENVIRONMENT leaves "runs unchanged in a worker or in Node" untouched
+  (WORKER_SPLIT_GUARANTEE's); F9_CONTEXT_MANAGER says nothing of start timing
+  or re-raise (PYTHON_HANDLE_START, FAILURE_POLICY).
+- PACKAGING_NEUTRAL does not endorse "extras" as the peer-dependency
+  counterpart; the spike named them, tested nothing.
+- LINE_BUDGET has no front-runner: the cores measured are not like for like.
 
 ## Open Questions
 
+- F2's data-in-Python definition (hashable, no NaN) is not in my files; it
+  belongs to the data-value decision.
+- F8_THREAD_CONFINEMENT cites `findings.kb/python-thread-affinity.md`, which
+  G2 is writing; it dangles until then.
+- F8's "error on a foreign thread" versus automatic marshalling was not tested
+  against each other.
+
 ## Final report
+
+Written: `claims.kb/findings.kb/core-line-counts.md`;
+`claims.kb/decisions.kb/line-budget.md`, `line-budget.kb/{formatted-lines,non-blank-lines,per-language-budget}.md`,
+`line-budget.jsonschema.yaml`; amendments `f2-closed-union`,
+`f7-language-neutral-environment`, `f8-thread-confinement`,
+`f9-handle-context-manager`, `t2-t3-type-check-wording`,
+`acceptance-function-wording`, `acceptance-python-programs`,
+`p1-p2-packaging-language-neutral`, `p4-p6-ecosystem-names`,
+`a1-handler-table-key` in `claims.kb/spec-amendments.kb/`.
+Checks: the finding's verify exits 0; `llm.kb-validate` 78 files, 0 errors.
+Deviations: the four above, under Decisions. Evidence against the manifest:
+the line figures are on mixed scales, and A.1 has no "keyed by type" text.
