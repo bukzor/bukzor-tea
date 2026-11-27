@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../claims.md
@@ -62,8 +62,58 @@ Not the manifest itself, not `SPEC.md`, not any spike.
 
 ## Steps
 
+- [x] Verify commands tried, then run from the repo root (scratch in `spikes/*/trash/`, `trash/prior-art/`)
+- [x] 19 findings in `findings.kb/` (the manifest lists 19; its "20" was a miscount)
+- [x] 5 decisions, 11 candidates, 5 one-line schemas in `decisions.kb/`
+- [x] 5 amendments in `spec-amendments.kb/`
+- [x] `why:` edits to exemplars: none (the manifest tells G2 to make none)
+- [x] `llm.kb-validate` 0 errors; `llm-claims-kb-mentions` 0 unresolved; link check clean on my files
+
 ## Decisions
+
+- Prior-art findings pin each source by commit and fetch it with `curl`, since
+  PA's `trash/` copies are gitignored. All pins are the default-branch heads of
+  2026-11-27, the day PA read them.
+- A mutation-based `verify:` copies a loop into a scratch `trash/` dir and runs
+  the guard-removed version expecting failure (`! cmd`); the unmutated run is the
+  control. The TypeScript mutant's test is named `check.ts`, since `node --test`
+  discovers `*.test.ts` under `trash/` and would fail the control on a rerun.
+- Fail-stop's `catch` covers observe and render by construction, but only update,
+  a handler and a failing source start are tested. The finding says so.
+- Effect 3 cancellation timing and defect silence are the spike's hand checks in
+  a gitignored copy. Each finding certifies Effect 4.1.6 and says the 3 half is
+  not reproducible. The A3 compile result on 3.22.5 is reproduced afresh in a
+  scratch install.
 
 ## Open Questions
 
+- Where the manifest and the spike disagree (recorded in the items):
+  - PRIOR_ART_FAILURE: redux-loop rethrows only a synchronous throw; a rejected
+    promise with no `failActionCreator` is logged and lost (cmd.js, pinned).
+  - A1_CANCEL_TYPE: the TypeScript half (`unknown`) has no evidence;
+    `() => void` already accepts a value-returning function (tsc check). The
+    amendment is Python's and offers `unknown` only as optional.
+  - PRIOR_ART_SYNC_READS: the Hyperapp/Raj "read directly" cells rest on
+    absence and are left out; `Random.step` is now verified.
+  - Q2_TEST_INTERPRETER: it does not clearly "hold under every answer". Under
+    the data designs equality already covers routing, so the helper is a
+    convenience there. The amendment says so; the user may prefer a decision.
+- FAILURE_POLICY and DISPATCH_SYNCHRONY interact in a way the manifest omits: a
+  TypeScript fail-stop must rethrow outside the adapter's stack, either with a
+  `queueMicrotask` (keeping it in F7 for error reporting) or a recorded error on
+  the handle. Both candidate files flag it; neither was built in TypeScript.
+
 ## Final report
+
+Checks: all 19 `verify:` commands exit 0 from the repo root (re-run after the
+last edit); `llm.kb-validate` over my files: 0 errors; mentions: 0.
+Deviations: 19 findings, not 20; prior-art cells and Effect 3 halves narrowed
+as above. No exemplar edited, no spike or SPEC.md touched.
+
+Where things live, under `docs/dev/claims.kb/`: 19 files in `findings.kb/`
+(the manifest's G2 names); decisions `failure-policy` (*fail-stop),
+`dispatch-synchrony` (*sync-drain), `command-cancellation` (*cancel-functions),
+`sync-reads` (*read-command), `python-handle` (no front-runner), each with its
+`.kb/` and `.jsonschema.yaml`; amendments a1-cancel-return-type,
+a3-effect-version, a3-teardown-timing, p5-flavor-package-rules,
+q2-test-interpreter.
