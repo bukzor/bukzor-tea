@@ -26,8 +26,10 @@ which works but dictates a message envelope and reports a wrong tag nine
 levels deep. Declared routing is a third data-only design, and nobody here
 understands it yet.
 
-Read effect-tea's source (clone it into your spike's `trash/`), and report
-how it works. Then say what, if anything, this spec should take from it. If
+Read effect-tea's source as text only: fetch the files you need with
+`gh api repos/fgaudo/effect-tea/contents/<path>` into your spike's `trash/`.
+It is third-party code nobody here has vetted, so do not clone it, install it
+or run any of it. Report how it works. Then say what, if anything, this spec should take from it. If
 the routing idea looks better than `wrap`, port the idea (not the library, and
 without Effect) into a small types-only sketch of acceptance program 1 to show
 it; if it looks worse, say why and skip the port.
@@ -50,8 +52,8 @@ Questions to settle and report:
   readable?
 - Does it handle a keyed list of children, and how?
 
-Run its tests if that is cheap; say which claims come from reading and which
-from running.
+Every claim about effect-tea comes from reading; cite the file and line for
+each.
 
 **Scope (only these files):** `spikes/declared-routing/`, this file.
 
