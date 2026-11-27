@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -57,8 +57,43 @@ Questions to settle and report:
 
 ## Steps
 
+- [x] Package scaffold (TS 5.9.3, strict, same flags as first-order-types)
+- [x] Core `src/tea.ts`: `variant`, `Cmd`/`Sub`, `run`
+- [x] Program 1: counter < panel < app, plus a keyed list
+- [x] Tests: equality, structuredClone, run end to end (mutation-checked)
+- [x] Expected errors in `src/errors.ts`; elm-style comparison probe
+- [x] README; tsc and tests clean; commit
+
 ## Decisions
+
+- `variant<Msg>()(template)`, not the brief's `variant<"Step", number>()`:
+  types are erased, so the tag must be a value; taking `Msg` checks the tag
+  against the user's own union and infers the value type.
+- A constructor returns the whole `Msg`, not the narrowed variant: the
+  narrowed form made `program` infer `Msg` from `init` and reject `update`.
+- Brand `Ctor` with a type-only unique symbol, so a closure with a
+  hand-attached `into` is also rejected (X2).
+- Leaves are the adapter's request itself (as first-order), and a leaf's
+  message is its reply, so `map` is the only routing primitive.
+- Subscription identity is request plus route; no fan-out sharing.
+- Elm-style errors regenerated under this spike's TS 5.9.3 by copying its
+  `src/` into `trash/` (not importing), so all three columns share a compiler.
 
 ## Open Questions
 
+- Should equal requests on different routes share one source (Elm-style) or
+  not (here)? A spec choice, independent of this design.
+- Is a required runtime brand on every node worth closing H1 (forged node
+  literals type-check)? All three designs have the hole.
+
 ## Final report
+
+`pnpm exec tsc --noEmit` clean; `pnpm test` 9 pass. Answer: the hybrid works;
+types are Elm-style's (about 29 lines, non-recursive), values are data
+(structuredClone and deepStrictEqual with inline constructors), errors equal
+Elm-style's and beat first-order's on a misspelt tag. Costs: the `{..., value}`
+envelope is now the core's, and mappers cannot compute. Deviation: the
+helper's spelling (see Decisions). All findings, quotes and the reproducing
+commands: `spikes/constructor-tags/README.md`; mistakes in
+`spikes/constructor-tags/src/errors.ts`; comparison probe in
+`spikes/constructor-tags/probes/elm-compare.ts`.
