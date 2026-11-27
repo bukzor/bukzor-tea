@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -47,8 +47,35 @@ Questions to settle and report:
 
 ## Steps
 
+- [x] Install `effect`, copy A.1 and A.3, compile under strict TS
+- [x] Cancellation, defect, reply-after-cancel, round-trip tests
+- [x] Plain vs Effect store handler, one conformance body
+- [x] Bundle check (esbuild) and v3 compatibility check
+- [x] README, commit
+
 ## Decisions
+
+- Used `effect` 4.1.6 (current, `latest` on npm), not v3: the brief says
+  "current release". Checked v3.22.5 by hand in `trash/v3` (gitignored).
+- Kept `src/effect.ts` as the sketch plus the one rename; put the defect fix in
+  a separate `src/effect-defects.ts` so the sketch stays testable as written.
+- `pnpm-workspace.yaml` in the spike only holds `allowBuilds: esbuild`; it is
+  not a workspace root.
 
 ## Open Questions
 
+- Defect policy for Effect handlers: rethrow (as implemented), `onDefect`
+  callback, or reply with a defect message? Needs a ruling with D3.
+
 ## Final report
+
+Checks: `pnpm exec tsc --noEmit` clean; `pnpm test` 17/17 pass. No deviations
+from the brief beyond using v4. Findings, with reproduce commands, are in
+`spikes/effect-flavor/README.md`. Headline: A.3 compiles with one rename
+(`Effect.async` to `Effect.callback`); cancel interrupts and runs finalizers for
+handlers and streams, and `toEffect` forwards interruption; round trip holds;
+the `never` error type is enforced at compile time. Evidence against the spec:
+defects thrown in `Effect.sync` vanish silently, so hypothesis 6 ("a throw
+propagates") is false for A.3 as written; plain handlers can reply after
+cancel, and sync replies precede the Cancel, so the core must guard (F9). P5
+holds with separate packages and no module-level Effect use (257 B vs 95.5 kB).
