@@ -105,7 +105,7 @@ Each is argued in the ledger, `claims.kb/`; this table only closes the list.
 
 ## Wave 6 (one unit, then the coordinator)
 
-- [ ] [fold integration results][u20] -- bring the ledger up to date with the
+- [x] [fold integration results][u20] -- bring the ledger up to date with the
       two integration spikes
 - [ ] Walk the user through the open decisions for ruling, in the collections.
 
