@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../claims.md
@@ -62,8 +62,41 @@ Not the manifest itself, not `SPEC.md`, not any spike.
 
 ## Steps
 
+- [x] Read required reading, manifest G3, the nine cited README sections
+- [x] Nine findings, each `verify:` run from the repo root, exit 0
+- [x] SUBSCRIPTION_IDENTITY with three candidates, schema
+- [x] DATA_VALUE_DOMAIN with two candidates, schema
+- [x] `llm.kb-validate docs/dev/claims.kb`: 64 files, 0 errors
+
 ## Decisions
+
+- Manifest says "refutes the spec's keys are mandatory" for ES; the
+  runtime-loop README did build keys. Recorded as a disagreement in
+  ELM_LOOP_KEYED: the later spike (ES) is right, the mapper refresh holds.
+- Kept the front-runners the manifest marks (request-and-route,
+  json-safe-values). For json-safe I stated the cost the manifest omits:
+  spec A.2's `IDBValidKey` (Date, ArrayBuffer) is barred; the draft asks the
+  user to rule on a split (cloneable payloads, JSON-safe requests).
+- Request-shared is not Elm-only: noted that under first-order the core could
+  diff the request apart from the route (argued in declared-routing, unbuilt).
+- Prior-art and effect-tea findings verify by `gh api` at pinned commits
+  (Hyperapp 5a113fa, elm/time dc3b75b, effect-tea df46d6a); the PA README's
+  URLs were unpinned (master/main), so I pinned them.
+- No exemplar edit: the manifest gives G3 no `why:` additions.
 
 ## Open Questions
 
+- Whether sharing one source across routes was ever wrong in practice: no
+  spike measured it (said in SUBSCRIPTION_IDENTITY).
+- The request/payload domain split is untested.
+
 ## Final report
+
+Wrote 9 findings in `docs/dev/claims.kb/findings.kb/`, plus decisions
+`subscription-identity` (keyed, request-shared, *request-and-route) and
+`data-value-domain` (*json-safe-values, cloneable-values) with
+`.kb/` dirs and schemas under `decisions.kb/`. All nine `verify:` commands
+ran exit 0; validator clean. Links to `reply-routing.md` resolve; none dangle.
+Deviations: see Decisions. Evidence against the brief: the manifest's
+"keys mandatory" premise for Elm-style is false (ES), and json-safe conflicts
+with A.2's `IDBValidKey`.
