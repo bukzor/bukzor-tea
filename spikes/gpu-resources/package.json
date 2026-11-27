@@ -1,0 +1,14 @@
+{
+  "name": "spike-gpu-resources",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@webgpu/types": "^0.1.74",
+    "typescript": "^5.9.0"
+  }
+}
