@@ -1,0 +1,68 @@
+# Design-space exploration for the spec
+
+Goal: put evidence under the open decisions in [the spec][spec] before any of
+them is ruled on. Each unit is a throwaway spike in `spikes/<slug>/` whose
+`README.md` states what it found. Nothing here edits the spec; rulings are the
+user's.
+
+## Coordinator hypotheses under test
+
+Agent-authored 2026-11-27, from a paper reading of the spec. Nothing was
+compiled. Each names what would refute it.
+
+1. **D1 is already first-order.** The acceptance test ("no function appears in
+   any ... command or subscription"), Q2 (plain-equality tests) and F7 (worker)
+   each exclude a command that holds a function. Refuted if an Elm-style design
+   meets all three as written.
+2. **One primitive does all the routing.** `tag(k, cmd)`, the data form of
+   `x => ({type: k, value: x})`, covers both reply-to-message and
+   child-to-parent mapping at any depth, at the price of a `{type, value}`
+   message envelope dictated by the core. Refuted if a realistic program needs
+   a reply shape the envelope cannot express without a function.
+3. **The types are the risk, not the runtime.** T2 needs a recursive type that
+   pulls leaf command tags out of nested wrappers, and T3 needs it to infer.
+   Refuted in the good direction if errors stay readable at two levels of
+   nesting; in the bad direction if they do not.
+4. **A.1 is missing a piece.** `Handler<C, R>` ties a command to its reply only
+   on the handler side; `update` needs the command value itself to carry its
+   reply type (a phantom-typed descriptor the adapter exports). Refuted if
+   inference works from the two function types alone.
+5. **D2: structural identity over the whole tagged subscription**, no keys.
+6. **D3: a throw is a defect and propagates.** Handlers are callback-style, so
+   the core never sees a rejection; failures become replies inside the handler.
+7. **D4: synchronous reads are plain commands.** A handler that replies
+   synchronously enqueues into the drain already running.
+8. **`dispatch` drains synchronously** unless a drain is running, which makes
+   `queueMicrotask` unnecessary.
+9. **F9 is underspecified**: a command that never replies has no completion
+   signal, and replies arriving after cancel or stop have no stated fate.
+10. **Resources have no home in the spec.** Program 2's GPU device and pipeline
+    cannot sit in a comparable model; a closure-holding factory that returns
+    handlers plus the render callback is the guess.
+
+## Wave 1 (parallel, no dependencies)
+
+- [ ] [first-order types][u1] -- hypotheses 2, 3, 4
+- [ ] [Elm-style types][u2] -- hypothesis 1, and the honest alternative to 2
+- [ ] [runtime loop][u3] -- hypotheses 5 to 9, and Q1's line budget
+- [ ] [GPU resources][u4] -- hypothesis 10
+- [ ] [Effect flavor][u5] -- does Addendum A.3 compile and behave
+- [ ] [prior art][u6] -- how existing libraries settled D1 to D4
+
+## Wave 2 (coordinator)
+
+- [ ] Synthesize the six READMEs into a recommendation per decision, for the
+      user's ruling.
+
+## Success criteria
+
+Every hypothesis above is marked held, refuted or untested by a named spike,
+with a command that reproduces the evidence.
+
+[spec]: SPEC.md
+[u1]: design-space-exploration.kb/2026-11-27-001-first-order-types.md
+[u2]: design-space-exploration.kb/2026-11-27-002-elm-style-types.md
+[u3]: design-space-exploration.kb/2026-11-27-003-runtime-loop.md
+[u4]: design-space-exploration.kb/2026-11-27-004-gpu-resources.md
+[u5]: design-space-exploration.kb/2026-11-27-005-effect-flavor.md
+[u6]: design-space-exploration.kb/2026-11-27-006-prior-art.md
