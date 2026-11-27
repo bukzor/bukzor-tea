@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -51,8 +51,42 @@ on the nearest design that works, still with no function in any command.
 
 ## Steps
 
+- [x] Package scaffold (pnpm, strict tsconfig, typescript only)
+- [x] Core type surface: `none`, `batch`, `tag`, `leaf`, `Handlers`, `run`
+- [x] Two adapters (keyboard source, random handler)
+- [x] Acceptance program 1: counter nested two levels, one reply command
+- [x] Error cases with `@ts-expect-error`, messages captured
+- [x] Deep-equality test of `update` (`node:test`)
+- [x] Hypothesis 4 alternative (reply type from a registry)
+- [x] README, final report, commit
+
 ## Decisions
+
+- `Cmd<M, L>` / `Sub<M, L>` are opaque phantom interfaces (message type,
+  leaf set, kind); the runtime values are plain `{$, into, of}` trees. The
+  opaque names keep error text short (E1, E6).
+- One `tag`/`wrap`/`batch`/`none` for both commands and subscriptions; a kind
+  phantom keeps them apart, so no overloads (which give worse errors).
+- `wrap(template, n)` added as the general primitive; `tag` is its shorthand.
+  Reason: a keyed child list needs an id beside `value`.
+- `wrap(_, none)` returns `none`, so Q2 tests need not spell out no-op paths.
+- `program<Model, Msg>()` curried helper: the only way found to infer the leaf
+  set without annotating it (E7).
+- `node:test`, not vitest: zero extra dependencies, Node 22 strips types.
 
 ## Open Questions
 
+- Is the `{}`-passes-as-`Cmd` hole (weak phantom type) worth a required brand
+  property on every runtime value?
+- Two adapters claiming the same leaf `type`: untested under either carrier.
+- Is `exactOptionalPropertyTypes` worth its misleading hint in errors?
+
 ## Final report
+
+`pnpm exec tsc --noEmit` clean; `pnpm test` 4/4 pass. Findings, quoted errors
+and reproduce command: `spikes/first-order-types/README.md`. Hypotheses 2, 3
+held; 4 held reduced (the leaf is itself the typed command). Against the brief:
+`tag` alone is insufficient (needs `wrap`), and T3 holds only with a
+`program()` helper. Deviations: added `wrap`, `cmd`/`sub`, `program`; a second
+carrier (`src/registry/`) was built to test hypothesis 4. Runtime of `run` left
+declared, as allowed.
