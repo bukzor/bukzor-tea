@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -74,8 +74,59 @@ Questions to settle and report:
 
 ## Steps
 
+- [x] Read required reading, the candidates touched, and the constructor-tags,
+  declared-routing, runtime-loop and gpu-resources spikes
+- [x] Core `src/tea.ts`: constructor tags, leaf phantom, request+route
+  identity, sync drain, cancel, late-reply guards, fail-stop
+- [x] Program 1 by hand routes; runtime tests
+- [x] Combinator `src/declared.ts` over the public surface; program 1 declared;
+  keyed list
+- [x] Failure tests: `update`, handler, reply inside an adapter's `try`
+- [x] Program 2 cut down: subscription-owned fake device, one draw per frame
+- [x] Error texts, line counts, mutation checks, README, commit
+
 ## Decisions
+
+- Fail-stop surfaces as a thrown error plus `failure()` on the handle, as
+  the brief said ("a recorded error"). I did not add a notification hook,
+  so that the gap would show; the README proposes one.
+- The node shape (reserved `$`) and the optional brand come from the
+  constructor-tag core. Nothing in the build pressed on either.
+- Stale child replies: no instance number, as the port built it. A test
+  pins the reuse hazard instead of fixing it.
+- `NoInfer` on the handler and source sets: it is a type-only fix for
+  inline handlers, and the T2 error text stays the same.
+- The batch that drops `none` lives in the combinator, not the core, to
+  keep the core to the constructor-tag spike's shape. The README
+  recommends moving it into the core.
 
 ## Open Questions
 
+- How should a TypeScript application learn of a fail-stop error that
+  an adapter swallowed: an `onFailure` callback, or a microtask rethrow?
+  Neither was built.
+- Does a row removed and re-added within one drain keep its old source
+  under request-and-route identity? I argued that it does and did not
+  test it. If so, it bears on STALE_CHILD_REPLIES as well as
+  SUBSCRIPTION_IDENTITY.
+
 ## Final report
+
+`pnpm exec tsc --noEmit` is clean, `pnpm test` passes 13 of 13, and
+`./mutate.sh` makes 6 of 6 mutations fail. All of it is in
+`spikes/integrated-typescript/README.md`. Every front-runner survives,
+and four findings go against them:
+
+- A recorded error reaches no one in TypeScript (FAILURE_POLICY,
+  DISPATCH_SYNCHRONY).
+- `Cancel | void` lets a non-function through as a cancel, and under
+  fail-stop the resulting `TypeError` hides the real error
+  (COMMAND_CANCELLATION).
+- Declared children equal hand routes only if `batch` drops `none`
+  (CHILD_ROUTING_DECLARATION).
+- The complete core is 266 formatted lines and 213 non-blank,
+  non-comment lines, over 200 both ways (LINE_BUDGET).
+
+Inline handlers needed `NoInfer` (T3). The combinator is 171 and 145
+lines. The draw's link to its device is only a name. Deviations from the
+brief: none in scope. I added `mutate.sh` as reproducible evidence.
