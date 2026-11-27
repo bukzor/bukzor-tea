@@ -69,12 +69,16 @@ compiled. Each names what would refute it.
 
 ## Wave 3 (one unit)
 
-- [ ] [results kb design][u12] -- which `.kb/` collections under `docs/dev/`
+- [x] [results kb design][u12] -- which `.kb/` collections under `docs/dev/`
       hold what the spikes found, with a manifest of every item
 
 ## Wave 4 (parallel; briefed from the manifest)
 
-- [ ] Populate the collections, one unit per manifest group.
+- [ ] [routing and types][u13]
+- [ ] [loop, failure, Effect][u14]
+- [ ] [identity and data][u15]
+- [ ] [resources, rendering, worker][u16]
+- [ ] [size, and JavaScript-only sentences][u17]
 
 ## Wave 5 (coordinator)
 
@@ -100,3 +104,8 @@ every open decision is a file the user can rule on in place.
 [u10]: design-space-exploration.kb/2026-11-27-010-constructor-tags.md
 [u11]: design-space-exploration.kb/2026-11-27-011-declared-routing.md
 [u12]: design-space-exploration.kb/2026-11-27-012-results-kb-design.md
+[u13]: design-space-exploration.kb/2026-11-27-013-populate-routing-and-types.md
+[u14]: design-space-exploration.kb/2026-11-27-014-populate-loop-failure-effect.md
+[u15]: design-space-exploration.kb/2026-11-27-015-populate-identity-and-data.md
+[u16]: design-space-exploration.kb/2026-11-27-016-populate-resources-render-worker.md
+[u17]: design-space-exploration.kb/2026-11-27-017-populate-size-and-js-only.md

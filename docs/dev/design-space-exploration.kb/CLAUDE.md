@@ -31,8 +31,12 @@ far it got, what it chose and still doubts.
   them. Evidence against a hypothesis is the most valuable thing you can bring
   back; lead with it.
 - Read first: the brief's `required-reading:`.
-- Your spike directory is yours alone; write nowhere else except your handoff
-  file. Never edit `SPEC.md`, the plan, or a sibling's spike.
+- Your brief's scope is yours alone (for a spike unit, its spike directory);
+  write nowhere else except your handoff file. Never edit `SPEC.md`, the plan,
+  or a sibling's files.
+- A unit that writes into `docs/dev/claims.kb/` runs no spike: its findings
+  home is the ledger, its check is `llm.kb-validate` on its own files plus
+  each `verify:` command it wrote, and the spike rules below do not apply.
 - Findings go in `spikes/<slug>/README.md`: the answer to the brief's question
   first, then the evidence with the exact command that reproduces it, then
   what you would change in the spec and why. State what you did not test.
