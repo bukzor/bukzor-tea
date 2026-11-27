@@ -97,8 +97,11 @@ Each is argued in the ledger, `claims.kb/`; this table only closes the list.
 - [x] [resources, rendering, worker][u16]
 - [x] [size, and JavaScript-only sentences][u17]
 
-## Wave 5 (coordinator)
+## Wave 5 (parallel spikes, then the coordinator)
 
+- [ ] [integrated TypeScript][u18] -- do the front-runners compose into one
+      core
+- [ ] [integrated Python][u19] -- the same, in Python
 - [ ] Walk the user through the open decisions for ruling, in the collections.
 
 ## After the rulings
@@ -135,3 +138,5 @@ every open decision is a file the user can rule on in place.
 [u15]: design-space-exploration.kb/2026-11-27-015-populate-identity-and-data.md
 [u16]: design-space-exploration.kb/2026-11-27-016-populate-resources-render-worker.md
 [u17]: design-space-exploration.kb/2026-11-27-017-populate-size-and-js-only.md
+[u18]: design-space-exploration.kb/2026-11-27-018-integrated-typescript.md
+[u19]: design-space-exploration.kb/2026-11-27-019-integrated-python.md
