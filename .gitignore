@@ -1,2 +1,4 @@
 node_modules/
 trash/
+__pycache__/
+.venv/

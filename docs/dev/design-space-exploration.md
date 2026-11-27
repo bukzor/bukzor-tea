@@ -5,6 +5,12 @@ them is ruled on. Each unit is a throwaway spike in `spikes/<slug>/` whose
 `README.md` states what it found. Nothing here edits the spec; rulings are the
 user's.
 
+## User inputs
+
+> [!@bukzor] 2026-11-27, recorded sensatim: the library will probably also be
+> implemented in Python, in parallel, because that is where the user reads
+> code most fluently.
+
 ## Coordinator hypotheses under test
 
 Agent-authored 2026-11-27, from a paper reading of the spec. Nothing was
@@ -42,16 +48,26 @@ compiled. Each names what would refute it.
 
 ## Wave 1 (parallel, no dependencies)
 
-- [ ] [first-order types][u1] -- hypotheses 2, 3, 4
-- [ ] [Elm-style types][u2] -- hypothesis 1, and the honest alternative to 2
-- [ ] [runtime loop][u3] -- hypotheses 5 to 9, and Q1's line budget
-- [ ] [GPU resources][u4] -- hypothesis 10
-- [ ] [Effect flavor][u5] -- does Addendum A.3 compile and behave
-- [ ] [prior art][u6] -- how existing libraries settled D1 to D4
-- [ ] [worker split][u7] -- hypothesis 1's F7 leg: does a worker boundary
+- [x] [first-order types][u1] -- hypotheses 2, 3, 4
+- [x] [Elm-style types][u2] -- hypothesis 1, and the honest alternative to 2
+- [x] [runtime loop][u3] -- hypotheses 5 to 9, and Q1's line budget
+- [x] [GPU resources][u4] -- hypothesis 10
+- [x] [Effect flavor][u5] -- does Addendum A.3 compile and behave
+- [x] [prior art][u6] -- how existing libraries settled D1 to D4
+- [x] [worker split][u7] -- hypothesis 1's F7 leg: does a worker boundary
       exclude Elm-style commands
 
-## Wave 2 (coordinator)
+## Wave 2 (parallel; questions the first wave raised)
+
+- [ ] [Python types][u8] -- which of T1 to T3 survive in Python, and whether
+      Python collapses D1
+- [ ] [Python loop][u9] -- which loop semantics rest on JavaScript facts
+- [ ] [constructor tags][u10] -- a hybrid of D1's branches: a tag that is a
+      constructor to the types and data to the runtime
+- [ ] [declared routing][u11] -- effect-tea's child routing, a third data-only
+      design
+
+## Wave 3 (coordinator)
 
 - [ ] Synthesize the spike READMEs into a recommendation per decision, for the
       user's ruling.
@@ -69,3 +85,7 @@ with a command that reproduces the evidence.
 [u5]: design-space-exploration.kb/2026-11-27-005-effect-flavor.md
 [u6]: design-space-exploration.kb/2026-11-27-006-prior-art.md
 [u7]: design-space-exploration.kb/2026-11-27-007-worker-split.md
+[u8]: design-space-exploration.kb/2026-11-27-008-python-types.md
+[u9]: design-space-exploration.kb/2026-11-27-009-python-loop.md
+[u10]: design-space-exploration.kb/2026-11-27-010-constructor-tags.md
+[u11]: design-space-exploration.kb/2026-11-27-011-declared-routing.md

@@ -39,6 +39,13 @@ far it got, what it chose and still doubts.
 - Code spikes are self-contained pnpm packages (own `package.json`, strict
   `tsconfig.json`, committed lockfile; no workspace root). Node 22.21 and pnpm
   are installed. Public package installs and public docs are fine.
+- Python spikes are self-contained `uv` projects (own `pyproject.toml`,
+  committed `uv.lock`), checked with `uv run pyright` in strict mode and
+  `ruff`; they finish with those and their tests clean, in place of `tsc`. An
+  expected type error is asserted with `# pyright: ignore[rule]` under
+  `reportUnnecessaryTypeIgnoreComment`, and quoted in the README.
+- A finished sibling's spike is evidence, not a base: read it where your brief
+  names it, never import from it or edit it.
 - A compile error that the design is supposed to produce is asserted with
   `// @ts-expect-error`, and its actual message is quoted in the README, since
   readability of errors is a finding.
