@@ -59,23 +59,33 @@ compiled. Each names what would refute it.
 
 ## Wave 2 (parallel; questions the first wave raised)
 
-- [ ] [Python types][u8] -- which of T1 to T3 survive in Python, and whether
+- [x] [Python types][u8] -- which of T1 to T3 survive in Python, and whether
       Python collapses D1
-- [ ] [Python loop][u9] -- which loop semantics rest on JavaScript facts
-- [ ] [constructor tags][u10] -- a hybrid of D1's branches: a tag that is a
+- [x] [Python loop][u9] -- which loop semantics rest on JavaScript facts
+- [x] [constructor tags][u10] -- a hybrid of D1's branches: a tag that is a
       constructor to the types and data to the runtime
-- [ ] [declared routing][u11] -- effect-tea's child routing, a third data-only
+- [x] [declared routing][u11] -- effect-tea's child routing, a third data-only
       design
 
-## Wave 3 (coordinator)
+## Wave 3 (one unit)
 
-- [ ] Synthesize the spike READMEs into a recommendation per decision, for the
-      user's ruling.
+- [ ] [results kb design][u12] -- which `.kb/` collections under `docs/dev/`
+      hold what the spikes found, with a manifest of every item
+
+## Wave 4 (parallel; briefed from the manifest)
+
+- [ ] Populate the collections, one unit per manifest group.
+
+## Wave 5 (coordinator)
+
+- [ ] Walk the user through the open decisions for ruling, in the collections.
 
 ## Success criteria
 
 Every hypothesis above is marked held, refuted or untested by a named spike,
 with a command that reproduces the evidence.
+Every result worth keeping is an item in a collection under `docs/dev/`, and
+every open decision is a file the user can rule on in place.
 
 [spec]: SPEC.md
 [u1]: design-space-exploration.kb/2026-11-27-001-first-order-types.md
@@ -89,3 +99,4 @@ with a command that reproduces the evidence.
 [u9]: design-space-exploration.kb/2026-11-27-009-python-loop.md
 [u10]: design-space-exploration.kb/2026-11-27-010-constructor-tags.md
 [u11]: design-space-exploration.kb/2026-11-27-011-declared-routing.md
+[u12]: design-space-exploration.kb/2026-11-27-012-results-kb-design.md
