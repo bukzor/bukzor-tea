@@ -2,8 +2,8 @@
 label: PRIOR_ART_RESOURCES
 standing: bare
 verify: >-
-  curl -sfL https://raw.githubusercontent.com/elm/time/master/src/Time.elm | grep -q 'processes : Processes' &&
-  curl -sfL https://raw.githubusercontent.com/jorgebucaran/hyperapp/main/index.js | grep -q 'oldSub\[2\]()'
+  curl -sfL https://raw.githubusercontent.com/elm/time/dc3b75b7366e59b99962706f7bf064d3634a4bba/src/Time.elm | grep -c 'processes : Processes' &&
+  curl -sfL https://raw.githubusercontent.com/jorgebucaran/hyperapp/5a113fa00450302be9234e0a74ee634ed5574243/index.js | grep -c 'oldSub\[2\]()'
 ---
 
 # Elm keeps long-lived resources outside the model; Hyperapp keeps them in subscription closures

@@ -5,7 +5,7 @@ verify: |
   cd spikes/python-types && uv sync -q && uv run pyright &&
   rm -rf trash/noexpect && mkdir -p trash/noexpect &&
   sed 's/  # pyright: ignore\[[A-Za-z, ]*\]//' tests/type_checks.py > trash/noexpect/type_checks.py &&
-  uv run pyright trash/noexpect/type_checks.py | grep -q 'is not assignable to "Sub\[PanelMsg, L@into\]"'
+  uv run pyright trash/noexpect/type_checks.py | grep -c 'is not assignable to "Sub\[PanelMsg, L@into\]"'
 ---
 
 # Routing into the wrong class reports against the subscription overload

@@ -5,11 +5,11 @@ verify: |
   et() { gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/$1?ref=df46d6a4134b24ff452c9c9b112654a676a9c729"; }
   w=$(et src/compose.ts | sed -n 644,661p) &&
   test "$(echo "$w" | grep -c '_tag: place.name')" = 3 &&
-  echo "$w" | grep -q 'instance,' &&
-  echo "$w" | grep -q '^    command$' &&
-  echo "$w" | grep -q '^    key$' &&
-  echo "$w" | grep -q '^    message$' &&
-  et src/compose.ts | sed -n 1029,1043p | grep -q 'wrapMessage(place'
+  echo "$w" | grep -c 'instance,' &&
+  echo "$w" | grep -c '^    command$' &&
+  echo "$w" | grep -c '^    key$' &&
+  echo "$w" | grep -c '^    message$' &&
+  et src/compose.ts | sed -n 1029,1043p | grep -c 'wrapMessage(place'
 ---
 
 # effect-tea's declared routing builds the same kind of envelope `wrap` does

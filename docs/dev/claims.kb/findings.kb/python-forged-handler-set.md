@@ -3,7 +3,7 @@ label: PYTHON_FORGED_HANDLERS
 standing: bare
 verify: |
   cd spikes/python-types && uv sync -q && uv run pyright &&
-  grep --after-context=3 'def p1_forged_handler_set' tests/type_checks.py | grep -q 'run(ct.app, Handlers({}), keyboard.sources)$'
+  grep --after-context=3 'def p1_forged_handler_set' tests/type_checks.py | grep -c 'run(ct.app, Handlers({}), keyboard.sources)$'
 ---
 
 # Python's raw `Handlers({})` can claim any handler set

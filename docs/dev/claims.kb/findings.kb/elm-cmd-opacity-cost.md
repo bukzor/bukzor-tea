@@ -4,12 +4,12 @@ standing: bare
 verify: |
   page() { curl -sfL "$1" | sed 's/<[^>]*>//g' | tr -s ' \n' ' '; }
   cmds=$(page https://elm-program-test.netlify.app/cmds.html) &&
-  echo "$cmds" | grep -q 'Elm does not currently provide a way to inspect Cmd values' &&
-  echo "$cmds" | grep -q 'define a new type that we can inspect' &&
+  echo "$cmds" | grep -c 'Elm does not currently provide a way to inspect Cmd values' &&
+  echo "$cmds" | grep -c 'define a new type that we can inspect' &&
   elmer=$(page https://discourse.elm-lang.org/t/elmer-an-elm-testing-tool/232) &&
-  echo "$elmer" | grep -q 'Http.send from elm-lang/http stores a function that captures the values it needs' &&
-  echo "$elmer" | grep -q 'any Task can contain a function if Task.andThen was used' &&
-  page https://redux-loop.js.org/docs/tutorial/Testing.html | grep -q 'always pass a referenceable function to a cmd'
+  echo "$elmer" | grep -c 'Http.send from elm-lang/http stores a function that captures the values it needs' &&
+  echo "$elmer" | grep -c 'any Task can contain a function if Task.andThen was used' &&
+  page https://redux-loop.js.org/docs/tutorial/Testing.html | grep -c 'always pass a referenceable function to a cmd'
 ---
 
 # Elm cannot inspect a command, and testers rebuild a first-order effect type beside it

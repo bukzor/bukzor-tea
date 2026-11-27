@@ -3,9 +3,9 @@ label: EFFECT_TEA_INSTANCES
 standing: bare
 verify: |
   et() { gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/$1?ref=df46d6a4134b24ff452c9c9b112654a676a9c729"; }
-  et src/compose.ts | sed -n 717,722p | grep -q 'const instance = ++gathered.starts' &&
-  et src/compose.ts | sed -n 717,722p | grep -q 'wrapCommand(place, instance)' &&
-  et src/compose.ts | sed -n 895,906p | grep -q 'instance !== entry.value.instance) return reject'
+  et src/compose.ts | sed -n 717,722p | grep -c 'const instance = ++gathered.starts' &&
+  et src/compose.ts | sed -n 717,722p | grep -c 'wrapCommand(place, instance)' &&
+  et src/compose.ts | sed -n 895,906p | grep -c 'instance !== entry.value.instance) return reject'
 ---
 
 # effect-tea tags each child start with an instance number and rejects replies to an older one

@@ -3,7 +3,7 @@ label: PYTHON_DATACLASS_VARIANCE
 standing: bare
 verify: |
   cd spikes/python-types && uv sync -q &&
-  uv run pyright probes/dataclass_variance.py | grep -q 'Type parameter "V@A" is invariant' &&
+  uv run pyright probes/dataclass_variance.py | grep -c 'Type parameter "V@A" is invariant' &&
   uv run pyright --pythonversion 3.12 probes/dataclass_variance.py
 ---
 

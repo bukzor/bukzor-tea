@@ -46,6 +46,23 @@ compiled. Each names what would refute it.
     cannot sit in a comparable model; a closure-holding factory that returns
     handlers plus the render callback is the guess.
 
+### Verdicts
+
+Each is argued in the ledger, `claims.kb/`; this table only closes the list.
+
+| # | Verdict |
+|---|---|
+| 1 | Refuted on its Q2 and F7 legs. It stands only on the acceptance test's wording, which assumes the answer. |
+| 2 | Held, with `wrap` (a template merged with `{value}`) as the primitive and `tag` its shorthand. |
+| 3 | Held in the good direction: readable at two levels, about 31 non-recursive lines of types. The misspelt tag is the one bad error. |
+| 4 | Held, reduced: the reply type rides on the leaf itself, with no separate descriptor. |
+| 5 | Held, with limits on which values make a sound identity. Sharing across routes is an open decision. |
+| 6 | Refuted as stated: the plain loop goes stale and the Effect flavor swallows defects. Fail-stop is proposed, and built in Python. |
+| 7 | Untested in code. The mechanism it needs holds: a synchronous reply enqueues into the running drain. |
+| 8 | Half refuted: ordering needs no microtask, but `update` then runs in the adapter's stack and its bugs get swallowed. |
+| 9 | Held. |
+| 10 | Half held (the spec has no term for a resource), half refuted (the factory leaks; a subscription owns it). |
+
 ## Wave 1 (parallel, no dependencies)
 
 - [x] [first-order types][u1] -- hypotheses 2, 3, 4
@@ -74,15 +91,24 @@ compiled. Each names what would refute it.
 
 ## Wave 4 (parallel; briefed from the manifest)
 
-- [ ] [routing and types][u13]
-- [ ] [loop, failure, Effect][u14]
-- [ ] [identity and data][u15]
-- [ ] [resources, rendering, worker][u16]
-- [ ] [size, and JavaScript-only sentences][u17]
+- [x] [routing and types][u13]
+- [x] [loop, failure, Effect][u14]
+- [x] [identity and data][u15]
+- [x] [resources, rendering, worker][u16]
+- [x] [size, and JavaScript-only sentences][u17]
 
 ## Wave 5 (coordinator)
 
 - [ ] Walk the user through the open decisions for ruling, in the collections.
+
+## After the rulings
+
+> [!DRAFT] agent-authored 2026-11-27, vetoable: fold the spec into the
+> ledger. Once decisions are ruled, the spec's Decisions section duplicates
+> `claims.kb/decisions.kb/` and should point to it. With some twenty
+> amendments queued against its requirements, those are better kept as
+> claims too (`Skill(llm-design-kb)`), so an amendment is an edit to one
+> claim.
 
 ## Success criteria
 

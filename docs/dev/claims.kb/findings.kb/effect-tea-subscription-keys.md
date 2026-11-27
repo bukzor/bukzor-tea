@@ -3,9 +3,9 @@ label: EFFECT_TEA_SUB_KEYS
 standing: bare
 verify: >-
   R=df46d6a4134b24ff452c9c9b112654a676a9c729;
-  gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/src/core.ts?ref=$R" | grep -q 'HashMap.get(active.keys, key)' &&
-  gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/src/core.ts?ref=$R" | grep -q '!active.starts.has(source.generation)' &&
-  gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/src/compose.ts?ref=$R" | grep -q 'const wrapKey = (place: Place, instance: number)'
+  gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/src/core.ts?ref=$R" | grep -c 'HashMap.get(active.keys, key)' &&
+  gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/src/core.ts?ref=$R" | grep -c '!active.starts.has(source.generation)' &&
+  gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/src/compose.ts?ref=$R" | grep -c 'const wrapKey = (place: Place, instance: number)'
 ---
 
 # How effect-tea identifies subscriptions, read at one pinned commit

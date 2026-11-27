@@ -2,9 +2,9 @@
 label: PRIOR_ART_SUB_IDENTITY
 standing: bare
 verify: >-
-  gh api -H 'Accept: application/vnd.github.raw' 'repos/jorgebucaran/hyperapp/contents/index.js?ref=5a113fa00450302be9234e0a74ee634ed5574243' | grep -q 'newSub\[0\] !== oldSub\[0\]' &&
-  gh api -H 'Accept: application/vnd.github.raw' 'repos/jorgebucaran/hyperapp/contents/index.js?ref=5a113fa00450302be9234e0a74ee634ed5574243' | grep -q 'a\[k\] !== b\[k\]' &&
-  gh api -H 'Accept: application/vnd.github.raw' 'repos/elm/time/contents/src/Time.elm?ref=dc3b75b7366e59b99962706f7bf064d3634a4bba' | grep -q 'Dict.get interval state'
+  gh api -H 'Accept: application/vnd.github.raw' 'repos/jorgebucaran/hyperapp/contents/index.js?ref=5a113fa00450302be9234e0a74ee634ed5574243' | grep -c 'newSub\[0\] !== oldSub\[0\]' &&
+  gh api -H 'Accept: application/vnd.github.raw' 'repos/jorgebucaran/hyperapp/contents/index.js?ref=5a113fa00450302be9234e0a74ee634ed5574243' | grep -c 'a\[k\] !== b\[k\]' &&
+  gh api -H 'Accept: application/vnd.github.raw' 'repos/elm/time/contents/src/Time.elm?ref=dc3b75b7366e59b99962706f7bf064d3634a4bba' | grep -c 'Dict.get interval state'
 ---
 
 # Libraries that work split a subscription into a data part and a function part

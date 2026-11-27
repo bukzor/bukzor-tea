@@ -3,10 +3,10 @@ label: PYTHON_CLASS_PROTOCOL
 standing: bare
 verify: |
   cd spikes/python-types && uv sync -q &&
-  uv run pyright probes/class_only_protocol.py | grep -q '"mro" is not present' &&
-  uv run pyright probes/class_only_protocol.py | grep -q 'Type of "a(Stepped, 3)" is "Any"' &&
-  uv run mypy probes/class_only_protocol.py | grep -q 'missing following "CtorA" protocol member' &&
-  uv run mypy probes/class_only_protocol.py | grep -q 'Revealed type is "class_only_protocol.Stepped"'
+  uv run pyright probes/class_only_protocol.py | grep -c '"mro" is not present' &&
+  uv run pyright probes/class_only_protocol.py | grep -c 'Type of "a(Stepped, 3)" is "Any"' &&
+  uv run mypy probes/class_only_protocol.py | grep -c 'missing following "CtorA" protocol member' &&
+  uv run mypy probes/class_only_protocol.py | grep -c 'Revealed type is "class_only_protocol.Stepped"'
 ---
 
 # A protocol only classes satisfy rejects functions, but pyright then loses the message type

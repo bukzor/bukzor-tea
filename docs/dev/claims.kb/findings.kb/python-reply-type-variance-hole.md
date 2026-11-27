@@ -5,7 +5,7 @@ verify: |
   cd spikes/python-types && uv sync -q && uv run pyright &&
   rm -rf trash/noexpect && mkdir -p trash/noexpect &&
   sed 's/  # pyright: ignore\[[A-Za-z, ]*\]//' tests/type_checks.py > trash/noexpect/type_checks.py &&
-  uv run pyright trash/noexpect/type_checks.py | grep -q 'Parameter 1: type "str" is incompatible with type "int"'
+  uv run pyright trash/noexpect/type_checks.py | grep -c 'Parameter 1: type "str" is incompatible with type "int"'
 ---
 
 # A handler with the wrong reply type is rejected only if the leaf's reply type is invariant

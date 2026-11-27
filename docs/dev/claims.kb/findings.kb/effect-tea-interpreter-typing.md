@@ -3,10 +3,10 @@ label: EFFECT_TEA_T2
 standing: bare
 verify: |
   et() { gh api -H 'Accept: application/vnd.github.raw' "repos/fgaudo/effect-tea/contents/$1?ref=df46d6a4134b24ff452c9c9b112654a676a9c729"; }
-  et src/program.ts | grep -q 'export type WithRunCommand<Command, Message, R> = \[Command\] extends \[never\] ? object' &&
-  et src/program.ts | grep -q 'readonly runCommand: RunCommand<Command, Message, R>' &&
-  et src/command.ts | grep -q 'export type RunCommand<Command, Message, R = never> = (command: Command) => Execution<Message, R>' &&
-  ! et src/program.ts | grep -q 'Handlers<'
+  et src/program.ts | grep -c 'export type WithRunCommand<Command, Message, R> = \[Command\] extends \[never\] ? object' &&
+  et src/program.ts | grep -c 'readonly runCommand: RunCommand<Command, Message, R>' &&
+  et src/command.ts | grep -c 'export type RunCommand<Command, Message, R = never> = (command: Command) => Execution<Message, R>' &&
+  ! et src/program.ts | grep -c 'Handlers<'
 ---
 
 # effect-tea checks "has a `runCommand`" per program, not a combined handler set
