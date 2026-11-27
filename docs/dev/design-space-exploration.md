@@ -99,9 +99,14 @@ Each is argued in the ledger, `claims.kb/`; this table only closes the list.
 
 ## Wave 5 (parallel spikes, then the coordinator)
 
-- [ ] [integrated TypeScript][u18] -- do the front-runners compose into one
+- [x] [integrated TypeScript][u18] -- do the front-runners compose into one
       core
-- [ ] [integrated Python][u19] -- the same, in Python
+- [x] [integrated Python][u19] -- the same, in Python
+
+## Wave 6 (one unit, then the coordinator)
+
+- [ ] [fold integration results][u20] -- bring the ledger up to date with the
+      two integration spikes
 - [ ] Walk the user through the open decisions for ruling, in the collections.
 
 ## After the rulings
@@ -140,3 +145,4 @@ every open decision is a file the user can rule on in place.
 [u17]: design-space-exploration.kb/2026-11-27-017-populate-size-and-js-only.md
 [u18]: design-space-exploration.kb/2026-11-27-018-integrated-typescript.md
 [u19]: design-space-exploration.kb/2026-11-27-019-integrated-python.md
+[u20]: design-space-exploration.kb/2026-11-27-020-fold-integration-results.md
