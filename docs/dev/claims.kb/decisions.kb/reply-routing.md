@@ -26,7 +26,7 @@ spikes.
 |---|---|---|---|
 | A command is plain data (clone, post, log) | no | yes | yes |
 | Test equality with no naming discipline | no | yes | yes |
-| TypeScript types | ~22 lines, not recursive | 128 lines, recursive | ~29 lines, not recursive |
+| TypeScript types, none recursive | ~22 lines | ~31 lines | ~29 lines |
 | TypeScript error for a misspelt route | one line, where written | nine levels deep | one line, where written |
 | Payload field of a routed message | any name | must be `value` | must be `value` |
 | A route that computes (ok vs error) | yes | no, decided in `update` | no, decided in `update` |
@@ -48,8 +48,8 @@ decision: it writes routes for the parent under any candidate here.
 > [!DRAFT] agent-authored 2026-11-27, vetoable: recommend the
 > [constructor tag][ctor], in both languages. It is the only candidate
 > that keeps every requirement the other two each keep: commands that are
-> data, equality with no discipline, small non-recursive types, and
-> errors on the line that is wrong. What it gives up, a route that
+> data, equality with no discipline, and errors on the line that is
+> wrong. Type size does not separate the three. What it gives up, a route that
 > computes, no acceptance program needed; such a reply is decided in
 > `update`, as under the string tag. It also meets the spec's present
 > wording ("no function appears in any ... command") literally, so the
