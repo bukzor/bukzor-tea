@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../SPEC.md
@@ -48,8 +48,44 @@ Questions to settle and report:
 
 ## Steps
 
+- [x] Scaffold pnpm package `spikes/elm-style-types/`
+- [x] Core types and runtime (`src/tea.ts`): Cmd/Sub with none, of, batch, map; `run`; `simulate`
+- [x] Program 1: keydown counter nested two levels, innermost issues a random-step command
+- [x] T2/T3: missing-handler errors, inference, quoted messages
+- [x] Q2: tests for update by equality, test interpreter, named functions
+- [x] Count machinery; spec-sentence audit; README; commit
+
 ## Decisions
+
+- Subscription identity is structural equality of the request, with fan-out
+  to every leaf sharing it, instead of the brief's explicit keys. Reason: it
+  refutes D2's "explicit keys are mandatory", and it is how Elm's effect
+  managers work. Keys are discussed, not built.
+- `map` stores `(f, inner)` as a node rather than composing a closure, so
+  trees of named functions compare by `deepEqual`. This is what makes Q2 hold.
+- Reply typing rides on `Cmd<M, E>`'s phantom `E = Eff<Req, Reply>`, set by an
+  adapter-exported constructor, not on the request value.
+- Cmd and Sub brands are mutually exclusive; without that, a Cmd typechecked
+  as a Sub and its source went unrequired (a T2 hole).
 
 ## Open Questions
 
+- Does a first-order design's type cost (sibling unit 001) justify losing the
+  Elm-style simplicity? This unit cannot count the other side.
+- Should a source that replies synchronously during start be supported? Here
+  that first reply is dropped.
+
 ## Final report
+
+`pnpm exec tsc --noEmit` clean; `pnpm test` 11 pass, 0 fail; four runtime
+mutations each killed. Findings in `spikes/elm-style-types/README.md`.
+
+- Hypothesis 1 refuted on Q2 and F7: Elm-style meets both as written. Only
+  F3 and the acceptance-test sentence exclude it, and both restate D1.
+- D2's Elm-style consequence refuted: no keys needed (`test/run.test.ts`).
+- Type machinery: about 22 non-recursive lines; depth never changes a
+  command's type; inference exact through two levels (`test/types.test.ts`).
+- Errors quoted in the README; T2 errors are one line naming the missing
+  handler.
+- Deviation: explicit keys not built (see Decisions). Core is 224 lines after
+  Prettier, over Q1's target, untrimmed.
