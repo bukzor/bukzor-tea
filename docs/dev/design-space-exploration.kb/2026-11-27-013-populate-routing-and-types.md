@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ./CLAUDE.md
   - ../claims.md
@@ -62,8 +62,54 @@ Not the manifest itself, not `SPEC.md`, not any spike.
 
 ## Steps
 
+- [x] Read required-reading, `Skill(llm-claims-kb)`, and the spike READMEs and code behind each line
+- [x] 18 findings written; each `verify:` run from the repo root, exit 0
+- [x] 5 decisions, 13 candidates, 5 one-line schemas
+- [x] Amendment `t3-program-helper`; `why:` edit to `reply-routing.kb/string-tag.md`
+- [x] `llm.kb-validate docs/dev/claims.kb`: 0 errors; `llm-claims-kb-mentions`: none on my files
+
 ## Decisions
+
+- No front-runner on NODE_BRAND, CORE_NODE_NAMESPACE, STALE_CHILD_REPLIES,
+  as the manifest says; each states the evidence that would produce one.
+  Front-runners: REPLY_TYPE_CARRIER leaf-phantom, CHILD_ROUTING_DECLARATION
+  declared-children-adapter, both as the manifest marks.
+- Elm-style and constructor-tag spikes state the reply pair in the adapter's
+  constructor (`Cmd.of<Q, R>`), not on the leaf. Recorded as a third spelling
+  inside REPLY_TYPE_CARRIER_LEAF_PHANTOM and the finding, not a third candidate.
+- Avoided label-shaped tokens (`E6`, `R1`, `NONE`...) in my files rather than
+  edit `claims.md`'s `non-claim-tokens:` (out of scope).
+- Verify commands that probe a spike write only into its gitignored `trash/`.
 
 ## Open Questions
 
+- Manifest says the registry collides "silently". I ran a probe: two adapters
+  declaring different reply types for one `type` is a loud TS2717 error; equal
+  types merge silently. Recorded in REPLY_TYPE_CARRIER_REGISTRY as checked
+  ad hoc, not a finding. Also the spike's registry has no leaf set, so T2 was
+  never exercised through it.
+- FORGED_NODE_LITERALS: `{}` passes only in first-order; Elm-style needs a
+  forged leaf, constructor-tag a forged map node. Manifest said `{}` for all.
+- STANDALONE_UPDATE_INFERENCE: only first-order has the failing case in code;
+  Elm-style's array-for-pair error is README-only (helper success is tested).
+- ROUTING_NONE_COLLAPSES: Elm-style has no such rule and no test; not claimed.
+- EFFECT_TEA_SIZE: the 51% is a hand classification whose name list was not
+  kept; `verify:` certifies only the 777-line report and 1738-line `compose.ts`.
+- EFFECT_TEA_ROUTING: same shape as `wrap`, but different field names plus an
+  instance number; the finding says so.
+- Declared-children port was built over `wrap` only; stated as a cost.
+- `python-types` README quotes P7 as "invariant"; pyright 1.1.414 on the
+  stripped file says "covariant". Not mine to fix (exemplar `routing-error-texts`
+  territory); flag to the coordinator.
+
 ## Final report
+
+Checks: all 18 `verify:` commands exit 0 from the repo root (`git status`
+clean outside `docs/dev/claims.kb/` apart from sibling units); `llm.kb-validate
+docs/dev/claims.kb` 149 files, 0 errors. Dangling links: none in my files.
+
+Where: findings in `docs/dev/claims.kb/findings.kb/` (18, manifest names);
+decisions `reply-type-carrier`, `node-brand`, `core-node-namespace`,
+`child-routing-declaration`, `stale-child-replies` in `decisions.kb/` with
+`.kb/` candidates and schemas; `spec-amendments.kb/t3-program-helper.md`;
+`string-tag.md` `why:` gained the two findings. Rulings left empty.

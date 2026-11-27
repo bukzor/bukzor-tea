@@ -7,6 +7,8 @@ why:
   - ../../findings.kb/constructor-tag-message-envelope.md
   - ../../findings.kb/pyright-strict-typing.md
   - ../../findings.kb/mypy-strict-typing.md
+  - ../../findings.kb/standalone-update-inference.md
+  - ../../findings.kb/core-node-names-collide.md
 ---
 
 # The route is a string tag, or a template, written inline
