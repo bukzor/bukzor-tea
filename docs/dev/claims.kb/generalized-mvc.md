@@ -3,8 +3,8 @@
 2026-12-02. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
 P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
 sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
-prose in `docs/dev/` and, for the Lean kernel, from the definitions in
-`mealy-machine-discussion/Mealy/`. Nothing in them was run.
+prose, decision and finding files in `docs/dev/` and, for the Lean kernel, from
+the definitions in `mealy-machine-discussion/Mealy/`. Nothing in them was run.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, shaders (listed
@@ -61,47 +61,26 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
   - REQ_RESP+: request/response is an edge-output carrying a correlation-tag,
     with the result arriving later as an edge-input. gen_server's call and TEA's
     Cmd Msg tagger are sugar over this.
-  - DATA_PORTS+ <- EDGE_LEVEL SPEC_FUNCTIONS KERNEL_FN_DATA: every value on a
-    port is first-order data, holding no function and no handle to one.
-    Equality, hashing, serialization and transfer across a process or language
-    boundary are then defined for it. Declined alternative: TEA-style commands
-    that hold a reply-building function, which a spike found cannot be compared
-    by equality or cloned across a boundary. Cost: a reply needs a declared
-    route back to its sender (ROUTE).
-  - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL SPEC_D4: a value the component reads can
-    reach it two ways. As a level-input it is sampled atomically with the
-    step-fn call. As an edge-input it answers an edge-output request. Use a
-    level-input for values read every step, or at a high rate, that are not
-    worth queueing (dt, gamepad axes). Use the edge round trip where each answer
-    must be recorded anyway, or where the read can fail (clock, random number,
-    file). Both are lawful, and a design that forces every read through one
-    encoding pays for it in the other's cases.
-- RECONCILIATION+ <- IO: how the runtime keeps a level-output current, and what
-  that makes of restarts and resources -- ontology: reconcile, level-identity,
-  owned-resource
-  - RECONCILE+: the runtime realizes each level-output by reconciliation:
-    compare the latest level-output with what is currently in place, then apply
-    the difference. Instances: VDOM diffing, immediate-mode redraw (the trivial
-    reconciler), GPIO register writes, Kubernetes controllers.
-  - LEVEL_IDENTITY+ <- RECONCILE DATA_PORTS SPEC_SUB_IDENTITY: reconciliation
-    needs a decidable sameness on level-output values, to know what to leave
-    alone. Where values are first-order data, structural equality serves. Where
-    a value stands for something with its own lifetime (a subscription, a GPU
-    pipeline, a DOM node), its port declares an explicit key and the runtime
-    matches by key. A spike found structural identity sound only for some
-    values, and whether two routes may share one identity is open.
-  - OWNED_RESOURCE+ <- LEVEL_IDENTITY SPEC_RESOURCE: a resource whose lifetime
-    tracks a level-output (a GPU device behind a render pass, a socket behind a
-    subscription) is owned by that level-output's reconciliation: created when
-    the level-output first appears, released when it disappears. component-state
-    holds a comparable description of the resource and never the resource
-    itself.
-  - RESTART_SPLIT+ <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
-    meaning, not an optimization. After a restart, the runtime re-derives and
-    re-applies level-outputs and never replays edge-outputs. BEAM, though built
-    on edges alone, already makes this split implicitly: a restarted process's
-    init/1 re-creates its monitors, timers and registrations, and no message is
-    resent. Kubernetes chose level-triggered reconciliation for the same reason.
+  - DATA_PORTS+ <- EDGE_LEVEL SPEC_FUNCTIONS: every value on a port is
+    first-order data, holding no function and no handle to one. Equality,
+    hashing and serialization are then defined for it with no discipline asked
+    of the author, and recording and replay need all three. Declined
+    alternative: TEA-style commands that hold a reply-building function. A spike
+    found those compare equal only while every mapper is a named module-level
+    function, a discipline no type enforces, and they have no hash or JSON form.
+    Costs: a reply needs a declared route back to its sender (ROUTE), and a
+    level-output that offers interactions (a DOM tree with click targets) names
+    each resulting edge-input as data, where Elm's Html holds a function.
+  - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL REQ_RESP SPEC_D4: a value the component
+    reads can reach it two ways. As a level-input it is sampled atomically with
+    the step-fn call, so step-fn has it in the same call as the edge-input that
+    needs it. As an edge round trip (REQ_RESP) it arrives one edge-input later,
+    and the component holds state while it waits. Use a level-input where a
+    current value always exists and is cheap to sample (current time, dt,
+    gamepad axes, viewport size). Use the round trip where the read is an act:
+    it can fail, takes time, or changes what it reads (a file, an HTTP fetch, a
+    draw of entropy). Both encodings are recorded for replay, so replay does not
+    choose between them.
 - COMPOSE+ <- IO: components compose through two operators that nest --
   ontology: lockstep, interleaved, island, route
   - INTERLEAVED+: interleaved actors. Edge-outputs are wired to other
@@ -125,18 +104,39 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     runtime makes; the type system sees a function and the runtime stores its
     data.
   - CYCLE_CHECK+ <- LOCKSTEP: Lustre detects cycles in lockstep wiring at
-    compile time. Where the wiring language has a single feedback form through
-    component-state (CYCLE_UNWRITABLE), a cycle without delay cannot be written,
-    and no check is needed. Elsewhere, in Python and TS, detection is cheapest
-    at runtime.
-  - FAIL_POLICY+ <- INTERLEAVED SPEC_D3: a step-fn that throws is a defect. The
-    runtime stops the component, records the error where an adapter cannot
-    swallow it, and hands it to the supervisor, which restarts through init-fn
-    (RESTART_SPLIT). An effect that fails expectedly, such as a rejected
-    request, is an edge-input the interpreter makes. The TEA spec's D3 poses the
-    same question, and its spikes recommend fail-stop for the unexpected throw.
-- MAPPINGS+ <- IO COMPOSE: the five ports and two compositions applied to each
-  intended domain -- ontology: domain-mapping
+    compile time. Where the wiring language has a single feedback form that
+    includes the delay, a cycle without delay cannot be written, and no check is
+    needed. Elsewhere, in Python and TS, detection is cheapest at runtime.
+- RECONCILIATION+ <- IO COMPOSE: how the runtime keeps a level-output current,
+  and what that makes of restarts and resources -- ontology: reconcile
+  - RECONCILE+: the runtime realizes each level-output by reconciliation:
+    compare the latest level-output with what is currently in place, then apply
+    the difference. Instances: VDOM diffing, immediate-mode redraw (the trivial
+    reconciler), GPIO register writes, Kubernetes controllers.
+  - LEVEL_IDENTITY+ <- RECONCILE DATA_PORTS ROUTE SPEC_SUB_IDENTITY:
+    reconciliation needs a decidable sameness on the parts of a level-output, to
+    know what to leave running. A part's identity is its value together with its
+    route. Both are first-order data, so structural equality decides it and the
+    author supplies no key. Equal values on different routes are distinct parts,
+    and a list item carries its id in its route. Declined alternative:
+    author-supplied keys, where a key clash silently collapses two parts into
+    one. The TEA spec's open decision recommends the same answer for
+    subscriptions, and leaves open whether equal values on different routes may
+    share one underlying resource.
+  - OWNED_RESOURCE+ <- LEVEL_IDENTITY SPEC_RESOURCE: a resource whose lifetime
+    tracks a level-output (a GPU device behind a render pass, a socket behind a
+    subscription) is owned by that level-output's reconciliation: created when
+    the level-output first appears, released when it disappears. component-state
+    holds a comparable description of the resource and never the resource
+    itself.
+  - RESTART_SPLIT+ <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
+    meaning, not an optimization. After a restart, the runtime re-derives and
+    re-applies level-outputs and never replays edge-outputs. BEAM, though built
+    on edges alone, already makes this split implicitly: a restarted process's
+    init/1 re-creates its monitors, timers and registrations, and no message is
+    resent. Kubernetes chose level-triggered reconciliation for the same reason.
+- MAPPINGS+ <- IO COMPOSE: the four port kinds and two compositions applied to
+  each intended domain
   - MAP_UI+: edge-inputs: clicks, keys, HTTP replies. Level-inputs: viewport
     size, current time. Edge-outputs: HTTP requests, navigation. Level-outputs:
     DOM, timer subscriptions.
@@ -161,8 +161,7 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     reads of ETS and persistent_term, made inline inside callbacks, so a trace
     of messages cannot replay them. Edge-outputs: sends, spawn. Level-outputs:
     timer and pubsub interest.
-- TEA_RELATION+ <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet --
-  ontology: tea-term
+- TEA_RELATION+ <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
   - TEA_VOCAB+ <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
     update function is step-fn, Model is component-state, Msg is edge-input, Cmd
     is edge-output, and view and subscriptions are level-outputs.
@@ -171,29 +170,35 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
   - TEA_SUBSUMED+ <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_GAP: TEA is the
     edge-input-only special case of this design: one component whose view and
     subscriptions are level-outputs.
-  - TEA_TREE+ <- INTERLEAVED SPEC_SERIAL: TEA's nested update, with its map and
-    batch over commands and subscriptions, is interleaved composition with one
-    global serial queue and addressing by nesting. TEA has no lockstep and no
-    second queue.
+  - TEA_TREE+ <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
+    map and batch over commands and subscriptions, is composition inside one
+    component: the parent's step-fn calls the child's, and there is one queue.
+    It is neither lockstep (the children do not advance together) nor
+    interleaved (a child has no queue or address of its own). WIRING and ROUTE
+    do by declaration what map does by hand.
   - D4_IS_LEVEL_INPUT+ <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
     open question D4 (is a synchronous read like the clock a command with a
     reply, or something lighter) is this design's choice between a level-input
-    and an edge round trip. Its spikes recommend the read command, which is the
-    edge round trip, and that suits the clock and random numbers; it leaves the
-    high-rate, never-queued reads to the level-input.
+    and an edge round trip. Its spikes recommend the read command, the edge
+    round trip, on evidence they call thin, and record its cost: the value
+    reaches `update` one message later. A level-input is the "something
+    lighter", and under LEVEL_INPUT_ENCODING the clock is one.
 - CONTRACT+ <- IO COMPOSE RECONCILIATION: the spec is a list of runtime and
   component rules, and conformance is checked by replay -- ontology:
   replay-trace, conformance
   - RUNTIME_RULES+ <- CONTRACT: what a runtime promises each component --
-    ontology: nested-reply, in-flight
+    ontology: nested-reply, in-flight, incarnation
     - SERIAL+: step-fn runs serially per component, never concurrently with
       itself
-    - NESTED_REPLY+ <- SERIAL SPEC_SERIAL SPEC_DRAIN: a reply that arrives while
-      a step-fn call is running (a nested-reply, from an interpreter that
-      answers synchronously) is queued as an edge-input and delivered after the
-      call returns, in arrival order. The queue empties before level-outputs are
-      reconciled. A nested-reply is never a nested step-fn call, which would
-      break SERIAL.
+    - NESTED_REPLY+ <- SERIAL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: a reply that
+      arrives while a step-fn call is running (a nested-reply, from an
+      interpreter that answers synchronously) is queued as an edge-input and
+      delivered after the call returns, in arrival order. A nested-reply is
+      never a nested step-fn call, which would break SERIAL. Reconciliation
+      likewise runs between step-fn calls and never during one; how often is
+      each port's own matter (NAMED_PORTS). TEA's schedule, reconcile only once
+      the queue is empty, is one lawful choice, and it can starve a level-output
+      under a flood of edge-inputs.
     - ATOMIC_LEVEL_INPUT+: each step-fn call sees one atomic level-input, and
       the replay-trace records it
     - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs execute in the
@@ -201,12 +206,32 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
       gets its outcome back as an edge-input, failure included; a
       fire-and-forget edge-output reports nothing. A runtime restart can leave
       an in-flight edge-output's fate unknown, and NO_REPLAY governs that case.
-    - CANCEL_FATE? <- EDGE_OUTPUT_ORDER SPEC_CANCEL: what becomes of an
-      in-flight edge-output when its component stops or restarts, and of a reply
-      that arrives afterward? The TEA spec has the same hole: a command that
-      never replies has no completion signal. An answer would state whether the
-      late reply is dropped or delivered, and how the component learns that a
-      correlation-tag will never be answered.
+    - FAIL_POLICY+ <- SERIAL RESTART_SPLIT SPEC_D3: a step-fn that throws is a
+      defect, and the runtime's response is fail-stop. The component stops at
+      its last good component-state, its level-outputs are withdrawn, its queued
+      edge-inputs are dropped, and the error is recorded where an adapter cannot
+      swallow it. Whether to restart is the supervisor's separate decision, and
+      a restart goes through init-fn (RESTART_SPLIT). Dropping the queue is the
+      one place EDGE_LEVEL's exactly-once yields: across a failure an edge-input
+      is delivered at most once, as a BEAM process's mailbox dies with it. An
+      effect that fails expectedly, such as a rejected request, is an edge-input
+      the interpreter makes. The TEA spec's spikes recommend fail-stop for the
+      unexpected throw; it is the only candidate they built in both languages.
+    - LATE_REPLY+ <- EDGE_OUTPUT_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
+      drops a reply that has no live recipient: a second reply to one
+      correlation-tag, a reply to a component that has stopped, and a reply
+      addressed to an earlier incarnation of a restarted component. A restart
+      goes through init-fn, so no correlation-tag survives it, and the runtime
+      tells incarnations apart so that an old reply cannot match a new tag.
+      Every loop the TEA spikes built needed such drops, in both languages.
+    - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: two questions about an in-flight
+      edge-output of a live component. May the component cancel it? The TEA
+      spec's open decision recommends cancel functions, against a library that
+      runs every command to completion. And how does the component learn that a
+      correlation-tag will never be answered: by its own timeout, which needs
+      nothing new, or by a runtime guarantee that every tagged edge-output gets
+      an outcome, which EDGE_OUTPUT_ORDER states and no interpreter that hangs
+      can honor?
     - CONVERGE+ <- LEVEL_IDENTITY: level-outputs converge to project-fn applied
       to the current component-state and level-input, and intermediate values
       may be skipped. A level-output can change with the level-input alone, as
@@ -231,7 +256,7 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-components, it produces replay-traces that
       satisfy SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER,
-      CONVERGE and NO_REPLAY
+      FAIL_POLICY, LATE_REPLY, CONVERGE and NO_REPLAY
     - FLOAT_REPLAY+: floating point that differs across platforms breaks
       bit-exact replay, and hash(level-output) admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
@@ -240,7 +265,6 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
       level-input only when step-fn or project-fn reads it, which requires an
       instrumented accessor for level-inputs.
   - PORTING+ <- CONTRACT: what a conforming runtime needs from a host language
-    -- ontology: language-binding
     - C_BINDING+: in C, component-state is a struct and step-fn takes a pointer
       to it. Edge-outputs go into a fixed buffer the caller supplies, and
       edge-inputs and edge-outputs are tagged unions. The tagged unions are the
@@ -257,21 +281,24 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
 - KERNEL_RELATION+ <- COMPOSE CONFORMANCE TEA_RELATION: how this design meets
   the sibling Lean kernel, which proves facts about lockstep machines --
   ontology: kernel-term
-  - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE: a lockstep group is a
-    kernel-term: seq, par and a feedback register are the kernel's four
-    combinators, and the group normalizes to one register around one pure
-    function. The kernel is the lockstep layer's proved core, and nothing in it
-    is the interleaved layer's: `seq` and `par` advance both parts within one
-    tick (KERNEL_SYNC).
-  - CYCLE_UNWRITABLE+ <- LOCKSTEP KERNEL_FEEDBACK: define lockstep feedback as a
-    single form that includes the register, as the kernel does, so a cycle
-    without delay cannot be written. LOCKSTEP's "any cycle is delayed one tick"
-    then holds by construction.
-  - EDGE_AS_OPTION+ <- LOCKSTEP KERNEL_TYPES: in lockstep, an edge port is a sum
-    type, absent or present on each tick, and a level port is a plain value.
-    Components are then terms over sums and products, with no new kernel
-    constructor. One occurrence per tick is what a sum carries; several need a
-    list type, which the finite kernel lacks (FINITE_GAP).
+  - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE KERNEL_SYNC: a lockstep group
+    over finite types is a kernel-term: its wiring is `seq` and `par`, its
+    component-state a `loopD` register, its step-fn an `arr`, and the group
+    normalizes to one register around one pure function. For those groups the
+    kernel is the proved core. A group with unbounded component-state has the
+    same shape and none of the proofs (FINITE_GAP). Nothing in the kernel is the
+    interleaved layer's: `seq` and `par` advance both parts within one tick.
+  - CYCLE_UNWRITABLE+ <- CYCLE_CHECK KERNEL_FEEDBACK: the kernel is the instance
+    of CYCLE_CHECK's single feedback form: its only feedback constructor
+    includes the register, so a cycle without delay cannot be written. A
+    lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
+    delayed one tick" hold by construction.
+  - EDGE_AS_OPTION+ <- LOCKSTEP KERNEL_TYPES KERNEL_ABSENT: in lockstep, an edge
+    port is a sum type, absent or present on each tick, and a level port is a
+    plain value. Components are then terms over sums and products, with no new
+    kernel constructor. The kernel's background already builds zero-or-many
+    outputs this way. One occurrence per tick is what a sum carries; several
+    need a list type, which the finite kernel lacks (FINITE_GAP).
   - FINITE_GAP?: how does a component with unbounded state (pending requests,
     strings, maps) relate to a kernel whose types are finite? An answer would
     state which part of a component the kernel can carry (a finite control
@@ -366,8 +393,7 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
       statement over unbounded types, which this basis can state and the kernel
       as it stands cannot. The kernel's proofs stay intact.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
-  attribute of MVC_GEN, and the plan that supplies them -- ontology:
-  proof-of-existence
+  attribute of MVC_GEN, and the plan that supplies them
   - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV COMPONENT_CONF
     MC_TOOLS: FORMAL's "highly amenable" is met in three grades, each cheaper
     and promising less. Proved: kernel-term components (SOUND_PASSES,
@@ -392,11 +418,14 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
       kernel-terms to transistors is a different target: it covers finite
       components only, and no exporter exists (KERNEL_NO_EXPORT), so it is not
       evidence for PORTABLE in Python, TS and C.
-  - TEA_ALT_PROOF+ <- TEA_SUBSUMED V0_PLAN TRACE_SIZE: TEA_ALT is demonstrated
-    by reimplementing Elm's counter-plus-HTTP example and matching Elm's version
-    in size and in replay fidelity. TEA_SUBSUMED alone does not demonstrate it:
-    TEA's all-messages rule makes replay trivial, and this design pays for
-    level-inputs with TRACE_SIZE's instrumented accessor.
+  - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
+    demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
+    Elm's version in size and in replay fidelity. TEA_SUBSUMED alone does not
+    demonstrate it, because this design pays two costs TEA does not:
+    level-inputs need TRACE_SIZE's instrumented accessor, where TEA's
+    all-messages rule makes replay trivial, and the view names its edge-inputs
+    as data (DATA_PORTS), where Elm's Html holds functions. The size comparison
+    counts both.
   - FORMAL_PROOF+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES V0_PLAN:
     the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
@@ -435,33 +464,52 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
   - SPEC_SERIAL: `SPEC.md` F8: messages are processed one at a time, in dispatch
     order, with no re-entrancy; subscriptions are reconciled, and `render` is
     called, only once the queue is empty
-  - SPEC_DRAIN: the design-space spikes (`design-space-exploration.md`,
-    hypotheses 7 and 8) found that a handler's synchronous reply must enqueue
-    into the running loop, that ordering then needs no microtask, and that
-    running `update` in the adapter's stack lets its bugs be swallowed
-  - SPEC_FUNCTIONS: `claims.kb/decisions.kb/reply-routing.md`: a command that
-    holds a function is not plain data and cannot be compared by equality; the
-    recommended route (open, agent-signed) is a message constructor that the
-    runtime stores as data
+  - SPEC_DRAIN: `claims.kb/decisions.kb/dispatch-synchrony.md` (open): in every
+    loop the spikes built, a dispatch made inside a running drain only enqueues,
+    and ordering then needs no microtask. A synchronous drain runs `update`
+    inside the replying adapter's stack, where its bugs can be swallowed
+    (measured in both languages). The microtask alternative was never built.
+  - SPEC_FUNCTIONS: `claims.kb/findings.kb/elm-style-mapper-equality.md` and
+    `claims.kb/decisions.kb/reply-routing.md` (open): a command that holds a
+    function compares equal in tests only when `map` stores the function as a
+    node and every mapper is a named module-level function, which no type
+    enforces, and it is not plain data to clone, post or log. Splitting `update`
+    from the interpreters across a worker boundary works under either design.
+    The recommended route (agent-signed) is a message constructor that the
+    runtime stores as data.
   - SPEC_D4: `SPEC.md` D4 asks whether a synchronous read is a command with a
     reply or something lighter; `claims.kb/decisions.kb/sync-reads.md`, open,
     recommends the read command, with thin evidence
   - SPEC_D3: `SPEC.md` D3 asks what happens when a handler throws;
     `claims.kb/decisions.kb/failure-policy.md`, open, recommends fail-stop,
     built in both Python and TypeScript
-  - SPEC_SUB_IDENTITY: hypothesis 5 in `design-space-exploration.md`: structural
-    identity of subscriptions held, with limits on which values make a sound
-    identity; sharing across routes is an open decision
-  - SPEC_CANCEL: hypothesis 9 in `design-space-exploration.md`, held: a command
-    that never replies has no completion signal, and replies arriving after
-    cancel or stop have no stated fate
-  - SPEC_RESOURCE: hypothesis 10 in `design-space-exploration.md`: the spec has
-    no term for a resource, and a closure-holding factory leaks it, whereas a
-    subscription can own it
+  - SPEC_SUB_IDENTITY: `claims.kb/decisions.kb/subscription-identity.md` (the
+    spec's D2, open) has three candidates. Keyed: a key clash silently collapses
+    two subscriptions. Request-shared: equal requests on different routes share
+    one source; never built. Request and route: identity is the request plus the
+    route, with no keys, and it needs the route to be data. The last is
+    recommended (agent-signed) and is what both integrated cores run.
+  - SPEC_CANCEL: `claims.kb/decisions.kb/command-cancellation.md` (open):
+    whether a handler may return a cancel function. Recommended yes
+    (agent-signed), against effect-tea, where a started command runs to its end
+    and its reply always arrives. A command that never replies keeps its entry
+    until `stop`.
+  - SPEC_LATE_REPLY: `claims.kb/findings.kb/late-reply-guards.md`: every loop
+    the spikes built, in both languages, had to drop four kinds of reply that
+    the spec's F9 does not name: a second reply to one command, a reply from a
+    stopped source, any reply after `stop`, and a reply to a cancelled command
+  - SPEC_RESOURCE: `claims.kb/decisions.kb/resource-home.md` (open): the spec
+    has no term for a resource. Of four candidates, a subscription that owns the
+    resource is recommended (agent-signed): it is the only one coded that leaks
+    nothing on `stop`, and its one cost is that a user of the resource reaches
+    it by name only.
   - KERNEL_CORE: `mealy-machine-discussion/docs/decisions.md` D-002, D-003 and
     `Mealy/Term.lean`: the kernel's terms are built from `arr`, `seq`, `par` and
     `loopD`, and every term normalizes to one `loopD` around one `arr`
     (`normalize_correct`, proved, `Mealy/Normalize.lean`)
+  - KERNEL_ABSENT: `mealy-machine-discussion/docs/background.md` section 6: zero
+    or many outputs per input are built with an output type that has a "nothing"
+    value
   - KERNEL_SYNC: `Mealy/Semantics.lean`: one `step` takes an input and a state
     and returns an output and a next state. `seq` feeds the first part's output
     to the second within the same tick, and `par` advances both parts on every
