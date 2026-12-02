@@ -36,7 +36,7 @@ Wave 1, parallel (disjoint files):
 
 Wave 2, after both:
 
-- [ ] [rename `M` to `Machine`](improvements.kb/2026-12-02-003-rename-machine.md)
+- [x] [rename `M` to `Machine`](improvements.kb/2026-12-02-003-rename-machine.md)
 
 ## Success criteria
 

@@ -61,7 +61,6 @@ def Ty.render : (t : Ty) → t.denote → String
   | .sum a _,  .inl x => s!"L{render a x}"
   | .sum _ b,  .inr y => s!"R{render b y}"
   | .prod a b,      v => s!"({render a v.1},{render b v.2})"
-instance (t : Ty) : Repr t.denote := ⟨fun v _ => t.render v⟩
 
 /-- The first value in `elems` order. -/
 def Ty.default : (t : Ty) → t.denote
