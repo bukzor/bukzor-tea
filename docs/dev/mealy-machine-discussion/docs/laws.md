@@ -9,8 +9,8 @@ Lean 4.36.0, 2026-12-02, with `import Plausible` and section 9 removed. Expect
 some to need correction once they meet a random test, which is the purpose of
 the workflow.
 
-Branch `wip/mealy-lake-project` proves sections A to F for a variant of this
-kernel (`sum` in place of `bit`; see decisions.md, O-008). That is evidence the
+Branch `wip/mealy-lake-project` proves sections A to F, and `eval_ofFun`, for
+this kernel under other names (`Machine` for `M`). That is evidence the
 statements are true, not a status for this file.
 
 ## Status values
@@ -146,7 +146,7 @@ Each entry is a law, then what blocks stating it.
 - `registered` is `m` delayed by one step
   - Same.
 - Minimization preserves `≈`
-  - Needs decisions.md O-002 settled.
+  - Needs `minimize` defined.
 
 ## Adding or changing a law
 

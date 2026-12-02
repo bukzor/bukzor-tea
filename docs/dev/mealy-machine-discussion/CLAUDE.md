@@ -42,9 +42,9 @@ below. If that has changed, update this section first.
 No toolchain is pinned and there is no `lakefile.toml`. Nothing here has been
 tested or proved.
 
-Branch `wip/mealy-lake-project` holds a building Lake project for a variant of
-the kernel, with the laws proved. It is evidence for `docs/decisions.md` O-008,
-not the plan of record.
+Branch `wip/mealy-lake-project` holds a building Lake project for this kernel
+under other names (`Machine` for `M`), with the laws proved. It is evidence for
+`docs/decisions.md` D-014, not the plan of record.
 
 ### Known issues in the skeleton
 
@@ -72,8 +72,8 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 
 ## Vocabulary
 
-- **Type code (`Ty`)**: one of `unit`, `bit`, `prod a b`. Every type in the
-  kernel is finite and enumerable.
+- **Type code (`Ty`)**: one of `unit`, `sum a b`, `prod a b`. Every type in the
+  kernel is finite and enumerable. `bit` is `sum unit unit`.
 - **Pure function (`Fn a b`)**: a memoryless function, represented as data.
 - **Term (`M a b`)**: a machine from inputs of type `a` to outputs of type `b`,
   built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.

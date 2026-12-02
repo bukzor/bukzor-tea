@@ -119,7 +119,8 @@ suitable here.
 
 The kernel differs from the textbook presentation in three ways, each recorded
 in `decisions.md`: delay and feedback are one constructor (D-003), types come
-from a closed finite universe (D-004), and pure functions are data (D-005).
+from a closed finite universe (D-004), and pure functions are data (D-005). The
+universe is sums and products, with no gate as a primitive (D-014).
 
 ### How familiar objects are built
 

@@ -1,5 +1,5 @@
 /-
-MealyKernel.lean  --  SKELETON, NOT COMPILED.
+MealyKernel.lean  --  SKELETON. Type-checks; nothing is proved. See CLAUDE.md.
 
 Goal: a concrete floor for the plan.
   * four combinators over a closed universe of finite types
@@ -14,34 +14,43 @@ import Plausible
 
 namespace MealyKernel
 
-/-! ## 1. Closed universe of finite types -/
+/-! ## 1. Closed universe of finite types
+
+`unit`, `sum`, and `prod` commit to no target. A bit is `sum unit unit`, and
+how a `sum` is laid out in memory or in wires is a backend's choice. -/
 
 inductive Ty where
   | unit
-  | bit
+  | sum  (a b : Ty)
   | prod (a b : Ty)
   deriving DecidableEq, Repr
 
 @[reducible] def Ty.denote : Ty → Type
   | .unit     => Unit
-  | .bit      => Bool
+  | .sum a b  => a.denote ⊕ b.denote
   | .prod a b => a.denote × b.denote
 
 /-- Every value of a type code, in a fixed order. Finiteness, made executable. -/
 def Ty.elems : (t : Ty) → List t.denote
   | .unit     => [()]
-  | .bit      => [false, true]
+  | .sum a b  => (Ty.elems a).map .inl ++ (Ty.elems b).map .inr
   | .prod a b => (Ty.elems a).flatMap fun x => (Ty.elems b).map fun y => (x, y)
 
-/-- Number of state bits; the first cost metric. -/
-def Ty.bits : Ty → Nat
-  | .unit     => 0
-  | .bit      => 1
-  | .prod a b => a.bits + b.bits
+/-- Number of values. The target-neutral size of a type. -/
+def Ty.card : Ty → Nat
+  | .unit     => 1
+  | .sum a b  => a.card + b.card
+  | .prod a b => a.card * b.card
+
+abbrev Ty.bit : Ty := .sum .unit .unit
+def Ty.ofBool (v : Bool) : Ty.bit.denote := if v then .inr () else .inl ()
+def Ty.toBool : Ty.bit.denote → Bool
+  | .inl _ => false
+  | .inr _ => true
 
 instance (t : Ty) : DecidableEq t.denote := sorry   -- by recursion on `t`
 instance (t : Ty) : Repr t.denote        := sorry   -- by recursion on `t`
-instance (t : Ty) : Inhabited t.denote   := sorry   -- all-false value
+instance (t : Ty) : Inhabited t.denote   := sorry   -- first value in `elems` order
 
 theorem Ty.elems_complete (t : Ty) (x : t.denote) : x ∈ t.elems := sorry
 
@@ -50,8 +59,9 @@ theorem Ty.elems_complete (t : Ty) (x : t.denote) : x ∈ t.elems := sorry
 
 /-! ## 2. Pure (memoryless) functions, as data
 
-A cartesian core plus NAND. Being data (not closures) is what lets an optimizer
-inspect, compare, and rewrite the combinational part. -/
+Products, sums, and distribution of one over the other. Being data (not
+closures) is what lets an optimizer inspect, compare, and rewrite the memoryless
+part. The basis is complete (`ofFun`) with no primitive operations. -/
 
 inductive Fn : Ty → Ty → Type where
   | id    {a : Ty}                               : Fn a a
@@ -60,8 +70,10 @@ inductive Fn : Ty → Ty → Type where
   | snd   {a b : Ty}                             : Fn (.prod a b) b
   | pair  {a b c : Ty} (f : Fn a b) (g : Fn a c) : Fn a (.prod b c)
   | drop  {a : Ty}                               : Fn a .unit
-  | const {a : Ty} (v : Bool)                    : Fn a .bit
-  | nand                                         : Fn (.prod .bit .bit) .bit
+  | inl   {a b : Ty}                             : Fn a (.sum a b)
+  | inr   {a b : Ty}                             : Fn b (.sum a b)
+  | case  {a b c : Ty} (f : Fn a c) (g : Fn b c) : Fn (.sum a b) c
+  | distr {a b c : Ty} : Fn (.prod (.sum a b) c) (.sum (.prod a c) (.prod b c))
 
 def Fn.eval {a b : Ty} : Fn a b → a.denote → b.denote
   | .id,       x => x
@@ -70,8 +82,19 @@ def Fn.eval {a b : Ty} : Fn a b → a.denote → b.denote
   | .snd,      x => x.2
   | .pair f g, x => (f.eval x, g.eval x)
   | .drop,     _ => ()
-  | .const v,  _ => v
-  | .nand,     x => !(x.1 && x.2)
+  | .inl,      x => .inl x
+  | .inr,      x => .inr x
+  | .case f g, x => match x with
+      | .inl y => f.eval y
+      | .inr z => g.eval z
+  | .distr,    x => match x.1 with
+      | .inl y => .inl (y, x.2)
+      | .inr z => .inr (z, x.2)
+
+/-- Number of constructors. The target-neutral size of a function term. -/
+def Fn.size {a b : Ty} : Fn a b → Nat
+  | .comp f g | .pair f g | .case f g => f.size + g.size + 1
+  | _ => 1
 
 namespace Fn
 def swap   {a b : Ty} : Fn (.prod a b) (.prod b a) := .pair .snd .fst
@@ -85,8 +108,25 @@ def assocR {a b c : Ty} : Fn (.prod (.prod a b) c) (.prod a (.prod b c)) :=
 /-- Extensional equality of pure functions is decidable: enumerate the inputs. -/
 def beq {a b : Ty} (f g : Fn a b) : Bool := a.elems.all fun x => f.eval x == g.eval x
 
-/-- Completeness of the basis: any function on finite types has a term. -/
-def ofFun {a b : Ty} (f : a.denote → b.denote) : Fn a b := sorry   -- truth table -> NAND network
+/-- The constant function. -/
+def const {a : Ty} : (b : Ty) → b.denote → Fn a b
+  | .unit,     _      => .drop
+  | .sum b _,  .inl v => .comp (const b v) .inl
+  | .sum _ c,  .inr v => .comp (const c v) .inr
+  | .prod b c, v      => .pair (const b v.1) (const c v.2)
+
+/-- Case analysis on every value of `a`, with `c` carried alongside. -/
+def tab : (a : Ty) → {c b : Ty} → (a.denote → Fn c b) → Fn (.prod a c) b
+  | .unit,       _, _, k => .comp .snd (k ())
+  | .sum a₁ a₂,  _, _, k =>
+      .comp .distr (.case (tab a₁ fun x => k (.inl x)) (tab a₂ fun x => k (.inr x)))
+  | .prod a₁ a₂, _, _, k =>
+      .comp assocR (tab a₁ fun x => tab a₂ fun y => k (x, y))
+
+/-- Completeness of the basis: any function on finite types has a term, by its
+    table. The term's size grows with `a.card`. -/
+def ofFun {a b : Ty} (f : a.denote → b.denote) : Fn a b :=
+  .comp (.pair .id .drop) (tab a fun x => const b (f x))
 theorem eval_ofFun {a b : Ty} (f : a.denote → b.denote) : (ofFun f).eval = f := sorry
 end Fn
 
@@ -301,20 +341,19 @@ def Pass.andThen (p q : Pass) : Pass where
   run   := fun m => q.run (p.run m)
   sound := sorry
 
-/-- Cost model. Start crude: register bits plus gate count. -/
-def Fn.gates {a b : Ty} : Fn a b → Nat := sorry
+/-- Cost model. Start crude and target-neutral: register values plus term size.
+    What "cheaper" means belongs to a target, so this should become a parameter. -/
 def M.cost {a b : Ty} : M a b → Nat
-  | .arr f          => f.gates
+  | .arr f          => f.size
   | .seq m n        => m.cost + n.cost
   | .par m n        => m.cost + n.cost
-  | .loopD s _ body => s.bits + body.cost
+  | .loopD s _ body => s.card + body.cost
 
 def fuseArr     : Pass := sorry   -- section 6, "pure parts fuse", applied bottom-up
 def dropDeadReg : Pass := sorry   -- remove registers whose value never reaches an output
 def minimize    : Pass := sorry   -- partition refinement on the normal form
--- TODO (design): a minimized machine may have k states where k is not a power
--- of two. Either add `Ty.fin (n : Nat)` with table-based `Fn`, or encode in
--- ceil(log2 k) bits and accept unreachable codes.
+-- A minimized machine may have any number `k` of states. Its state type is a
+-- `k`-fold `sum` of `unit`, so no code goes unused.
 
 
 /-! ## 9. Property testing

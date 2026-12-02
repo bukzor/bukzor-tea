@@ -17,7 +17,7 @@ mealy/
 │
 ├── Mealy.lean              root file: imports only, no definitions
 ├── Mealy/
-│   ├── Ty.lean             type codes, denote, elems, bits
+│   ├── Ty.lean             type codes, denote, elems, card
 │   ├── Fn/
 │   │   ├── Defs.lean       Fn, eval
 │   │   ├── Derived.lean    swap, prodMap, assoc

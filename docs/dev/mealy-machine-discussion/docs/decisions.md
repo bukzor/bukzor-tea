@@ -46,24 +46,23 @@ been tested against working code, because there is no working code yet.
 
 ## D-004 Closed universe of finite types
 
-- **Status:** accepted
+- **Status:** accepted; the choice of codes is superseded by D-014
 - **Decision:** Types are codes: `unit`, `bit`, `prod`. `Ty.denote` interprets
   them, and `Ty.elems` enumerates every value.
 - **Why:** Finiteness gives decidable equality and exhaustive checks. Because
   `loopD` takes a code and not an arbitrary `Type`, `M` avoids a universe bump.
 - **Rejected:** Lean types directly (no enumeration without instances
-  everywhere). A `sum` code in place of `bit` was in the first draft of the
-  skeleton and was dropped without a recorded reason; see O-008.
-- **Open:** see O-002 (`fin n`) and O-004 (`vec`).
+  everywhere).
+- **Open:** see O-004 (`vec`).
 
 ## D-005 Pure functions are data
 
-- **Status:** accepted
+- **Status:** accepted; the choice of basis is superseded by D-014
 - **Decision:** `Fn` is an inductive type: a cartesian core (`id`, `comp`,
   `fst`, `snd`, `pair`, `drop`, `const`) plus `nand`.
 - **Why:** A host-language closure is opaque to an optimizer. Data can be
-  inspected, compared (`Fn.beq`), costed, and lowered to gates.
-- **Owed:** `Fn.ofFun` and `eval_ofFun`, which show the basis is complete.
+  inspected, compared (`Fn.beq`), costed, and lowered to a target.
+- **Owed:** `eval_ofFun`, which shows the basis is complete.
 
 ## D-006 Semantics by compilation to a step function
 
@@ -146,6 +145,32 @@ been tested against working code, because there is no working code yet.
   not written until then.
 - **Why:** See `tooling.md` for roles, dominance, and triggers.
 
+## D-014 Sums, not bits
+
+> [!@bukzor] 2026-12-02, sensatim: replace `bit` with `sum`. The goal is general
+> facility in reasoning; compile-to-hardware is its extreme case and the system
+> must not overfit to it.
+
+- **Status:** accepted
+- **Decision:** The type codes are `unit`, `sum`, `prod`. `Fn` is products,
+  sums, and distribution (`inl`, `inr`, `case`, `distr`), with no primitive
+  operations. `bit` is `sum unit unit`; constants and `nand` are derived.
+  `Ty.card` and `Fn.size` replace `Ty.bits` and the gate count.
+- **Why:** `bit` and `nand` commit the kernel to circuits, while `M`, `≈`, the
+  laws, `normalize`, and `Pass` never use them. Sums are what software targets
+  want (an enumeration, a `case` that compiles to a branch), and a backend can
+  still lay a `sum` out in bits. `ofFun` becomes three short structural
+  recursions.
+- **Settles:** state counts that are not powers of two. A `k`-state type is a
+  `k`-fold `sum` of `unit`.
+- **Rejected:** keeping `bit` and making the primitive operations a parameter of
+  `Fn`. It threads a parameter through every signature to buy what sums give
+  without one.
+- **Evidence:** branch `wip/mealy-lake-project` builds this kernel on Lean
+  4.36.0 and proves `eval_ofFun` and every law in `laws.md` sections A to F.
+- **Revisit if:** arithmetic on wide words makes table-shaped terms too large;
+  primitive operations would then earn their parameter.
+
 ---
 
 ## Open questions
@@ -155,26 +180,15 @@ These are not decided. Each needs an entry above once it is.
 - **O-001 Delay-shifted equivalence.** Moore/Mealy conversion and registered
   outputs change outputs by one step, so they are not `≈`. A second relation is
   needed, with its own congruence story.
-- **O-002 State counts that are not powers of two.** Minimization can leave `k`
-  states for any `k`. Either add `Ty.fin n` with table-based functions, or
-  encode in bits and accept unreachable codes.
 - **O-003 The Lean module system.** Opting in with `module` gives enforced
   private/public boundaries. Decide after the skeleton compiles, and check
   whether the pinned toolchain still labels it experimental.
 - **O-004 A `vec n a` type code.** Sugar for nested `prod`, or a real
   constructor?
-- **O-005 Cost model.** Currently register bits plus gate count. Probably too
-  crude to rank real rewrites.
+- **O-005 Cost model.** Currently register cardinality plus term size, fixed in
+  `M.cost`. What "cheaper" means belongs to a target (gates and bits, table
+  size, branch count), so it should become a parameter of the optimizer.
 - **O-006 Generators and shrinking for `M`.** Type-indexed generation and a
   shrinker that returns small machines are both undesigned.
 - **O-007 Enforcing the dependency-free core.** Convention, or separate
   packages? (See the caveat on D-012.)
-- **O-008 The pure layer is hardware-shaped.** [!DRAFT] 2026-12-02. `Ty.bit`,
-  `Fn.nand`, `Ty.bits`, and the gate-count cost model (D-004, D-005, O-005)
-  commit the kernel to circuits, against the goal note in CLAUDE.md. `M`, `≈`,
-  the laws, `normalize`, and `Pass` use only the cartesian part of `Fn` (`id`,
-  `comp`, `fst`, `snd`, `pair`). Candidates: make the primitive operations and
-  the cost model parameters, with `bit`/`nand`/gates as one instance; or replace
-  `bit` with `sum`, which needs no primitive operations and also settles O-002.
-  Branch `wip/mealy-lake-project` builds the `sum` candidate on Lean 4.36.0 and
-  proves every law in `laws.md` sections A to F over it.
