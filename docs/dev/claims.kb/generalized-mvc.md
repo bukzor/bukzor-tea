@@ -3,17 +3,18 @@
 2026-12-02. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
 P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
 sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
-prose, decision and finding files in `docs/dev/` and, for the Lean kernel, from
-the definitions in `mealy-machine-discussion/Mealy/`. Of these, only the
-kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
+prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
+`lake build` and `lake test` were run (Lean 4.36.0, both pass).
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
-  - DOMAINS!: intended applications: games, 3D programming, shaders (listed
-    tentatively), UI, embedded systems, CLI, and networking (think: Erlang's
-    BEAM)
-  - SHADERS+ <- MAP_SHADER V0_EXISTENCE: shaders are in scope, as the level-only
-    case. Including them costs nothing at version zero, because V0_EXISTENCE
-    asks for proof per attribute, not per domain.
+  - DOMAINS!: intended applications: games, 3D programming, UI, embedded
+    systems, CLI, networking (think: Erlang's BEAM), and shaders if they prove
+    feasible and wise
+  - SHADERS+ <- DOMAINS MAP_SHADER V0_EXISTENCE: shaders are in scope; both of
+    DOMAINS's conditions are met. Feasible: they are the level-only case
+    (MAP_SHADER). Wise: no claim here exists for their sake, so they cost the
+    design nothing, and V0_EXISTENCE asks for proof per attribute, not per
+    domain.
   - V0_EXISTENCE!: at version zero, the attributes below need only proof of
     existence, not actual existence
   - FORMAL!: highly amenable to formal methods, and to informal reasoning
@@ -27,10 +28,15 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:
-  component, runtime, component-state, init-fn, step-fn
+  machine, runtime, pump, state, init-fn, step-fn
+  - PUMP+ <- PURE_STEP: a machine never calls its runtime. The smallest runtime
+    is a pump: a caller's loop that feeds step-fn and hands on what it returns.
+    A machine therefore embeds in firmware, a game engine or a C library with no
+    framework around it. Declined alternative: a runtime that owns the program's
+    entry point, as Elm's does.
   - PURE_STEP+: step-fn is total (defined for every input) and deterministic. It
     never reads a clock, entropy or I/O. Time arrives as input; randomness is a
-    seed kept in component-state or entropy supplied as input.
+    seed kept in state or entropy supplied as input.
   - PRIOR_ART+: TEA, gen_server, sans-IO protocol libraries, Lustre and
     fixed-timestep game loops all share the Mealy shape. Only TEA, sans-IO and
     Lustre also keep effects as data: gen_server callbacks and typical game
@@ -38,13 +44,12 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
   - TLA_MAP: init-fn and step-fn correspond directly to TLA+'s Init and Next
 - IO+ <- MACHINE: every input and output port is either edge or level --
   ontology: edge, level, edge-input, level-input, edge-output, level-output,
-  port, project-fn, correlation-tag
+  port, view-fn, correlation-tag
   - SHAPE+ <- NAMED_PORTS: the three functions' signatures:
-    - init-fn : () → (component-state, [edge-output])
-    - step-fn : (component-state, edge-input, level-input) → (component-state,
-      [edge-output])
-    - project-fn : (component-state, level-input) → level-output, one project-fn
-      per level-output port
+    - init-fn : () → (state, [edge-output])
+    - step-fn : (state, edge-input, level-input) → (state, [edge-output])
+    - view-fn : (state, level-input) → level-output, one view-fn per
+      level-output port
   - EDGE_LEVEL+: an edge port carries occurrences that each matter, exactly once
     and in order. A level port carries a current value, where intermediate
     values may be skipped. Every input is an edge-input or a level-input; every
@@ -54,11 +59,11 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     level-input port (which keys are held).
   - MVC_SPLIT+: classical MVC's controller splits in two. Decoding raw input
     into domain edge-inputs becomes an adapter, either in the runtime or as an
-    upstream component. Applying those edge-inputs becomes step-fn.
+    upstream machine. Applying those edge-inputs becomes step-fn.
   - VIEW_IS_LEVEL_OUTPUT+: TEA's view and subscriptions are both level-outputs.
     Subscriptions are a view whose audience is the runtime.
-  - NAMED_PORTS+: each level-output port has its own project-fn, so the runtime
-    can compute each at its own rate (audio at 48 kHz, video at 60 Hz).
+  - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
+    compute each at its own rate (audio at 48 kHz, video at 60 Hz).
   - REQ_RESP+: request/response is an edge-output carrying a correlation-tag,
     with the result arriving later as an edge-input. gen_server's call and TEA's
     Cmd Msg tagger are sugar over this.
@@ -72,30 +77,53 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     Costs: a reply needs a declared route back to its sender (ROUTE), and a
     level-output that offers interactions (a DOM tree with click targets) names
     each resulting edge-input as data, where Elm's Html holds a function.
-  - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL REQ_RESP SPEC_D4: a value the component
+  - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL REQ_RESP SPEC_D4: a value the machine
     reads can reach it two ways. As a level-input it is sampled atomically with
     the step-fn call, so step-fn has it in the same call as the edge-input that
     needs it. As an edge round trip (REQ_RESP) it arrives one edge-input later,
-    and the component holds state while it waits. Use a level-input where a
+    and the machine holds state while it waits. Use a level-input where a
     current value always exists and is cheap to sample (current time, dt,
     gamepad axes, viewport size). Use the round trip where the read is an act:
     it can fail, takes time, or changes what it reads (a file, an HTTP fetch, a
     draw of entropy). Both encodings are recorded for replay, so replay does not
     choose between them.
-- COMPOSE+ <- IO: components compose through two operators that nest --
-  ontology: lockstep, interleaved, island, route
-  - INTERLEAVED+: interleaved actors. Edge-outputs are wired to other
-    components' edge-inputs by address, and supervision is the runtime's policy
-    when step-fn fails. This fits UI and networking.
-  - LOCKSTEP+: a group of components advances together on a shared tick.
+  - OFFERS+ <- DATA_PORTS EDGE_LEVEL: a machine may expose a level-output port
+    named `offers`, listing the edge-inputs it accepts in its current state.
+    step-fn stays total (PURE_STEP), and the runtime drops an edge-input that is
+    not offered when it would be delivered. Generators of input sequences, for
+    property tests and model checking, draw from this port, as a checker of TLA+
+    explores only enabled actions. A level-output that offers interactions, such
+    as a DOM tree with click targets, is this port's domain-specific form.
+- COMPOSE+ <- IO: machines compose through two operators that nest -- ontology:
+  lockstep, interleaved, group, member, mailbox, schedule, route
+  - INTERLEAVED+: interleaved actors. Edge-outputs are wired to other machines'
+    edge-inputs by address, and supervision is the runtime's policy when step-fn
+    fails. This fits UI and networking.
+  - LOCKSTEP+: a group of machines advances together on a shared tick.
     Level-output-to-level-input wiring takes effect within the same tick, along
-    a graph with no cycles; any cycle passes through component-state and is
-    delayed one tick (Lustre's pre). This fits games, embedded systems and
-    shaders.
-  - NEST+ <- INTERLEAVED LOCKSTEP: from outside, a lockstep group is one
-    component, so systems are lockstep islands inside an interleaved sea.
-    Examples: a lockstep game simulation inside interleaved networking; a
-    microcontroller control loop alongside interleaved comms.
+    a graph with no cycles; any cycle passes through state and is delayed one
+    tick (Lustre's pre). The wiring is fixed when the group is built; things
+    that come and go, such as a game's entities, are data in state. This fits
+    games, embedded systems and shaders.
+  - CLOSURE+ <- INTERLEAVED LOCKSTEP ROUTE: a group is a machine, under either
+    operator, which is what lets the design apply to any subsystem. A lockstep
+    group is one by construction. An interleaved group is one whose state holds
+    its members' states and one mailbox per member, whose edge-inputs are its
+    members' edge-inputs tagged by route, and whose level-output is its members'
+    level-outputs keyed by route. An edge-output that a member addresses to
+    another member is appended to that member's mailbox; any other leaves the
+    group tagged with its route.
+  - SCHEDULE+ <- CLOSURE PURE_STEP: which member next takes the head of its
+    mailbox is an edge-input to the group, supplied from outside. The group's
+    step-fn is then deterministic, a replay-trace records the schedule, and
+    TRACE_EQUIV, which quantifies over every input sequence, covers every
+    schedule, as IOA's interleaving semantics does. Declined alternative: a
+    fixed delivery policy inside the group, which hides every other schedule
+    from checking. Such a policy is a small machine upstream that emits the
+    schedule.
+  - NEST+ <- CLOSURE: both operators yield a machine, so they nest in either
+    order to any depth. Examples: a lockstep game simulation inside interleaved
+    networking; a microcontroller control loop alongside interleaved comms.
   - WIRING+: wiring declared once replaces TEA's hand-written wrapping of child
     messages
   - ROUTE+ <- WIRING DATA_PORTS: wiring attaches a route, a first-order tag or
@@ -127,9 +155,15 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
   - OWNED_RESOURCE+ <- LEVEL_IDENTITY SPEC_RESOURCE: a resource whose lifetime
     tracks a level-output (a GPU device behind a render pass, a socket behind a
     subscription) is owned by that level-output's reconciliation: created when
-    the level-output first appears, released when it disappears. component-state
-    holds a comparable description of the resource and never the resource
-    itself.
+    the level-output first appears, released when it disappears. state holds a
+    comparable description of the resource and never the resource itself.
+  - MEMBERSHIP+ <- OWNED_RESOURCE LEVEL_IDENTITY CLOSURE: a member that an
+    interleaved group creates at run time is a resource owned by a level-output
+    of the group: the set of members that should be running, each a description
+    plus a route. A member starts through init-fn when its description appears
+    and stops when it disappears, and a restart re-derives the set. Work that
+    runs once and reports back is no member: it is a tagged edge-output
+    (REQ_RESP).
   - RESTART_SPLIT+ <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
     meaning, not an optimization. After a restart, the runtime re-derives and
     re-applies level-outputs and never replays edge-outputs. BEAM, though built
@@ -146,7 +180,7 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     Level-outputs: draw list or scene graph and audio mix, interpolated at α
     (the fraction of the way between ticks). 3D programming fits the same way.
   - MAP_SHADER+: shaders are the level-only special case. A fragment shader is a
-    pure project-fn over uniforms and varyings; a compute-shader ping-pong is a
+    pure view-fn over uniforms and varyings; a compute-shader ping-pong is a
     step-fn with no edge-inputs.
   - SHADER_PARALLEL+ <- MAP_SHADER: having no edge ports removes ordering
     constraints at the shader's I/O boundary. The parallelism itself comes from
@@ -158,25 +192,26 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     Level-inputs: environment variables, tty size. Edge-outputs: stdout lines,
     file writes, exit code. Level-outputs: TUI screen, progress bar. Plain
     stdout is an edge-output; a TUI screen is a level-output.
-  - MAP_BEAM+: edge-inputs: messages, timeouts, DOWN notices. Level-inputs:
-    reads of ETS and persistent_term, made inline inside callbacks, so a trace
-    of messages cannot replay them. Edge-outputs: sends, spawn. Level-outputs:
-    timer and pubsub interest.
+  - MAP_BEAM+ <- MEMBERSHIP: edge-inputs: messages, timeouts, DOWN notices.
+    Level-inputs: reads of ETS and persistent_term, made inline inside
+    callbacks, so a trace of messages cannot replay them. Edge-outputs: sends,
+    and the spawn of a one-shot task. Level-outputs: timer and pubsub interest,
+    and a supervisor's child specs.
 - TEA_RELATION+ <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
   - TEA_VOCAB+ <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
-    update function is step-fn, Model is component-state, Msg is edge-input, Cmd
-    is edge-output, and view and subscriptions are level-outputs.
+    update function is step-fn, Model is state, Msg is edge-input, Cmd is
+    edge-output, and view and subscriptions are level-outputs.
   - TEA_GAP: TEA has no level-inputs. Values like window size and current time
     arrive as messages, from subscriptions or tasks.
   - TEA_SUBSUMED+ <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_GAP: TEA is the
-    edge-input-only special case of this design: one component whose view and
+    edge-input-only special case of this design: one machine whose view and
     subscriptions are level-outputs.
   - TEA_TREE+ <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
     map and batch over commands and subscriptions, is composition inside one
-    component: the parent's step-fn calls the child's, and there is one queue.
-    It is neither lockstep (the children do not advance together) nor
-    interleaved (a child has no queue or address of its own). WIRING and ROUTE
-    do by declaration what map does by hand.
+    machine: the parent's step-fn calls the child's, and there is one queue. It
+    is neither lockstep (the children do not advance together) nor interleaved
+    (a child has no queue or address of its own). WIRING and ROUTE do by
+    declaration what map does by hand.
   - D4_IS_LEVEL_INPUT+ <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
     open question D4 (is a synchronous read like the clock a command with a
     reply, or something lighter) is this design's choice between a level-input
@@ -185,12 +220,11 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     reaches `update` one message later. A level-input is the "something
     lighter", and under LEVEL_INPUT_ENCODING the clock is one.
 - CONTRACT+ <- IO COMPOSE RECONCILIATION: the spec is a list of runtime and
-  component rules, and conformance is checked by replay -- ontology:
-  replay-trace, conformance
-  - RUNTIME_RULES+ <- CONTRACT: what a runtime promises each component --
+  machine rules, and conformance is checked by replay -- ontology: replay-trace,
+  conformance
+  - RUNTIME_RULES+ <- CONTRACT: what a runtime promises each machine --
     ontology: nested-reply, in-flight, incarnation
-    - SERIAL+: step-fn runs serially per component, never concurrently with
-      itself
+    - SERIAL+: step-fn runs serially per machine, never concurrently with itself
     - NESTED_REPLY+ <- SERIAL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: a reply that
       arrives while a step-fn call is running (a nested-reply, from an
       interpreter that answers synchronously) is queued as an edge-input and
@@ -208,87 +242,93 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
       fire-and-forget edge-output reports nothing. A runtime restart can leave
       an in-flight edge-output's fate unknown, and NO_REPLAY governs that case.
     - FAIL_POLICY+ <- SERIAL RESTART_SPLIT SPEC_D3: a step-fn that throws is a
-      defect, and the runtime's response is fail-stop. The component stops at
-      its last good component-state, its level-outputs are withdrawn, its queued
-      edge-inputs are dropped, and the error is recorded where an adapter cannot
-      swallow it. Whether to restart is the supervisor's separate decision, and
-      a restart goes through init-fn (RESTART_SPLIT). Dropping the queue is the
-      one place EDGE_LEVEL's exactly-once yields: across a failure an edge-input
-      is delivered at most once, as a BEAM process's mailbox dies with it. An
+      defect, and the runtime's response is fail-stop. The machine stops at its
+      last good state, its level-outputs are withdrawn, its queued edge-inputs
+      are dropped, and the error is recorded where an adapter cannot swallow it.
+      Whether to restart is the supervisor's separate decision, and a restart
+      goes through init-fn (RESTART_SPLIT). Dropping the queue is the one place
+      EDGE_LEVEL's exactly-once yields: across a failure an edge-input is
+      delivered at most once, as a BEAM process's mailbox dies with it. An
       effect that fails expectedly, such as a rejected request, is an edge-input
       the interpreter makes. The TEA spec's spikes recommend fail-stop for the
       unexpected throw; it is the only candidate they built in both languages.
     - LATE_REPLY+ <- EDGE_OUTPUT_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
       drops a reply that has no live recipient: a second reply to one
-      correlation-tag, a reply to a component that has stopped, and a reply
-      addressed to an earlier incarnation of a restarted component. A restart
-      goes through init-fn, so no correlation-tag survives it, and the runtime
-      tells incarnations apart so that an old reply cannot match a new tag.
-      Every loop the TEA spikes built needed such drops, in both languages.
+      correlation-tag, a reply to a machine that has stopped, and a reply
+      addressed to an earlier incarnation of a restarted machine. A restart goes
+      through init-fn, so no correlation-tag survives it, and the runtime tells
+      incarnations apart so that an old reply cannot match a new tag. Every loop
+      the TEA spikes built needed such drops, in both languages.
     - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: two questions about an in-flight
-      edge-output of a live component. May the component cancel it? The TEA
-      spec's open decision recommends cancel functions, against a library that
-      runs every command to completion. And how does the component learn that a
+      edge-output of a live machine. May the machine cancel it? The TEA spec's
+      open decision recommends cancel functions, against a library that runs
+      every command to completion. And how does the machine learn that a
       correlation-tag will never be answered: by its own timeout, which needs
       nothing new, or by a runtime guarantee that every tagged edge-output gets
       an outcome, which EDGE_OUTPUT_ORDER states and no interpreter that hangs
       can honor?
-    - CONVERGE+ <- LEVEL_IDENTITY: level-outputs converge to project-fn applied
-      to the current component-state and level-input, and intermediate values
-      may be skipped. A level-output can change with the level-input alone, as
-      time-interpolated rendering does. Convergence is judged by LEVEL_IDENTITY.
+    - CONVERGE+ <- LEVEL_IDENTITY: level-outputs converge to view-fn applied to
+      the current state and level-input, and intermediate values may be skipped.
+      A level-output can change with the level-input alone, as time-interpolated
+      rendering does. Convergence is judged by LEVEL_IDENTITY.
     - NO_REPLAY+ <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
+    - RULE_HOMES+ <- CLOSURE PUMP: each rule is kept in one of two places. The
+      pump keeps SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER and
+      FAIL_POLICY. An interleaved group, which to its members is part of the
+      runtime, keeps routing, mailbox order and LATE_REPLY inside its own
+      step-fn, where MACHINE_CONF checks them by exact replay. Strongest
+      disconfirmer: a spike in which incarnations cannot be told apart from
+      group state.
   - CONFORMANCE+ <- CONTRACT: how an implementation is checked against the rules
-    -- ontology: reference-component, trace-suite
+    -- ontology: reference-machine, trace-suite
     - REPLAY_TRACE+ <- DATA_PORTS: a replay-trace is a language-neutral JSON
       sequence of (edge-input, level-input, [edge-output], hash(level-output))
       records, one per step-fn call. DATA_PORTS makes every one of these values
       hashable and serializable.
-    - TRACE_EQUIV+ <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: two components are
+    - TRACE_EQUIV+ <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: two machines are
       equivalent if they produce the same edge-outputs and level-output hashes
       on every input sequence. A trace-suite samples that relation. For a
-      component built from the sibling kernel's combinators it can be proved;
-      for any other it can be property-tested over generated input sequences
+      machine built from the sibling kernel's combinators it can be proved; for
+      any other it can be property-tested over generated input sequences
       (Hypothesis, Plausible).
-    - COMPONENT_CONF+ <- REPLAY_TRACE PURE_STEP ROLLBACK FLOAT_REPLAY: a
-      component conforms if replaying a replay-trace reproduces its edge-outputs
-      and level-output hashes exactly
+    - MACHINE_CONF+ <- REPLAY_TRACE PURE_STEP ROLLBACK FLOAT_REPLAY: a machine
+      conforms if replaying a replay-trace reproduces its edge-outputs and
+      level-output hashes exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
-      trace-suite of reference-components, it produces replay-traces that
-      satisfy SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER,
-      FAIL_POLICY, LATE_REPLY, CONVERGE and NO_REPLAY
+      trace-suite of reference-machines, it produces replay-traces that satisfy
+      SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER, FAIL_POLICY,
+      LATE_REPLY, CONVERGE and NO_REPLAY
     - FLOAT_REPLAY+: floating point that differs across platforms breaks
       bit-exact replay, and hash(level-output) admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
       binary), or hashes taken over quantized values.
     - TRACE_SIZE+: high-rate level-inputs bloat replay-traces. Record a
-      level-input only when step-fn or project-fn reads it, which requires an
+      level-input only when step-fn or view-fn reads it, which requires an
       instrumented accessor for level-inputs.
   - PORTING+ <- CONTRACT: what a conforming runtime needs from a host language
-    - C_BINDING+: in C, component-state is a struct and step-fn takes a pointer
-      to it. Edge-outputs go into a fixed buffer the caller supplies, and
-      edge-inputs and edge-outputs are tagged unions. The tagged unions are the
-      type-safety loss PORTABLE allows.
-    - LINEAR: a step-fn that mutates component-state in place is still a
-      function from old component-state to new, provided nothing keeps a
-      reference to the old one
+    - C_BINDING+: in C, state is a struct and step-fn takes a pointer to it.
+      Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
+      and edge-outputs are tagged unions. The tagged unions are the type-safety
+      loss PORTABLE allows.
+    - LINEAR: a step-fn that mutates state in place is still a function from old
+      state to new, provided nothing keeps a reference to the old one
     - BOUNDED_OUTPUT+ <- C_BINDING: a cap on edge-outputs per step-fn call means
       no heap allocation and analyzable worst-case execution time, which
       embedded systems need
-    - SNAPSHOT_OPT+ <- LINEAR: large component-state forces in-place updates,
-      which conflicts with rollback and time-travel debugging, so the spec names
+    - SNAPSHOT_OPT+ <- LINEAR: large state forces in-place updates, which
+      conflicts with rollback and time-travel debugging, so the spec names
       snapshotting as an optional capability
 - KERNEL_RELATION+ <- COMPOSE CONFORMANCE TEA_RELATION: how this design meets
   the sibling Lean kernel, which proves facts about lockstep machines --
   ontology: kernel-term
   - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE KERNEL_SYNC: a lockstep group
-    over finite types is a kernel-term: its wiring is `seq` and `par`, its
-    component-state a `loopD` register, its step-fn an `arr`, and the group
-    normalizes to one register around one pure function. For those groups the
-    kernel is the proved core. A group with unbounded component-state has the
-    same shape and none of the proofs (FINITE_GAP). Nothing in the kernel is the
-    interleaved layer's: `seq` and `par` advance both parts within one tick.
+    over finite types is a kernel-term: its wiring is `seq` and `par`, its state
+    a `loopD` register, its step-fn an `arr`, and the group normalizes to one
+    register around one pure function. For those groups the kernel is the proved
+    core. A group with unbounded state has the same shape and none of the proofs
+    (FINITE_GAP). Nothing in the kernel is the interleaved layer's: `seq` and
+    `par` advance both parts within one tick.
   - CYCLE_UNWRITABLE+ <- CYCLE_CHECK KERNEL_FEEDBACK: the kernel is the instance
     of CYCLE_CHECK's single feedback form: its only feedback constructor
     includes the register, so a cycle without delay cannot be written. A
@@ -296,13 +336,13 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     delayed one tick" hold by construction.
   - EDGE_AS_OPTION+ <- LOCKSTEP KERNEL_TYPES KERNEL_ABSENT: in lockstep, an edge
     port is a sum type, absent or present on each tick, and a level port is a
-    plain value. Components are then terms over sums and products, with no new
+    plain value. Machines are then terms over sums and products, with no new
     kernel constructor. The kernel's background already builds zero-or-many
     outputs this way. One occurrence per tick is what a sum carries; several
     need a list type, which the finite kernel lacks (FINITE_GAP).
-  - FINITE_GAP?: how does a component with unbounded state (pending requests,
+  - FINITE_GAP?: how does a machine with unbounded state (pending requests,
     strings, maps) relate to a kernel whose types are finite? An answer would
-    state which part of a component the kernel can carry (a finite control
+    state which part of a machine the kernel can carry (a finite control
     skeleton, with the unbounded data outside it) and which proofs survive the
     split. A candidate answer is an extended finite state machine (EFSM): the
     kernel holds a finite control skeleton, and the unbounded data lives outside
@@ -310,25 +350,24 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     data) and actions (kernel outputs that name data updates). Proofs then cover
     the control skeleton for every data value the guards abstract.
   - SOUND_PASSES+ <- KERNEL_AS_LOCKSTEP KERNEL_PASS KERNEL_DECEQ: an optimizer
-    pass over lockstep components carries a proof that it preserves TRACE_EQUIV,
+    pass over lockstep machines carries a proof that it preserves TRACE_EQUIV,
     because it is a kernel pass. This is stronger than the sampled conformance
     of TRACE_EQUIV, and available to the kernel-term fragment only. An external
     optimizer joins by having its result confirmed by the kernel's equivalence
-    checker (proved correct), which is feasible only for components of small
+    checker (proved correct), which is feasible only for machines of small
     state.
   - SUBSTITUTION+ <- KERNEL_CONGRUENCE TRACE_EQUIV: in the kernel fragment,
-    replacing a component by a TRACE_EQUIV one, anywhere inside a lockstep
-    composition, preserves the composition's TRACE_EQUIV. A component is then
+    replacing a machine by a TRACE_EQUIV one, anywhere inside a lockstep
+    composition, preserves the composition's TRACE_EQUIV. A machine is then
     checked once and holds in every lockstep context. Nothing here shows the
     same for interleaved composition (INTERLEAVED_AS_SCHEDULED).
-  - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EDGE_AS_OPTION INTERLEAVED: can
-    interleaved composition be written as a kernel-term? The sketch: components
-    sit in a lockstep `par`, each edge port is a sum (EDGE_AS_OPTION), and an
-    extra scheduler input chooses which component sees its edge-input on a tick
-    and which sees an absence. TRACE_EQUIV, which quantifies over every input
-    sequence, then quantifies over every schedule, as IOA's interleaving
-    semantics does. An answer would be a two-component example written this way,
-    with the commutation law of two independent components proved.
+  - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EDGE_AS_OPTION CLOSURE SCHEDULE:
+    can an interleaved group over finite types be written as a kernel-term?
+    CLOSURE and SCHEDULE make it a machine over host types. The kernel sketch:
+    members sit in a lockstep `par`, each edge port is a sum (EDGE_AS_OPTION),
+    and the schedule input chooses which member sees its edge-input on a tick
+    and which sees an absence. An answer would be a two-member group written
+    this way, with the commutation law of two independent members proved.
   - CAUSAL_PREFIX+ <- REPLAY_TRACE KERNEL_CAUSAL: the kernel proves that one
     output is produced per input and that the first k outputs depend only on the
     first k inputs. For a replay-trace this means one record per step-fn call,
@@ -341,7 +380,7 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     delay-shifted equivalence as open (KERNEL_TIMING). An answer would define
     the coarser relation (equality after dropping skipped or repeated level
     values) and show it is a congruence for lockstep composition.
-  - KERNEL_ORACLE+ <- KERNEL_EXEC TRACE_EQUIV: for a component written as a
+  - KERNEL_ORACLE+ <- KERNEL_EXEC TRACE_EQUIV: for a machine written as a
     kernel-term, the kernel's executable `run` is a reference for its
     replay-traces. An implementation in Python or C is checked by feeding
     generated input sequences to both and comparing outputs, with no
@@ -350,16 +389,16 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     kernel has not written (its exporters are deferred).
   - FINITE_CODEGEN? <- EDGE_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
     kernel-term compile mechanically to C_BINDING's shape? The normal form is
-    one register around one pure function over finite types, so component-state
-    is an enumeration, step-fn a case analysis, and edge-outputs are bounded by
+    one register around one pure function over finite types, so state is an
+    enumeration, step-fn a case analysis, and edge-outputs are bounded by
     construction (BOUNDED_OUTPUT holds for free). An answer would be a generated
-    C component that passes the same trace-suite as a hand-written Python one,
-    and reports its size, because normalizing multiplies state spaces.
+    C machine that passes the same trace-suite as a hand-written Python one, and
+    reports its size, because normalizing multiplies state spaces.
   - RULES_AS_TRACE_PREDICATES? <- RUNTIME_RULES REPLAY_TRACE KERNEL_EXEC: can
     the runtime rules (SERIAL, NESTED_REPLY, EDGE_OUTPUT_ORDER, NO_REPLAY) be
     stated as predicates over replay-traces, in Lean or in a small checker, so
     that the spec's runtime half has a formal checker as well? The rules concern
-    a runtime's behavior around components, which the kernel does not model; a
+    a runtime's behavior around machines, which the kernel does not model; a
     trace is a plain list of records, so the predicates are definable. An answer
     would be SERIAL and EDGE_OUTPUT_ORDER written as predicates and one runtime
     trace checked against them.
@@ -384,30 +423,30 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
       `Mealy/Laws.lean` and the congruence proofs never enumerate a type
       (KERNEL_LAWS_GENERIC), so they should port unchanged. Not tried.
     - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
-      front-runner. TEA_ALT stands on a separate, thin basis: a component is
-      init-fn, step-fn and project-fn over host types, with edge and level
-      ports, effects as data (DATA_PORTS), the runtime rules, and trace
-      equivalence defined as the kernel defines it, by agreement on every input
-      sequence. A bridge takes a component whose types are finite to a
-      kernel-term, so SOUND_PASSES and SUBSTITUTION cover that fragment. The
-      kernel's own precedent is nondeterminism, which stays out as a sibling
-      library with its own term type and a function into the core
-      (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
-      statement over unbounded types, which this basis can state and the kernel
-      as it stands cannot. The kernel's proofs stay intact.
+      front-runner. TEA_ALT stands on a separate, thin basis: a machine is
+      init-fn, step-fn and view-fn over host types, with edge and level ports,
+      effects as data (DATA_PORTS), the runtime rules, and trace equivalence
+      defined as the kernel defines it, by agreement on every input sequence. A
+      bridge takes a machine whose types are finite to a kernel-term, so
+      SOUND_PASSES and SUBSTITUTION cover that fragment. The kernel's own
+      precedent is nondeterminism, which stays out as a sibling library with its
+      own term type and a function into the core (KERNEL_NONDET). TEA_ALT's
+      validity is an embedding of TEA programs, a statement over unbounded
+      types, which this basis can state and the kernel as it stands cannot. The
+      kernel's proofs stay intact.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them
-  - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV COMPONENT_CONF
+  - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV MACHINE_CONF
     MC_TOOLS: FORMAL's "highly amenable" is met in three grades, each cheaper
-    and promising less. Proved: kernel-term components (SOUND_PASSES,
-    SUBSTITUTION). Checked: any component, by exhaustive or property-based
-    exploration against a model (MC_TOOLS, TLA+). Sampled: any component or
-    runtime, by trace-suite conformance (COMPONENT_CONF). A claim about this
+    and promising less. Proved: kernel-term machines (SOUND_PASSES,
+    SUBSTITUTION). Checked: any machine, by exhaustive or property-based
+    exploration against a model (MC_TOOLS, TLA+). Sampled: any machine or
+    runtime, by trace-suite conformance (MACHINE_CONF). A claim about this
     design says which grade it holds at. This answers FORMAL for the whole
     design without claiming proofs the kernel cannot give (FINITE_GAP,
     INTERLEAVED_AS_SCHEDULED, TIMING_RELATIONS).
-  - SPECCED_PROOF+ <- COMPONENT_CONF RUNTIME_CONF KERNEL_ORACLE: SPECCED is met
-    by COMPONENT_CONF and RUNTIME_CONF, in the same shape as the CommonMark spec
+  - SPECCED_PROOF+ <- MACHINE_CONF RUNTIME_CONF KERNEL_ORACLE: SPECCED is met by
+    MACHINE_CONF and RUNTIME_CONF, in the same shape as the CommonMark spec
     tests
   - PORTABLE_PROOF+ <- C_BINDING SPECCED_PROOF: one replay-trace suite passing
     on both a Python and a C runtime demonstrates PORTABLE. The two sit at
@@ -416,10 +455,10 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     - PORTABLE_FROM_TEA_ALT+ <- TEA_ALT_PROOF PORTABLE_PROOF KERNEL_NO_EXPORT:
       solving TEA_ALT supplies PORTABLE's design but not its proof. A TEA_ALT
       design that fixes data-only ports and a language-neutral replay-trace spec
-      reduces PORTABLE to writing one runtime and translating components per
+      reduces PORTABLE to writing one runtime and translating machines per
       language. It supplies neither the runtimes nor the translations. Lowering
       kernel-terms to transistors is a different target: it covers finite
-      components only, and no exporter exists (KERNEL_NO_EXPORT), so it is not
+      machines only, and no exporter exists (KERNEL_NO_EXPORT), so it is not
       evidence for PORTABLE in Python, TS and C.
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
     demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
@@ -433,20 +472,21 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
     checking of real code. The sibling kernel is a proved instance for the
-    lockstep fragment. V0_PLAN's checked component carries the demonstration to
+    lockstep fragment. V0_PLAN's checked machine carries the demonstration to
     this design.
-  - V0_PLAN+ <- V0_EXISTENCE: the minimal version zero has four parts, one per
-    attribute:
+  - V0_PLAN+ <- V0_EXISTENCE PUMP CLOSURE: the minimal version zero has four
+    parts, one per attribute:
     - a one-page spec plus the replay-trace schema (SPECCED)
-    - an interleaved runtime in Python and a lockstep, no-malloc runtime in C,
-      passing the same replay-trace suite (PORTABLE)
-    - one small component, such as a debounced button with a timeout, run on
-      both runtimes and checked with Hypothesis or TLA+ (FORMAL)
+    - a pump in Python and a no-malloc pump in C, each running one interleaved
+      group and one lockstep group against the same replay-trace suite
+      (PORTABLE)
+    - one small machine, such as a debounced button with a timeout, run on both
+      runtimes and checked with Hypothesis or TLA+ (FORMAL)
     - a reimplementation of Elm's counter-plus-HTTP example (TEA_ALT)
 - LITERATURE: published work this design leans on, proper nouns last --
   ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io, efsm
   - IOA: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
-    interleaved components
+    interleaved machines
   - SCADE: SCADE, built on Lustre, has a code generator qualified under DO-178C
     for avionics
   - P_LANG: the P language is used for production protocols and drivers at
@@ -464,6 +504,10 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
 - SIBLING_WORK: what two other efforts in this repository established, read from
   their prose on 2026-12-02 (paths relative to `docs/dev/`) -- ontology:
   tea-spec, mealy-kernel
+  - KERNEL_IMPORT: every `KERNEL_` label cited in this ledger is defined in
+    `mealy-machine-discussion/claims.md`, which the kernel's own agent keeps
+    current. This ledger restates none of them; read the claim there before
+    relying on it.
   - SPEC_SERIAL: `SPEC.md` F8: messages are processed one at a time, in dispatch
     order, with no re-entrancy; subscriptions are reconciled, and `render` is
     called, only once the queue is empty
@@ -506,60 +550,3 @@ kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
     resource is recommended (agent-signed): it is the only one coded that leaks
     nothing on `stop`, and its one cost is that a user of the resource reaches
     it by name only.
-  - KERNEL_CORE: `mealy-machine-discussion/docs/decisions.md` D-002, D-003 and
-    `Mealy/Term.lean`: the kernel's terms are built from `arr`, `seq`, `par` and
-    `loopD`, and every term normalizes to one `loopD` around one `arr`
-    (`normalize_correct`, proved, `Mealy/Normalize.lean`)
-  - KERNEL_ABSENT: `mealy-machine-discussion/docs/background.md` section 6: zero
-    or many outputs per input are built with an output type that has a "nothing"
-    value
-  - KERNEL_SYNC: `Mealy/Semantics.lean`: one `step` takes an input and a state
-    and returns an output and a next state. `seq` feeds the first part's output
-    to the second within the same tick, and `par` advances both parts on every
-    tick, so the kernel has synchronous composition only
-  - KERNEL_FEEDBACK: D-003: there is no bare `loop` or `delay`; delay is `loopD`
-    around a swap, so a combinational cycle cannot be written and the semantics
-    needs no fixpoint
-  - KERNEL_TYPES: D-004 and D-014: types are finite (`unit`, `sum`, `prod`), by
-    the owner's ruling that the goal is general facility in reasoning and
-    hardware is its extreme case
-  - KERNEL_FN_DATA: D-005: the pure parts of a machine are data (`Fn`), not host
-    closures, so they can be inspected, compared and costed
-  - KERNEL_EQUIV: D-007: equality of machines is trace equivalence, for every
-    input list, with bisimulation as a proof technique
-  - KERNEL_PASS: D-010: an optimizer pass bundles a rewrite with a proof that it
-    preserves trace equivalence (`Mealy/Opt.lean`). `lake build` passes on Lean
-    4.36.0 with every law in `Mealy/Laws.lean` proved. The `sorry`s left are
-    definitions: the passes `dropDeadReg` and `minimize`, and two exporters.
-  - KERNEL_CONGRUENCE: `Mealy/Equiv.lean`: trace equivalence is an equivalence
-    relation and a congruence for `seq`, `par` and `loopD`, proved through
-    bisimulation (`bisim_iff_traceEq`)
-  - KERNEL_LAWS_GENERIC: `Mealy/Semantics.lean` and `Mealy/Laws.lean` contain no
-    use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and `Mealy/Equiv.lean` first
-    uses one at `decEq`, after the bisimulation and congruence theorems. Every
-    law is proved by exhibiting a map between state types and simplifying
-    `step`. Finiteness is used by `Fn.ofFun`, `normalize` and `decEq` only.
-  - KERNEL_CAUSAL: `Mealy/Semantics.lean`: `run_length`, one output per input,
-    and `run_causal`, equal input prefixes give equal output prefixes, are
-    proved
-  - KERNEL_DECEQ: `Mealy/Equiv.lean`: `decEq` decides trace equivalence by
-    exploring reachable pairs of states, with a fuel bound of the product of the
-    two state sizes. Its correctness theorem `decEq_correct` is proved, and
-    `Pass.checked` rests on it
-  - KERNEL_TIMING: `docs/decisions.md` O-001: equivalence that shifts timing, as
-    Moore/Mealy conversion and registered outputs do, needs a second relation
-    and is open
-  - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
-    state type, initial state and step function, with no streams, so `run`
-    executes on finite input lists and doubles as the simulator. `docs/laws.md`
-    records `Mealy/Example.lean` printing the example's trace
-  - KERNEL_LAZY: D-009: `normalize` multiplies component state spaces, so passes
-    work on factored terms and normalization is for proofs and export
-  - KERNEL_NONDET: D-011: the kernel is deterministic; nondeterminism, if
-    needed, is a sibling library with its own term type and a `determinize`
-    function into the core
-  - KERNEL_NO_EXPORT: D-013 and `Mealy/`: exporters (to hardware or elsewhere)
-    are deferred, and the modules `Ty`, `Fn`, `Term`, `Derived`, `Semantics`,
-    `Equiv`, `Laws`, `Normalize`, `Opt` and `Example` include none. D-014
-    removed the kernel's `bit` and `nand` so as not to commit it to circuits,
-    with a backend free to lay a `sum` out in bits

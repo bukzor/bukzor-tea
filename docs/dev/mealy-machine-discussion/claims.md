@@ -1,0 +1,83 @@
+# Claim ledger: what the Mealy kernel offers its consumers
+
+> [!DRAFT] seeded 2026-12-02 by the generalized-MVC session, from its own
+> reading of this project; vetoable. From here on the kernel's agent owns this
+> file.
+
+Notation: `Skill(llm-claims)`. Paths are relative to this directory.
+
+This is the one place other work reads the kernel's facts from.
+`../claims.kb/generalized-mvc.md` cites these labels and restates none of them,
+so a claim that goes stale here misleads its readers there.
+
+- Update a claim in the same commit as the change that affects it: a theorem
+  proved or weakened, a `sorry` added or removed, a definition a consumer could
+  name renamed or removed, a decision in `docs/decisions.md` added or reversed.
+- Keep a label once issued. A claim that stops being true is rewritten under the
+  same label, or struck (`~~LABEL~~`) with what replaced it.
+- A claim says what is built, with the check that shows it. Plans and work in
+  flight stay in their plan files.
+- Not here: the status of each law (`docs/laws.md`), or the reasons for a
+  decision (`docs/decisions.md`). Point at them.
+
+- KERNEL_CORE: `docs/decisions.md` D-002, D-003 and `Mealy/Term.lean`: the
+  kernel's terms are built from `arr`, `seq`, `par` and `loopD`, and every term
+  normalizes to one `loopD` around one `arr` (`normalize_correct`, proved,
+  `Mealy/Normalize.lean`)
+- KERNEL_ABSENT: `docs/background.md` section 6: zero or many outputs per input
+  are built with an output type that has a "nothing" value
+- KERNEL_SYNC: `Mealy/Semantics.lean`: one `step` takes an input and a state and
+  returns an output and a next state. `seq` feeds the first part's output to the
+  second within the same tick, and `par` advances both parts on every tick, so
+  the kernel has synchronous composition only
+- KERNEL_FEEDBACK: D-003: there is no bare `loop` or `delay`; delay is `loopD`
+  around a swap, so a combinational cycle cannot be written and the semantics
+  needs no fixpoint
+- KERNEL_TYPES: D-004 and D-014: types are finite (`unit`, `sum`, `prod`), by
+  the owner's ruling that the goal is general facility in reasoning and hardware
+  is its extreme case
+- KERNEL_FN_DATA: D-005: the pure parts of a machine are data (`Fn`), not host
+  closures, so they can be inspected, compared and costed
+- KERNEL_EQUIV: D-007: equality of machines is trace equivalence, for every
+  input list, with bisimulation as a proof technique
+- KERNEL_PASS: D-010: an optimizer pass bundles a rewrite with a proof that it
+  preserves trace equivalence (`Mealy/Opt.lean`). `fuseArr` is proved directly.
+  `dropDeadReg` and `minimize` are sound by a `decEq` check on their result
+  (`Pass.checked`), not by a proof of the rewrite. -- certified(lake build, Lean
+  4.36.0, 2026-12-02: passes, no `sorry` warning)
+- KERNEL_CONGRUENCE: `Mealy/Equiv.lean`: trace equivalence is an equivalence
+  relation and a congruence for `seq`, `par` and `loopD`, proved through
+  bisimulation (`bisim_iff_traceEq`) -- certified(lake build)
+- KERNEL_LAWS_GENERIC: `Mealy/Semantics.lean` and `Mealy/Laws.lean` contain no
+  use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and `Mealy/Equiv.lean` first uses
+  one at `decEq`, after the bisimulation and congruence theorems. Every law is
+  proved by exhibiting a map between state types and simplifying `step`.
+  Finiteness is used by `Fn.ofFun`, `normalize` and `decEq` only. --
+  certified(grep -c -E 'elems|card|ofFun' Mealy/Semantics.lean Mealy/Laws.lean:
+  0 and 0)
+- KERNEL_CAUSAL: `Mealy/Semantics.lean`: `run_length`, one output per input, and
+  `run_causal`, equal input prefixes give equal output prefixes, are proved --
+  certified(lake build)
+- KERNEL_DECEQ: `Mealy/Equiv.lean`: `decEq` decides trace equivalence by
+  exploring reachable pairs of states, with a fuel bound of the product of the
+  two state sizes. Its correctness theorem `decEq_correct` is proved, and
+  `Pass.checked` rests on it -- certified(lake build)
+- KERNEL_TIMING: `docs/decisions.md` O-001: equivalence that shifts timing, as
+  Moore/Mealy conversion and registered outputs do, needs a second relation and
+  is open
+- KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
+  state type, initial state and step function, with no streams, so `run`
+  executes on finite input lists and doubles as the simulator. `docs/laws.md`
+  records `Mealy/Example.lean` printing the example's trace
+- KERNEL_LAZY: D-009: `normalize` multiplies machine state spaces, so passes
+  work on factored terms and normalization is for proofs and export
+- KERNEL_NONDET: D-011: the kernel is deterministic; nondeterminism, if needed,
+  is a sibling library with its own term type and a `determinize` function into
+  the core
+- KERNEL_NO_EXPORT: D-013: no exporter exists, to hardware or elsewhere; the
+  stubs in `Mealy/Opt.lean` are a comment. D-014 removed `bit` and `nand` so as
+  not to commit the kernel to circuits, with a backend free to lay a `sum` out
+  in bits
+- KERNEL_TESTED: `MealyTest.lean`: each law of `Mealy/Laws.lean` agrees on 200
+  random cases of 4 input lists each; the seed is not fixed -- certified(lake
+  test, Lean 4.36.0, 2026-12-02: passes)

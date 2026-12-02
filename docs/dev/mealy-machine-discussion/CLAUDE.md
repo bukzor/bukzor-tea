@@ -47,6 +47,10 @@ If the list below no longer matches the repository, update this section first.
 
 ## Where to look
 
+- `claims.md`: what the kernel offers its consumers, as a claim ledger. Other
+  work cites its labels instead of restating them, so update it in the same
+  commit as any change it describes. ([!DRAFT] seeded 2026-12-02 by the
+  generalized-MVC session, vetoable.)
 - `docs/decisions.md`: why it is designed this way; what is settled and what is
   open.
 - `docs/background.md`: what a Mealy machine is, and the theory the kernel rests
