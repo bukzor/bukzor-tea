@@ -104,8 +104,7 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 > [!@bukzor] 2026-12-02, sensatim: proceed by small steps, not monolithic work.
 
-1. State the laws `docs/laws.md` marks as only needing to be written down.
-2. Write `dropDeadReg` and `minimize`.
+1. Write `dropDeadReg` and `minimize` (`gaps.md`).
 
 ## Commands
 

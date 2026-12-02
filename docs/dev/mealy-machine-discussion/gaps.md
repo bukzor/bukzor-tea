@@ -9,8 +9,13 @@ The kernel builds, its laws are proved and tested. Three things are still owed
 `docs/laws.md` and one build directory.
 
 - [x] [prove `decEq_correct`](gaps.kb/2026-12-02-001-deceq-correct.md)
-- [ ] [state, test and prove the owed laws](gaps.kb/2026-12-02-002-owed-laws.md)
-- [ ] `dropDeadReg` and `minimize`: briefed once the first two report.
+- [x] [state, test and prove the owed laws](gaps.kb/2026-12-02-002-owed-laws.md)
+- [ ] [`dropDeadReg`](gaps.kb/2026-12-02-003-drop-dead-reg.md)
+- [ ] [`minimize`](gaps.kb/2026-12-02-004-minimize.md)
+
+Both passes take the cheap road to soundness that `decEq_correct` opened: an
+untrusted rewrite, kept only where `decEq` confirms it. A direct proof of the
+rewrite can replace the check later without changing the pass's type.
 
 ## Success criteria
 
