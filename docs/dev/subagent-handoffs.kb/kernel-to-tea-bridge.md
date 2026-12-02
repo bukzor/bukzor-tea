@@ -45,10 +45,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 
 ## Waves
 
-No unit is briefed yet.
-
-- [ ] Wave 1: the prose spec, with the trace schema and the example stated in it
-      (`/spec/`).
+- [ ] Wave 1: [the prose spec][w1], with the trace schema and the example stated
+      in it (`/spec/`).
 - [ ] Wave 2, in parallel: the Lean libraries for rungs 2, 4, 5 and 6 with the
       trace files (kernel session); the Python binding and its replay harness;
       the TypeScript binding and its replay harness.
@@ -63,3 +61,5 @@ No unit is briefed yet.
 - The Python and TypeScript bindings each replay every trace file exactly.
 - The owner can read the prose spec and the Python, and believes the canvas
   example solves the keyboard problem.
+
+[w1]: kernel-to-tea-bridge.kb/2026-12-02-001-prose-spec.md
