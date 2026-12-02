@@ -1,0 +1,20 @@
+# Closing the gaps
+
+> [!@bukzor] 2026-12-02, sensatim: continue, in small steps.
+
+> [!DRAFT] the route below is agent-authored 2026-12-02, vetoable.
+
+The kernel builds, its laws are proved and tested. Three things are still owed
+(`CLAUDE.md`, "Next steps"). The units run in sequence: they share
+`docs/laws.md` and one build directory.
+
+- [ ] [prove `decEq_correct`](gaps.kb/2026-12-02-001-deceq-correct.md)
+- [ ] [state, test and prove the owed laws](gaps.kb/2026-12-02-002-owed-laws.md)
+- [ ] `dropDeadReg` and `minimize`: briefed once the first two report.
+
+## Success criteria
+
+- `lake build` and `lake test` pass on the pinned toolchain.
+- Every `sorry` that remains is named in `CLAUDE.md` with its obstacle.
+- Every law's status in `docs/laws.md` matches what was run.
+- `prettier --prose-wrap always --check` passes on every `.md` here.

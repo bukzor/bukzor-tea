@@ -1,0 +1,49 @@
+---
+managed-by: Skill(llm-subtask)
+status: open
+blocked-by: []
+required-reading:
+  - gaps.kb/CLAUDE.md
+  - CLAUDE.md
+  - docs/laws.md
+  - Mealy/Equiv.lean
+  - Mealy/Semantics.lean
+---
+
+# Prove `decEq_correct`
+
+**Parent:** <../gaps.md>
+
+## Problem Statement
+
+`Machine.decEq_correct` in `Mealy/Equiv.lean` is `sorry`:
+`decEq m n = true ↔ m ≈ n`. `Pass.checked` in `Mealy/Opt.lean` rests on it.
+Prove it.
+
+`decEq` explores the reachable pairs of states of the two machines. The proof
+needs that the exploration terminates having visited every reachable pair (the
+state types are finite: `Ty.elems`, `Ty.elems_complete`), and that agreement on
+every reachable pair is a bisimulation (`Bisim.sound`, `bisim_iff_traceEq` are
+proved). If `decEq`'s definition makes the proof needlessly hard (fuel, an
+awkward worklist), restate the definition first, in its own commit, keeping its
+behaviour.
+
+Work in small commits: soundness (`= true → ≈`) and completeness (`≈ → = true`)
+are separate results and either alone is worth committing, as a named lemma,
+with `decEq_correct` assembled last. Soundness is the half `Pass.checked` needs.
+
+When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
+
+**Check:** `lake build` and `lake test` pass;
+`#print axioms Mealy.Machine.decEq_correct` shows no `sorryAx`.
+
+**Scope (only these files):** `Mealy/Equiv.lean`, `Mealy/Opt.lean` (the
+`Pass.checked` note only), `docs/laws.md`, this file.
+
+## Steps
+
+## Decisions
+
+## Open Questions
+
+## Final report
