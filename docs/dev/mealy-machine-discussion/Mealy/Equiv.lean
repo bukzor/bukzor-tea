@@ -161,6 +161,101 @@ private theorem countP_lt_of_mono {α : Type} {p q : α → Bool} :
         simp only [List.countP_cons]
         split <;> split <;> simp_all <;> omega
 
+/-- From the pair of states `p`, every input gives equal outputs and leads to a
+    pair in `S`. A list on which this holds everywhere is a bisimulation. -/
+def AgreeStep {a b : Ty} (m n : Machine a b) (S : List (m.stateTy.denote × n.stateTy.denote))
+    (p : m.stateTy.denote × n.stateTy.denote) : Prop :=
+  ∀ x, (m.step x p.1).1 = (n.step x p.2).1 ∧ ((m.step x p.1).2, (n.step x p.2).2) ∈ S
+
+/-- If the loop accepts, the pairs it has seen extend to a list `S` with
+    `AgreeStep` at every member. Invariant: every seen pair is on the frontier
+    or already satisfies `AgreeStep` within `seen`. The fuel hypothesis says
+    the fuel outlasts the rounds: each round adds a pair not seen before, and
+    there are only `elems.length` pairs. -/
+theorem decEqLoop_sound {a b : Ty} {m n : Machine a b} :
+    ∀ fuel frontier seen, decEqLoop m n fuel frontier seen = true →
+      (∀ p ∈ seen, p ∈ frontier ∨ AgreeStep m n seen p) →
+      (Ty.prod m.stateTy n.stateTy).elems.length <
+        (Ty.prod m.stateTy n.stateTy).elems.countP (fun q => decide (q ∈ seen)) + fuel →
+      ∃ S, (∀ p ∈ seen, p ∈ S) ∧ ∀ p ∈ S, AgreeStep m n S p
+  | 0, _, seen, _, _, hfuel => by
+      have := List.countP_le_length (p := fun q => decide (q ∈ seen))
+        (l := (Ty.prod m.stateTy n.stateTy).elems)
+      omega
+  | fuel + 1, frontier, seen, h, hinv, hfuel => by
+      simp only [decEqLoop] at h
+      generalize hnext : (((frontier.flatMap fun p => a.elems.map fun x =>
+          (m.step x p.1, n.step x p.2)).map fun r => (r.1.2, r.2.2)).eraseDups.filter
+          (· ∉ seen)) = next at h
+      have hnew : ∀ q ∈ next, q ∉ seen := by
+        subst hnext; intro q hq; simpa using (List.mem_filter.1 hq).2
+      split at h
+      · next hall =>
+        simp only [List.all_eq_true, List.mem_flatMap, List.mem_map, beq_iff_eq] at hall
+        -- Every frontier pair agrees on every input, and its successors are
+        -- in `seen` or in `next`.
+        have hfront : ∀ p ∈ frontier, ∀ x,
+            (m.step x p.1).1 = (n.step x p.2).1 ∧
+            (((m.step x p.1).2, (n.step x p.2).2) ∈ seen ∨
+             ((m.step x p.1).2, (n.step x p.2).2) ∈ next) := by
+          intro p hp x
+          have hx := Ty.elems_complete a x
+          refine ⟨hall _ ⟨p, hp, x, hx, rfl⟩, ?_⟩
+          by_cases hs : ((m.step x p.1).2, (n.step x p.2).2) ∈ seen
+          · exact .inl hs
+          · refine .inr ?_
+            subst hnext
+            simp only [List.mem_filter, List.mem_eraseDups, List.mem_map, List.mem_flatMap]
+            exact ⟨⟨_, ⟨p, hp, x, hx, rfl⟩, rfl⟩, by simpa using hs⟩
+        split at h
+        · next hemp =>
+          refine ⟨seen, fun _ hp => hp, fun p hp => ?_⟩
+          rcases hinv p hp with hf | hc
+          · intro x
+            obtain ⟨ho, hs | hn⟩ := hfront p hf x
+            · exact ⟨ho, hs⟩
+            · rw [List.isEmpty_iff.1 hemp] at hn
+              exact absurd hn List.not_mem_nil
+          · exact hc
+        · next hne =>
+          obtain ⟨q, hq⟩ := List.exists_mem_of_ne_nil _ (fun e => hne (List.isEmpty_iff.2 e))
+          obtain ⟨S, hS, hcl⟩ := decEqLoop_sound fuel _ _ h
+            (fun p hp => by
+              rcases List.mem_append.1 hp with hn | hs
+              · exact .inl hn
+              · refine .inr ?_
+                rcases hinv p hs with hf | hc
+                · intro x
+                  obtain ⟨ho, hs' | hn'⟩ := hfront p hf x
+                  · exact ⟨ho, List.mem_append_right _ hs'⟩
+                  · exact ⟨ho, List.mem_append_left _ hn'⟩
+                · intro x
+                  exact ⟨(hc x).1, List.mem_append_right _ (hc x).2⟩)
+            (by
+              have hlt := countP_lt_of_mono
+                (l := (Ty.prod m.stateTy n.stateTy).elems)
+                (p := fun r => decide (r ∈ seen))
+                (q := fun r => decide (r ∈ next ++ seen))
+                (fun x _ hx => by simp at hx ⊢; exact .inr hx)
+                q (Ty.elems_complete (.prod m.stateTy n.stateTy) q)
+                (by simp [hq]) (by simpa using hnew q hq)
+              omega)
+          exact ⟨S, fun p hp => hS p (List.mem_append_right _ hp), hcl⟩
+      · simp at h
+
+/-- Soundness: `decEq` accepts only equivalent machines. -/
+theorem decEq_sound {a b : Ty} {m n : Machine a b} (h : decEq m n = true) : m ≈ n := by
+  have hinit := Ty.elems_complete (.prod m.stateTy n.stateTy) (m.init, n.init)
+  obtain ⟨S, hS, hcl⟩ := decEqLoop_sound _ _ _ h (fun p hp => .inl hp) (by
+    have hpos : 0 < (Ty.prod m.stateTy n.stateTy).elems.countP
+        (fun q => decide (q ∈ [(m.init, n.init)])) :=
+      List.countP_pos_iff.2 ⟨_, hinit, by simp⟩
+    have hlen := Ty.elems_length (.prod m.stateTy n.stateTy)
+    simp only [Ty.card] at hlen
+    omega)
+  exact Bisim.sound ⟨fun sm sn => (sm, sn) ∈ S, hS _ (List.mem_singleton_self _),
+    fun sm sn hs x => hcl (sm, sn) hs x⟩
+
 theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n := sorry
 
 end Machine

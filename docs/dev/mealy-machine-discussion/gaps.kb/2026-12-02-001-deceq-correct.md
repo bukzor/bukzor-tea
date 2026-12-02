@@ -45,7 +45,7 @@ When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
 - [x] Completeness: `decEq_complete` (`m ≈ n → decEq m n = true`)
 - [x] Counting helpers: `Ty.elems_length`, a strict-growth lemma for the measure
       of `seen`
-- [~] Soundness: `decEq_sound` (`decEq m n = true → m ≈ n`)
+- [x] Soundness: `decEq_sound` (`decEq m n = true → m ≈ n`)
 - [ ] Assemble `decEq_correct`; update the `Pass.checked` note and
       `docs/laws.md`
 
