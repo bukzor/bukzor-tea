@@ -1,85 +1,134 @@
-# Law catalog
+# Laws
 
-The algebraic laws of the basis, with status. Laws are the rewrite rules of the
-structural optimizer, so each one needs a precise statement, a test, a proof,
-and a known orientation.
+A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
+file is the source of truth for status; the Lean file is the source of truth for
+the exact statement.
 
-**Keep this file in step with the code:** update it in the same change that
-adds, tests, proves or renames a law. Lean names refer to `MealyBasis.lean`
-until it is split (see `project-factorization.md`).
+**No law here has been type-checked, tested, or proved.** The statements were
+written by hand in an uncompiled file. Expect some to need correction once they
+meet the type checker or a random test, which is the purpose of the workflow.
 
-## Status lifecycle
+## Status values
 
-`proposed` → `stated` (in Lean, `sorry`) → `tested` (property test passes; no
-counterexample) → `proved` (compiles, no `sorry`) → `simp` (tagged `@[simp]` or
-added to the rewrite set, with an orientation).
-
-As of 2026-12-02 **nothing has been compiled**, so no law is above `stated`, and
-`Comb.eval_comp` (`rfl`) is unverified.
+| Status  | Meaning                                                                   |
+| ------- | ------------------------------------------------------------------------- |
+| stated  | Written as a theorem with `sorry`. May not type-check.                    |
+| checked | Type-checks on the pinned toolchain.                                      |
+| tested  | Survived property testing. Record the trial count and generator sizes.    |
+| proved  | No `sorry` in the proof or anything it depends on.                        |
+| refuted | A counterexample was found. Keep the entry and record the counterexample. |
 
 ## Notation
 
-`⋙` is `seq`, `⊠` is `par`, `≋` is behavioural equivalence (`BehEq`: equal `run`
-on every finite input list). `lift f` is stateless; `delay c` is the unit delay;
-`fb s c m` is feedback through a delay.
+| Notation      | Meaning                                                        |
+| ------------- | -------------------------------------------------------------- |
+| `m ⟫ n`       | `M.seq m n`: run `m`, feed its output to `n`                   |
+| `m ∥ n`       | `M.par m n`: run both on a pair                                |
+| `arr f`       | lift a pure function `f : Fn a b`                              |
+| `loopD s i f` | feedback through a register of type `s` with initial value `i` |
+| `delay s i`   | `loopD s i (arr swap)`                                         |
+| `m ≈ n`       | trace equivalence: equal outputs on every input list           |
 
-## A. Laws in the skeleton
+`⟫` and `∥` associate to the right, and `∥` binds tighter than `⟫`.
 
-| ID  | Name                            | Statement                                       | Lean name             | Status                       | Rewrite direction / notes                                                                       |
-| --- | ------------------------------- | ----------------------------------------------- | --------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| L1  | Pure evaluation of composition  | `(f.comp g).eval = g.eval ∘ f.eval`             | `Comb.eval_comp`      | stated (by `rfl`, unchecked) | Definitional; not a rewrite rule.                                                               |
-| L2  | Fuse pure stages                | `lift f ⋙ lift g ≋ lift (f.comp g)`             | `lift_comp`           | stated                       | Left → right. Always cost-reducing (one stage, no extra wires).                                 |
-| L3  | Sequential associativity        | `(m ⋙ n) ⋙ k ≋ m ⋙ (n ⋙ k)`                     | `seq_assoc`           | stated                       | Normalize to right-nested; not an optimization, a canonical form.                               |
-| L4  | Parallel/sequential interchange | `(m₁ ⋙ n₁) ⊠ (m₂ ⋙ n₂) ≋ (m₁ ⊠ m₂) ⋙ (n₁ ⊠ n₂)` | `par_seq_interchange` | stated                       | Either way; choose by backend (parallel stages vs. fused pipelines).                            |
-| L5  | Retiming                        | `lift f ⋙ delay (f c) ≋ delay c ⋙ lift f`       | `retime`              | stated                       | Direction is a cost decision (balance logic depth around registers); needs a cost model.        |
-| L6  | Sequential congruence           | `m ≋ m' → n ≋ n' → m ⋙ n ≋ m' ⋙ n'`             | `seq_congr`           | stated                       | Needed so rewrites apply under context.                                                         |
-| L7  | Parallel congruence             | `m ≋ m' → n ≋ n' → m ⊠ n ≋ m' ⊠ n'`             | `par_congr`           | stated                       | As above.                                                                                       |
-| L8  | Feedback congruence             | `m ≋ m' → fb s c m ≋ fb s c m'`                 | `fb_congr`            | stated                       | **Hard:** needs a bisimulation, not plain trace equivalence from init (see `decisions.md`, D5). |
+---
 
-## B. Definitional equalities (should hold by unfolding)
+## A. Category laws
 
-| ID  | Statement                                             | Notes                                                               |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------- |
-| B1  | `mealy s s₀ f = fb s s₀ (lift f)`                     | Definition. A Mealy machine is `fb` over a combinational body.      |
-| B2  | `delay c = fb c (lift swap)`                          | Definition. Output is the stored value; the new state is the input. |
-| B3  | `moore s s₀ g t = mealy s s₀ (dup ; ((snd ; g) ⊗ t))` | Definition.                                                         |
+| Name        | Statement                   | Status |
+| ----------- | --------------------------- | ------ |
+| `seq_assoc` | `(m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p)` | stated |
+| `id_seq`    | `arr id ⟫ m ≈ m`            | stated |
+| `seq_id`    | `m ⟫ arr id ≈ m`            | stated |
 
-## C. Proposed laws (not yet in the file)
+## B. Pure parts fuse
 
-State each carefully before adding it; the type-indexed wiring makes statements
-fiddly. These are proposals from the design discussion, **not yet checked**.
+| Name          | Statement                                 | Status |
+| ------------- | ----------------------------------------- | ------ |
+| `arr_seq_arr` | `arr f ⟫ arr g ≈ arr (comp f g)`          | stated |
+| `arr_par_arr` | `arr f ∥ arr g ≈ arr (prodMap f g)`       | stated |
+| `arr_ext`     | if `f.eval = g.eval` then `arr f ≈ arr g` | stated |
 
-| ID  | Name                                | Informal statement                                                                                    | Why it matters                                                                                            |
-| --- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| P1  | Identity / unit                     | `lift id ⋙ m ≋ m ≋ m ⋙ lift id`                                                                       | Cleans up generated terms.                                                                                |
-| P2  | Parallel associativity and symmetry | `par` is associative and commutative up to a pure re-wiring                                           | Lets `flatten` reassociate state tuples.                                                                  |
-| P3  | State re-encoding (sliding)         | For a pure bijection `e : S ≅ S'`: `fb S c m ≋ fb S' (e c) m'` where `m'` is `m` rewired with `e`     | The basis of state-encoding optimization (one-hot, Gray, minimal). Special case of the trace sliding law. |
-| P4  | Vanishing                           | Nested feedback `fb s c (fb t d m)` equals one feedback over the product state `s × t` (up to wiring) | Flattening nested machines; core of `flatten` for `fb`.                                                   |
-| P5  | Superposing                         | `n ⊠ fb s c m ≋ fb s c (n ⊠ m)` up to wiring                                                          | Pulls an unrelated machine inside or outside a feedback.                                                  |
-| P6  | Dead state elimination              | If neither the output nor the other state components depend on a state component, drop it             | Cheapest big win after minimization.                                                                      |
-| P7  | Delay of a constant                 | `lift (const v) ⋙ delay c` is `const v` after step 0                                                  | Constant propagation through registers.                                                                   |
-| P8  | Moore/Mealy relation                | `mealy` with output independent of input ≋ a registered-output wrapper, up to a one-step shift        | Documents the output-delay relationship.                                                                  |
-| P9  | Retiming across `par`               | Retiming commutes with `par`                                                                          | Needed to apply L5 in context.                                                                            |
-| P10 | Yanking                             | Trace yanking; with `fb` this is `B2`                                                                 | Probably free from the definition.                                                                        |
+These three are what the first optimizer pass, `fuseArr`, relies on.
 
-## D. Meta-theorems (not laws, but the same bookkeeping)
+## C. Parallel composition
 
-| ID  | Statement                                                                  | Lean name           | Status                                                     |
-| --- | -------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------- |
-| M1  | `m ≋ m.flatten.toM` (flattening preserves behaviour)                       | `M.flatten_correct` | stated; `flatten` itself is `sorry` in three of four cases |
-| M2  | `Bisim m n → m ≋ n`                                                        | `Bisim.sound`       | stated                                                     |
-| M3  | A decidable bisimulation checker is sound and complete for finite machines | (not written)       | proposed                                                   |
-| M4  | Minimization yields a machine with a `Bisim` certificate to the input      | (not written)       | proposed                                                   |
+| Name       | Statement                                   | Status |
+| ---------- | ------------------------------------------- | ------ |
+| `exchange` | `(m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n')` | stated |
 
-## Adding a law
+## D. Feedback
 
-1. Add a row here with status `proposed`. Write the statement in plain notation
-   and say _why it matters_.
-2. Add the Lean statement with `sorry`; set status `stated`.
-3. Write the property test (compare `run` on random inputs, never structure) and
-   run it. Set status `tested`, or fix the statement.
-4. Prove it. Set status `proved`. Record any proof technique worth reusing.
-5. If it should drive rewriting, tag `@[simp]` (or add to the custom set),
-   record the **orientation** and any side conditions, and set status `simp`.
-6. Never weaken a statement to make a proof go through without recording why in
-   `decisions.md`.
+| Name                 | Statement                                                                      | Status |
+| -------------------- | ------------------------------------------------------------------------------ | ------ |
+| `loop_tighten_left`  | `h ⟫ loopD s i f ≈ loopD s i ((h ∥ arr id) ⟫ f)`                               | stated |
+| `loop_tighten_right` | `loopD s i f ⟫ h ≈ loopD s i (f ⟫ (h ∥ arr id))`                               | stated |
+| `loop_merge`         | `loopD s i (loopD t j f) ≈ loopD (s × t) (i, j) (arr assocL ⟫ f ⟫ arr assocR)` | stated |
+
+The tightening laws move a machine into or out of a loop it does not interact
+with. `loop_merge` collapses nested registers into one register on a pair, and
+is the main step toward the normal form.
+
+## E. Registers
+
+| Name              | Statement                                      | Status |
+| ----------------- | ---------------------------------------------- | ------ |
+| `delay_par_delay` | `delay s i ∥ delay t j ≈ delay (s × t) (i, j)` | stated |
+
+## F. Congruence
+
+Needed before any law can be applied underneath a combinator.
+
+| Name                  | Statement                                       | Status |
+| --------------------- | ----------------------------------------------- | ------ |
+| `seq_congr`           | if `m ≈ m'` and `n ≈ n'` then `m ⟫ n ≈ m' ⟫ n'` | stated |
+| `par_congr`           | if `m ≈ m'` and `n ≈ n'` then `m ∥ n ≈ m' ∥ n'` | stated |
+| `loopD_congr`         | if `f ≈ f'` then `loopD s i f ≈ loopD s i f'`   | stated |
+| `TraceEq.equivalence` | `≈` is reflexive, symmetric, and transitive     | stated |
+
+`loopD_congr` deserves early testing. Trace equivalence of the bodies is from
+their own initial states, while the loop feeds them a register value that
+varies, so the statement is the one most likely to hide a subtlety.
+
+## G. Semantics and metatheory
+
+Not rewrite laws, but facts the rest depends on.
+
+| Name                | Statement                                        | Status |
+| ------------------- | ------------------------------------------------ | ------ |
+| `Ty.elems_complete` | every value of a type code appears in `elems`    | stated |
+| `Fn.eval_ofFun`     | `(ofFun f).eval = f`: the `Fn` basis is complete | stated |
+| `run_length`        | `(m.run xs).length = xs.length`                  | stated |
+| `run_causal`        | equal input prefixes give equal output prefixes  | stated |
+| `bisim_iff_traceEq` | `Bisim m n ↔ m ≈ n`                              | stated |
+| `decEq_correct`     | `decEq m n = true ↔ m ≈ n`                       | stated |
+| `stepFn_eval`       | the reified step function evaluates to `step`    | stated |
+| `normalize_correct` | `m.normalize ≈ m`                                | stated |
+
+`normalize_correct` is the normal-form theorem: every term is trace-equivalent
+to a single Mealy machine.
+
+---
+
+## Planned, not yet stated
+
+| Law                                                                | Blocker                                                 |
+| ------------------------------------------------------------------ | ------------------------------------------------------- |
+| Sliding: move a pure function across the register                  | Needs a statement that handles the initial value        |
+| Symmetric monoidal structure of `∥`: identity, associativity, swap | Only needs writing down                                 |
+| Retiming                                                           | Shifts timing; needs the relation in decisions.md O-001 |
+| Moore to Mealy, Mealy to Moore                                     | Same                                                    |
+| `registered` is `m` delayed by one step                            | Same                                                    |
+| Minimization preserves `≈`                                         | Needs decisions.md O-002 settled                        |
+
+## Adding or changing a law
+
+1. State it as a theorem with `sorry` in the appropriate `Laws/` file (or the
+   Laws section of `MealyKernel.lean` before the split).
+2. Add a row here with status `stated`.
+3. Add a test in the test library and run it. Update the status, with the trial
+   count.
+4. Prove it. Update the status.
+5. If it is refuted, keep the row, mark it `refuted`, and record the
+   counterexample. If the statement is corrected, add the corrected law as a new
+   row.

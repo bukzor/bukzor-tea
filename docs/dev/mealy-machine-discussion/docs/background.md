@@ -1,178 +1,181 @@
-# Background: the theory
+# Background
 
-Reference material for the project. It records _what is true_ about Mealy
-machines and the algebra used here; the design choices that follow from it are
-in `decisions.md`. Citations at the end are from memory and **must be verified**
-before being quoted.
+The theory the kernel rests on, written as reference. It explains terms used in
+`MealyKernel.lean` and the other docs. It records standard material from general
+knowledge; the citations at the end were not re-read while writing.
 
-## 1. Definitions
+## 1. Mealy machines
 
-A **Mealy machine** is a 6-tuple **(S, s₀, Σ, Λ, T, G)**:
+A Mealy machine is a finite-state machine whose output depends on its current
+state and its current input. Formally it is a 6-tuple (S, s0, Σ, Λ, δ, ω):
 
-- `S` finite set of states, `s₀ ∈ S` initial state
-- `Σ` input alphabet, `Λ` output alphabet
-- `T : S × Σ → S` transition function
-- `G : S × Σ → Λ` output function
+| Symbol        | Meaning              |
+| ------------- | -------------------- |
+| S             | finite set of states |
+| s0 ∈ S        | start state          |
+| Σ             | input alphabet       |
+| Λ             | output alphabet      |
+| δ : S × Σ → S | transition function  |
+| ω : S × Σ → Λ | output function      |
 
-On each input symbol the machine emits an output and moves to a new state.
-Output is attached to _transitions_.
+There are no accepting states. The machine translates an input string into an
+output string of the same length.
 
-A **Moore machine** has `G : S → Λ`: output depends on the state only.
+### Running example: detect two consecutive ones
 
-Properties that matter here:
+| State                 | Input | Next state | Output |
+| --------------------- | ----- | ---------- | ------ |
+| S0 (last input was 0) | 0     | S0         | 0      |
+| S0                    | 1     | S1         | 0      |
+| S1 (last input was 1) | 0     | S0         | 0      |
+| S1                    | 1     | S1         | 1      |
 
-- **Deterministic and total:** exactly one transition per (state, input).
-- **Length-preserving:** one output symbol per input symbol.
-- **A transducer, not an acceptor:** it translates input strings to output
-  strings. It is a DFA with an output function.
+Input `0 1 1 0 1 1 1` produces `0 0 1 0 0 1 1`.
 
-## 2. Mealy versus Moore
+In kernel terms this is `M.mealy` with a one-bit state: the output is
+`input AND state`, and the next state is `input`.
 
-|                   | Mealy                                        | Moore                              |
-| ----------------- | -------------------------------------------- | ---------------------------------- |
-| Output depends on | state and input                              | state only                         |
-| Number of states  | usually fewer                                | usually more                       |
-| Reaction to input | same cycle                                   | one cycle later                    |
-| Hardware glitches | outputs follow input changes combinationally | outputs stable between clock edges |
+## 2. Moore machines and the relationship
 
-They are **equivalent in power**. Mealy → Moore splits each state into (state,
-output) pairs, so the Moore machine can have up to `|S| · |Λ|` states, and its
-outputs lag by one step. Moore → Mealy is immediate.
+A Moore machine's output depends on the state alone (ω : S → Λ).
 
-## 3. Equivalence, minimization, and state bits
+|                      | Mealy           | Moore          |
+| -------------------- | --------------- | -------------- |
+| Output depends on    | state and input | state only     |
+| Output attached to   | transitions     | states         |
+| Outputs for n inputs | n               | n + 1          |
+| Reaction             | same step       | one step later |
+| State count          | often fewer     | often more     |
 
-- Two states are **equivalent** if they produce the same output sequence for
-  every input sequence. The minimal machine's states are exactly the equivalence
-  classes of input histories (a Myhill–Nerode-style argument adapted to
-  transducers).
-- **Minimization** is partition refinement (Hopcroft-style, O(n log n) for a
-  fixed alphabet), starting from a partition by immediate outputs.
-- **Minimum state bits** for a machine with `n` minimal states is ⌈log₂ n⌉. You
-  cannot go below it.
-- For **deterministic** machines, trace equivalence and bisimilarity coincide,
-  so a bisimulation relation is a valid certificate of behavioural equality.
+The two are equally expressive up to that initial output and one-step delay.
 
-## 4. Expressive limits
+- **Moore to Mealy:** copy each state's output onto its incoming transitions.
+  The state count is unchanged.
+- **Mealy to Moore:** split each state by the outputs on its incoming
+  transitions. This can need up to |S| × |Λ| states.
 
-A finite Mealy machine computes exactly the **sequential** (length-preserving,
-finite-state) functions. It cannot do anything requiring unbounded memory:
-counting arbitrarily high, matching nested brackets, unbounded lookbehind. For
-those you need a _stronger_ model (counter or pushdown machine), not a
-reduction.
+The running example needs two states as a Mealy machine and three as a Moore
+machine. Because the conversion shifts timing, it is not a trace equivalence
+(decisions.md, O-001).
 
-- With unbounded counters, equivalence becomes hard; with two counters,
-  halting-style undecidability appears.
-- This is why the core is finite-only (D4) and unbounded features are fenced
-  off.
+## 3. What a Mealy machine reduces to
 
-## 5. Reductions: Mealy in terms of simpler things
+A Mealy machine is not a primitive. It decomposes along several axes.
 
-| Reduces to                      | How                                                                                                                                              | Limit                                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| **DFA**                         | Encode (input, output) pairs as one symbol over Σ × Λ; the DFA accepts valid traces. Or one DFA per output bit sharing the transition structure. | A DFA accepts, it doesn't generate; this is an encoding, not an elimination of outputs. |
-| **Gates and flip-flops**        | `⌈log₂                                                                                                                                           | S                                                                                       | ⌉`flip-flops hold the state; combinational logic computes`T`and`G`. Moore vs Mealy is whether the output logic sees the input. | None in power for finite machines; this is what synthesis does. |
-| **Moore machine**               | State splitting (see §2).                                                                                                                        | Up to `                                                                                 | S                                                                                                                              | ·                                                               | Λ   | ` blow-up; one cycle of output delay. |
-| **Cascades of simple machines** | Krohn–Rhodes: every finite-state machine decomposes into a cascade of permutation (group-like) and reset components.                             | The decomposition can be large; no efficient general algorithm for an optimal one.      |
-| **Turing machine or RAM**       | Simulation.                                                                                                                                      | Reduction to a _more_ powerful model; says nothing about minimality.                    |
+- **A register plus a pure function.** A memoryless function
+  `(input, state) → (output, state)` with its state fed back through a storage
+  element. This is exactly the kernel's `loopD` around an `arr`.
+- **Gates plus feedback.** Registers are built from cross-coupled gates, so
+  everything reduces to NAND gates and feedback paths.
+- **Acceptors.** For each output bit, the set of input strings that make that
+  bit 1 on the last step is a regular language. A machine with k output bits is
+  k DFAs running side by side.
+- **Algebraic primes (Krohn–Rhodes).** Any finite-state machine can be simulated
+  by a feedforward cascade of two kinds of component: one-bit set/reset
+  flip-flops, and machines that permute their states, whose groups are simple
+  groups. `M.cascade` has the shape of one cascade stage.
 
-Everything above stays finite-state. The floor is: finite state register plus
-combinational logic.
+## 4. Limits
 
-## 6. The algebra used in this project
+- **Memory floor.** Combinational logic cannot depend on history. The
+  irreducible minimum is a universal gate plus one feedback path.
+- **State count (Myhill–Nerode).** A machine needs at least one state per
+  distinguishable input history, so a minimal machine with n states needs at
+  least ⌈log2 n⌉ bits of storage.
+- **Irreducible components.** The flip-flop and the simple-group machines do not
+  decompose further. Machines with no cyclic counting behavior need only
+  flip-flops.
+- **Cost of decomposition.** A Krohn–Rhodes cascade can be exponentially larger
+  than the machine it simulates. It is a structural result, not a compilation
+  strategy.
+- **Expressive power.** Memory is finite. Nesting and unbounded counting are out
+  of reach.
 
-Data are finite types (unit, sum, product). A machine is built from:
+## 5. Equivalence and minimization
 
-- `lift f` — stateless, for a total combinational `f`
-- `seq m n` — feed `m`'s output into `n`
-- `par m n` — run side by side on product types
-- `fb s c body` — feedback of a state wire through a one-step delay, starting
-  from `c`
+- **Trace equivalence:** two machines produce the same output string for every
+  input string. This is the kernel's `≈`.
+- **Bisimulation:** a relation on states that contains the two start states and
+  is preserved by every step, with equal outputs. For deterministic machines it
+  coincides with trace equivalence (`bisim_iff_traceEq`).
+- **Minimization:** every Mealy machine has a unique minimal equivalent, found
+  by partition refinement: start with all states in one block and split blocks
+  until states in a block agree on outputs and on the blocks of their
+  successors.
+- **Deciding equivalence:** explore the reachable pairs of states of the two
+  machines. There are finitely many (`M.decEq`).
 
-Derived: `delay c`, `mealy`, `moore`, counters, registers.
+## 6. Composition, and why the kernel looks the way it does
 
-**Why this shape.** Mealy machines under sequential composition, parallel
-composition and feedback form a **traced symmetric monoidal category**: `seq` is
-composition, `par` is the tensor, and feedback is the trace. `fb` is the trace
-restricted to feedback _through a delay_ (guarded), which rules out
-combinational loops. The same core underlies synchronous dataflow languages such
-as Lustre.
+The kernel follows causal commutative arrows (Liu, Cheng, and Hudak):
+synchronous stream functions built from pure functions, sequential composition,
+parallel composition, a unit delay, and feedback. Two facts make that system
+suitable here.
 
-**Normal form.** Every closed machine is behaviourally equal to `mealy f s₀` for
-a _single_ combinational `f`, whose state is the product of all the delays
-inside. This is `flatten` and `flatten_correct` (D6). It is the canonical object
-for minimization, state re-encoding, code generation and parallel execution.
+- **Equational laws.** The combinators satisfy a small set of algebraic laws, so
+  optimization is rewriting (`laws.md`).
+- **Normal form.** Every term reduces to a single feedback loop around a pure
+  function and one delay. That normal form is a Mealy machine.
 
-**Retiming.** A register may move across pure logic if its initial value moves
-too: `lift f ⋙ delay (f c) ≋ delay c ⋙ lift f`. This is the law that lets an
-optimizer re-time logic. Law catalog: `laws.md`.
+The kernel differs from the textbook presentation in three ways, each recorded
+in `decisions.md`: delay and feedback are one constructor (D-003), types come
+from a closed finite universe (D-004), and pure functions are data (D-005).
 
-**Two semantics** (D5): operational (`State`, `init`, `step`, `run`) for
-execution; behavioural equivalence `≋` (equal `run` on every finite input list)
-for laws. `fb` congruence needs a bisimulation, because trace equivalence from
-the initial state alone gives an induction hypothesis that is too weak.
+### How familiar objects are built
 
-## 7. Execution and parallelism
+| Object                         | Construction                                               |
+| ------------------------------ | ---------------------------------------------------------- |
+| Mealy machine                  | `loopD s init (arr step)`                                  |
+| Moore machine                  | a Mealy machine whose output function reads the state only |
+| Unit delay                     | `loopD s init (arr swap)`                                  |
+| DFA                            | a machine with output type `bit`                           |
+| Several DFAs                   | parallel composition with the input duplicated             |
+| Registered output              | the machine followed by a delay                            |
+| Cascade stage                  | the input forwarded alongside the first machine's output   |
+| Zero-or-many outputs per input | an output type with a "nothing" value                      |
+| Extended FSM (counters, data)  | a product state type                                       |
+| Multi-symbol stride            | the step function composed with itself                     |
 
-A step is inherently sequential: the next state depends on all previous input.
-Ways around it:
+## 7. Practical impediments and standard mitigations
 
-- **Many independent streams:** interleave or thread them. Trivial and
-  effective.
-- **Speculative chunking:** split one input; run each chunk from all (or likely)
-  start states; stitch using the true end state of the previous chunk. Costs
-  O(|S|) work per chunk, so it pays only for few states or when many start
-  states quickly _converge_ to the same state.
-- **Prefix-sum formulation:** each input symbol `x` induces a map `Tₓ : S → S`;
-  composition of such maps is associative, so a scan computes all states in
-  parallel. Memory traffic grows by about |S|×. Works well on GPUs and wide SIMD
-  for small |S|.
-- **SIMD shuffles:** apply a small transition table to many lanes at once (used
-  in fast UTF-8 validation and parsers).
+| Impediment                | Why it hurts                                                                         | Standard mitigation                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| State explosion           | Composition multiplies state counts; determinization and counters can be exponential | Keep machines factored, build states lazily, minimize, add data registers                                               |
+| Table size                | The table is states × alphabet                                                       | Work on bytes, merge equivalent symbols, compress rows, use predicates on edges                                         |
+| Sequential dependency     | Each step needs the previous state                                                   | Multi-symbol transitions, SIMD, skip-ahead prefilters, chunked parallelism (transition functions compose associatively) |
+| Combinational output path | Inputs reach outputs with no register between; glitches and long critical paths      | Register the outputs; use Moore-style outputs at module boundaries                                                      |
+| Combinational loops       | Two Mealy machines feeding each other in one cycle have no well-defined value        | Interface rules, buffering stages, causality checks                                                                     |
+| One output per input      | Real transducers emit zero or many                                                   | A "no output" symbol, or output strings on edges                                                                        |
+| Finite memory             | Nesting and unbounded counts do not fit                                              | Pair the machine with a datapath, stack, or counters                                                                    |
 
-## 8. Compiling to efficient code: impediments and standard mitigations
+The two rows about combinational paths are specific to Mealy machines. In the
+kernel, combinational loops are ruled out by construction (D-003).
 
-| Impediment                                                                       | Severity                         | Standard mitigation                                                                                                                                                                          |
-| -------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **State explosion** (products give nᵏ states; determinization blows up)          | High, at design/composition time | Minimization; symbolic (BDD) representation; lazy/on-the-fly construction; keep components separate instead of taking products; per-target state encoding (one-hot, Gray, minimal)           |
-| **Transition-table size and cache misses**                                       | Medium–high                      | Alphabet equivalence classes; table compaction (row displacement, default chaining); hot/cold layout; **direct-coded states** (state in the program counter, as emitted by `re2c` and Ragel) |
-| **Branch misprediction** on the indirect jump                                    | Medium                           | Direct-coded states; branchless table lookups                                                                                                                                                |
-| **Serial dependency** limits SIMD and multicore                                  | Medium (only at high throughput) | See §7                                                                                                                                                                                       |
-| **Output handling** (a write per step)                                           | Low–medium                       | Emit only on non-empty output; batch writes; register outputs in hardware                                                                                                                    |
-| **Hardware timing:** combinational input-to-output paths, glitches, async inputs | Medium (hardware only)           | Register outputs; double-flop input synchronizers; Moore at module boundaries, Mealy inside; static timing analysis and retiming                                                             |
-| **Not expressive enough** (nesting, counters, length-prefixed fields)            | Depends on workload              | Extended FSMs (counters with guards); hierarchical statecharts; hand off to a pushdown parser                                                                                                |
+## 8. Glossary
 
-None of these is a blocker. State explosion (a _design-time_ cost) and
-cache/branch behaviour (a _run-time_ cost) are the serious ones, and both have
-mature mitigations. The finite-memory ceiling is the one limit engineering can't
-remove.
+- **Causal:** the first k outputs depend only on the first k inputs
+  (`run_causal`).
+- **Combinational:** memoryless; output is a function of the current input.
+- **Finite-state transducer:** a generalization that may be nondeterministic and
+  may emit strings. A Mealy machine is the deterministic, one-symbol-out case.
+- **Retiming:** moving registers across combinational logic without changing
+  behavior, up to a possible shift in timing.
+- **Sequential equivalence checking:** deciding whether two clocked circuits
+  have the same input/output behavior.
+- **State encoding:** the choice of bit patterns for states (binary, one-hot,
+  Gray).
 
-## 9. Worked example: the "11" detector
+## 9. References
 
-Output 1 whenever the last two input bits were both 1. State = previous bit.
-
-| State                        | Input 0 | Input 1 |
-| ---------------------------- | ------- | ------- |
-| **A** (previous 0, or start) | A / 0   | B / 0   |
-| **B** (previous 1)           | A / 0   | B / 1   |
-
-Cells are `next state / output`. Input `0110111` gives output `0010011`. In the
-skeleton this is `detect11 = mealy bool ff (dup ; (and ⊗ fst))`, with expected
-output on `[tt,tt,ff,tt,tt,tt]` of `[ff,tt,ff,ff,tt,tt]`.
-
-## 10. References (from memory; verify before citing)
-
-- G. H. Mealy, "A method for synthesizing sequential circuits," _Bell System
-  Technical Journal_, 1955.
-- E. F. Moore, "Gedanken-experiments on sequential machines," 1956.
-- J. Hopcroft, "An n log n algorithm for minimizing states in a finite
-  automaton," 1971.
-- K. Krohn and J. Rhodes, "Algebraic theory of machines. I," _Trans. AMS_, 1965.
-- A. Joyal, R. Street, D. Verity, "Traced monoidal categories," 1996.
-- P. Katis, N. Sabadini, R. Walters, "Span(Graph): a categorical algebra of
-  transition systems," 1997.
-- N. Halbwachs, P. Caspi, P. Raymond, D. Pilaud, "The synchronous data flow
-  programming language LUSTRE," _Proc. IEEE_, 1991.
-- D. Angluin, "Learning regular sets from queries and counterexamples," 1987
-  (L*; Mealy-machine variants exist).
-- T. Mytkowicz, M. Musuvathi, W. Schulte, "Data-parallel finite-state machines,"
-  ASPLOS 2014.
+- G. H. Mealy, "A Method for Synthesizing Sequential Circuits," Bell System
+  Technical Journal, 1955.
+- E. F. Moore, "Gedanken-experiments on Sequential Machines," in Automata
+  Studies, 1956.
+- K. Krohn and J. Rhodes, "Algebraic Theory of Machines. I. Prime Decomposition
+  Theorem for Finite Semigroups and Machines," Transactions of the AMS, 1965.
+- J. Hopcroft, "An n log n Algorithm for Minimizing States in a Finite
+  Automaton," 1971.
+- H. Liu, E. Cheng, and P. Hudak, "Causal Commutative Arrows and Their
+  Optimization," ICFP 2009.
+- T. Mytkowicz, M. Musuvathi, and W. Schulte, "Data-Parallel Finite-State
+  Machines," ASPLOS 2014.

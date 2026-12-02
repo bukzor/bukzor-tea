@@ -1,173 +1,101 @@
-## What this is
+# CLAUDE.md
 
-An experiment in building **Mealy machines from a very small typed algebra**, in
-Lean 4, so that:
+Orientation for anyone, human or agent, working in this repository.
 
-1. machines can be composed and reasoned about equationally,
-2. optimization can later be automated with a correctness story (proof or
-   checkable certificate),
-3. the same definitions can be compiled to efficient real code (C first;
-   hardware later).
+## What this project is
 
-The goal is a _foundation to build experiments on_, not a finished library.
-Prefer small, well-understood pieces over breadth.
+A small kernel for building and optimizing finite-state machines with outputs
+(Mealy machines), written in Lean 4.
 
-## Current status (update this section as things change)
+- Machines are terms built from four combinators over finite types.
+- Every term has a computable semantics: a state type, an initial state, and a
+  one-tick step function. A Mealy machine is therefore the normal form of a
+  term, not a primitive.
+- Rewrite laws are stated as theorems, tested with random inputs, and then
+  proved.
+- The long-term aim is an optimizer in which every pass carries a soundness
+  proof.
 
-- **Nothing has been compiled yet.** `MealyBasis.lean` is a design skeleton
-  written without a Lean toolchain. Expect elaboration errors. `sorry` = proof
-  obligation, `TODO` = missing design or code.
-- No Lake project exists yet (no `lakefile.toml`, no `lean-toolchain`).
-- Every decision in `docs/decisions.md` is therefore **accepted but
-  unvalidated**.
-- Do not describe any theorem as "proved" unless it compiles without `sorry` and
-  you ran the build. Status words are precise here: _stated_ (in the file,
-  `sorry`), _tested_ (property test passes), _proved_ (compiles, no `sorry`).
+The project deliberately has one focus: Lean 4 plus property-based testing.
+Other tools are deferred (see `docs/tooling.md`).
 
-## Where things live
+## Current state (2026-12-02)
 
-| File                       | Role                                                                                                                                                                                                                  |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MealyBasis.lean`          | Single-file skeleton: types, combinational language, machine syntax, semantics, laws (stated, mostly `sorry`), normal form, certificate types, backend stubs, one example. **To be split** per the factorization doc. |
-| `project-factorization.md` | Target package/module layout, dependency rules, extension points, guardrails. Treat as the plan; deviate only with a recorded reason.                                                                                 |
-| `docs/decisions.md`        | One entry per design decision: context, choice, rejected alternatives, when to revisit. **Read before changing a design choice.**                                                                                     |
-| `docs/background.md`       | The theory as reference: Mealy/Moore, equivalence, limits, reductions, the algebra, compilation concerns.                                                                                                             |
-| `docs/laws.md`             | Catalog of algebraic laws with status (stated / tested / proved), Lean names, and rewrite orientation.                                                                                                                |
-| `docs/tooling.md`          | Tool landscape (Lean, SMT, ABC, CIRCT, TLA+, Alloy, ...) and the dominance ranking, with claims still to verify.                                                                                                      |
+When this file was written the repository held two artifacts and the docs listed
+below. If that has changed, update this section first.
 
-Rule of thumb: _what and why_ → `decisions.md`; _what is true_ →
-`background.md`; _what we can rewrite with_ → `laws.md`; _what to run_ →
-`tooling.md`.
+| File                            | What it is                                                | Status                                                                                                                  |
+| ------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `MealyKernel.lean`              | Single-file skeleton of the whole design, in ten sections | **Never compiled.** Most proofs and several definitions are `sorry`. Read it as a design sketch written in Lean syntax. |
+| `docs/project-factorization.md` | A saved chat turn proposing the multi-file layout         | A plan. Nothing in it is implemented, and its `lakefile.toml` has not been run.                                         |
 
-## Design decisions, one line each (details and rejected alternatives: `docs/decisions.md`)
+No toolchain is pinned and no `lakefile.toml` is known to exist. Nothing has
+been built, tested, or proved.
 
-- **D1** Four-element basis: finite types, total combinational `Comb`, one
-  stateful primitive `fb` (feedback through a delay, so loops are guarded by
-  construction), and wiring (`seq`, `par`). `delay` and `mealy` are derived.
-  Every new constructor multiplies every proof.
-- **D2** Types are codes (`Ty`), not Lean types; `Ty` stays closed.
-- **D3** `Comb` is deep syntax; planned: parametric over a signature `Sig` of
-  primitive operations.
-- **D4** The core is finite-state only; anything unbounded lives in `MealyExt/`.
-- **D5** Two semantics: operational `State/init/step/run`, and behavioural `≋`
-  (agree on `run` for all finite inputs). `fb` congruence goes through
-  bisimulation.
-- **D6** Narrow waist `Flat`. Flatten lazily; structural rewriting stays on
-  unflattened terms.
-- **D7** Untrusted optimizer, trusted certificate checker (`Opt m` = machine +
-  `Bisim`).
-- **D8** Lean 4 is the host; other tools are oracles or backends.
-- **D9** State a law, property-test it, then prove it.
-- **D10** SMT and ABC-style symbolic checking over Alloy and explicit-state TLC.
-- **D11** One Lake package, several libraries, plus an import linter.
-- **D12** The core has no dependencies (no Mathlib, no `plausible`).
-- **D13** Backends consume `Flat` and `Comb`; pure emitters are separate from IO
-  runners.
-- **D14** Compare machines by behaviour, never by structure.
-- **D15** No speculative scaffolding: add a layer when its first real file
-  arrives.
-- **D16** Public names are readable (`Machine`, not `M`); avoid notation that
-  clashes with Mathlib.
+## Where to look
 
-## Trust model
+| Question                                                          | Read                            |
+| ----------------------------------------------------------------- | ------------------------------- |
+| Why is it designed this way? What is settled, what is open?       | `docs/decisions.md`             |
+| What is a Mealy machine, and what theory does the kernel rest on? | `docs/background.md`            |
+| Which laws exist, and which are tested or proved?                 | `docs/laws.md`                  |
+| Which external tools matter, and which were ruled out?            | `docs/tooling.md`               |
+| How should the code be split into files and libraries?            | `docs/project-factorization.md` |
+| What does the design look like concretely?                        | `MealyKernel.lean`              |
 
-- Everything under `Mealy/` (Core, Laws, Norm, Cert) is **trusted**:
-  kernel-checked, no `sorry`, no extra `axiom`, no `native_decide`. (Currently
-  violated by the skeleton on purpose. Don't let it stay that way.)
-- `MealyOpt/`, `MealyBackend/`, `MealyExt/` are **untrusted producers**;
-  correctness comes from certificates, not from trusting their code.
-- Anything unbounded (counters, stacks, nondeterminism) lives in `MealyExt/`,
-  treated as an opaque boundary by the optimizer, so the finite core keeps its
-  decidability.
+`MealyKernel.lean` is the source of truth for names and signatures until it is
+split. `docs/laws.md` is the source of truth for the status of each law.
 
-## Conventions
+## Vocabulary
 
-- **Dependency direction is one-way** (diagram in `project-factorization.md`).
-  Lower layers never import higher ones; sibling libraries never import each
-  other. Lean forbids import _cycles_ but not upward imports, so this needs a
-  lint script (not yet written).
-- **The core has no dependencies.** Property testing lives only in `MealyTests`.
-- **Laws workflow:** state the theorem with `sorry` → property test → prove. Tag
-  proved laws `@[simp]` (or a custom simp set) so they become the structural
-  optimizer's rewrite rules. Record each law's status in `docs/laws.md` in the
-  same change.
-- **Compare machines by behaviour** (`run` on inputs), never by structural
-  equality, in tests and specs.
-- Don't create empty directories or stub libraries for the future.
+- **Type code (`Ty`)**: one of `unit`, `bit`, `prod a b`. Every type in the
+  kernel is finite and enumerable.
+- **Pure function (`Fn a b`)**: a memoryless function, represented as data.
+- **Term (`M a b`)**: a machine from inputs of type `a` to outputs of type `b`,
+  built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.
+- **`loopD s init body`**: feedback through a register of type `s`. The only
+  source of memory.
+- **Trace equivalence (`≈`)**: two terms give the same outputs on every input
+  list, starting from their initial states.
+- **Normal form**: one `loopD` around one `arr`; a single Mealy machine.
+- **Pass**: a rewrite on terms bundled with a proof that it preserves `≈`.
 
-## Known issues in the current skeleton
+## Working rules
 
-Fix these before building on it:
+1. **Do not add constructors to `M`.** Build new features as derived forms
+   first. A new constructor is a recorded decision, because every `match` in the
+   semantics, normalizer, and generators must grow with it.
+2. **State laws with `≈`.** Use bisimulation as a proof technique, not as the
+   statement. Trace equivalence is what random testing can check.
+3. **State, then test, then prove.** A law enters `docs/laws.md` when it is
+   stated, and its status is updated as it is tested and proved.
+4. **`sorry` is allowed; hidden gaps are not.** Do not replace a `sorry` with an
+   axiom, delete a statement because its proof is hard, or weaken a statement
+   without recording the change in `docs/laws.md`.
+5. **The core imports nothing external.** Plausible belongs to the test library
+   only.
+6. **Do not normalize eagerly.** `normalize` multiplies component state spaces.
+   It is a target for proofs and export, not a default optimizer step.
+7. **Report only what was run.** Do not describe code as compiling, a law as
+   tested, or a theorem as proved unless that happened, and record the Lean
+   toolchain version it happened on.
+8. **Record decisions.** Reversing or adding a design decision means editing
+   `docs/decisions.md` in the same change.
+9. **Tool facts go stale.** `docs/tooling.md` records when each claim was
+   checked. Recheck before relying on one.
 
-1. **`Fintype` is a Mathlib class** (to my knowledge), but the core is meant to
-   be dependency-free. `Ty.fintype` and `Ty.decEq` need a small in-core
-   replacement (e.g. an `Enum` class with `all : List α` and
-   `complete : ∀ x, x ∈ all`), defined by recursion on `Ty`.
-2. `M.step` pattern-matches on `m.State`, which relies on that dependent type
-   reducing; it may need `show`/`cast` adjustments.
-3. `M.flatten` is `sorry` in three of four cases; it needs a wiring library
-   (`assoc`, `reassoc`, shuffles) in `Comb`/`Wiring`.
-4. `⋙` is also Mathlib's functor-composition notation. Harmless in the core, but
-   will clash in any future Mathlib bridge. Consider renaming.
-5. `Optimizer` quantifies over `{a b : Ty}` and may need universe or elaboration
-   tweaks.
-6. Lake and `plausible` setup details are unverified. Check the current docs
-   rather than recalling syntax.
+## Next steps, in order
 
-## Roadmap (do in order; see also the end of `MealyBasis.lean`)
+1. Pin a toolchain, add a `lakefile.toml`, and split the skeleton into the
+   eight-file starting layout from `docs/project-factorization.md` (the
+   namespace becomes `Mealy`).
+2. Get `Ty`, `Fn`, `Term`, and `Semantics` compiling, so that `run` executes.
+3. Write the generators and the `checkLaw` harness.
+4. Test every law in `docs/laws.md` and update its status.
+5. Prove the congruence lemmas, then the laws the first pass (`fuseArr`) needs.
 
-1. Create the Lake project; replace `Fintype` with an in-core class; get
-   sections 1 to 6 and the `detect11` example compiling and `#eval`-ing.
-2. Write generators; property-test every law; fix false statements.
-3. Prove laws via `runFrom` lemmas (induction on the input list, generalising
-   the state).
-4. Prove `Bisim.sound`; derive the congruences (especially `fb_congr`) through
-   it.
-5. Wiring library, `flatten`, `flatten_correct`.
-6. Decidable bisimulation checker for finite machines; an untrusted minimiser.
-7. First codegen (C) and a benchmark against a table-driven variant.
-8. Only then: SMT/ABC/TLA+/CIRCT backends, e-graph structural optimizer.
+## Commands
 
-## Working agreements for Claude
-
-- **Verify before claiming.** If a Lean toolchain is available (`lake`, `lean`),
-  build and run tests before reporting a result. If not, say plainly that the
-  code is unchecked.
-- **Prefer small, reviewable changes:** one law or one module per change,
-  statement and test before proof.
-- **Don't widen scope** beyond the roadmap step in progress. Don't add Mathlib,
-  new primitives, or new top-level libraries without asking.
-- **Never weaken a theorem statement to make a proof go through** without
-  flagging it. Never add `axiom`s or `native_decide` in trusted code.
-- **If Lean/Lake syntax or a library API is uncertain, check the docs or the
-  compiler** instead of recalling from memory.
-- **Keep the docs honest.**
-  - `docs/decisions.md` is append-only: to change a decision, add a new entry
-    that supersedes the old one and say what was rejected and why. Don't
-    silently edit history.
-  - Update `docs/laws.md` in the same change that adds, tests, proves or renames
-    a law.
-  - Claims in `docs/tooling.md` and citations in `docs/background.md` came from
-    the design discussion and from memory. Treat them as unverified until
-    checked, and mark them verified when they are.
-  - If code and docs disagree, fix whichever is wrong in the same change; don't
-    leave both.
-
-## Glossary
-
-- **Mealy machine:** finite-state machine whose output depends on current state
-  _and_ input.
-- **Moore machine:** output depends on state only. Derivable here (`M.moore`).
-- **`fb`:** the only stateful primitive: a body whose second wire is state, fed
-  back one step late from an initial value.
-- **`Flat`:** normal form: one combinational transition function plus one state
-  type and initial value.
-- **`BehEq` (`≋`):** same output on every finite input list.
-- **Bisimulation / certificate:** a relation between states of two machines
-  proving they behave identically; checked, not trusted.
-- **Narrow waist:** the single stable intermediate form (`Flat`/`Comb`) that all
-  producers emit and all consumers read.
-- **Signature (`Sig`):** a set of primitive combinational operations with their
-  evaluation, planned as a parameter of `Comb`.
-- **Oracle:** an external tool used to check or refute claims (SMT solver, ABC,
-  TLC); never trusted without a certificate or a re-check.
+None are verified yet. Once a `lakefile.toml` exists the intended commands are
+`lake build` and `lake test`. Replace this section with the commands that
+actually work, and the toolchain version, as soon as step 1 is done.
