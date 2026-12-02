@@ -83,6 +83,15 @@ theorem runFrom_delay (i s : O) (xs : List O) :
 theorem run_delay (i : O) (xs : List O) : (delay O i).run xs = (i :: xs).dropLast :=
   runFrom_delay i i xs
 
+/-! ### A registered output -/
+
+/-- A machine followed by a one-tick register is that machine delayed by 1, for
+    any initial value of the register. -/
+theorem Delayed.seq_delay (M : Machine I O) (i : O) : Delayed 1 M (M.seq (delay O i)) := by
+  intro xs
+  rw [run_seq, run_delay, List.dropLast_eq_take, List.drop_take]
+  simp [run_length]
+
 end Machine
 
 end Mealy

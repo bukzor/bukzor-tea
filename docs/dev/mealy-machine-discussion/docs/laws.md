@@ -289,6 +289,9 @@ record only, with no term-level form and no test.
   - if `M ≈ M'` and `Delayed k M' N` then `Delayed k M N`
 - `Machine.Delayed.of_traceEq_right`: proved, Lean 4.36.0
   - if `Delayed k M N` and `N ≈ N'` then `Delayed k M N'`
+- `Machine.Delayed.seq_delay`: proved, Lean 4.36.0
+  - `Delayed 1 M (M.seq (delay O i))`, for any initial value `i`: a registered
+    output is the machine delayed by 1
 
 ---
 
@@ -298,8 +301,10 @@ Each entry is a law, then what blocks stating it.
 
 - Moore to Mealy, Mealy to Moore
   - Shifts timing; needs the relation in decisions.md O-001.
-- `registered` is `m` delayed by one step
-  - Same.
+- `registered` is `m` delayed by one step, on terms
+  - Nothing blocks it. The record form is `Machine.Delayed.seq_delay`, and
+    `(m.registered i).denote` is `m.denote.seq (Machine.delay b.denote i)` by
+    `rfl`, so the term form is that theorem.
 - `m.minimal ≈ m` for every `m`
   - Nothing blocks it; `minimize` does not need it, since it checks each result
     with `decEq`. Stating it is the first step toward a direct proof that drops
