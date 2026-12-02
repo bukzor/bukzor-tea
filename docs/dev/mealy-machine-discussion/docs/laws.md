@@ -66,6 +66,23 @@ These three are what the first optimizer pass, `fuseArr`, relies on.
 
 - `exchange`: proved, tested, Lean 4.36.0
   - `(m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n')`
+- `par_unit_left`: stated, tested, Lean 4.36.0
+  - `(arr id ∥ m) ⟫ arr snd ≈ arr snd ⟫ m`, with `arr id` on `unit`
+- `par_unit_right`: stated, tested, Lean 4.36.0
+  - `(m ∥ arr id) ⟫ arr fst ≈ arr fst ⟫ m`, with `arr id` on `unit`
+- `par_assoc`: stated, tested, Lean 4.36.0
+  - `((m ∥ n) ∥ p) ⟫ arr assocR ≈ arr assocR ⟫ (m ∥ (n ∥ p))`
+- `par_swap`: stated, tested, Lean 4.36.0
+  - `(m ∥ n) ⟫ arr swap ≈ arr swap ⟫ (n ∥ m)`
+- `swap_swap`: stated, tested, Lean 4.36.0
+  - `arr swap ⟫ arr swap ≈ arr id`
+
+`exchange` says `∥` preserves `⟫`. The next four laws say that the unitors
+(`snd`, `fst`), the associator (`assocR`), and the symmetry (`swap`) commute
+with machines run in parallel, and `swap_swap` that the symmetry is its own
+inverse. The coherence equations among the structure maps (pentagon, triangle,
+hexagon) involve no machine, so `arr_ext` reduces each to an equation between
+pure functions; none is stated.
 
 ## D. Feedback
 
@@ -160,8 +177,6 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
 
 Each entry is a law, then what blocks stating it.
 
-- Symmetric monoidal structure of `∥`: identity, associativity, swap
-  - Only needs writing down.
 - Retiming across a stateful machine
   - Only needs writing down; `retime` is the pure case.
 - Moore to Mealy, Mealy to Moore

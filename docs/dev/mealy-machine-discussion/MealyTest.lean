@@ -139,6 +139,31 @@ open Machine
   let n ← genMachine a' b' 1; let n' ← genMachine b' d 1
   pure ⟨.prod a a', .prod c d, (m ∥ n) ⟫ (m' ∥ n'), (m ⟫ m') ∥ (n ⟫ n')⟩
 
+#eval checkLaw "par_unit_left" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  let m ← genMachine a b 2
+  pure ⟨.prod .unit a, b, (.arr .id ∥ m) ⟫ .arr .snd, .arr .snd ⟫ m⟩
+
+#eval checkLaw "par_unit_right" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  let m ← genMachine a b 2
+  pure ⟨.prod a .unit, b, (m ∥ .arr .id) ⟫ .arr .fst, .arr .fst ⟫ m⟩
+
+#eval checkLaw "par_assoc" do
+  let (a, b, a', b', c, d) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let m ← genMachine a b 1; let n ← genMachine a' b' 1; let p ← genMachine c d 1
+  pure ⟨.prod (.prod a a') c, .prod b (.prod b' d),
+    ((m ∥ n) ∥ p) ⟫ .arr Fn.assocR, .arr Fn.assocR ⟫ (m ∥ (n ∥ p))⟩
+
+#eval checkLaw "par_swap" do
+  let (a, b, a', b') := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let m ← genMachine a b 2; let n ← genMachine a' b' 2
+  pure ⟨.prod a a', .prod b' b, (m ∥ n) ⟫ .arr Fn.swap, .arr Fn.swap ⟫ (n ∥ m)⟩
+
+#eval checkLaw "swap_swap" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  pure ⟨.prod a b, .prod a b, .arr Fn.swap ⟫ .arr Fn.swap, .arr .id⟩
+
 #eval checkLaw "loop_tighten_left" do
   let (a', a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
   let h ← genMachine a' a 2; let i ← genVal s
