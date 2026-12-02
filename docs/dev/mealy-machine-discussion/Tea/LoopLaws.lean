@@ -25,35 +25,46 @@ theorem step_edgeOut (loop : Loop P.State Req Route)
           fun (cmd, tag) => { tag, reply := cmd.reply, request := cmd.request } :=
   ⟨_, rfl⟩
 
-/-- A step's `pending` is part of the old one, then the tag and route of each
-    command it sent that wants a reply. -/
+/-- A step's commands take the tags `nextTag`, `nextTag + 1`, and so on, in
+    order. -/
+theorem step_tags (loop : Loop P.State Req Route)
+    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
+    (step P loop arrival level).2.edgeOut.map (·.tag)
+      = List.range' loop.nextTag (step P loop arrival level).2.edgeOut.length := by
+  obtain ⟨cmds, h⟩ := step_edgeOut loop arrival level
+  rw [h, List.map_map, List.length_map, List.length_zipIdx]
+  exact (List.zipIdx_eq_zip_range' ▸ List.map_snd_zip (by simp) :
+    ((loop.unsent ++ cmds).zipIdx loop.nextTag).map Prod.snd = _)
+
+/-- `nextTag` rises by the number of commands a step sends. -/
+theorem step_nextTag (loop : Loop P.State Req Route)
+    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
+    (step P loop arrival level).1.nextTag
+      = loop.nextTag + (step P loop arrival level).2.edgeOut.length := rfl
+
+theorem tags_sublist_of_filterMap_reply (l : List (Sent Req Route)) :
+    ((l.filterMap fun s => s.reply.map (s.tag, ·)).map Prod.fst).Sublist
+      (l.map (·.tag)) := by
+  induction l with
+  | nil => exact List.Sublist.refl _
+  | cons s l ih => cases hr : s.reply <;> simp [hr, ih]
+
+/-- A step's `pending` is part of the old one, then entries whose tags are
+    among this step's, `nextTag` and up, in order. -/
 theorem step_pending (loop : Loop P.State Req Route)
     (arrival : Option (Arrival Msg Outcome)) (level : Level) :
-    ∃ kept, kept.Sublist loop.pending ∧ (step P loop arrival level).1.pending
-      = kept ++ (step P loop arrival level).2.edgeOut.filterMap
-          fun s => s.reply.map (s.tag, ·) := by
-  refine ⟨_, ?_, rfl⟩
-  rcases arrival with _ | _ | ⟨tag, _⟩
-  · exact List.Sublist.refl _
-  · exact List.Sublist.refl _
-  · simp only
-    split <;> simp
-
-theorem nextTag_le_of_mem_edgeOut (loop : Loop P.State Req Route)
-    (arrival : Option (Arrival Msg Outcome)) (level : Level)
-    {s : Sent Req Route} (hs : s ∈ (step P loop arrival level).2.edgeOut) :
-    loop.nextTag ≤ s.tag := by
-  obtain ⟨cmds, h⟩ := step_edgeOut loop arrival level
-  rw [h, List.mem_map] at hs
-  obtain ⟨⟨cmd, tag⟩, hmem, rfl⟩ := hs
-  exact (List.mem_zipIdx hmem).1
-
-theorem le_of_mem_filterMap_reply {l : List (Sent Req Route)} {n : Nat}
-    (hl : ∀ s ∈ l, n ≤ s.tag) {p : Nat × Route}
-    (hp : p ∈ l.filterMap fun s => s.reply.map (s.tag, ·)) : n ≤ p.1 := by
-  obtain ⟨s, hs, h⟩ := List.mem_filterMap.1 hp
-  cases hr : s.reply <;> simp [hr] at h
-  exact h ▸ hl s hs
+    ∃ kept new, (step P loop arrival level).1.pending = kept ++ new
+      ∧ kept.Sublist loop.pending
+      ∧ (new.map Prod.fst).Sublist
+          (List.range' loop.nextTag (step P loop arrival level).2.edgeOut.length) := by
+  refine ⟨_, _, rfl, ?_, ?_⟩
+  · rcases arrival with _ | _ | ⟨tag, _⟩
+    · exact List.Sublist.refl _
+    · exact List.Sublist.refl _
+    · simp only
+      split <;> simp
+  · rw [← step_tags]
+    exact tags_sublist_of_filterMap_reply _
 
 /-! ### What no trace can see: a reply is delivered exactly when it is owed -/
 
@@ -79,12 +90,6 @@ theorem step_none_sent (loop : Loop P.State Req Route) (level : Level) :
     rw [List.zipIdx_eq_zip_range', List.map_fst_zip (by simp)]
   exact this
 
-/-- A tick with no arrival, once nothing is unsent, leaves `pending` as it
-    was. -/
-theorem step_none_pending (loop : Loop P.State Req Route) (level : Level)
-    (h : loop.unsent = []) : (step P loop none level).1.pending = loop.pending := by
-  simp [step, h]
-
 /-- A reply whose tag is pending is the dispatch of its route's message,
     `onReply route value`, to the loop with that tag removed from `pending`:
     `update` is called with exactly that message. -/
@@ -103,13 +108,12 @@ theorem step_settled (loop : Loop P.State Req Route) {tag : Nat}
     tag < (step P loop arrival level).1.nextTag
       ∧ (step P loop arrival level).1.pending.lookup tag = none := by
   refine ⟨Nat.lt_of_lt_of_le hlt (Nat.le_add_right _ _), ?_⟩
-  obtain ⟨kept, hkept, hp⟩ := step_pending loop arrival level
+  obtain ⟨kept, new, hp, hkept, hnew⟩ := step_pending loop arrival level
   rw [hp, List.lookup_append, List.lookup_eq_none_iff.2, List.lookup_eq_none_iff.2]
   · rfl
   · intro p hp
-    have := le_of_mem_filterMap_reply
-      (fun s hs => nextTag_le_of_mem_edgeOut loop arrival level hs) hp
-    simpa using Nat.ne_of_lt (Nat.lt_of_lt_of_le hlt this)
+    have := List.mem_range'_1.1 (hnew.subset (List.mem_map_of_mem hp))
+    simpa using Nat.ne_of_lt (Nat.lt_of_lt_of_le hlt this.1)
   · exact fun p hp => List.lookup_eq_none_iff.1 h p (hkept.subset hp)
 
 /-- A reply that is owed is delivered once: after it, its tag is not pending,
@@ -127,23 +131,6 @@ theorem step_reply_owed_settles (loop : Loop P.State Req Route) {tag : Nat}
   rw [bne_comm]; exact hp
 
 /-! ### Tags -/
-
-/-- A step's commands take the tags `nextTag`, `nextTag + 1`, and so on, in
-    order. -/
-theorem step_tags (loop : Loop P.State Req Route)
-    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
-    (step P loop arrival level).2.edgeOut.map (·.tag)
-      = List.range' loop.nextTag (step P loop arrival level).2.edgeOut.length := by
-  obtain ⟨cmds, h⟩ := step_edgeOut loop arrival level
-  rw [h, List.map_map, List.length_map, List.length_zipIdx]
-  exact (List.zipIdx_eq_zip_range' ▸ List.map_snd_zip (by simp) :
-    ((loop.unsent ++ cmds).zipIdx loop.nextTag).map Prod.snd = _)
-
-/-- `nextTag` rises by the number of commands a step sends. -/
-theorem step_nextTag (loop : Loop P.State Req Route)
-    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
-    (step P loop arrival level).1.nextTag
-      = loop.nextTag + (step P loop arrival level).2.edgeOut.length := rfl
 
 /-- Over a run from any loop, the tags sent are `nextTag`, `nextTag + 1`, and
     so on, with no gap or repeat. -/
@@ -169,13 +156,6 @@ theorem run_tags (xs : List (Option (Arrival Msg Outcome) × Level)) :
   rw [List.range_eq_range']
   exact runFrom_tags (start P) xs
 
-theorem tags_sublist_of_filterMap_reply (l : List (Sent Req Route)) :
-    ((l.filterMap fun s => s.reply.map (s.tag, ·)).map Prod.fst).Sublist
-      (l.map (·.tag)) := by
-  induction l with
-  | nil => exact List.Sublist.refl _
-  | cons s l ih => cases hr : s.reply <;> simp [hr, ih]
-
 /-- Every pending tag is below `nextTag`, and no tag is pending twice. -/
 def WellTagged {S : Type} (loop : Loop S Req Route) : Prop :=
   (∀ p ∈ loop.pending, p.1 < loop.nextTag) ∧ (loop.pending.map (·.1)).Nodup
@@ -194,9 +174,7 @@ theorem wellTagged_start : (start P).WellTagged :=
 theorem step_wellTagged {loop : Loop P.State Req Route} (h : loop.WellTagged)
     (arrival : Option (Arrival Msg Outcome)) (level : Level) :
     (step P loop arrival level).1.WellTagged := by
-  obtain ⟨kept, hkept, hp⟩ := step_pending loop arrival level
-  have hsent := tags_sublist_of_filterMap_reply (step P loop arrival level).2.edgeOut
-  rw [step_tags] at hsent
+  obtain ⟨kept, new, hp, hkept, hsent⟩ := step_pending loop arrival level
   constructor
   · intro p hmem
     rw [hp, List.mem_append] at hmem
