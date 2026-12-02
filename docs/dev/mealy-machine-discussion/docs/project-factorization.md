@@ -1,13 +1,14 @@
 # Project Factorization
 
-Use one Lake package containing three small libraries, with the core split into
-files that follow the dependency order of the skeleton. Lean rejects circular
-imports, so once the layers are separate files the compiler enforces the
-layering.
+The plan: one Lake package, with the core split into files that follow the
+dependency order of `MealyKernel.lean`, and a test library beside it. A third
+library for exporters is deferred (decisions.md, D-012, D-013). Lean rejects
+circular imports, so once the layers are separate files the compiler enforces
+the layering.
 
 ## Layout
 
-I shortened the name from `MealyKernel` to `Mealy` so the import paths read
+The namespace is `Mealy`, shortened from `MealyKernel` so import paths read
 better.
 
 ```
@@ -20,10 +21,11 @@ mealy/
 │   ├── Ty.lean             type codes, denote, elems, card
 │   ├── Fn/
 │   │   ├── Defs.lean       Fn, eval
-│   │   ├── Derived.lean    swap, prodMap, assoc
-│   │   └── Complete.lean   ofFun, beq
+│   │   ├── Derived.lean    swap, prodMap, assocL, assocR
+│   │   └── Complete.lean   const, tab, ofFun, beq
 │   ├── Term.lean           M: the four constructors and notation, nothing else
-│   ├── Derived.lean        delay, mealy, moore, cascade
+│   ├── Derived.lean        delay, mealy, moore, registered,
+│   │                       withInput, cascade
 │   ├── Semantics.lean      stateTy, init, step, run
 │   ├── Equiv/
 │   │   ├── Defs.lean       TraceEq, Bisim
@@ -35,8 +37,9 @@ mealy/
 │   │   └── Register.lean
 │   ├── Normalize.lean      stepFn, normalize, correctness
 │   └── Opt/
-│       ├── Pass.lean       Pass, andThen, cost
+│       ├── Pass.lean       Pass, andThen, M.cost
 │       ├── FuseArr.lean    one file per pass
+│       ├── DropDeadReg.lean
 │       └── Minimize.lean
 │
 ├── MealyTest.lean
@@ -45,12 +48,12 @@ mealy/
 │   ├── Harness.lean        checkLaw, agreeUpTo
 │   └── Laws.lean           one test per stated law
 │
-├── MealyExport/            third library, later: Aiger.lean, Alloy.lean
 └── MealyExamples/          detectors, counters; imports only the root `Mealy`
 ```
 
-Start with about eight files (collapse `Fn/`, `Equiv/`, `Laws/`, and `Opt/` to
-one file each) and split a file when it gains a second reason to change.
+The first stage is about eight files (`Fn/`, `Equiv/`, `Laws/`, and `Opt/` each
+one file); a file splits when it gains a second reason to change. Exporters
+(`MealyExport/`) are not part of it.
 
 ## Rules that keep it from becoming a monolith
 
@@ -70,30 +73,31 @@ one file each) and split a file when it gains a second reason to change.
 
 ## Where future work goes
 
-- **`fin n` or `vec` types:** `Ty.lean` and `Fn/` only; everything above is
-  generic.
+- **`vec` types (decisions.md, O-004):** `Ty.lean` and `Fn/` only; everything
+  above is generic.
 - **Delay-shifted equivalence (Moore conversion):** `Equiv/Delayed.lean` and
   `Laws/Timing.lean`.
 - **New optimizations:** a new file in `Opt/`.
 - **Custom proof automation:** `Mealy/Tactic.lean`, imported by `Laws/`.
 - **Nondeterminism:** a sibling library with its own term type and a
   `determinize` function into the core.
-- **AIGER, Alloy, egg output:** `MealyExport/`.
+- **Exporters (AIGER, Alloy, egg), once a need appears:** a new library,
+  `MealyExport/`, declared in `lakefile.toml` when it has files.
 
 ## Lean idioms this relies on
 
 - **A file is a module, and its path is its import name.** Namespaces are
   independent of files; the convention is to make them match.
 - **Several libraries per package is normal.** One Lake package can hold
-  multiple libraries and executables, so you get the separation without managing
-  three repositories.
+  multiple libraries and executables, so the separation needs no extra
+  repositories.
 - **A root file that only imports** gives users a single `import Mealy`.
 - **Definitions and proofs are split** (`Defs.lean` beside the lemma files), so
   proof churn stays out of the files everything depends on.
 - **The newer module system can enforce the API boundary.** A file that opts in
   with `module` is private by default, and `public` marks what importers may
-  see. I would adopt it after the skeleton compiles, and check first whether
-  your toolchain still labels it experimental, as the 4.23 reference did.
+  see. Adopting it is open (decisions.md, O-003); check whether the pinned
+  toolchain still labels it experimental, as the 4.23 reference did.
 
 A minimal `lakefile.toml` for this, not yet run against Lake:
 
@@ -111,7 +115,4 @@ name = "Mealy"
 
 [[lean_lib]]
 name = "MealyTest"
-
-[[lean_lib]]
-name = "MealyExport"
 ```

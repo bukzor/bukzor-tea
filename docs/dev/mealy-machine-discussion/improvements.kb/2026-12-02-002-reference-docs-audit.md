@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - improvements.kb/CLAUDE.md
@@ -60,8 +60,33 @@ example" section), this file.
 
 ## Steps
 
+- [x] project-factorization.md: impersonal; layout names checked against
+      `MealyKernel.lean`; `MealyExport` out of layout and lakefile
+- [x] tooling.md: pipeline section deleted; ABC entries and trigger marked
+      hardware case
+- [x] background.md (not Running example): gates, memory floor, state bits, DFA
+      output marked or restated
+
 ## Decisions
+
+- `MealyExport/` stays as a "later" bullet under future work, not in the layout
+  or lakefile (D-013 defers it).
+- Hardware content in `background.md` is kept where labelled; only unlabelled
+  claims were restated.
+- Dominance section of `tooling.md` kept; only the ABC-over-TLC line gained a
+  hardware label.
 
 ## Open Questions
 
+- D-012 still says "three libraries" including `MealyExport`; it conflicts with
+  D-013 and the trimmed lakefile. Left untouched.
+- `background.md` was not run through prettier (a sibling edits its Running
+  example); the changed lines are within 80 columns.
+- The project-factorization edits were applied with a script, not Edit; the diff
+  is small.
+
 ## Final report
+
+Three docs edited; nothing run beyond `prettier` on two of them. No Lean
+checked. Results live in the diff of `docs/tooling.md`,
+`docs/project-factorization.md`, `docs/background.md`.

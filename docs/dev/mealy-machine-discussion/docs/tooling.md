@@ -15,9 +15,10 @@ Two cautions apply to this whole file.
 - **Lean 4 + Plausible** (adopted)
   - Serves: semantics, laws, verified optimizer; random testing of laws.
   - Fit for the combinator kernel: good.
-- **ABC (AIGER format)** (deferred)
+- **ABC (AIGER format)** (deferred; hardware case only)
   - Serves: gate-level optimization; sequential equivalence checking.
-  - Fit: good, after lowering to gates.
+  - Fit: good for the hardware target, after lowering to gates. It does not
+    serve software targets.
 - **egg / egglog** (deferred)
   - Serves: equality saturation, a search over rewrite laws.
   - Fit: good, at the combinator level.
@@ -47,15 +48,16 @@ Two cautions apply to this whole file.
   testing and liveness arguments are manual; random testing handles existential
   statements badly (D-007).
 
-### ABC with AIGER
+### ABC with AIGER (hardware case)
 
-- Its input is the kernel after lowering: AND gates, inverters, and latches.
+- Its input is the kernel after lowering to a circuit: AND gates, inverters, and
+  latches. The lowering lays each `sum` out in bits (D-014).
 - It covers synthesis and verification of synchronous sequential logic,
   including combinational and sequential equivalence checking.
 - Use: optimize a normalized machine at gate level, then check the result
   against the original. It also searches for retimings and state encodings; the
   kernel can state each result (`retime`, `loop_reencode`) but has no search.
-- Needs: the `toAiger` exporter.
+- Needs: an AIGER exporter (sketched in `MealyKernel.lean`, section 10).
 
 ### egg and egglog
 
@@ -106,10 +108,10 @@ Two cautions apply to this whole file.
 
 ## Dominance
 
-- **ABC over TLC**, for concrete, bit-level, synchronous machines. ABC has
-  clocked semantics with no stuttering workaround, symbolic search in place of
-  state enumeration, and equivalence checking built in. TLC keeps a niche only
-  for asynchronous protocols around the machines.
+- **ABC over TLC**, for the hardware case: concrete, bit-level, synchronous
+  machines. ABC has clocked semantics with no stuttering workaround, symbolic
+  search in place of state enumeration, and equivalence checking built in. TLC
+  keeps a niche only for asynchronous protocols around the machines.
 - **A hardware model checker over Alloy, for one fixed machine.** Alloy's
   complete model checking delegates to nuXmv. Alloy's value is solely the search
   over all small machines, which nothing else here does.
@@ -131,8 +133,9 @@ This ranking is a judgment about return on effort for this project.
 Each entry is a tool, then the condition for adopting it.
 
 1. **Lean 4 + Plausible:** now.
-2. **ABC:** the optimizer produces machines worth comparing against a mature
-   baseline, or equivalence checks outgrow `decEq`.
+2. **ABC:** a hardware target is wanted and the optimizer produces machines
+   worth comparing against a mature gate-level baseline, or equivalence checks
+   on lowered machines outgrow `decEq`. Not a step toward the general goal.
 3. **egg / egglog:** hand-ordered passes miss improvements that a different
    rewrite order would find.
 4. **Alloy 6:** a law passes random testing and still resists proof, and a small
@@ -143,16 +146,8 @@ Each entry is a tool, then the condition for adopting it.
 Not planned: **TLC**, unless asynchronous protocols around the machines need
 modeling.
 
-Ranks 2 and later each need an exporter (`MealyExport/`), which is why none is
-adopted before there is a working normal form to export.
-
-## Pipeline position, if all were adopted
-
-1. Lean: kernel, semantics, proved laws.
-2. Property tests and Alloy: break candidate laws before proving them.
-3. egg: search for the best rewrite at the combinator level.
-4. ABC: gate-level optimization and an equivalence check against the original.
-5. Optional: ltlsynt or Strix to generate machines; AALpy to check artifacts.
+Ranks 2 and later each need an exporter, which is why none is adopted before
+there is a working normal form to export (D-013).
 
 ## Check log
 

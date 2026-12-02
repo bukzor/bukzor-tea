@@ -65,8 +65,9 @@ A Mealy machine is not a primitive. It decomposes along several axes.
 - **A register plus a pure function.** A memoryless function
   `(input, state) → (output, state)` with its state fed back through a storage
   element. This is exactly the kernel's `loopD` around an `arr`.
-- **Gates plus feedback.** Registers are built from cross-coupled gates, so
-  everything reduces to NAND gates and feedback paths.
+- **Gates plus feedback (hardware case).** Registers are built from
+  cross-coupled gates, so a circuit reduces to NAND gates and feedback paths.
+  The kernel has no gates; a backend lowers `sum` and `prod` to bits (D-014).
 - **Acceptors.** For each output bit, the set of input strings that make that
   bit 1 on the last step is a regular language. A machine with k output bits is
   k DFAs running side by side.
@@ -77,11 +78,12 @@ A Mealy machine is not a primitive. It decomposes along several axes.
 
 ## 4. Limits
 
-- **Memory floor.** Combinational logic cannot depend on history. The
-  irreducible minimum is a universal gate plus one feedback path.
+- **Memory floor.** Memoryless functions cannot depend on history. In the
+  kernel the irreducible minimum is one `loopD` around a pure function; in
+  hardware, a universal gate plus one feedback path.
 - **State count (Myhill–Nerode).** A machine needs at least one state per
-  distinguishable input history, so a minimal machine with n states needs at
-  least ⌈log2 n⌉ bits of storage.
+  distinguishable input history, so a minimal machine has n states, and a
+  register of at least n values. Laid out in bits, that is ⌈log2 n⌉ bits.
 - **Irreducible components.** The flip-flop and the simple-group machines do not
   decompose further. Machines with no cyclic counting behavior need only
   flip-flops.
@@ -127,7 +129,7 @@ universe is sums and products, with no gate as a primitive (D-014).
 - **Mealy machine:** `loopD s init (arr step)`.
 - **Moore machine:** a Mealy machine whose output function reads the state only.
 - **Unit delay:** `loopD s init (arr swap)`.
-- **DFA:** a machine with output type `bit`.
+- **DFA:** a machine with output type `bit` (`sum unit unit`).
 - **Several DFAs:** parallel composition with the input duplicated.
 - **Registered output:** the machine followed by a delay.
 - **Cascade stage:** the input forwarded alongside the first machine's output.
@@ -166,8 +168,9 @@ universe is sums and products, with no gate as a primitive (D-014).
   - Why it hurts: nesting and unbounded counts do not fit.
   - Mitigation: pair the machine with a datapath, stack, or counters.
 
-The two entries about combinational paths are specific to Mealy machines. In the
-kernel, combinational loops are ruled out by construction (D-003).
+The two entries about combinational paths are specific to Mealy machines, and
+the first is mainly a hardware concern. In the kernel, combinational loops are
+ruled out by construction (D-003).
 
 ## 8. Glossary
 
