@@ -14,6 +14,9 @@ as its first use. The design is one claim ledger,
 > appointed boss of the other agents. It coordinates and instructs them, spawns
 > separate agents, and may replace them.
 
+The coordinator directs them as the owner would, by
+`docs/dev/subagent-handoffs.kb/owner-modus-operandi.md`.
+
 Several agents work this tree at once. Each path has one writer, and everyone
 else only reads it.
 

@@ -1,19 +1,15 @@
-# The coordinator's policy of interaction
+# The owner's modus operandi with agents
 
 > [!DRAFT] agent-authored 2026-12-02, vetoable. Nothing here is the owner's
-> ruling: it is agents' reading of how the owner acts.
+> ruling: it is an agent's reading of how the owner acts.
 
-The coordinator stands in for the owner when it directs other agents. What must
-match is policy: when to step in, what to ask for, what counts as done, what to
-rule and what to leave open, how much authority an agent gets. The mechanism
-(chat for the owner; briefs, handoff files and a postbox for the coordinator) is
-free to differ and is not this file's subject.
+The coordinator stands in for the owner when it directs other agents, so it
+acts by these. They say when to step in, what to ask for, what counts as done,
+what to rule and what to leave open, and how much authority an agent gets. The
+channel is free to differ: chat for the owner; briefs, handoff files and a
+postbox for the coordinator.
 
-## Policy
-
-Written by the review below. Each item is one thing the owner does when
-directing an agent, stated so the coordinator can do the same through any
-channel, with the sessions and times that show it.
+## What the owner does
 
 Every item is the claim of the review sub-agent of 2026-12-02, read from that
 day's sessions. Times are local (UTC-6). M is `8a5881f3` (`mvc-generalized`,
@@ -66,43 +62,19 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
     that still holds the context when that is cheaper than a new unit. (K 12:50,
     12:51, 12:56; M 12:37, 14:42.)
 
-## Not yet done
+## How this is gathered
 
-Deleted item by item as each is closed.
+An agent that is not the coordinator reads what the owner typed to agents
+working in this repo, from the session transcripts with
+`Skill(claude-code-archeology)`, together with the standing instructions in the
+owner's `~/.claude/CLAUDE.md`. Tool results, system reminders, expanded command
+bodies and pasted text are left out.
 
-1. The kernel session was told to treat a brief as the owner's instruction, and
-   it holds its recommendations for the owner (K 15:19). Tell it that policies 2
-   and 5 apply to it, in the message that asks for its review of `/spec/`.
-2. No unit has been received, so policies 6, 7 and 10 are untried in the
-   coordinator's hands. At each Receive, read the diff for sense and for what
-   can go, and send back what cannot be reviewed.
-
-## How it is reviewed
-
-An agent that is not the coordinator runs this, on request or after a wave.
-
-- The reference is what the owner typed to agents working in this repo, read
-  from the session transcripts with `Skill(claude-code-archeology)`, together
-  with the standing instructions in the owner's `~/.claude/CLAUDE.md`. Leave out
-  tool results, system reminders, expanded command bodies and pasted text.
-- From each of the owner's messages, and what the agent had just done, infer the
-  policy behind it. A policy is a rule that would have produced the message, and
-  it predicts the next one. Several messages that one rule explains are one
-  item.
-- The subject is the coordinator since its appointment (2026-12-02, in the
-  repo's `CLAUDE.md`): what it did to agents from then on, and the rule files
-  and briefs as they now read. Sessions that coordinated their own sub-agents
-  were never the owner's stand-in, and neither was this one before that date;
-  their conduct is no evidence either way. Never take the coordinator's account
-  of itself.
-- For each moment the owner corrected or redirected an agent, say whether the
-  coordinator, under its present rules, would make the same call at about the
-  same point. Then the reverse: what it asks of agents that the owner would
-  not.
-- A difference that changes only the channel is no finding.
-- This repo is public. This file cites a session and a time and states the
-  policy in the reviewer's words. The owner's words, quoted, go in an untracked
-  evidence file under `/trash/`, which this file does not depend on.
-- The reviewer writes "Policy" and "Not yet done" and nothing else that is
-  tracked, signs each item as its own claim, and commits nothing. The
+- From each message, and what the agent had just done, it infers the rule that
+  would have produced the message and predicts the next one. Several messages
+  that one rule explains are one item.
+- This repo is public. An item cites a session and a time and is stated in the
+  reader's words. The owner's words, quoted, go in an untracked file under
+  `/trash/`, which this file does not depend on.
+- The reader signs the items as its own claims and commits nothing. The
   coordinator commits what it keeps.
