@@ -417,16 +417,28 @@ variable {a a' b b' c d s t : Ty}
 
 -- category
 theorem seq_assoc (m : Machine a b) (n : Machine b c) (p : Machine c d) :
-    (m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p) := sorry
-theorem id_seq (m : Machine a b) : .arr .id ⟫ m ≈ m := sorry
-theorem seq_id (m : Machine a b) : m ⟫ .arr .id ≈ m := sorry
+    (m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p) :=
+  TraceEq.of_map (fun s => (s.1.1, (s.1.2, s.2))) rfl
+    (by intro s x; simp [step] <;> rfl)
+theorem id_seq (m : Machine a b) : .arr .id ⟫ m ≈ m :=
+  TraceEq.of_map (fun s => s.2) rfl
+    (by intro s x; simp [step, Fn.eval] <;> rfl)
+theorem seq_id (m : Machine a b) : m ⟫ .arr .id ≈ m :=
+  TraceEq.of_map (fun s => s.1) rfl
+    (by intro s x; simp [step, Fn.eval] <;> rfl)
 
 -- pure parts fuse
 theorem arr_seq_arr (f : Fn a b) (g : Fn b c) :
-    (Machine.arr f ⟫ Machine.arr g) ≈ Machine.arr (.comp f g) := sorry
+    (Machine.arr f ⟫ Machine.arr g) ≈ Machine.arr (.comp f g) :=
+  TraceEq.of_map (fun _ => ()) rfl
+    (by intro s x; simp [step, Fn.eval] <;> rfl)
 theorem arr_par_arr (f : Fn a b) (g : Fn c d) :
-    (Machine.arr f ∥ Machine.arr g) ≈ Machine.arr (Fn.prodMap f g) := sorry
-theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Machine.arr f ≈ Machine.arr g := sorry
+    (Machine.arr f ∥ Machine.arr g) ≈ Machine.arr (Fn.prodMap f g) :=
+  TraceEq.of_map (fun _ => ()) rfl
+    (by intro s x; simp [step, Fn.eval, Fn.prodMap] <;> rfl)
+theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Machine.arr f ≈ Machine.arr g :=
+  TraceEq.of_map (fun _ => ()) rfl
+    (by intro s x; simp [step, h] <;> rfl)
 
 -- parallel composition
 theorem exchange (m : Machine a b) (m' : Machine b c) (n : Machine a' b') (n' : Machine b' d) :
