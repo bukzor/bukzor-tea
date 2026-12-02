@@ -464,12 +464,16 @@ theorem loop_merge (i : s.denote) (j : t.denote)
 
 -- registers
 theorem delay_par_delay (i : s.denote) (j : t.denote) :
-    (delay s i ∥ delay t j) ≈ delay (.prod s t) (i, j) := sorry
+    (delay s i ∥ delay t j) ≈ delay (.prod s t) (i, j) :=
+  TraceEq.of_map (fun st => ((st.1.1, st.2.1), ())) rfl
+    (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
 
 /-- Retiming: a register moves across a pure function if its initial value
     moves with it. Exact: no output is shifted. -/
 theorem retime (f : Fn a b) (v : a.denote) :
-    delay a v ⟫ Machine.arr f ≈ Machine.arr f ⟫ delay b (f.eval v) := sorry
+    delay a v ⟫ Machine.arr f ≈ Machine.arr f ⟫ delay b (f.eval v) :=
+  TraceEq.of_map (fun st => ((), (f.eval st.1.1, ()))) rfl
+    (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
 
 /-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
     needed, so the new register type may be larger than the old one. -/
