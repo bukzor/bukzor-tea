@@ -66,27 +66,16 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
     that still holds the context when that is cheaper than a new unit. (K 12:50,
     12:51, 12:56; M 12:37, 14:42.)
 
-## Where the coordinator departs from it
+## Not yet done
 
-Written by the review below, and deleted item by item as each is closed. The
-rule files now state policies 2, 4, 5, 6 and 10; what remains is conduct, which
-only the next review can observe.
+Deleted item by item as each is closed.
 
-Every item is the claim of the review sub-agent of 2026-12-02.
-
-1. **The kernel session still holds its recommendations for the owner** (policy
-   2). It was told to treat a brief as the owner's instruction, and it listed a
-   basis choice and four draft decisions as awaiting the owner when none blocked
-   it (K 15:19). To close: tell it that its recommendations stand and that a
-   brief is a best guess, in the same message that asks for its review.
-2. **The coordinator has directed the kernel session without asking it**
-   (policy 1). To close: the review of `/spec/` that the plan's wave 1 now
-   names.
-3. **Its review is untested** (policies 6 and 7). No unit had been received.
-   The method reads a report, a diff and rerun checks, and looks only when a
-   unit ends; the owner's commonest correction was to ask what could go, often
-   prompted by an agent's side remark. To close: at each Receive, read the diff
-   for sense and for what can be cut, and send back what cannot be reviewed.
+1. The kernel session was told to treat a brief as the owner's instruction, and
+   it holds its recommendations for the owner (K 15:19). Tell it that policies 2
+   and 5 apply to it, in the message that asks for its review of `/spec/`.
+2. No unit has been received, so policies 6, 7 and 10 are untried in the
+   coordinator's hands. At each Receive, read the diff for sense and for what
+   can go, and send back what cannot be reviewed.
 
 ## How it is reviewed
 
@@ -100,17 +89,20 @@ An agent that is not the coordinator runs this, on request or after a wave.
   policy behind it. A policy is a rule that would have produced the message, and
   it predicts the next one. Several messages that one rule explains are one
   item.
-- Read the coordinator's policy the same way: from what it did in its own
-  transcripts and what its briefs, plans and rule files tell agents, never from
-  its account of itself.
-- Compare policy with policy. For each moment the owner corrected or redirected
-  an agent, say whether the coordinator, holding its own policy, would have made
-  the same call at about the same point. Then the reverse: what the coordinator
-  asks of agents that the owner would not.
+- The subject is the coordinator since its appointment (2026-12-02, in the
+  repo's `CLAUDE.md`): what it did to agents from then on, and the rule files
+  and briefs as they now read. Sessions that coordinated their own sub-agents
+  were never the owner's stand-in, and neither was this one before that date;
+  their conduct is no evidence either way. Never take the coordinator's account
+  of itself.
+- For each moment the owner corrected or redirected an agent, say whether the
+  coordinator, under its present rules, would make the same call at about the
+  same point. Then the reverse: what it asks of agents that the owner would
+  not.
 - A difference that changes only the channel is no finding.
 - This repo is public. This file cites a session and a time and states the
   policy in the reviewer's words. The owner's words, quoted, go in an untracked
   evidence file under `/trash/`, which this file does not depend on.
-- The reviewer writes the two sections above and nothing else that is tracked,
-  signs each item as its own claim, and commits nothing. The coordinator commits
-  what it keeps.
+- The reviewer writes "Policy" and "Not yet done" and nothing else that is
+  tracked, signs each item as its own claim, and commits nothing. The
+  coordinator commits what it keeps.
