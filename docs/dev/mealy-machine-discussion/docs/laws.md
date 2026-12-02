@@ -4,14 +4,14 @@ A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
 file is the source of truth for status; the Lean file is the source of truth for
 the exact statement.
 
-**Every statement type-checks; none has been tested. Section F and five in
+**Every statement type-checks; none has been tested. Sections A to F and five in
 section G are proved.** Checked on Lean 4.36.0, 2026-12-02, by
 `lean MealyKernel.lean`. Expect some to need correction once they meet a random
 test, which is the purpose of the workflow.
 
-Branch `wip/mealy-lake-project` proves sections A to F for this kernel under a
-different namespace and file layout. That is evidence the statements are true,
-not a status for this file.
+Branch `wip/mealy-lake-project` holds proofs of further statements for this
+kernel under a different namespace and file layout. That is evidence the
+statements are true, not a status for this file.
 
 ## Status values
 
@@ -40,38 +40,38 @@ Each entry below is a name and status, then the statement.
 
 ## A. Category laws
 
-- `seq_assoc`: checked
+- `seq_assoc`: proved, Lean 4.36.0
   - `(m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p)`
-- `id_seq`: checked
+- `id_seq`: proved, Lean 4.36.0
   - `arr id ⟫ m ≈ m`
-- `seq_id`: checked
+- `seq_id`: proved, Lean 4.36.0
   - `m ⟫ arr id ≈ m`
 
 ## B. Pure parts fuse
 
-- `arr_seq_arr`: checked
+- `arr_seq_arr`: proved, Lean 4.36.0
   - `arr f ⟫ arr g ≈ arr (comp f g)`
-- `arr_par_arr`: checked
+- `arr_par_arr`: proved, Lean 4.36.0
   - `arr f ∥ arr g ≈ arr (prodMap f g)`
-- `arr_ext`: checked
+- `arr_ext`: proved, Lean 4.36.0
   - if `f.eval = g.eval` then `arr f ≈ arr g`
 
 These three are what the first optimizer pass, `fuseArr`, relies on.
 
 ## C. Parallel composition
 
-- `exchange`: checked
+- `exchange`: proved, Lean 4.36.0
   - `(m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n')`
 
 ## D. Feedback
 
-- `loop_tighten_left`: checked
+- `loop_tighten_left`: proved, Lean 4.36.0
   - `h ⟫ loopD s i f ≈ loopD s i ((h ∥ arr id) ⟫ f)`
-- `loop_tighten_right`: checked
+- `loop_tighten_right`: proved, Lean 4.36.0
   - `loopD s i f ⟫ h ≈ loopD s i (f ⟫ (h ∥ arr id))`
-- `loop_merge`: checked
+- `loop_merge`: proved, Lean 4.36.0
   - `loopD s i (loopD t j f) ≈ loopD (s × t) (i, j) (arr assocL ⟫ f ⟫ arr assocR)`
-- `loop_reencode`: checked
+- `loop_reencode`: proved, Lean 4.36.0
   - if `d ∘ e = id` then
     `loopD s i f ≈ loopD t (e i) ((arr id ∥ arr d) ⟫ f ⟫ (arr id ∥ arr e))`
 
@@ -82,9 +82,9 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
 
 ## E. Registers
 
-- `delay_par_delay`: checked
+- `delay_par_delay`: proved, Lean 4.36.0
   - `delay s i ∥ delay t j ≈ delay (s × t) (i, j)`
-- `retime`: checked
+- `retime`: proved, Lean 4.36.0
   - `delay a v ⟫ arr f ≈ arr f ⟫ delay b (f v)`
 
 `retime` moves a register across a pure function. Both sides emit `f v`, then
