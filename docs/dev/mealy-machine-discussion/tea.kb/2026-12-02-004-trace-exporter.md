@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - tea.kb/2026-12-02-003-loop-laws.md
 required-reading:
@@ -91,11 +91,57 @@ under `../../../spec/*/traces/` (commit them by path, as everything else).
 - [x] 2. `Tea/Wire.lean`, and a wire beside each program
 - [x] 3. the exe: replay, in `lake test`
 - [x] 4. the generator, and the generated traces
-- [ ] 5. the three binding checks
-- [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
+- [x] 5. the three binding checks
+- [x] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
 
 ## Decisions
 
+- `Data`: a `Raw` JSON value plus a proof that object keys strictly increase
+  (Lean rejects the proof as a nested constructor's field, and derives no
+  `DecidableEq` for a nested inductive, so `Raw`'s is by hand). Decoders match
+  on `Data.head`. That `=` is the spec's equality is by design, not a theorem.
+- The loop over `Data` is `Loop.step` on `Wire.program`, so `Tea/LoopLaws.lean`
+  holds of it. A reply's message is `Msg(route, value)` through `decodeMsg`, as
+  the spec has it; `decodeMsg_reply` ties the outcome decoder and `onReply` to
+  it. A negative tag becomes no arrival, not tag 0.
+- The executable `TeaTrace` needs `MealyTest`, which keeps the law tests in
+  `lake test`; it is not a default target.
+- Generated lines keep the record's keys in the spec's order and sort keys
+  inside values. Owed asker replies carry twice the asked number.
+- Dropped against the spec: a negative tag (Open Questions), and inputs a
+  program does not accept ("a trace of it holds no others").
+
 ## Open Questions
 
+- Negative reply tags: the brief asks for one; the spec now says a tag "in a
+  reply as in a sent command, is an integer from 0 to `2**53 - 1`", and the
+  schema's `minimum: 0` would fail `validate-trace.py`. No file has one; the
+  decoder still drops one. Reading: the brief predates the sentence.
+- The canvas leaves the bound from inputs it accepts (`{"now": n}` "for any
+  integer `n`"): from `init`, `resume` at `now = 2**53 - 1`, then a tick at
+  `-(2**53 - 1)`, gives `time = -(2**54 - 2)`. Lean refuses to print it and the
+  generator redraws, so no trace has one; a TypeScript `number` would round.
+  Reading: the canvas README is wrong; bound `n`, or say what overflow does.
+- The spec is silent on level-outputs for a level-input a program does not
+  accept; `Wire.program` gives `null`. No trace can show it.
+
 ## Final report
+
+All six steps done, one commit each, plus one naming the executable; no `sorry`.
+
+- Checks, Lean 4.36.0, 2026-12-02: `lake build` passes with no warning;
+  `lake test` passes: the law tests, then 8 generated files "regenerated, the
+  same" and 10 traces "ok". Observed failing: a changed `view`, `edge_out`, or
+  `subscriptions` value, and a `14.0`, each reported at its line; an edited
+  generated file fails `lake test`. `#print axioms` (`trash/trace/Axioms.lean`):
+  `Tea/Data.lean`'s theorems, `Data.obj`, both wires, the generated files: at
+  most `propext`, `Classical.choice`, `Quot.sound`.
+- From the repo root: `uv run spec/validate-trace.py spec/*/traces/*.jsonl`
+  exits 0; `(cd python && uv run python replay.py)`: all 10 ok;
+  `(cd typescript && pnpm install --frozen-lockfile && pnpm replay)`: all 10 ok.
+- Results: `Tea/{Data,Wire,Trace,TraceGen}.lean`, `TeaTrace.lean`, a `wire` in
+  `Tea/Canvas.lean` and `Tea/Ask.lean`; eight `/spec/*/traces/` files, each's
+  purpose in `docs/tea.md`, "The traces"; claim TEA_PROGRAM.
+- Deviations: no negative-tag file (Open Questions). `../CLAUDE.md`, the
+  coordinator's, still says `lake test` runs the law tests only and does not
+  list `TeaTrace`.

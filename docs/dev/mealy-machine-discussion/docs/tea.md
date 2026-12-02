@@ -1,8 +1,9 @@
 # The `Tea` library
 
 `Tea` builds [the spec][spec]'s programs on the kernel's `Machine` record. Its
-types are each program's own (keys, integers, records), not the spec's `Data`.
-`lake build` builds it.
+types are each program's own (keys, integers, records); a wire per program meets
+the spec's `Data`. `lake build` builds it. The executable `TeaTrace` replays the
+spec's trace files through the loop and writes the generated ones.
 
 ## Definitions
 
@@ -54,6 +55,56 @@ types are each program's own (keys, integers, records), not the spec's `Data`.
 - `Loop.around`: the loop rebuilt from the kernel's combinators around any
   program machine: `resolve`, then the machine beside the register, then `send`,
   in a `loopD` whose register is `(next_tag, pending)`.
+
+`Tea/Data.lean`, "Data":
+
+- `Data.Raw`: a JSON value with no float, an object's entries in any order.
+- `Data.Raw.Normal`: every object's keys strictly increase, so they are sorted
+  and unique.
+- `Data`: a normal `Raw` value, so two data the spec calls equal are equal in
+  Lean. `Data.obj` sorts its entries by key, a later entry replacing an earlier
+  one with the same key.
+- `Data.head`: a datum's top level, its parts again `Data`: what a decoder
+  matches on.
+- `Data.toJson`: JSON text, keys sorted; it fails on an integer past
+  `2**53 - 1`.
+
+`Tea/Wire.lean`, where a typed program meets "A program"'s `Data` and string
+routes:
+
+- `Wire`: decoders for a message (from a route and a value), the level-input and
+  a reply's outcome, and encoders for a request, a reply route, `subscriptions`
+  and `view`. Its law `decodeMsg_reply`: a reply, decoded as a message on its
+  route, is `onReply` of its decoded outcome.
+- `Wire.program`: the typed program with every type `Data`. A message or
+  level-input it does not accept leaves the state and sends nothing; given a
+  level-input it does not accept, both level-outputs are `null`.
+- `EdgeIn`: an arrival as a trace writes it, a reply's tag any integer.
+  `EdgeIn.arrival` makes a reply with a negative tag no arrival: it is dropped.
+- `Wire.start`, `Wire.step`: the loop over `Data`: `Loop.start` and `Loop.step`
+  of `Wire.program`.
+- `Canvas.wire`, `Ask.wire`: each program's wire, beside it.
+
+`Tea/Trace.lean`, "The trace format" and "Replaying a trace":
+
+- `Trace.Line`: one line: `edge_in`, `level_in`, `edge_out`, and the two
+  level-outputs. `Line.ofData` reads one; `Line.toJson` writes one, its four
+  keys in the order of the spec's table.
+- `Trace.Divergence`: the spec's report: the line, which of the three values
+  differed, and both.
+- `Wire.record`: one call of the loop over `Data`, as a line.
+- `Wire.replay`: the spec's replay procedure, from `start`: the first
+  divergence, or none.
+- `Wire.generate`: a run from `start` whose inputs a generator chooses beside
+  the loop, seeing its state. An input is drawn again if its line or the loop's
+  state would pass the spec's integer bound.
+
+`Tea/TraceGen.lean`: `Canvas.files` and `Ask.files`, each generated trace by
+name, from a fixed seed (see "The traces" below).
+
+`TeaTrace.lean`, the executable, the only file that imports core's
+`Lean.Data.Json`: `replay` reads trace files and replays them, `generate` writes
+the generated traces, `test` does both checks of `lake test`.
 
 `Tea/Canvas.lean`, the program of [the canvas][canvas]:
 
@@ -136,6 +187,50 @@ input:
 - `around_congr`: `around` of `≈` machines is `≈`.
 - `machine_congr`: two programs whose machines are `≈` and whose `onReply` are
   equal have loops with equal outputs on every input list.
+
+`Tea/Data.lean`:
+
+- `Data.Raw.insertEntry_sorted`, `Data.Raw.insertEntries_sorted`: inserting
+  entries keeps an object's keys strictly increasing.
+- Its `example`: two objects with the same entries in another order, one key
+  given twice, are equal, by `decide`. Its `#guard`s: the printer sorts keys and
+  escapes strings, prints `2**53 - 1`, and refuses `2**53` and `-2**53`.
+
+## The traces
+
+`lake test`, run from this directory, builds `MealyTest` (the kernel's law
+tests), then runs `TeaTrace test ../../../spec`, which fails unless both hold:
+
+- every generated trace under `/spec/*/traces/` is exactly what the generator
+  writes now;
+- every trace there, `hand-written.jsonl` included, replays through the Lean
+  loop over `Data`, by the spec's procedure.
+
+To regenerate after changing the loop, a program or `Tea/TraceGen.lean`:
+`lake exe TeaTrace generate ../../../spec`. To replay files:
+`lake exe TeaTrace replay PATH...`; a file's program is its directory's name.
+
+The generated traces, each named for what it aims at:
+
+- `canvas/traces/clock-jumps-and-runs-backwards.jsonl`: readings that jump
+  millions of milliseconds forward, run backwards, or stand still, so `time`
+  goes negative and `origin` moves either way.
+- `canvas/traces/readings-negative-and-near-the-bound.jsonl`: readings within
+  100 of `2**53 - 1` or of its negative, small negative ones and zero, so
+  `time`, `origin` and `frozen` come near the spec's bound without passing it.
+- `canvas/traces/long-runs-of-one-key.jsonl`: four to nine presses of one key in
+  a row: repeated `toggle`, `step` while paused, `resume` while running, `help`.
+- `canvas/traces/every-key-in-every-state.jsonl`: each of the four keys pressed
+  in each of the four states (running or paused, help open or closed).
+- `ask/traces/replies-out-of-order.jsonl`: owed replies, mostly to a pending tag
+  other than the oldest, with ticks of no arrival between.
+- `ask/traces/replies-nobody-is-owed.jsonl`: second replies, replies to a
+  command that wanted none (`"hello"`, a note), replies to tags not yet sent,
+  among owed ones.
+- `ask/traces/dispatches-on-the-reply-route.jsonl`: messages dispatched on
+  `/answer` from outside, among asks and owed replies.
+- `ask/traces/many-commands-tags-past-100.jsonl`: enough asks that tags pass
+  100, with some replies.
 
 ## What the traces cannot see
 

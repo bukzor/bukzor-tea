@@ -20,15 +20,21 @@ them all:
 - `Mealy/Opt.lean` also holds the netlist-exporter stubs, as a comment.
 
 The test library `MealyTest` is one file, `MealyTest.lean`: the generators, the
-harness, and one test per law of `Mealy/Laws.lean`. It is the package's test
-driver, so `lake test` builds it, and it is the only code that imports
-Plausible.
+harness, and one test per law of `Mealy/Laws.lean`. `lake test` builds it, and
+it is the only code that imports Plausible.
 
 The `Tea` library, built by default, is the spec's programs on the record
 (`docs/tea.md`). Its root `Tea.lean` imports `Tea/Ports.lean`,
-`Tea/Program.lean`, `Tea/Canvas.lean` and `Tea/Ask.lean`. Of the kernel it
-imports only `Mealy.Machine`, since its programs have host types and nothing
-finite applies.
+`Tea/Program.lean`, `Tea/Loop.lean`, `Tea/LoopLaws.lean`, `Tea/Canvas.lean`,
+`Tea/Ask.lean`, `Tea/Data.lean`, `Tea/Wire.lean`, `Tea/Trace.lean` and
+`Tea/TraceGen.lean`. Of the kernel it imports only `Mealy.Machine` and
+`Mealy.MachineLaws`, since its programs have host types and nothing finite
+applies.
+
+The executable `TeaTrace` (`TeaTrace.lean`) is the package's test driver. It
+needs `MealyTest`, so `lake test` builds the law tests first, then runs it to
+check the generated traces and replay every trace under `/spec/`. It is the only
+code that imports core's `Lean.Data.Json`.
 
 The tree below is the target, where each of these files splits further.
 
@@ -81,8 +87,15 @@ mealy/
 ├── Tea/                    imports only Mealy.Machine and Mealy.MachineLaws
 │   ├── Ports.lean          Ports, toMachine
 │   ├── Program.lean        Cmd, Program, toPorts
-│   ├── Canvas.lean         the pausable canvas
-│   └── Ask.lean            the asker
+│   ├── Loop.lean           the spec's loop: Arrival, Loop, step, machine
+│   ├── LoopLaws.lean       the loop's invariants; around, congruence
+│   ├── Canvas.lean         the pausable canvas, and its wire
+│   ├── Ask.lean            the asker, and its wire
+│   ├── Data.lean           Data with sorted keys; the JSON printer
+│   ├── Wire.lean           Wire, the loop over Data
+│   ├── Trace.lean          trace lines, replay, generate
+│   └── TraceGen.lean       the generated traces' generators and seeds
+├── TeaTrace.lean           executable and test driver: replay, generate, test
 │
 └── MealyExamples/          detectors, counters; imports only the root `Mealy`
 ```
@@ -138,5 +151,6 @@ one file); a file splits when it gains a second reason to change. Exporters
   toolchain still labels it experimental, as the 4.23 reference did.
 
 `lakefile.toml` declares the three libraries, `Mealy` and `Tea` as default
-targets, Plausible pinned to the toolchain's tag, and `MealyTest` as the test
-driver.
+targets, Plausible pinned to the toolchain's tag, and the executable `TeaTrace`,
+which needs `MealyTest`, as the test driver, with the arguments
+`test ../../../spec`.
