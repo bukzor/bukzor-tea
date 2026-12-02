@@ -160,6 +160,8 @@ Not rewrite laws, but facts the rest depends on.
   - `Bisim M N ↔ M ≈ N`, for any records `M N : Machine I O`
 - `run_denote`: proved, Lean 4.36.0
   - `m.run = m.denote.run`: a term runs as the record it denotes
+- `denote_arr`: proved (`rfl`), Lean 4.36.0
+  - `(arr f).denote = Machine.arr f.eval`
 - `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0

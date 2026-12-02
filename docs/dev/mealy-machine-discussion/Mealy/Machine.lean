@@ -93,6 +93,15 @@ theorem bisim_iff_traceEq (M N : Machine I O) : Bisim M N ↔ M ≈ N :=
       ⟨by have := hR [x]; simpa [runFrom] using this,
        fun xs => by have := hR (x :: xs); simp [runFrom] at this; exact this.2⟩⟩⟩
 
+/-! ## Composition
+
+The record-level forms of the kernel's four combinators. Each mirrors the
+matching case of `Term.step`, so a term denotes their composite. -/
+
+/-- A memoryless machine: `f` applied to each input. -/
+def arr (f : I → O) : Machine I O :=
+  ⟨Unit, (), fun x _ => (f x, ())⟩
+
 end Machine
 
 end Mealy
