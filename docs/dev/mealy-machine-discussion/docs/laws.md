@@ -6,8 +6,10 @@ the exact statement.
 
 **Every statement type-checks; none has been tested. Every statement except
 `decEq_correct` is proved.** Checked on Lean 4.36.0, 2026-12-02, by
-`lean MealyKernel.lean`. Expect some to need correction once they meet a random
-test, which is the purpose of the workflow.
+`lean MealyKernel.lean`, and inside the Lake project by `lake build` (passes)
+and `lake env lean MealyKernel.lean` (prints `"0 0 1 0 0 1 1"` twice). Expect
+some to need correction once they meet a random test, which is the purpose of
+the workflow.
 
 Branch `wip/mealy-lake-project` holds proofs of further statements for this
 kernel under a different namespace and file layout. That is evidence the

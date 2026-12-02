@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - convergence.kb/2026-12-02-004-normalize-passes.md
 required-reading:
@@ -36,8 +36,32 @@ command that checks the laws.
 
 ## Steps
 
+- [x] Lake project files (`lean-toolchain`, `lakefile.toml`, `.gitignore`,
+      `lake-manifest.json`).
+- [x] Namespace `MealyKernel` to `Mealy` in both Lean files.
+- [x] Record the check in `docs/laws.md`.
+
 ## Decisions
+
+- The library is named `MealyKernel` (its root module is the file), and
+  `defaultTargets` names it. The branch's `Mealy` library arrives with the
+  split.
+- The branch's `testDriver`, `MealyTest` library and Plausible `require` are
+  omitted: the brief defers them to the test-library unit.
 
 ## Open Questions
 
+- None.
+
 ## Final report
+
+- `lake build` passes (4 jobs; only existing `sorry` warnings), and
+  `lake env lean MealyKernel.lean` prints `"0 0 1 0 0 1 1"` twice, on Lean
+  4.36.0 after each commit.
+- Commits: Lake project files (ad5ba3d); namespace rename (f7c9c17); the
+  `docs/laws.md` and handoff edit.
+- Deviation: the first three project files were created with shell redirects
+  rather than the Write tool; contents are three short lines each.
+- Results live in `lakefile.toml`, `lean-toolchain`, `.gitignore`,
+  `lake-manifest.json`, `MealyKernel.lean`, `MealyKernelTest.lean`,
+  `docs/laws.md`.
