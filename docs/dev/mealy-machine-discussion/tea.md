@@ -14,4 +14,4 @@ types, so nothing finite applies.
 - [x] [ports, a program, and both examples](tea.kb/2026-12-02-001-ports-program.md)
 - [x] [the loop's `step`, with both hand-written traces reproduced](tea.kb/2026-12-02-002-loop-step.md)
 - [x] [the loop's invariants, and congruence](tea.kb/2026-12-02-003-loop-laws.md)
-- [ ] `Data`, the exporter, and generated traces
+- [ ] [`Data`, the exporter, and generated traces](tea.kb/2026-12-02-004-trace-exporter.md)
