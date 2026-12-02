@@ -137,7 +137,11 @@ so a claim that goes stale here misleads its readers there.
   (`run_eraseIdx_none`). The loop is `≈` a `loopD` around the program's machine,
   with step 1 and step 3 as `arr`s and `(nextTag, pending)` as the register
   (`machine_traceEq_around`), so two programs whose machines are `≈` and whose
-  `onReply` are equal have `≈` loops (`machine_congr`). `Data` is not built --
-  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no warning;
-  `#print axioms`: the examples none, `Tea/LoopLaws.lean`'s theorems at most
-  `propext`, `Classical.choice`, `Quot.sound`)
+  `onReply` are equal have `≈` loops (`machine_congr`). The spec's `Data` is
+  `Tea.Data` (`Tea/Data.lean`): an object keeps its keys sorted and unique by
+  construction, so Lean's `=` ignores the order keys were given in, checked by
+  `decide` on one example; its JSON printer refuses an integer past `2**53 - 1`
+  (`#guard`). No trace is exported -- certified(lake build, Lean 4.36.0,
+  2026-12-02: passes, no warning; `#print axioms`: the examples none,
+  `Tea/LoopLaws.lean`'s theorems at most `propext`, `Classical.choice`,
+  `Quot.sound`)

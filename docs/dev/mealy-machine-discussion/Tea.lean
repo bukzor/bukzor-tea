@@ -12,3 +12,4 @@ import Tea.Loop
 import Tea.LoopLaws
 import Tea.Canvas
 import Tea.Ask
+import Tea.Data
