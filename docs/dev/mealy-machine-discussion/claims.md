@@ -145,12 +145,14 @@ so a claim that goes stale here misleads its readers there.
   level-input and outcomes from `Data` and encodes what it sends and shows; the
   loop over `Data` is `Loop.step` of the typed program behind its wire, where a
   message or level-input it does not accept changes nothing and a reply with a
-  negative tag is dropped. Both programs have one. The executable `tea-trace`
+  negative tag is dropped. Both programs have one. The executable `TeaTrace`
   (`TeaTrace.lean`) replays trace files by the spec's procedure through that
   loop, and `lake test` replays every file under `/spec/*/traces/`, both
   hand-written ones included. Every other file there is exported from that loop
-  by `tea-trace generate`, from fixed seeds (`Tea/TraceGen.lean`), and
-  `lake test` checks that each is what the generator writes -- certified(lake
-  build and lake test, Lean 4.36.0, 2026-12-02: pass, no warning;
-  `#print axioms`: the examples none, `Tea/LoopLaws.lean`'s theorems at most
-  `propext`, `Classical.choice`, `Quot.sound`)
+  by `TeaTrace generate`, from fixed seeds (`Tea/TraceGen.lean`), and
+  `lake test` checks that each is what the generator writes; the Python and
+  TypeScript bindings replay all of them -- certified(lake build and lake test,
+  Lean 4.36.0, 2026-12-02: pass, no warning; `#print axioms`: the examples none,
+  `Tea/LoopLaws.lean`'s, `Tea/Data.lean`'s theorems and both wires at most
+  `propext`, `Classical.choice`, `Quot.sound`; `python/replay.py` and
+  `pnpm replay`, 2026-12-02: every trace ok)

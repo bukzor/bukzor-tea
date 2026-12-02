@@ -1,13 +1,14 @@
 /-
-TeaTrace.lean  --  The `tea-trace` executable: replays the spec's trace files
-(`/spec/<program>/traces/*.jsonl`, at the repo root) through the Lean loop.
-`lake test` runs `tea-trace test ../../../spec`. See docs/tea.md.
+TeaTrace.lean  --  The `TeaTrace` executable: replays the spec's trace files
+(`/spec/<program>/traces/*.jsonl`, at the repo root) through the Lean loop, and
+writes the generated ones. `lake test` runs `TeaTrace test ../../../spec`. See
+docs/tea.md.
 
-    tea-trace replay TRACE.jsonl...   replay each file, by the spec's procedure
-    tea-trace generate SPEC_DIR       write the generated traces under SPEC_DIR
-    tea-trace test SPEC_DIR           check the generated traces are what
-                                      `generate` writes, then replay every
-                                      trace under SPEC_DIR
+    lake exe TeaTrace replay TRACE.jsonl...   replay each, by the spec's procedure
+    lake exe TeaTrace generate SPEC_DIR       write the generated traces
+    lake exe TeaTrace test SPEC_DIR           check the generated traces are what
+                                              `generate` writes, then replay
+                                              every trace under SPEC_DIR
 
 The program of a trace is the one its directory names. This file alone imports
 core's `Lean.Data.Json`, to read traces.
@@ -108,7 +109,7 @@ def compareGenerated (spec : System.FilePath) : IO Bool := do
     let mut same := true
     for (path, text) in files do
       if !(← path.pathExists) then
-        IO.println s!"{path}: missing; run tea-trace generate"
+        IO.println s!"{path}: missing; run TeaTrace generate"
         same := false
       else if (← IO.FS.readFile path) != text then
         IO.println s!"{path}: differs from what the generator writes"
@@ -123,5 +124,5 @@ def main : List String → IO UInt32
     if !(← compareGenerated spec) then return 1
     replayAll (← traceFiles spec)
   | _ => do
-    IO.eprintln "usage: tea-trace (replay TRACE.jsonl... | generate SPEC_DIR | test SPEC_DIR)"
+    IO.eprintln "usage: TeaTrace (replay TRACE.jsonl... | generate SPEC_DIR | test SPEC_DIR)"
     return 2

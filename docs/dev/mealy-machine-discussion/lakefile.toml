@@ -20,5 +20,4 @@ name = "Tea"
 # `lake test` builds `MealyTest`, which tests the kernel's laws, then runs this.
 [[lean_exe]]
 name = "TeaTrace"
-exeName = "tea-trace"
 needs = ["MealyTest"]
