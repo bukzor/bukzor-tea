@@ -41,6 +41,48 @@ theorem Delayed.of_traceEq_right {k : Nat} {M N N' : Machine I O}
     (hd : Delayed k M N) (h : N ≈ N') : Delayed k M N' := by
   intro xs; rw [← h xs, hd xs]
 
+/-! ### The combinators, run on a whole list -/
+
+theorem runFrom_seq {A B C : Type} (M : Machine A B) (N : Machine B C)
+    (s : M.State) (t : N.State) (xs : List A) :
+    (M.seq N).runFrom (s, t) xs = N.runFrom t (M.runFrom s xs) := by
+  induction xs generalizing s t with
+  | nil => rfl
+  | cons x xs ih => simp only [runFrom]; exact congrArg _ (ih _ _)
+
+theorem run_seq {A B C : Type} (M : Machine A B) (N : Machine B C) (xs : List A) :
+    (M.seq N).run xs = N.run (M.run xs) := runFrom_seq M N _ _ xs
+
+theorem run_arr (f : I → O) (xs : List I) : (arr f).run xs = xs.map f := by
+  unfold run
+  generalize (arr f).init = s
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp only [runFrom, List.map]; exact congrArg _ ih
+
+theorem runFrom_par {A B C D : Type} (M : Machine A B) (N : Machine C D)
+    (s : M.State) (t : N.State) (xs : List (A × C)) :
+    (M.par N).runFrom (s, t) xs
+      = (M.runFrom s (xs.map Prod.fst)).zip (N.runFrom t (xs.map Prod.snd)) := by
+  induction xs generalizing s t with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [runFrom, List.map, List.zip_cons_cons]; exact congrArg _ (ih _ _)
+
+theorem run_par {A B C D : Type} (M : Machine A B) (N : Machine C D) (xs : List (A × C)) :
+    (M.par N).run xs = (M.run (xs.map Prod.fst)).zip (N.run (xs.map Prod.snd)) :=
+  runFrom_par M N _ _ xs
+
+theorem runFrom_delay (i s : O) (xs : List O) :
+    (delay O i).runFrom (s, ()) xs = (s :: xs).dropLast := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [runFrom, List.dropLast_cons_cons]; exact congrArg _ (ih _)
+
+theorem run_delay (i : O) (xs : List O) : (delay O i).run xs = (i :: xs).dropLast :=
+  runFrom_delay i i xs
+
 end Machine
 
 end Mealy
