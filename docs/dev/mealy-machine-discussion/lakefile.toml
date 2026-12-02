@@ -1,0 +1,5 @@
+name = "mealy"
+defaultTargets = ["MealyKernel"]
+
+[[lean_lib]]
+name = "MealyKernel"
