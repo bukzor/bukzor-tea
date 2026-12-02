@@ -58,13 +58,17 @@ so a claim that goes stale here misleads its readers there.
   term-level one is that theorem, since every term combinator denotes the record
   one by `rfl` (`denote_arr`, `denote_seq`, `denote_par`, `denote_loopD`) --
   certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
-- KERNEL_LAWS_GENERIC: `Mealy/Machine.lean`, `Mealy/Semantics.lean` and
-  `Mealy/Laws.lean` contain no use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and
-  `Mealy/Equiv.lean` first uses one at `decEq`, after the bisimulation and
-  congruence theorems. Every law is proved by exhibiting a map between state
-  types and simplifying `step`. Finiteness is used by `Fn.ofFun`, `normalize`
-  and `decEq` only. -- certified(grep -c -E 'elems|card|ofFun'
-  Mealy/Machine.lean Mealy/Semantics.lean Mealy/Laws.lean: 0, 0 and 0)
+- KERNEL_LAWS_GENERIC: `Mealy/Machine.lean`, `Mealy/MachineLaws.lean`,
+  `Mealy/Semantics.lean` and `Mealy/Laws.lean` contain no use of `Ty.elems`,
+  `Ty.card` or `Fn.ofFun`, and `Mealy/Equiv.lean` first uses one at `decEq`,
+  after the bisimulation and congruence theorems. A law of `Mealy/Laws.lean` is
+  either its record-level form in `Mealy/MachineLaws.lean` (stated for any types
+  and host functions) applied to the denotations, or proved by exhibiting a map
+  between state types and simplifying `step`; every record-level law is proved
+  by such a map. Finiteness is used by `Fn.ofFun`, `normalize` and `decEq` only.
+  -- certified(grep -c -E 'elems|card|ofFun' Mealy/Machine.lean
+  Mealy/MachineLaws.lean Mealy/Semantics.lean Mealy/Laws.lean: 0, 0, 0 and 0;
+  lake build, Lean 4.36.0, 2026-12-02: passes)
 - KERNEL_CAUSAL: `Mealy/Machine.lean`: `run_length`, one output per input, and
   `run_causal`, equal input prefixes give equal output prefixes, are proved for
   every record, and the term-level ones in `Mealy/Semantics.lean` follow by

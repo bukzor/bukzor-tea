@@ -41,16 +41,28 @@ when `MealyTest.lean` or a module it imports changes.
 
 Each entry below is a name and status, then the statement.
 
+A `Machine.` entry is a law on the record (`Mealy/MachineLaws.lean`), for
+records `M`, `N`, `P` over any types and host functions `f`, `g`. It is listed
+after the term-level law of the same name, which is it applied to the
+denotations (`denote_arr`, `denote_seq`, `denote_par`, `denote_loopD`). The
+tests run the term-level laws only.
+
 ---
 
 ## A. Category laws
 
 - `seq_assoc`: proved, tested, Lean 4.36.0
   - `(m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p)`
+- `Machine.seq_assoc`: proved, Lean 4.36.0
+  - `(M.seq N).seq P ≈ M.seq (N.seq P)`
 - `id_seq`: proved, tested, Lean 4.36.0
   - `arr id ⟫ m ≈ m`
+- `Machine.id_seq`: proved, Lean 4.36.0
+  - `(arr id).seq M ≈ M`
 - `seq_id`: proved, tested, Lean 4.36.0
   - `m ⟫ arr id ≈ m`
+- `Machine.seq_id`: proved, Lean 4.36.0
+  - `M.seq (arr id) ≈ M`
 
 ## B. Pure parts fuse
 

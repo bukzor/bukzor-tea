@@ -1,10 +1,14 @@
 import Mealy.Equiv
+import Mealy.MachineLaws
 
 namespace Mealy
 
 namespace Term
 
-/-! ## 6. Laws  (workflow: state -> test with Plausible -> prove) -/
+/-! ## 6. Laws  (workflow: state -> test with Plausible -> prove)
+
+A law with a record-level form (`Mealy/MachineLaws.lean`) is that form applied
+to the denotations. -/
 
 section Laws
 variable {a a' b b' c d s t : Ty}
@@ -12,14 +16,9 @@ variable {a a' b b' c d s t : Ty}
 -- category
 theorem seq_assoc (m : Term a b) (n : Term b c) (p : Term c d) :
     (m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p) :=
-  TraceEq.of_map (fun s => (s.1.1, (s.1.2, s.2))) rfl
-    (by intro s x; simp [step] <;> rfl)
-theorem id_seq (m : Term a b) : .arr .id ⟫ m ≈ m :=
-  TraceEq.of_map (fun s => s.2) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
-theorem seq_id (m : Term a b) : m ⟫ .arr .id ≈ m :=
-  TraceEq.of_map (fun s => s.1) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
+  Machine.seq_assoc m.denote n.denote p.denote
+theorem id_seq (m : Term a b) : .arr .id ⟫ m ≈ m := Machine.id_seq m.denote
+theorem seq_id (m : Term a b) : m ⟫ .arr .id ≈ m := Machine.seq_id m.denote
 
 -- pure parts fuse
 theorem arr_seq_arr (f : Fn a b) (g : Fn b c) :
