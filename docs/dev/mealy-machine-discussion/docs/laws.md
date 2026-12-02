@@ -4,10 +4,10 @@ A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
 file is the source of truth for status; the Lean file is the source of truth for
 the exact statement.
 
-**Every statement type-checks; none has been tested. Sections A to F and five in
-section G are proved.** Checked on Lean 4.36.0, 2026-12-02, by
-`lean MealyKernel.lean`. Expect some to need correction once they meet a random
-test, which is the purpose of the workflow.
+**Every statement type-checks; none has been tested. Sections A to F and all of
+section G except `decEq_correct` are proved.** Checked on Lean 4.36.0,
+2026-12-02, by `lean MealyKernel.lean`. Expect some to need correction once they
+meet a random test, which is the purpose of the workflow.
 
 Branch `wip/mealy-lake-project` holds proofs of further statements for this
 kernel under a different namespace and file layout. That is evidence the
@@ -123,9 +123,9 @@ Not rewrite laws, but facts the rest depends on.
   - `Bisim m n ↔ m ≈ n`
 - `decEq_correct`: checked
   - `decEq m n = true ↔ m ≈ n`
-- `stepFn_eval`: checked
+- `stepFn_eval`: proved, Lean 4.36.0
   - the reified step function evaluates to `step`
-- `normalize_correct`: checked
+- `normalize_correct`: proved, Lean 4.36.0
   - `m.normalize ≈ m`
 
 `normalize_correct` is the normal-form theorem: every term is trace-equivalent
