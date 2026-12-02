@@ -22,6 +22,12 @@ before(async () => {
   const webgpu = ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-vulkan=swiftshader", "--use-angle=vulkan"];
   browser = await chromium.launch({ args: webgpu });
   page = await browser.newPage();
+  // Counts the animation-frame callbacks the page runs, without the page's help.
+  await page.addInitScript(`{
+    const request = window.requestAnimationFrame.bind(window);
+    window.frameCallbacks = 0;
+    window.requestAnimationFrame = (f) => request((t) => (window.frameCallbacks++, f(t)));
+  }`);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (m) => void (m.type() === "error" && errors.push(m.text())));
   await page.goto(new URL("page/", server.resolvedUrls!.local[0]).href);
@@ -32,31 +38,34 @@ after(async () => {
   await server?.close();
 });
 
-const frames = async () => Number(await page.locator("body").getAttribute("data-frames"));
+const drawn = async () => Number(await page.locator("body").getAttribute("data-frames"));
 const status = () => page.locator("#status").textContent();
 const canvas = () => page.locator("canvas").screenshot();
+const callbacks = async () => Number(await page.evaluate("window.frameCallbacks"));
 const settle = () => page.waitForTimeout(300);
 
 test("a key-down reaches a drawn frame, and frames run only while running", async () => {
   await page.waitForSelector("body[data-frames]");
   await settle();
-  assert.equal(await frames(), 1, "paused at time zero: one frame, then none");
+  assert.equal(await drawn(), 1, "paused at time zero: one frame, then none");
+  assert.equal(await callbacks(), 0, "paused: no animation frame is requested");
 
   await page.keyboard.press(" ");
   await settle();
-  const running = await frames();
+  const running = await drawn();
   assert.ok(running > 5, `running: frames keep coming (${running})`);
 
   await page.keyboard.press(" ");
-  const paused = await frames();
+  const [paused, called] = [await drawn(), await callbacks()];
   await settle();
-  assert.equal(await frames(), paused, "paused: no frame is drawn");
+  assert.equal(await drawn(), paused, "paused: no frame is drawn");
+  assert.equal(await callbacks(), called, "paused: no animation frame is requested");
 
   const before = await canvas();
   const time = Number((await status())!.match(/time (\d+) ms/)![1]);
   await page.keyboard.press(".");
   await settle();
-  assert.equal(await frames(), paused + 1, "a step draws exactly one frame");
+  assert.equal(await drawn(), paused + 1, "a step draws exactly one frame");
   assert.match((await status())!, new RegExp(`time ${time + 16} ms`), "one frame on: 16 ms");
   assert.notDeepEqual(await canvas(), before, "the step changed the pixels");
 
@@ -64,7 +73,7 @@ test("a key-down reaches a drawn frame, and frames run only while running", asyn
   await page.keyboard.press("?");
   await settle();
   assert.ok(await page.locator("#help").isVisible(), "help opens while paused");
-  assert.equal(await frames(), paused + 2, "and draws one frame");
+  assert.equal(await drawn(), paused + 2, "and draws one frame");
 
   assert.deepEqual(errors, []);
 });
