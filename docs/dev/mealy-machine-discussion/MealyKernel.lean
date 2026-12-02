@@ -265,12 +265,28 @@ def runFrom {a b : Ty} (m : Machine a b) : m.stateTy.denote â†’ List a.denote â†
 def run {a b : Ty} (m : Machine a b) (xs : List a.denote) : List b.denote :=
   m.runFrom m.init xs
 
+theorem runFrom_length {a b : Ty} (m : Machine a b) (st : m.stateTy.denote)
+    (xs : List a.denote) : (m.runFrom st xs).length = xs.length := by
+  induction xs generalizing st with
+  | nil => rfl
+  | cons x xs ih => simp [runFrom, ih]
+
 theorem run_length {a b : Ty} (m : Machine a b) (xs : List a.denote) :
-    (m.run xs).length = xs.length := sorry
+    (m.run xs).length = xs.length := runFrom_length m _ xs
+
+theorem runFrom_take {a b : Ty} (m : Machine a b) (st : m.stateTy.denote)
+    (xs : List a.denote) (k : Nat) :
+    (m.runFrom st xs).take k = m.runFrom st (xs.take k) := by
+  induction xs generalizing st k with
+  | nil => simp [runFrom]
+  | cons x xs ih => cases k with
+    | zero => simp [runFrom]
+    | succ k => simp [runFrom, ih]
 
 /-- Causality: the first `k` outputs depend only on the first `k` inputs. -/
 theorem run_causal {a b : Ty} (m : Machine a b) (xs ys : List a.denote) (k : Nat)
-    (h : xs.take k = ys.take k) : (m.run xs).take k = (m.run ys).take k := sorry
+    (h : xs.take k = ys.take k) : (m.run xs).take k = (m.run ys).take k := by
+  simp [run, runFrom_take, h]
 
 /-! ### Running example: detect two consecutive ones (docs/background.md)
 

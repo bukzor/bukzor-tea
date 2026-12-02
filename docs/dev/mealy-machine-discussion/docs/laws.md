@@ -4,13 +4,14 @@ A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
 file is the source of truth for status; the Lean file is the source of truth for
 the exact statement.
 
-**Every statement type-checks; none has been tested or proved here.** Checked on
-Lean 4.36.0, 2026-12-02, by `lean MealyKernel.lean`. Expect some to need
-correction once they meet a random test, which is the purpose of the workflow.
+**Every statement type-checks; none has been tested. Four in section G are
+proved.** Checked on Lean 4.36.0, 2026-12-02, by `lean MealyKernel.lean`. Expect
+some to need correction once they meet a random test, which is the purpose of
+the workflow.
 
-Branch `wip/mealy-lake-project` proves sections A to F, and `eval_ofFun`, for
-this kernel under a different namespace and file layout. That is evidence the
-statements are true, not a status for this file.
+Branch `wip/mealy-lake-project` proves sections A to F for this kernel under a
+different namespace and file layout. That is evidence the statements are true,
+not a status for this file.
 
 ## Status values
 
@@ -110,13 +111,13 @@ varies, so the statement is the one most likely to hide a subtlety.
 
 Not rewrite laws, but facts the rest depends on.
 
-- `Ty.elems_complete`: checked
+- `Ty.elems_complete`: proved, Lean 4.36.0
   - every value of a type code appears in `elems`
-- `Fn.eval_ofFun`: checked
+- `Fn.eval_ofFun`: proved, Lean 4.36.0
   - `(ofFun f).eval = f`: the `Fn` basis is complete
-- `run_length`: checked
+- `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
-- `run_causal`: checked
+- `run_causal`: proved, Lean 4.36.0
   - equal input prefixes give equal output prefixes
 - `bisim_iff_traceEq`: checked
   - `Bisim m n ↔ m ≈ n`
