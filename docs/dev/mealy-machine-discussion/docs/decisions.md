@@ -3,8 +3,8 @@
 One entry per decision. Add new entries at the end; do not renumber. To reverse
 a decision, change its status to "superseded by D-0xx" and add the new entry.
 
-All entries so far date from the design conversation of 2026-12-02. None has
-been tested against working code, because there is no working code yet.
+All entries so far date from 2026-12-02. The code builds on Lean 4.36.0 and
+`laws.md` records what is tested and proved.
 
 ---
 
@@ -63,7 +63,8 @@ been tested against working code, because there is no working code yet.
   `fst`, `snd`, `pair`, `drop`, `const`) plus `nand`.
 - **Why:** A host-language closure is opaque to an optimizer. Data can be
   inspected, compared (`Fn.beq`), costed, and lowered to a target.
-- **Owed:** `eval_ofFun`, which shows the basis is complete.
+- **Completeness:** `Fn.eval_ofFun` shows the basis is complete (proved under
+  D-014's basis).
 
 ## D-006 Semantics by compilation to a step function
 
@@ -127,13 +128,14 @@ been tested against working code, because there is no working code yet.
 
 ## D-012 One Lake package, several libraries
 
-- **Status:** accepted; the `Mealy` library exists, `MealyTest` does not yet
+- **Status:** accepted; both libraries exist
 - **Decision:** Follow `project-factorization.md`: libraries `Mealy` (core) and
   `MealyTest` (Plausible). `MealyExport` joins when a netlist exporter is
   written (D-013); the trace exporter is `Mealy/Export.lean` in the core.
   Imports point one way:
-  `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`. The namespace
-  is `Mealy`.
+  `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`, with the
+  record's modules (`Machine → MachineLaws → Timing`) imported by `Semantics`
+  and `Laws`. The namespace is `Mealy`.
 - **Why:** Lean rejects import cycles, so file boundaries enforce the layering.
   Keeping Plausible out of the core keeps the core dependency-free.
 - **Caveat:** Lake declares dependencies per package, so "the core does not
@@ -274,15 +276,16 @@ These are not decided. Each needs an entry above once it is.
 
 - **O-001 Delay-shifted equivalence.** D-018 (`[!DRAFT]`) defines the relation
   on records. Still open:
-  - A term-level form, and the Moore/Mealy conversion laws stated with it.
+  - The Moore/Mealy conversion laws. `Term.registered_delayed` is the only
+    term-level form so far.
   - Testing it: `MealyTest.lean` has no `Delayed` check.
   - Composing machines delayed by different amounts, under `par` or before a
     stateful machine, by padding the faster side with registers.
   - Whether a delayed body has any loop-level statement, such as a loop with a
     retimed register.
 - **O-003 The Lean module system.** Opting in with `module` gives enforced
-  private/public boundaries. Decide after the skeleton compiles, and check
-  whether the pinned toolchain still labels it experimental.
+  private/public boundaries. Check whether the pinned toolchain still labels it
+  experimental.
 - **O-004 A `vec n a` type code.** Sugar for nested `prod`, or a real
   constructor?
 - **O-005 Cost model.** Answered by D-015 (`[!DRAFT]`): the cost model is a

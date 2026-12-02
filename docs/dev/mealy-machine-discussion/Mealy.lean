@@ -1,14 +1,15 @@
 /-
-Mealy.lean  --  SKELETON. The library root; `lake build` builds it. Nothing is
-proved. See CLAUDE.md.
+Mealy.lean  --  The library root; `lake build` builds it. See CLAUDE.md and
+docs/laws.md for what is proved and tested.
 
-Goal: a concrete floor for the plan.
+  * the Mealy machine as a record over any types, with trace equivalence,
+    bisimulation, and timing-tolerant equivalence (`Delayed`)
   * four combinators over a closed universe of finite types
-  * one semantics (compile every term to a Mealy step function)
-  * laws stated as trace equivalence, so they are testable before proved
+  * one semantics (every term denotes a record)
+  * laws stated as trace equivalence, tested and proved
   * a normal form (single Mealy machine) and a verified-pass interface
 
-Legend:  `sorry` = proof or definition still owed.   TODO = design work still owed.
+TODO marks design work still owed.
 Modules are ordered so that each depends only on the ones above it.
 
 Property testing lives in `MealyTest.lean` (needs Plausible); run `lake test`.

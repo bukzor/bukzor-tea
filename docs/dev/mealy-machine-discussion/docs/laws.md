@@ -215,8 +215,8 @@ Not rewrite laws, but facts the rest depends on.
   - `(M.run xs).length = xs.length`, for any record `M : Machine I O`
 - `Machine.run_causal`: proved, Lean 4.36.0
   - equal input prefixes give equal output prefixes, for any record
-- `Machine.run_seq`, `Machine.run_arr`, `Machine.run_par`, `Machine.run_delay`
-  (`Mealy/Timing.lean`): proved, Lean 4.36.0
+- `Machine.run_seq`, `Machine.run_arr`, `Machine.run_par` (`Mealy/Machine.lean`)
+  and `Machine.run_delay` (`Mealy/MachineLaws.lean`): proved, Lean 4.36.0
   - `(M.seq N).run xs = N.run (M.run xs)`
   - `(arr f).run xs = xs.map f`
   - `(M.par N).run xs` zips `M.run` of the first components with `N.run` of the

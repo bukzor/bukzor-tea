@@ -146,8 +146,8 @@ Each entry is a tool, then the condition for adopting it.
 Not planned: **TLC**, unless asynchronous protocols around the machines need
 modeling.
 
-Ranks 2 and later each need an exporter, which is why none is adopted before
-there is a working normal form to export (D-013).
+Ranks 2 and later each need a netlist exporter, which is why none is adopted
+before a need appears (D-013).
 
 ## Check log
 

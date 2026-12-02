@@ -10,10 +10,11 @@ imports, so the compiler enforces the layering.
 The `Mealy` library is one file per layer, with the root `Mealy.lean` importing
 them all:
 
-- `Mealy/Machine.lean`, `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`,
-  `Mealy/Derived.lean`, `Mealy/Semantics.lean`, `Mealy/Equiv.lean`,
-  `Mealy/Laws.lean`, `Mealy/Normalize.lean`, `Mealy/Opt.lean`,
-  `Mealy/Export.lean` (the JSON trace exporter)
+- `Mealy/Machine.lean`, `Mealy/MachineLaws.lean`, `Mealy/Timing.lean`,
+  `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`, `Mealy/Derived.lean`,
+  `Mealy/Semantics.lean`, `Mealy/Equiv.lean`, `Mealy/Laws.lean`,
+  `Mealy/Normalize.lean`, `Mealy/Opt.lean`, `Mealy/Export.lean` (the JSON trace
+  exporter)
 - `Mealy/Example.lean`: the running example `Term.twoOnes`, with its traces. It
   is imported by the root, so the build prints the trace twice.
 - `Mealy/Opt.lean` also holds the netlist-exporter stubs, as a comment.
@@ -36,7 +37,10 @@ mealy/
 │
 ├── Mealy.lean              root file: imports only, no definitions
 ├── Mealy/
-│   ├── Machine.lean        the record: State, init, step; run, TraceEq, Bisim
+│   ├── Machine.lean        the record: State, init, step; run, TraceEq, Bisim,
+│   │                       arr, seq, par, loopD and their congruences
+│   ├── MachineLaws.lean    the rewrite laws on the record; delay, mealy
+│   ├── Timing.lean         Delayed: timing-tolerant equivalence on the record
 │   ├── Ty.lean             type codes, denote, elems, card
 │   ├── Fn/
 │   │   ├── Defs.lean       Fn, eval
@@ -77,9 +81,10 @@ one file); a file splits when it gains a second reason to change. Exporters
 ## Rules that keep it from becoming a monolith
 
 - **Imports only point downward:**
-  `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`, with `Machine`
-  imported by `Semantics` and importing nothing. Test, export, and example code
-  import the core; the core never imports them.
+  `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`, with
+  `Machine → MachineLaws → Timing` importing nothing from the term layers:
+  `Semantics` imports `Machine`, and `Laws` imports `MachineLaws` and `Timing`.
+  Test, export, and example code import the core; the core never imports them.
 - **`Term.lean` is frozen by default.** Adding a constructor forces every
   `match` in semantics, normalization, and generators to grow, so new features
   start in `Derived.lean` and are promoted only if they cannot be derived.
@@ -95,8 +100,8 @@ one file); a file splits when it gains a second reason to change. Exporters
 
 - **`vec` types (decisions.md, O-004):** `Ty.lean` and `Fn/` only; everything
   above is generic.
-- **Delay-shifted equivalence (Moore conversion):** `Equiv/Delayed.lean` and
-  `Laws/Timing.lean`.
+- **Delay-shifted equivalence (Moore conversion):** the relation is
+  `Mealy/Timing.lean`; the term-level conversion laws go in `Laws/`.
 - **New optimizations:** a new file in `Opt/`.
 - **Custom proof automation:** `Mealy/Tactic.lean`, imported by `Laws/`.
 - **Nondeterminism:** a sibling library with its own term type and a
