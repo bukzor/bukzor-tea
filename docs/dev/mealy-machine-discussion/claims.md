@@ -39,7 +39,12 @@ so a claim that goes stale here misleads its readers there.
 - KERNEL_FN_DATA: D-005: the pure parts of a machine are data (`Fn`), not host
   closures, so they can be inspected, compared and costed
 - KERNEL_EQUIV: D-007: equality of machines is trace equivalence, for every
-  input list, with bisimulation as a proof technique
+  input list, with bisimulation as a proof technique. Both are defined once, in
+  `Mealy/Machine.lean`, on the record `Machine I O` (a state type, an initial
+  state and a step function, over arbitrary types `I` and `O`). A term's `≈` is
+  `Machine.TraceEq` of the records the terms denote (`Term.denote`), and its
+  `Bisim.sound`, `TraceEq.of_map` and `bisim_iff_traceEq` are the record's --
+  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_PASS: D-010: an optimizer pass bundles a rewrite with a proof that it
   preserves trace equivalence (`Mealy/Opt.lean`). `fuseArr` is proved directly.
   `dropDeadReg` and `minimize` are sound by a `decEq` check on their result
@@ -48,16 +53,17 @@ so a claim that goes stale here misleads its readers there.
 - KERNEL_CONGRUENCE: `Mealy/Equiv.lean`: trace equivalence is an equivalence
   relation and a congruence for `seq`, `par` and `loopD`, proved through
   bisimulation (`bisim_iff_traceEq`) -- certified(lake build)
-- KERNEL_LAWS_GENERIC: `Mealy/Semantics.lean` and `Mealy/Laws.lean` contain no
-  use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and `Mealy/Equiv.lean` first uses
-  one at `decEq`, after the bisimulation and congruence theorems. Every law is
-  proved by exhibiting a map between state types and simplifying `step`.
-  Finiteness is used by `Fn.ofFun`, `normalize` and `decEq` only. --
-  certified(grep -c -E 'elems|card|ofFun' Mealy/Semantics.lean Mealy/Laws.lean:
-  0 and 0)
-- KERNEL_CAUSAL: `Mealy/Semantics.lean`: `run_length`, one output per input, and
-  `run_causal`, equal input prefixes give equal output prefixes, are proved --
-  certified(lake build)
+- KERNEL_LAWS_GENERIC: `Mealy/Machine.lean`, `Mealy/Semantics.lean` and
+  `Mealy/Laws.lean` contain no use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and
+  `Mealy/Equiv.lean` first uses one at `decEq`, after the bisimulation and
+  congruence theorems. Every law is proved by exhibiting a map between state
+  types and simplifying `step`. Finiteness is used by `Fn.ofFun`, `normalize`
+  and `decEq` only. -- certified(grep -c -E 'elems|card|ofFun'
+  Mealy/Machine.lean Mealy/Semantics.lean Mealy/Laws.lean: 0, 0 and 0)
+- KERNEL_CAUSAL: `Mealy/Machine.lean`: `run_length`, one output per input, and
+  `run_causal`, equal input prefixes give equal output prefixes, are proved for
+  every record, and the term-level ones in `Mealy/Semantics.lean` follow by
+  `run_denote` -- certified(lake build)
 - KERNEL_DECEQ: `Mealy/Equiv.lean`: `decEq` decides trace equivalence by
   exploring reachable pairs of states, with a fuel bound of the product of the
   two state sizes. Its correctness theorem `decEq_correct` is proved, and

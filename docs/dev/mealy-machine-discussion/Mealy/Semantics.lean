@@ -59,28 +59,14 @@ theorem runFrom_denote {a b : Ty} (m : Term a b) (st : m.stateTy.denote)
 theorem run_denote {a b : Ty} (m : Term a b) : m.run = m.denote.run :=
   funext fun xs => runFrom_denote m m.init xs
 
-theorem runFrom_length {a b : Ty} (m : Term a b) (st : m.stateTy.denote)
-    (xs : List a.denote) : (m.runFrom st xs).length = xs.length := by
-  induction xs generalizing st with
-  | nil => rfl
-  | cons x xs ih => simp [runFrom, ih]
-
 theorem run_length {a b : Ty} (m : Term a b) (xs : List a.denote) :
-    (m.run xs).length = xs.length := runFrom_length m _ xs
-
-theorem runFrom_take {a b : Ty} (m : Term a b) (st : m.stateTy.denote)
-    (xs : List a.denote) (k : Nat) :
-    (m.runFrom st xs).take k = m.runFrom st (xs.take k) := by
-  induction xs generalizing st k with
-  | nil => simp [runFrom]
-  | cons x xs ih => cases k with
-    | zero => simp [runFrom]
-    | succ k => simp [runFrom, ih]
+    (m.run xs).length = xs.length := by
+  rw [run_denote]; exact m.denote.run_length xs
 
 /-- Causality: the first `k` outputs depend only on the first `k` inputs. -/
 theorem run_causal {a b : Ty} (m : Term a b) (xs ys : List a.denote) (k : Nat)
     (h : xs.take k = ys.take k) : (m.run xs).take k = (m.run ys).take k := by
-  simp [run, runFrom_take, h]
+  rw [run_denote]; exact m.denote.run_causal xs ys k h
 
 end Term
 

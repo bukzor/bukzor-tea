@@ -6,52 +6,42 @@ namespace Term
 
 /-! ## 5. Equivalence
 
-Trace equivalence is the testable definition; bisimulation is the proof technique. -/
+Trace equivalence and bisimulation of terms are those of the records they
+denote (`Mealy/Machine.lean`). -/
 
-def TraceEq {a b : Ty} (m n : Term a b) : Prop := ∀ xs, m.run xs = n.run xs
+def TraceEq {a b : Ty} (m n : Term a b) : Prop := Machine.TraceEq m.denote n.denote
 
 instance {a b : Ty} : HasEquiv (Term a b) := ⟨TraceEq⟩
 
-theorem TraceEq.refl {a b : Ty} (m : Term a b) : m ≈ m := fun _ => rfl
+theorem TraceEq.refl {a b : Ty} (m : Term a b) : m ≈ m := Machine.TraceEq.refl _
 theorem TraceEq.symm {a b : Ty} {m n : Term a b} (h : m ≈ n) : n ≈ m :=
-  fun xs => (h xs).symm
+  Machine.TraceEq.symm h
 theorem TraceEq.trans {a b : Ty} {m n p : Term a b} (h₁ : m ≈ n) (h₂ : n ≈ p) : m ≈ p :=
-  fun xs => (h₁ xs).trans (h₂ xs)
+  Machine.TraceEq.trans h₁ h₂
 
 theorem TraceEq.equivalence {a b : Ty} : Equivalence (@TraceEq a b) :=
   ⟨TraceEq.refl, TraceEq.symm, TraceEq.trans⟩
 
+/-- `Machine.Bisim m.denote n.denote`, unfolded to the term's own `stateTy`,
+    `init` and `step`, so that a destructured bisimulation speaks of them. -/
 def Bisim {a b : Ty} (m n : Term a b) : Prop :=
   ∃ R : m.stateTy.denote → n.stateTy.denote → Prop,
     R m.init n.init ∧
     ∀ sm sn, R sm sn → ∀ x,
       (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2
 
-theorem runFrom_eq_of_bisim {a b : Ty} {m n : Term a b}
-    (R : m.stateTy.denote → n.stateTy.denote → Prop)
-    (hR : ∀ sm sn, R sm sn → ∀ x,
-      (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2) :
-    ∀ xs sm sn, R sm sn → m.runFrom sm xs = n.runFrom sn xs
-  | [], _, _, _ => rfl
-  | x :: xs, sm, sn, h => by
-      have hx := hR sm sn h x
-      simp [runFrom, hx.1, runFrom_eq_of_bisim R hR xs _ _ hx.2]
-
 theorem Bisim.sound {a b : Ty} {m n : Term a b} : Bisim m n → m ≈ n :=
-  fun ⟨R, h0, hR⟩ xs => runFrom_eq_of_bisim R hR xs _ _ h0
+  Machine.Bisim.sound (M := m.denote) (N := n.denote)
 
 /-- Prove `≈` by giving the state of `n` as a function of the state of `m`. -/
 theorem TraceEq.of_map {a b : Ty} {m n : Term a b}
     (φ : m.stateTy.denote → n.stateTy.denote) (h0 : n.init = φ m.init)
     (hs : ∀ s x, (m.step x s).1 = (n.step x (φ s)).1 ∧
                  (n.step x (φ s)).2 = φ (m.step x s).2) : m ≈ n :=
-  Bisim.sound ⟨fun s t => t = φ s, h0, fun s _ ht x => ht ▸ hs s x⟩
+  Machine.TraceEq.of_map (M := m.denote) (N := n.denote) φ h0 hs
 
 theorem bisim_iff_traceEq {a b : Ty} (m n : Term a b) : Bisim m n ↔ m ≈ n :=
-  ⟨Bisim.sound, fun h =>
-    ⟨fun sm sn => ∀ xs, m.runFrom sm xs = n.runFrom sn xs, h, fun sm sn hR x =>
-      ⟨by have := hR [x]; simpa [runFrom] using this,
-       fun xs => by have := hR (x :: xs); simp [runFrom] at this; exact this.2⟩⟩⟩
+  Machine.bisim_iff_traceEq m.denote n.denote
 
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
