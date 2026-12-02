@@ -11,25 +11,9 @@ Goal: a concrete floor for the plan.
 Legend:  `sorry` = proof or definition still owed.   TODO = design work still owed.
 Sections are ordered so that each depends only on the ones above it.
 -/
-import Mealy.Fn
+import Mealy.Term
 
 namespace Mealy
-
-/-! ## 3. The kernel: four combinators
-
-`loopD` is feedback through a register. There is no bare `loop` and no bare
-`delay`, so a combinational cycle cannot be written. -/
-
-inductive Machine : Ty → Ty → Type where
-  | arr   {a b : Ty}     (f : Fn a b)                        : Machine a b
-  | seq   {a b c : Ty}   (m : Machine a b) (n : Machine b c) : Machine a c
-  | par   {a b c d : Ty} (m : Machine a b) (n : Machine c d)
-          : Machine (.prod a c) (.prod b d)
-  | loopD {a b : Ty} (s : Ty) (init : s.denote)
-          (body : Machine (.prod a s) (.prod b s))           : Machine a b
-
-infixr:55 " ⟫ " => Machine.seq
-infixr:60 " ∥ " => Machine.par
 
 namespace Machine
 
