@@ -1,9 +1,9 @@
 # Claim ledger: generalizing MVC
 
 2026-12-02. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
-P_LANG, MC_TOOLS, ROLLBACK, SANS_IO) have not been checked against sources. The
-facts about the sibling efforts (SIBLING_WORK) were read from their prose in
-`docs/dev/` and, for the Lean kernel, from the definitions in
+P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
+sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
+prose in `docs/dev/` and, for the Lean kernel, from the definitions in
 `mealy-machine-discussion/Mealy/`. Nothing in them was run.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
@@ -17,6 +17,15 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     existence, not actual existence
   - FORMAL!: highly amenable to formal methods, and to informal reasoning
   - TEA_ALT!: a valid alternative to Elm's TEA
+  - OPTIMIZABLE? <- SOUND_PASSES: is there a further intended attribute, that a
+    conforming implementation can be compiled or rewritten for efficiency with a
+    soundness argument? The user's first message in this session named a
+    forgotten attribute. The sibling Lean project's rule is to enable efficient
+    compilation in general through general facility in reasoning about machines
+    (`mealy-machine-discussion/CLAUDE.md`), and its first prompt asked for ease
+    of formal reasoning, "thereby enabling automatic optimization, later"
+    (`docs/user-prompts.md`). Only the user can say whether this is the
+    forgotten attribute, and if so whether it joins V0_EXISTENCE.
   - PORTABLE!: implementable in many languages, including Python, TS and C,
     possibly with some loss of compile-time type safety
     - SPECCED!: has a spec that implementations can easily be checked against
@@ -273,7 +282,11 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     strings, maps) relate to a kernel whose types are finite? An answer would
     state which part of a component the kernel can carry (a finite control
     skeleton, with the unbounded data outside it) and which proofs survive the
-    split.
+    split. A candidate answer is an extended finite state machine (EFSM): the
+    kernel holds a finite control skeleton, and the unbounded data lives outside
+    it, reached through guards (kernel inputs that report predicates on the
+    data) and actions (kernel outputs that name data updates). Proofs then cover
+    the control skeleton for every data value the guards abstract.
   - SOUND_PASSES+ <- KERNEL_AS_LOCKSTEP KERNEL_PASS KERNEL_DECEQ: an optimizer
     pass over lockstep components carries a proof that it preserves TRACE_EQUIV,
     because it is a kernel pass. This is stronger than the sampled conformance
@@ -306,11 +319,42 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     delay-shifted equivalence as open (KERNEL_TIMING). An answer would define
     the coarser relation (equality after dropping skipped or repeated level
     values) and show it is a congruence for lockstep composition.
+  - KERNEL_ORACLE+ <- KERNEL_EXEC TRACE_EQUIV: for a component written as a
+    kernel-term, the kernel's executable `run` is a reference for its
+    replay-traces. An implementation in Python or C is checked by feeding
+    generated input sequences to both and comparing outputs, with no
+    hand-written expected values. That is a concrete form of SPECCED's "easily
+    checked", for the fragment. The cost: a JSON trace exporter, which the
+    kernel has not written (its exporters are deferred).
+  - FINITE_CODEGEN? <- EDGE_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
+    kernel-term compile mechanically to C_BINDING's shape? The normal form is
+    one register around one pure function over finite types, so component-state
+    is an enumeration, step-fn a case analysis, and edge-outputs are bounded by
+    construction (BOUNDED_OUTPUT holds for free). An answer would be a generated
+    C component that passes the same trace-suite as a hand-written Python one,
+    and reports its size, because normalizing multiplies state spaces.
+  - RULES_AS_TRACE_PREDICATES? <- RUNTIME_RULES REPLAY_TRACE KERNEL_EXEC: can
+    the runtime rules (SERIAL, NESTED_REPLY, EDGE_OUTPUT_ORDER, NO_REPLAY) be
+    stated as predicates over replay-traces, in Lean or in a small checker, so
+    that the spec's runtime half has a formal checker as well? The rules concern
+    a runtime's behavior around components, which the kernel does not model; a
+    trace is a plain list of records, so the predicates are definable. An answer
+    would be SERIAL and EDGE_OUTPUT_ORDER written as predicates and one runtime
+    trace checked against them.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them -- ontology:
   proof-of-existence
-  - SPECCED_PROOF+ <- COMPONENT_CONF RUNTIME_CONF: SPECCED is met by
-    COMPONENT_CONF and RUNTIME_CONF, in the same shape as the CommonMark spec
+  - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV COMPONENT_CONF
+    MC_TOOLS: FORMAL's "highly amenable" is met in three grades, each cheaper
+    and promising less. Proved: kernel-term components (SOUND_PASSES,
+    SUBSTITUTION). Checked: any component, by exhaustive or property-based
+    exploration against a model (MC_TOOLS, TLA+). Sampled: any component or
+    runtime, by trace-suite conformance (COMPONENT_CONF). A claim about this
+    design says which grade it holds at. This answers FORMAL for the whole
+    design without claiming proofs the kernel cannot give (FINITE_GAP,
+    INTERLEAVED_AS_SCHEDULED, TIMING_RELATIONS).
+  - SPECCED_PROOF+ <- COMPONENT_CONF RUNTIME_CONF KERNEL_ORACLE: SPECCED is met
+    by COMPONENT_CONF and RUNTIME_CONF, in the same shape as the CommonMark spec
     tests
   - PORTABLE_PROOF+ <- C_BINDING SPECCED_PROOF: one replay-trace suite passing
     on both a Python and a C runtime demonstrates PORTABLE. The two sit at
@@ -321,12 +365,12 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     in size and in replay fidelity. TEA_SUBSUMED alone does not demonstrate it:
     TEA's all-messages rule makes replay trivial, and this design pays for
     level-inputs with TRACE_SIZE's instrumented accessor.
-  - FORMAL_PROOF+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS SOUND_PASSES V0_PLAN: the
-    pattern is amenable to formal methods: IOA covers interleaved composition,
-    SCADE lockstep composition, P_LANG production use, and MC_TOOLS checking of
-    real code. The sibling kernel is a proved instance for the lockstep
-    fragment. V0_PLAN's checked component carries the demonstration to this
-    design.
+  - FORMAL_PROOF+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES V0_PLAN:
+    the pattern is amenable to formal methods: IOA covers interleaved
+    composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
+    checking of real code. The sibling kernel is a proved instance for the
+    lockstep fragment. V0_PLAN's checked component carries the demonstration to
+    this design.
   - V0_PLAN+ <- V0_EXISTENCE: the minimal version zero has four parts, one per
     attribute:
     - a one-page spec plus the replay-trace schema (SPECCED)
@@ -336,7 +380,7 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
       both runtimes and checked with Hypothesis or TLA+ (FORMAL)
     - a reimplementation of Elm's counter-plus-HTTP example (TEA_ALT)
 - LITERATURE: published work this design leans on, proper nouns last --
-  ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io
+  ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io, efsm
   - IOA: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
     interleaved components
   - SCADE: SCADE, built on Lustre, has a code generator qualified under DO-178C
@@ -350,6 +394,9 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     deterministic step over recorded inputs
   - SANS_IO: sans-IO libraries such as Python's h11 show that protocol logic
     with effects as data is practical in a dynamic language
+  - EFSM: extended finite state machines pair a finite control with data
+    variables, and gate transitions on guards over the data and perform actions
+    that update it
 - SIBLING_WORK: what two other efforts in this repository established, read from
   their prose on 2026-12-02 (paths relative to `docs/dev/`) -- ontology:
   tea-spec, mealy-kernel
@@ -414,3 +461,9 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
   - KERNEL_TIMING: `docs/decisions.md` O-001: equivalence that shifts timing, as
     Moore/Mealy conversion and registered outputs do, needs a second relation
     and is open
+  - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
+    state type, initial state and step function, with no streams, so `run`
+    executes on finite input lists and doubles as the simulator. `docs/laws.md`
+    records `Mealy/Example.lean` printing the example's trace
+  - KERNEL_LAZY: D-009: `normalize` multiplies component state spaces, so passes
+    work on factored terms and normalization is for proofs and export
