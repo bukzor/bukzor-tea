@@ -7,10 +7,12 @@ Orientation for anyone, human or agent, working in this repository.
 A small kernel for building and optimizing finite-state machines with outputs
 (Mealy machines), written in Lean 4.
 
-- Machines are terms built from four combinators over finite types.
-- Every term has a computable semantics: a state type, an initial state, and a
-  one-tick step function. A Mealy machine is therefore the normal form of a
-  term, not a primitive.
+- A machine is a plain record over arbitrary types: a state type, an initial
+  state, and a one-tick step function. Trace equivalence, composition and the
+  rewrite laws are stated on it.
+- A term is syntax for a machine over finite types, built from four combinators.
+  Every term denotes a machine, and what needs finiteness (the equivalence
+  checker, the normal form, the optimizer passes) works on terms.
 - Rewrite laws are stated as theorems, tested with random inputs, and then
   proved.
 - The long-term aim is an optimizer in which every pass carries a soundness
@@ -33,14 +35,17 @@ If the list below no longer matches the repository, update this section first.
     example from `docs/background.md` as `Term.twoOnes` in `Mealy/Example.lean`.
   - Status: `lake build` passes on Lean 4.36.0 (pinned in `lean-toolchain`). It
     prints the example's trace, `0 0 1 0 0 1 1`, for the machine and for its
-    normal form, and checks both by `decide`. The laws, the congruence lemmas,
-    `normalize_correct`, `fuseArr` and `decEq_correct` are proved. The passes
-    `dropDeadReg` and `minimize` are sound by a `decEq` check on their result,
-    not by a proof of the rewrite. Nothing in the build is `sorry`; the
-    exporters are a comment.
+    normal form, and checks both by `decide`. The laws and the congruence lemmas
+    are proved on the record (`Mealy/Machine.lean`, `Mealy/MachineLaws.lean`),
+    and the term-level ones follow from them. `normalize_correct`, `fuseArr` and
+    `decEq_correct` are proved. The passes `dropDeadReg` and `minimize` are
+    sound by a `decEq` check on their result, not by a proof of the rewrite.
+    `Mealy/Timing.lean` defines equivalence up to a delay. `Mealy/Export.lean`
+    prints a trace as JSON, in a provisional encoding. Nothing in the build is
+    `sorry`; the netlist exporters are a comment.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
-  - Status: `lake test` passes on Lean 4.36.0. Each of the 13 laws agrees on 200
+  - Status: `lake test` passes on Lean 4.36.0. Each of the 19 laws agrees on 200
     random cases of 4 inputs each. The random seed is not fixed, so a failure
     may not reproduce on rerun.
 
@@ -69,8 +74,11 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 - **Type code (`Ty`)**: one of `unit`, `sum a b`, `prod a b`. Every type in the
   kernel is finite and enumerable. `bit` is `sum unit unit`.
 - **Pure function (`Fn a b`)**: a memoryless function, represented as data.
-- **Term (`Term a b`)**: a machine from inputs of type `a` to outputs of type
-  `b`, built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.
+- **Machine (`Machine I O`)**: a state type, an initial state, and a step
+  function, over any types `I` and `O`. The semantic object.
+- **Term (`Term a b`)**: syntax for a machine from inputs of type `a` to outputs
+  of type `b`, built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.
+  `Term.denote` gives the machine it stands for.
 - **`loopD s init body`**: feedback through a register of type `s`. The only
   source of memory.
 - **Trace equivalence (`≈`)**: two terms give the same outputs on every input
@@ -116,6 +124,8 @@ The modules under `Mealy/` are the source of truth for names and signatures.
    register (D-016).
 3. Fix the random seed of `lake test`, so a failure reproduces.
 4. Add an example that is not a bit-level circuit, to exercise sums.
+5. Agree the trace encoding of `Mealy/Export.lean` with the generalized-MVC
+   replay-trace schema, once that exists.
 
 ## Commands
 
