@@ -26,7 +26,7 @@ been tested against working code, because there is no working code yet.
 
 - **Status:** accepted
 - **Decision:** The kernel is a combinator language. A Mealy machine is a
-  derived form (`Machine.mealy`) and the normal form of every term.
+  derived form (`Term.mealy`) and the normal form of every term.
 - **Why:** Composition stays visible in the syntax, so machines can be kept
   factored and rewritten by algebraic laws. The design follows causal
   commutative arrows, where every term normalizes to one feedback loop around
@@ -35,8 +35,8 @@ been tested against working code, because there is no working code yet.
 ## D-003 Four constructors, with delay and feedback merged
 
 - **Status:** accepted
-- **Decision:** `Machine` has exactly `arr`, `seq`, `par`, and `loopD`. There is
-  no bare `loop` and no bare `delay`; `delay` is `loopD` around a swap.
+- **Decision:** `Term` has exactly `arr`, `seq`, `par`, and `loopD`. There is no
+  bare `loop` and no bare `delay`; `delay` is `loopD` around a swap.
 - **Why:** An earlier five-element version (pure, seq, par, delay, loop) needed
   a side condition that every loop pass through a delay. Merging them makes that
   condition syntactic. Combinational cycles cannot be written, and the semantics
@@ -50,7 +50,7 @@ been tested against working code, because there is no working code yet.
 - **Decision:** Types are codes: `unit`, `bit`, `prod`. `Ty.denote` interprets
   them, and `Ty.elems` enumerates every value.
 - **Why:** Finiteness gives decidable equality and exhaustive checks. Because
-  `loopD` takes a code and not an arbitrary `Type`, `Machine` avoids a universe
+  `loopD` takes a code and not an arbitrary `Type`, `Term` avoids a universe
   bump.
 - **Rejected:** Lean types directly (no enumeration without instances
   everywhere).
@@ -76,7 +76,7 @@ been tested against working code, because there is no working code yet.
   semantics. Equality would be plain function equality, but nothing would
   execute and the state would not be a value the kernel can enumerate.
 - **Consequence:** `stateTy` returns a type code, so the normal form is a term
-  of `Machine` and needs no separate structure.
+  of `Term` and needs no separate structure.
 
 ## D-007 Trace equivalence is the definition of equality
 
@@ -120,9 +120,8 @@ been tested against working code, because there is no working code yet.
 ## D-011 Nondeterminism stays out of the kernel
 
 - **Status:** accepted
-- **Decision:** `Machine` is deterministic. Nondeterminism, if needed, is a
-  sibling library with its own term type and a `determinize` function into the
-  core.
+- **Decision:** `Term` is deterministic. Nondeterminism, if needed, is a sibling
+  library with its own term type and a `determinize` function into the core.
 - **Why:** It is not derivable from the four constructors, and adding it would
   complicate every law.
 
@@ -159,7 +158,7 @@ been tested against working code, because there is no working code yet.
   sums, and distribution (`inl`, `inr`, `case`, `distr`), with no primitive
   operations. `bit` is `sum unit unit`; constants and `nand` are derived.
   `Ty.card` and `Fn.size` replace `Ty.bits` and the gate count.
-- **Why:** `bit` and `nand` commit the kernel to circuits, while `Machine`, `≈`,
+- **Why:** `bit` and `nand` commit the kernel to circuits, while `Term`, `≈`,
   the laws, `normalize`, and `Pass` never use them. Sums are what software
   targets want (an enumeration, a `case` that compiles to a branch), and a
   backend can still lay a `sum` out in bits. `ofFun` becomes three short
@@ -179,7 +178,7 @@ been tested against working code, because there is no working code yet.
 > [!DRAFT] agent-authored 2026-12-02, vetoable.
 
 - **Status:** accepted
-- **Decision:** `Machine.cost` takes a `CostModel`: a cost for each `Fn` and for
+- **Decision:** `Term.cost` takes a `CostModel`: a cost for each `Fn` and for
   each register type. `CostModel.size` (`Fn.size`, `Ty.card`) is the default and
   commits to no target.
 - **Why:** What "cheaper" means belongs to a target (gates and bits, table size,
@@ -217,11 +216,11 @@ been tested against working code, because there is no working code yet.
 > [!DRAFT] agent-authored 2026-12-02, vetoable.
 
 - **Status:** accepted
-- **Decision:** `Machine.minimal m` finds the states reachable from `m.init`,
+- **Decision:** `Term.minimal m` finds the states reachable from `m.init`,
   refines them by partition refinement into the coarsest partition the step
   function respects, and builds one `mealy` whose state code is `Ty.enum k`, a
   `k`-fold `sum` of `unit` for `k` classes. `minimize` is
-  `Pass.checked Machine.minimal`.
+  `Pass.checked Term.minimal`.
 - **Why:** The rewrite replaces the whole machine with one normal form, so there
   is one rewritten node and a check per node would buy nothing. Soundness is
   `decEq_correct`; because `decEq` is complete, a correct `minimal` is never
@@ -254,7 +253,7 @@ These are not decided. Each needs an entry above once it is.
   constructor?
 - **O-005 Cost model.** Answered by D-015 (`[!DRAFT]`): the cost model is a
   parameter.
-- **O-006 Generators and shrinking for `Machine`.** Type-indexed generation and
-  a shrinker that returns small machines are both undesigned.
+- **O-006 Generators and shrinking for `Term`.** Type-indexed generation and a
+  shrinker that returns small machines are both undesigned.
 - **O-007 Enforcing the dependency-free core.** Convention, or separate
   packages? (See the caveat on D-012.)

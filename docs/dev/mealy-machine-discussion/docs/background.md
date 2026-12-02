@@ -32,7 +32,7 @@ output string of the same length.
 
 Input `0 1 1 0 1 1 1` produces `0 0 1 0 0 1 1`.
 
-In kernel terms this is `Machine.mealy` with a one-bit state: the output is
+In kernel terms this is `Term.mealy` with a one-bit state: the output is
 `input AND state`, and the next state is `input`.
 
 ## 2. Moore machines and the relationship
@@ -74,7 +74,7 @@ A Mealy machine is not a primitive. It decomposes along several axes.
 - **Algebraic primes (Krohn–Rhodes).** Any finite-state machine can be simulated
   by a feedforward cascade of two kinds of component: one-bit set/reset
   flip-flops, and machines that permute their states, whose groups are simple
-  groups. `Machine.cascade` has the shape of one cascade stage.
+  groups. `Term.cascade` has the shape of one cascade stage.
 
 ## 4. Limits
 
@@ -105,7 +105,7 @@ A Mealy machine is not a primitive. It decomposes along several axes.
   until states in a block agree on outputs and on the blocks of their
   successors.
 - **Deciding equivalence:** explore the reachable pairs of states of the two
-  machines. There are finitely many (`Machine.decEq`).
+  machines. There are finitely many (`Term.decEq`).
 
 ## 6. Composition, and why the kernel looks the way it does
 

@@ -29,8 +29,8 @@ when `MealyTest.lean` or a module it imports changes.
 
 ## Notation
 
-- `m ⟫ n`: `Machine.seq m n`. Run `m`, feed its output to `n`.
-- `m ∥ n`: `Machine.par m n`. Run both on a pair.
+- `m ⟫ n`: `Term.seq m n`. Run `m`, feed its output to `n`.
+- `m ∥ n`: `Term.par m n`. Run both on a pair.
 - `arr f`: lift a pure function `f : Fn a b`.
 - `loopD s i f`: feedback through a register of type `s` with initial value `i`.
 - `delay s i`: `loopD s i (arr swap)`.
@@ -182,7 +182,7 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
   - `m.dropDead ≈ m`: the soundness of `dropDeadReg`
 - `Pass.checked` (`sound` field): proved, Lean 4.36.0
   - `(if decEq (f m) m then f m else m) ≈ m`
-  - `minimize` is `Pass.checked Machine.minimal`, so this is its soundness
+  - `minimize` is `Pass.checked Term.minimal`, so this is its soundness
 
 ---
 

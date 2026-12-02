@@ -13,8 +13,8 @@ them all:
 - `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`, `Mealy/Derived.lean`,
   `Mealy/Semantics.lean`, `Mealy/Equiv.lean`, `Mealy/Laws.lean`,
   `Mealy/Normalize.lean`, `Mealy/Opt.lean`
-- `Mealy/Example.lean`: the running example `Machine.twoOnes`, with its traces.
-  It is imported by the root, so the build prints the trace twice.
+- `Mealy/Example.lean`: the running example `Term.twoOnes`, with its traces. It
+  is imported by the root, so the build prints the trace twice.
 - `Mealy/Opt.lean` also holds the exporter stubs, as a comment.
 
 The test library `MealyTest` is one file, `MealyTest.lean`: the generators, the
@@ -40,7 +40,7 @@ mealy/
 │   │   ├── Defs.lean       Fn, eval
 │   │   ├── Derived.lean    swap, prodMap, assocL, assocR
 │   │   └── Complete.lean   const, tab, ofFun, beq
-│   ├── Term.lean           Machine: the four constructors and notation, nothing else
+│   ├── Term.lean           Term: the four constructors and notation, nothing else
 │   ├── Derived.lean        delay, mealy, moore, registered,
 │   │                       withInput, cascade
 │   ├── Semantics.lean      stateTy, init, step, run
@@ -54,7 +54,7 @@ mealy/
 │   │   └── Register.lean
 │   ├── Normalize.lean      stepFn, normalize, correctness
 │   └── Opt/
-│       ├── Pass.lean       Pass, andThen, Machine.cost
+│       ├── Pass.lean       Pass, andThen, Term.cost
 │       ├── FuseArr.lean    one file per pass
 │       ├── DropDeadReg.lean
 │       └── Minimize.lean
