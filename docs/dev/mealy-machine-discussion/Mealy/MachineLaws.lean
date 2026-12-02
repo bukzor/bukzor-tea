@@ -63,6 +63,31 @@ theorem swap_swap :
   TraceEq.of_map (fun _ => ()) rfl
     (by intro s x; simp [seq, arr])
 
+-- feedback
+theorem loop_tighten_left (H : Machine A' A) (i : S) (F : Machine (A × S) (B × S)) :
+    H.seq (loopD S i F) ≈ loopD S i ((H.par (arr id)).seq F) :=
+  TraceEq.of_map (fun st => (st.2.1, ((st.1, ()), st.2.2))) rfl
+    (by intro st x; simp [seq, par, arr, loopD] <;> rfl)
+theorem loop_tighten_right (H : Machine B B') (i : S) (F : Machine (A × S) (B × S)) :
+    (loopD S i F).seq H ≈ loopD S i (F.seq (H.par (arr id))) :=
+  TraceEq.of_map (fun st => (st.1.1, (st.1.2, (st.2, ())))) rfl
+    (by intro st x; simp [seq, par, arr, loopD] <;> rfl)
+theorem loop_merge (i : S) (j : T) (F : Machine ((A × S) × T) ((B × S) × T)) :
+    loopD S i (loopD T j F)
+      ≈ loopD (S × T) (i, j)
+          ((arr fun x => ((x.1, x.2.1), x.2.2)).seq
+            (F.seq (arr fun x => (x.1.1, (x.1.2, x.2))))) :=
+  TraceEq.of_map (fun st => ((st.1, st.2.1), ((), (st.2.2, ())))) rfl
+    (by intro st x; simp [seq, arr, loopD] <;> rfl)
+/-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
+    needed, so the new register type may be larger than the old one. -/
+theorem loop_reencode (e : S → T) (d : T → S) (hd : ∀ x, d (e x) = x)
+    (i : S) (F : Machine (A × S) (B × S)) :
+    loopD S i F
+      ≈ loopD T (e i) (((arr id).par (arr d)).seq (F.seq ((arr id).par (arr e)))) :=
+  TraceEq.of_map (fun st => (e st.1, (((), ()), (st.2, ((), ()))))) rfl
+    (by intro st x; simp [seq, par, arr, loopD, hd] <;> rfl)
+
 end Laws
 
 end Machine

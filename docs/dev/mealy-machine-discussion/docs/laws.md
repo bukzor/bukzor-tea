@@ -122,13 +122,23 @@ pure functions; none is stated.
 
 - `loop_tighten_left`: proved, tested, Lean 4.36.0
   - `h ⟫ loopD s i f ≈ loopD s i ((h ∥ arr id) ⟫ f)`
+- `Machine.loop_tighten_left`: proved, Lean 4.36.0
+  - `H.seq (loopD S i F) ≈ loopD S i ((H.par (arr id)).seq F)`
 - `loop_tighten_right`: proved, tested, Lean 4.36.0
   - `loopD s i f ⟫ h ≈ loopD s i (f ⟫ (h ∥ arr id))`
+- `Machine.loop_tighten_right`: proved, Lean 4.36.0
+  - `(loopD S i F).seq H ≈ loopD S i (F.seq (H.par (arr id)))`
 - `loop_merge`: proved, tested, Lean 4.36.0
   - `loopD s i (loopD t j f) ≈ loopD (s × t) (i, j) (arr assocL ⟫ f ⟫ arr assocR)`
+- `Machine.loop_merge`: proved, Lean 4.36.0
+  - `loopD S i (loopD T j F) ≈ loopD (S × T) (i, j) ((arr l).seq (F.seq (arr r)))`,
+    with `l (x, (y, z)) = ((x, y), z)` and `r ((x, y), z) = (x, (y, z))`
 - `loop_reencode`: proved, tested, Lean 4.36.0
   - if `d ∘ e = id` then
     `loopD s i f ≈ loopD t (e i) ((arr id ∥ arr d) ⟫ f ⟫ (arr id ∥ arr e))`
+- `Machine.loop_reencode`: proved, Lean 4.36.0
+  - if `d (e x) = x` for every `x` then
+    `loopD S i F ≈ loopD T (e i) (((arr id).par (arr d)).seq (F.seq ((arr id).par (arr e))))`
 
 The tightening laws move a machine into or out of a loop it does not interact
 with. `loop_merge` collapses nested registers into one register on a pair, and

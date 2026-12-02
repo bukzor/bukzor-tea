@@ -55,18 +55,15 @@ theorem swap_swap : .arr (Fn.swap : Fn (.prod a b) (.prod b a)) ⟫ .arr Fn.swap
 -- feedback
 theorem loop_tighten_left (h : Term a' a) (i : s.denote) (f : Term (.prod a s) (.prod b s)) :
     h ⟫ Term.loopD s i f ≈ Term.loopD s i ((h ∥ .arr .id) ⟫ f) :=
-  TraceEq.of_map (fun st => (st.2.1, ((st.1, ()), st.2.2))) rfl
-    (by intro st x; simp [step, Fn.eval] <;> rfl)
+  Machine.loop_tighten_left h.denote i f.denote
 theorem loop_tighten_right (h : Term b b') (i : s.denote) (f : Term (.prod a s) (.prod b s)) :
     Term.loopD s i f ⟫ h ≈ Term.loopD s i (f ⟫ (h ∥ .arr .id)) :=
-  TraceEq.of_map (fun st => (st.1.1, (st.1.2, (st.2, ())))) rfl
-    (by intro st x; simp [step, Fn.eval] <;> rfl)
+  Machine.loop_tighten_right h.denote i f.denote
 theorem loop_merge (i : s.denote) (j : t.denote)
     (f : Term (.prod (.prod a s) t) (.prod (.prod b s) t)) :
     Term.loopD s i (Term.loopD t j f)
       ≈ Term.loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR) :=
-  TraceEq.of_map (fun st => ((st.1, st.2.1), ((), (st.2.2, ())))) rfl
-    (by intro st x; simp [step, Fn.eval, Fn.assocL, Fn.assocR] <;> rfl)
+  Machine.loop_merge i j f.denote
 
 -- registers
 theorem delay_par_delay (i : s.denote) (j : t.denote) :
@@ -96,8 +93,7 @@ theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) =
     (i : s.denote) (f : Term (.prod a s) (.prod b s)) :
     Term.loopD s i f
       ≈ Term.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) :=
-  TraceEq.of_map (fun st => (e.eval st.1, (((), ()), (st.2, ((), ()))))) rfl
-    (by intro st x; simp [step, Fn.eval, hd] <;> rfl)
+  Machine.loop_reencode e.eval d.eval hd i f.denote
 
 -- TODO: Moore <-> Mealy conversion and `registered` shift outputs by one
 --       step, so they need a "delayed equivalence" relation, not `≈`.
