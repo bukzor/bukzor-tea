@@ -14,6 +14,12 @@ following the spec's names and order, is [`python/tea.py`][tea] (160 lines) and
 author of `keys.ts`: your `run(command)` filled in, what each part of your app
 becomes, what does not carry over, and what is left for you to do.
 
+**What stands behind it:** the loop is defined in Lean on the kernel's
+`Machine`, with its laws proved. Ten trace files under `spec/*/traces/`, eight
+of them generated from that Lean loop, replay exactly in both the Python and the
+TypeScript, each written from the prose alone by an agent that never saw the
+other.
+
 **The question:** reading these, do you believe a program written this way
 solves what `keys.ts` leaves undone? If not, what is missing or unconvincing?
 

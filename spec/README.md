@@ -60,7 +60,10 @@ Model is `State`.
 - The three functions are pure and total: they read no clock, no entropy and no
   I/O. A program states which messages and level-inputs it accepts, and a trace
   of it holds no others. Given any other message, `update` returns its state and
-  no commands. An implementation may type them more narrowly than `Data`.
+  no commands. What a program does with a level-input it does not accept, or
+  with accepted inputs that carry a result past the bound on an integer, is
+  outside this spec, and no trace shows either. An implementation may type them
+  more narrowly than `Data`.
 - A route is a string path: one or more segments, each a `/` followed by one or
   more of the characters `A-Z a-z 0-9 _ . -`. A binding may dress a route as a
   constructor, `Key("toggle")` for `Msg("/key", "toggle")`; a trace shows the

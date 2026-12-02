@@ -49,7 +49,7 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       in it (`/spec/`). Then the kernel session reviews it, and the rungs it is
       asked to build, before anything is briefed on top. The unit closes on the
       owner's review: the owner believing the spec is a success criterion.
-- [ ] Wave 2, in parallel: [the Python binding][w2p] and its replay harness
+- [x] Wave 2, in parallel: [the Python binding][w2p] and its replay harness
       (done); [the TypeScript binding][w2t] and its replay harness (done); and
       the kernel session's Lean, in the four units [its review][w1k] proposed,
       in order:
@@ -57,7 +57,7 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
   - [x] [rung 5's `step`][w2b], reproducing both hand-written traces
   - [x] [the loop as rung 1's combinators][w2c] around the program, proved
         equivalent to `step`, and the invariants
-  - [ ] [rung 6][w2d]: the exporter and the generated traces
+  - [x] [rung 6][w2d]: the exporter and the generated traces
 - [x] Wave 3: [the canvas example][w3] in TypeScript on a real page (key-down,
       frame loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
