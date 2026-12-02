@@ -25,6 +25,26 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
   - TEA_FIRST! <- TEA_ALT: work on TEA_ALT first, on the user's conjecture that
     solving it largely yields PORTABLE too: "if so, let's focus on TEA_ALT".
     PORTABLE_FROM_TEA_ALT assesses the conjecture.
+  - TS_LIBRARY!: `@bukzor/tea`, the TypeScript library that `SPEC.md` specifies,
+    was wanted and will probably be wanted again, and it is not the primary goal
+    today. It was asked for so that `my-own-shadertoy` could take it as a
+    dependency, and so sidestep the owner's confusion and dissatisfaction with
+    how that app connects the impure world to pure functions.
+  - SPEC_FORM!: the owner cannot read Lean at present, and Python is what they
+    truly understand. The spec is therefore prose plus replay-traces, with a
+    readable Python implementation beside it.
+  - ACCEPTANCE!: the owner wants to see something resembling
+    `my-own-shadertoy`'s keyboard-input problem resolved by one or more
+    well-founded instances of this design, rooted in the rigorous Lean and
+    implemented in readable TypeScript. Believability and usability matter more
+    than fidelity: if the owner can believe the problem is solved, and then use
+    that proof of existence to solve it in fact, that is hearty acceptance.
+  - KEYBOARD_PROBLEM+ <- ACCEPTANCE: the problem, as read from the code on
+    2026-12-02. `apps/bukzor-shadertoy/src/pages/canvas/keys.ts` turns a
+    key-down into a command (toggle, resume, step, help) and stops at
+    `run(command)`, whose body is a todo. Nothing carries the command to the
+    pure `update` and `view` that `./app` exports, and nothing carries their
+    result to the frame loop that draws the shader.
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:

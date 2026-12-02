@@ -1,4 +1,5 @@
 node_modules/
 trash/
+.claude/postbox/
 __pycache__/
 .venv/

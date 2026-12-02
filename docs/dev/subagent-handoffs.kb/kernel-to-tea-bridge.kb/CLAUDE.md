@@ -1,0 +1,55 @@
+# Handoffs for the kernel-to-TEA bridge
+
+> [!DRAFT] agent-authored 2026-12-02 by the coordinator, vetoable.
+
+Each file here is one agent's unit of work toward the parent plan,
+`../kernel-to-tea-bridge.md`. It carries both directions of the handoff: the
+coordinator's brief, then the agent's own record and report. Belongs here: work
+one agent can finish in one sitting (60 minutes or less), scoped to named files.
+Does not belong: design (`../../claims.kb/generalized-mvc.md`), or work spanning
+waves.
+
+A handoff file holds only what has no other home: what the unit was asked, how
+far it got, what it chose and still doubts. Design, interfaces and findings live
+in their own homes, and a handoff file links to them and never copies them.
+
+## Protocol
+
+1. The coordinator writes the file before launch, named
+   `YYYY-MM-DD-NNN-slug.md`: frontmatter `required-reading:` and `blocked-by:`,
+   then a **Problem Statement** with the goal, the scope as a file list, and the
+   decisions already made.
+2. The agent works from the file and keeps it current: **Steps** as checkboxes,
+   marked `[~]` on starting one and `[x]` on finishing it, so an interrupted
+   unit can resume where it stopped; **Decisions** with reasons; **Open
+   Questions**. At the end, a **Final report**: check results, deviations from
+   the brief, and where each result lives. `status:` stays `open` while it
+   works. At the end it sets `status: done`, commits its unit, and replies with
+   the path only.
+3. While a file is open, a later instruction is an in-place edit of the brief,
+   and the message is "reread" and the path. Once done, the file is a frozen
+   record, and a correction is a new unit.
+
+## Every agent, every task
+
+- Read first: the repo's `/CLAUDE.md`, then the brief's `required-reading:`.
+- Stay inside the brief's file list. Other agents run at the same time on other
+  files; never edit theirs, the parent plan or the ledger.
+- The owner reads Python fluently and does not read Lean. Prose and Python are
+  written to be read by them; Lean is written to be checked.
+- Write each finding into its home, the doc your scope names. When there is
+  none, the Final report is its home; name the gap in Open Questions.
+- An interface you produce is documented where it is defined (docstrings, types,
+  schema), not restated in your report.
+- A question that is the owner's to rule stays a question. State it in Open
+  Questions with your recommendation; do not settle it by building one answer.
+- Stage your scope's paths as you finish each step. Before handing back, commit
+  them and your handoff file with `git commit-files PATHS -- -m MSG`. Never
+  commit bare, and never stage, unstage or commit a path outside your scope. On
+  an `index.lock` collision, retry.
+- Finish with the checks your brief names, clean, on the files you touched.
+- Run builds and checks in the foreground. Never end your turn waiting on a
+  background job, except a live session waiting on its postbox.
+- Scratch goes in `/trash/`.
+- The brief (frontmatter inputs, Problem Statement) is the coordinator's; edit
+  only your own sections, in place, in 60 lines or fewer.
