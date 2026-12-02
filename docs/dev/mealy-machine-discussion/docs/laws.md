@@ -85,16 +85,31 @@ These three are what the first optimizer pass, `fuseArr`, relies on.
 
 - `exchange`: proved, tested, Lean 4.36.0
   - `(m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n')`
+- `Machine.exchange`: proved, Lean 4.36.0
+  - `(M.par N).seq (M'.par N') ≈ (M.seq M').par (N.seq N')`
 - `par_unit_left`: proved, tested, Lean 4.36.0
   - `(arr id ∥ m) ⟫ arr snd ≈ arr snd ⟫ m`, with `arr id` on `unit`
+- `Machine.par_unit_left`: proved, Lean 4.36.0
+  - `((arr id).par M).seq (arr Prod.snd) ≈ (arr Prod.snd).seq M`, with `arr id`
+    on `Unit`
 - `par_unit_right`: proved, tested, Lean 4.36.0
   - `(m ∥ arr id) ⟫ arr fst ≈ arr fst ⟫ m`, with `arr id` on `unit`
+- `Machine.par_unit_right`: proved, Lean 4.36.0
+  - `(M.par (arr id)).seq (arr Prod.fst) ≈ (arr Prod.fst).seq M`, with `arr id`
+    on `Unit`
 - `par_assoc`: proved, tested, Lean 4.36.0
   - `((m ∥ n) ∥ p) ⟫ arr assocR ≈ arr assocR ⟫ (m ∥ (n ∥ p))`
+- `Machine.par_assoc`: proved, Lean 4.36.0
+  - `((M.par N).par P).seq (arr r) ≈ (arr r).seq (M.par (N.par P))`, with
+    `r ((x, y), z) = (x, (y, z))`
 - `par_swap`: proved, tested, Lean 4.36.0
   - `(m ∥ n) ⟫ arr swap ≈ arr swap ⟫ (n ∥ m)`
+- `Machine.par_swap`: proved, Lean 4.36.0
+  - `(M.par N).seq (arr w) ≈ (arr w).seq (N.par M)`, with `w (x, y) = (y, x)`
 - `swap_swap`: proved, tested, Lean 4.36.0
   - `arr swap ⟫ arr swap ≈ arr id`
+- `Machine.swap_swap`: proved, Lean 4.36.0
+  - `(arr w).seq (arr w) ≈ arr id`, with `w (x, y) = (y, x)`
 
 `exchange` says `∥` preserves `⟫`. The next four laws say that the unitors
 (`snd`, `fst`), the associator (`assocR`), and the symmetry (`swap`) commute

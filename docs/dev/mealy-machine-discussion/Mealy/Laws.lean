@@ -33,30 +33,24 @@ theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Term.arr f ≈ Term.arr g
 -- parallel composition
 theorem exchange (m : Term a b) (m' : Term b c) (n : Term a' b') (n' : Term b' d) :
     (m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n') :=
-  TraceEq.of_map (fun s => ((s.1.1, s.2.1), (s.1.2, s.2.2))) rfl
-    (by intro s x; simp [step] <;> rfl)
+  Machine.exchange m.denote m'.denote n.denote n'.denote
 
 -- symmetric monoidal structure of `∥`: each structure map commutes with
 -- machines in parallel, and swapping twice is the identity
 theorem par_unit_left (m : Term a b) :
     (.arr (.id : Fn .unit .unit) ∥ m) ⟫ .arr .snd ≈ .arr .snd ⟫ m :=
-  TraceEq.of_map (fun s => ((), s.1.2)) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
+  Machine.par_unit_left m.denote
 theorem par_unit_right (m : Term a b) :
     (m ∥ .arr (.id : Fn .unit .unit)) ⟫ .arr .fst ≈ .arr .fst ⟫ m :=
-  TraceEq.of_map (fun s => ((), s.1.1)) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
+  Machine.par_unit_right m.denote
 theorem par_assoc (m : Term a b) (n : Term a' b') (p : Term c d) :
     ((m ∥ n) ∥ p) ⟫ .arr Fn.assocR ≈ .arr Fn.assocR ⟫ (m ∥ (n ∥ p)) :=
-  TraceEq.of_map (fun s => ((), (s.1.1.1, (s.1.1.2, s.1.2)))) rfl
-    (by intro s x; simp [step, Fn.eval, Fn.assocR] <;> rfl)
+  Machine.par_assoc m.denote n.denote p.denote
 theorem par_swap (m : Term a b) (n : Term a' b') :
     (m ∥ n) ⟫ .arr Fn.swap ≈ .arr Fn.swap ⟫ (n ∥ m) :=
-  TraceEq.of_map (fun s => ((), (s.1.2, s.1.1))) rfl
-    (by intro s x; simp [step, Fn.eval, Fn.swap] <;> rfl)
+  Machine.par_swap m.denote n.denote
 theorem swap_swap : .arr (Fn.swap : Fn (.prod a b) (.prod b a)) ⟫ .arr Fn.swap ≈ .arr .id :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, Fn.eval, Fn.swap] <;> rfl)
+  Machine.swap_swap
 
 -- feedback
 theorem loop_tighten_left (h : Term a' a) (i : s.denote) (f : Term (.prod a s) (.prod b s)) :
