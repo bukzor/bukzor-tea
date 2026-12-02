@@ -149,11 +149,21 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
 
 - `delay_par_delay`: proved, tested, Lean 4.36.0
   - `delay s i ∥ delay t j ≈ delay (s × t) (i, j)`
+- `Machine.delay_par_delay`: proved, Lean 4.36.0
+  - `(delay S i).par (delay T j) ≈ delay (S × T) (i, j)`
 - `retime`: proved, tested, Lean 4.36.0
   - `delay a v ⟫ arr f ≈ arr f ⟫ delay b (f v)`
+- `Machine.retime`: proved, Lean 4.36.0
+  - `(delay A v).seq (arr f) ≈ (arr f).seq (delay B (f v))`
 - `retime_mealy`: proved, tested, Lean 4.36.0
   - with `(y, j) = f (v, i)`:
     `delay a v ⟫ mealy s i f ≈ mealy s j f ⟫ delay b y`
+- `Machine.retime_mealy`: proved, Lean 4.36.0
+  - with `(y, j) = f (v, i)`:
+    `(delay A v).seq (mealy S i f) ≈ (mealy S j f).seq (delay B y)`
+
+`Machine.delay` and `Machine.mealy` are the records `Term.delay` and
+`Term.mealy` denote: `loopD` around `arr` of a swap, and of `f`.
 
 `retime` moves a register across a pure function. Both sides emit `f v`, then
 `f x₀`, `f x₁`, and so on, so no output is shifted and `≈` states it exactly.

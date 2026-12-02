@@ -6,7 +6,7 @@ namespace Machine
 
 /-! ## Laws on the record
 
-Rewrite laws of `Mealy/Laws.lean`, for records over arbitrary types. The
+The rewrite laws of `Mealy/Laws.lean`, for records over arbitrary types. The
 term-level law of the same name is this one applied to the denotations, since
 every term combinator denotes the record one by `rfl`. -/
 
@@ -87,6 +87,28 @@ theorem loop_reencode (e : S → T) (d : T → S) (hd : ∀ x, d (e x) = x)
       ≈ loopD T (e i) (((arr id).par (arr d)).seq (F.seq ((arr id).par (arr e)))) :=
   TraceEq.of_map (fun st => (e st.1, (((), ()), (st.2, ((), ()))))) rfl
     (by intro st x; simp [seq, par, arr, loopD, hd] <;> rfl)
+
+-- registers: the record forms of `Term.delay` and `Term.mealy`, which the
+-- term-level ones denote by `rfl`
+def delay (S : Type) (i : S) : Machine S S :=
+  loopD S i (arr fun x => (x.2, x.1))
+
+def mealy (S : Type) (i : S) (f : A × S → B × S) : Machine A B :=
+  loopD S i (arr f)
+
+theorem delay_par_delay (i : S) (j : T) :
+    (delay S i).par (delay T j) ≈ delay (S × T) (i, j) :=
+  TraceEq.of_map (fun st => ((st.1.1, st.2.1), ())) rfl
+    (by intro st x; simp [par, delay, arr, loopD] <;> rfl)
+theorem retime (f : A → B) (v : A) :
+    (delay A v).seq (arr f) ≈ (arr f).seq (delay B (f v)) :=
+  TraceEq.of_map (fun st => ((), (f st.1.1, ()))) rfl
+    (by intro st x; simp [seq, delay, arr, loopD] <;> rfl)
+theorem retime_mealy (i : S) (f : A × S → B × S) (v : A) :
+    (delay A v).seq (mealy S i f) ≈ (mealy S (f (v, i)).2 f).seq (delay B (f (v, i)).1) :=
+  TraceEq.of_map
+    (fun st => (((f (st.1.1, st.2.1)).2, ()), ((f (st.1.1, st.2.1)).1, ()))) rfl
+    (by intro st x; simp [seq, delay, mealy, arr, loopD] <;> rfl)
 
 end Laws
 

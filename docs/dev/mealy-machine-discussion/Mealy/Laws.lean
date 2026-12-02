@@ -7,8 +7,8 @@ namespace Term
 
 /-! ## 6. Laws  (workflow: state -> test with Plausible -> prove)
 
-A law with a record-level form (`Mealy/MachineLaws.lean`) is that form applied
-to the denotations. -/
+Each law is its record-level form (`Mealy/MachineLaws.lean`) applied to the
+denotations. -/
 
 section Laws
 variable {a a' b b' c d s t : Ty}
@@ -68,24 +68,20 @@ theorem loop_merge (i : s.denote) (j : t.denote)
 -- registers
 theorem delay_par_delay (i : s.denote) (j : t.denote) :
     (delay s i ∥ delay t j) ≈ delay (.prod s t) (i, j) :=
-  TraceEq.of_map (fun st => ((st.1.1, st.2.1), ())) rfl
-    (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
+  Machine.delay_par_delay i j
 
 /-- Retiming: a register moves across a pure function if its initial value
     moves with it. Exact: no output is shifted. -/
 theorem retime (f : Fn a b) (v : a.denote) :
     delay a v ⟫ Term.arr f ≈ Term.arr f ⟫ delay b (f.eval v) :=
-  TraceEq.of_map (fun st => ((), (f.eval st.1.1, ()))) rfl
-    (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
+  Machine.retime f.eval v
 
 /-- Retiming across a stateful machine: the register's first value is consumed
     ahead of time, so the machine starts one step on and the register holds its
     first output. `retime` is the case of a stateless machine. -/
 theorem retime_mealy (s : Ty) (i : s.denote) (f : Fn (.prod a s) (.prod b s)) (v : a.denote) :
     delay a v ⟫ mealy s i f ≈ mealy s (f.eval (v, i)).2 f ⟫ delay b (f.eval (v, i)).1 :=
-  TraceEq.of_map
-    (fun st => (((f.eval (st.1.1, st.2.1)).2, ()), ((f.eval (st.1.1, st.2.1)).1, ()))) rfl
-    (by intro st x; simp [step, delay, mealy, Fn.eval, Fn.swap] <;> rfl)
+  Machine.retime_mealy i f.eval v
 
 /-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
     needed, so the new register type may be larger than the old one. -/
