@@ -1,4 +1,4 @@
-import Mealy.Normalize
+import Mealy.Opt
 
 namespace Mealy
 
@@ -24,6 +24,31 @@ example : twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1]) = bits [0, 0, 1, 0, 0, 1, 1] 
 
 example : twoOnes.normalize.run (bits [0, 1, 1, 0, 1, 1, 1]) = twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1]) := by
   decide
+
+/-! ### A dead register
+
+`twoOnes` beside an eight-state tick counter whose value never reaches the
+output. `dropDeadReg` removes the counter's register; the logic that advances
+it stays in the body. -/
+
+/-- Eight states, as an eightfold `sum` of `unit`. -/
+abbrev eight : Ty :=
+  .sum .unit (.sum .unit (.sum .unit (.sum .unit (.sum .unit (.sum .unit (.sum .unit .unit))))))
+
+/-- Advance to the next state of `eight`, wrapping around. -/
+def tick : Fn eight eight := Fn.ofFun fun x =>
+  eight.elems.getD ((eight.elems.idxOf x + 1) % eight.card) x
+
+def twoOnesCounted : Machine .bit .bit :=
+  .loopD eight (.inl ()) (twoOnes ∥ .arr tick)
+
+#eval twoOnesCounted.cost CostModel.size
+#eval (dropDeadReg.run twoOnesCounted).cost CostModel.size
+
+-- Plain `decide` runs out of heartbeats elaborating the instance.
+example : (dropDeadReg.run twoOnesCounted).cost CostModel.size
+    < twoOnesCounted.cost CostModel.size := by
+  decide +kernel
 
 end Machine
 
