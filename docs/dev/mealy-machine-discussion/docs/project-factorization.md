@@ -17,8 +17,12 @@ them all:
   It is imported by the root, so the build prints the trace twice.
 - `Mealy/Opt.lean` also holds the exporter stubs, as a comment.
 
-The test library and `MealyKernelTest.lean` are not part of the build. The tree
-below is the target, where each of these files splits further.
+The test library `MealyTest` is one file, `MealyTest.lean`: the generators, the
+harness, and one test per law of `Mealy/Laws.lean`. It is the package's test
+driver, so `lake test` builds it, and it is the only code that imports
+Plausible.
+
+The tree below is the target, where each of these files splits further.
 
 ## Layout
 
@@ -112,20 +116,5 @@ one file); a file splits when it gains a second reason to change. Exporters
   see. Adopting it is open (decisions.md, O-003); check whether the pinned
   toolchain still labels it experimental, as the 4.23 reference did.
 
-A minimal `lakefile.toml` for this, not yet run against Lake:
-
-```toml
-name = "mealy"
-defaultTargets = ["Mealy"]
-testDriver = "MealyTest"
-
-[[require]]
-name = "plausible"
-scope = "leanprover-community"
-
-[[lean_lib]]
-name = "Mealy"
-
-[[lean_lib]]
-name = "MealyTest"
-```
+`lakefile.toml` declares the two libraries, Plausible pinned to the toolchain's
+tag, and `MealyTest` as the test driver.
