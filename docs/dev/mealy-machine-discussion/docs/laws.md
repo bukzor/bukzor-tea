@@ -4,10 +4,10 @@ A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
 file is the source of truth for status; the Lean file is the source of truth for
 the exact statement.
 
-**Every statement type-checks; none has been tested. Sections A to F and all of
-section G except `decEq_correct` are proved.** Checked on Lean 4.36.0,
-2026-12-02, by `lean MealyKernel.lean`. Expect some to need correction once they
-meet a random test, which is the purpose of the workflow.
+**Every statement type-checks; none has been tested. Every statement except
+`decEq_correct` is proved.** Checked on Lean 4.36.0, 2026-12-02, by
+`lean MealyKernel.lean`. Expect some to need correction once they meet a random
+test, which is the purpose of the workflow.
 
 Branch `wip/mealy-lake-project` holds proofs of further statements for this
 kernel under a different namespace and file layout. That is evidence the
@@ -130,6 +130,17 @@ Not rewrite laws, but facts the rest depends on.
 
 `normalize_correct` is the normal-form theorem: every term is trace-equivalent
 to a single Mealy machine.
+
+## H. Pass soundness
+
+Each is the `sound` field of a `Pass`, or a lemma it is built from.
+
+- `seqFuse_equiv`: proved, Lean 4.36.0
+  - `seqFuse m n ≈ m ⟫ n`
+- `parFuse_equiv`: proved, Lean 4.36.0
+  - `parFuse m n ≈ m ∥ n`
+- `fuse_equiv`: proved, Lean 4.36.0
+  - `m.fuse ≈ m`: the soundness of `fuseArr`
 
 ---
 

@@ -527,7 +527,7 @@ structure Pass where
 
 def Pass.andThen (p q : Pass) : Pass where
   run   := fun m => q.run (p.run m)
-  sound := sorry
+  sound := fun m => Machine.TraceEq.trans (q.sound _) (p.sound m)
 
 /-- Cost model. Start crude and target-neutral: register values plus term size.
     What "cheaper" means belongs to a target, so this should become a parameter. -/
@@ -537,7 +537,44 @@ def Machine.cost {a b : Ty} : Machine a b → Nat
   | .par m n        => m.cost + n.cost
   | .loopD s _ body => s.card + body.cost
 
-def fuseArr     : Pass := sorry   -- section 6, "pure parts fuse", applied bottom-up
+namespace Machine
+
+def seqFuse {a b c : Ty} : Machine a b → Machine b c → Machine a c
+  | .arr f, .arr g => .arr (.comp f g)
+  | m, n => m ⟫ n
+
+def parFuse {a b c d : Ty} : Machine a b → Machine c d → Machine (.prod a c) (.prod b d)
+  | .arr f, .arr g => .arr (Fn.prodMap f g)
+  | m, n => m ∥ n
+
+/-- Merge adjacent pure parts, bottom-up. -/
+def fuse {a b : Ty} : Machine a b → Machine a b
+  | .arr f          => .arr f
+  | .seq m n        => seqFuse m.fuse n.fuse
+  | .par m n        => parFuse m.fuse n.fuse
+  | .loopD s i body => .loopD s i body.fuse
+
+theorem seqFuse_equiv {a b c : Ty} (m : Machine a b) (n : Machine b c) :
+    seqFuse m n ≈ m ⟫ n := by
+  unfold seqFuse; split
+  · exact TraceEq.symm (arr_seq_arr _ _)
+  · exact TraceEq.refl _
+
+theorem parFuse_equiv {a b c d : Ty} (m : Machine a b) (n : Machine c d) :
+    parFuse m n ≈ m ∥ n := by
+  unfold parFuse; split
+  · exact TraceEq.symm (arr_par_arr _ _)
+  · exact TraceEq.refl _
+
+theorem fuse_equiv {a b : Ty} : (m : Machine a b) → m.fuse ≈ m
+  | .arr _          => TraceEq.refl _
+  | .seq m n        => TraceEq.trans (seqFuse_equiv _ _) (seq_congr (fuse_equiv m) (fuse_equiv n))
+  | .par m n        => TraceEq.trans (parFuse_equiv _ _) (par_congr (fuse_equiv m) (fuse_equiv n))
+  | .loopD _ _ body => loopD_congr (fuse_equiv body)
+
+end Machine
+
+def fuseArr     : Pass := ⟨Machine.fuse, Machine.fuse_equiv⟩
 def dropDeadReg : Pass := sorry   -- remove registers whose value never reaches an output
 def minimize    : Pass := sorry   -- partition refinement on the normal form
 -- A minimized machine may have any number `k` of states. Its state type is a
