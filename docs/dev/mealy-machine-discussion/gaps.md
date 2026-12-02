@@ -23,3 +23,8 @@ rewrite can replace the check later without changing the pass's type.
 - Every `sorry` that remains is named in `CLAUDE.md` with its obstacle.
 - Every law's status in `docs/laws.md` matches what was run.
 - `prettier --prose-wrap always --check` passes on every `.md` here.
+
+## Record
+
+Closed 2026-12-02 on the user's review. Commits `c4fea8e..9eab663`; the handoff
+files are in `git log -- gaps.kb/`.

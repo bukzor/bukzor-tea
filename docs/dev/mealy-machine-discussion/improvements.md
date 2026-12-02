@@ -44,3 +44,8 @@ Wave 2, after both:
   detector prints the trace given in `docs/background.md`.
 - No doc contradicts D-014 or the goal note in `CLAUDE.md`.
 - `prettier --prose-wrap always --check` passes on every `.md` here.
+
+## Record
+
+Closed 2026-12-02 on the user's review. Commits `c87e4b9..2bbcf44`; the handoff
+files are in `git log -- improvements.kb/`.

@@ -52,3 +52,8 @@ Not in this plan:
   differences a handoff file accounts for.
 - Every law's status in `docs/laws.md` matches what was run.
 - `prettier --prose-wrap always --check` passes on every `.md` here.
+
+## Record
+
+Closed 2026-12-02 on the user's review. Commits `ccf32e8..a1f4922`; the handoff
+files are in `git log -- convergence.kb/`.
