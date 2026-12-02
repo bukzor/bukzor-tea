@@ -40,8 +40,12 @@ copies them.
 - Read first: `llm-must-read-ls ~` and the files it lists whose occasion arrives
   (git, Bash, editing documentation, making code changes), then `../CLAUDE.md`,
   then the brief's `required-reading:`.
-- Scope: the brief's file list and your handoff file. Nothing else; the
-  coordinator owns the plan and `../CLAUDE.md`.
+- Scope: the brief's file list, your handoff file, and `../claims.md`. Nothing
+  else; the coordinator owns the plan and `../CLAUDE.md`.
+- `../claims.md` is what other projects read the kernel's facts from. Its header
+  gives the rule: update a claim in the same commit as the change that affects
+  it, keeping its label. Before each commit, check whether a claim there is
+  touched by it.
 - No new design. Lean 4.36.0 is installed (`lean`, `lake`). Report only what was
   run (`../CLAUDE.md` rule 7).
 - Edit with the Edit and Write tools, not `sed` or scripts, so the user can
