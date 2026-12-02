@@ -4,11 +4,19 @@ A catalog of every theorem stated in `Mealy/`, with its status. This file is the
 source of truth for status; the Lean files are the source of truth for the exact
 statement.
 
-**Every statement type-checks; none has been tested. Every statement except
-`decEq_correct` and the soundness of `Pass.checked`, which rests on it, is
-proved.** Checked on Lean 4.36.0, 2026-12-02, by `lake build` (passes;
-`Mealy/Example.lean` prints `"0 0 1 0 0 1 1"` twice). Expect some to need
-correction once they meet a random test, which is the purpose of the workflow.
+**Every statement type-checks. Every statement except `decEq_correct` and the
+soundness of `Pass.checked`, which rests on it, is proved. The laws of
+`Mealy/Laws.lean` (sections A to E) are also tested.** Checked on Lean 4.36.0,
+2026-12-02, by `lake build` (passes; `Mealy/Example.lean` prints
+`"0 0 1 0 0 1 1"` twice) and `lake test` (passes).
+
+"Tested" here means: `lake test` builds `MealyTest.lean`, which runs both sides
+of each law on 200 random cases, each on 4 random input lists of length 0 to 12,
+and fails the build on any disagreement. Generator sizes: every generated type
+has nesting depth at most 1 (at most 4 values), machines have combinator depth
+at most 2 (`exchange`: 1), and pure functions have depth at most 2 above random
+tables. Each run draws fresh cases, and Lake reruns the tests only when
+`MealyTest.lean` or a module it imports changes.
 
 Branch `wip/mealy-lake-project` holds proofs of further statements for this
 kernel. That is evidence the statements are true, not a status for this file.
@@ -40,38 +48,38 @@ Each entry below is a name and status, then the statement.
 
 ## A. Category laws
 
-- `seq_assoc`: proved, Lean 4.36.0
+- `seq_assoc`: proved, tested, Lean 4.36.0
   - `(m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p)`
-- `id_seq`: proved, Lean 4.36.0
+- `id_seq`: proved, tested, Lean 4.36.0
   - `arr id ⟫ m ≈ m`
-- `seq_id`: proved, Lean 4.36.0
+- `seq_id`: proved, tested, Lean 4.36.0
   - `m ⟫ arr id ≈ m`
 
 ## B. Pure parts fuse
 
-- `arr_seq_arr`: proved, Lean 4.36.0
+- `arr_seq_arr`: proved, tested, Lean 4.36.0
   - `arr f ⟫ arr g ≈ arr (comp f g)`
-- `arr_par_arr`: proved, Lean 4.36.0
+- `arr_par_arr`: proved, tested, Lean 4.36.0
   - `arr f ∥ arr g ≈ arr (prodMap f g)`
-- `arr_ext`: proved, Lean 4.36.0
+- `arr_ext`: proved, tested, Lean 4.36.0
   - if `f.eval = g.eval` then `arr f ≈ arr g`
 
 These three are what the first optimizer pass, `fuseArr`, relies on.
 
 ## C. Parallel composition
 
-- `exchange`: proved, Lean 4.36.0
+- `exchange`: proved, tested, Lean 4.36.0
   - `(m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n')`
 
 ## D. Feedback
 
-- `loop_tighten_left`: proved, Lean 4.36.0
+- `loop_tighten_left`: proved, tested, Lean 4.36.0
   - `h ⟫ loopD s i f ≈ loopD s i ((h ∥ arr id) ⟫ f)`
-- `loop_tighten_right`: proved, Lean 4.36.0
+- `loop_tighten_right`: proved, tested, Lean 4.36.0
   - `loopD s i f ⟫ h ≈ loopD s i (f ⟫ (h ∥ arr id))`
-- `loop_merge`: proved, Lean 4.36.0
+- `loop_merge`: proved, tested, Lean 4.36.0
   - `loopD s i (loopD t j f) ≈ loopD (s × t) (i, j) (arr assocL ⟫ f ⟫ arr assocR)`
-- `loop_reencode`: proved, Lean 4.36.0
+- `loop_reencode`: proved, tested, Lean 4.36.0
   - if `d ∘ e = id` then
     `loopD s i f ≈ loopD t (e i) ((arr id ∥ arr d) ⟫ f ⟫ (arr id ∥ arr e))`
 
@@ -82,9 +90,9 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
 
 ## E. Registers
 
-- `delay_par_delay`: proved, Lean 4.36.0
+- `delay_par_delay`: proved, tested, Lean 4.36.0
   - `delay s i ∥ delay t j ≈ delay (s × t) (i, j)`
-- `retime`: proved, Lean 4.36.0
+- `retime`: proved, tested, Lean 4.36.0
   - `delay a v ⟫ arr f ≈ arr f ⟫ delay b (f v)`
 
 `retime` moves a register across a pure function. Both sides emit `f v`, then
@@ -167,8 +175,8 @@ Each entry is a law, then what blocks stating it.
 
 1. State it as a theorem with `sorry` in `Mealy/Laws.lean`.
 2. Add an entry here with status `stated`.
-3. Add a test in the test library and run it. Update the status, with the trial
-   count.
+3. Add a `checkLaw` test to `MealyTest.lean` and run `lake test`. Update the
+   status, with the trial count.
 4. Prove it. Update the status.
 5. If it is refuted, keep the entry, mark it `refuted`, and record the
    counterexample. If the statement is corrected, add the corrected law as a new
