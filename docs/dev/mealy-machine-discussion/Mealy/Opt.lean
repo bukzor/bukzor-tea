@@ -157,9 +157,9 @@ end Machine
 
 def fuseArr     : Pass := ⟨Machine.fuse, Machine.fuse_equiv⟩
 def dropDeadReg : Pass := ⟨Machine.dropDead, Machine.dropDead_equiv⟩
-def minimize    : Pass := sorry   -- partition refinement on the normal form
--- A minimized machine may have any number `k` of states. Its state type is a
--- `k`-fold `sum` of `unit`, so no code goes unused.
+/-- Partition refinement on the normal form, kept only where `decEq` confirms
+    it. It normalizes, so it is never a default step (D-009). -/
+def minimize    : Pass := Pass.checked Machine.minimal
 
 
 /-! ## 10. Later: exporters (not needed for the single-focus plan)
