@@ -1,5 +1,5 @@
 name = "mealy"
-defaultTargets = ["Mealy"]
+defaultTargets = ["Mealy", "Tea"]
 testDriver = "MealyTest"
 
 [[require]]
@@ -12,3 +12,6 @@ name = "Mealy"
 
 [[lean_lib]]
 name = "MealyTest"
+
+[[lean_lib]]
+name = "Tea"

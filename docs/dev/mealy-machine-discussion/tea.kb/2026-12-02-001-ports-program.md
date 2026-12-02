@@ -71,6 +71,13 @@ record it in Open Questions.
 
 ## Steps
 
+- [x] 1. `lakefile.toml`: the `Tea` library, `Tea.lean` its root
+- [ ] 2. `Tea/Ports.lean`, with `toMachine_step_none`
+- [ ] 3. `Tea/Program.lean`
+- [ ] 4. `Tea/Canvas.lean`, with the hand-written table checked
+- [ ] 5. `Tea/Ask.lean`, with the first rows checked
+- [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
+
 ## Decisions
 
 ## Open Questions
