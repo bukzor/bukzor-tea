@@ -389,8 +389,24 @@ theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Machine (.prod a s) (.pr
   rw [← hst.1, h1.1]
   exact ⟨rfl, rfl, h1.2⟩
 
-/-- Decision procedure: explore reachable pairs of states (finitely many). -/
-def decEq {a b : Ty} (m n : Machine a b) : Bool := sorry
+/-- Explore the pairs of states reachable from the two initial states, one
+    round per call, comparing outputs on every input. `fuel` bounds the rounds;
+    each round either finds a new pair or stops. -/
+def decEqLoop {a b : Ty} (m n : Machine a b) :
+    Nat → (frontier seen : List (m.stateTy.denote × n.stateTy.denote)) → Bool
+  | 0, _, _ => true
+  | fuel + 1, frontier, seen =>
+      let steps := frontier.flatMap fun p =>
+        a.elems.map fun x => (m.step x p.1, n.step x p.2)
+      if steps.all fun r => r.1.1 == r.2.1 then
+        let next := ((steps.map fun r => (r.1.2, r.2.2)).eraseDups).filter (· ∉ seen)
+        if next.isEmpty then true else decEqLoop m n fuel next (next ++ seen)
+      else false
+
+/-- Decision procedure for `≈`. Exact, not bounded: there are finitely many
+    pairs of states. -/
+def decEq {a b : Ty} (m n : Machine a b) : Bool :=
+  decEqLoop m n (m.stateTy.card * n.stateTy.card) [(m.init, n.init)] [(m.init, n.init)]
 theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n := sorry
 
 
