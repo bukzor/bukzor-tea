@@ -34,8 +34,9 @@ listed below. If that has changed, update this section first.
     running example from `docs/background.md` as `Machine.twoOnes`.
   - Status: `lean MealyKernel.lean` exits 0 on Lean 4.36.0 with no Lake project.
     It prints the example's trace, `0 0 1 0 0 1 1`, and checks it by `decide`.
-    Every proof and several definitions (`stepFn`, `decEq`, the passes) are
-    `sorry`.
+    The laws, the congruence lemmas, `normalize_correct` and `fuseArr` are
+    proved. Still `sorry`: `decEq_correct`, the passes `dropDeadReg` and
+    `minimize`, and the section 10 exporters.
 - `MealyKernelTest.lean`
   - What: section 9 of the skeleton (generators, `checkLaw`), which imports
     Plausible.
@@ -45,12 +46,12 @@ listed below. If that has changed, update this section first.
   - Status: a plan. Nothing in it is implemented, and its `lakefile.toml` has
     not been run.
 
-No toolchain is pinned and there is no `lakefile.toml`. Nothing here has been
-tested or proved.
+No toolchain is pinned and there is no `lakefile.toml`. No law has been tested
+with random inputs.
 
-Branch `wip/mealy-lake-project` holds a building Lake project for this kernel
-under a different namespace and file layout, with the laws proved. It is the
-destination; `convergence.md` is the route to it.
+Branch `wip/mealy-lake-project` holds the same kernel as a building Lake
+project, split into modules under the namespace `Mealy`. It is the destination;
+its proofs are ported (`convergence.md`), and the split is what remains.
 
 ## Where to look
 
@@ -114,13 +115,11 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 > [!@bukzor] 2026-12-02, sensatim: the destination is the state of
 > `wip/mealy-lake-project`; get there by small steps, not monolithic work.
 
-1. Remove the `sorry`s of `MealyKernel.lean` section by section, porting from
-   the branch, with the file passing a bare `lean` after every commit
-   (`convergence.md`).
-2. Pin the toolchain, add a `lakefile.toml`, and split the file into the layout
+1. Pin the toolchain, add a `lakefile.toml`, and split the file into the layout
    from `docs/project-factorization.md` (the namespace becomes `Mealy`).
-3. Type-check `MealyKernelTest.lean` under Lake, then test every law in
+2. Type-check `MealyKernelTest.lean` under Lake, then test every law in
    `docs/laws.md` and update its status.
+3. Prove `decEq_correct`; write `dropDeadReg` and `minimize`.
 
 ## Commands
 

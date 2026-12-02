@@ -25,8 +25,8 @@ The steps share the file, so they run in sequence.
 
 - [x] [definitions: sections 1, 2, 4](convergence.kb/2026-12-02-001-definitions.md)
 - [x] [equivalence: section 5](convergence.kb/2026-12-02-002-equivalence.md)
-- [ ] [laws: section 6](convergence.kb/2026-12-02-003-laws.md)
-- [ ] [normal form and passes: sections 7, 8](convergence.kb/2026-12-02-004-normalize-passes.md)
+- [x] [laws: section 6](convergence.kb/2026-12-02-003-laws.md)
+- [x] [normal form and passes: sections 7, 8](convergence.kb/2026-12-02-004-normalize-passes.md)
 
 Not in this plan:
 
