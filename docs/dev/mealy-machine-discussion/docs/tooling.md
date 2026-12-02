@@ -1,8 +1,7 @@
 # Tooling
 
 The external tools considered for this project, the role each would play, and
-which dominate which. Only the first row is in use (decisions.md, D-001 and
-D-013).
+which dominate which. Only the first is in use (decisions.md, D-001 and D-013).
 
 Two cautions apply to this whole file.
 
@@ -13,15 +12,27 @@ Two cautions apply to this whole file.
 
 ## Summary
 
-| Tool               | Activity it would serve                                        | Fit for the combinator kernel              | Status here |
-| ------------------ | -------------------------------------------------------------- | ------------------------------------------ | ----------- |
-| Lean 4 + Plausible | Semantics, laws, verified optimizer; random testing of laws    | Good                                       | **Adopted** |
-| ABC (AIGER format) | Gate-level optimization; sequential equivalence checking       | Good, after lowering to gates              | Deferred    |
-| egg / egglog       | Equality saturation: search over rewrite laws                  | Good, at the combinator level              | Deferred    |
-| Alloy 6            | Exhaustive search for counterexamples over all small machines  | Poor for terms; good for flat machines     | Deferred    |
-| ltlsynt / Strix    | Reactive synthesis: a Mealy machine from a temporal-logic spec | Feeds the kernel; does not host it         | Deferred    |
-| AALpy / LearnLib   | Automata learning: a Mealy machine from a black box            | Checks artifacts; does not host the kernel | Deferred    |
-| TLC (TLA+)         | Model checking one concrete machine                            | Poor to fair                               | **Dropped** |
+- **Lean 4 + Plausible** (adopted)
+  - Serves: semantics, laws, verified optimizer; random testing of laws.
+  - Fit for the combinator kernel: good.
+- **ABC (AIGER format)** (deferred)
+  - Serves: gate-level optimization; sequential equivalence checking.
+  - Fit: good, after lowering to gates.
+- **egg / egglog** (deferred)
+  - Serves: equality saturation, a search over rewrite laws.
+  - Fit: good, at the combinator level.
+- **Alloy 6** (deferred)
+  - Serves: exhaustive search for counterexamples over all small machines.
+  - Fit: poor for terms; good for flat machines.
+- **ltlsynt / Strix** (deferred)
+  - Serves: reactive synthesis, a Mealy machine from a temporal-logic spec.
+  - Fit: feeds the kernel; does not host it.
+- **AALpy / LearnLib** (deferred)
+  - Serves: automata learning, a Mealy machine from a black box.
+  - Fit: checks artifacts; does not host the kernel.
+- **TLC (TLA+)** (dropped)
+  - Serves: model checking one concrete machine.
+  - Fit: poor to fair.
 
 ## Per tool
 
@@ -117,15 +128,20 @@ Two cautions apply to this whole file.
 
 This ranking is a judgment about return on effort for this project.
 
-| Rank        | Tool               | Adopt when                                                                                                       |
-| ----------- | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| 1           | Lean 4 + Plausible | Now                                                                                                              |
-| 2           | ABC                | The optimizer produces machines worth comparing against a mature baseline, or equivalence checks outgrow `decEq` |
-| 3           | egg / egglog       | Hand-ordered passes miss improvements that a different rewrite order would find                                  |
-| 4           | Alloy 6            | A law passes random testing and still resists proof, and a small exhaustive search might refute it               |
-| 5           | ltlsynt / Strix    | Machines are wanted from specifications                                                                          |
-| 6           | AALpy / LearnLib   | Compiled artifacts or black-box systems need checking                                                            |
-| not planned | TLC                | Only if asynchronous protocols around the machines need modeling                                                 |
+Each entry is a tool, then the condition for adopting it.
+
+1. **Lean 4 + Plausible:** now.
+2. **ABC:** the optimizer produces machines worth comparing against a mature
+   baseline, or equivalence checks outgrow `decEq`.
+3. **egg / egglog:** hand-ordered passes miss improvements that a different
+   rewrite order would find.
+4. **Alloy 6:** a law passes random testing and still resists proof, and a small
+   exhaustive search might refute it.
+5. **ltlsynt / Strix:** machines are wanted from specifications.
+6. **AALpy / LearnLib:** compiled artifacts or black-box systems need checking.
+
+Not planned: **TLC**, unless asynchronous protocols around the machines need
+modeling.
 
 Ranks 2 and later each need an exporter (`MealyExport/`), which is why none is
 adopted before there is a working normal form to export.
@@ -142,19 +158,36 @@ adopted before there is a working normal form to export.
 
 Claims verified by web search on 2026-12-02.
 
-| Claim                                                                                                                            | Source                                                                                                         |
-| -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Lean 4 core supports coinductive predicates; coinductive data is not native and needs a library encoding                         | https://leanprover-community.github.io/archive/stream/113488-general/topic/Coinduction.20in.20mathlib4.3F.html |
-| Plausible is a property-testing framework for Lean 4 integrated with tactics, and can derive `Arbitrary`                         | https://reservoir.lean-lang.org/@leanprover-community/plausible                                                |
-| The Lean module system makes declarations private by default with `public` to export; labeled experimental in the 4.23 reference | https://lean-lang.org/doc/reference/latest/The-Module-System/Visibility                                        |
-| A Lake package may contain several libraries and executables                                                                     | https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/                                  |
-| Alloy 6 adds `var` for mutable signatures and fields, temporal logic, and complete model checking                                | https://alloytools.org/alloy6.html                                                                             |
-| TLC is explicit-state; Apalache is symbolic and SMT-based; TLAPS is a proof system                                               | https://arxiv.org/pdf/2211.07216                                                                               |
-| ABC targets synthesis and verification of synchronous sequential circuits on AND-inverter graphs                                 | https://people.eecs.berkeley.edu/~alanmi/abc/abc.htm                                                           |
-| ltlsynt synthesizes controllers from LTL, represented as Mealy machines                                                          | https://spot.lre.epita.fr/ltlsynt.html                                                                         |
-| Strix outputs a Mealy machine or an AIGER circuit                                                                                | https://strix.model.in.tum.de/                                                                                 |
-| The lean-egg tactic is deprecated in favor of `grind`                                                                            | https://github.com/marcusrossel/lean-egg                                                                       |
-| AALpy learns DFAs, Moore machines, and Mealy machines                                                                            | https://pypi.org/project/aalpy/1.1.0/                                                                          |
+Each entry is a claim, then its source.
+
+- Lean 4 core supports coinductive predicates; coinductive data is not native
+  and needs a library encoding.
+  - https://leanprover-community.github.io/archive/stream/113488-general/topic/Coinduction.20in.20mathlib4.3F.html
+- Plausible is a property-testing framework for Lean 4 integrated with tactics,
+  and can derive `Arbitrary`.
+  - https://reservoir.lean-lang.org/@leanprover-community/plausible
+- The Lean module system makes declarations private by default with `public` to
+  export; labeled experimental in the 4.23 reference.
+  - https://lean-lang.org/doc/reference/latest/The-Module-System/Visibility
+- A Lake package may contain several libraries and executables.
+  - https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/
+- Alloy 6 adds `var` for mutable signatures and fields, temporal logic, and
+  complete model checking.
+  - https://alloytools.org/alloy6.html
+- TLC is explicit-state; Apalache is symbolic and SMT-based; TLAPS is a proof
+  system.
+  - https://arxiv.org/pdf/2211.07216
+- ABC targets synthesis and verification of synchronous sequential circuits on
+  AND-inverter graphs.
+  - https://people.eecs.berkeley.edu/~alanmi/abc/abc.htm
+- ltlsynt synthesizes controllers from LTL, represented as Mealy machines.
+  - https://spot.lre.epita.fr/ltlsynt.html
+- Strix outputs a Mealy machine or an AIGER circuit.
+  - https://strix.model.in.tum.de/
+- The lean-egg tactic is deprecated in favor of `grind`.
+  - https://github.com/marcusrossel/lean-egg
+- AALpy learns DFAs, Moore machines, and Mealy machines.
+  - https://pypi.org/project/aalpy/1.1.0/
 
 Not verified by search, stated from general knowledge: the `bv_decide` and
 `decide` tactics in Lean; nuXmv as a standalone tool; the `testDriver` key in

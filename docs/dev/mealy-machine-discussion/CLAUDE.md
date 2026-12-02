@@ -29,10 +29,15 @@ Other tools are deferred (see `docs/tooling.md`).
 When this file was written the repository held two artifacts and the docs listed
 below. If that has changed, update this section first.
 
-| File                            | What it is                                                | Status                                                                                                                                                         |
-| ------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MealyKernel.lean`              | Single-file skeleton of the whole design, in ten sections | Sections 1 to 8 type-check on Lean 4.36.0 once `import Plausible` and section 9 are removed. Every proof and several definitions are `sorry`, so nothing runs. |
-| `docs/project-factorization.md` | A saved chat turn proposing the multi-file layout         | A plan. Nothing in it is implemented, and its `lakefile.toml` has not been run.                                                                                |
+- `MealyKernel.lean`
+  - What: single-file skeleton of the whole design, in ten sections.
+  - Status: sections 1 to 8 type-check on Lean 4.36.0 once `import Plausible`
+    and section 9 are removed. Every proof and several definitions are `sorry`,
+    so nothing runs.
+- `docs/project-factorization.md`
+  - What: a saved chat turn proposing the multi-file layout.
+  - Status: a plan. Nothing in it is implemented, and its `lakefile.toml` has
+    not been run.
 
 No toolchain is pinned and there is no `lakefile.toml`. Nothing here has been
 tested or proved.
@@ -52,14 +57,15 @@ not the plan of record.
 
 ## Where to look
 
-| Question                                                          | Read                            |
-| ----------------------------------------------------------------- | ------------------------------- |
-| Why is it designed this way? What is settled, what is open?       | `docs/decisions.md`             |
-| What is a Mealy machine, and what theory does the kernel rest on? | `docs/background.md`            |
-| Which laws exist, and which are tested or proved?                 | `docs/laws.md`                  |
-| Which external tools matter, and which were ruled out?            | `docs/tooling.md`               |
-| How should the code be split into files and libraries?            | `docs/project-factorization.md` |
-| What does the design look like concretely?                        | `MealyKernel.lean`              |
+- `docs/decisions.md`: why it is designed this way; what is settled and what is
+  open.
+- `docs/background.md`: what a Mealy machine is, and the theory the kernel rests
+  on.
+- `docs/laws.md`: which laws exist, and which are tested or proved.
+- `docs/tooling.md`: which external tools matter, and which were ruled out.
+- `docs/project-factorization.md`: how the code should be split into files and
+  libraries.
+- `MealyKernel.lean`: what the design looks like concretely.
 
 `MealyKernel.lean` is the source of truth for names and signatures until it is
 split. `docs/laws.md` is the source of truth for the status of each law.

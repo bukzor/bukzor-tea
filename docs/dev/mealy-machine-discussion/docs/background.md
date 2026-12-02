@@ -123,32 +123,49 @@ from a closed finite universe (D-004), and pure functions are data (D-005).
 
 ### How familiar objects are built
 
-| Object                         | Construction                                               |
-| ------------------------------ | ---------------------------------------------------------- |
-| Mealy machine                  | `loopD s init (arr step)`                                  |
-| Moore machine                  | a Mealy machine whose output function reads the state only |
-| Unit delay                     | `loopD s init (arr swap)`                                  |
-| DFA                            | a machine with output type `bit`                           |
-| Several DFAs                   | parallel composition with the input duplicated             |
-| Registered output              | the machine followed by a delay                            |
-| Cascade stage                  | the input forwarded alongside the first machine's output   |
-| Zero-or-many outputs per input | an output type with a "nothing" value                      |
-| Extended FSM (counters, data)  | a product state type                                       |
-| Multi-symbol stride            | the step function composed with itself                     |
+- **Mealy machine:** `loopD s init (arr step)`.
+- **Moore machine:** a Mealy machine whose output function reads the state only.
+- **Unit delay:** `loopD s init (arr swap)`.
+- **DFA:** a machine with output type `bit`.
+- **Several DFAs:** parallel composition with the input duplicated.
+- **Registered output:** the machine followed by a delay.
+- **Cascade stage:** the input forwarded alongside the first machine's output.
+- **Zero-or-many outputs per input:** an output type with a "nothing" value.
+- **Extended FSM (counters, data):** a product state type.
+- **Multi-symbol stride:** the step function composed with itself.
 
 ## 7. Practical impediments and standard mitigations
 
-| Impediment                | Why it hurts                                                                         | Standard mitigation                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| State explosion           | Composition multiplies state counts; determinization and counters can be exponential | Keep machines factored, build states lazily, minimize, add data registers                                               |
-| Table size                | The table is states × alphabet                                                       | Work on bytes, merge equivalent symbols, compress rows, use predicates on edges                                         |
-| Sequential dependency     | Each step needs the previous state                                                   | Multi-symbol transitions, SIMD, skip-ahead prefilters, chunked parallelism (transition functions compose associatively) |
-| Combinational output path | Inputs reach outputs with no register between; glitches and long critical paths      | Register the outputs; use Moore-style outputs at module boundaries                                                      |
-| Combinational loops       | Two Mealy machines feeding each other in one cycle have no well-defined value        | Interface rules, buffering stages, causality checks                                                                     |
-| One output per input      | Real transducers emit zero or many                                                   | A "no output" symbol, or output strings on edges                                                                        |
-| Finite memory             | Nesting and unbounded counts do not fit                                              | Pair the machine with a datapath, stack, or counters                                                                    |
+- **State explosion**
+  - Why it hurts: composition multiplies state counts; determinization and
+    counters can be exponential.
+  - Mitigation: keep machines factored, build states lazily, minimize, add data
+    registers.
+- **Table size**
+  - Why it hurts: the table is states × alphabet.
+  - Mitigation: work on bytes, merge equivalent symbols, compress rows, use
+    predicates on edges.
+- **Sequential dependency**
+  - Why it hurts: each step needs the previous state.
+  - Mitigation: multi-symbol transitions, SIMD, skip-ahead prefilters, chunked
+    parallelism (transition functions compose associatively).
+- **Combinational output path**
+  - Why it hurts: inputs reach outputs with no register between; glitches and
+    long critical paths.
+  - Mitigation: register the outputs; use Moore-style outputs at module
+    boundaries.
+- **Combinational loops**
+  - Why it hurts: two Mealy machines feeding each other in one cycle have no
+    well-defined value.
+  - Mitigation: interface rules, buffering stages, causality checks.
+- **One output per input**
+  - Why it hurts: real transducers emit zero or many.
+  - Mitigation: a "no output" symbol, or output strings on edges.
+- **Finite memory**
+  - Why it hurts: nesting and unbounded counts do not fit.
+  - Mitigation: pair the machine with a datapath, stack, or counters.
 
-The two rows about combinational paths are specific to Mealy machines. In the
+The two entries about combinational paths are specific to Mealy machines. In the
 kernel, combinational loops are ruled out by construction (D-003).
 
 ## 8. Glossary
