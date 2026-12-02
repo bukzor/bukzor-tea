@@ -50,10 +50,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       asked to build, before anything is briefed on top. The unit closes on the
       owner's review: the owner believing the spec is a success criterion.
 - [ ] Wave 2, in parallel: [the Python binding][w2p] and its replay harness;
-      [the TypeScript binding][w2t] and its replay harness; and the kernel session's Lean,
-      in the four units [its review][w1k] proposed, in order:
-  - [ ] [rungs 2 and 4][w2a], typed, with the canvas and the asker defined
-  - [ ] rung 5's `step`, reproducing both hand-written traces
+      [the TypeScript binding][w2t] and its replay harness; and the kernel
+      session's Lean, in the four units [its review][w1k] proposed, in order:
+  - [x] [rungs 2 and 4][w2a], typed, with the canvas and the asker defined
+  - [ ] [rung 5's `step`][w2b], reproducing both hand-written traces
   - [ ] the loop as rung 1's combinators around the program, proved equivalent
         to `step`, and the invariants
   - [ ] rung 6: the exporter and the generated traces
@@ -74,3 +74,4 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 [w2a]: kernel-to-tea-bridge.kb/2026-12-02-003-lean-ports-and-program.md
 [w2p]: kernel-to-tea-bridge.kb/2026-12-02-004-python-binding.md
 [w2t]: kernel-to-tea-bridge.kb/2026-12-02-005-typescript-binding.md
+[w2b]: kernel-to-tea-bridge.kb/2026-12-02-006-lean-loop-step.md
