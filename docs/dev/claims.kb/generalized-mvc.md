@@ -4,7 +4,8 @@
 P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
 sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
 prose, decision and finding files in `docs/dev/` and, for the Lean kernel, from
-the definitions in `mealy-machine-discussion/Mealy/`. Nothing in them was run.
+the definitions in `mealy-machine-discussion/Mealy/`. Of these, only the
+kernel's `lake build` and `lake test` were run (Lean 4.36.0, both pass).
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, shaders (listed
@@ -313,8 +314,8 @@ the definitions in `mealy-machine-discussion/Mealy/`. Nothing in them was run.
     because it is a kernel pass. This is stronger than the sampled conformance
     of TRACE_EQUIV, and available to the kernel-term fragment only. An external
     optimizer joins by having its result confirmed by the kernel's equivalence
-    checker, which is feasible only for components of small state, and whose own
-    correctness theorem is still unproved.
+    checker (proved correct), which is feasible only for components of small
+    state.
   - SUBSTITUTION+ <- KERNEL_CONGRUENCE TRACE_EQUIV: in the kernel fragment,
     replacing a component by a TRACE_EQUIV one, anywhere inside a lockstep
     composition, preserves the composition's TRACE_EQUIV. A component is then
@@ -373,13 +374,15 @@ the definitions in `mealy-machine-discussion/Mealy/`. Nothing in them was run.
       string or a list, and an author cannot write `update` as host code, so it
       serves only the finite fragment.
     - BASIS_KERNEL_GENERAL+ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
-      KERNEL_DECEQ: generalize the kernel by replacing its closed type universe
-      and its `Fn` data with a parameter, the host's types and functions, and
-      keep the four combinators and the trace theory. Congruence, bisimulation
-      and the normal form plausibly carry over, since the normal form needs no
-      table once functions are opaque. `decEq`, `Fn.ofFun`, the cost model and
-      enumeration do not. It gives up the reasons for D-004 and D-005 and
-      reopens their proofs. Not verified.
+      KERNEL_DECEQ KERNEL_LAWS_GENERIC: generalize the kernel by replacing its
+      closed type universe and its `Fn` data with a parameter, the host's types
+      and functions, and keep the four combinators and the trace theory.
+      Congruence, bisimulation and the normal form plausibly carry over, since
+      the normal form needs no table once functions are opaque. `decEq`,
+      `Fn.ofFun`, the cost model and enumeration do not. It gives up the reasons
+      for D-004 and D-005. Evidence it is cheap: `Mealy/Semantics.lean`,
+      `Mealy/Laws.lean` and the congruence proofs never enumerate a type
+      (KERNEL_LAWS_GENERIC), so they should port unchanged. Not tried.
     - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
       front-runner. TEA_ALT stands on a separate, thin basis: a component is
       init-fn, step-fn and project-fn over host types, with edge and level
@@ -525,18 +528,23 @@ the definitions in `mealy-machine-discussion/Mealy/`. Nothing in them was run.
   - KERNEL_EQUIV: D-007: equality of machines is trace equivalence, for every
     input list, with bisimulation as a proof technique
   - KERNEL_PASS: D-010: an optimizer pass bundles a rewrite with a proof that it
-    preserves trace equivalence (`Mealy/Opt.lean`). `docs/laws.md` reports every
-    law but `decEq_correct` as proved on Lean 4.36.0; `lake build` was not run
-    here.
+    preserves trace equivalence (`Mealy/Opt.lean`). `lake build` passes on Lean
+    4.36.0 with every law in `Mealy/Laws.lean` proved. The `sorry`s left are
+    definitions: the passes `dropDeadReg` and `minimize`, and two exporters.
   - KERNEL_CONGRUENCE: `Mealy/Equiv.lean`: trace equivalence is an equivalence
     relation and a congruence for `seq`, `par` and `loopD`, proved through
     bisimulation (`bisim_iff_traceEq`)
+  - KERNEL_LAWS_GENERIC: `Mealy/Semantics.lean` and `Mealy/Laws.lean` contain no
+    use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and `Mealy/Equiv.lean` first
+    uses one at `decEq`, after the bisimulation and congruence theorems. Every
+    law is proved by exhibiting a map between state types and simplifying
+    `step`. Finiteness is used by `Fn.ofFun`, `normalize` and `decEq` only.
   - KERNEL_CAUSAL: `Mealy/Semantics.lean`: `run_length`, one output per input,
     and `run_causal`, equal input prefixes give equal output prefixes, are
     proved
   - KERNEL_DECEQ: `Mealy/Equiv.lean`: `decEq` decides trace equivalence by
     exploring reachable pairs of states, with a fuel bound of the product of the
-    two state sizes. Its correctness theorem `decEq_correct` is `sorry`, and
+    two state sizes. Its correctness theorem `decEq_correct` is proved, and
     `Pass.checked` rests on it
   - KERNEL_TIMING: `docs/decisions.md` O-001: equivalence that shifts timing, as
     Moore/Mealy conversion and registered outputs do, needs a second relation
