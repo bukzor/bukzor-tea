@@ -124,6 +124,107 @@ theorem step_reply_owed_settles (loop : Loop P.State Req Route) {tag : Nat}
   intro p ⟨_, hp⟩
   rw [bne_comm]; exact hp
 
+/-! ### Tags -/
+
+/-- A step's commands take the tags `nextTag`, `nextTag + 1`, and so on, in
+    order. -/
+theorem step_tags (loop : Loop P.State Req Route)
+    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
+    (step P loop arrival level).2.edgeOut.map (·.tag)
+      = List.range' loop.nextTag (step P loop arrival level).2.edgeOut.length := by
+  obtain ⟨cmds, h⟩ := step_edgeOut loop arrival level
+  rw [h, List.map_map, List.length_map, List.length_zipIdx]
+  exact (List.zipIdx_eq_zip_range' ▸ List.map_snd_zip (by simp) :
+    ((loop.unsent ++ cmds).zipIdx loop.nextTag).map Prod.snd = _)
+
+/-- `nextTag` rises by the number of commands a step sends. -/
+theorem step_nextTag (loop : Loop P.State Req Route)
+    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
+    (step P loop arrival level).1.nextTag
+      = loop.nextTag + (step P loop arrival level).2.edgeOut.length := rfl
+
+/-- Over a run from any loop, the tags sent are `nextTag`, `nextTag + 1`, and
+    so on, with no gap or repeat. -/
+theorem runFrom_tags (loop : Loop P.State Req Route)
+    (xs : List (Option (Arrival Msg Outcome) × Level)) :
+    let tags := ((machine P).runFrom loop xs).flatMap (·.edgeOut.map (·.tag))
+    tags = List.range' loop.nextTag tags.length := by
+  induction xs generalizing loop with
+  | nil => rfl
+  | cons x xs ih =>
+    show (step P loop x.1 x.2).2.edgeOut.map (·.tag)
+        ++ ((machine P).runFrom (step P loop x.1 x.2).1 xs).flatMap _ = _
+    rw [step_tags, ih, step_nextTag, List.range'_append_1]
+    simp
+    rfl
+
+/-- Over a run from `start`, the tags sent are 0, 1, 2, and so on, with no gap
+    or repeat. -/
+theorem run_tags (xs : List (Option (Arrival Msg Outcome) × Level)) :
+    let tags := ((machine P).run xs).flatMap (·.edgeOut.map (·.tag))
+    tags = List.range tags.length := by
+  intro tags
+  rw [List.range_eq_range']
+  exact runFrom_tags (start P) xs
+
+theorem tags_sublist_of_filterMap_reply (l : List (Sent Req Route)) :
+    ((l.filterMap fun s => s.reply.map (s.tag, ·)).map Prod.fst).Sublist
+      (l.map (·.tag)) := by
+  induction l with
+  | nil => exact List.Sublist.refl _
+  | cons s l ih => cases hr : s.reply <;> simp [hr, ih]
+
+/-- Every pending tag is below `nextTag`, and no tag is pending twice. -/
+def WellTagged {S : Type} (loop : Loop S Req Route) : Prop :=
+  (∀ p ∈ loop.pending, p.1 < loop.nextTag) ∧ (loop.pending.map (·.1)).Nodup
+
+/-- In a `WellTagged` loop a pending tag is below `nextTag`, as
+    `step_reply_owed_settles` needs. -/
+theorem WellTagged.lt_of_lookup {S : Type} {loop : Loop S Req Route}
+    (h : loop.WellTagged) {tag : Nat} {route : Route}
+    (hl : loop.pending.lookup tag = some route) : tag < loop.nextTag := by
+  obtain ⟨_, _, he, -⟩ := List.lookup_eq_some_iff.1 hl
+  exact h.1 (tag, route) (he ▸ List.mem_append_right _ List.mem_cons_self)
+
+theorem wellTagged_start : (start P).WellTagged :=
+  ⟨(fun _ h => nomatch h), List.nodup_nil⟩
+
+theorem step_wellTagged {loop : Loop P.State Req Route} (h : loop.WellTagged)
+    (arrival : Option (Arrival Msg Outcome)) (level : Level) :
+    (step P loop arrival level).1.WellTagged := by
+  obtain ⟨kept, hkept, hp⟩ := step_pending loop arrival level
+  have hsent := tags_sublist_of_filterMap_reply (step P loop arrival level).2.edgeOut
+  rw [step_tags] at hsent
+  constructor
+  · intro p hmem
+    rw [hp, List.mem_append] at hmem
+    rw [step_nextTag]
+    rcases hmem with hmem | hmem
+    · exact Nat.lt_of_lt_of_le (h.1 p (hkept.subset hmem)) (Nat.le_add_right _ _)
+    · have := List.mem_range'_1.1 (hsent.subset (List.mem_map_of_mem hmem))
+      omega
+  · rw [hp, List.map_append, List.nodup_append]
+    refine ⟨h.2.sublist (hkept.map _), (List.nodup_range' ..).sublist hsent, ?_⟩
+    intro a ha b hb
+    obtain ⟨p, hp1, rfl⟩ := List.mem_map.1 ha
+    have h1 := h.1 p (hkept.subset hp1)
+    have h2 := List.mem_range'_1.1 (hsent.subset hb)
+    omega
+
+/-- Every loop reached from `start` is `WellTagged`. -/
+theorem states_wellTagged (xs : List (Option (Arrival Msg Outcome) × Level)) :
+    ∀ loop ∈ states P xs, loop.WellTagged := by
+  suffices ∀ (loop : Loop P.State Req Route), loop.WellTagged →
+      ∀ l ∈ xs.scanl (fun loop (arrival, level) => (step P loop arrival level).1) loop,
+        l.WellTagged from
+    fun l hl => this _ wellTagged_start l (List.mem_of_mem_tail hl)
+  intro loop h l hl
+  induction xs generalizing loop with
+  | nil => simp at hl; exact hl ▸ h
+  | cons x xs ih =>
+    rw [List.scanl_cons, List.mem_cons] at hl
+    exact hl.elim (· ▸ h) (ih _ (step_wellTagged h x.1 x.2))
+
 end Loop
 
 end Tea

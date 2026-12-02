@@ -126,6 +126,12 @@ so a claim that goes stale here misleads its readers there.
   `Loop.machine`), and it reproduces both hand-written tables in full, checked
   by `decide`: every output column, and the state columns (the canvas's
   `origin`, `frozen`, `help`; the asker's pending tags) through `Loop.states`.
-  The loop's factorization around the program and its invariants are not proved.
+  `Tea/LoopLaws.lean` proves, for every program: a reply is delivered, as
+  `onReply` of its route, exactly when its tag is pending, and at most once
+  (`step_reply_unowed`, `step_reply_owed`, `step_settled`); every loop reached
+  from `start` has its pending tags below `nextTag` and distinct
+  (`states_wellTagged`); and the tags sent over a run are 0, 1, 2, and so on
+  (`run_tags`). The loop's factorization around the program is not proved.
   `Data` is not built -- certified(lake build, Lean 4.36.0, 2026-12-02: passes,
-  no warning; `#print axioms`: none)
+  no warning; `#print axioms`: the examples none, `Tea/LoopLaws.lean`'s theorems
+  at most `propext`, `Classical.choice`, `Quot.sound`)
