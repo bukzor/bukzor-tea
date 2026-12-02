@@ -4,7 +4,7 @@ MealyKernelTest.lean  --  UNCHECKED SKETCH. Section 9 of `MealyKernel.lean`.
 This file has never been type-checked: importing `MealyKernel` and `Plausible`
 needs a Lake project, and none exists yet. See CLAUDE.md.
 -/
-import MealyKernel
+import Mealy
 import Plausible
 
 namespace Mealy

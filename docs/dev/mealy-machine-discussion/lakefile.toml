@@ -1,8 +1,5 @@
 name = "mealy"
-defaultTargets = ["MealyKernel", "Mealy"]
-
-[[lean_lib]]
-name = "MealyKernel"
+defaultTargets = ["Mealy"]
 
 [[lean_lib]]
 name = "Mealy"
