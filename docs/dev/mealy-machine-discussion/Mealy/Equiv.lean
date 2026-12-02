@@ -256,7 +256,8 @@ theorem decEq_sound {a b : Ty} {m n : Machine a b} (h : decEq m n = true) : m �
   exact Bisim.sound ⟨fun sm sn => (sm, sn) ∈ S, hS _ (List.mem_singleton_self _),
     fun sm sn hs x => hcl (sm, sn) hs x⟩
 
-theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n := sorry
+theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n :=
+  ⟨decEq_sound, decEq_complete⟩
 
 end Machine
 

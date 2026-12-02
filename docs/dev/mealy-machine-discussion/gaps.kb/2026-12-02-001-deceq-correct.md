@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - gaps.kb/CLAUDE.md
@@ -46,7 +46,7 @@ When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
 - [x] Counting helpers: `Ty.elems_length`, a strict-growth lemma for the measure
       of `seen`
 - [x] Soundness: `decEq_sound` (`decEq m n = true → m ≈ n`)
-- [ ] Assemble `decEq_correct`; update the `Pass.checked` note and
+- [x] Assemble `decEq_correct`; update the `Pass.checked` note and
       `docs/laws.md`
 
 ## Decisions
@@ -63,4 +63,30 @@ When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
 
 ## Open Questions
 
+- `../CLAUDE.md` (the coordinator's) still lists `decEq_correct` under "Still
+  `sorry`" in Current state, and as next step 1.
+
 ## Final report
+
+Checks, Lean 4.36.0, 2026-12-02:
+
+- `lake build` passes; the only `sorry` warnings left are `dropDeadReg` and
+  `minimize` in `Mealy/Opt.lean`.
+- `lake test` passes; all 13 laws agree on 200 cases × 4 inputs.
+- `#print axioms` (scratch file `trash/deceq/Axioms.lean`) for both
+  `Mealy.Machine.decEq_correct` and `Mealy.Pass.checked`:
+  `[propext, Classical.choice, Quot.sound]`, no `sorryAx`.
+
+Results, all in `Mealy/Equiv.lean`, after `decEq`:
+
+- `decEqLoop_of_bisim`, `decEq_complete`: completeness.
+- `Ty.elems_length`, private `countP_lt_of_mono`: the counting.
+- `AgreeStep`, `decEqLoop_sound`, `decEq_sound`: soundness.
+- `decEq_correct` is `⟨decEq_sound, decEq_complete⟩`.
+
+`docs/laws.md` lists `Ty.elems_length`, `decEq_sound` and `decEq_complete`, and
+marks `decEq_correct` and `Pass.checked` proved. The `Pass.checked` docstring in
+`Mealy/Opt.lean` no longer calls `decEq_correct` `sorry`.
+
+Deviations from the brief: none. `decEq`'s definition is unchanged (see
+Decisions).

@@ -16,7 +16,7 @@ def Pass.andThen (p q : Pass) : Pass where
 
 /-- Wrap an unproved rewrite: keep its result only when `decEq` confirms it.
     This is how untrusted or external optimizers join the pipeline.
-    Soundness rests on `decEq_correct`, which is still `sorry`. -/
+    Soundness rests on `decEq_correct`. -/
 def Pass.checked (f : {a b : Ty} → Machine a b → Machine a b) : Pass where
   run   := fun m => if Machine.decEq (f m) m then f m else m
   sound := fun m => by

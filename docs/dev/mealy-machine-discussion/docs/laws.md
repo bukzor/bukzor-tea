@@ -4,11 +4,10 @@ A catalog of every theorem stated in `Mealy/`, with its status. This file is the
 source of truth for status; the Lean files are the source of truth for the exact
 statement.
 
-**Every statement type-checks. Every statement except `decEq_correct` and the
-soundness of `Pass.checked`, which rests on it, is proved. The laws of
-`Mealy/Laws.lean` (sections A to E) are also tested.** Checked on Lean 4.36.0,
-2026-12-02, by `lake build` (passes; `Mealy/Example.lean` prints
-`"0 0 1 0 0 1 1"` twice) and `lake test` (passes).
+**Every statement type-checks and is proved. The laws of `Mealy/Laws.lean`
+(sections A to E) are also tested.** Checked on Lean 4.36.0, 2026-12-02, by
+`lake build` (passes; `Mealy/Example.lean` prints `"0 0 1 0 0 1 1"` twice) and
+`lake test` (passes).
 
 "Tested" here means: `lake test` builds `MealyTest.lean`, which runs both sides
 of each law on 200 random cases, each on 4 random input lists of length 0 to 12,
@@ -128,7 +127,7 @@ Not rewrite laws, but facts the rest depends on.
   - equal input prefixes give equal output prefixes
 - `bisim_iff_traceEq`: proved, Lean 4.36.0
   - `Bisim m n ↔ m ≈ n`
-- `decEq_correct`: checked
+- `decEq_correct`: proved, Lean 4.36.0
   - `decEq m n = true ↔ m ≈ n`
 - `decEq_sound`: proved, Lean 4.36.0
   - if `decEq m n = true` then `m ≈ n`
@@ -152,10 +151,8 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
   - `parFuse m n ≈ m ∥ n`
 - `fuse_equiv`: proved, Lean 4.36.0
   - `m.fuse ≈ m`: the soundness of `fuseArr`
-- `Pass.checked` (`sound` field): checked, Lean 4.36.0
+- `Pass.checked` (`sound` field): proved, Lean 4.36.0
   - `(if decEq (f m) m then f m else m) ≈ m`
-  - its own proof has no `sorry`, but it rests on `decEq_correct`, so
-    `#print axioms` reports `sorryAx`
 
 ---
 
