@@ -37,11 +37,11 @@ If the list below no longer matches the repository, update this section first.
     normal form, and checks both by `decide`. The laws, the congruence lemmas,
     `normalize_correct` and `fuseArr` are proved. Still `sorry`: `decEq_correct`
     and the passes `dropDeadReg` and `minimize`. The exporters are a comment.
-- `MealyKernelTest.lean`
-  - What: generators and `checkLaw`, which import Plausible.
-  - Status: never type-checked; it is outside the build.
-
-No law has been tested with random inputs.
+- `MealyTest.lean`
+  - What: the test library: Plausible generators and one `checkLaw` per law.
+  - Status: `lake test` passes on Lean 4.36.0. Each of the 13 laws agrees on 200
+    random cases of 4 inputs each. The random seed is not fixed, so a failure
+    may not reproduce on rerun.
 
 Branch `wip/mealy-lake-project` is where this layout and these proofs were first
 worked out. `convergence.md` records how `main` reached it and where the two
@@ -58,7 +58,7 @@ still differ.
 - `docs/project-factorization.md`: how the code is split into files and
   libraries, and why.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
-- `MealyKernelTest.lean`: how laws are meant to be tested.
+- `MealyTest.lean`: how laws are tested.
 
 The modules under `Mealy/` are the source of truth for names and signatures.
 `docs/laws.md` is the source of truth for the status of each law.
@@ -108,15 +108,14 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 > [!@bukzor] 2026-12-02, sensatim: the destination is the state of
 > `wip/mealy-lake-project`; get there by small steps, not monolithic work.
 
-1. Port the branch's cost model and checked passes (`convergence.md`).
-2. Make `MealyKernelTest.lean` the test library, then test every law in
-   `docs/laws.md` and update its status.
-3. Prove `decEq_correct`; write `dropDeadReg` and `minimize`.
+1. Prove `decEq_correct`, which `Pass.checked` rests on.
+2. Write `dropDeadReg` and `minimize`.
+3. State the laws `docs/laws.md` marks as only needing to be written down.
 
 ## Commands
 
 - `lake build`: checks every module and prints the example's trace twice.
   Verified on Lean 4.36.0, 2026-12-02.
 
-`lake test` is intended and does not exist yet. Add it here, with the toolchain
-version, when it runs.
+- `lake test`: checks every law on random machines and inputs, and fails when
+  one disagrees. Verified on Lean 4.36.0, 2026-12-02.

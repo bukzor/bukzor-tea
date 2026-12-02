@@ -11,7 +11,7 @@ Goal: a concrete floor for the plan.
 Legend:  `sorry` = proof or definition still owed.   TODO = design work still owed.
 Modules are ordered so that each depends only on the ones above it.
 
-Property testing lives in `MealyKernelTest.lean` (needs Plausible).
+Property testing lives in `MealyTest.lean` (needs Plausible); run `lake test`.
 -/
 import Mealy.Ty
 import Mealy.Fn

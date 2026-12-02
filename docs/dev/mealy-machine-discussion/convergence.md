@@ -35,8 +35,8 @@ the branch names but does not have.
 
 - [x] [Lake project around the single file](convergence.kb/2026-12-02-005-lake-skeleton.md)
 - [x] [split into modules](convergence.kb/2026-12-02-006-split.md)
-- [ ] [cost model and checked passes](convergence.kb/2026-12-02-007-cost-checked.md)
-- [ ] [test library](convergence.kb/2026-12-02-008-test-library.md)
+- [x] [cost model and checked passes](convergence.kb/2026-12-02-007-cost-checked.md)
+- [x] [test library](convergence.kb/2026-12-02-008-test-library.md)
 
 Not in this plan:
 
