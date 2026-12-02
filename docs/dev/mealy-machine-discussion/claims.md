@@ -77,9 +77,11 @@ so a claim that goes stale here misleads its readers there.
   exploring reachable pairs of states, with a fuel bound of the product of the
   two state sizes. Its correctness theorem `decEq_correct` is proved, and
   `Pass.checked` rests on it -- certified(lake build)
-- KERNEL_TIMING: `docs/decisions.md` O-001: equivalence that shifts timing, as
-  Moore/Mealy conversion and registered outputs do, needs a second relation and
-  is open
+- KERNEL_TIMING: `Mealy/Timing.lean`: `Machine.Delayed k M N`, on records over
+  any types, says `N` emits from tick `k` on what `M` emits from tick 0, its
+  first `k` outputs unconstrained; `Delayed 0` is `≈` (`delayed_zero_iff`,
+  proved). Its laws and congruence are open (`docs/decisions.md` O-001) --
+  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
   state type, initial state and step function, with no streams, so `run`
   executes on finite input lists and doubles as the simulator. `docs/laws.md`

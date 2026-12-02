@@ -15,6 +15,7 @@ Property testing lives in `MealyTest.lean` (needs Plausible); run `lake test`.
 -/
 import Mealy.Machine
 import Mealy.MachineLaws
+import Mealy.Timing
 import Mealy.Ty
 import Mealy.Fn
 import Mealy.Term

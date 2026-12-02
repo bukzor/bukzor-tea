@@ -267,6 +267,16 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
   - `(if decEq (f m) m then f m else m) ≈ m`
   - `minimize` is `Pass.checked Term.minimal`, so this is its soundness
 
+## I. Timing
+
+`Machine.Delayed k M N` (`Mealy/Timing.lean`): `N` is `M` delayed by `k` ticks.
+On every input list, `N`'s outputs from tick `k` on are `M`'s outputs from tick
+0; what `N` emits in its first `k` ticks is unconstrained. These are laws on the
+record only, with no term-level form and no test.
+
+- `Machine.delayed_zero_iff`: proved, Lean 4.36.0
+  - `Delayed 0 M N ↔ M ≈ N`
+
 ---
 
 ## Planned, not yet stated
