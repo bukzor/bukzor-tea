@@ -187,6 +187,31 @@ been tested against working code, because there is no working code yet.
   target, against the ruling recorded on D-014.
 - **Answers:** O-005.
 
+## D-016 `dropDeadReg` checks each register with `decEq`
+
+> [!DRAFT] agent-authored 2026-12-02, vetoable.
+
+- **Status:** accepted
+- **Decision:** `dropDeadReg` rewrites bottom-up. At each `loopD s i body` it
+  builds `dropReg s i body` (the body fed the constant `i` in place of the
+  register, its next-state output dropped) and keeps it only where `decEq`
+  confirms it equals the loop. `dropDead_equiv` lifts each check through the
+  congruence lemmas and `decEq_sound`.
+- **Why:** One refused rewrite leaves the others in place, which `Pass.checked`
+  around the whole term would not. The proof is a structural induction, with no
+  reasoning about which registers are dead.
+- **Removes:** any register whose replacement by its initial value leaves every
+  output unchanged. That covers dead registers and also registers that hold `i`
+  whenever they are read.
+- **Does not catch:**
+  - A dead part of a register, such as one component of a `prod`.
+  - Dead logic. The body's next-state computation stays.
+  - Cost. Under `CostModel.size` the rewrite adds the size of `Fn.const s i`
+    plus 3 and saves `Ty.card s`, so it makes small registers dearer. The pass
+    does not consult a cost model.
+- **Cost of the check:** each `loopD` costs one `decEq`, which explores pairs of
+  states of the loop and of the candidate.
+
 ---
 
 ## Open questions

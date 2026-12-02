@@ -178,6 +178,8 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
   - `parFuse m n ≈ m ∥ n`
 - `fuse_equiv`: proved, Lean 4.36.0
   - `m.fuse ≈ m`: the soundness of `fuseArr`
+- `dropDead_equiv`: proved, Lean 4.36.0
+  - `m.dropDead ≈ m`: the soundness of `dropDeadReg`
 - `Pass.checked` (`sound` field): proved, Lean 4.36.0
   - `(if decEq (f m) m then f m else m) ≈ m`
 
