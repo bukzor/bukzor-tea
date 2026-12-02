@@ -11,7 +11,7 @@ Goal: a concrete floor for the plan.
 Legend:  `sorry` = proof or definition still owed.   TODO = design work still owed.
 Sections are ordered so that each depends only on the ones above it.
 -/
-namespace MealyKernel
+namespace Mealy
 
 /-! ## 1. Closed universe of finite types
 
@@ -590,4 +590,4 @@ def toAiger   {a b : Ty} (m : Machine a b) : String := sorry   -- normal form ->
 def toAlloy   {a b : Ty} (m : Machine a b) : String := sorry
 -/
 
-end MealyKernel
+end Mealy

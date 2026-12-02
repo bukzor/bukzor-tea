@@ -7,7 +7,7 @@ needs a Lake project, and none exists yet. See CLAUDE.md.
 import MealyKernel
 import Plausible
 
-namespace MealyKernel
+namespace Mealy
 
 /-! ## 9. Property testing
 
@@ -41,4 +41,4 @@ def checkLaw (lhs rhs : SomeMachine → Option SomeMachine) (trials : Nat := 200
 -- TODO: shrinking for `Machine` (drop a combinator, shrink a state type), so that
 --       counterexamples come back as small machines.
 
-end MealyKernel
+end Mealy
