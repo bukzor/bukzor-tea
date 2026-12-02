@@ -9,7 +9,7 @@ Lean 4.36.0, 2026-12-02, by `lean MealyKernel.lean`. Expect some to need
 correction once they meet a random test, which is the purpose of the workflow.
 
 Branch `wip/mealy-lake-project` proves sections A to F, and `eval_ofFun`, for
-this kernel under other names (`Machine` for `M`). That is evidence the
+this kernel under a different namespace and file layout. That is evidence the
 statements are true, not a status for this file.
 
 ## Status values
@@ -24,8 +24,8 @@ statements are true, not a status for this file.
 
 ## Notation
 
-- `m ⟫ n`: `M.seq m n`. Run `m`, feed its output to `n`.
-- `m ∥ n`: `M.par m n`. Run both on a pair.
+- `m ⟫ n`: `Machine.seq m n`. Run `m`, feed its output to `n`.
+- `m ∥ n`: `Machine.par m n`. Run both on a pair.
 - `arr f`: lift a pure function `f : Fn a b`.
 - `loopD s i f`: feedback through a register of type `s` with initial value `i`.
 - `delay s i`: `loopD s i (arr swap)`.

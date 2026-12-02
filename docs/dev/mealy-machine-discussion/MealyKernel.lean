@@ -154,65 +154,66 @@ end Fn
 `loopD` is feedback through a register. There is no bare `loop` and no bare
 `delay`, so a combinational cycle cannot be written. -/
 
-inductive M : Ty → Ty → Type where
-  | arr   {a b : Ty}     (f : Fn a b)                 : M a b
-  | seq   {a b c : Ty}   (m : M a b) (n : M b c)      : M a c
-  | par   {a b c d : Ty} (m : M a b) (n : M c d)      : M (.prod a c) (.prod b d)
+inductive Machine : Ty → Ty → Type where
+  | arr   {a b : Ty}     (f : Fn a b)                        : Machine a b
+  | seq   {a b c : Ty}   (m : Machine a b) (n : Machine b c) : Machine a c
+  | par   {a b c d : Ty} (m : Machine a b) (n : Machine c d)
+          : Machine (.prod a c) (.prod b d)
   | loopD {a b : Ty} (s : Ty) (init : s.denote)
-          (body : M (.prod a s) (.prod b s))          : M a b
+          (body : Machine (.prod a s) (.prod b s))           : Machine a b
 
-infixr:55 " ⟫ " => M.seq
-infixr:60 " ∥ " => M.par
+infixr:55 " ⟫ " => Machine.seq
+infixr:60 " ∥ " => Machine.par
 
-namespace M
+namespace Machine
 
 /-! ### Derived forms (the "build up" layer) -/
 
-def delay (s : Ty) (init : s.denote) : M s s :=
+def delay (s : Ty) (init : s.denote) : Machine s s :=
   .loopD s init (.arr Fn.swap)
 
 def mealy {i o : Ty} (s : Ty) (init : s.denote)
-    (step : Fn (.prod i s) (.prod o s)) : M i o :=
+    (step : Fn (.prod i s) (.prod o s)) : Machine i o :=
   .loopD s init (.arr step)
 
 /-- Moore: the output may look at the state only. -/
 def moore {i o : Ty} (s : Ty) (init : s.denote)
-    (next : Fn (.prod i s) s) (out : Fn s o) : M i o :=
+    (next : Fn (.prod i s) s) (out : Fn s o) : Machine i o :=
   .loopD s init (.arr (.pair (.comp .snd out) next))
 
 /-- Registered output: any machine followed by a one-step delay. -/
-def registered {a b : Ty} (m : M a b) (init : b.denote) : M a b :=
+def registered {a b : Ty} (m : Machine a b) (init : b.denote) : Machine a b :=
   m ⟫ delay b init
 
 /-- Feed the input forward alongside the output; the glue for cascades. -/
-def withInput {a b : Ty} (m : M a b) : M a (.prod a b) :=
+def withInput {a b : Ty} (m : Machine a b) : Machine a (.prod a b) :=
   .arr (.pair .id .id) ⟫ (.arr .id ∥ m)
 
 /-- Cascade product (Krohn-Rhodes shape): `n` sees the input and `m`'s output. -/
-def cascade {a b c : Ty} (m : M a b) (n : M (.prod a b) c) : M a c :=
+def cascade {a b c : Ty} (m : Machine a b) (n : Machine (.prod a b) c) : Machine a c :=
   withInput m ⟫ n
 
--- TODO: setReset flip-flop, mod-n counter, DFA (= `M i .bit`), product of DFAs.
+-- TODO: setReset flip-flop, mod-n counter, DFA (= `Machine i .bit`), product of DFAs.
 
 
 /-! ## 4. Semantics: every term IS a Mealy machine
 
 The state type is computed from the syntax. No streams, no codata. -/
 
-def stateTy {a b : Ty} : M a b → Ty
+def stateTy {a b : Ty} : Machine a b → Ty
   | .arr _          => .unit
   | .seq m n        => .prod m.stateTy n.stateTy
   | .par m n        => .prod m.stateTy n.stateTy
   | .loopD s _ body => .prod s body.stateTy
 
-def init {a b : Ty} : (m : M a b) → m.stateTy.denote
+def init {a b : Ty} : (m : Machine a b) → m.stateTy.denote
   | .arr _          => ()
   | .seq m n        => (m.init, n.init)
   | .par m n        => (m.init, n.init)
   | .loopD _ i body => (i, body.init)
 
 /-- One clock tick: input and current state in, output and next state out. -/
-def step {a b : Ty} : (m : M a b) → a.denote → m.stateTy.denote → b.denote × m.stateTy.denote
+def step {a b : Ty} : (m : Machine a b) → a.denote → m.stateTy.denote → b.denote × m.stateTy.denote
   | .arr f, x, _ => (f.eval x, ())
   -- Projections, not pair patterns: the elaborator does not unfold `stateTy`
   -- to see that the state is a pair, and `simp` unfolds this form cleanly.
@@ -228,26 +229,26 @@ def step {a b : Ty} : (m : M a b) → a.denote → m.stateTy.denote → b.denote
       let r := body.step (x, st.1) st.2
       (r.1.1, (r.1.2, r.2))
 
-def runFrom {a b : Ty} (m : M a b) : m.stateTy.denote → List a.denote → List b.denote
+def runFrom {a b : Ty} (m : Machine a b) : m.stateTy.denote → List a.denote → List b.denote
   | _,  []      => []
   | st, x :: xs => let (y, st') := m.step x st; y :: runFrom m st' xs
 
 /-- The simulator. Everything testable goes through this. -/
-def run {a b : Ty} (m : M a b) (xs : List a.denote) : List b.denote :=
+def run {a b : Ty} (m : Machine a b) (xs : List a.denote) : List b.denote :=
   m.runFrom m.init xs
 
-theorem run_length {a b : Ty} (m : M a b) (xs : List a.denote) :
+theorem run_length {a b : Ty} (m : Machine a b) (xs : List a.denote) :
     (m.run xs).length = xs.length := sorry
 
 /-- Causality: the first `k` outputs depend only on the first `k` inputs. -/
-theorem run_causal {a b : Ty} (m : M a b) (xs ys : List a.denote) (k : Nat)
+theorem run_causal {a b : Ty} (m : Machine a b) (xs ys : List a.denote) (k : Nat)
     (h : xs.take k = ys.take k) : (m.run xs).take k = (m.run ys).take k := sorry
 
 /-! ### Running example: detect two consecutive ones (docs/background.md)
 
 The state is the previous input. The output is `input AND state`. -/
 
-def twoOnes : M .bit .bit :=
+def twoOnes : Machine .bit .bit :=
   mealy .bit (Ty.ofBool false) <| Fn.ofFun fun v =>
     (Ty.ofBool (Ty.toBool v.1 && Ty.toBool v.2), v.1)
 
@@ -263,32 +264,32 @@ example : twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1]) = bits [0, 0, 1, 0, 0, 1, 1] 
 
 Trace equivalence is the testable definition; bisimulation is the proof technique. -/
 
-def TraceEq {a b : Ty} (m n : M a b) : Prop := ∀ xs, m.run xs = n.run xs
+def TraceEq {a b : Ty} (m n : Machine a b) : Prop := ∀ xs, m.run xs = n.run xs
 
-instance {a b : Ty} : HasEquiv (M a b) := ⟨TraceEq⟩
+instance {a b : Ty} : HasEquiv (Machine a b) := ⟨TraceEq⟩
 
 theorem TraceEq.equivalence {a b : Ty} : Equivalence (@TraceEq a b) := sorry
 
-def Bisim {a b : Ty} (m n : M a b) : Prop :=
+def Bisim {a b : Ty} (m n : Machine a b) : Prop :=
   ∃ R : m.stateTy.denote → n.stateTy.denote → Prop,
     R m.init n.init ∧
     ∀ sm sn, R sm sn → ∀ x,
       (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2
 
-theorem bisim_iff_traceEq {a b : Ty} (m n : M a b) : Bisim m n ↔ m ≈ n := sorry
+theorem bisim_iff_traceEq {a b : Ty} (m n : Machine a b) : Bisim m n ↔ m ≈ n := sorry
 
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
-theorem seq_congr {a b c : Ty} {m m' : M a b} {n n' : M b c}
+theorem seq_congr {a b c : Ty} {m m' : Machine a b} {n n' : Machine b c}
     (hm : m ≈ m') (hn : n ≈ n') : m ⟫ n ≈ m' ⟫ n' := sorry
-theorem par_congr {a b c d : Ty} {m m' : M a b} {n n' : M c d}
+theorem par_congr {a b c d : Ty} {m m' : Machine a b} {n n' : Machine c d}
     (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' := sorry
-theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : M (.prod a s) (.prod b s)}
-    (h : f ≈ f') : M.loopD s i f ≈ M.loopD s i f' := sorry
+theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Machine (.prod a s) (.prod b s)}
+    (h : f ≈ f') : Machine.loopD s i f ≈ Machine.loopD s i f' := sorry
 
 /-- Decision procedure: explore reachable pairs of states (finitely many). -/
-def decEq {a b : Ty} (m n : M a b) : Bool := sorry
-theorem decEq_correct {a b : Ty} (m n : M a b) : decEq m n = true ↔ m ≈ n := sorry
+def decEq {a b : Ty} (m n : Machine a b) : Bool := sorry
+theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n := sorry
 
 
 /-! ## 6. Laws  (workflow: state -> test with Plausible -> prove) -/
@@ -297,30 +298,31 @@ section Laws
 variable {a a' b b' c d s t : Ty}
 
 -- category
-theorem seq_assoc (m : M a b) (n : M b c) (p : M c d) : (m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p) := sorry
-theorem id_seq (m : M a b) : .arr .id ⟫ m ≈ m := sorry
-theorem seq_id (m : M a b) : m ⟫ .arr .id ≈ m := sorry
+theorem seq_assoc (m : Machine a b) (n : Machine b c) (p : Machine c d) :
+    (m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p) := sorry
+theorem id_seq (m : Machine a b) : .arr .id ⟫ m ≈ m := sorry
+theorem seq_id (m : Machine a b) : m ⟫ .arr .id ≈ m := sorry
 
 -- pure parts fuse
 theorem arr_seq_arr (f : Fn a b) (g : Fn b c) :
-    (M.arr f ⟫ M.arr g) ≈ M.arr (.comp f g) := sorry
+    (Machine.arr f ⟫ Machine.arr g) ≈ Machine.arr (.comp f g) := sorry
 theorem arr_par_arr (f : Fn a b) (g : Fn c d) :
-    (M.arr f ∥ M.arr g) ≈ M.arr (Fn.prodMap f g) := sorry
-theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : M.arr f ≈ M.arr g := sorry
+    (Machine.arr f ∥ Machine.arr g) ≈ Machine.arr (Fn.prodMap f g) := sorry
+theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Machine.arr f ≈ Machine.arr g := sorry
 
 -- parallel composition
-theorem exchange (m : M a b) (m' : M b c) (n : M a' b') (n' : M b' d) :
+theorem exchange (m : Machine a b) (m' : Machine b c) (n : Machine a' b') (n' : Machine b' d) :
     (m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n') := sorry
 
 -- feedback
-theorem loop_tighten_left (h : M a' a) (i : s.denote) (f : M (.prod a s) (.prod b s)) :
-    h ⟫ M.loopD s i f ≈ M.loopD s i ((h ∥ .arr .id) ⟫ f) := sorry
-theorem loop_tighten_right (h : M b b') (i : s.denote) (f : M (.prod a s) (.prod b s)) :
-    M.loopD s i f ⟫ h ≈ M.loopD s i (f ⟫ (h ∥ .arr .id)) := sorry
+theorem loop_tighten_left (h : Machine a' a) (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
+    h ⟫ Machine.loopD s i f ≈ Machine.loopD s i ((h ∥ .arr .id) ⟫ f) := sorry
+theorem loop_tighten_right (h : Machine b b') (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
+    Machine.loopD s i f ⟫ h ≈ Machine.loopD s i (f ⟫ (h ∥ .arr .id)) := sorry
 theorem loop_merge (i : s.denote) (j : t.denote)
-    (f : M (.prod (.prod a s) t) (.prod (.prod b s) t)) :
-    M.loopD s i (M.loopD t j f)
-      ≈ M.loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR) := sorry
+    (f : Machine (.prod (.prod a s) t) (.prod (.prod b s) t)) :
+    Machine.loopD s i (Machine.loopD t j f)
+      ≈ Machine.loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR) := sorry
 
 -- registers
 theorem delay_par_delay (i : s.denote) (j : t.denote) :
@@ -329,14 +331,14 @@ theorem delay_par_delay (i : s.denote) (j : t.denote) :
 /-- Retiming: a register moves across a pure function if its initial value
     moves with it. Exact: no output is shifted. -/
 theorem retime (f : Fn a b) (v : a.denote) :
-    delay a v ⟫ M.arr f ≈ M.arr f ⟫ delay b (f.eval v) := sorry
+    delay a v ⟫ Machine.arr f ≈ Machine.arr f ⟫ delay b (f.eval v) := sorry
 
 /-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
     needed, so the new register type may be larger than the old one. -/
 theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) = x)
-    (i : s.denote) (f : M (.prod a s) (.prod b s)) :
-    M.loopD s i f
-      ≈ M.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) := sorry
+    (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
+    Machine.loopD s i f
+      ≈ Machine.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) := sorry
 
 -- TODO: Moore <-> Mealy conversion and `registered` shift outputs by one
 --       step, so they need a "delayed equivalence" relation, not `≈`.
@@ -346,29 +348,29 @@ end Laws
 /-! ## 7. Normal form: one register around one pure function -/
 
 /-- The step function of a term, reified as a pure function term. -/
-def stepFn {a b : Ty} : (m : M a b) → Fn (.prod a m.stateTy) (.prod b m.stateTy) := sorry
+def stepFn {a b : Ty} : (m : Machine a b) → Fn (.prod a m.stateTy) (.prod b m.stateTy) := sorry
 
-theorem stepFn_eval {a b : Ty} (m : M a b) (x : a.denote) (st : m.stateTy.denote) :
+theorem stepFn_eval {a b : Ty} (m : Machine a b) (x : a.denote) (st : m.stateTy.denote) :
     m.stepFn.eval (x, st) = m.step x st := sorry
 
-def normalize {a b : Ty} (m : M a b) : M a b :=
+def normalize {a b : Ty} (m : Machine a b) : Machine a b :=
   .loopD m.stateTy m.init (.arr m.stepFn)
 
-theorem normalize_correct {a b : Ty} (m : M a b) : m.normalize ≈ m := sorry
+theorem normalize_correct {a b : Ty} (m : Machine a b) : m.normalize ≈ m := sorry
 
 -- NOTE: `normalize` multiplies component state spaces. It is a target for
 -- proofs and export, not something to run eagerly inside the optimizer.
 
-end M
+end Machine
 
 
 /-! ## 8. Optimizer interface -/
 
-open M in
+open Machine in
 /-- A rewrite that carries its own soundness proof. -/
 structure Pass where
-  run   : {a b : Ty} → M a b → M a b
-  sound : ∀ {a b : Ty} (m : M a b), run m ≈ m
+  run   : {a b : Ty} → Machine a b → Machine a b
+  sound : ∀ {a b : Ty} (m : Machine a b), run m ≈ m
 
 def Pass.andThen (p q : Pass) : Pass where
   run   := fun m => q.run (p.run m)
@@ -376,7 +378,7 @@ def Pass.andThen (p q : Pass) : Pass where
 
 /-- Cost model. Start crude and target-neutral: register values plus term size.
     What "cheaper" means belongs to a target, so this should become a parameter. -/
-def M.cost {a b : Ty} : M a b → Nat
+def Machine.cost {a b : Ty} : Machine a b → Nat
   | .arr f          => f.size
   | .seq m n        => m.cost + n.cost
   | .par m n        => m.cost + n.cost
@@ -394,8 +396,8 @@ def minimize    : Pass := sorry   -- partition refinement on the normal form
 
 /-! ## 10. Later: exporters (not needed for the single-focus plan)
 
-def toAiger   {a b : Ty} (m : M a b) : String := sorry   -- normal form -> AND/latch netlist
-def toAlloy   {a b : Ty} (m : M a b) : String := sorry
+def toAiger   {a b : Ty} (m : Machine a b) : String := sorry   -- normal form -> AND/latch netlist
+def toAlloy   {a b : Ty} (m : Machine a b) : String := sorry
 -/
 
 end MealyKernel

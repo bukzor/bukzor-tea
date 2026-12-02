@@ -31,7 +31,7 @@ listed below. If that has changed, update this section first.
 
 - `MealyKernel.lean`
   - What: single-file skeleton of the whole design, in ten sections, with the
-    running example from `docs/background.md` as `M.twoOnes`.
+    running example from `docs/background.md` as `Machine.twoOnes`.
   - Status: `lean MealyKernel.lean` exits 0 on Lean 4.36.0 with no Lake project.
     It prints the example's trace, `0 0 1 0 0 1 1`, and checks it by `decide`.
     Every proof and several definitions (`stepFn`, `decEq`, the passes) are
@@ -49,8 +49,8 @@ No toolchain is pinned and there is no `lakefile.toml`. Nothing here has been
 tested or proved.
 
 Branch `wip/mealy-lake-project` holds a building Lake project for this kernel
-under other names (`Machine` for `M`), with the laws proved. It is evidence for
-`docs/decisions.md` D-014, not the plan of record.
+under a different namespace and file layout, with the laws proved. It is
+evidence for `docs/decisions.md` D-014, not the plan of record.
 
 ## Where to look
 
@@ -74,8 +74,8 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 - **Type code (`Ty`)**: one of `unit`, `sum a b`, `prod a b`. Every type in the
   kernel is finite and enumerable. `bit` is `sum unit unit`.
 - **Pure function (`Fn a b`)**: a memoryless function, represented as data.
-- **Term (`M a b`)**: a machine from inputs of type `a` to outputs of type `b`,
-  built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.
+- **Term (`Machine a b`)**: a machine from inputs of type `a` to outputs of type
+  `b`, built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.
 - **`loopD s init body`**: feedback through a register of type `s`. The only
   source of memory.
 - **Trace equivalence (`≈`)**: two terms give the same outputs on every input
@@ -87,7 +87,7 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 
 > [!DRAFT] agent-authored 2026-12-02, vetoable.
 
-1. **Do not add constructors to `M`.** Build new features as derived forms
+1. **Do not add constructors to `Machine`.** Build new features as derived forms
    first. A new constructor is a recorded decision, because every `match` in the
    semantics, normalizer, and generators must grow with it.
 2. **State laws with `≈`.** Use bisimulation as a proof technique, not as the

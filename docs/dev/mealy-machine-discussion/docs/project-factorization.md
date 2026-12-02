@@ -23,7 +23,7 @@ mealy/
 │   │   ├── Defs.lean       Fn, eval
 │   │   ├── Derived.lean    swap, prodMap, assocL, assocR
 │   │   └── Complete.lean   const, tab, ofFun, beq
-│   ├── Term.lean           M: the four constructors and notation, nothing else
+│   ├── Term.lean           Machine: the four constructors and notation, nothing else
 │   ├── Derived.lean        delay, mealy, moore, registered,
 │   │                       withInput, cascade
 │   ├── Semantics.lean      stateTy, init, step, run
@@ -37,7 +37,7 @@ mealy/
 │   │   └── Register.lean
 │   ├── Normalize.lean      stepFn, normalize, correctness
 │   └── Opt/
-│       ├── Pass.lean       Pass, andThen, M.cost
+│       ├── Pass.lean       Pass, andThen, Machine.cost
 │       ├── FuseArr.lean    one file per pass
 │       ├── DropDeadReg.lean
 │       └── Minimize.lean
