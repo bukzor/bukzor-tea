@@ -1,4 +1,4 @@
-import Tea.Program
+import Tea.Loop
 
 namespace Tea.Canvas
 
@@ -67,6 +67,34 @@ example :
         ([], [], ⟨56, true⟩), ([], [.frames], ⟨56, true⟩),
         ([], [.frames], ⟨72, true⟩), ([], [.frames], ⟨76, true⟩),
         ([], [], ⟨102, true⟩), ([], [], ⟨102, false⟩) ] := by
+  decide
+
+/-- The same table through the spec's loop: its `S`, `view.time` and `help`
+    columns as output, with `edge_out` empty on every line, and its `origin`,
+    `frozen` and `help` columns as the state after each line. -/
+example :
+    let lines : List (Option (Arrival Key Empty) × Int) :=
+      [ (none, 5000), (some (.dispatch .resume), 5000), (none, 5016),
+        (none, 5033), (some (.dispatch .toggle), 5040), (none, 9000),
+        (some (.dispatch .step), 9100), (some (.dispatch .help), 9200),
+        (some (.dispatch .toggle), 10000), (none, 10016),
+        (some (.dispatch .resume), 10020), (some (.dispatch .step), 10030),
+        (some (.dispatch .help), 10040) ]
+    (Loop.machine program).run lines
+      = [ ⟨[], [], ⟨0, false⟩⟩, ⟨[], [.frames], ⟨0, false⟩⟩,
+          ⟨[], [.frames], ⟨16, false⟩⟩, ⟨[], [.frames], ⟨33, false⟩⟩,
+          ⟨[], [], ⟨40, false⟩⟩, ⟨[], [], ⟨40, false⟩⟩, ⟨[], [], ⟨56, false⟩⟩,
+          ⟨[], [], ⟨56, true⟩⟩, ⟨[], [.frames], ⟨56, true⟩⟩,
+          ⟨[], [.frames], ⟨72, true⟩⟩, ⟨[], [.frames], ⟨76, true⟩⟩,
+          ⟨[], [], ⟨102, true⟩⟩, ⟨[], [], ⟨102, false⟩⟩ ]
+    ∧ (Loop.states program lines).map
+        (fun l => (l.state.origin, l.state.frozen, l.state.help))
+      = [ (0, some 0, false), (5000, none, false), (5000, none, false),
+          (5000, none, false), (5000, some 5040, false),
+          (5000, some 5040, false), (5000, some 5056, false),
+          (5000, some 5056, true), (9944, none, true), (9944, none, true),
+          (9944, none, true), (9944, some 10046, true),
+          (9944, some 10046, false) ] := by
   decide
 
 end Tea.Canvas

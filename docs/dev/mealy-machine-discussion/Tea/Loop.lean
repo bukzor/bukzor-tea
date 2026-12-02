@@ -89,6 +89,14 @@ def machine (P : Program Msg Level Req Route Outcome Subs View) :
     let (loop', out) := step P loop arrival level
     (out, loop')
 
+/-- The `Loop` after each tick of `(machine P).run xs`: the state its outputs
+    do not show. -/
+def states (P : Program Msg Level Req Route Outcome Subs View)
+    (xs : List (Option (Arrival Msg Outcome) × Level)) :
+    List (Loop P.State Req Route) :=
+  (xs.scanl (fun loop (arrival, level) => (step P loop arrival level).1)
+    (start P)).tail
+
 end Loop
 
 end Tea
