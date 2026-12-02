@@ -1,4 +1,5 @@
 import Mealy.Opt
+import Mealy.Export
 
 namespace Mealy
 
@@ -19,6 +20,8 @@ def bits (ns : List Nat) : List Ty.bit.denote := ns.map fun n => Ty.ofBool (n ==
 example : twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1]) = bits [0, 0, 1, 0, 0, 1, 1] := by
   decide
 
+
+#eval twoOnes.traceJson (bits [0, 1, 1, 0, 1, 1, 1])
 
 #eval " ".intercalate <| (twoOnes.normalize.run (bits [0, 1, 1, 0, 1, 1, 1])).map (Ty.render .bit)
 

@@ -25,4 +25,5 @@ import Mealy.Equiv
 import Mealy.Laws
 import Mealy.Normalize
 import Mealy.Opt
+import Mealy.Export
 import Mealy.Example
