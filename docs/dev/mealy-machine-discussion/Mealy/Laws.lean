@@ -91,6 +91,13 @@ theorem retime (f : Fn a b) (v : a.denote) :
   TraceEq.of_map (fun st => ((), (f.eval st.1.1, ()))) rfl
     (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
 
+/-- Retiming across a stateful machine: the register's first value is consumed
+    ahead of time, so the machine starts one step on and the register holds its
+    first output. `retime` is the case of a stateless machine. -/
+theorem retime_mealy (s : Ty) (i : s.denote) (f : Fn (.prod a s) (.prod b s)) (v : a.denote) :
+    delay a v ⟫ mealy s i f ≈ mealy s (f.eval (v, i)).2 f ⟫ delay b (f.eval (v, i)).1 :=
+  sorry
+
 /-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
     needed, so the new register type may be larger than the old one. -/
 theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) = x)

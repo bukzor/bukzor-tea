@@ -34,6 +34,7 @@ when `MealyTest.lean` or a module it imports changes.
 - `arr f`: lift a pure function `f : Fn a b`.
 - `loopD s i f`: feedback through a register of type `s` with initial value `i`.
 - `delay s i`: `loopD s i (arr swap)`.
+- `mealy s i f`: `loopD s i (arr f)`. The shape `normalize` produces.
 - `m ≈ n`: trace equivalence. Equal outputs on every input list.
 
 `⟫` and `∥` associate to the right, and `∥` binds tighter than `⟫`.
@@ -107,9 +108,18 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
   - `delay s i ∥ delay t j ≈ delay (s × t) (i, j)`
 - `retime`: proved, tested, Lean 4.36.0
   - `delay a v ⟫ arr f ≈ arr f ⟫ delay b (f v)`
+- `retime_mealy`: stated, tested, Lean 4.36.0
+  - with `(y, j) = f (v, i)`:
+    `delay a v ⟫ mealy s i f ≈ mealy s j f ⟫ delay b y`
 
 `retime` moves a register across a pure function. Both sides emit `f v`, then
 `f x₀`, `f x₁`, and so on, so no output is shifted and `≈` states it exactly.
+
+`retime_mealy` moves a register across a stateful machine in normal form. The
+left side's first step consumes `v`; the right side takes that step ahead of
+time, starting the machine in `j` and the register at `y`. With `s = unit` it is
+`retime`. By `normalize_correct` and congruence it applies to any term, after
+normalizing it.
 
 ## F. Congruence
 
@@ -177,8 +187,6 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
 
 Each entry is a law, then what blocks stating it.
 
-- Retiming across a stateful machine
-  - Only needs writing down; `retime` is the pure case.
 - Moore to Mealy, Mealy to Moore
   - Shifts timing; needs the relation in decisions.md O-001.
 - `registered` is `m` delayed by one step

@@ -193,6 +193,12 @@ open Machine
   let f ← genFn a b 2; let v ← genVal a
   pure ⟨a, b, delay a v ⟫ .arr f, .arr f ⟫ delay b (f.eval v)⟩
 
+#eval checkLaw "retime_mealy" do
+  let (a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1)
+  let f ← genFn (.prod a s) (.prod b s) 2; let v ← genVal a; let i ← genVal s
+  let r := f.eval (v, i)
+  pure ⟨a, b, delay a v ⟫ mealy s i f, mealy s r.2 f ⟫ delay b r.1⟩
+
 -- The hypothesis `d.eval (e.eval x) = x` holds by construction in `genRetract`.
 #eval checkLaw "loop_reencode" do
   let (a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1)
