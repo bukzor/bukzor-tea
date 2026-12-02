@@ -80,8 +80,10 @@ so a claim that goes stale here misleads its readers there.
 - KERNEL_TIMING: `Mealy/Timing.lean`: `Machine.Delayed k M N`, on records over
   any types, says `N` emits from tick `k` on what `M` emits from tick 0, its
   first `k` outputs unconstrained; `Delayed 0` is `≈` (`delayed_zero_iff`,
-  proved). Its laws and congruence are open (`docs/decisions.md` O-001) --
-  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
+  proved). Delays add (`Delayed.trans`), and `≈` on either side is absorbed
+  (`Delayed.of_traceEq_left`, `Delayed.of_traceEq_right`), all proved. Its
+  congruence is open (`docs/decisions.md` O-001) -- certified(lake build, Lean
+  4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
   state type, initial state and step function, with no streams, so `run`
   executes on finite input lists and doubles as the simulator. `docs/laws.md`

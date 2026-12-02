@@ -276,6 +276,12 @@ record only, with no term-level form and no test.
 
 - `Machine.delayed_zero_iff`: proved, Lean 4.36.0
   - `Delayed 0 M N ↔ M ≈ N`
+- `Machine.Delayed.trans`: proved, Lean 4.36.0
+  - if `Delayed j M N` and `Delayed k N P` then `Delayed (j + k) M P`
+- `Machine.Delayed.of_traceEq_left`: proved, Lean 4.36.0
+  - if `M ≈ M'` and `Delayed k M' N` then `Delayed k M N`
+- `Machine.Delayed.of_traceEq_right`: proved, Lean 4.36.0
+  - if `Delayed k M N` and `N ≈ N'` then `Delayed k M N'`
 
 ---
 
