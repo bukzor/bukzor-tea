@@ -74,7 +74,7 @@ record it in Open Questions.
 - [x] 1. `lakefile.toml`: the `Tea` library, `Tea.lean` its root
 - [x] 2. `Tea/Ports.lean`, with `toMachine_step_none`
 - [x] 3. `Tea/Program.lean`
-- [ ] 4. `Tea/Canvas.lean`, with the hand-written table checked
+- [x] 4. `Tea/Canvas.lean`, with the hand-written table checked
 - [ ] 5. `Tea/Ask.lean`, with the first rows checked
 - [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
 
@@ -86,6 +86,11 @@ record it in Open Questions.
   routes and outcomes are separate types so the next unit's `pending` can hold a
   route without a value. `State` is a field, as in `Machine`, not a parameter.
 - `Ports` imports only `Mealy.Machine`; nothing here needs `MachineLaws`.
+- Canvas types: the level-input is `Int` (`now`), not a `{now}` record;
+  `subscriptions` is `List Subscription` with one constructor, `frames`, so its
+  values are exactly the spec's `[]` and `["frames"]`. Its example compares
+  whole outputs, so it also checks that every `edge_out` is `[]`. Mutating one
+  expected value makes `decide` fail (checked in `trash/tea/`).
 
 ## Open Questions
 

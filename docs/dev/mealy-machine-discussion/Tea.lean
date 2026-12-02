@@ -8,3 +8,4 @@ library imports no kernel module but `Mealy.Machine` and `Mealy.MachineLaws`.
 -/
 import Tea.Ports
 import Tea.Program
+import Tea.Canvas
