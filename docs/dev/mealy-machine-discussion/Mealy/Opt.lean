@@ -74,6 +74,14 @@ theorem fuse_equiv {a b : Ty} : (m : Machine a b) → m.fuse ≈ m
   | .par m n        => TraceEq.trans (parFuse_equiv _ _) (par_congr (fuse_equiv m) (fuse_equiv n))
   | .loopD _ _ body => loopD_congr (fuse_equiv body)
 
+/-- `loopD s i body` without its register: `body` reads the constant `i` in
+    place of the register, and its next-state output is dropped. Untrusted:
+    this is `≈ loopD s i body` only when the register's value never reaches an
+    output, and nothing here checks that. -/
+def dropReg {a b : Ty} (s : Ty) (i : s.denote) (body : Machine (.prod a s) (.prod b s)) :
+    Machine a b :=
+  .arr (.pair .id (Fn.const s i)) ⟫ body ⟫ .arr .fst
+
 end Machine
 
 def fuseArr     : Pass := ⟨Machine.fuse, Machine.fuse_equiv⟩
