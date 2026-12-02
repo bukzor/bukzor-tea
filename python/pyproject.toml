@@ -1,0 +1,27 @@
+[project]
+name = "bukzor-tea"
+version = "0.0.0"
+description = "The spec's TEA program, loop and pump, in Python, with a trace replay harness"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pyright>=1.1.405", "pytest>=8.4.2", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+python_files = ["*_test.py"]
+norecursedirs = [".venv"]
+python_classes = ["Describe*", "When*"]
+python_functions = ["it_*"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+reportUnnecessaryTypeIgnoreComment = "error"
+exclude = [".venv", "__pycache__"]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
