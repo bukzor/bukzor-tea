@@ -41,7 +41,7 @@ listed below. If that has changed, update this section first.
     Plausible.
   - Status: never type-checked; it needs a Lake project.
 - `docs/project-factorization.md`
-  - What: a saved chat turn proposing the multi-file layout.
+  - What: the proposed multi-file layout.
   - Status: a plan. Nothing in it is implemented, and its `lakefile.toml` has
     not been run.
 
@@ -49,8 +49,8 @@ No toolchain is pinned and there is no `lakefile.toml`. Nothing here has been
 tested or proved.
 
 Branch `wip/mealy-lake-project` holds a building Lake project for this kernel
-under a different namespace and file layout, with the laws proved. It is
-evidence for `docs/decisions.md` D-014, not the plan of record.
+under a different namespace and file layout, with the laws proved. It is the
+destination; `convergence.md` is the route to it.
 
 ## Where to look
 
@@ -111,13 +111,16 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 
 ## Next steps, in order
 
-1. Pin a toolchain, add a `lakefile.toml`, and split the skeleton into the
-   eight-file starting layout from `docs/project-factorization.md` (the
-   namespace becomes `Mealy`).
-2. Get `Ty`, `Fn`, `Term`, and `Semantics` compiling, so that `run` executes.
-3. Write the generators and the `checkLaw` harness.
-4. Test every law in `docs/laws.md` and update its status.
-5. Prove the congruence lemmas, then the laws the first pass (`fuseArr`) needs.
+> [!@bukzor] 2026-12-02, sensatim: the destination is the state of
+> `wip/mealy-lake-project`; get there by small steps, not monolithic work.
+
+1. Remove the `sorry`s of `MealyKernel.lean` section by section, porting from
+   the branch, with the file passing a bare `lean` after every commit
+   (`convergence.md`).
+2. Pin the toolchain, add a `lakefile.toml`, and split the file into the layout
+   from `docs/project-factorization.md` (the namespace becomes `Mealy`).
+3. Type-check `MealyKernelTest.lean` under Lake, then test every law in
+   `docs/laws.md` and update its status.
 
 ## Commands
 
