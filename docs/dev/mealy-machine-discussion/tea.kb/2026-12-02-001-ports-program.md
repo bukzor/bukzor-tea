@@ -75,7 +75,7 @@ record it in Open Questions.
 - [x] 2. `Tea/Ports.lean`, with `toMachine_step_none`
 - [x] 3. `Tea/Program.lean`
 - [x] 4. `Tea/Canvas.lean`, with the hand-written table checked
-- [ ] 5. `Tea/Ask.lean`, with the first rows checked
+- [x] 5. `Tea/Ask.lean`, with the first rows checked
 - [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
 
 ## Decisions
@@ -91,6 +91,10 @@ record it in Open Questions.
   values are exactly the spec's `[]` and `["frames"]`. Its example compares
   whole outputs, so it also checks that every `edge_out` is `[]`. Mutating one
   expected value makes `decide` fail (checked in `trash/tea/`).
+- Asker types: `Level = Unit`, `Outcome = Int`, one `Route` (`answer`),
+  `subscriptions : List Empty` (always `[]`). Its example's third message is
+  `program.onReply .answer 14`, the message the table's line 3 reply becomes, so
+  `onReply` is checked too.
 
 ## Open Questions
 
