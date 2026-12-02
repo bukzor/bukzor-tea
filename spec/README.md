@@ -58,9 +58,9 @@ Model is `State`.
   message after the program asks. Here `update` has it in the same call as the
   message that needs it.
 - The three functions are pure and total: they read no clock, no entropy and no
-  I/O. A program states which messages and level-inputs it accepts; it is total
-  on those, and a trace of it holds no others. An implementation may type them
-  more narrowly than `Data`.
+  I/O. A program states which messages and level-inputs it accepts, and a trace
+  of it holds no others. Given any other message, `update` returns its state
+  and no commands. An implementation may type them more narrowly than `Data`.
 - A route is a string path: one or more segments, each a `/` followed by one or
   more of the characters `A-Z a-z 0-9 _ . -`. A binding may dress a route as a
   constructor, `Key("toggle")` for `Msg("/key", "toggle")`; a trace shows the
@@ -146,7 +146,8 @@ the machine whose `I` is the pair of an arrival and a level-input, whose `O` is
   tick that sends none has the empty list.
 - A program's level-outputs are fields of every tick's output, computed from the
   state after that tick and that tick's level-input. To read them without
-  changing the state, run a tick whose arrival is `None`.
+  changing the state, run a tick whose arrival is `None`. A tick computes every
+  level-output; how often each is reconciled is the pump's matter.
 - `Machine` has no output before its first input, so `init`'s commands leave on
   the first tick, ahead of that tick's own.
 - The edge-input is a sum (nothing, or one arrival) and the level-input a plain

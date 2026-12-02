@@ -24,7 +24,7 @@ of its own, so trace equivalence has one definition and every law is inherited.
 | 2   | ports       | the ledger's SHAPE as a function into `Machine`                                                          | a sister Lean library                    |
 | 3   | groups      | lockstep is rung 1's combinators; an interleaved group is a `Machine` (CLOSURE, SCHEDULE)                | deferred: one machine is enough for this |
 | 4   | TEA program | `init`, `update`, `subscriptions`, `view`, with a function to rung 2                                     | a sister Lean library                    |
-| 5   | the loop    | queue, dispatch, replies, reconciliation, written as a `Machine` whose inputs are dispatches and replies | a sister Lean library                    |
+| 5   | the loop    | dispatch, tags and replies, written as a `Machine` whose inputs are arrivals; the queue is the pump's    | a sister Lean library                    |
 | 6   | traces      | rung 5 run on generated inputs, written as JSON lines in the spec's schema                               | exporter in Lean; files under `/spec/`   |
 | 7   | bindings    | Python and TypeScript implementations that replay rung 6's files                                         | `/python/`, `/typescript/`               |
 
@@ -49,9 +49,14 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       in it (`/spec/`). Then the kernel session reviews it, and the rungs it is
       asked to build, before anything is briefed on top. The unit closes on the
       owner's review: the owner believing the spec is a success criterion.
-- [ ] Wave 2, in parallel: the kernel session's Lean, one unit per rung in order
-      (2, 4, 5, then 6 with the trace files); the Python binding and its replay
-      harness; the TypeScript binding and its replay harness.
+- [ ] Wave 2, in parallel: the Python binding and its replay harness; the
+      TypeScript binding and its replay harness; and the kernel session's Lean,
+      in the four units [its review][w1k] proposed, in order:
+  - [ ] rungs 2 and 4, typed, with the canvas and the asker defined
+  - [ ] rung 5's `step`, reproducing both hand-written traces
+  - [ ] the loop as rung 1's combinators around the program, proved equivalent
+        to `step`, and the invariants
+  - [ ] rung 6: the exporter and the generated traces
 - [ ] Wave 3: the canvas example in TypeScript on a real page (key-down, frame
       loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
@@ -65,3 +70,4 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
   example solves the keyboard problem.
 
 [w1]: kernel-to-tea-bridge.kb/2026-12-02-001-prose-spec.md
+[w1k]: kernel-to-tea-bridge.kb/2026-12-02-002-kernel-reviews-spec.md

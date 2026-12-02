@@ -303,24 +303,25 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
   - CONFORMANCE+ <- CONTRACT: how an implementation is checked against the rules
     -- ontology: reference-machine, trace-suite
     - REPLAY_TRACE+ <- DATA_PORTS: a replay-trace is a language-neutral JSON
-      sequence of (edge-input, level-input, [edge-output], hash(level-output))
-      records, one per step-fn call. DATA_PORTS makes every one of these values
-      hashable and serializable.
+      sequence of (edge-input, level-input, [edge-output], level-output)
+      records, one per tick; a tick with no edge-input calls no step-fn. A
+      level-output is recorded as its value, or as its hash where size demands.
+      DATA_PORTS makes every one of these values hashable and serializable.
     - TRACE_EQUIV+ <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: two machines are
-      equivalent if they produce the same edge-outputs and level-output hashes
+      equivalent if they produce the same edge-outputs and level-outputs
       on every input sequence. A trace-suite samples that relation. For a
       machine built from the sibling kernel's combinators it can be proved; for
       any other it can be property-tested over generated input sequences
       (Hypothesis, Plausible).
     - MACHINE_CONF+ <- REPLAY_TRACE PURE_STEP ROLLBACK FLOAT_REPLAY: a machine
       conforms if replaying a replay-trace reproduces its edge-outputs and
-      level-output hashes exactly
+      level-outputs exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
       SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER, FAIL_POLICY,
       LATE_REPLY, CONVERGE and NO_REPLAY
     - FLOAT_REPLAY+: floating point that differs across platforms breaks
-      bit-exact replay, and hash(level-output) admits no tolerance. So
+      bit-exact replay, and exact comparison admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
       binary), or hashes taken over quantized values.
     - TRACE_SIZE+: high-rate level-inputs bloat replay-traces. Record a
