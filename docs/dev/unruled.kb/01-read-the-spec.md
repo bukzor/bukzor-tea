@@ -1,0 +1,28 @@
+# Read the spec, and say whether you believe it
+
+Asked 2026-12-02. This is the review that closes wave 1 of the bridge plan.
+
+**Open:** [`spec/README.md`][spec], then [`spec/canvas/README.md`][canvas]. The
+canvas page is the one that answers your keyboard problem: its last section
+before the trace walks a key-down to a drawn frame. If prose is slow going, read
+`python/` beside it once that binding lands; it follows the spec's names and
+order.
+
+**The question:** reading these, do you believe a program written this way
+solves what `keys.ts` leaves undone? If not, what is missing or unconvincing?
+
+**If you say nothing:** work continues on the spec as written. Wave 2 (the Lean,
+the Python and the TypeScript) was started on 2026-12-02 without waiting, so a
+change you ask for later means rework in up to three places. It is all in new
+directories and nothing is lost.
+
+**Also yours here:** on 2026-12-02 you asked to "additionally" see the keyboard
+case. I read that as wanting the keyboard example beside one with requests and
+replies, so the spec has two: the canvas, and a small "asker" at
+[`spec/ask/README.md`][ask]. If you meant something else, say what.
+
+**Your answer lands in:** the spec itself, and the plan's wave 1 checkbox.
+
+[spec]: ../../../spec/README.md
+[canvas]: ../../../spec/canvas/README.md
+[ask]: ../../../spec/ask/README.md
