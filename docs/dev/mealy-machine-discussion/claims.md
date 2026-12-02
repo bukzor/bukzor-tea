@@ -121,7 +121,11 @@ so a claim that goes stale here misleads its readers there.
   unsent, changes no state and sends nothing (`Ports.toMachine_step_none`,
   proved). The canvas and the asker of `/spec/` are defined as programs, and
   checked by `decide` against the canvas's hand-written table and the asker's
-  first rows without tags. The spec's loop is defined (`Tea/Loop.lean`:
-  `Loop.start`, `Loop.step`, `Loop.machine`) and not yet checked against either
-  table. `Data` is not built -- certified(lake build, Lean 4.36.0, 2026-12-02:
-  passes, no warning; `#print axioms`: none)
+  first rows without tags. The spec's loop, with tags, `pending` and `Reply`, is
+  a `Machine` over any program (`Tea/Loop.lean`: `Loop.start`, `Loop.step`,
+  `Loop.machine`), and it reproduces both hand-written tables in full, checked
+  by `decide`: every output column, and the state columns (the canvas's
+  `origin`, `frozen`, `help`; the asker's pending tags) through `Loop.states`.
+  The loop's factorization around the program and its invariants are not proved.
+  `Data` is not built -- certified(lake build, Lean 4.36.0, 2026-12-02: passes,
+  no warning; `#print axioms`: none)
