@@ -402,12 +402,13 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
     trace is a plain list of records, so the predicates are definable. An answer
     would be SERIAL and EDGE_OUTPUT_ORDER written as predicates and one runtime
     trace checked against them.
-  - TEA_BASIS? <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
-    FINITE_GAP: what formal basis does a design satisfying TEA_ALT stand on? A
-    TEA program's model holds unbounded data (strings, lists, records) and its
-    update is a function the author writes in the host language. The kernel's
-    types are finite and its pure functions are data. The user's ruling picks
-    one of the candidates below.
+  - TEA_BASIS+ <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
+    FINITE_GAP BASIS_SEMANTIC_LAYER: the formal basis of a design satisfying
+    TEA_ALT. A TEA program's model holds unbounded data (strings, lists,
+    records) and its update is a function the author writes in the host
+    language. The kernel's types are finite and its pure functions are data. The
+    design stands on BASIS_SEMANTIC_LAYER; the other candidates below were
+    declined for the reasons each gives.
     - BASIS_KERNEL_DIRECT+ <- KERNEL_TYPES KERNEL_FN_DATA: TEA programs are
       kernel-terms. Recommended against: the kernel cannot hold a model with a
       string or a list, and an author cannot write `update` as host code, so it
@@ -423,8 +424,8 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       `Mealy/Laws.lean` and the congruence proofs never enumerate a type
       (KERNEL_LAWS_GENERIC), so they should port unchanged. Not tried.
     - BASIS_SEMANTIC_LAYER+ <- KERNEL_LAWS_GENERIC KERNEL_EQUIV KERNEL_NONDET
-      TEA_SUBSUMED: front-runner, proposed by the kernel's agent. A plain record
-      (a state type, an initial state and a step function over arbitrary types)
+      TEA_SUBSUMED: chosen; proposed by the kernel's agent. A plain record (a
+      state type, an initial state and a step function over arbitrary types)
       sits beneath the kernel's syntax. Trace equivalence, bisimulation,
       congruence and the laws are stated once, on the record, and the kernel's
       term-level theorems become corollaries through a denotation. TEA_ALT
@@ -435,14 +436,14 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       D-004 and D-005 untouched. Planned and not yet built:
       `mealy-machine-discussion/semantic-layer.md`.
     - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
-      Superseded as front-runner by BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
-      separate, thin basis: a machine is init-fn, step-fn and view-fn over host
-      types, with edge and level ports, effects as data (DATA_PORTS), the
-      runtime rules, and trace equivalence defined as the kernel defines it, by
-      agreement on every input sequence. A bridge takes a machine whose types
-      are finite to a kernel-term, so SOUND_PASSES and SUBSTITUTION cover that
-      fragment. The kernel's own precedent is nondeterminism, which stays out as
-      a sibling library with its own term type and a function into the core
+      Declined for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a separate, thin
+      basis: a machine is init-fn, step-fn and view-fn over host types, with
+      edge and level ports, effects as data (DATA_PORTS), the runtime rules, and
+      trace equivalence defined as the kernel defines it, by agreement on every
+      input sequence. A bridge takes a machine whose types are finite to a
+      kernel-term, so SOUND_PASSES and SUBSTITUTION cover that fragment. The
+      kernel's own precedent is nondeterminism, which stays out as a sibling
+      library with its own term type and a function into the core
       (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
       statement over unbounded types, which this basis can state and the kernel
       as it stands cannot. The kernel's proofs stay intact.
