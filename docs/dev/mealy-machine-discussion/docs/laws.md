@@ -127,6 +127,9 @@ Needed before any law can be applied underneath a combinator.
 
 - `seq_congr`: proved, Lean 4.36.0
   - if `m ≈ m'` and `n ≈ n'` then `m ⟫ n ≈ m' ⟫ n'`
+- `Machine.seq_congr`: proved, Lean 4.36.0
+  - if `M ≈ M'` and `N ≈ N'` then `M.seq N ≈ M'.seq N'`, for any records; the
+    term-level `seq_congr` is this one, by `denote_seq`
 - `par_congr`: proved, Lean 4.36.0
   - if `m ≈ m'` and `n ≈ n'` then `m ∥ n ≈ m' ∥ n'`
 - `loopD_congr`: proved, Lean 4.36.0
@@ -162,6 +165,8 @@ Not rewrite laws, but facts the rest depends on.
   - `m.run = m.denote.run`: a term runs as the record it denotes
 - `denote_arr`: proved (`rfl`), Lean 4.36.0
   - `(arr f).denote = Machine.arr f.eval`
+- `denote_seq`: proved (`rfl`), Lean 4.36.0
+  - `(m ⟫ n).denote = m.denote.seq n.denote`
 - `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0

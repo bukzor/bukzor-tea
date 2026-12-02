@@ -102,6 +102,27 @@ matching case of `Term.step`, so a term denotes their composite. -/
 def arr (f : I → O) : Machine I O :=
   ⟨Unit, (), fun x _ => (f x, ())⟩
 
+/-- Run `M`, feed its output to `N` within the same tick. -/
+def seq {A B C : Type} (M : Machine A B) (N : Machine B C) : Machine A C :=
+  ⟨M.State × N.State, (M.init, N.init), fun x st =>
+    let r := M.step x st.1
+    let q := N.step r.1 st.2
+    (q.1, (r.2, q.2))⟩
+
+/-- Congruence: equivalent parts may be swapped inside any context.
+    Needed before any rewrite can be applied under a combinator. -/
+theorem seq_congr {A B C : Type} {M M' : Machine A B} {N N' : Machine B C}
+    (hm : M ≈ M') (hn : N ≈ N') : M.seq N ≈ M'.seq N' := by
+  obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
+  obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
+  refine Bisim.sound ⟨fun s t => Rm s.1 t.1 ∧ Rn s.2 t.2, ⟨hm0, hn0⟩, ?_⟩
+  intro s t h x
+  have h1 := hmS _ _ h.1 x
+  have h2 := hnS _ _ h.2 (M.step x s.1).1
+  simp only [seq]
+  rw [← h1.1]
+  exact ⟨h2.1, h1.2, h2.2⟩
+
 end Machine
 
 end Mealy

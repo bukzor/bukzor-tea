@@ -46,16 +46,8 @@ theorem bisim_iff_traceEq {a b : Ty} (m n : Term a b) : Bisim m n ↔ m ≈ n :=
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
 theorem seq_congr {a b c : Ty} {m m' : Term a b} {n n' : Term b c}
-    (hm : m ≈ m') (hn : n ≈ n') : m ⟫ n ≈ m' ⟫ n' := by
-  obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
-  obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
-  refine Bisim.sound ⟨fun s t => Rm s.1 t.1 ∧ Rn s.2 t.2, ⟨hm0, hn0⟩, ?_⟩
-  intro s t h x
-  have h1 := hmS _ _ h.1 x
-  have h2 := hnS _ _ h.2 (m.step x s.1).1
-  simp only [step]
-  rw [← h1.1]
-  exact ⟨h2.1, h1.2, h2.2⟩
+    (hm : m ≈ m') (hn : n ≈ n') : m ⟫ n ≈ m' ⟫ n' :=
+  Machine.seq_congr (M := m.denote) (N := n.denote) hm hn
 
 theorem par_congr {a b c d : Ty} {m m' : Term a b} {n n' : Term c d}
     (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' := by

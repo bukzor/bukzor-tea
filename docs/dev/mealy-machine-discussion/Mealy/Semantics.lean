@@ -45,6 +45,10 @@ def denote {a b : Ty} (m : Term a b) : Machine a.denote b.denote :=
 theorem denote_arr {a b : Ty} (f : Fn a b) : (Term.arr f).denote = Machine.arr f.eval :=
   rfl
 
+theorem denote_seq {a b c : Ty} (m : Term a b) (n : Term b c) :
+    (m ⟫ n).denote = m.denote.seq n.denote :=
+  rfl
+
 def runFrom {a b : Ty} (m : Term a b) : m.stateTy.denote → List a.denote → List b.denote
   | _,  []      => []
   | st, x :: xs => let (y, st') := m.step x st; y :: runFrom m st' xs
