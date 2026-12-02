@@ -92,6 +92,42 @@ theorem Delayed.seq_delay (M : Machine I O) (i : O) : Delayed 1 M (M.seq (delay 
   rw [run_seq, run_delay, List.dropLast_eq_take, List.drop_take]
   simp [run_length]
 
+/-! ### Congruence
+
+`Delayed` is a congruence only in part: `seq` with the second machine delayed,
+`seq` with the first delayed into a pure machine, and `par` with both sides
+delayed alike. -/
+
+private theorem drop_zip {α β : Type} :
+    ∀ (k : Nat) (l : List α) (m : List β), (l.zip m).drop k = (l.drop k).zip (m.drop k)
+  | 0, _, _ => rfl
+  | _ + 1, [], _ => by simp
+  | _ + 1, _ :: _, [] => by simp
+  | k + 1, _ :: l, _ :: m => by simp [drop_zip k l m]
+
+private theorem take_zip {α β : Type} :
+    ∀ (k : Nat) (l : List α) (m : List β), (l.zip m).take k = (l.take k).zip (m.take k)
+  | 0, _, _ => by simp
+  | _ + 1, [], _ => by simp
+  | _ + 1, _ :: _, [] => by simp
+  | k + 1, _ :: l, _ :: m => by simp [take_zip k l m]
+
+theorem Delayed.seq_right {A B C : Type} {k : Nat} (M : Machine A B) {N N' : Machine B C}
+    (h : Delayed k N N') : Delayed k (M.seq N) (M.seq N') := by
+  intro xs
+  rw [run_seq, run_seq, h, run_length]
+
+theorem Delayed.seq_left_arr {A B C : Type} {k : Nat} {M M' : Machine A B} (f : B → C)
+    (h : Delayed k M M') : Delayed k (M.seq (arr f)) (M'.seq (arr f)) := by
+  intro xs
+  rw [run_seq, run_seq, run_arr, run_arr, ← List.map_drop, h, List.map_take]
+
+theorem Delayed.par {A B C D : Type} {k : Nat} {M M' : Machine A B} {N N' : Machine C D}
+    (hm : Delayed k M M') (hn : Delayed k N N') : Delayed k (M.par N) (M'.par N') := by
+  intro xs
+  rw [run_par, run_par, drop_zip, hm, hn, take_zip]
+  simp
+
 end Machine
 
 end Mealy

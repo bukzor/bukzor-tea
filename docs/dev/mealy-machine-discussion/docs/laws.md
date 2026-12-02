@@ -292,6 +292,13 @@ record only, with no term-level form and no test.
 - `Machine.Delayed.seq_delay`: proved, Lean 4.36.0
   - `Delayed 1 M (M.seq (delay O i))`, for any initial value `i`: a registered
     output is the machine delayed by 1
+- `Machine.Delayed.seq_right`: proved, Lean 4.36.0
+  - if `Delayed k N N'` then `Delayed k (M.seq N) (M.seq N')`
+- `Machine.Delayed.seq_left_arr`: proved, Lean 4.36.0
+  - if `Delayed k M M'` then `Delayed k (M.seq (arr f)) (M'.seq (arr f))`
+- `Machine.Delayed.par`: proved, Lean 4.36.0
+  - if `Delayed k M M'` and `Delayed k N N'` then
+    `Delayed k (M.par N) (M'.par N')`
 
 ---
 

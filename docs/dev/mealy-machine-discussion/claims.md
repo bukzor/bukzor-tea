@@ -83,8 +83,12 @@ so a claim that goes stale here misleads its readers there.
   proved). Delays add (`Delayed.trans`), and `≈` on either side is absorbed
   (`Delayed.of_traceEq_left`, `Delayed.of_traceEq_right`), and a machine
   followed by a one-tick register is it delayed by 1 (`Delayed.seq_delay`), all
-  proved. Its congruence is open (`docs/decisions.md` O-001) -- certified(lake
-  build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
+  proved. It is a congruence for `seq` with the second machine delayed
+  (`Delayed.seq_right`), for `seq` into `arr` with the first delayed
+  (`Delayed.seq_left_arr`), and for `par` with both sides delayed alike
+  (`Delayed.par`), all proved; the rest of its congruence is open
+  (`docs/decisions.md` O-001) -- certified(lake build, Lean 4.36.0, 2026-12-02:
+  passes, no `sorry` warning)
 - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
   state type, initial state and step function, with no streams, so `run`
   executes on finite input lists and doubles as the simulator. `docs/laws.md`
