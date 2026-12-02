@@ -1,8 +1,6 @@
 /-
-MealyKernelTest.lean  --  UNCHECKED SKETCH. Section 9 of `MealyKernel.lean`.
-
-This file has never been type-checked: importing `MealyKernel` and `Plausible`
-needs a Lake project, and none exists yet. See CLAUDE.md.
+MealyTest.lean  --  SKELETON. The test library; `lake test` builds it. The
+generators and the harness are `sorry`. See CLAUDE.md.
 -/
 import Mealy
 import Plausible
