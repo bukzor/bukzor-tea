@@ -356,11 +356,38 @@ theorem bisim_iff_traceEq {a b : Ty} (m n : Machine a b) : Bisim m n ↔ m ≈ n
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
 theorem seq_congr {a b c : Ty} {m m' : Machine a b} {n n' : Machine b c}
-    (hm : m ≈ m') (hn : n ≈ n') : m ⟫ n ≈ m' ⟫ n' := sorry
+    (hm : m ≈ m') (hn : n ≈ n') : m ⟫ n ≈ m' ⟫ n' := by
+  obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
+  obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
+  refine Bisim.sound ⟨fun s t => Rm s.1 t.1 ∧ Rn s.2 t.2, ⟨hm0, hn0⟩, ?_⟩
+  intro s t h x
+  have h1 := hmS _ _ h.1 x
+  have h2 := hnS _ _ h.2 (m.step x s.1).1
+  simp only [step]
+  rw [← h1.1]
+  exact ⟨h2.1, h1.2, h2.2⟩
+
 theorem par_congr {a b c d : Ty} {m m' : Machine a b} {n n' : Machine c d}
-    (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' := sorry
+    (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' := by
+  obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
+  obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
+  refine Bisim.sound ⟨fun s t => Rm s.1 t.1 ∧ Rn s.2 t.2, ⟨hm0, hn0⟩, ?_⟩
+  intro s t h x
+  have h1 := hmS _ _ h.1 x.1
+  have h2 := hnS _ _ h.2 x.2
+  simp only [step]
+  rw [h1.1, h2.1]
+  exact ⟨rfl, h1.2, h2.2⟩
+
 theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Machine (.prod a s) (.prod b s)}
-    (h : f ≈ f') : Machine.loopD s i f ≈ Machine.loopD s i f' := sorry
+    (h : f ≈ f') : Machine.loopD s i f ≈ Machine.loopD s i f' := by
+  obtain ⟨R, h0, hS⟩ := (bisim_iff_traceEq _ _).2 h
+  refine Bisim.sound ⟨fun s t => s.1 = t.1 ∧ R s.2 t.2, ⟨rfl, h0⟩, ?_⟩
+  intro s t hst x
+  have h1 := hS _ _ hst.2 (x, s.1)
+  simp only [step]
+  rw [← hst.1, h1.1]
+  exact ⟨rfl, rfl, h1.2⟩
 
 /-- Decision procedure: explore reachable pairs of states (finitely many). -/
 def decEq {a b : Ty} (m n : Machine a b) : Bool := sorry
