@@ -118,6 +118,8 @@ Not rewrite laws, but facts the rest depends on.
 
 - `Ty.elems_complete`: proved, Lean 4.36.0
   - every value of a type code appears in `elems`
+- `Ty.elems_length`: proved, Lean 4.36.0
+  - `t.elems.length = t.card`
 - `Fn.eval_ofFun`: proved, Lean 4.36.0
   - `(ofFun f).eval = f`: the `Fn` basis is complete
 - `run_length`: proved, Lean 4.36.0

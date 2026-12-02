@@ -43,9 +43,9 @@ When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
 ## Steps
 
 - [x] Completeness: `decEq_complete` (`m ≈ n → decEq m n = true`)
-- [ ] Counting helpers: `Ty.elems_length`, a strict-growth lemma for the measure
+- [x] Counting helpers: `Ty.elems_length`, a strict-growth lemma for the measure
       of `seen`
-- [ ] Soundness: `decEq_sound` (`decEq m n = true → m ≈ n`)
+- [~] Soundness: `decEq_sound` (`decEq m n = true → m ≈ n`)
 - [ ] Assemble `decEq_correct`; update the `Pass.checked` note and
       `docs/laws.md`
 
@@ -54,6 +54,12 @@ When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
 - `decEq` keeps its definition. Fuel exhaustion is unreachable (each round adds
   a new pair to `seen`), so the fuel costs one counting argument, which only
   soundness needs; any restatement would need the same argument.
+- `Ty.elems_length` is declared in `Mealy/Equiv.lean` (as
+  `_root_.Mealy.Ty.elems_length`), because `Mealy/Ty.lean` is outside this
+  unit's scope. It belongs in `Mealy/Ty.lean`, beside `Ty.elems_complete`.
+- The measure of `seen` is how many entries of the pair type's `elems` it
+  contains (`countP`), not its length, so no proof that `seen` is free of
+  duplicates is needed.
 
 ## Open Questions
 

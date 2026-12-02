@@ -137,6 +137,30 @@ theorem decEq_complete {a b : Ty} {m n : Machine a b} (h : m ≈ n) : decEq m n 
   obtain ⟨R, h0, hR⟩ := (bisim_iff_traceEq m n).2 h
   exact decEqLoop_of_bisim R hR _ _ _ (by simpa using h0)
 
+/-- `elems` lists exactly `card` values. -/
+theorem _root_.Mealy.Ty.elems_length : (t : Ty) → t.elems.length = t.card
+  | .unit => rfl
+  | .sum a b => by simp [Ty.elems, Ty.card, Ty.elems_length a, Ty.elems_length b]
+  | .prod a b => by
+      simp [Ty.elems, Ty.card, List.length_flatMap, List.map_const',
+        Ty.elems_length a, Ty.elems_length b]
+
+/-- Widening a filter so that it also accepts one more element of the list
+    strictly raises the count. -/
+private theorem countP_lt_of_mono {α : Type} {p q : α → Bool} :
+    ∀ {l : List α}, (∀ x ∈ l, p x → q x) → ∀ y ∈ l, q y → ¬ p y →
+      l.countP p < l.countP q
+  | [], _, _, hy, _, _ => absurd hy (List.not_mem_nil)
+  | z :: l, hpq, y, hy, hqy, hpy => by
+      have hmono : l.countP p ≤ l.countP q :=
+        List.countP_mono_left fun x hx => hpq x (List.mem_cons_of_mem z hx)
+      rcases List.mem_cons.1 hy with rfl | hy
+      · simp [hqy, hpy]; omega
+      · have ih := countP_lt_of_mono (fun x hx => hpq x (List.mem_cons_of_mem z hx)) y hy hqy hpy
+        have hz := hpq z (List.mem_cons_self ..)
+        simp only [List.countP_cons]
+        split <;> split <;> simp_all <;> omega
+
 theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n := sorry
 
 end Machine
