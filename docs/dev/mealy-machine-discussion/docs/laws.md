@@ -4,10 +4,10 @@ A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
 file is the source of truth for status; the Lean file is the source of truth for
 the exact statement.
 
-**Every statement type-checks; none has been tested. Four in section G are
-proved.** Checked on Lean 4.36.0, 2026-12-02, by `lean MealyKernel.lean`. Expect
-some to need correction once they meet a random test, which is the purpose of
-the workflow.
+**Every statement type-checks; none has been tested. Section F and five in
+section G are proved.** Checked on Lean 4.36.0, 2026-12-02, by
+`lean MealyKernel.lean`. Expect some to need correction once they meet a random
+test, which is the purpose of the workflow.
 
 Branch `wip/mealy-lake-project` proves sections A to F for this kernel under a
 different namespace and file layout. That is evidence the statements are true,
@@ -94,18 +94,18 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
 
 Needed before any law can be applied underneath a combinator.
 
-- `seq_congr`: checked
+- `seq_congr`: proved, Lean 4.36.0
   - if `m ≈ m'` and `n ≈ n'` then `m ⟫ n ≈ m' ⟫ n'`
-- `par_congr`: checked
+- `par_congr`: proved, Lean 4.36.0
   - if `m ≈ m'` and `n ≈ n'` then `m ∥ n ≈ m' ∥ n'`
-- `loopD_congr`: checked
+- `loopD_congr`: proved, Lean 4.36.0
   - if `f ≈ f'` then `loopD s i f ≈ loopD s i f'`
-- `TraceEq.equivalence`: checked
+- `TraceEq.equivalence`: proved, Lean 4.36.0
   - `≈` is reflexive, symmetric, and transitive
 
-`loopD_congr` deserves early testing. Trace equivalence of the bodies is from
-their own initial states, while the loop feeds them a register value that
-varies, so the statement is the one most likely to hide a subtlety.
+`loopD_congr` holds even though the loop feeds its body a register value that
+varies: that value arrives as part of the body's input, and `f ≈ f'` covers
+every input list.
 
 ## G. Semantics and metatheory
 
@@ -119,7 +119,7 @@ Not rewrite laws, but facts the rest depends on.
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0
   - equal input prefixes give equal output prefixes
-- `bisim_iff_traceEq`: checked
+- `bisim_iff_traceEq`: proved, Lean 4.36.0
   - `Bisim m n ↔ m ≈ n`
 - `decEq_correct`: checked
   - `decEq m n = true ↔ m ≈ n`
