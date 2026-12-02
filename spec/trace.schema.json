@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line of a replay trace",
+  "description": "The record of one call of the loop's `step`: what it was given (`edge_in`, `level_in`) and what it returned (`edge_out`, `level_out`). The meaning of each part is in README.md beside this file.",
+  "type": "object",
+  "required": ["edge_in", "level_in", "edge_out", "level_out"],
+  "additionalProperties": false,
+  "properties": {
+    "edge_in": {
+      "description": "The arrival. `null`: nothing arrived, and only the level-input is new.",
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/dispatch" },
+        { "$ref": "#/$defs/reply" }
+      ]
+    },
+    "level_in": {
+      "description": "The level-input, sampled once for this call.",
+      "$ref": "#/$defs/data"
+    },
+    "edge_out": {
+      "description": "The commands this call sent, in the order sent.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/sent" }
+    },
+    "level_out": {
+      "description": "Both level-outputs, from the state after this call and from `level_in`.",
+      "type": "object",
+      "required": ["subscriptions", "view"],
+      "additionalProperties": false,
+      "properties": {
+        "subscriptions": { "$ref": "#/$defs/data" },
+        "view": { "$ref": "#/$defs/data" }
+      }
+    }
+  },
+  "$defs": {
+    "data": {
+      "description": "First-order data: no function, no handle, no float. An integer is exact in a 64-bit float.",
+      "anyOf": [
+        { "type": "null" },
+        { "type": "boolean" },
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        { "type": "string" },
+        { "type": "array", "items": { "$ref": "#/$defs/data" } },
+        {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/data" }
+        }
+      ]
+    },
+    "route": {
+      "description": "A string path naming where a message enters the program.",
+      "type": "string",
+      "pattern": "^(/[A-Za-z0-9_.-]+)+$"
+    },
+    "dispatch": {
+      "description": "A message from outside the program.",
+      "type": "object",
+      "required": ["dispatch"],
+      "additionalProperties": false,
+      "properties": {
+        "dispatch": {
+          "type": "object",
+          "required": ["route", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "route": { "$ref": "#/$defs/route" },
+            "value": { "$ref": "#/$defs/data" }
+          }
+        }
+      }
+    },
+    "reply": {
+      "description": "The outcome of the command that left with this tag.",
+      "type": "object",
+      "required": ["reply"],
+      "additionalProperties": false,
+      "properties": {
+        "reply": {
+          "type": "object",
+          "required": ["tag", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "tag": { "$ref": "#/$defs/tag" },
+            "value": { "$ref": "#/$defs/data" }
+          }
+        }
+      }
+    },
+    "sent": {
+      "description": "A command as it leaves the loop.",
+      "type": "object",
+      "required": ["tag", "reply", "request"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": { "$ref": "#/$defs/tag" },
+        "reply": {
+          "description": "The route the outcome returns on; `null` when no outcome is wanted.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/route" }]
+        },
+        "request": { "$ref": "#/$defs/data" }
+      }
+    },
+    "tag": {
+      "description": "The count of commands sent before this one.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}
