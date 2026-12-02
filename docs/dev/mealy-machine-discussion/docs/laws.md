@@ -148,6 +148,10 @@ Not rewrite laws, but facts the rest depends on.
   - `t.elems.length = t.card`
 - `Fn.eval_ofFun`: proved, Lean 4.36.0
   - `(ofFun f).eval = f`: the `Fn` basis is complete
+- `Machine.run_length`: proved, Lean 4.36.0
+  - `(M.run xs).length = xs.length`, for any record `M : Machine I O`
+- `Machine.run_causal`: proved, Lean 4.36.0
+  - equal input prefixes give equal output prefixes, for any record
 - `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0

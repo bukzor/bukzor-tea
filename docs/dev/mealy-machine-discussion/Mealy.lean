@@ -13,6 +13,7 @@ Modules are ordered so that each depends only on the ones above it.
 
 Property testing lives in `MealyTest.lean` (needs Plausible); run `lake test`.
 -/
+import Mealy.Machine
 import Mealy.Ty
 import Mealy.Fn
 import Mealy.Term

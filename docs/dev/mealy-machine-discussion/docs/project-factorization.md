@@ -10,9 +10,9 @@ imports, so the compiler enforces the layering.
 The `Mealy` library is one file per layer, with the root `Mealy.lean` importing
 them all:
 
-- `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`, `Mealy/Derived.lean`,
-  `Mealy/Semantics.lean`, `Mealy/Equiv.lean`, `Mealy/Laws.lean`,
-  `Mealy/Normalize.lean`, `Mealy/Opt.lean`
+- `Mealy/Machine.lean`, `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`,
+  `Mealy/Derived.lean`, `Mealy/Semantics.lean`, `Mealy/Equiv.lean`,
+  `Mealy/Laws.lean`, `Mealy/Normalize.lean`, `Mealy/Opt.lean`
 - `Mealy/Example.lean`: the running example `Term.twoOnes`, with its traces. It
   is imported by the root, so the build prints the trace twice.
 - `Mealy/Opt.lean` also holds the exporter stubs, as a comment.
@@ -35,6 +35,7 @@ mealy/
 │
 ├── Mealy.lean              root file: imports only, no definitions
 ├── Mealy/
+│   ├── Machine.lean        the record: State, init, step; run
 │   ├── Ty.lean             type codes, denote, elems, card
 │   ├── Fn/
 │   │   ├── Defs.lean       Fn, eval
