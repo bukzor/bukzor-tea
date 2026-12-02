@@ -44,18 +44,23 @@ theorem exchange (m : Machine a b) (m' : Machine b c) (n : Machine a' b') (n' : 
 -- machines in parallel, and swapping twice is the identity
 theorem par_unit_left (m : Machine a b) :
     (.arr (.id : Fn .unit .unit) ∥ m) ⟫ .arr .snd ≈ .arr .snd ⟫ m :=
-  sorry
+  TraceEq.of_map (fun s => ((), s.1.2)) rfl
+    (by intro s x; simp [step, Fn.eval] <;> rfl)
 theorem par_unit_right (m : Machine a b) :
     (m ∥ .arr (.id : Fn .unit .unit)) ⟫ .arr .fst ≈ .arr .fst ⟫ m :=
-  sorry
+  TraceEq.of_map (fun s => ((), s.1.1)) rfl
+    (by intro s x; simp [step, Fn.eval] <;> rfl)
 theorem par_assoc (m : Machine a b) (n : Machine a' b') (p : Machine c d) :
     ((m ∥ n) ∥ p) ⟫ .arr Fn.assocR ≈ .arr Fn.assocR ⟫ (m ∥ (n ∥ p)) :=
-  sorry
+  TraceEq.of_map (fun s => ((), (s.1.1.1, (s.1.1.2, s.1.2)))) rfl
+    (by intro s x; simp [step, Fn.eval, Fn.assocR] <;> rfl)
 theorem par_swap (m : Machine a b) (n : Machine a' b') :
     (m ∥ n) ⟫ .arr Fn.swap ≈ .arr Fn.swap ⟫ (n ∥ m) :=
-  sorry
+  TraceEq.of_map (fun s => ((), (s.1.2, s.1.1))) rfl
+    (by intro s x; simp [step, Fn.eval, Fn.swap] <;> rfl)
 theorem swap_swap : .arr (Fn.swap : Fn (.prod a b) (.prod b a)) ⟫ .arr Fn.swap ≈ .arr .id :=
-  sorry
+  TraceEq.of_map (fun _ => ()) rfl
+    (by intro s x; simp [step, Fn.eval, Fn.swap] <;> rfl)
 
 -- feedback
 theorem loop_tighten_left (h : Machine a' a) (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :

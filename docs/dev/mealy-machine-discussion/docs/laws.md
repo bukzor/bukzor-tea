@@ -13,9 +13,9 @@ statement.
 of each law on 200 random cases, each on 4 random input lists of length 0 to 12,
 and fails the build on any disagreement. Generator sizes: every generated type
 has nesting depth at most 1 (at most 4 values), machines have combinator depth
-at most 2 (`exchange`: 1), and pure functions have depth at most 2 above random
-tables. Each run draws fresh cases, and Lake reruns the tests only when
-`MealyTest.lean` or a module it imports changes.
+at most 2 (`exchange`, `par_assoc`: 1), and pure functions have depth at most 2
+above random tables. Each run draws fresh cases, and Lake reruns the tests only
+when `MealyTest.lean` or a module it imports changes.
 
 ## Status values
 
@@ -66,15 +66,15 @@ These three are what the first optimizer pass, `fuseArr`, relies on.
 
 - `exchange`: proved, tested, Lean 4.36.0
   - `(m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n')`
-- `par_unit_left`: stated, tested, Lean 4.36.0
+- `par_unit_left`: proved, tested, Lean 4.36.0
   - `(arr id ∥ m) ⟫ arr snd ≈ arr snd ⟫ m`, with `arr id` on `unit`
-- `par_unit_right`: stated, tested, Lean 4.36.0
+- `par_unit_right`: proved, tested, Lean 4.36.0
   - `(m ∥ arr id) ⟫ arr fst ≈ arr fst ⟫ m`, with `arr id` on `unit`
-- `par_assoc`: stated, tested, Lean 4.36.0
+- `par_assoc`: proved, tested, Lean 4.36.0
   - `((m ∥ n) ∥ p) ⟫ arr assocR ≈ arr assocR ⟫ (m ∥ (n ∥ p))`
-- `par_swap`: stated, tested, Lean 4.36.0
+- `par_swap`: proved, tested, Lean 4.36.0
   - `(m ∥ n) ⟫ arr swap ≈ arr swap ⟫ (n ∥ m)`
-- `swap_swap`: stated, tested, Lean 4.36.0
+- `swap_swap`: proved, tested, Lean 4.36.0
   - `arr swap ⟫ arr swap ≈ arr id`
 
 `exchange` says `∥` preserves `⟫`. The next four laws say that the unitors
