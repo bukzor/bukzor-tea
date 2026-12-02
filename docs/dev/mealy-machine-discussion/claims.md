@@ -148,7 +148,9 @@ so a claim that goes stale here misleads its readers there.
   negative tag is dropped. Both programs have one. The executable `tea-trace`
   (`TeaTrace.lean`) replays trace files by the spec's procedure through that
   loop, and `lake test` replays every file under `/spec/*/traces/`, both
-  hand-written ones included. No trace is exported -- certified(lake build and
-  lake test, Lean 4.36.0, 2026-12-02: pass, no warning; `#print axioms`: the
-  examples none, `Tea/LoopLaws.lean`'s theorems at most `propext`,
-  `Classical.choice`, `Quot.sound`)
+  hand-written ones included. Every other file there is exported from that loop
+  by `tea-trace generate`, from fixed seeds (`Tea/TraceGen.lean`), and
+  `lake test` checks that each is what the generator writes -- certified(lake
+  build and lake test, Lean 4.36.0, 2026-12-02: pass, no warning;
+  `#print axioms`: the examples none, `Tea/LoopLaws.lean`'s theorems at most
+  `propext`, `Classical.choice`, `Quot.sound`)

@@ -1,0 +1,30 @@
+{"edge_in": null, "level_in": null, "edge_out": [{"reply": null, "request": "hello", "tag": 0}], "level_out": {"subscriptions": [], "view": {"total": 0}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": 95}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": 95}, "tag": 1}, {"reply": null, "request": {"log": 95}, "tag": 2}], "level_out": {"subscriptions": [], "view": {"total": 0}}}
+{"edge_in": {"reply": {"tag": 1, "value": 190}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 190}}}
+{"edge_in": {"reply": {"tag": 0, "value": -6}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 190}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -65}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -65}, "tag": 3}, {"reply": null, "request": {"log": -65}, "tag": 4}], "level_out": {"subscriptions": [], "view": {"total": 190}}}
+{"edge_in": {"reply": {"tag": 3, "value": -130}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 60}}}
+{"edge_in": {"reply": {"tag": 21, "value": 55}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 60}}}
+{"edge_in": {"reply": {"tag": 1, "value": -64}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 60}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -65}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -65}, "tag": 5}, {"reply": null, "request": {"log": -65}, "tag": 6}], "level_out": {"subscriptions": [], "view": {"total": 60}}}
+{"edge_in": {"reply": {"tag": 3, "value": -16}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 60}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -13}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -13}, "tag": 7}, {"reply": null, "request": {"log": -13}, "tag": 8}], "level_out": {"subscriptions": [], "view": {"total": 60}}}
+{"edge_in": {"reply": {"tag": 7, "value": -26}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 34}}}
+{"edge_in": {"reply": {"tag": 2, "value": 63}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 34}}}
+{"edge_in": {"reply": {"tag": 0, "value": -85}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 34}}}
+{"edge_in": {"reply": {"tag": 5, "value": -130}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 4, "value": -83}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 12, "value": -92}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": null, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 0, "value": -82}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -84}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -84}, "tag": 9}, {"reply": null, "request": {"log": -84}, "tag": 10}], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -13}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -13}, "tag": 11}, {"reply": null, "request": {"log": -13}, "tag": 12}], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -9}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -9}, "tag": 13}, {"reply": null, "request": {"log": -9}, "tag": 14}], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 3, "value": -12}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 2, "value": 41}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 1, "value": 95}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 8, "value": 25}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -96}}}
+{"edge_in": {"reply": {"tag": 11, "value": -26}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -122}}}
+{"edge_in": {"reply": {"tag": 9, "value": -168}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -290}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": -25}}, "level_in": null, "edge_out": [{"reply": "/answer", "request": {"double": -25}, "tag": 15}, {"reply": null, "request": {"log": -25}, "tag": 16}], "level_out": {"subscriptions": [], "view": {"total": -290}}}
+{"edge_in": {"reply": {"tag": 7, "value": 97}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": -290}}}

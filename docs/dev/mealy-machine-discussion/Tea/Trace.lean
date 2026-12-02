@@ -104,6 +104,31 @@ def replayFrom (W : Wire P) (loop : Loop P.State Data String) (n : Nat) :
 def replay (W : Wire P) (lines : List Line) : Option Divergence :=
   W.replayFrom W.start 1 lines
 
+/-- `n` lines of a run from `start`, the generator beside the loop. `next`
+    chooses each input from the generator's state and the loop's; `seen` shows
+    the generator the line that input gave. An input is drawn again, at most 100
+    times, if its line holds an integer past the spec's bound or its loop fails
+    `keep`. -/
+def generate {σ : Type} (W : Wire P)
+    (next : σ → Loop P.State Data String → (Option EdgeIn × Data) × σ)
+    (seen : σ → Line → σ) (keep : Loop P.State Data String → Bool) (g : σ)
+    (n : Nat) : Except String (List Line) :=
+  go W.start g n
+where
+  go (loop : Loop P.State Data String) (g : σ) : Nat → Except String (List Line)
+    | 0 => pure []
+    | n + 1 => do
+      let (loop, line, g) ← draw loop g 100
+      return line :: (← go loop (seen g line) n)
+  draw (loop : Loop P.State Data String) (g : σ) :
+      Nat → Except String (Loop P.State Data String × Line × σ)
+    | 0 => throw "no input in 100 draws stays within the spec's bound"
+    | k + 1 =>
+      let ((edgeIn, levelIn), g) := next g loop
+      let (loop', line) := W.record loop edgeIn levelIn
+      if (line.toJson matches .ok _) && keep loop' then pure (loop', line, g)
+      else draw loop g k
+
 end Wire
 
 end Tea

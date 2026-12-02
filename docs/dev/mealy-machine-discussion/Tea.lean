@@ -15,3 +15,4 @@ import Tea.Ask
 import Tea.Data
 import Tea.Wire
 import Tea.Trace
+import Tea.TraceGen

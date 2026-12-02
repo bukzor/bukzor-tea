@@ -4,7 +4,10 @@ TeaTrace.lean  --  The `tea-trace` executable: replays the spec's trace files
 `lake test` runs `tea-trace test ../../../spec`. See docs/tea.md.
 
     tea-trace replay TRACE.jsonl...   replay each file, by the spec's procedure
-    tea-trace test SPEC_DIR           replay every trace under SPEC_DIR
+    tea-trace generate SPEC_DIR       write the generated traces under SPEC_DIR
+    tea-trace test SPEC_DIR           check the generated traces are what
+                                      `generate` writes, then replay every
+                                      trace under SPEC_DIR
 
 The program of a trace is the one its directory names. This file alone imports
 core's `Lean.Data.Json`, to read traces.
@@ -26,14 +29,27 @@ partial def dataOfJson : Lean.Json → Except String Data
   | .obj entries =>
     return .obj (← entries.toList.mapM fun (k, v) => return (k, ← dataOfJson v))
 
-/-- What the executable needs of one program: its replay. -/
+/-- What the executable needs of one program: its replay, and its generated
+    traces by file name. -/
 structure Subject where
   replay : List Line → Option Divergence
+  generated : List (String × Except String (List Line))
 
-def subject? : String → Option Subject
-  | "canvas" => some ⟨Canvas.wire.replay⟩
-  | "ask" => some ⟨Ask.wire.replay⟩
-  | _ => none
+def subjects : List (String × Subject) :=
+  [ ("canvas", ⟨Canvas.wire.replay, TraceGen.Canvas.files⟩),
+    ("ask", ⟨Ask.wire.replay, TraceGen.Ask.files⟩) ]
+
+def subject? (program : String) : Option Subject := subjects.lookup program
+
+/-- Each generated trace's path under `spec`, and its text. -/
+def generatedFiles (spec : System.FilePath) :
+    Except String (List (System.FilePath × String)) :=
+  subjects.flatMap (fun (program, s) => s.generated.map (program, ·)) |>.mapM
+    fun (program, name, lines) => do
+      let lines ← lines.mapError (s!"{program}/{name}: " ++ ·)
+      let text ← lines.mapM Line.toJson
+      return (spec / program / "traces" / s!"{name}.jsonl",
+              String.join (text.map (· ++ "\n")))
 
 /-- The lines of a trace file, each parsed into a `Line`. -/
 def readTrace (path : System.FilePath) : IO (Except String (List Line)) := do
@@ -73,9 +89,39 @@ def replayAll : List System.FilePath → IO UInt32
   | path :: rest => do
     if ← replayFile path then replayAll rest else pure 1
 
+/-- Write every generated trace under `spec`. -/
+def generate (spec : System.FilePath) : IO UInt32 := do
+  match generatedFiles spec with
+  | .error e => IO.println e; return 1
+  | .ok files =>
+    for (path, text) in files do
+      IO.FS.writeFile path text
+      IO.println s!"{path}: written"
+    return 0
+
+/-- Whether each generated trace under `spec` is what the generator now
+    writes. -/
+def compareGenerated (spec : System.FilePath) : IO Bool := do
+  match generatedFiles spec with
+  | .error e => IO.println e; return false
+  | .ok files =>
+    let mut same := true
+    for (path, text) in files do
+      if !(← path.pathExists) then
+        IO.println s!"{path}: missing; run tea-trace generate"
+        same := false
+      else if (← IO.FS.readFile path) != text then
+        IO.println s!"{path}: differs from what the generator writes"
+        same := false
+      else IO.println s!"{path}: regenerated, the same"
+    return same
+
 def main : List String → IO UInt32
   | "replay" :: paths@(_ :: _) => replayAll (paths.map System.FilePath.mk)
-  | ["test", spec] => do replayAll (← traceFiles spec)
+  | ["generate", spec] => generate spec
+  | ["test", spec] => do
+    if !(← compareGenerated spec) then return 1
+    replayAll (← traceFiles spec)
   | _ => do
-    IO.eprintln "usage: tea-trace replay TRACE.jsonl... | tea-trace test SPEC_DIR"
+    IO.eprintln "usage: tea-trace (replay TRACE.jsonl... | generate SPEC_DIR | test SPEC_DIR)"
     return 2
