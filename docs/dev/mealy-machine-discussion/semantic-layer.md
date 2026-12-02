@@ -31,9 +31,10 @@ In sequence; every commit leaves `lake build` and `lake test` passing.
 - [x] [rename the syntax `Machine` to `Term`](semantic-layer.kb/2026-12-02-001-rename-term.md)
 - [x] [the record, its equivalence, and denotation](semantic-layer.kb/2026-12-02-002-record.md)
 - [x] [composition and congruence on the record](semantic-layer.kb/2026-12-02-003-composition.md)
-- [ ] [the laws on the record](semantic-layer.kb/2026-12-02-004-laws.md)
-- [ ] [timing-tolerant equivalence (O-001)](semantic-layer.kb/2026-12-02-005-timing.md)
+- [x] [the laws on the record](semantic-layer.kb/2026-12-02-004-laws.md)
+- [x] [timing-tolerant equivalence (O-001)](semantic-layer.kb/2026-12-02-005-timing.md)
 - [ ] [JSON trace exporter](semantic-layer.kb/2026-12-02-006-trace-export.md)
+- [ ] [sweep what the layer left stale](semantic-layer.kb/2026-12-02-007-sweep.md)
 
 Not in this plan:
 
