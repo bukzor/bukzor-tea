@@ -104,6 +104,55 @@ theorem dropDead_equiv {a b : Ty} : (m : Machine a b) → m.dropDead ≈ m
       · next hc => exact TraceEq.trans (decEq_sound hc) h
       · exact h
 
+/-- A code with `k` values: a `k`-fold `sum` of `unit`. `enum 0` is `unit`,
+    since every code has a value. -/
+def _root_.Mealy.Ty.enum : Nat → Ty
+  | 0 | 1 => .unit
+  | k + 1 => .sum .unit (Ty.enum k)
+
+/-- The states reachable from `seen`, breadth first. `fuel` bounds the rounds;
+    each round adds a state or stops. -/
+def reachLoop {a b : Ty} (m : Machine a b) :
+    Nat → (frontier seen : List m.stateTy.denote) → List m.stateTy.denote
+  | 0, _, seen => seen
+  | fuel + 1, frontier, seen =>
+      let next := ((frontier.flatMap fun s => a.elems.map fun x => (m.step x s).2).eraseDups).filter
+        (· ∉ seen)
+      if next.isEmpty then seen else reachLoop m fuel next (seen ++ next)
+
+/-- Number each element of `xs` by where its key first appears among the keys. -/
+private def numberBy {α κ : Type} [BEq κ] (xs : List α) (key : α → κ) : List Nat :=
+  let keys := xs.map key
+  keys.map keys.eraseDups.idxOf
+
+/-- Partition refinement. `cls` numbers the states of `reach`, in order. Each
+    round splits states of one class that step into different classes on some
+    input; it stops when no class splits. -/
+def refineLoop {a b : Ty} (m : Machine a b) (reach : List m.stateTy.denote) :
+    Nat → List Nat → List Nat
+  | 0, cls => cls
+  | fuel + 1, cls =>
+      let classOf s := cls.getD (reach.idxOf s) 0
+      let cls' := numberBy reach fun s => (classOf s, a.elems.map fun x => classOf (m.step x s).2)
+      if cls'.eraseDups.length == cls.eraseDups.length then cls else refineLoop m reach fuel cls'
+
+/-- `m` as a Mealy machine with one state per class of the coarsest partition
+    of its reachable states that the step function respects: states in one
+    class give equal outputs and step into equal classes on every input.
+    Untrusted: nothing here shows the result `≈ m`. -/
+def minimal {a b : Ty} (m : Machine a b) : Machine a b :=
+  let reach := reachLoop m m.stateTy.card [m.init] [m.init]
+  let cls := refineLoop m reach reach.length
+    (numberBy reach fun s => a.elems.map fun x => (m.step x s).1)
+  let k := cls.eraseDups.length
+  let code (s : m.stateTy.denote) : (Ty.enum k).denote :=
+    (Ty.enum k).elems.getD (cls.getD (reach.idxOf s) 0) (Ty.enum k).default
+  let rep (v : (Ty.enum k).denote) : m.stateTy.denote :=
+    reach.getD (cls.idxOf ((Ty.enum k).elems.idxOf v)) m.init
+  mealy (Ty.enum k) (code m.init) <| Fn.ofFun fun p =>
+    let r := m.step p.1 (rep p.2)
+    (r.1, code r.2)
+
 end Machine
 
 def fuseArr     : Pass := ⟨Machine.fuse, Machine.fuse_equiv⟩
