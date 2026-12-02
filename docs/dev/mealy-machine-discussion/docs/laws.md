@@ -152,6 +152,12 @@ Not rewrite laws, but facts the rest depends on.
   - `(M.run xs).length = xs.length`, for any record `M : Machine I O`
 - `Machine.run_causal`: proved, Lean 4.36.0
   - equal input prefixes give equal output prefixes, for any record
+- `Machine.TraceEq.equivalence`: proved, Lean 4.36.0
+  - `≈` on records is reflexive, symmetric, and transitive
+- `Machine.TraceEq.of_map`: proved, Lean 4.36.0
+  - a map of states preserving the initial state, outputs and steps gives `≈`
+- `Machine.bisim_iff_traceEq`: proved, Lean 4.36.0
+  - `Bisim M N ↔ M ≈ N`, for any records `M N : Machine I O`
 - `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0

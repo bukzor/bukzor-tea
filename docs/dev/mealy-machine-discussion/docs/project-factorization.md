@@ -35,7 +35,7 @@ mealy/
 │
 ├── Mealy.lean              root file: imports only, no definitions
 ├── Mealy/
-│   ├── Machine.lean        the record: State, init, step; run
+│   ├── Machine.lean        the record: State, init, step; run, TraceEq, Bisim
 │   ├── Ty.lean             type codes, denote, elems, card
 │   ├── Fn/
 │   │   ├── Defs.lean       Fn, eval
