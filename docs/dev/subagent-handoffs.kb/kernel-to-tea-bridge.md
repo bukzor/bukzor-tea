@@ -55,9 +55,9 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       in order:
   - [x] [rungs 2 and 4][w2a], typed, with the canvas and the asker defined
   - [x] [rung 5's `step`][w2b], reproducing both hand-written traces
-  - [ ] [the loop as rung 1's combinators][w2c] around the program, proved
+  - [x] [the loop as rung 1's combinators][w2c] around the program, proved
         equivalent to `step`, and the invariants
-  - [ ] rung 6: the exporter and the generated traces
+  - [ ] [rung 6][w2d]: the exporter and the generated traces
 - [x] Wave 3: [the canvas example][w3] in TypeScript on a real page (key-down,
       frame loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
@@ -78,3 +78,4 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 [w2b]: kernel-to-tea-bridge.kb/2026-12-02-006-lean-loop-step.md
 [w3]: kernel-to-tea-bridge.kb/2026-12-02-007-canvas-page.md
 [w2c]: kernel-to-tea-bridge.kb/2026-12-02-008-lean-loop-laws.md
+[w2d]: kernel-to-tea-bridge.kb/2026-12-02-009-lean-trace-exporter.md
