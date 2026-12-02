@@ -62,6 +62,14 @@ theorem Ty.elems_complete : (t : Ty) → (x : t.denote) → x ∈ t.elems
   | .sum _ b, .inr y => by simp [elems, elems_complete b y]
   | .prod a b, (x, y) => by simp [elems, elems_complete a x, elems_complete b y]
 
+/-- `elems` lists exactly `card` values. -/
+theorem _root_.Mealy.Ty.elems_length : (t : Ty) → t.elems.length = t.card
+  | .unit => rfl
+  | .sum a b => by simp [Ty.elems, Ty.card, Ty.elems_length a, Ty.elems_length b]
+  | .prod a b => by
+      simp [Ty.elems, Ty.card, List.length_flatMap, List.map_const',
+        Ty.elems_length a, Ty.elems_length b]
+
 -- TODO: add `vec (n : Nat) (a : Ty)` once the basics work; it is sugar for nested `prod`.
 
 end Mealy

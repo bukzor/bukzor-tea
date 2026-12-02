@@ -137,14 +137,6 @@ theorem decEq_complete {a b : Ty} {m n : Machine a b} (h : m ≈ n) : decEq m n 
   obtain ⟨R, h0, hR⟩ := (bisim_iff_traceEq m n).2 h
   exact decEqLoop_of_bisim R hR _ _ _ (by simpa using h0)
 
-/-- `elems` lists exactly `card` values. -/
-theorem _root_.Mealy.Ty.elems_length : (t : Ty) → t.elems.length = t.card
-  | .unit => rfl
-  | .sum a b => by simp [Ty.elems, Ty.card, Ty.elems_length a, Ty.elems_length b]
-  | .prod a b => by
-      simp [Ty.elems, Ty.card, List.length_flatMap, List.map_const',
-        Ty.elems_length a, Ty.elems_length b]
-
 /-- Widening a filter so that it also accepts one more element of the list
     strictly raises the count. -/
 private theorem countP_lt_of_mono {α : Type} {p q : α → Bool} :
