@@ -52,7 +52,9 @@ If the list below no longer matches the repository, update this section first.
     reproduced through the loop by `decide`, state columns included.
     `Tea/LoopLaws.lean` proves the loop's invariants, and that it is a `loopD`
     around the program's machine, so equivalent programs have equivalent loops.
-    `Data` and the trace exporter are not written.
+    `Tea/Data.lean` and `Tea/Wire.lean` put a typed program on the spec's wire,
+    and the executable `TeaTrace` replays trace files and generates the ones
+    under `/spec/*/traces/` from the loop.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` passes on Lean 4.36.0. Each of the 19 laws agrees on 200
@@ -143,5 +145,7 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 - `lake build`: checks every module and prints the example's trace twice.
   Verified on Lean 4.36.0, 2026-12-02.
 
-- `lake test`: checks every law on random machines and inputs, and fails when
-  one disagrees. Verified on Lean 4.36.0, 2026-12-02.
+- `lake test`: checks every law on random machines and inputs, then replays
+  every trace under `/spec/*/traces/` and checks that the generated ones are
+  what the loop generates now. Fails when any disagrees. Verified on Lean
+  4.36.0, 2026-12-02. `docs/tea.md` says how to regenerate.
