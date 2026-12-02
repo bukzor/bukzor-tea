@@ -2,13 +2,13 @@ import Mealy.Opt
 
 namespace Mealy
 
-namespace Machine
+namespace Term
 
 /-! ### Running example: detect two consecutive ones (docs/background.md)
 
 The state is the previous input. The output is `input AND state`. -/
 
-def twoOnes : Machine .bit .bit :=
+def twoOnes : Term .bit .bit :=
   mealy .bit (Ty.ofBool false) <| Fn.ofFun fun v =>
     (Ty.ofBool (Ty.toBool v.1 && Ty.toBool v.2), v.1)
 
@@ -39,7 +39,7 @@ abbrev eight : Ty :=
 def tick : Fn eight eight := Fn.ofFun fun x =>
   eight.elems.getD ((eight.elems.idxOf x + 1) % eight.card) x
 
-def twoOnesCounted : Machine .bit .bit :=
+def twoOnesCounted : Term .bit .bit :=
   .loopD eight (.inl ()) (twoOnes ∥ .arr tick)
 
 #eval twoOnesCounted.cost CostModel.size
@@ -62,6 +62,6 @@ example : (minimize.run twoOnesCounted).cost CostModel.size
     < twoOnesCounted.cost CostModel.size := by
   decide +kernel
 
-end Machine
+end Term
 
 end Mealy

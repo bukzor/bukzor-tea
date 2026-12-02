@@ -50,16 +50,16 @@ def genFn (a b : Ty) : (size : Nat) → Gen (Fn a b)
 
 /-- `size` bounds the nesting of combinators. Register types have size 1, to
     keep state types tiny. -/
-def genMachine (a b : Ty) : (size : Nat) → Gen (Machine a b)
+def genTerm (a b : Ty) : (size : Nat) → Gen (Term a b)
   | 0 => .arr <$> genFn a b 1
   | n + 1 => Gen.oneOfWithDefault (.arr <$> genFn a b 1) <|
       [.arr <$> genFn a b 1,
-       do let m ← genTy 1; pure (.seq (← genMachine a m n) (← genMachine m b n)),
+       do let m ← genTy 1; pure (.seq (← genTerm a m n) (← genTerm m b n)),
        do let s ← genTy 1
-          pure (.loopD s (← genVal s) (← genMachine (.prod a s) (.prod b s) n))]
+          pure (.loopD s (← genVal s) (← genTerm (.prod a s) (.prod b s) n))]
       ++ (match a, b with
           | .prod a₁ a₂, .prod b₁ b₂ =>
-              [do pure (.par (← genMachine a₁ b₁ n) (← genMachine a₂ b₂ n))]
+              [do pure (.par (← genTerm a₁ b₁ n) (← genTerm a₂ b₂ n))]
           | _, _ => [])
 
 /-- A random encoding `e` of `s` with a left inverse `d`. -/
@@ -73,8 +73,8 @@ def genRetract (s : Ty) : Gen ((t : Ty) × Fn s t × Fn t s) := do
 structure LawCase where
   a : Ty
   b : Ty
-  lhs : Machine a b
-  rhs : Machine a b
+  lhs : Term a b
+  rhs : Term a b
 
 /-- Test a law: on each of `trials` random cases, run both sides on `inputs`
     random input lists of length up to 12. Throws on the first disagreement,
@@ -94,26 +94,26 @@ def checkLaw (name : String) (gen : Gen LawCase) (trials : Nat := 200)
           \n  lhs:   {fmt c.b l}\n  rhs:   {fmt c.b r}"
   IO.println s!"{name}: {trials} cases × {inputs} inputs agree"
 
--- TODO: shrinking for `Machine` (drop a combinator, shrink a state type), so that
+-- TODO: shrinking for `Term` (drop a combinator, shrink a state type), so that
 --       counterexamples come back as small machines.
 
 /-! ## The laws of `Mealy/Laws.lean` -/
 
-open Machine
+open Term
 
 #eval checkLaw "seq_assoc" do
   let (a, b, c, d) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
-  let m ← genMachine a b 2; let n ← genMachine b c 2; let p ← genMachine c d 2
+  let m ← genTerm a b 2; let n ← genTerm b c 2; let p ← genTerm c d 2
   pure ⟨a, d, (m ⟫ n) ⟫ p, m ⟫ (n ⟫ p)⟩
 
 #eval checkLaw "id_seq" do
   let (a, b) := (← genTy 1, ← genTy 1)
-  let m ← genMachine a b 2
+  let m ← genTerm a b 2
   pure ⟨a, b, .arr .id ⟫ m, m⟩
 
 #eval checkLaw "seq_id" do
   let (a, b) := (← genTy 1, ← genTy 1)
-  let m ← genMachine a b 2
+  let m ← genTerm a b 2
   pure ⟨a, b, m ⟫ .arr .id, m⟩
 
 #eval checkLaw "arr_seq_arr" do
@@ -135,29 +135,29 @@ open Machine
 #eval checkLaw "exchange" do
   let (a, b, c) := (← genTy 1, ← genTy 1, ← genTy 1)
   let (a', b', d) := (← genTy 1, ← genTy 1, ← genTy 1)
-  let m ← genMachine a b 1; let m' ← genMachine b c 1
-  let n ← genMachine a' b' 1; let n' ← genMachine b' d 1
+  let m ← genTerm a b 1; let m' ← genTerm b c 1
+  let n ← genTerm a' b' 1; let n' ← genTerm b' d 1
   pure ⟨.prod a a', .prod c d, (m ∥ n) ⟫ (m' ∥ n'), (m ⟫ m') ∥ (n ⟫ n')⟩
 
 #eval checkLaw "par_unit_left" do
   let (a, b) := (← genTy 1, ← genTy 1)
-  let m ← genMachine a b 2
+  let m ← genTerm a b 2
   pure ⟨.prod .unit a, b, (.arr .id ∥ m) ⟫ .arr .snd, .arr .snd ⟫ m⟩
 
 #eval checkLaw "par_unit_right" do
   let (a, b) := (← genTy 1, ← genTy 1)
-  let m ← genMachine a b 2
+  let m ← genTerm a b 2
   pure ⟨.prod a .unit, b, (m ∥ .arr .id) ⟫ .arr .fst, .arr .fst ⟫ m⟩
 
 #eval checkLaw "par_assoc" do
   let (a, b, a', b', c, d) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
-  let m ← genMachine a b 1; let n ← genMachine a' b' 1; let p ← genMachine c d 1
+  let m ← genTerm a b 1; let n ← genTerm a' b' 1; let p ← genTerm c d 1
   pure ⟨.prod (.prod a a') c, .prod b (.prod b' d),
     ((m ∥ n) ∥ p) ⟫ .arr Fn.assocR, .arr Fn.assocR ⟫ (m ∥ (n ∥ p))⟩
 
 #eval checkLaw "par_swap" do
   let (a, b, a', b') := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
-  let m ← genMachine a b 2; let n ← genMachine a' b' 2
+  let m ← genTerm a b 2; let n ← genTerm a' b' 2
   pure ⟨.prod a a', .prod b' b, (m ∥ n) ⟫ .arr Fn.swap, .arr Fn.swap ⟫ (n ∥ m)⟩
 
 #eval checkLaw "swap_swap" do
@@ -166,20 +166,20 @@ open Machine
 
 #eval checkLaw "loop_tighten_left" do
   let (a', a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
-  let h ← genMachine a' a 2; let i ← genVal s
-  let f ← genMachine (.prod a s) (.prod b s) 2
+  let h ← genTerm a' a 2; let i ← genVal s
+  let f ← genTerm (.prod a s) (.prod b s) 2
   pure ⟨a', b, h ⟫ loopD s i f, loopD s i ((h ∥ .arr .id) ⟫ f)⟩
 
 #eval checkLaw "loop_tighten_right" do
   let (a, b, b', s) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
-  let h ← genMachine b b' 2; let i ← genVal s
-  let f ← genMachine (.prod a s) (.prod b s) 2
+  let h ← genTerm b b' 2; let i ← genVal s
+  let f ← genTerm (.prod a s) (.prod b s) 2
   pure ⟨a, b', loopD s i f ⟫ h, loopD s i (f ⟫ (h ∥ .arr .id))⟩
 
 #eval checkLaw "loop_merge" do
   let (a, b, s, t) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
   let i ← genVal s; let j ← genVal t
-  let f ← genMachine (.prod (.prod a s) t) (.prod (.prod b s) t) 2
+  let f ← genTerm (.prod (.prod a s) t) (.prod (.prod b s) t) 2
   pure ⟨a, b, loopD s i (loopD t j f),
     loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR)⟩
 
@@ -204,7 +204,7 @@ open Machine
   let (a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1)
   let ⟨t, e, d⟩ ← genRetract s
   let i ← genVal s
-  let f ← genMachine (.prod a s) (.prod b s) 2
+  let f ← genTerm (.prod a s) (.prod b s) 2
   pure ⟨a, b, loopD s i f,
     loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e))⟩
 

@@ -2,32 +2,32 @@ import Mealy.Semantics
 
 namespace Mealy
 
-namespace Machine
+namespace Term
 
 /-! ## 5. Equivalence
 
 Trace equivalence is the testable definition; bisimulation is the proof technique. -/
 
-def TraceEq {a b : Ty} (m n : Machine a b) : Prop := ∀ xs, m.run xs = n.run xs
+def TraceEq {a b : Ty} (m n : Term a b) : Prop := ∀ xs, m.run xs = n.run xs
 
-instance {a b : Ty} : HasEquiv (Machine a b) := ⟨TraceEq⟩
+instance {a b : Ty} : HasEquiv (Term a b) := ⟨TraceEq⟩
 
-theorem TraceEq.refl {a b : Ty} (m : Machine a b) : m ≈ m := fun _ => rfl
-theorem TraceEq.symm {a b : Ty} {m n : Machine a b} (h : m ≈ n) : n ≈ m :=
+theorem TraceEq.refl {a b : Ty} (m : Term a b) : m ≈ m := fun _ => rfl
+theorem TraceEq.symm {a b : Ty} {m n : Term a b} (h : m ≈ n) : n ≈ m :=
   fun xs => (h xs).symm
-theorem TraceEq.trans {a b : Ty} {m n p : Machine a b} (h₁ : m ≈ n) (h₂ : n ≈ p) : m ≈ p :=
+theorem TraceEq.trans {a b : Ty} {m n p : Term a b} (h₁ : m ≈ n) (h₂ : n ≈ p) : m ≈ p :=
   fun xs => (h₁ xs).trans (h₂ xs)
 
 theorem TraceEq.equivalence {a b : Ty} : Equivalence (@TraceEq a b) :=
   ⟨TraceEq.refl, TraceEq.symm, TraceEq.trans⟩
 
-def Bisim {a b : Ty} (m n : Machine a b) : Prop :=
+def Bisim {a b : Ty} (m n : Term a b) : Prop :=
   ∃ R : m.stateTy.denote → n.stateTy.denote → Prop,
     R m.init n.init ∧
     ∀ sm sn, R sm sn → ∀ x,
       (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2
 
-theorem runFrom_eq_of_bisim {a b : Ty} {m n : Machine a b}
+theorem runFrom_eq_of_bisim {a b : Ty} {m n : Term a b}
     (R : m.stateTy.denote → n.stateTy.denote → Prop)
     (hR : ∀ sm sn, R sm sn → ∀ x,
       (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2) :
@@ -37,17 +37,17 @@ theorem runFrom_eq_of_bisim {a b : Ty} {m n : Machine a b}
       have hx := hR sm sn h x
       simp [runFrom, hx.1, runFrom_eq_of_bisim R hR xs _ _ hx.2]
 
-theorem Bisim.sound {a b : Ty} {m n : Machine a b} : Bisim m n → m ≈ n :=
+theorem Bisim.sound {a b : Ty} {m n : Term a b} : Bisim m n → m ≈ n :=
   fun ⟨R, h0, hR⟩ xs => runFrom_eq_of_bisim R hR xs _ _ h0
 
 /-- Prove `≈` by giving the state of `n` as a function of the state of `m`. -/
-theorem TraceEq.of_map {a b : Ty} {m n : Machine a b}
+theorem TraceEq.of_map {a b : Ty} {m n : Term a b}
     (φ : m.stateTy.denote → n.stateTy.denote) (h0 : n.init = φ m.init)
     (hs : ∀ s x, (m.step x s).1 = (n.step x (φ s)).1 ∧
                  (n.step x (φ s)).2 = φ (m.step x s).2) : m ≈ n :=
   Bisim.sound ⟨fun s t => t = φ s, h0, fun s _ ht x => ht ▸ hs s x⟩
 
-theorem bisim_iff_traceEq {a b : Ty} (m n : Machine a b) : Bisim m n ↔ m ≈ n :=
+theorem bisim_iff_traceEq {a b : Ty} (m n : Term a b) : Bisim m n ↔ m ≈ n :=
   ⟨Bisim.sound, fun h =>
     ⟨fun sm sn => ∀ xs, m.runFrom sm xs = n.runFrom sn xs, h, fun sm sn hR x =>
       ⟨by have := hR [x]; simpa [runFrom] using this,
@@ -55,7 +55,7 @@ theorem bisim_iff_traceEq {a b : Ty} (m n : Machine a b) : Bisim m n ↔ m ≈ n
 
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
-theorem seq_congr {a b c : Ty} {m m' : Machine a b} {n n' : Machine b c}
+theorem seq_congr {a b c : Ty} {m m' : Term a b} {n n' : Term b c}
     (hm : m ≈ m') (hn : n ≈ n') : m ⟫ n ≈ m' ⟫ n' := by
   obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
   obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
@@ -67,7 +67,7 @@ theorem seq_congr {a b c : Ty} {m m' : Machine a b} {n n' : Machine b c}
   rw [← h1.1]
   exact ⟨h2.1, h1.2, h2.2⟩
 
-theorem par_congr {a b c d : Ty} {m m' : Machine a b} {n n' : Machine c d}
+theorem par_congr {a b c d : Ty} {m m' : Term a b} {n n' : Term c d}
     (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' := by
   obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
   obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
@@ -79,8 +79,8 @@ theorem par_congr {a b c d : Ty} {m m' : Machine a b} {n n' : Machine c d}
   rw [h1.1, h2.1]
   exact ⟨rfl, h1.2, h2.2⟩
 
-theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Machine (.prod a s) (.prod b s)}
-    (h : f ≈ f') : Machine.loopD s i f ≈ Machine.loopD s i f' := by
+theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Term (.prod a s) (.prod b s)}
+    (h : f ≈ f') : Term.loopD s i f ≈ Term.loopD s i f' := by
   obtain ⟨R, h0, hS⟩ := (bisim_iff_traceEq _ _).2 h
   refine Bisim.sound ⟨fun s t => s.1 = t.1 ∧ R s.2 t.2, ⟨rfl, h0⟩, ?_⟩
   intro s t hst x
@@ -92,7 +92,7 @@ theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Machine (.prod a s) (.pr
 /-- Explore the pairs of states reachable from the two initial states, one
     round per call, comparing outputs on every input. `fuel` bounds the rounds;
     each round either finds a new pair or stops. -/
-def decEqLoop {a b : Ty} (m n : Machine a b) :
+def decEqLoop {a b : Ty} (m n : Term a b) :
     Nat → (frontier seen : List (m.stateTy.denote × n.stateTy.denote)) → Bool
   | 0, _, _ => true
   | fuel + 1, frontier, seen =>
@@ -105,12 +105,12 @@ def decEqLoop {a b : Ty} (m n : Machine a b) :
 
 /-- Decision procedure for `≈`. Exact, not bounded: there are finitely many
     pairs of states. -/
-def decEq {a b : Ty} (m n : Machine a b) : Bool :=
+def decEq {a b : Ty} (m n : Term a b) : Bool :=
   decEqLoop m n (m.stateTy.card * n.stateTy.card) [(m.init, n.init)] [(m.init, n.init)]
 
 /-- If a bisimulation relates every frontier pair, the loop finds no
     disagreement, whatever its fuel. -/
-theorem decEqLoop_of_bisim {a b : Ty} {m n : Machine a b}
+theorem decEqLoop_of_bisim {a b : Ty} {m n : Term a b}
     (R : m.stateTy.denote → n.stateTy.denote → Prop)
     (hR : ∀ sm sn, R sm sn → ∀ x,
       (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2) :
@@ -133,7 +133,7 @@ theorem decEqLoop_of_bisim {a b : Ty} {m n : Machine a b}
       · next hne => exact absurd (by simpa using fun p hp x hx => (hall p hp x hx).1) hne
 
 /-- Completeness: `decEq` accepts every pair of equivalent machines. -/
-theorem decEq_complete {a b : Ty} {m n : Machine a b} (h : m ≈ n) : decEq m n = true := by
+theorem decEq_complete {a b : Ty} {m n : Term a b} (h : m ≈ n) : decEq m n = true := by
   obtain ⟨R, h0, hR⟩ := (bisim_iff_traceEq m n).2 h
   exact decEqLoop_of_bisim R hR _ _ _ (by simpa using h0)
 
@@ -155,7 +155,7 @@ private theorem countP_lt_of_mono {α : Type} {p q : α → Bool} :
 
 /-- From the pair of states `p`, every input gives equal outputs and leads to a
     pair in `S`. A list on which this holds everywhere is a bisimulation. -/
-def AgreeStep {a b : Ty} (m n : Machine a b) (S : List (m.stateTy.denote × n.stateTy.denote))
+def AgreeStep {a b : Ty} (m n : Term a b) (S : List (m.stateTy.denote × n.stateTy.denote))
     (p : m.stateTy.denote × n.stateTy.denote) : Prop :=
   ∀ x, (m.step x p.1).1 = (n.step x p.2).1 ∧ ((m.step x p.1).2, (n.step x p.2).2) ∈ S
 
@@ -164,7 +164,7 @@ def AgreeStep {a b : Ty} (m n : Machine a b) (S : List (m.stateTy.denote × n.st
     or already satisfies `AgreeStep` within `seen`. The fuel hypothesis says
     the fuel outlasts the rounds: each round adds a pair not seen before, and
     there are only `elems.length` pairs. -/
-theorem decEqLoop_sound {a b : Ty} {m n : Machine a b} :
+theorem decEqLoop_sound {a b : Ty} {m n : Term a b} :
     ∀ fuel frontier seen, decEqLoop m n fuel frontier seen = true →
       (∀ p ∈ seen, p ∈ frontier ∨ AgreeStep m n seen p) →
       (Ty.prod m.stateTy n.stateTy).elems.length <
@@ -236,7 +236,7 @@ theorem decEqLoop_sound {a b : Ty} {m n : Machine a b} :
       · simp at h
 
 /-- Soundness: `decEq` accepts only equivalent machines. -/
-theorem decEq_sound {a b : Ty} {m n : Machine a b} (h : decEq m n = true) : m ≈ n := by
+theorem decEq_sound {a b : Ty} {m n : Term a b} (h : decEq m n = true) : m ≈ n := by
   have hinit := Ty.elems_complete (.prod m.stateTy n.stateTy) (m.init, n.init)
   obtain ⟨S, hS, hcl⟩ := decEqLoop_sound _ _ _ h (fun p hp => .inl hp) (by
     have hpos : 0 < (Ty.prod m.stateTy n.stateTy).elems.countP
@@ -248,9 +248,9 @@ theorem decEq_sound {a b : Ty} {m n : Machine a b} (h : decEq m n = true) : m �
   exact Bisim.sound ⟨fun sm sn => (sm, sn) ∈ S, hS _ (List.mem_singleton_self _),
     fun sm sn hs x => hcl (sm, sn) hs x⟩
 
-theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n :=
+theorem decEq_correct {a b : Ty} (m n : Term a b) : decEq m n = true ↔ m ≈ n :=
   ⟨decEq_sound, decEq_complete⟩
 
-end Machine
+end Term
 
 end Mealy
