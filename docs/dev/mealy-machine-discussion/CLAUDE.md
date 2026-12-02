@@ -35,9 +35,10 @@ If the list below no longer matches the repository, update this section first.
   - Status: `lake build` passes on Lean 4.36.0 (pinned in `lean-toolchain`). It
     prints the example's trace, `0 0 1 0 0 1 1`, for the machine and for its
     normal form, and checks both by `decide`. The laws, the congruence lemmas,
-    `normalize_correct`, `fuseArr` and `decEq_correct` are proved. Still
-    `sorry`: the passes `dropDeadReg` and `minimize`. The exporters are a
-    comment.
+    `normalize_correct`, `fuseArr` and `decEq_correct` are proved. The passes
+    `dropDeadReg` and `minimize` are sound by a `decEq` check on their result,
+    not by a proof of the rewrite. Nothing in the build is `sorry`; the
+    exporters are a comment.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` passes on Lean 4.36.0. Each of the 13 laws agrees on 200
@@ -104,7 +105,14 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 > [!@bukzor] 2026-12-02, sensatim: proceed by small steps, not monolithic work.
 
-1. Write `dropDeadReg` and `minimize` (`gaps.md`).
+> [!DRAFT] agent-authored 2026-12-02, vetoable.
+
+1. Prove `m.minimal ≈ m` directly, so `minimize` no longer pays for a `decEq`
+   check (`docs/decisions.md` D-017).
+2. Make passes cost-aware: `dropDeadReg` can raise `CostModel.size` on a small
+   register (D-016).
+3. Fix the random seed of `lake test`, so a failure reproduces.
+4. Add an example that is not a bit-level circuit, to exercise sums.
 
 ## Commands
 
