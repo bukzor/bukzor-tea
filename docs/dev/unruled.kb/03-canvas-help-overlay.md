@@ -10,8 +10,8 @@ the shader's time, and the page decides what the overlay says.
 help text itself come out of the program as a third output, as `Scene.overlay`
 does in your `app.ts`?
 
-**If you say nothing:** it stays a boolean. The page built in wave 3 can add
-the third output later without changing anything else.
+**If you say nothing:** it stays a boolean. The page built in wave 3 can add the
+third output later without changing anything else.
 
 **Your answer lands in:** the canvas page of the spec.
 

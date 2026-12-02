@@ -58,7 +58,7 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
   - [ ] [the loop as rung 1's combinators][w2c] around the program, proved
         equivalent to `step`, and the invariants
   - [ ] rung 6: the exporter and the generated traces
-- [ ] Wave 3: [the canvas example][w3] in TypeScript on a real page (key-down,
+- [x] Wave 3: [the canvas example][w3] in TypeScript on a real page (key-down,
       frame loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
 

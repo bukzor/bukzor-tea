@@ -8,6 +8,12 @@ before the trace walks a key-down to a drawn frame. The same thing in Python,
 following the spec's names and order, is [`python/tea.py`][tea] (160 lines) and
 [`python/canvas.py`][canvaspy] (64 lines).
 
+**Or start from the running thing:**
+`cd typescript && pnpm install && pnpm page` opens the canvas in Chrome (Space,
+`.`, `r`, `?`), and [`typescript/page/README.md`][page] is written to you as the
+author of `keys.ts`: your `run(command)` filled in, what each part of your app
+becomes, what does not carry over, and what is left for you to do.
+
 **The question:** reading these, do you believe a program written this way
 solves what `keys.ts` leaves undone? If not, what is missing or unconvincing?
 
@@ -26,5 +32,6 @@ replies, so the spec has two: the canvas, and a small "asker" at
 [spec]: ../../../spec/README.md
 [canvas]: ../../../spec/canvas/README.md
 [ask]: ../../../spec/ask/README.md
+[page]: ../../../typescript/page/README.md
 [tea]: ../../../python/tea.py
 [canvaspy]: ../../../python/canvas.py
