@@ -1,14 +1,6 @@
 // The pump: the impure caller of `step`, as spec/README.md states it under "The pump".
 // Each part it calls is supplied by the host, so a browser page and a test differ
-// only in their parts. A page would read like this, its two reconcilers its own
-// (spec/canvas/README.md, "The pump for this program"):
-//
-//     const app = pump(canvas, {
-//       level: () => ({ now: Math.floor(performance.now()) }),
-//       subscriptions: animationFrames(() => app.refresh()),
-//       view: drawUniforms(gpu),
-//     });
-//     // keys.ts: function run(command: Key) { app.dispatch(key(command)); }
+// only in their parts: page/main.ts supplies a page's, test/pump.test.ts fakes.
 import { type Data, equal } from "./data.ts";
 import { type Arrival, type Output, start, step } from "./loop.ts";
 import type { Msg, Program } from "./program.ts";
