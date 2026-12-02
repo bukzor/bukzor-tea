@@ -6,6 +6,10 @@ One plan per item: `<plan>.md` states the goal, the route and the waves, and
 agent. Does not belong: design (`../claims.kb/generalized-mvc.md`), or a plan an
 agent runs inside its own directory with its own sub-agents.
 
+`interaction-policy.md` is the one file here that is no plan: how the
+coordinator directs agents so that it matches the owner, and how that is
+reviewed.
+
 ## Postbox: how a live session is woken
 
 A sub-agent is launched with its handoff file's path. A session that is already
