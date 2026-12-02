@@ -124,11 +124,12 @@ been tested against working code, because there is no working code yet.
 - **Why:** It is not derivable from the four constructors, and adding it would
   complicate every law.
 
-## D-012 One Lake package, three libraries
+## D-012 One Lake package, several libraries
 
 - **Status:** accepted, not implemented
-- **Decision:** Follow `project-factorization.md`: libraries `Mealy` (core),
-  `MealyTest` (Plausible), and `MealyExport` (later). Imports point one way:
+- **Decision:** Follow `project-factorization.md`: libraries `Mealy` (core) and
+  `MealyTest` (Plausible). `MealyExport` joins when an exporter is written
+  (D-013). Imports point one way:
   `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`. The namespace
   is renamed from `MealyKernel` to `Mealy` at the split.
 - **Why:** Lean rejects import cycles, so file boundaries enforce the layering.
