@@ -108,7 +108,7 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
   - `delay s i ∥ delay t j ≈ delay (s × t) (i, j)`
 - `retime`: proved, tested, Lean 4.36.0
   - `delay a v ⟫ arr f ≈ arr f ⟫ delay b (f v)`
-- `retime_mealy`: stated, tested, Lean 4.36.0
+- `retime_mealy`: proved, tested, Lean 4.36.0
   - with `(y, j) = f (v, i)`:
     `delay a v ⟫ mealy s i f ≈ mealy s j f ⟫ delay b y`
 
@@ -118,8 +118,8 @@ is stored (binary, one-hot, a minimized encoding) without changing behavior.
 `retime_mealy` moves a register across a stateful machine in normal form. The
 left side's first step consumes `v`; the right side takes that step ahead of
 time, starting the machine in `j` and the register at `y`. With `s = unit` it is
-`retime`. By `normalize_correct` and congruence it applies to any term, after
-normalizing it.
+`retime` up to `≈`. By `normalize_correct` and congruence it applies to any
+term, after normalizing it.
 
 ## F. Congruence
 
