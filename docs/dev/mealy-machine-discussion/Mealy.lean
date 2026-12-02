@@ -5,3 +5,4 @@ import Mealy.Derived
 import Mealy.Semantics
 import Mealy.Equiv
 import Mealy.Laws
+import Mealy.Normalize
