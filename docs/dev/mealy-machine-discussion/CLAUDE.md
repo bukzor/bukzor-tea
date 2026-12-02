@@ -43,6 +43,13 @@ If the list below no longer matches the repository, update this section first.
     `Mealy/Timing.lean` defines equivalence up to a delay. `Mealy/Export.lean`
     prints a trace as JSON, in a provisional encoding. Nothing in the build is
     `sorry`; the netlist exporters are a comment.
+- `Tea.lean`, `Tea/*.lean`
+  - What: a second library, for the repository's TEA spec (`/spec/README.md`): a
+    ports machine and a TEA program over host types, each a function into
+    `Machine`, with the spec's two examples. `docs/tea.md` maps each definition
+    to its paragraph of the spec. `tea.md` is the plan.
+  - Status: built by `lake build`. The canvas reproduces the spec's hand-written
+    table by `decide`. The loop, `Data` and the trace exporter are not written.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` passes on Lean 4.36.0. Each of the 19 laws agrees on 200
@@ -63,6 +70,7 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tooling.md`: which external tools matter, and which were ruled out.
 - `docs/project-factorization.md`: how the code is split into files and
   libraries, and why.
+- `docs/tea.md`: what each part of the `Tea` library is, in the spec's terms.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 

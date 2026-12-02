@@ -11,7 +11,7 @@ review,
 `Mealy.MachineLaws` and nothing else of the kernel: its programs have host
 types, so nothing finite applies.
 
-- [ ] [ports, a program, and both examples](tea.kb/2026-12-02-001-ports-program.md)
+- [x] [ports, a program, and both examples](tea.kb/2026-12-02-001-ports-program.md)
 - [ ] the loop's `step`, with both hand-written traces reproduced
 - [ ] the loop as combinators around the program, and its invariants
 - [ ] `Data`, the exporter, and generated traces
