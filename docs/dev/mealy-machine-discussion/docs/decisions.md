@@ -128,12 +128,12 @@ been tested against working code, because there is no working code yet.
 
 ## D-012 One Lake package, several libraries
 
-- **Status:** accepted, not implemented
+- **Status:** accepted; the `Mealy` library exists, `MealyTest` does not yet
 - **Decision:** Follow `project-factorization.md`: libraries `Mealy` (core) and
   `MealyTest` (Plausible). `MealyExport` joins when an exporter is written
   (D-013). Imports point one way:
   `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`. The namespace
-  is renamed from `MealyKernel` to `Mealy` at the split.
+  is `Mealy`.
 - **Why:** Lean rejects import cycles, so file boundaries enforce the layering.
   Keeping Plausible out of the core keeps the core dependency-free.
 - **Caveat:** Lake declares dependencies per package, so "the core does not

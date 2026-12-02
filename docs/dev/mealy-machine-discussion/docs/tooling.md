@@ -57,7 +57,7 @@ Two cautions apply to this whole file.
 - Use: optimize a normalized machine at gate level, then check the result
   against the original. It also searches for retimings and state encodings; the
   kernel can state each result (`retime`, `loop_reencode`) but has no search.
-- Needs: an AIGER exporter (sketched in `MealyKernel.lean`, section 10).
+- Needs: an AIGER exporter (sketched in `Mealy/Opt.lean`).
 
 ### egg and egglog
 

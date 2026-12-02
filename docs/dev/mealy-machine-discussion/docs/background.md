@@ -1,7 +1,7 @@
 # Background
 
 The theory the kernel rests on, written as reference. It explains terms used in
-`MealyKernel.lean` and the other docs. It records standard material from general
+`Mealy/` and the other docs. It records standard material from general
 knowledge; the citations at the end were not re-read while writing.
 
 ## 1. Mealy machines

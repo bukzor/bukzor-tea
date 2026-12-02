@@ -1,19 +1,17 @@
 # Laws
 
-A catalog of every theorem stated in `MealyKernel.lean`, with its status. This
-file is the source of truth for status; the Lean file is the source of truth for
-the exact statement.
+A catalog of every theorem stated in `Mealy/`, with its status. This file is the
+source of truth for status; the Lean files are the source of truth for the exact
+statement.
 
 **Every statement type-checks; none has been tested. Every statement except
-`decEq_correct` is proved.** Checked on Lean 4.36.0, 2026-12-02, by
-`lean MealyKernel.lean`, and inside the Lake project by `lake build` (passes)
-and `lake env lean MealyKernel.lean` (prints `"0 0 1 0 0 1 1"` twice). Expect
-some to need correction once they meet a random test, which is the purpose of
-the workflow.
+`decEq_correct` is proved.** Checked on Lean 4.36.0, 2026-12-02, by `lake build`
+(passes; `Mealy/Example.lean` prints `"0 0 1 0 0 1 1"` twice). Expect some to
+need correction once they meet a random test, which is the purpose of the
+workflow.
 
 Branch `wip/mealy-lake-project` holds proofs of further statements for this
-kernel under a different namespace and file layout. That is evidence the
-statements are true, not a status for this file.
+kernel. That is evidence the statements are true, not a status for this file.
 
 ## Status values
 
@@ -163,8 +161,7 @@ Each entry is a law, then what blocks stating it.
 
 ## Adding or changing a law
 
-1. State it as a theorem with `sorry` in the appropriate `Laws/` file (or the
-   Laws section of `MealyKernel.lean` before the split).
+1. State it as a theorem with `sorry` in `Mealy/Laws.lean`.
 2. Add an entry here with status `stated`.
 3. Add a test in the test library and run it. Update the status, with the trial
    count.

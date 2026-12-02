@@ -1,15 +1,28 @@
 # Project Factorization
 
 The plan: one Lake package, with the core split into files that follow the
-dependency order of `MealyKernel.lean`, and a test library beside it. A third
-library for exporters is deferred (decisions.md, D-012, D-013). Lean rejects
-circular imports, so once the layers are separate files the compiler enforces
-the layering.
+dependency order of the layers, and a test library beside it. A third library
+for exporters is deferred (decisions.md, D-012, D-013). Lean rejects circular
+imports, so the compiler enforces the layering.
+
+## Built so far
+
+The `Mealy` library is one file per layer, with the root `Mealy.lean` importing
+them all:
+
+- `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`, `Mealy/Derived.lean`,
+  `Mealy/Semantics.lean`, `Mealy/Equiv.lean`, `Mealy/Laws.lean`,
+  `Mealy/Normalize.lean`, `Mealy/Opt.lean`
+- `Mealy/Example.lean`: the running example `Machine.twoOnes`, with its traces.
+  It is imported by the root, so the build prints the trace twice.
+- `Mealy/Opt.lean` also holds the exporter stubs, as a comment.
+
+The test library and `MealyKernelTest.lean` are not part of the build. The tree
+below is the target, where each of these files splits further.
 
 ## Layout
 
-The namespace is `Mealy`, shortened from `MealyKernel` so import paths read
-better.
+The namespace is `Mealy`.
 
 ```
 mealy/
