@@ -35,8 +35,9 @@ If the list below no longer matches the repository, update this section first.
   - Status: `lake build` passes on Lean 4.36.0 (pinned in `lean-toolchain`). It
     prints the example's trace, `0 0 1 0 0 1 1`, for the machine and for its
     normal form, and checks both by `decide`. The laws, the congruence lemmas,
-    `normalize_correct` and `fuseArr` are proved. Still `sorry`: `decEq_correct`
-    and the passes `dropDeadReg` and `minimize`. The exporters are a comment.
+    `normalize_correct`, `fuseArr` and `decEq_correct` are proved. Still
+    `sorry`: the passes `dropDeadReg` and `minimize`. The exporters are a
+    comment.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` passes on Lean 4.36.0. Each of the 13 laws agrees on 200
@@ -103,9 +104,8 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 > [!@bukzor] 2026-12-02, sensatim: proceed by small steps, not monolithic work.
 
-1. Prove `decEq_correct`, which `Pass.checked` rests on.
+1. State the laws `docs/laws.md` marks as only needing to be written down.
 2. Write `dropDeadReg` and `minimize`.
-3. State the laws `docs/laws.md` marks as only needing to be written down.
 
 ## Commands
 

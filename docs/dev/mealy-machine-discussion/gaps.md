@@ -8,7 +8,7 @@ The kernel builds, its laws are proved and tested. Three things are still owed
 (`CLAUDE.md`, "Next steps"). The units run in sequence: they share
 `docs/laws.md` and one build directory.
 
-- [ ] [prove `decEq_correct`](gaps.kb/2026-12-02-001-deceq-correct.md)
+- [x] [prove `decEq_correct`](gaps.kb/2026-12-02-001-deceq-correct.md)
 - [ ] [state, test and prove the owed laws](gaps.kb/2026-12-02-002-owed-laws.md)
 - [ ] `dropDeadReg` and `minimize`: briefed once the first two report.
 
