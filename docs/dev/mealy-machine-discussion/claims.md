@@ -133,10 +133,11 @@ so a claim that goes stale here misleads its readers there.
   (`states_wellTagged`); and the tags sent over a run are 0, 1, 2, and so on
   (`run_tags`). A tick with no arrival, once nothing is unsent, changes no state
   and sends nothing (`step_none_idle`), so removing one from a run changes no
-  other line (`run_eraseIdx_none`). The loop is `≈` a `loopD` around the
-  program's machine, with step 1 and step 3 as `arr`s and `(nextTag, pending)`
-  as the register (`machine_traceEq_around`), so two programs whose machines are
-  `≈` and whose `onReply` are equal have `≈` loops (`machine_congr`). `Data` is
-  not built -- certified(lake build, Lean 4.36.0, 2026-12-02: passes, no
-  warning; `#print axioms`: the examples none, `Tea/LoopLaws.lean`'s theorems at
-  most `propext`, `Classical.choice`, `Quot.sound`)
+  other line, unless it is the first tick and `init` sends commands
+  (`run_eraseIdx_none`). The loop is `≈` a `loopD` around the program's machine,
+  with step 1 and step 3 as `arr`s and `(nextTag, pending)` as the register
+  (`machine_traceEq_around`), so two programs whose machines are `≈` and whose
+  `onReply` are equal have `≈` loops (`machine_congr`). `Data` is not built --
+  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no warning;
+  `#print axioms`: the examples none, `Tea/LoopLaws.lean`'s theorems at most
+  `propext`, `Classical.choice`, `Quot.sound`)
