@@ -1,6 +1,7 @@
 name = "mealy"
 defaultTargets = ["Mealy", "Tea"]
-testDriver = "MealyTest"
+testDriver = "TeaTrace"
+testDriverArgs = ["test", "../../../spec"]
 
 [[require]]
 name = "plausible"
@@ -15,3 +16,9 @@ name = "MealyTest"
 
 [[lean_lib]]
 name = "Tea"
+
+# `lake test` builds `MealyTest`, which tests the kernel's laws, then runs this.
+[[lean_exe]]
+name = "TeaTrace"
+exeName = "tea-trace"
+needs = ["MealyTest"]
