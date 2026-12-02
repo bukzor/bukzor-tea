@@ -6,3 +6,4 @@ function into the kernel's `Mealy.Machine`. See docs/tea.md.
 Programs here have host types, so nothing finite of the kernel applies: the
 library imports no kernel module but `Mealy.Machine` and `Mealy.MachineLaws`.
 -/
+import Tea.Ports
