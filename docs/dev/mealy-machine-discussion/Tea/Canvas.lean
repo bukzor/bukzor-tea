@@ -1,4 +1,4 @@
-import Tea.Loop
+import Tea.Wire
 
 namespace Tea.Canvas
 
@@ -96,5 +96,26 @@ example :
           (9944, none, true), (9944, some 10046, true),
           (9944, some 10046, false) ] := by
   decide
+
+/-- The canvas on the wire: it accepts `Msg("/key", command)` for its four
+    commands and `{"now": n}` for any integer `n`, and nothing else. -/
+def wire : Wire program where
+  decodeMsg route value := match route, value.head with
+    | "/key", .str "toggle" => some .toggle
+    | "/key", .str "resume" => some .resume
+    | "/key", .str "step" => some .step
+    | "/key", .str "help" => some .help
+    | _, _ => none
+  decodeLevel level := match level.head with
+    | .obj [("now", now)] => match now.head with
+      | .int now => some now
+      | _ => none
+    | _ => none
+  decodeOutcome route _ := nomatch route
+  encodeReq req := nomatch req
+  encodeRoute route := nomatch route
+  encodeSubs subs := .list (subs.map fun .frames => .str "frames")
+  encodeView view := .obj [("time", .int view.time), ("help", .bool view.help)]
+  decodeMsg_reply route := nomatch route
 
 end Tea.Canvas

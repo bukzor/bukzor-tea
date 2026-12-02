@@ -1,4 +1,4 @@
-import Tea.Loop
+import Tea.Wire
 
 namespace Tea.Ask
 
@@ -68,5 +68,34 @@ example :
     ∧ (Loop.states program lines).map (·.pending.map (·.1))
       = [[1], [1, 3], [1], [], [], [], [], []] := by
   decide
+
+/-- The asker on the wire: it accepts an integer on `/ask` and on `/answer`, and
+    the level-input `null`. A doubling is `{"double": n}`, a note `{"log": n}`
+    or `"hello"`. -/
+def wire : Wire program where
+  decodeMsg route value := match route, value.head with
+    | "/ask", .int n => some (.ask n)
+    | "/answer", .int m => some (.answer m)
+    | _, _ => none
+  decodeLevel level := match level.head with
+    | .null => some ()
+    | _ => none
+  decodeOutcome
+    | .answer, value => match value.head with
+      | .int m => some m
+      | _ => none
+  encodeReq
+    | .double n => .obj [("double", .int n)]
+    | .log n => .obj [("log", .int n)]
+    | .hello => .str "hello"
+  encodeRoute
+    | .answer => "/answer"
+  encodeSubs subs := .list (subs.map nofun)
+  encodeView view := .obj [("total", .int view.total)]
+  decodeMsg_reply
+    | .answer, value => by
+      dsimp only
+      generalize value.head = head
+      cases head <;> rfl
 
 end Tea.Ask

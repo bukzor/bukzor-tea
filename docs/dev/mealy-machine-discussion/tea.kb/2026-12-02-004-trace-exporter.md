@@ -87,9 +87,9 @@ under `../../../spec/*/traces/` (commit them by path, as everything else).
 
 ## Steps
 
-- [~] 1. `Tea/Data.lean`: `Data`, its printer
-- [ ] 2. `Tea/Wire.lean`, and a wire beside each program
-- [ ] 3. the exe: replay, in `lake test`
+- [x] 1. `Tea/Data.lean`: `Data`, its printer
+- [x] 2. `Tea/Wire.lean`, and a wire beside each program
+- [~] 3. the exe: replay, in `lake test`
 - [ ] 4. the generator, and the generated traces
 - [ ] 5. the three binding checks
 - [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
