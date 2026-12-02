@@ -1,42 +1,180 @@
 /-
-MealyTest.lean  --  SKELETON. The test library; `lake test` builds it. The
-generators and the harness are `sorry`. See CLAUDE.md.
+MealyTest.lean  --  The test library; `lake test` builds it. Each `#eval` below
+tests one law of `Mealy/Laws.lean` on random cases, and a failing law fails the
+build with a counterexample. See CLAUDE.md.
 -/
 import Mealy
 import Plausible
 
 namespace Mealy
 
+open Plausible
+
 /-! ## 9. Property testing
 
 Laws quantify over typed terms, so generators are indexed by the types. -/
 
-open Plausible in
-def genVal (t : Ty) : Gen t.denote := sorry
-open Plausible in
-def genFn (a b : Ty) (size : Nat) : Gen (Fn a b) := sorry
-open Plausible in
-def genMachine (a b : Ty) (size : Nat) : Gen (Machine a b) := sorry   -- keep state types tiny
-open Plausible in
-def genTy (size : Nat) : Gen Ty := sorry
+def genVal (t : Ty) : Gen t.denote :=
+  Gen.oneOfWithDefault (pure default) (t.elems.map pure)
 
-/-- Existential package so a random test can pick the types too. -/
-structure SomeMachine where
+/-- `size` bounds the nesting depth. At size 1 a type has at most 4 values. -/
+def genTy : (size : Nat) → Gen Ty
+  | 0 => Gen.oneOfWithDefault (pure .unit) [pure .unit, pure .bit]
+  | n + 1 => Gen.oneOfWithDefault (pure .unit)
+      [pure .unit, pure .bit,
+       do pure (.sum (← genTy n) (← genTy n)),
+       do pure (.prod (← genTy n) (← genTy n))]
+
+/-- A uniformly random function, as a table over `a.elems`. -/
+def genTable (a b : Ty) : Gen (a.denote → b.denote) := do
+  let table := a.elems.zip (← a.elems.mapM fun _ => genVal b)
+  pure fun x => ((table.find? (·.1 == x)).map (·.2)).getD default
+
+/-- `size` bounds the nesting of `comp`, `pair`, and `case` above the leaves,
+    which are random tables built by `Fn.ofFun`. -/
+def genFn (a b : Ty) : (size : Nat) → Gen (Fn a b)
+  | 0 => Fn.ofFun <$> genTable a b
+  | n + 1 => Gen.oneOfWithDefault (Fn.ofFun <$> genTable a b) <|
+      [Fn.ofFun <$> genTable a b,
+       do let m ← genTy 1; pure (.comp (← genFn a m n) (← genFn m b n))]
+      ++ (match b with
+          | .unit => [pure .drop]
+          | .sum b₁ b₂ => [do pure (.comp (← genFn a b₁ n) .inl),
+                           do pure (.comp (← genFn a b₂ n) .inr)]
+          | .prod b₁ b₂ => [do pure (.pair (← genFn a b₁ n) (← genFn a b₂ n))])
+      ++ (match a with
+          | .unit => []
+          | .sum a₁ a₂ => [do pure (.case (← genFn a₁ b n) (← genFn a₂ b n))]
+          | .prod a₁ a₂ => [do pure (.comp .fst (← genFn a₁ b n)),
+                            do pure (.comp .snd (← genFn a₂ b n))])
+
+/-- `size` bounds the nesting of combinators. Register types have size 1, to
+    keep state types tiny. -/
+def genMachine (a b : Ty) : (size : Nat) → Gen (Machine a b)
+  | 0 => .arr <$> genFn a b 1
+  | n + 1 => Gen.oneOfWithDefault (.arr <$> genFn a b 1) <|
+      [.arr <$> genFn a b 1,
+       do let m ← genTy 1; pure (.seq (← genMachine a m n) (← genMachine m b n)),
+       do let s ← genTy 1
+          pure (.loopD s (← genVal s) (← genMachine (.prod a s) (.prod b s) n))]
+      ++ (match a, b with
+          | .prod a₁ a₂, .prod b₁ b₂ =>
+              [do pure (.par (← genMachine a₁ b₁ n) (← genMachine a₂ b₂ n))]
+          | _, _ => [])
+
+/-- A random encoding `e` of `s` with a left inverse `d`. -/
+def genRetract (s : Ty) : Gen ((t : Ty) × Fn s t × Fn t s) := do
+  let u ← genTy 1
+  Gen.oneOfWithDefault (pure ⟨s, .id, .id⟩)
+    [do pure ⟨.sum s u, .inl, .case .id (← genFn u s 1)⟩,
+     do pure ⟨.prod s u, .pair .id (← genFn s u 1), .fst⟩]
+
+/-- One random instance of a law: its two sides, at the types it chose. -/
+structure LawCase where
   a : Ty
   b : Ty
-  m : Machine a b
+  lhs : Machine a b
+  rhs : Machine a b
 
-/-- Bounded check: do two machines agree on every input of length <= `k`? -/
-def agreeUpTo {a b : Ty} (m n : Machine a b) (k : Nat) : Bool := sorry
-
-/-- Test a candidate law: generate a term, apply both sides, compare traces. -/
-def checkLaw (lhs rhs : SomeMachine → Option SomeMachine) (trials : Nat := 200) : IO Bool := sorry
-
--- Example of intended use (uncomment when generators exist):
--- #eval checkLaw (fun ⟨_, _, m⟩ => some ⟨_, _, .arr .id ⟫ m⟩) (fun x => some x)
--- #eval checkLaw (fun ⟨_, _, m⟩ => some ⟨_, _, m.normalize⟩)   (fun x => some x)
+/-- Test a law: on each of `trials` random cases, run both sides on `inputs`
+    random input lists of length up to 12. Throws on the first disagreement,
+    which fails the build of an `#eval`. -/
+def checkLaw (name : String) (gen : Gen LawCase) (trials : Nat := 200)
+    (inputs : Nat := 4) : IO Unit := do
+  for trial in [0:trials] do
+    let c ← Gen.run gen 0
+    for _ in [0:inputs] do
+      let xs ← Gen.run (do
+        let len ← Gen.choose Nat 0 12 (by decide)
+        (List.range len).mapM fun _ => genVal c.a) 0
+      let (l, r) := (c.lhs.run xs, c.rhs.run xs)
+      unless l == r do
+        let fmt (t : Ty) (vs : List t.denote) := " ".intercalate (vs.map (Ty.render t))
+        throw <| IO.userError s!"{name} failed on trial {trial}\n  input: {fmt c.a xs}\
+          \n  lhs:   {fmt c.b l}\n  rhs:   {fmt c.b r}"
+  IO.println s!"{name}: {trials} cases × {inputs} inputs agree"
 
 -- TODO: shrinking for `Machine` (drop a combinator, shrink a state type), so that
 --       counterexamples come back as small machines.
+
+/-! ## The laws of `Mealy/Laws.lean` -/
+
+open Machine
+
+#eval checkLaw "seq_assoc" do
+  let (a, b, c, d) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let m ← genMachine a b 2; let n ← genMachine b c 2; let p ← genMachine c d 2
+  pure ⟨a, d, (m ⟫ n) ⟫ p, m ⟫ (n ⟫ p)⟩
+
+#eval checkLaw "id_seq" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  let m ← genMachine a b 2
+  pure ⟨a, b, .arr .id ⟫ m, m⟩
+
+#eval checkLaw "seq_id" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  let m ← genMachine a b 2
+  pure ⟨a, b, m ⟫ .arr .id, m⟩
+
+#eval checkLaw "arr_seq_arr" do
+  let (a, b, c) := (← genTy 1, ← genTy 1, ← genTy 1)
+  let f ← genFn a b 2; let g ← genFn b c 2
+  pure ⟨a, c, .arr f ⟫ .arr g, .arr (.comp f g)⟩
+
+#eval checkLaw "arr_par_arr" do
+  let (a, b, c, d) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let f ← genFn a b 2; let g ← genFn c d 2
+  pure ⟨.prod a c, .prod b d, .arr f ∥ .arr g, .arr (Fn.prodMap f g)⟩
+
+-- The hypothesis `f.eval = g.eval` holds by `Fn.eval_ofFun`.
+#eval checkLaw "arr_ext" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  let f ← genFn a b 2
+  pure ⟨a, b, .arr f, .arr (Fn.ofFun f.eval)⟩
+
+#eval checkLaw "exchange" do
+  let (a, b, c) := (← genTy 1, ← genTy 1, ← genTy 1)
+  let (a', b', d) := (← genTy 1, ← genTy 1, ← genTy 1)
+  let m ← genMachine a b 1; let m' ← genMachine b c 1
+  let n ← genMachine a' b' 1; let n' ← genMachine b' d 1
+  pure ⟨.prod a a', .prod c d, (m ∥ n) ⟫ (m' ∥ n'), (m ⟫ m') ∥ (n ⟫ n')⟩
+
+#eval checkLaw "loop_tighten_left" do
+  let (a', a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let h ← genMachine a' a 2; let i ← genVal s
+  let f ← genMachine (.prod a s) (.prod b s) 2
+  pure ⟨a', b, h ⟫ loopD s i f, loopD s i ((h ∥ .arr .id) ⟫ f)⟩
+
+#eval checkLaw "loop_tighten_right" do
+  let (a, b, b', s) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let h ← genMachine b b' 2; let i ← genVal s
+  let f ← genMachine (.prod a s) (.prod b s) 2
+  pure ⟨a, b', loopD s i f ⟫ h, loopD s i (f ⟫ (h ∥ .arr .id))⟩
+
+#eval checkLaw "loop_merge" do
+  let (a, b, s, t) := (← genTy 1, ← genTy 1, ← genTy 1, ← genTy 1)
+  let i ← genVal s; let j ← genVal t
+  let f ← genMachine (.prod (.prod a s) t) (.prod (.prod b s) t) 2
+  pure ⟨a, b, loopD s i (loopD t j f),
+    loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR)⟩
+
+#eval checkLaw "delay_par_delay" do
+  let (s, t) := (← genTy 1, ← genTy 1)
+  let i ← genVal s; let j ← genVal t
+  pure ⟨.prod s t, .prod s t, delay s i ∥ delay t j, delay (.prod s t) (i, j)⟩
+
+#eval checkLaw "retime" do
+  let (a, b) := (← genTy 1, ← genTy 1)
+  let f ← genFn a b 2; let v ← genVal a
+  pure ⟨a, b, delay a v ⟫ .arr f, .arr f ⟫ delay b (f.eval v)⟩
+
+-- The hypothesis `d.eval (e.eval x) = x` holds by construction in `genRetract`.
+#eval checkLaw "loop_reencode" do
+  let (a, b, s) := (← genTy 1, ← genTy 1, ← genTy 1)
+  let ⟨t, e, d⟩ ← genRetract s
+  let i ← genVal s
+  let f ← genMachine (.prod a s) (.prod b s) 2
+  pure ⟨a, b, loopD s i f,
+    loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e))⟩
 
 end Mealy
