@@ -18,9 +18,6 @@ at most 2 (`exchange`: 1), and pure functions have depth at most 2 above random
 tables. Each run draws fresh cases, and Lake reruns the tests only when
 `MealyTest.lean` or a module it imports changes.
 
-Branch `wip/mealy-lake-project` holds proofs of further statements for this
-kernel. That is evidence the statements are true, not a status for this file.
-
 ## Status values
 
 - **stated**: written as a theorem with `sorry`. May not type-check.

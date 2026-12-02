@@ -23,9 +23,9 @@ copies them.
 
 ## The branch
 
-- The destination is branch `wip/mealy-lake-project`, read with
-  `git show wip/mealy-lake-project:./PATH` (run from this project's directory).
-  Never check the branch out, merge it, or cherry-pick from it.
+- The destination is branch `merged/mealy-lake-project`, read with
+  `git show merged/mealy-lake-project:./PATH` (run from this project's
+  directory). Never check the branch out, merge it, or cherry-pick from it.
 - Where `main` and the branch differ in a name or a statement, `main` wins: it
   is the reviewed text. Record a difference worth a ruling in Open Questions.
 - Never weaken a statement silently, never add an axiom (rule 4 of

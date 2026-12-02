@@ -169,8 +169,8 @@ been tested against working code, because there is no working code yet.
 - **Rejected:** keeping `bit` and making the primitive operations a parameter of
   `Fn`. It threads a parameter through every signature to buy what sums give
   without one.
-- **Evidence:** branch `wip/mealy-lake-project` builds this kernel on Lean
-  4.36.0 and proves `eval_ofFun` and every law in `laws.md` sections A to F.
+- **Evidence:** the kernel builds on Lean 4.36.0 with `eval_ofFun` and every law
+  in `laws.md` sections A to F proved.
 - **Revisit if:** arithmetic on wide words makes table-shaped terms too large;
   primitive operations would then earn their parameter.
 

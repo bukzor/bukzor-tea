@@ -1,7 +1,7 @@
 # Convergence on the proved kernel
 
 > [!@bukzor] 2026-12-02, sensatim: the destination is the state of
-> `wip/mealy-lake-project`; get there by small steps, not monolithic work.
+> `merged/mealy-lake-project`; get there by small steps, not monolithic work.
 
 > [!DRAFT] the route below is agent-authored 2026-12-02, vetoable.
 
@@ -48,7 +48,7 @@ Not in this plan:
 ## Success criteria
 
 - `lake build` and `lake test` pass on the pinned toolchain.
-- `git diff wip/mealy-lake-project -- Mealy/ Mealy.lean` shows only differences
-  a handoff file accounts for.
+- `git diff merged/mealy-lake-project -- Mealy/ Mealy.lean` shows only
+  differences a handoff file accounts for.
 - Every law's status in `docs/laws.md` matches what was run.
 - `prettier --prose-wrap always --check` passes on every `.md` here.

@@ -43,10 +43,6 @@ If the list below no longer matches the repository, update this section first.
     random cases of 4 inputs each. The random seed is not fixed, so a failure
     may not reproduce on rerun.
 
-Branch `wip/mealy-lake-project` is where this layout and these proofs were first
-worked out. `convergence.md` records how `main` reached it and where the two
-still differ.
-
 ## Where to look
 
 - `docs/decisions.md`: why it is designed this way; what is settled and what is
@@ -105,8 +101,7 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 ## Next steps, in order
 
-> [!@bukzor] 2026-12-02, sensatim: the destination is the state of
-> `wip/mealy-lake-project`; get there by small steps, not monolithic work.
+> [!@bukzor] 2026-12-02, sensatim: proceed by small steps, not monolithic work.
 
 1. Prove `decEq_correct`, which `Pass.checked` rests on.
 2. Write `dropDeadReg` and `minimize`.
