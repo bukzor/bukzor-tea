@@ -182,6 +182,7 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
   - `m.dropDead ≈ m`: the soundness of `dropDeadReg`
 - `Pass.checked` (`sound` field): proved, Lean 4.36.0
   - `(if decEq (f m) m then f m else m) ≈ m`
+  - `minimize` is `Pass.checked Machine.minimal`, so this is its soundness
 
 ---
 
@@ -193,8 +194,10 @@ Each entry is a law, then what blocks stating it.
   - Shifts timing; needs the relation in decisions.md O-001.
 - `registered` is `m` delayed by one step
   - Same.
-- Minimization preserves `≈`
-  - Needs `minimize` defined.
+- `m.minimal ≈ m` for every `m`
+  - Nothing blocks it; `minimize` does not need it, since it checks each result
+    with `decEq`. Stating it is the first step toward a direct proof that drops
+    the check.
 
 ## Adding or changing a law
 

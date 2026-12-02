@@ -212,6 +212,32 @@ been tested against working code, because there is no working code yet.
 - **Cost of the check:** each `loopD` costs one `decEq`, which explores pairs of
   states of the loop and of the candidate.
 
+## D-017 `minimize` is `Pass.checked` around the minimal machine
+
+> [!DRAFT] agent-authored 2026-12-02, vetoable.
+
+- **Status:** accepted
+- **Decision:** `Machine.minimal m` finds the states reachable from `m.init`,
+  refines them by partition refinement into the coarsest partition the step
+  function respects, and builds one `mealy` whose state code is `Ty.enum k`, a
+  `k`-fold `sum` of `unit` for `k` classes. `minimize` is
+  `Pass.checked Machine.minimal`.
+- **Why:** The rewrite replaces the whole machine with one normal form, so there
+  is one rewritten node and a check per node would buy nothing. Soundness is
+  `decEq_correct`; because `decEq` is complete, a correct `minimal` is never
+  refused.
+- **Does not catch:**
+  - Cost. The result's step function is an `Fn.ofFun` table over input and
+    class, so a machine whose factored terms are smaller than that table gets
+    dearer. The pass does not consult a cost model, and it is never a default
+    step (D-009).
+  - Function size. The result aims at fewest states, not smallest `Fn.size`.
+  - A wrong `minimal`. Nothing proves it minimal or equivalent; if `decEq`
+    refuses it, the pass returns `m` unchanged, without notice.
+- **Cost of running it:** `minimal` enumerates every state reached and every
+  input in each refinement round; the check explores pairs of states of `m` and
+  of the result.
+
 ---
 
 ## Open questions
