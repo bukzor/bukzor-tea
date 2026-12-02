@@ -3,7 +3,8 @@
 2026-12-02. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
 P_LANG, MC_TOOLS, ROLLBACK, SANS_IO) have not been checked against sources. The
 facts about the sibling efforts (SIBLING_WORK) were read from their prose in
-`docs/dev/`, not run.
+`docs/dev/` and, for the Lean kernel, from the definitions in
+`mealy-machine-discussion/Mealy/`. Nothing in them was run.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, shaders (listed
@@ -257,7 +258,8 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     kernel-term: seq, par and a feedback register are the kernel's four
     combinators, and the group normalizes to one register around one pure
     function. The kernel is the lockstep layer's proved core, and nothing in it
-    is the interleaved layer's.
+    is the interleaved layer's: `seq` and `par` advance both parts within one
+    tick (KERNEL_SYNC).
   - CYCLE_UNWRITABLE+ <- LOCKSTEP KERNEL_FEEDBACK: define lockstep feedback as a
     single form that includes the register, as the kernel does, so a cycle
     without delay cannot be written. LOCKSTEP's "any cycle is delayed one tick"
@@ -272,10 +274,38 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
     state which part of a component the kernel can carry (a finite control
     skeleton, with the unbounded data outside it) and which proofs survive the
     split.
-  - SOUND_PASSES+ <- KERNEL_AS_LOCKSTEP KERNEL_PASS: an optimizer pass over
-    lockstep components carries a proof that it preserves TRACE_EQUIV, because
-    it is a kernel pass. This is stronger than the sampled conformance of
-    TRACE_EQUIV, and available to the kernel-term fragment only.
+  - SOUND_PASSES+ <- KERNEL_AS_LOCKSTEP KERNEL_PASS KERNEL_DECEQ: an optimizer
+    pass over lockstep components carries a proof that it preserves TRACE_EQUIV,
+    because it is a kernel pass. This is stronger than the sampled conformance
+    of TRACE_EQUIV, and available to the kernel-term fragment only. An external
+    optimizer joins by having its result confirmed by the kernel's equivalence
+    checker, which is feasible only for components of small state, and whose own
+    correctness theorem is still unproved.
+  - SUBSTITUTION+ <- KERNEL_CONGRUENCE TRACE_EQUIV: in the kernel fragment,
+    replacing a component by a TRACE_EQUIV one, anywhere inside a lockstep
+    composition, preserves the composition's TRACE_EQUIV. A component is then
+    checked once and holds in every lockstep context. Nothing here shows the
+    same for interleaved composition (INTERLEAVED_AS_SCHEDULED).
+  - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EDGE_AS_OPTION INTERLEAVED: can
+    interleaved composition be written as a kernel-term? The sketch: components
+    sit in a lockstep `par`, each edge port is a sum (EDGE_AS_OPTION), and an
+    extra scheduler input chooses which component sees its edge-input on a tick
+    and which sees an absence. TRACE_EQUIV, which quantifies over every input
+    sequence, then quantifies over every schedule, as IOA's interleaving
+    semantics does. An answer would be a two-component example written this way,
+    with the commutation law of two independent components proved.
+  - CAUSAL_PREFIX+ <- REPLAY_TRACE KERNEL_CAUSAL: the kernel proves that one
+    output is produced per input and that the first k outputs depend only on the
+    first k inputs. For a replay-trace this means one record per step-fn call,
+    and that a recorded prefix fixes the outputs of that prefix, so a trace can
+    be checked incrementally and a divergence located at its first differing
+    record.
+  - TIMING_RELATIONS?: TRACE_EQUIV equates traces tick by tick. CONVERGE lets a
+    runtime skip intermediate level-output values, and a registered output
+    arrives a tick late, so neither is a TRACE_EQUIV. The kernel lists a
+    delay-shifted equivalence as open (KERNEL_TIMING). An answer would define
+    the coarser relation (equality after dropping skipped or repeated level
+    values) and show it is a congruence for lockstep composition.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them -- ontology:
   proof-of-existence
@@ -349,9 +379,14 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
   - SPEC_RESOURCE: hypothesis 10 in `design-space-exploration.md`: the spec has
     no term for a resource, and a closure-holding factory leaks it, whereas a
     subscription can own it
-  - KERNEL_CORE: `mealy-machine-discussion/docs/decisions.md` D-002, D-003: the
-    kernel's terms are built from `arr`, `seq`, `par` and `loopD`, and every
-    term normalizes to one `loopD` around one `arr`
+  - KERNEL_CORE: `mealy-machine-discussion/docs/decisions.md` D-002, D-003 and
+    `Mealy/Term.lean`: the kernel's terms are built from `arr`, `seq`, `par` and
+    `loopD`, and every term normalizes to one `loopD` around one `arr`
+    (`normalize_correct`, proved, `Mealy/Normalize.lean`)
+  - KERNEL_SYNC: `Mealy/Semantics.lean`: one `step` takes an input and a state
+    and returns an output and a next state. `seq` feeds the first part's output
+    to the second within the same tick, and `par` advances both parts on every
+    tick, so the kernel has synchronous composition only
   - KERNEL_FEEDBACK: D-003: there is no bare `loop` or `delay`; delay is `loopD`
     around a swap, so a combinational cycle cannot be written and the semantics
     needs no fixpoint
@@ -363,5 +398,19 @@ facts about the sibling efforts (SIBLING_WORK) were read from their prose in
   - KERNEL_EQUIV: D-007: equality of machines is trace equivalence, for every
     input list, with bisimulation as a proof technique
   - KERNEL_PASS: D-010: an optimizer pass bundles a rewrite with a proof that it
-    preserves trace equivalence. `CLAUDE.md` reports `normalize_correct` and the
-    laws as proved on Lean 4.36.0; that was not re-run here.
+    preserves trace equivalence (`Mealy/Opt.lean`). `docs/laws.md` reports every
+    law but `decEq_correct` as proved on Lean 4.36.0; `lake build` was not run
+    here.
+  - KERNEL_CONGRUENCE: `Mealy/Equiv.lean`: trace equivalence is an equivalence
+    relation and a congruence for `seq`, `par` and `loopD`, proved through
+    bisimulation (`bisim_iff_traceEq`)
+  - KERNEL_CAUSAL: `Mealy/Semantics.lean`: `run_length`, one output per input,
+    and `run_causal`, equal input prefixes give equal output prefixes, are
+    proved
+  - KERNEL_DECEQ: `Mealy/Equiv.lean`: `decEq` decides trace equivalence by
+    exploring reachable pairs of states, with a fuel bound of the product of the
+    two state sizes. Its correctness theorem `decEq_correct` is `sorry`, and
+    `Pass.checked` rests on it
+  - KERNEL_TIMING: `docs/decisions.md` O-001: equivalence that shifts timing, as
+    Moore/Mealy conversion and registered outputs do, needs a second relation
+    and is open
