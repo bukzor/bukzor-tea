@@ -93,6 +93,16 @@ theorem loop_reencode (e : S → T) (d : T → S) (hd : ∀ x, d (e x) = x)
 def delay (S : Type) (i : S) : Machine S S :=
   loopD S i (arr fun x => (x.2, x.1))
 
+theorem runFrom_delay (i s : S) (xs : List S) :
+    (delay S i).runFrom (s, ()) xs = (s :: xs).dropLast := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [runFrom, List.dropLast_cons_cons]; exact congrArg _ (ih _)
+
+theorem run_delay (i : S) (xs : List S) : (delay S i).run xs = (i :: xs).dropLast :=
+  runFrom_delay i i xs
+
 def mealy (S : Type) (i : S) (f : A × S → B × S) : Machine A B :=
   loopD S i (arr f)
 

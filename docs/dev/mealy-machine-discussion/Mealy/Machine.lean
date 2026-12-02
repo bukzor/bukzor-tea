@@ -102,12 +102,29 @@ matching case of `Term.step`, so a term denotes their composite. -/
 def arr (f : I → O) : Machine I O :=
   ⟨Unit, (), fun x _ => (f x, ())⟩
 
+theorem run_arr (f : I → O) (xs : List I) : (arr f).run xs = xs.map f := by
+  unfold run
+  generalize (arr f).init = s
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp only [runFrom, List.map]; exact congrArg _ ih
+
 /-- Run `M`, feed its output to `N` within the same tick. -/
 def seq {A B C : Type} (M : Machine A B) (N : Machine B C) : Machine A C :=
   ⟨M.State × N.State, (M.init, N.init), fun x st =>
     let r := M.step x st.1
     let q := N.step r.1 st.2
     (q.1, (r.2, q.2))⟩
+
+theorem runFrom_seq {A B C : Type} (M : Machine A B) (N : Machine B C)
+    (s : M.State) (t : N.State) (xs : List A) :
+    (M.seq N).runFrom (s, t) xs = N.runFrom t (M.runFrom s xs) := by
+  induction xs generalizing s t with
+  | nil => rfl
+  | cons x xs ih => simp only [runFrom]; exact congrArg _ (ih _ _)
+
+theorem run_seq {A B C : Type} (M : Machine A B) (N : Machine B C) (xs : List A) :
+    (M.seq N).run xs = N.run (M.run xs) := runFrom_seq M N _ _ xs
 
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
@@ -129,6 +146,19 @@ def par {A B C D : Type} (M : Machine A B) (N : Machine C D) : Machine (A × C) 
     let r := M.step x.1 st.1
     let q := N.step x.2 st.2
     ((r.1, q.1), (r.2, q.2))⟩
+
+theorem runFrom_par {A B C D : Type} (M : Machine A B) (N : Machine C D)
+    (s : M.State) (t : N.State) (xs : List (A × C)) :
+    (M.par N).runFrom (s, t) xs
+      = (M.runFrom s (xs.map Prod.fst)).zip (N.runFrom t (xs.map Prod.snd)) := by
+  induction xs generalizing s t with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [runFrom, List.map, List.zip_cons_cons]; exact congrArg _ (ih _ _)
+
+theorem run_par {A B C D : Type} (M : Machine A B) (N : Machine C D) (xs : List (A × C)) :
+    (M.par N).run xs = (M.run (xs.map Prod.fst)).zip (N.run (xs.map Prod.snd)) :=
+  runFrom_par M N _ _ xs
 
 theorem par_congr {A B C D : Type} {M M' : Machine A B} {N N' : Machine C D}
     (hm : M ≈ M') (hn : N ≈ N') : M.par N ≈ M'.par N' := by
