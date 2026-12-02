@@ -49,8 +49,10 @@ If the list below no longer matches the repository, update this section first.
     into `Machine`, with the spec's two examples. `docs/tea.md` maps each
     definition to its paragraph of the spec. `tea.md` is the plan.
   - Status: built by `lake build`. Both of the spec's hand-written tables are
-    reproduced through the loop by `decide`, state columns included. The loop's
-    theorems, `Data` and the trace exporter are not written.
+    reproduced through the loop by `decide`, state columns included.
+    `Tea/LoopLaws.lean` proves the loop's invariants, and that it is a `loopD`
+    around the program's machine, so equivalent programs have equivalent loops.
+    `Data` and the trace exporter are not written.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` passes on Lean 4.36.0. Each of the 19 laws agrees on 200
