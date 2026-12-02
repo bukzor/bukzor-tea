@@ -312,7 +312,14 @@ def TraceEq {a b : Ty} (m n : Machine a b) : Prop := ∀ xs, m.run xs = n.run xs
 
 instance {a b : Ty} : HasEquiv (Machine a b) := ⟨TraceEq⟩
 
-theorem TraceEq.equivalence {a b : Ty} : Equivalence (@TraceEq a b) := sorry
+theorem TraceEq.refl {a b : Ty} (m : Machine a b) : m ≈ m := fun _ => rfl
+theorem TraceEq.symm {a b : Ty} {m n : Machine a b} (h : m ≈ n) : n ≈ m :=
+  fun xs => (h xs).symm
+theorem TraceEq.trans {a b : Ty} {m n p : Machine a b} (h₁ : m ≈ n) (h₂ : n ≈ p) : m ≈ p :=
+  fun xs => (h₁ xs).trans (h₂ xs)
+
+theorem TraceEq.equivalence {a b : Ty} : Equivalence (@TraceEq a b) :=
+  ⟨TraceEq.refl, TraceEq.symm, TraceEq.trans⟩
 
 def Bisim {a b : Ty} (m n : Machine a b) : Prop :=
   ∃ R : m.stateTy.denote → n.stateTy.denote → Prop,
@@ -320,7 +327,31 @@ def Bisim {a b : Ty} (m n : Machine a b) : Prop :=
     ∀ sm sn, R sm sn → ∀ x,
       (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2
 
-theorem bisim_iff_traceEq {a b : Ty} (m n : Machine a b) : Bisim m n ↔ m ≈ n := sorry
+theorem runFrom_eq_of_bisim {a b : Ty} {m n : Machine a b}
+    (R : m.stateTy.denote → n.stateTy.denote → Prop)
+    (hR : ∀ sm sn, R sm sn → ∀ x,
+      (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2) :
+    ∀ xs sm sn, R sm sn → m.runFrom sm xs = n.runFrom sn xs
+  | [], _, _, _ => rfl
+  | x :: xs, sm, sn, h => by
+      have hx := hR sm sn h x
+      simp [runFrom, hx.1, runFrom_eq_of_bisim R hR xs _ _ hx.2]
+
+theorem Bisim.sound {a b : Ty} {m n : Machine a b} : Bisim m n → m ≈ n :=
+  fun ⟨R, h0, hR⟩ xs => runFrom_eq_of_bisim R hR xs _ _ h0
+
+/-- Prove `≈` by giving the state of `n` as a function of the state of `m`. -/
+theorem TraceEq.of_map {a b : Ty} {m n : Machine a b}
+    (φ : m.stateTy.denote → n.stateTy.denote) (h0 : n.init = φ m.init)
+    (hs : ∀ s x, (m.step x s).1 = (n.step x (φ s)).1 ∧
+                 (n.step x (φ s)).2 = φ (m.step x s).2) : m ≈ n :=
+  Bisim.sound ⟨fun s t => t = φ s, h0, fun s _ ht x => ht ▸ hs s x⟩
+
+theorem bisim_iff_traceEq {a b : Ty} (m n : Machine a b) : Bisim m n ↔ m ≈ n :=
+  ⟨Bisim.sound, fun h =>
+    ⟨fun sm sn => ∀ xs, m.runFrom sm xs = n.runFrom sn xs, h, fun sm sn hR x =>
+      ⟨by have := hR [x]; simpa [runFrom] using this,
+       fun xs => by have := hR (x :: xs); simp [runFrom] at this; exact this.2⟩⟩⟩
 
 /-- Congruence: equivalent parts may be swapped inside any context.
     Needed before any rewrite can be applied under a combinator. -/
