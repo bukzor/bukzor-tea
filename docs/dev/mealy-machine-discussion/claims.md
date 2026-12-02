@@ -83,13 +83,15 @@ so a claim that goes stale here misleads its readers there.
   `Delayed 0` is `≈` (`delayed_zero_iff`, proved). Delays add (`Delayed.trans`),
   and `≈` on either side is absorbed (`Delayed.of_traceEq_left`,
   `Delayed.of_traceEq_right`), and a machine followed by a one-tick register is
-  it delayed by 1 (`Delayed.seq_delay`), all proved. It is a congruence for
-  `seq` with the second machine delayed (`Delayed.seq_right`), for `seq` into
-  `arr` with the first delayed (`Delayed.seq_left_arr`), and for `par` with both
-  sides delayed alike (`Delayed.par`), all proved. It is not one for `seq` into
-  a stateful machine with the first delayed (`Delayed.seq_left_counterexample`),
-  nor for `loopD` (`Delayed.loopD_counterexample`), both proved counterexamples
-  -- certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
+  it delayed by 1 (`Delayed.seq_delay`), all proved; on terms, `registered m i`
+  is `m` delayed by 1 (`Term.registered_delayed`, proved, in `Mealy/Laws.lean`).
+  It is a congruence for `seq` with the second machine delayed
+  (`Delayed.seq_right`), for `seq` into `arr` with the first delayed
+  (`Delayed.seq_left_arr`), and for `par` with both sides delayed alike
+  (`Delayed.par`), all proved. It is not one for `seq` into a stateful machine
+  with the first delayed (`Delayed.seq_left_counterexample`), nor for `loopD`
+  (`Delayed.loopD_counterexample`), both proved counterexamples --
+  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
   state type, initial state and step function, with no streams, so `run`
   executes on finite input lists and doubles as the simulator. `docs/laws.md`
@@ -107,6 +109,7 @@ so a claim that goes stale here misleads its readers there.
   2026-12-02: prints the example's trace). D-014 removed `bit` and `nand` so as
   not to commit the kernel to circuits, with a backend free to lay a `sum` out
   in bits
-- KERNEL_TESTED: `MealyTest.lean`: each law of `Mealy/Laws.lean` agrees on 200
-  random cases of 4 input lists each; the seed is not fixed -- certified(lake
-  test, Lean 4.36.0, 2026-12-02: passes)
+- KERNEL_TESTED: `MealyTest.lean`: each `≈` law of `Mealy/Laws.lean` agrees on
+  200 random cases of 4 input lists each (`registered_delayed`, a `Delayed` law,
+  is proved and untested); the seed is not fixed -- certified(lake test, Lean
+  4.36.0, 2026-12-02: passes)

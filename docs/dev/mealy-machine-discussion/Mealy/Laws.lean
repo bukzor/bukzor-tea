@@ -1,5 +1,6 @@
 import Mealy.Equiv
 import Mealy.MachineLaws
+import Mealy.Timing
 
 namespace Mealy
 
@@ -91,8 +92,14 @@ theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) =
       ≈ Term.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) :=
   Machine.loop_reencode e.eval d.eval hd i f.denote
 
--- TODO: Moore <-> Mealy conversion and `registered` shift outputs by one
---       step, so they need a "delayed equivalence" relation, not `≈`.
+/-- A registered output is the machine delayed by one tick (`Machine.Delayed`,
+    `Mealy/Timing.lean`), not `≈` to it. -/
+theorem registered_delayed (m : Term a b) (i : b.denote) :
+    Machine.Delayed 1 m.denote (m.registered i).denote :=
+  Machine.Delayed.seq_delay m.denote i
+
+-- TODO: Moore <-> Mealy conversion is not stated. Mealy to Moore shifts
+--       outputs by one tick, so it is a `Machine.Delayed` law.
 end Laws
 
 end Term

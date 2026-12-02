@@ -279,7 +279,14 @@ Each is the `sound` field of a `Pass`, or a lemma it is built from.
 `Machine.Delayed k M N` (`Mealy/Timing.lean`): `N` is `M` delayed by `k` ticks.
 On every input list, `N`'s outputs from tick `k` on are `M`'s outputs from tick
 0; what `N` emits in its first `k` ticks is unconstrained. These are laws on the
-record only, with no term-level form and no test.
+record, with no test. Only `Term.registered_delayed` has a term-level form.
+
+- `Term.registered_delayed`: proved, Lean 4.36.0
+  - `Machine.Delayed 1 m.denote (m.registered i).denote`: `registered` is `m`
+    delayed by one tick. `(m.registered i).denote` is
+    `m.denote.seq (Machine.delay b.denote i)` by `rfl`, so this is
+    `Machine.Delayed.seq_delay`. Axioms: `propext`, `Classical.choice`,
+    `Quot.sound`.
 
 - `Machine.delayed_zero_iff`: proved, Lean 4.36.0
   - `Delayed 0 M N ↔ M ≈ N`
@@ -330,10 +337,6 @@ Each entry is a law, then what blocks stating it.
 - Moore to Mealy, Mealy to Moore
   - Nothing blocks it. Mealy to Moore shifts outputs by one tick, which
     `Machine.Delayed` (section I) states.
-- `registered` is `m` delayed by one step, on terms
-  - Nothing blocks it. The record form is `Machine.Delayed.seq_delay`, and
-    `(m.registered i).denote` is `m.denote.seq (Machine.delay b.denote i)` by
-    `rfl`, so the term form is that theorem.
 - `m.minimal ≈ m` for every `m`
   - Nothing blocks it; `minimize` does not need it, since it checks each result
     with `decEq`. Stating it is the first step toward a direct proof that drops
