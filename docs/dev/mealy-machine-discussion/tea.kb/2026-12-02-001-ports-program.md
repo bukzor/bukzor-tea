@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - tea.kb/CLAUDE.md
@@ -76,7 +76,7 @@ record it in Open Questions.
 - [x] 3. `Tea/Program.lean`
 - [x] 4. `Tea/Canvas.lean`, with the hand-written table checked
 - [x] 5. `Tea/Ask.lean`, with the first rows checked
-- [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
+- [x] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
 
 ## Decisions
 
@@ -95,7 +95,29 @@ record it in Open Questions.
   `subscriptions : List Empty` (always `[]`). Its example's third message is
   `program.onReply .answer 14`, the message the table's line 3 reply becomes, so
   `onReply` is checked too.
+- No point where the spec and the brief disagree was found.
 
 ## Open Questions
 
+- The spec's "Given any other message, `update` returns its state and no
+  commands" has no typed counterpart here: the message type is what a program
+  accepts. It returns at the `Data` decoder of the last unit.
+- `../CLAUDE.md` "Current state" still describes `MealyKernel.lean` and no
+  `lakefile.toml`; it is the coordinator's file, so it is unchanged.
+
 ## Final report
+
+All six steps done, one commit each, no `sorry`, no axiom.
+
+- Checks, Lean 4.36.0, 2026-12-02: `lake build` passes with no warning (after
+  deleting `Tea`'s build outputs, so every `Tea` module was rebuilt);
+  `lake test` passes. `#print axioms` (`trash/tea/AskAxioms.lean`,
+  `trash/tea/CanvasAxioms.lean`, each example restated as a theorem):
+  `toMachine_step_none`, the canvas table and the asker rows depend on no
+  axioms.
+- Results: `Tea/Ports.lean` (`toMachine_step_none`, by `rfl`),
+  `Tea/Program.lean`, `Tea/Canvas.lean` and `Tea/Ask.lean` (examples by
+  `decide`); `docs/tea.md`; `Tea` in `docs/project-factorization.md`; claim
+  TEA_PROGRAM in `claims.md`.
+- Deviations: none from the brief. `Tea` imports `Mealy.Machine` only, a subset
+  of what `../tea.md` allows.

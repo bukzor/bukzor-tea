@@ -24,6 +24,12 @@ harness, and one test per law of `Mealy/Laws.lean`. It is the package's test
 driver, so `lake test` builds it, and it is the only code that imports
 Plausible.
 
+The `Tea` library, built by default, is the spec's programs on the record
+(`docs/tea.md`). Its root `Tea.lean` imports `Tea/Ports.lean`,
+`Tea/Program.lean`, `Tea/Canvas.lean` and `Tea/Ask.lean`. Of the kernel it
+imports only `Mealy.Machine`, since its programs have host types and nothing
+finite applies.
+
 The tree below is the target, where each of these files splits further.
 
 ## Layout
@@ -70,6 +76,13 @@ mealy/
 │   ├── Gen.lean            generators, shrinking
 │   ├── Harness.lean        checkLaw, agreeUpTo
 │   └── Laws.lean           one test per stated law
+│
+├── Tea.lean                root of the third library: the spec's programs
+├── Tea/                    imports only Mealy.Machine and Mealy.MachineLaws
+│   ├── Ports.lean          Ports, toMachine
+│   ├── Program.lean        Cmd, Program, toPorts
+│   ├── Canvas.lean         the pausable canvas
+│   └── Ask.lean            the asker
 │
 └── MealyExamples/          detectors, counters; imports only the root `Mealy`
 ```
@@ -124,5 +137,6 @@ one file); a file splits when it gains a second reason to change. Exporters
   see. Adopting it is open (decisions.md, O-003); check whether the pinned
   toolchain still labels it experimental, as the 4.23 reference did.
 
-`lakefile.toml` declares the two libraries, Plausible pinned to the toolchain's
-tag, and `MealyTest` as the test driver.
+`lakefile.toml` declares the three libraries, `Mealy` and `Tea` as default
+targets, Plausible pinned to the toolchain's tag, and `MealyTest` as the test
+driver.

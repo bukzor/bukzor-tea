@@ -113,3 +113,14 @@ so a claim that goes stale here misleads its readers there.
   200 random cases of 4 input lists each (`registered_delayed`, a `Delayed` law,
   is proved and untested); the seed is not fixed -- certified(lake test, Lean
   4.36.0, 2026-12-02: passes)
+- TEA_PROGRAM: `docs/tea.md` and `Tea/`: a typed TEA program (`Tea.Program`:
+  `init`, `update`, `subscriptions`, `view`, each reading a level-input, and
+  `onReply`) is a ports machine (`Tea.Ports`), which is a
+  `Machine (Option Msg × Level) (List Cmd × View)` whose first tick sends
+  `init`'s commands ahead of its own. A tick with no message, once nothing is
+  unsent, changes no state and sends nothing (`Ports.toMachine_step_none`,
+  proved). The canvas and the asker of `/spec/` are defined as programs, and
+  checked by `decide` against the canvas's hand-written table and the asker's
+  first rows without tags. The loop (tags, `pending`, `Reply`) and `Data` are
+  not built -- certified(lake build, Lean 4.36.0, 2026-12-02: passes, no
+  warning; `#print axioms`: none)
