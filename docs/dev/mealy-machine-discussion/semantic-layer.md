@@ -28,7 +28,7 @@ which `CLAUDE.md`'s vocabulary already calls a term and whose module is
 
 In sequence; every commit leaves `lake build` and `lake test` passing.
 
-- [ ] [rename the syntax `Machine` to `Term`](semantic-layer.kb/2026-12-02-001-rename-term.md)
+- [x] [rename the syntax `Machine` to `Term`](semantic-layer.kb/2026-12-02-001-rename-term.md)
 - [ ] [the record, its equivalence, and denotation](semantic-layer.kb/2026-12-02-002-record.md)
 - [ ] [composition and congruence on the record](semantic-layer.kb/2026-12-02-003-composition.md)
 - [ ] [the laws on the record](semantic-layer.kb/2026-12-02-004-laws.md)

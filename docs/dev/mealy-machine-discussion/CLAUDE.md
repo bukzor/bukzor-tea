@@ -30,8 +30,7 @@ If the list below no longer matches the repository, update this section first.
 
 - `Mealy.lean`, `Mealy/*.lean`
   - What: the kernel as a Lake library, one module per layer, with the running
-    example from `docs/background.md` as `Machine.twoOnes` in
-    `Mealy/Example.lean`.
+    example from `docs/background.md` as `Term.twoOnes` in `Mealy/Example.lean`.
   - Status: `lake build` passes on Lean 4.36.0 (pinned in `lean-toolchain`). It
     prints the example's trace, `0 0 1 0 0 1 1`, for the machine and for its
     normal form, and checks both by `decide`. The laws, the congruence lemmas,
@@ -70,7 +69,7 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 - **Type code (`Ty`)**: one of `unit`, `sum a b`, `prod a b`. Every type in the
   kernel is finite and enumerable. `bit` is `sum unit unit`.
 - **Pure function (`Fn a b`)**: a memoryless function, represented as data.
-- **Term (`Machine a b`)**: a machine from inputs of type `a` to outputs of type
+- **Term (`Term a b`)**: a machine from inputs of type `a` to outputs of type
   `b`, built from `arr`, `seq` (`⟫`), `par` (`∥`), and `loopD`.
 - **`loopD s init body`**: feedback through a register of type `s`. The only
   source of memory.
@@ -83,7 +82,7 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 > [!DRAFT] agent-authored 2026-12-02, vetoable.
 
-1. **Do not add constructors to `Machine`.** Build new features as derived forms
+1. **Do not add constructors to `Term`.** Build new features as derived forms
    first. A new constructor is a recorded decision, because every `match` in the
    semantics, normalizer, and generators must grow with it.
 2. **State laws with `≈`.** Use bisimulation as a proof technique, not as the
