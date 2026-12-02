@@ -14,6 +14,17 @@ def Pass.andThen (p q : Pass) : Pass where
   run   := fun m => q.run (p.run m)
   sound := fun m => Machine.TraceEq.trans (q.sound _) (p.sound m)
 
+/-- Wrap an unproved rewrite: keep its result only when `decEq` confirms it.
+    This is how untrusted or external optimizers join the pipeline.
+    Soundness rests on `decEq_correct`, which is still `sorry`. -/
+def Pass.checked (f : {a b : Ty} → Machine a b → Machine a b) : Pass where
+  run   := fun m => if Machine.decEq (f m) m then f m else m
+  sound := fun m => by
+    show (if Machine.decEq (f m) m then f m else m) ≈ m
+    split
+    · next h => exact (Machine.decEq_correct _ _).1 h
+    · exact Machine.TraceEq.refl m
+
 /-- What "cheaper" means is the target's business, so it is a parameter. -/
 structure CostModel where
   fn  : {a b : Ty} → Fn a b → Nat
