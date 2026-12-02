@@ -158,8 +158,10 @@ kernel, combinational loops are ruled out by construction (D-003).
 - **Combinational:** memoryless; output is a function of the current input.
 - **Finite-state transducer:** a generalization that may be nondeterministic and
   may emit strings. A Mealy machine is the deterministic, one-symbol-out case.
-- **Retiming:** moving registers across combinational logic without changing
-  behavior, up to a possible shift in timing.
+- **Retiming:** moving registers across combinational logic. Behavior is
+  unchanged when each moved register's initial value moves with it (`retime`).
+  Outputs shift only if a register is added or removed at the machine's
+  boundary.
 - **Sequential equivalence checking:** deciding whether two clocked circuits
   have the same input/output behavior.
 - **State encoding:** the choice of bit patterns for states (binary, one-hot,

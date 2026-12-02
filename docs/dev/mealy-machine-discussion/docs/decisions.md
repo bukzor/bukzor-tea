@@ -51,6 +51,9 @@ been tested against working code, because there is no working code yet.
   them, and `Ty.elems` enumerates every value.
 - **Why:** Finiteness gives decidable equality and exhaustive checks. Because
   `loopD` takes a code and not an arbitrary `Type`, `M` avoids a universe bump.
+- **Rejected:** Lean types directly (no enumeration without instances
+  everywhere). A `sum` code in place of `bit` was in the first draft of the
+  skeleton and was dropped without a recorded reason; see O-008.
 - **Open:** see O-002 (`fin n`) and O-004 (`vec`).
 
 ## D-005 Pure functions are data
@@ -69,6 +72,11 @@ been tested against working code, because there is no working code yet.
   recursion on syntax. `run` simulates on finite input lists. No stream type.
 - **Why:** Lean 4 has no native coinductive data types (checked 2026-12-02; see
   `tooling.md`). This semantics is executable, so it doubles as the simulator.
+- **Rejected:** causal stream functions `(ℕ → I) → (ℕ → O)` as the primary
+  semantics. Equality would be plain function equality, but nothing would
+  execute and the state would not be a value the kernel can enumerate.
+- **Consequence:** `stateTy` returns a type code, so the normal form is a term
+  of `M` and needs no separate structure.
 
 ## D-007 Trace equivalence is the definition of equality
 
@@ -103,6 +111,11 @@ been tested against working code, because there is no working code yet.
   that it preserves `≈`. One pass per file.
 - **Why:** Nothing joins the pipeline without a soundness proof or a visible
   `sorry`.
+- **Rejected:** an untrusted optimizer that returns a bisimulation certificate
+  for a trusted checker. It costs a second trusted interface, and `decEq`
+  already gives the same thing: a rewrite kept only when `decEq` confirms it is
+  a `Pass`, sound by `decEq_correct`. That is how external optimizers
+  (`tooling.md`: egg, ABC) would join.
 
 ## D-011 Nondeterminism stays out of the kernel
 
@@ -139,9 +152,9 @@ been tested against working code, because there is no working code yet.
 
 These are not decided. Each needs an entry above once it is.
 
-- **O-001 Delay-shifted equivalence.** Moore/Mealy conversion, retiming, and
-  registered outputs change outputs by one step, so they are not `≈`. A second
-  relation is needed, with its own congruence story.
+- **O-001 Delay-shifted equivalence.** Moore/Mealy conversion and registered
+  outputs change outputs by one step, so they are not `≈`. A second relation is
+  needed, with its own congruence story.
 - **O-002 State counts that are not powers of two.** Minimization can leave `k`
   states for any `k`. Either add `Ty.fin n` with table-based functions, or
   encode in bits and accept unreachable codes.
@@ -156,3 +169,12 @@ These are not decided. Each needs an entry above once it is.
   shrinker that returns small machines are both undesigned.
 - **O-007 Enforcing the dependency-free core.** Convention, or separate
   packages? (See the caveat on D-012.)
+- **O-008 The pure layer is hardware-shaped.** [!DRAFT] 2026-12-02. `Ty.bit`,
+  `Fn.nand`, `Ty.bits`, and the gate-count cost model (D-004, D-005, O-005)
+  commit the kernel to circuits, against the goal note in CLAUDE.md. `M`, `≈`,
+  the laws, `normalize`, and `Pass` use only the cartesian part of `Fn` (`id`,
+  `comp`, `fst`, `snd`, `pair`). Candidates: make the primitive operations and
+  the cost model parameters, with `bit`/`nand`/gates as one instance; or replace
+  `bit` with `sum`, which needs no primitive operations and also settles O-002.
+  Branch `wip/mealy-lake-project` builds the `sum` candidate on Lean 4.36.0 and
+  proves every law in `laws.md` sections A to F over it.

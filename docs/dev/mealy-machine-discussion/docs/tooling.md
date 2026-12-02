@@ -42,8 +42,8 @@ Two cautions apply to this whole file.
 - It covers synthesis and verification of synchronous sequential logic,
   including combinational and sequential equivalence checking.
 - Use: optimize a normalized machine at gate level, then check the result
-  against the original. It also handles retiming and state re-encoding, which
-  `≈` cannot yet express (O-001).
+  against the original. It also searches for retimings and state encodings; the
+  kernel can state each result (`retime`, `loop_reencode`) but has no search.
 - Needs: the `toAiger` exporter.
 
 ### egg and egglog

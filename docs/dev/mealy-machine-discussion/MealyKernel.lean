@@ -156,17 +156,19 @@ def init {a b : Ty} : (m : M a b) → m.stateTy.denote
 /-- One clock tick: input and current state in, output and next state out. -/
 def step {a b : Ty} : (m : M a b) → a.denote → m.stateTy.denote → b.denote × m.stateTy.denote
   | .arr f, x, _ => (f.eval x, ())
-  | .seq m n, x, (sm, sn) =>
-      let (y, sm') := m.step x sm
-      let (z, sn') := n.step y sn
-      (z, (sm', sn'))
-  | .par m n, (x, y), (sm, sn) =>
-      let (x', sm') := m.step x sm
-      let (y', sn') := n.step y sn
-      ((x', y'), (sm', sn'))
-  | .loopD _ _ body, x, (r, sb) =>
-      let ((y, r'), sb') := body.step (x, r) sb
-      (y, (r', sb'))
+  -- Projections, not pair patterns: the elaborator does not unfold `stateTy`
+  -- to see that the state is a pair, and `simp` unfolds this form cleanly.
+  | .seq m n, x, st =>
+      let r := m.step x st.1
+      let q := n.step r.1 st.2
+      (q.1, (r.2, q.2))
+  | .par m n, x, st =>
+      let r := m.step x.1 st.1
+      let q := n.step x.2 st.2
+      ((r.1, q.1), (r.2, q.2))
+  | .loopD _ _ body, x, st =>
+      let r := body.step (x, st.1) st.2
+      (r.1.1, (r.1.2, r.2))
 
 def runFrom {a b : Ty} (m : M a b) : m.stateTy.denote → List a.denote → List b.denote
   | _,  []      => []
@@ -251,9 +253,20 @@ theorem loop_merge (i : s.denote) (j : t.denote)
 theorem delay_par_delay (i : s.denote) (j : t.denote) :
     (delay s i ∥ delay t j) ≈ delay (.prod s t) (i, j) := sorry
 
--- TODO: sliding law (move a pure function across the register), retiming,
---       Moore <-> Mealy conversion statements (these shift outputs by one step,
---       so they need a "delayed equivalence" relation, not `≈`).
+/-- Retiming: a register moves across a pure function if its initial value
+    moves with it. Exact: no output is shifted. -/
+theorem retime (f : Fn a b) (v : a.denote) :
+    delay a v ⟫ M.arr f ≈ M.arr f ⟫ delay b (f.eval v) := sorry
+
+/-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
+    needed, so the new register type may be larger than the old one. -/
+theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) = x)
+    (i : s.denote) (f : M (.prod a s) (.prod b s)) :
+    M.loopD s i f
+      ≈ M.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) := sorry
+
+-- TODO: Moore <-> Mealy conversion and `registered` shift outputs by one
+--       step, so they need a "delayed equivalence" relation, not `≈`.
 end Laws
 
 

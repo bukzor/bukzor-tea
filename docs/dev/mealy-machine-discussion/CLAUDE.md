@@ -16,6 +16,11 @@ A small kernel for building and optimizing finite-state machines with outputs
 - The long-term aim is an optimizer in which every pass carries a soundness
   proof.
 
+> [!@bukzor] 2026-12-02, sensatim: the goal is to _enable_ efficient compilation
+> in general, through general facility in reasoning about machines.
+> Compile-to-hardware is the extreme case of that goal, not the goal. Do not
+> overfit the system to it.
+
 The project deliberately has one focus: Lean 4 plus property-based testing.
 Other tools are deferred (see `docs/tooling.md`).
 
@@ -24,13 +29,26 @@ Other tools are deferred (see `docs/tooling.md`).
 When this file was written the repository held two artifacts and the docs listed
 below. If that has changed, update this section first.
 
-| File                            | What it is                                                | Status                                                                                                                  |
-| ------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `MealyKernel.lean`              | Single-file skeleton of the whole design, in ten sections | **Never compiled.** Most proofs and several definitions are `sorry`. Read it as a design sketch written in Lean syntax. |
-| `docs/project-factorization.md` | A saved chat turn proposing the multi-file layout         | A plan. Nothing in it is implemented, and its `lakefile.toml` has not been run.                                         |
+| File                            | What it is                                                | Status                                                                                                                                                         |
+| ------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MealyKernel.lean`              | Single-file skeleton of the whole design, in ten sections | Sections 1 to 8 type-check on Lean 4.36.0 once `import Plausible` and section 9 are removed. Every proof and several definitions are `sorry`, so nothing runs. |
+| `docs/project-factorization.md` | A saved chat turn proposing the multi-file layout         | A plan. Nothing in it is implemented, and its `lakefile.toml` has not been run.                                                                                |
 
-No toolchain is pinned and no `lakefile.toml` is known to exist. Nothing has
-been built, tested, or proved.
+No toolchain is pinned and there is no `lakefile.toml`. Nothing here has been
+tested or proved.
+
+Branch `wip/mealy-lake-project` holds a building Lake project for a variant of
+the kernel, with the laws proved. It is evidence for `docs/decisions.md` O-008,
+not the plan of record.
+
+### Known issues in the skeleton
+
+- `import Plausible` heads the file, so it cannot be checked without Lake, and
+  it contradicts working rule 5 until the split.
+- The `DecidableEq` and `Repr` instances for `Ty.denote` are `sorry`, so `#eval`
+  and `decide` are blocked on any machine.
+- Section 9 (generators, `checkLaw`) has never met the type checker.
+- There is no example machine in Lean. `docs/background.md` has one in prose.
 
 ## Where to look
 
@@ -61,6 +79,8 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 - **Pass**: a rewrite on terms bundled with a proof that it preserves `≈`.
 
 ## Working rules
+
+> [!DRAFT] agent-authored 2026-12-02, vetoable.
 
 1. **Do not add constructors to `M`.** Build new features as derived forms
    first. A new constructor is a recorded decision, because every `match` in the

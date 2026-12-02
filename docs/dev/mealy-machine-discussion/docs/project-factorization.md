@@ -70,14 +70,14 @@ one file each) and split a file when it gains a second reason to change.
 
 ## Where future work goes
 
-| Development                                            | Home                                                                                |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `fin n` or `vec` types                                 | `Ty.lean` and `Fn/` only; everything above is generic                               |
-| Delay-shifted equivalence (Moore conversion, retiming) | `Equiv/Delayed.lean` and `Laws/Timing.lean`                                         |
-| New optimizations                                      | A new file in `Opt/`                                                                |
-| Custom proof automation                                | `Mealy/Tactic.lean`, imported by `Laws/`                                            |
-| Nondeterminism                                         | A sibling library with its own term type and a `determinize` function into the core |
-| AIGER, Alloy, egg output                               | `MealyExport/`                                                                      |
+| Development                                  | Home                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `fin n` or `vec` types                       | `Ty.lean` and `Fn/` only; everything above is generic                               |
+| Delay-shifted equivalence (Moore conversion) | `Equiv/Delayed.lean` and `Laws/Timing.lean`                                         |
+| New optimizations                            | A new file in `Opt/`                                                                |
+| Custom proof automation                      | `Mealy/Tactic.lean`, imported by `Laws/`                                            |
+| Nondeterminism                               | A sibling library with its own term type and a `determinize` function into the core |
+| AIGER, Alloy, egg output                     | `MealyExport/`                                                                      |
 
 ## Lean idioms this relies on
 
