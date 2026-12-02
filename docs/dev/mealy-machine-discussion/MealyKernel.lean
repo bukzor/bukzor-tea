@@ -11,7 +11,7 @@ Goal: a concrete floor for the plan.
 Legend:  `sorry` = proof or definition still owed.   TODO = design work still owed.
 Sections are ordered so that each depends only on the ones above it.
 -/
-import Mealy.Equiv
+import Mealy.Laws
 
 namespace Mealy
 
@@ -31,85 +31,6 @@ def bits (ns : List Nat) : List Ty.bit.denote := ns.map fun n => Ty.ofBool (n ==
 
 example : twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1]) = bits [0, 0, 1, 0, 0, 1, 1] := by
   decide
-
-
-/-! ## 6. Laws  (workflow: state -> test with Plausible -> prove) -/
-
-section Laws
-variable {a a' b b' c d s t : Ty}
-
--- category
-theorem seq_assoc (m : Machine a b) (n : Machine b c) (p : Machine c d) :
-    (m ⟫ n) ⟫ p ≈ m ⟫ (n ⟫ p) :=
-  TraceEq.of_map (fun s => (s.1.1, (s.1.2, s.2))) rfl
-    (by intro s x; simp [step] <;> rfl)
-theorem id_seq (m : Machine a b) : .arr .id ⟫ m ≈ m :=
-  TraceEq.of_map (fun s => s.2) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
-theorem seq_id (m : Machine a b) : m ⟫ .arr .id ≈ m :=
-  TraceEq.of_map (fun s => s.1) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
-
--- pure parts fuse
-theorem arr_seq_arr (f : Fn a b) (g : Fn b c) :
-    (Machine.arr f ⟫ Machine.arr g) ≈ Machine.arr (.comp f g) :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
-theorem arr_par_arr (f : Fn a b) (g : Fn c d) :
-    (Machine.arr f ∥ Machine.arr g) ≈ Machine.arr (Fn.prodMap f g) :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, Fn.eval, Fn.prodMap] <;> rfl)
-theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Machine.arr f ≈ Machine.arr g :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, h] <;> rfl)
-
--- parallel composition
-theorem exchange (m : Machine a b) (m' : Machine b c) (n : Machine a' b') (n' : Machine b' d) :
-    (m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n') :=
-  TraceEq.of_map (fun s => ((s.1.1, s.2.1), (s.1.2, s.2.2))) rfl
-    (by intro s x; simp [step] <;> rfl)
-
--- feedback
-theorem loop_tighten_left (h : Machine a' a) (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
-    h ⟫ Machine.loopD s i f ≈ Machine.loopD s i ((h ∥ .arr .id) ⟫ f) :=
-  TraceEq.of_map (fun st => (st.2.1, ((st.1, ()), st.2.2))) rfl
-    (by intro st x; simp [step, Fn.eval] <;> rfl)
-theorem loop_tighten_right (h : Machine b b') (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
-    Machine.loopD s i f ⟫ h ≈ Machine.loopD s i (f ⟫ (h ∥ .arr .id)) :=
-  TraceEq.of_map (fun st => (st.1.1, (st.1.2, (st.2, ())))) rfl
-    (by intro st x; simp [step, Fn.eval] <;> rfl)
-theorem loop_merge (i : s.denote) (j : t.denote)
-    (f : Machine (.prod (.prod a s) t) (.prod (.prod b s) t)) :
-    Machine.loopD s i (Machine.loopD t j f)
-      ≈ Machine.loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR) :=
-  TraceEq.of_map (fun st => ((st.1, st.2.1), ((), (st.2.2, ())))) rfl
-    (by intro st x; simp [step, Fn.eval, Fn.assocL, Fn.assocR] <;> rfl)
-
--- registers
-theorem delay_par_delay (i : s.denote) (j : t.denote) :
-    (delay s i ∥ delay t j) ≈ delay (.prod s t) (i, j) :=
-  TraceEq.of_map (fun st => ((st.1.1, st.2.1), ())) rfl
-    (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
-
-/-- Retiming: a register moves across a pure function if its initial value
-    moves with it. Exact: no output is shifted. -/
-theorem retime (f : Fn a b) (v : a.denote) :
-    delay a v ⟫ Machine.arr f ≈ Machine.arr f ⟫ delay b (f.eval v) :=
-  TraceEq.of_map (fun st => ((), (f.eval st.1.1, ()))) rfl
-    (by intro st x; simp [step, delay, Fn.eval, Fn.swap] <;> rfl)
-
-/-- State re-encoding: store `e r` in place of `r`. Only `d ∘ e = id` is
-    needed, so the new register type may be larger than the old one. -/
-theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) = x)
-    (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
-    Machine.loopD s i f
-      ≈ Machine.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) :=
-  TraceEq.of_map (fun st => (e.eval st.1, (((), ()), (st.2, ((), ()))))) rfl
-    (by intro st x; simp [step, Fn.eval, hd] <;> rfl)
-
--- TODO: Moore <-> Mealy conversion and `registered` shift outputs by one
---       step, so they need a "delayed equivalence" relation, not `≈`.
-end Laws
 
 
 /-! ## 7. Normal form: one register around one pure function -/
