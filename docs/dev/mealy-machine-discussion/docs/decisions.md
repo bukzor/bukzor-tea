@@ -129,8 +129,9 @@ been tested against working code, because there is no working code yet.
 
 - **Status:** accepted; the `Mealy` library exists, `MealyTest` does not yet
 - **Decision:** Follow `project-factorization.md`: libraries `Mealy` (core) and
-  `MealyTest` (Plausible). `MealyExport` joins when an exporter is written
-  (D-013). Imports point one way:
+  `MealyTest` (Plausible). `MealyExport` joins when a netlist exporter is
+  written (D-013); the trace exporter is `Mealy/Export.lean` in the core.
+  Imports point one way:
   `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`. The namespace
   is `Mealy`.
 - **Why:** Lean rejects import cycles, so file boundaries enforce the layering.
@@ -143,8 +144,12 @@ been tested against working code, because there is no working code yet.
 
 - **Status:** accepted
 - **Decision:** TLC is dropped. Alloy, ABC, egg, reactive synthesis, and
-  automata learning are deferred until a specific need appears. Exporters are
-  not written until then.
+  automata learning are deferred until a specific need appears. Netlist
+  exporters (AIGER, Alloy) are not written until then. A trace exporter exists:
+  `Ty.toJson` and `Term.traceJson` in `Mealy/Export.lean` print a run as JSON,
+  so that `run` can serve as a reference for implementations in other languages.
+  Its encoding is provisional, because the record format of the generalized-MVC
+  replay-trace is not fixed yet.
 - **Why:** See `tooling.md` for roles, dominance, and triggers.
 
 ## D-014 Sums, not bits

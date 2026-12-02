@@ -99,8 +99,12 @@ so a claim that goes stale here misleads its readers there.
 - KERNEL_NONDET: D-011: the kernel is deterministic; nondeterminism, if needed,
   is a sibling library with its own term type and a `determinize` function into
   the core
-- KERNEL_NO_EXPORT: D-013: no exporter exists, to hardware or elsewhere; the
-  stubs in `Mealy/Opt.lean` are a comment. D-014 removed `bit` and `nand` so as
+- KERNEL_NO_EXPORT: D-013: no netlist exporter exists, to hardware or elsewhere;
+  the stubs in `Mealy/Opt.lean` are a comment. A trace exporter does exist,
+  `Term.traceJson` in `Mealy/Export.lean`, printing a run as JSON with a
+  provisional encoding (`unit` as `null`, `prod` as a two-element array, `sum`
+  as `{"inl": v}` or `{"inr": v}`) -- certified(lake build, Lean 4.36.0,
+  2026-12-02: prints the example's trace). D-014 removed `bit` and `nand` so as
   not to commit the kernel to circuits, with a backend free to lay a `sum` out
   in bits
 - KERNEL_TESTED: `MealyTest.lean`: each law of `Mealy/Laws.lean` agrees on 200

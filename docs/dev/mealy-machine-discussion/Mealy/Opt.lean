@@ -162,7 +162,7 @@ def dropDeadReg : Pass := ⟨Term.dropDead, Term.dropDead_equiv⟩
 def minimize    : Pass := Pass.checked Term.minimal
 
 
-/-! ## 10. Later: exporters (not needed for the single-focus plan)
+/-! ## 10. Later: netlist exporters (the trace exporter is `Mealy/Export.lean`)
 
 def toAiger   {a b : Ty} (m : Term a b) : String := sorry   -- normal form -> AND/latch netlist
 def toAlloy   {a b : Ty} (m : Term a b) : String := sorry

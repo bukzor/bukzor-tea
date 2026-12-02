@@ -12,10 +12,11 @@ them all:
 
 - `Mealy/Machine.lean`, `Mealy/Ty.lean`, `Mealy/Fn.lean`, `Mealy/Term.lean`,
   `Mealy/Derived.lean`, `Mealy/Semantics.lean`, `Mealy/Equiv.lean`,
-  `Mealy/Laws.lean`, `Mealy/Normalize.lean`, `Mealy/Opt.lean`
+  `Mealy/Laws.lean`, `Mealy/Normalize.lean`, `Mealy/Opt.lean`,
+  `Mealy/Export.lean` (the JSON trace exporter)
 - `Mealy/Example.lean`: the running example `Term.twoOnes`, with its traces. It
   is imported by the root, so the build prints the trace twice.
-- `Mealy/Opt.lean` also holds the exporter stubs, as a comment.
+- `Mealy/Opt.lean` also holds the netlist-exporter stubs, as a comment.
 
 The test library `MealyTest` is one file, `MealyTest.lean`: the generators, the
 harness, and one test per law of `Mealy/Laws.lean`. It is the package's test
@@ -100,7 +101,7 @@ one file); a file splits when it gains a second reason to change. Exporters
 - **Custom proof automation:** `Mealy/Tactic.lean`, imported by `Laws/`.
 - **Nondeterminism:** a sibling library with its own term type and a
   `determinize` function into the core.
-- **Exporters (AIGER, Alloy, egg), once a need appears:** a new library,
+- **Netlist exporters (AIGER, Alloy, egg), once a need appears:** a new library,
   `MealyExport/`, declared in `lakefile.toml` when it has files.
 
 ## Lean idioms this relies on
