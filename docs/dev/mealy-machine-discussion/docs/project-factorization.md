@@ -44,7 +44,7 @@ mealy/
 │   ├── Term.lean           Term: the four constructors and notation, nothing else
 │   ├── Derived.lean        delay, mealy, moore, registered,
 │   │                       withInput, cascade
-│   ├── Semantics.lean      stateTy, init, step, run
+│   ├── Semantics.lean      stateTy, init, step, denote, run
 │   ├── Equiv/
 │   │   ├── Defs.lean       TraceEq, Bisim
 │   │   ├── Congr.lean      congruence lemmas
@@ -76,8 +76,9 @@ one file); a file splits when it gains a second reason to change. Exporters
 ## Rules that keep it from becoming a monolith
 
 - **Imports only point downward:**
-  `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`. Test, export,
-  and example code import the core; the core never imports them.
+  `Ty → Fn → Term → Semantics → Equiv → Laws → Normalize → Opt`, with `Machine`
+  imported by `Semantics` and importing nothing. Test, export, and example code
+  import the core; the core never imports them.
 - **`Term.lean` is frozen by default.** Adding a constructor forces every
   `match` in semantics, normalization, and generators to grow, so new features
   start in `Derived.lean` and are promoted only if they cannot be derived.

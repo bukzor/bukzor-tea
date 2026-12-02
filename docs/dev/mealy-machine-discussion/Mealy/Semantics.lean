@@ -1,3 +1,4 @@
+import Mealy.Machine
 import Mealy.Derived
 
 namespace Mealy
@@ -37,6 +38,10 @@ def step {a b : Ty} : (m : Term a b) → a.denote → m.stateTy.denote → b.den
       let r := body.step (x, st.1) st.2
       (r.1.1, (r.1.2, r.2))
 
+/-- The Mealy machine a term denotes. -/
+def denote {a b : Ty} (m : Term a b) : Machine a.denote b.denote :=
+  ⟨m.stateTy.denote, m.init, m.step⟩
+
 def runFrom {a b : Ty} (m : Term a b) : m.stateTy.denote → List a.denote → List b.denote
   | _,  []      => []
   | st, x :: xs => let (y, st') := m.step x st; y :: runFrom m st' xs
@@ -44,6 +49,15 @@ def runFrom {a b : Ty} (m : Term a b) : m.stateTy.denote → List a.denote → L
 /-- The simulator. Everything testable goes through this. -/
 def run {a b : Ty} (m : Term a b) (xs : List a.denote) : List b.denote :=
   m.runFrom m.init xs
+
+theorem runFrom_denote {a b : Ty} (m : Term a b) (st : m.stateTy.denote)
+    (xs : List a.denote) : m.runFrom st xs = m.denote.runFrom st xs := by
+  induction xs generalizing st with
+  | nil => rfl
+  | cons x xs ih => simp [runFrom, Machine.runFrom, ih, denote]
+
+theorem run_denote {a b : Ty} (m : Term a b) : m.run = m.denote.run :=
+  funext fun xs => runFrom_denote m m.init xs
 
 theorem runFrom_length {a b : Ty} (m : Term a b) (st : m.stateTy.denote)
     (xs : List a.denote) : (m.runFrom st xs).length = xs.length := by

@@ -158,6 +158,8 @@ Not rewrite laws, but facts the rest depends on.
   - a map of states preserving the initial state, outputs and steps gives `≈`
 - `Machine.bisim_iff_traceEq`: proved, Lean 4.36.0
   - `Bisim M N ↔ M ≈ N`, for any records `M N : Machine I O`
+- `run_denote`: proved, Lean 4.36.0
+  - `m.run = m.denote.run`: a term runs as the record it denotes
 - `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0
