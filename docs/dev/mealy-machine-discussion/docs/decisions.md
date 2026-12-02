@@ -174,6 +174,19 @@ been tested against working code, because there is no working code yet.
 - **Revisit if:** arithmetic on wide words makes table-shaped terms too large;
   primitive operations would then earn their parameter.
 
+## D-015 The cost model is a parameter
+
+> [!DRAFT] agent-authored 2026-12-02, vetoable.
+
+- **Status:** accepted
+- **Decision:** `Machine.cost` takes a `CostModel`: a cost for each `Fn` and for
+  each register type. `CostModel.size` (`Fn.size`, `Ty.card`) is the default and
+  commits to no target.
+- **Why:** What "cheaper" means belongs to a target (gates and bits, table size,
+  branch count). Fixing one measure in the kernel would overfit it to that
+  target, against the ruling recorded on D-014.
+- **Answers:** O-005.
+
 ---
 
 ## Open questions
@@ -188,9 +201,8 @@ These are not decided. Each needs an entry above once it is.
   whether the pinned toolchain still labels it experimental.
 - **O-004 A `vec n a` type code.** Sugar for nested `prod`, or a real
   constructor?
-- **O-005 Cost model.** Currently register cardinality plus term size, fixed in
-  `Machine.cost`. What "cheaper" means belongs to a target (gates and bits,
-  table size, branch count), so it should become a parameter of the optimizer.
+- **O-005 Cost model.** Answered by D-015 (`[!DRAFT]`): the cost model is a
+  parameter.
 - **O-006 Generators and shrinking for `Machine`.** Type-indexed generation and
   a shrinker that returns small machines are both undesigned.
 - **O-007 Enforcing the dependency-free core.** Convention, or separate

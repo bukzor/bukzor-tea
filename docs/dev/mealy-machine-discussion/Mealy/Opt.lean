@@ -14,13 +14,19 @@ def Pass.andThen (p q : Pass) : Pass where
   run   := fun m => q.run (p.run m)
   sound := fun m => Machine.TraceEq.trans (q.sound _) (p.sound m)
 
-/-- Cost model. Start crude and target-neutral: register values plus term size.
-    What "cheaper" means belongs to a target, so this should become a parameter. -/
-def Machine.cost {a b : Ty} : Machine a b → Nat
-  | .arr f          => f.size
-  | .seq m n        => m.cost + n.cost
-  | .par m n        => m.cost + n.cost
-  | .loopD s _ body => s.card + body.cost
+/-- What "cheaper" means is the target's business, so it is a parameter. -/
+structure CostModel where
+  fn  : {a b : Ty} → Fn a b → Nat
+  reg : Ty → Nat
+
+/-- Term size and register cardinality. Commits to no target. -/
+def CostModel.size : CostModel := ⟨Fn.size, Ty.card⟩
+
+def Machine.cost (c : CostModel) {a b : Ty} : Machine a b → Nat
+  | .arr f          => c.fn f
+  | .seq m n        => m.cost c + n.cost c
+  | .par m n        => m.cost c + n.cost c
+  | .loopD s _ body => c.reg s + body.cost c
 
 namespace Machine
 
