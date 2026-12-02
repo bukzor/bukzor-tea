@@ -1,4 +1,4 @@
-## What this project is
+## What this is
 
 An experiment in building **Mealy machines from a very small typed algebra**, in
 Lean 4, so that:
@@ -18,56 +18,56 @@ Prefer small, well-understood pieces over breadth.
   written without a Lean toolchain. Expect elaboration errors. `sorry` = proof
   obligation, `TODO` = missing design or code.
 - No Lake project exists yet (no `lakefile.toml`, no `lean-toolchain`).
+- Every decision in `docs/decisions.md` is therefore **accepted but
+  unvalidated**.
 - Do not describe any theorem as "proved" unless it compiles without `sorry` and
-  you ran the build.
+  you ran the build. Status words are precise here: _stated_ (in the file,
+  `sorry`), _tested_ (property test passes), _proved_ (compiles, no `sorry`).
 
-## Files
+## Where things live
 
 | File                       | Role                                                                                                                                                                                                                  |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MealyBasis.lean`          | Single-file skeleton: types, combinational language, machine syntax, semantics, laws (stated, mostly `sorry`), normal form, certificate types, backend stubs, one example. **To be split** per the factorization doc. |
 | `project-factorization.md` | Target package/module layout, dependency rules, extension points, guardrails. Treat as the plan; deviate only with a recorded reason.                                                                                 |
+| `docs/decisions.md`        | One entry per design decision: context, choice, rejected alternatives, when to revisit. **Read before changing a design choice.**                                                                                     |
+| `docs/background.md`       | The theory as reference: Mealy/Moore, equivalence, limits, reductions, the algebra, compilation concerns.                                                                                                             |
+| `docs/laws.md`             | Catalog of algebraic laws with status (stated / tested / proved), Lean names, and rewrite orientation.                                                                                                                |
+| `docs/tooling.md`          | Tool landscape (Lean, SMT, ABC, CIRCT, TLA+, Alloy, ...) and the dominance ranking, with claims still to verify.                                                                                                      |
 
-## Core design decisions (and why)
+Rule of thumb: _what and why_ → `decisions.md`; _what is true_ →
+`background.md`; _what we can rewrite with_ → `laws.md`; _what to run_ →
+`tooling.md`.
 
-1. **Four-element basis.** Finite types (unit/sum/product), total combinational
-   functions (`Comb`), one stateful primitive `fb`, and wiring (`seq`, `par`).
-   `fb` is feedback _through a delay_, so combinational loops are impossible by
-   construction and no causality side condition is needed. `delay` and `mealy`
-   are derived. Don't add primitives without a strong reason; every constructor
-   multiplies every proof.
-2. **Types are codes (`Ty`), not Lean types**, so they can be enumerated,
-   randomly generated, and emitted to C/hardware. `Ty` stays _closed_: a new
-   constructor breaks every `match`. Extend with derived codes (`bits n`)
-   instead.
-3. **`Comb` is deep syntax** (not shallow Lean functions) because
-   BDD/SMT/codegen backends must read it. Planned: make `Comb` parametric over a
-   signature `Sig` of primitive operations so new ops (arithmetic, gates) can be
-   added without editing core or re-proving laws.
-4. **Two semantics.** Operational (`State`/`init`/`step`/`run`) is what we
-   execute and compile. Behavioural equivalence `≋` is "agree on `run` for all
-   finite input lists". Congruence for `fb` needs a **bisimulation** (`Bisim`);
-   trace equivalence from the initial state alone is awkward there.
-5. **Narrow waist: `Flat`** (one transition function + one state). Everything
-   above produces it; everything below consumes it. `flatten_correct` is the
-   main theorem. Full flattening is where state explosion happens, so keep
-   structural rewriting on unflattened terms and flatten lazily or symbolically.
-6. **Untrusted optimizer, trusted checker.** Optimizers return `Opt m` = (new
-   machine, `Bisim` certificate). Only the certificate checker is trusted.
-   Prefer this to verifying optimizers up front.
-7. **Lean is the host; other tools are demoted to oracles/backends.** Rationale
-   and ranking, in short:
-   - Lean 4 + property testing: primary (proofs, executable, one source of
-     truth).
-   - Alloy: dominated for this pipeline by Lean property tests + SMT; fine for
-     early whiteboard exploration only.
-   - TLC (explicit-state): dominated by symbolic checkers (ABC/PDR, Apalache)
-     for finite synchronous machines. TLA+ as a _language_ remains useful for
-     temporal specs and cross-level refinement.
-   - Yosys/ABC and CIRCT: the right industrial backends later (equivalence
-     checking; Verilog emission and simulation).
-   - Active automata learning (AALpy/LearnLib) and benchmarks against
-     re2c/Ragel: orthogonal activities, worth doing once the core works.
+## Design decisions, one line each (details and rejected alternatives: `docs/decisions.md`)
+
+- **D1** Four-element basis: finite types, total combinational `Comb`, one
+  stateful primitive `fb` (feedback through a delay, so loops are guarded by
+  construction), and wiring (`seq`, `par`). `delay` and `mealy` are derived.
+  Every new constructor multiplies every proof.
+- **D2** Types are codes (`Ty`), not Lean types; `Ty` stays closed.
+- **D3** `Comb` is deep syntax; planned: parametric over a signature `Sig` of
+  primitive operations.
+- **D4** The core is finite-state only; anything unbounded lives in `MealyExt/`.
+- **D5** Two semantics: operational `State/init/step/run`, and behavioural `≋`
+  (agree on `run` for all finite inputs). `fb` congruence goes through
+  bisimulation.
+- **D6** Narrow waist `Flat`. Flatten lazily; structural rewriting stays on
+  unflattened terms.
+- **D7** Untrusted optimizer, trusted certificate checker (`Opt m` = machine +
+  `Bisim`).
+- **D8** Lean 4 is the host; other tools are oracles or backends.
+- **D9** State a law, property-test it, then prove it.
+- **D10** SMT and ABC-style symbolic checking over Alloy and explicit-state TLC.
+- **D11** One Lake package, several libraries, plus an import linter.
+- **D12** The core has no dependencies (no Mathlib, no `plausible`).
+- **D13** Backends consume `Flat` and `Comb`; pure emitters are separate from IO
+  runners.
+- **D14** Compare machines by behaviour, never by structure.
+- **D15** No speculative scaffolding: add a layer when its first real file
+  arrives.
+- **D16** Public names are readable (`Machine`, not `M`); avoid notation that
+  clashes with Mathlib.
 
 ## Trust model
 
@@ -82,29 +82,26 @@ Prefer small, well-understood pieces over breadth.
 
 ## Conventions
 
-- **Dependency direction is one-way** (see the diagram in
-  `project-factorization.md`). Lower layers never import higher ones; sibling
-  libraries never import each other. Lean forbids import _cycles_ but not upward
-  imports, so this needs a lint script (not yet written).
-- **The core has no dependencies.** No Mathlib, no `plausible`. Property testing
-  lives only in `MealyTests`.
-- **Laws workflow:** state the theorem with `sorry` → run a property test on it
-  → only then prove it. Tag proved laws `@[simp]` (or a custom simp set) so they
-  become the structural optimizer's rewrite rules.
+- **Dependency direction is one-way** (diagram in `project-factorization.md`).
+  Lower layers never import higher ones; sibling libraries never import each
+  other. Lean forbids import _cycles_ but not upward imports, so this needs a
+  lint script (not yet written).
+- **The core has no dependencies.** Property testing lives only in `MealyTests`.
+- **Laws workflow:** state the theorem with `sorry` → property test → prove. Tag
+  proved laws `@[simp]` (or a custom simp set) so they become the structural
+  optimizer's rewrite rules. Record each law's status in `docs/laws.md` in the
+  same change.
 - **Compare machines by behaviour** (`run` on inputs), never by structural
   equality, in tests and specs.
-- Public names should be readable (`Machine`, not `M`); use local `notation` for
-  brevity in proofs.
-- Don't create empty directories or stub libraries for the future. Add a layer
-  when its first real file arrives.
+- Don't create empty directories or stub libraries for the future.
 
 ## Known issues in the current skeleton
 
 Fix these before building on it:
 
 1. **`Fintype` is a Mathlib class** (to my knowledge), but the core is meant to
-   be dependency-free. `Ty.fintype` and `Ty.decEq` therefore need a small
-   in-core replacement (e.g. an `Enum` class with `all : List α` and
+   be dependency-free. `Ty.fintype` and `Ty.decEq` need a small in-core
+   replacement (e.g. an `Enum` class with `all : List α` and
    `complete : ∀ x, x ∈ all`), defined by recursion on `Ty`.
 2. `M.step` pattern-matches on `m.State`, which relies on that dependent type
    reducing; it may need `show`/`cast` adjustments.
@@ -144,8 +141,17 @@ Fix these before building on it:
   flagging it. Never add `axiom`s or `native_decide` in trusted code.
 - **If Lean/Lake syntax or a library API is uncertain, check the docs or the
   compiler** instead of recalling from memory.
-- **Record decisions.** When a design choice here is changed, update this file
-  and add a short note on what was rejected and why.
+- **Keep the docs honest.**
+  - `docs/decisions.md` is append-only: to change a decision, add a new entry
+    that supersedes the old one and say what was rejected and why. Don't
+    silently edit history.
+  - Update `docs/laws.md` in the same change that adds, tests, proves or renames
+    a law.
+  - Claims in `docs/tooling.md` and citations in `docs/background.md` came from
+    the design discussion and from memory. Treat them as unverified until
+    checked, and mark them verified when they are.
+  - If code and docs disagree, fix whichever is wrong in the same change; don't
+    leave both.
 
 ## Glossary
 
@@ -161,3 +167,7 @@ Fix these before building on it:
   proving they behave identically; checked, not trusted.
 - **Narrow waist:** the single stable intermediate form (`Flat`/`Comb`) that all
   producers emit and all consumers read.
+- **Signature (`Sig`):** a set of primitive combinational operations with their
+  evaluation, planned as a parameter of `Comb`.
+- **Oracle:** an external tool used to check or refute claims (SMT solver, ABC,
+  TLC); never trusted without a certificate or a re-check.
