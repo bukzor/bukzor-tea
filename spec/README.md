@@ -70,7 +70,9 @@ Model is `State`.
   loop treats them alike, as data it does not look inside.
 - A `Cmd` asks an interpreter outside the program to act on `request`. Given a
   `reply` route, the outcome comes back later as `Msg(reply, outcome)`, a
-  failure included. Request and response is nothing more than this pair.
+  failure included. Request and response is nothing more than this pair. An
+  interpreter is trusted, as an adapter is, to answer with a value the reply
+  route accepts.
 
 ## The loop
 

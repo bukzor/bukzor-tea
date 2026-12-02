@@ -17,16 +17,16 @@ KEYBOARD_PROBLEM). The spec the owner reads is prose plus the trace files
 Each rung is defined by a function into the one below it and adds no primitive
 of its own, so trace equivalence has one definition and every law is inherited.
 
-| #   | Rung        | What it is                                                                                               | Home                                     |
-| --- | ----------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 0   | `Term`      | finite syntax, `decEq`, the optimizer passes                                                             | `../mealy-machine-discussion/`, built    |
-| 1   | `Machine`   | the record over arbitrary types; trace equivalence, congruence, the laws                                 | `../mealy-machine-discussion/`, built    |
-| 2   | ports       | the ledger's SHAPE as a function into `Machine`                                                          | a sister Lean library                    |
-| 3   | groups      | lockstep is rung 1's combinators; an interleaved group is a `Machine` (CLOSURE, SCHEDULE)                | deferred: one machine is enough for this |
-| 4   | TEA program | `init`, `update`, `subscriptions`, `view`, with a function to rung 2                                     | a sister Lean library                    |
-| 5   | the loop    | dispatch, tags and replies, written as a `Machine` whose inputs are arrivals; the queue is the pump's    | a sister Lean library                    |
-| 6   | traces      | rung 5 run on generated inputs, written as JSON lines in the spec's schema                               | exporter in Lean; files under `/spec/`   |
-| 7   | bindings    | Python and TypeScript implementations that replay rung 6's files                                         | `/python/`, `/typescript/`               |
+| #   | Rung        | What it is                                                                                            | Home                                     |
+| --- | ----------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 0   | `Term`      | finite syntax, `decEq`, the optimizer passes                                                          | `../mealy-machine-discussion/`, built    |
+| 1   | `Machine`   | the record over arbitrary types; trace equivalence, congruence, the laws                              | `../mealy-machine-discussion/`, built    |
+| 2   | ports       | the ledger's SHAPE as a function into `Machine`                                                       | a sister Lean library                    |
+| 3   | groups      | lockstep is rung 1's combinators; an interleaved group is a `Machine` (CLOSURE, SCHEDULE)             | deferred: one machine is enough for this |
+| 4   | TEA program | `init`, `update`, `subscriptions`, `view`, with a function to rung 2                                  | a sister Lean library                    |
+| 5   | the loop    | dispatch, tags and replies, written as a `Machine` whose inputs are arrivals; the queue is the pump's | a sister Lean library                    |
+| 6   | traces      | rung 5 run on generated inputs, written as JSON lines in the spec's schema                            | exporter in Lean; files under `/spec/`   |
+| 7   | bindings    | Python and TypeScript implementations that replay rung 6's files                                      | `/python/`, `/typescript/`               |
 
 The bridge changes material at rung 6: below it are definitions and proofs,
 above it an implementation is tested against the traces, never proved equal.
@@ -50,16 +50,16 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       asked to build, before anything is briefed on top. The unit closes on the
       owner's review: the owner believing the spec is a success criterion.
 - [ ] Wave 2, in parallel: [the Python binding][w2p] and its replay harness
-      (done);
-      [the TypeScript binding][w2t] and its replay harness; and the kernel
-      session's Lean, in the four units [its review][w1k] proposed, in order:
+      (done); [the TypeScript binding][w2t] and its replay harness (done); and
+      the kernel session's Lean, in the four units [its review][w1k] proposed,
+      in order:
   - [x] [rungs 2 and 4][w2a], typed, with the canvas and the asker defined
   - [ ] [rung 5's `step`][w2b], reproducing both hand-written traces
   - [ ] the loop as rung 1's combinators around the program, proved equivalent
         to `step`, and the invariants
   - [ ] rung 6: the exporter and the generated traces
-- [ ] Wave 3: the canvas example in TypeScript on a real page (key-down, frame
-      loop, a drawn canvas), and a page of prose mapping it onto
+- [ ] Wave 3: [the canvas example][w3] in TypeScript on a real page (key-down,
+      frame loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
 
 ## Success criteria
@@ -76,3 +76,4 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 [w2p]: kernel-to-tea-bridge.kb/2026-12-02-004-python-binding.md
 [w2t]: kernel-to-tea-bridge.kb/2026-12-02-005-typescript-binding.md
 [w2b]: kernel-to-tea-bridge.kb/2026-12-02-006-lean-loop-step.md
+[w3]: kernel-to-tea-bridge.kb/2026-12-02-007-canvas-page.md
