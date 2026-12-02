@@ -54,14 +54,8 @@ theorem par_congr {a b c d : Ty} {m m' : Term a b} {n n' : Term c d}
   Machine.par_congr (M := m.denote) (N := n.denote) hm hn
 
 theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Term (.prod a s) (.prod b s)}
-    (h : f ≈ f') : Term.loopD s i f ≈ Term.loopD s i f' := by
-  obtain ⟨R, h0, hS⟩ := (bisim_iff_traceEq _ _).2 h
-  refine Bisim.sound ⟨fun s t => s.1 = t.1 ∧ R s.2 t.2, ⟨rfl, h0⟩, ?_⟩
-  intro s t hst x
-  have h1 := hS _ _ hst.2 (x, s.1)
-  simp only [step]
-  rw [← hst.1, h1.1]
-  exact ⟨rfl, rfl, h1.2⟩
+    (h : f ≈ f') : Term.loopD s i f ≈ Term.loopD s i f' :=
+  Machine.loopD_congr (F := f.denote) h
 
 /-- Explore the pairs of states reachable from the two initial states, one
     round per call, comparing outputs on every input. `fuel` bounds the rounds;

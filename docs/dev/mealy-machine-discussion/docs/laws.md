@@ -137,6 +137,10 @@ Needed before any law can be applied underneath a combinator.
     term-level `par_congr` is this one, by `denote_par`
 - `loopD_congr`: proved, Lean 4.36.0
   - if `f ≈ f'` then `loopD s i f ≈ loopD s i f'`
+- `Machine.loopD_congr`: proved, Lean 4.36.0
+  - if `F ≈ F'` then `loopD S i F ≈ loopD S i F'`, for any records and any
+    register type `S`; the term-level `loopD_congr` is this one, by
+    `denote_loopD`
 - `TraceEq.equivalence`: proved, Lean 4.36.0
   - `≈` is reflexive, symmetric, and transitive
 
@@ -172,6 +176,8 @@ Not rewrite laws, but facts the rest depends on.
   - `(m ⟫ n).denote = m.denote.seq n.denote`
 - `denote_par`: proved (`rfl`), Lean 4.36.0
   - `(m ∥ n).denote = m.denote.par n.denote`
+- `denote_loopD`: proved (`rfl`), Lean 4.36.0
+  - `(loopD s i f).denote = Machine.loopD s.denote i f.denote`
 - `run_length`: proved, Lean 4.36.0
   - `(m.run xs).length = xs.length`
 - `run_causal`: proved, Lean 4.36.0

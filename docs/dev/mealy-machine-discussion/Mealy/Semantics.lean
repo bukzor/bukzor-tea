@@ -53,6 +53,10 @@ theorem denote_par {a b c d : Ty} (m : Term a b) (n : Term c d) :
     (m ∥ n).denote = m.denote.par n.denote :=
   rfl
 
+theorem denote_loopD {a b : Ty} (s : Ty) (i : s.denote) (body : Term (.prod a s) (.prod b s)) :
+    (Term.loopD s i body).denote = Machine.loopD s.denote i body.denote :=
+  rfl
+
 def runFrom {a b : Ty} (m : Term a b) : m.stateTy.denote → List a.denote → List b.denote
   | _,  []      => []
   | st, x :: xs => let (y, st') := m.step x st; y :: runFrom m st' xs

@@ -142,6 +142,23 @@ theorem par_congr {A B C D : Type} {M M' : Machine A B} {N N' : Machine C D}
   rw [h1.1, h2.1]
   exact ⟨rfl, h1.2, h2.2⟩
 
+/-- Feedback through a register of type `S`, initially `i`: the body sees the
+    register's value beside each input and writes its next value. -/
+def loopD (S : Type) (i : S) (body : Machine (I × S) (O × S)) : Machine I O :=
+  ⟨S × body.State, (i, body.init), fun x st =>
+    let r := body.step (x, st.1) st.2
+    (r.1.1, (r.1.2, r.2))⟩
+
+theorem loopD_congr {S : Type} {i : S} {F F' : Machine (I × S) (O × S)}
+    (h : F ≈ F') : loopD S i F ≈ loopD S i F' := by
+  obtain ⟨R, h0, hS⟩ := (bisim_iff_traceEq _ _).2 h
+  refine Bisim.sound ⟨fun s t => s.1 = t.1 ∧ R s.2 t.2, ⟨rfl, h0⟩, ?_⟩
+  intro s t hst x
+  have h1 := hS _ _ hst.2 (x, s.1)
+  simp only [loopD]
+  rw [← hst.1, h1.1]
+  exact ⟨rfl, rfl, h1.2⟩
+
 end Machine
 
 end Mealy
