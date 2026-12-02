@@ -23,15 +23,12 @@ theorem seq_id (m : Term a b) : m ⟫ .arr .id ≈ m := Machine.seq_id m.denote
 -- pure parts fuse
 theorem arr_seq_arr (f : Fn a b) (g : Fn b c) :
     (Term.arr f ⟫ Term.arr g) ≈ Term.arr (.comp f g) :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, Fn.eval] <;> rfl)
+  Machine.arr_seq_arr f.eval g.eval
 theorem arr_par_arr (f : Fn a b) (g : Fn c d) :
     (Term.arr f ∥ Term.arr g) ≈ Term.arr (Fn.prodMap f g) :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, Fn.eval, Fn.prodMap] <;> rfl)
+  Machine.arr_par_arr f.eval g.eval
 theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Term.arr f ≈ Term.arr g :=
-  TraceEq.of_map (fun _ => ()) rfl
-    (by intro s x; simp [step, h] <;> rfl)
+  Machine.arr_ext (congrFun h)
 
 -- parallel composition
 theorem exchange (m : Term a b) (m' : Term b c) (n : Term a' b') (n' : Term b' d) :

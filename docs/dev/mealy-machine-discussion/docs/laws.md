@@ -68,10 +68,16 @@ tests run the term-level laws only.
 
 - `arr_seq_arr`: proved, tested, Lean 4.36.0
   - `arr f ⟫ arr g ≈ arr (comp f g)`
+- `Machine.arr_seq_arr`: proved, Lean 4.36.0
+  - `(arr f).seq (arr g) ≈ arr (g ∘ f)`
 - `arr_par_arr`: proved, tested, Lean 4.36.0
   - `arr f ∥ arr g ≈ arr (prodMap f g)`
+- `Machine.arr_par_arr`: proved, Lean 4.36.0
+  - `(arr f).par (arr g) ≈ arr (Prod.map f g)`
 - `arr_ext`: proved, tested, Lean 4.36.0
   - if `f.eval = g.eval` then `arr f ≈ arr g`
+- `Machine.arr_ext`: proved, Lean 4.36.0
+  - if `f x = g x` for every `x` then `arr f ≈ arr g`
 
 These three are what the first optimizer pass, `fuseArr`, relies on.
 
