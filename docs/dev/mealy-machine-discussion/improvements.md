@@ -31,7 +31,7 @@ Not chosen, and why:
 
 Wave 1, parallel (disjoint files):
 
-- [ ] [runnable sketch](improvements.kb/2026-12-02-001-runnable-sketch.md)
+- [x] [runnable sketch](improvements.kb/2026-12-02-001-runnable-sketch.md)
 - [x] [reference docs audit](improvements.kb/2026-12-02-002-reference-docs-audit.md)
 
 Wave 2, after both:

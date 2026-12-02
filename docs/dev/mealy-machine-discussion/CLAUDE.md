@@ -121,6 +121,9 @@ split. `docs/laws.md` is the source of truth for the status of each law.
 
 ## Commands
 
-None are verified yet. Once a `lakefile.toml` exists the intended commands are
-`lake build` and `lake test`. Replace this section with the commands that
+- `lean MealyKernel.lean`: checks the skeleton and prints the example's trace.
+  Verified on Lean 4.36.0, 2026-12-02.
+
+Once a `lakefile.toml` exists the intended commands are `lake build` and
+`lake test`; neither is verified. Replace them here with the commands that
 actually work, and the toolchain version, as soon as step 1 is done.

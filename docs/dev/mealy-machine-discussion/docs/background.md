@@ -78,9 +78,9 @@ A Mealy machine is not a primitive. It decomposes along several axes.
 
 ## 4. Limits
 
-- **Memory floor.** Memoryless functions cannot depend on history. In the
-  kernel the irreducible minimum is one `loopD` around a pure function; in
-  hardware, a universal gate plus one feedback path.
+- **Memory floor.** Memoryless functions cannot depend on history. In the kernel
+  the irreducible minimum is one `loopD` around a pure function; in hardware, a
+  universal gate plus one feedback path.
 - **State count (Myhill–Nerode).** A machine needs at least one state per
   distinguishable input history, so a minimal machine has n states, and a
   register of at least n values. Laid out in bits, that is ⌈log2 n⌉ bits.
