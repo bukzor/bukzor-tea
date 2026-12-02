@@ -23,30 +23,41 @@ in their own homes, and a handoff file links to them and never copies them.
    marked `[~]` on starting one and `[x]` on finishing it, so an interrupted
    unit can resume where it stopped; **Decisions** with reasons; **Open
    Questions**. At the end, a **Final report**: check results, deviations from
-   the brief, and where each result lives. `status:` stays `open` while it
+   the brief, where each result lives, and what you would now remove or
+   simplify, in your work or around it. `status:` stays `open` while it
    works. At the end it sets `status: done`, commits its unit, and replies with
-   the path only.
+   the path only. The coordinator pushes.
 3. While a file is open, a later instruction is an in-place edit of the brief,
-   and the message is "reread" and the path. Once done, the file is a frozen
-   record, and a correction is a new unit.
+   and the message is "reread" and the path. Once done, a small correction is
+   a message to the same agent while it still holds the context, and it amends
+   its record; a larger one is a new unit.
 
 ## Every agent, every task
 
 - Read first: the repo's `/CLAUDE.md`, then the brief's `required-reading:`.
+- A brief is the coordinator's best guess and no ruling. Deviate from it with
+  the reason in Decisions. The owner's own words outrank it.
+- Build what was asked, in steps small enough to review in one read. More than
+  that goes on a branch of its own, named in the Final report; work that cannot
+  be reviewed is sent back to be cut down.
 - Stay inside the brief's file list. Other agents run at the same time on other
-  files; never edit theirs, the parent plan or the ledger.
+  files; never edit theirs, the parent plan or the ledger. When the cause of
+  your problem lies outside the list, tell the coordinator at once: it can
+  widen the list while you run.
 - The owner reads Python fluently and does not read Lean. Prose and Python are
   written to be read by them; Lean is written to be checked.
 - Write each finding into its home, the doc your scope names. When there is
   none, the Final report is its home; name the gap in Open Questions.
 - An interface you produce is documented where it is defined (docstrings, types,
   schema), not restated in your report.
-- A question that is the owner's to rule stays a question. State it in Open
-  Questions with your recommendation; do not settle it by building one answer.
-- Stage your scope's paths as you finish each step. Before handing back, commit
-  them and your handoff file with `git commit-files PATHS -- -m MSG`. Never
-  commit bare, and never stage, unstage or commit a path outside your scope. On
-  an `index.lock` collision, retry.
+- Your recommendation stands on its merit. Act on it, and record it in
+  Decisions as your own claim, open to veto. Only two things wait in Open
+  Questions for the owner: what the owner wants or meant, and a choice that is
+  costly to undo.
+- Commit your scope's paths as you finish each step, and your handoff file
+  before handing back, with `git commit-files PATHS -- -m MSG`. Never commit
+  bare, and never stage, unstage or commit a path outside your scope. On an
+  `index.lock` collision, retry.
 - Finish with the checks your brief names, clean, on the files you touched.
 - Run builds and checks in the foreground. Never end your turn waiting on a
   background job, except a live session waiting on its postbox.

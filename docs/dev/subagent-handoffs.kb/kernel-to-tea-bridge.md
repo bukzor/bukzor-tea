@@ -46,10 +46,12 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 ## Waves
 
 - [ ] Wave 1: [the prose spec][w1], with the trace schema and the example stated
-      in it (`/spec/`).
-- [ ] Wave 2, in parallel: the Lean libraries for rungs 2, 4, 5 and 6 with the
-      trace files (kernel session); the Python binding and its replay harness;
-      the TypeScript binding and its replay harness.
+      in it (`/spec/`). Then the kernel session reviews it, and the rungs it is
+      asked to build, before anything is briefed on top. The unit closes on the
+      owner's review: the owner believing the spec is a success criterion.
+- [ ] Wave 2, in parallel: the kernel session's Lean, one unit per rung in order
+      (2, 4, 5, then 6 with the trace files); the Python binding and its replay
+      harness; the TypeScript binding and its replay harness.
 - [ ] Wave 3: the canvas example in TypeScript on a real page (key-down, frame
       loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
