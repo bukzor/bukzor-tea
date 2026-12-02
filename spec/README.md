@@ -202,7 +202,7 @@ order, so the order of a trace's lines is the queue.
   CANCEL_FATE, and LATE_REPLY's other cases.
 - [The canvas][canvas] sends no command, so its traces never exercise
   EDGE_OUTPUT_ORDER, NESTED_REPLY or LATE_REPLY: every `edge_out` is empty and
-  no arrival is a `Reply`.
+  no arrival is a `Reply`. [The asker][ask] exists to exercise them.
 
 ## The trace format
 
@@ -263,4 +263,5 @@ machine's first `k` outputs depend only on its first `k` inputs (`run_causal`).
 [machine]: ../docs/dev/mealy-machine-discussion/Mealy/Machine.lean
 [ledger]: ../docs/dev/claims.kb/generalized-mvc.md
 [canvas]: canvas/README.md
+[ask]: ask/README.md
 [schema]: trace.schema.json

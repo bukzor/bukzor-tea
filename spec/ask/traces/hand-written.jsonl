@@ -1,0 +1,8 @@
+{"edge_in": {"dispatch": {"route": "/ask", "value": 5}}, "level_in": null, "edge_out": [{"tag": 0, "reply": null, "request": "hello"}, {"tag": 1, "reply": "/answer", "request": {"double": 5}}, {"tag": 2, "reply": null, "request": {"log": 5}}], "level_out": {"subscriptions": [], "view": {"total": 0}}}
+{"edge_in": {"dispatch": {"route": "/ask", "value": 7}}, "level_in": null, "edge_out": [{"tag": 3, "reply": "/answer", "request": {"double": 7}}, {"tag": 4, "reply": null, "request": {"log": 7}}], "level_out": {"subscriptions": [], "view": {"total": 0}}}
+{"edge_in": {"reply": {"tag": 3, "value": 14}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 14}}}
+{"edge_in": {"reply": {"tag": 1, "value": 10}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 24}}}
+{"edge_in": {"reply": {"tag": 3, "value": 99}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 24}}}
+{"edge_in": {"reply": {"tag": 2, "value": 1}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 24}}}
+{"edge_in": {"reply": {"tag": 9, "value": 1}}, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 24}}}
+{"edge_in": null, "level_in": null, "edge_out": [], "level_out": {"subscriptions": [], "view": {"total": 24}}}
