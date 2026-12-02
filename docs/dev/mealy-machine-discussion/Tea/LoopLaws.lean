@@ -2,6 +2,8 @@ import Tea.Loop
 
 namespace Tea
 
+open Mealy
+
 namespace Loop
 
 /-! ## Laws of the loop
@@ -264,6 +266,81 @@ theorem run_eraseIdx_none (xs ys : List (Option (Arrival Msg Outcome) × Level))
     ((machine P).run (xs ++ (none, level) :: ys)).eraseIdx xs.length
       = (machine P).run (xs ++ ys) :=
   runFrom_eraseIdx_none (start P) xs ys level h
+
+/-! ### Congruence: the loop around the program's machine
+
+The spec's third depth: the program's machine with step 1 in front, step 3's
+tags behind, and `nextTag` and `pending` as a register around both. -/
+
+/-- Step 1, resolve, as a pure function beside the register
+    `(nextTag, pending)`: the arrival becomes at most one message. -/
+def resolve (onReply : Route → Outcome → Msg) :
+    (Option (Arrival Msg Outcome) × Level) × (Nat × List (Nat × Route))
+      → (Option Msg × Level) × (Nat × List (Nat × Route))
+  | ((arrival, level), (nextTag, pending)) =>
+    let (msg, pending) : Option Msg × List (Nat × Route) := match arrival with
+      | none => (none, pending)
+      | some (.dispatch msg) => (some msg, pending)
+      | some (.reply tag value) => match pending.lookup tag with
+        | some route => (some (onReply route value), pending.filter (·.1 != tag))
+        | none => (none, pending)
+    ((msg, level), (nextTag, pending))
+
+/-- Step 3, send, as a pure function beside the register: each command takes
+    the next tag, and each that wants a reply enters `pending`. The
+    level-outputs pass through. -/
+def send :
+    (List (Cmd Req Route) × (Subs × View)) × (Nat × List (Nat × Route))
+      → Output Req Route Subs View × (Nat × List (Nat × Route))
+  | ((cmds, (subscriptions, view)), (nextTag, pending)) =>
+    let edgeOut := (cmds.zipIdx nextTag).map
+      fun (cmd, tag) => { tag, reply := cmd.reply, request := cmd.request }
+    ({ edgeOut, subscriptions, view },
+     (nextTag + edgeOut.length,
+      pending ++ edgeOut.filterMap fun s => s.reply.map (s.tag, ·)))
+
+/-- The loop around a program's machine `M`, built from `arr`, `seq`, `par`
+    and `loopD`, with `(nextTag, pending)` as the register. -/
+def around (onReply : Route → Outcome → Msg)
+    (M : Machine (Option Msg × Level) (List (Cmd Req Route) × (Subs × View))) :
+    Machine (Option (Arrival Msg Outcome) × Level) (Output Req Route Subs View) :=
+  Machine.loopD (Nat × List (Nat × Route)) (0, [])
+    (((Machine.arr (resolve onReply)).seq (M.par (Machine.arr id))).seq
+      (Machine.arr send))
+
+/-- The loop is the loop around the program's machine. -/
+theorem machine_traceEq_around (P : Program Msg Level Req Route Outcome Subs View) :
+    machine P ≈ around P.onReply P.toMachine :=
+  Machine.TraceEq.of_map
+    (fun loop => ((loop.nextTag, loop.pending),
+      (((), ((loop.state, loop.unsent), ())), ())))
+    rfl
+    (by
+      rintro loop ⟨_ | _ | ⟨tag, _⟩, level⟩
+      · exact ⟨rfl, rfl⟩
+      · exact ⟨rfl, rfl⟩
+      · cases h : loop.pending.lookup tag <;>
+          simp only [machine, around, step, resolve, send, Machine.loopD,
+            Machine.seq, Machine.par, Machine.arr, h] <;>
+          exact ⟨rfl, rfl⟩)
+
+/-- The loop around `≈` machines is `≈`. -/
+theorem around_congr (onReply : Route → Outcome → Msg)
+    {M N : Machine (Option Msg × Level) (List (Cmd Req Route) × (Subs × View))}
+    (h : M ≈ N) : around onReply M ≈ around onReply N :=
+  Machine.loopD_congr (Machine.seq_congr
+    (Machine.seq_congr (Machine.TraceEq.refl _)
+      (Machine.par_congr h (Machine.TraceEq.refl _)))
+    (Machine.TraceEq.refl _))
+
+/-- Two programs whose machines are `≈` and whose `onReply` are equal have
+    loops that are `≈`: equal outputs on every input list. -/
+theorem machine_congr {P Q : Program Msg Level Req Route Outcome Subs View}
+    (h : P.toMachine ≈ Q.toMachine) (hr : P.onReply = Q.onReply) :
+    machine P ≈ machine Q := by
+  refine (machine_traceEq_around P).trans (.trans ?_ (machine_traceEq_around Q).symm)
+  rw [hr]
+  exact around_congr Q.onReply h
 
 end Loop
 
