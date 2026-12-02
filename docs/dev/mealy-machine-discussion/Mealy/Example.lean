@@ -50,6 +50,18 @@ example : (dropDeadReg.run twoOnesCounted).cost CostModel.size
     < twoOnesCounted.cost CostModel.size := by
   decide +kernel
 
+/-! ### Equivalent states
+
+The sixteen states of `twoOnesCounted` fall into two classes: the counter never
+reaches the output. `minimize` merges each class into one state, and with the
+counter's register it drops the logic that advances it. -/
+
+#eval (minimize.run twoOnesCounted).cost CostModel.size
+
+example : (minimize.run twoOnesCounted).cost CostModel.size
+    < twoOnesCounted.cost CostModel.size := by
+  decide +kernel
+
 end Machine
 
 end Mealy
