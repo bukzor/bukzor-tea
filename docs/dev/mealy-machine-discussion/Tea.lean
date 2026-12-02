@@ -9,5 +9,6 @@ library imports no kernel module but `Mealy.Machine` and `Mealy.MachineLaws`.
 import Tea.Ports
 import Tea.Program
 import Tea.Loop
+import Tea.LoopLaws
 import Tea.Canvas
 import Tea.Ask
