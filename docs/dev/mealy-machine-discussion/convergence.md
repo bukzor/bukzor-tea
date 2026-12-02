@@ -28,17 +28,27 @@ The steps share the file, so they run in sequence.
 - [x] [laws: section 6](convergence.kb/2026-12-02-003-laws.md)
 - [x] [normal form and passes: sections 7, 8](convergence.kb/2026-12-02-004-normalize-passes.md)
 
+## Route, part 2: the layout
+
+The proofs are ported. What remains is the branch's shape, and then the tests
+the branch names but does not have.
+
+- [ ] [Lake project around the single file](convergence.kb/2026-12-02-005-lake-skeleton.md)
+- [ ] [split into modules](convergence.kb/2026-12-02-006-split.md)
+- [ ] [cost model and checked passes](convergence.kb/2026-12-02-007-cost-checked.md)
+- [ ] [test library](convergence.kb/2026-12-02-008-test-library.md)
+
 Not in this plan:
 
-- Splitting the file, pinning the toolchain, adding `lakefile.toml`.
-- Type-checking `MealyKernelTest.lean`, which needs the Lake project.
 - Section 10 (exporters, D-013).
 - Laws the branch does not have (the monoidal structure of `∥`, retiming across
   a stateful machine).
+- Proving `decEq_correct`; writing `dropDeadReg` and `minimize`.
 
 ## Success criteria
 
-- `lean MealyKernel.lean` exits 0 and still prints `"0 0 1 0 0 1 1"`.
-- Its only `sorry`s are section 10's and any the branch also leaves open.
-- Every law's status in `docs/laws.md` matches what `lean` checked.
+- `lake build` and `lake test` pass on the pinned toolchain.
+- `git diff wip/mealy-lake-project -- Mealy/ Mealy.lean` shows only differences
+  a handoff file accounts for.
+- Every law's status in `docs/laws.md` matches what was run.
 - `prettier --prose-wrap always --check` passes on every `.md` here.

@@ -21,40 +21,28 @@ copies them.
 3. While open, a later instruction is an in-place edit of the brief, and the
    message is just "reread {{path}}". Once done, the file is frozen.
 
-## How every unit here ports
+## The branch
 
-- The source is branch `wip/mealy-lake-project`, read with
-  `git show wip/mealy-lake-project:./Mealy/NAME.lean` (run from this project's
-  directory). Never check the branch out, merge it, or cherry-pick from it.
-- The target is the brief's sections of `../MealyKernel.lean`. Replace each
-  `sorry` there with the branch's definition or proof, adapted to this file's
-  names (namespace `MealyKernel`, one file). Add the helper lemmas a proof
-  needs, in the section they belong to.
-- Stay inside your sections. A `sorry` in a later section is a later unit's;
-  leave it. If your proof needs a fact from a later section, say so in Open
-  Questions and leave that one `sorry`.
-- When the branch's statement differs from this file's, keep the one that is
-  true and more general, and record the change in `../docs/laws.md` (rule 4 of
-  `../CLAUDE.md`). Never weaken a statement silently, never add an axiom.
-- When the branch has no proof for something, leave the `sorry` and list it in
-  the Final report.
-- `../docs/laws.md`: set each law you proved to its proved status, with the
-  toolchain version, in the doc's existing vocabulary.
-- Check after every few edits: `lean MealyKernel.lean` exits 0 and prints
-  `"0 0 1 0 0 1 1"`. Report the `sorry` count before and after
-  (`grep -c sorry MealyKernel.lean`).
-- Commit in small steps: one commit per definition group or per handful of
-  theorems, each leaving the file passing.
+- The destination is branch `wip/mealy-lake-project`, read with
+  `git show wip/mealy-lake-project:./PATH` (run from this project's directory).
+  Never check the branch out, merge it, or cherry-pick from it.
+- Where `main` and the branch differ in a name or a statement, `main` wins: it
+  is the reviewed text. Record a difference worth a ruling in Open Questions.
+- Never weaken a statement silently, never add an axiom (rule 4 of
+  `../CLAUDE.md`). A `sorry` that exists stays unless the brief says to close
+  it.
+- Commit in small steps, each leaving the brief's check passing. The user
+  reviews commit by commit, so one commit does one thing.
 
 ## Every agent, every task
 
 - Read first: `llm-must-read-ls ~` and the files it lists whose occasion arrives
   (git, Bash, editing documentation, making code changes), then `../CLAUDE.md`,
   then the brief's `required-reading:`.
-- Scope: `MealyKernel.lean`, `docs/laws.md`, and your handoff file. Nothing
-  else; the coordinator owns the plan and `../CLAUDE.md`.
-- No Lake project, no file split, no new design. Lean 4.36.0 is installed
-  (`lean PATH`). Report only what was run (`../CLAUDE.md` rule 7).
+- Scope: the brief's file list and your handoff file. Nothing else; the
+  coordinator owns the plan and `../CLAUDE.md`.
+- No new design. Lean 4.36.0 is installed (`lean`, `lake`). Report only what was
+  run (`../CLAUDE.md` rule 7).
 - Edit with the Edit and Write tools, not `sed` or scripts, so the user can
   follow each change.
 - Docs: lists over prose tables; state the current truth with no trace of what
