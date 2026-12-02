@@ -4,9 +4,9 @@ Asked 2026-12-02. This is the review that closes wave 1 of the bridge plan.
 
 **Open:** [`spec/README.md`][spec], then [`spec/canvas/README.md`][canvas]. The
 canvas page is the one that answers your keyboard problem: its last section
-before the trace walks a key-down to a drawn frame. If prose is slow going, read
-`python/` beside it once that binding lands; it follows the spec's names and
-order.
+before the trace walks a key-down to a drawn frame. The same thing in Python,
+following the spec's names and order, is [`python/tea.py`][tea] (160 lines) and
+[`python/canvas.py`][canvaspy] (64 lines).
 
 **The question:** reading these, do you believe a program written this way
 solves what `keys.ts` leaves undone? If not, what is missing or unconvincing?
@@ -26,3 +26,5 @@ replies, so the spec has two: the canvas, and a small "asker" at
 [spec]: ../../../spec/README.md
 [canvas]: ../../../spec/canvas/README.md
 [ask]: ../../../spec/ask/README.md
+[tea]: ../../../python/tea.py
+[canvaspy]: ../../../python/canvas.py

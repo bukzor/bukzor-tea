@@ -49,7 +49,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       in it (`/spec/`). Then the kernel session reviews it, and the rungs it is
       asked to build, before anything is briefed on top. The unit closes on the
       owner's review: the owner believing the spec is a success criterion.
-- [ ] Wave 2, in parallel: [the Python binding][w2p] and its replay harness;
+- [ ] Wave 2, in parallel: [the Python binding][w2p] and its replay harness
+      (done);
       [the TypeScript binding][w2t] and its replay harness; and the kernel
       session's Lean, in the four units [its review][w1k] proposed, in order:
   - [x] [rungs 2 and 4][w2a], typed, with the canvas and the asker defined

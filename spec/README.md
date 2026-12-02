@@ -59,8 +59,8 @@ Model is `State`.
   message that needs it.
 - The three functions are pure and total: they read no clock, no entropy and no
   I/O. A program states which messages and level-inputs it accepts, and a trace
-  of it holds no others. Given any other message, `update` returns its state
-  and no commands. An implementation may type them more narrowly than `Data`.
+  of it holds no others. Given any other message, `update` returns its state and
+  no commands. An implementation may type them more narrowly than `Data`.
 - A route is a string path: one or more segments, each a `/` followed by one or
   more of the characters `A-Z a-z 0-9 _ . -`. A binding may dress a route as a
   constructor, `Key("toggle")` for `Msg("/key", "toggle")`; a trace shows the
@@ -167,9 +167,9 @@ The same four steps, read at three depths:
 ### The pump
 
 A pump is the impure caller of `step`. It owns one `Loop` value, a
-first-in-first-out queue of arrivals, an interpreter for each kind of request,
-and a reconciler for each level-output. It begins by appending one `None`, which
-sends `init`'s commands and puts the first level-outputs in place.
+first-in-first-out queue of arrivals, an interpreter for requests, and a
+reconciler for each level-output. It begins by appending one `None`, which sends
+`init`'s commands and puts the first level-outputs in place.
 
 1. Whatever happens is appended to the queue: a `Dispatch` by an adapter, a
    `Reply` by an interpreter, a `None` by whatever wants the level-outputs
@@ -185,8 +185,9 @@ sends `init`'s commands and puts the first level-outputs in place.
    and applies the difference. It may skip values. Once the queue is empty, the
    latest value of each is in place.
 
-The queue is the pump's and is not part of `Loop`: `step` is called in queue
-order, so the order of a trace's lines is the queue.
+Rules 3 and 4 both follow a call, in either order. The queue is the pump's and
+is not part of `Loop`: `step` is called in queue order, so the order of a
+trace's lines is the queue.
 
 ### The ledger's runtime rules
 
@@ -196,11 +197,11 @@ order, so the order of a trace's lines is the queue.
   stop or a restart (step 1's drop).
 - The pump keeps SERIAL (rule 2), NESTED_REPLY (rules 1 and 3: a reply made
   during a call is an arrival at the tail, and a later line of the trace), the
-  "at most once" of EDGE_OUTPUT_ORDER (rule 3), CONVERGE's licence to skip (rule
-  4), and FAIL_POLICY as the ledger states it. No trace shows FAIL_POLICY: the
-  traces come from Lean, where a program's functions are total.
+  "at most once" of EDGE_OUTPUT_ORDER (rule 3), and CONVERGE's licence to skip
+  (rule 4).
 - Absent, because this spec has no stop, restart or cancellation: NO_REPLAY,
-  CANCEL_FATE, and LATE_REPLY's other cases.
+  CANCEL_FATE, LATE_REPLY's other cases, and FAIL_POLICY. A program's functions
+  are total, and the spec says nothing of one that throws.
 - [The canvas][canvas] sends no command, so its traces never exercise
   EDGE_OUTPUT_ORDER, NESTED_REPLY or LATE_REPLY: every `edge_out` is empty and
   no arrival is a `Reply`. [The asker][ask] exists to exercise them.
@@ -238,9 +239,9 @@ An implementation replays a trace exactly when this procedure passes:
 1. `loop = start(program)`, for the program the trace's directory names.
 2. For each line, in order, numbered from 1: parse it into a record `r`, and
    call `loop, out = step(program, loop, r.edge_in, r.level_in)`. Then compare,
-   by the equality of [Data](#data), in this order: `out.edge_out` with
-   `r.edge_out`, `out.subscriptions` with `r.level_out.subscriptions`, and
-   `out.view` with `r.level_out.view`.
+   by the equality of [Data](#data), in this order: `out.edge_out`, each `Sent`
+   as its `{"tag", "reply", "request"}`, with `r.edge_out`, `out.subscriptions`
+   with `r.level_out.subscriptions`, and `out.view` with `r.level_out.view`.
 3. At the first pair that is not equal, fail. Report the line number, which of
    the three differed, and both values. Go no further: after a divergence the
    `Loop` means nothing.
