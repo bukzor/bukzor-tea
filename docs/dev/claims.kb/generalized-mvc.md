@@ -422,18 +422,30 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       for D-004 and D-005. Evidence it is cheap: `Mealy/Semantics.lean`,
       `Mealy/Laws.lean` and the congruence proofs never enumerate a type
       (KERNEL_LAWS_GENERIC), so they should port unchanged. Not tried.
+    - BASIS_SEMANTIC_LAYER+ <- KERNEL_LAWS_GENERIC KERNEL_EQUIV KERNEL_NONDET
+      TEA_SUBSUMED: front-runner, proposed by the kernel's agent. A plain record
+      (a state type, an initial state and a step function over arbitrary types)
+      sits beneath the kernel's syntax. Trace equivalence, bisimulation,
+      congruence and the laws are stated once, on the record, and the kernel's
+      term-level theorems become corollaries through a denotation. TEA_ALT
+      stands on the record, whose types are the host's; ports, interleaving and
+      the runtime rules are sibling libraries over it. It beats
+      BASIS_THIN_BRIDGED by having one definition of equivalence and no bridge
+      proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
+      D-004 and D-005 untouched. Planned and not yet built:
+      `mealy-machine-discussion/semantic-layer.md`.
     - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
-      front-runner. TEA_ALT stands on a separate, thin basis: a machine is
-      init-fn, step-fn and view-fn over host types, with edge and level ports,
-      effects as data (DATA_PORTS), the runtime rules, and trace equivalence
-      defined as the kernel defines it, by agreement on every input sequence. A
-      bridge takes a machine whose types are finite to a kernel-term, so
-      SOUND_PASSES and SUBSTITUTION cover that fragment. The kernel's own
-      precedent is nondeterminism, which stays out as a sibling library with its
-      own term type and a function into the core (KERNEL_NONDET). TEA_ALT's
-      validity is an embedding of TEA programs, a statement over unbounded
-      types, which this basis can state and the kernel as it stands cannot. The
-      kernel's proofs stay intact.
+      Superseded as front-runner by BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
+      separate, thin basis: a machine is init-fn, step-fn and view-fn over host
+      types, with edge and level ports, effects as data (DATA_PORTS), the
+      runtime rules, and trace equivalence defined as the kernel defines it, by
+      agreement on every input sequence. A bridge takes a machine whose types
+      are finite to a kernel-term, so SOUND_PASSES and SUBSTITUTION cover that
+      fragment. The kernel's own precedent is nondeterminism, which stays out as
+      a sibling library with its own term type and a function into the core
+      (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
+      statement over unbounded types, which this basis can state and the kernel
+      as it stands cannot. The kernel's proofs stay intact.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them
   - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV MACHINE_CONF
