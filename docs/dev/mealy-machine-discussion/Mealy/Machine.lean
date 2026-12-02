@@ -123,6 +123,25 @@ theorem seq_congr {A B C : Type} {M M' : Machine A B} {N N' : Machine B C}
   rw [← h1.1]
   exact ⟨h2.1, h1.2, h2.2⟩
 
+/-- Run `M` and `N` side by side on a pair; both advance on every tick. -/
+def par {A B C D : Type} (M : Machine A B) (N : Machine C D) : Machine (A × C) (B × D) :=
+  ⟨M.State × N.State, (M.init, N.init), fun x st =>
+    let r := M.step x.1 st.1
+    let q := N.step x.2 st.2
+    ((r.1, q.1), (r.2, q.2))⟩
+
+theorem par_congr {A B C D : Type} {M M' : Machine A B} {N N' : Machine C D}
+    (hm : M ≈ M') (hn : N ≈ N') : M.par N ≈ M'.par N' := by
+  obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
+  obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
+  refine Bisim.sound ⟨fun s t => Rm s.1 t.1 ∧ Rn s.2 t.2, ⟨hm0, hn0⟩, ?_⟩
+  intro s t h x
+  have h1 := hmS _ _ h.1 x.1
+  have h2 := hnS _ _ h.2 x.2
+  simp only [par]
+  rw [h1.1, h2.1]
+  exact ⟨rfl, h1.2, h2.2⟩
+
 end Machine
 
 end Mealy

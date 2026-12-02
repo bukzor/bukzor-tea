@@ -50,16 +50,8 @@ theorem seq_congr {a b c : Ty} {m m' : Term a b} {n n' : Term b c}
   Machine.seq_congr (M := m.denote) (N := n.denote) hm hn
 
 theorem par_congr {a b c d : Ty} {m m' : Term a b} {n n' : Term c d}
-    (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' := by
-  obtain ⟨Rm, hm0, hmS⟩ := (bisim_iff_traceEq _ _).2 hm
-  obtain ⟨Rn, hn0, hnS⟩ := (bisim_iff_traceEq _ _).2 hn
-  refine Bisim.sound ⟨fun s t => Rm s.1 t.1 ∧ Rn s.2 t.2, ⟨hm0, hn0⟩, ?_⟩
-  intro s t h x
-  have h1 := hmS _ _ h.1 x.1
-  have h2 := hnS _ _ h.2 x.2
-  simp only [step]
-  rw [h1.1, h2.1]
-  exact ⟨rfl, h1.2, h2.2⟩
+    (hm : m ≈ m') (hn : n ≈ n') : m ∥ n ≈ m' ∥ n' :=
+  Machine.par_congr (M := m.denote) (N := n.denote) hm hn
 
 theorem loopD_congr {a b s : Ty} {i : s.denote} {f f' : Term (.prod a s) (.prod b s)}
     (h : f ≈ f') : Term.loopD s i f ≈ Term.loopD s i f' := by

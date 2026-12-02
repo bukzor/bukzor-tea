@@ -52,9 +52,10 @@ so a claim that goes stale here misleads its readers there.
   4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_CONGRUENCE: `Mealy/Equiv.lean`: trace equivalence is an equivalence
   relation and a congruence for `seq`, `par` and `loopD`, proved through
-  bisimulation (`bisim_iff_traceEq`). For `seq` the congruence is proved on the
-  record (`Machine.seq_congr`, `Mealy/Machine.lean`) and the term-level one is
-  that theorem, since `(m ⟫ n).denote = m.denote.seq n.denote` by `rfl` --
+  bisimulation (`bisim_iff_traceEq`). For `seq` and `par` the congruence is
+  proved on the record (`Machine.seq_congr`, `Machine.par_congr`,
+  `Mealy/Machine.lean`) and the term-level one is that theorem, since a term
+  combinator denotes the record one by `rfl` (`denote_seq`, `denote_par`) --
   certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_LAWS_GENERIC: `Mealy/Machine.lean`, `Mealy/Semantics.lean` and
   `Mealy/Laws.lean` contain no use of `Ty.elems`, `Ty.card` or `Fn.ofFun`, and

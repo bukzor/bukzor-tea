@@ -49,6 +49,10 @@ theorem denote_seq {a b c : Ty} (m : Term a b) (n : Term b c) :
     (m ⟫ n).denote = m.denote.seq n.denote :=
   rfl
 
+theorem denote_par {a b c d : Ty} (m : Term a b) (n : Term c d) :
+    (m ∥ n).denote = m.denote.par n.denote :=
+  rfl
+
 def runFrom {a b : Ty} (m : Term a b) : m.stateTy.denote → List a.denote → List b.denote
   | _,  []      => []
   | st, x :: xs => let (y, st') := m.step x st; y :: runFrom m st' xs
