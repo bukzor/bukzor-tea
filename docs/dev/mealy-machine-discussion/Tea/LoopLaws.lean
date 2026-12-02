@@ -225,6 +225,46 @@ theorem states_wellTagged (xs : List (Option (Arrival Msg Outcome) × Level)) :
     rw [List.scanl_cons, List.mem_cons] at hl
     exact hl.elim (· ▸ h) (ih _ (step_wellTagged h x.1 x.2))
 
+/-! ### Level: a tick with no arrival -/
+
+/-- A tick with no arrival, once nothing is unsent, changes no state and sends
+    nothing: it only reads the level-outputs. -/
+theorem step_none_idle (loop : Loop P.State Req Route) (h : loop.unsent = [])
+    (level : Level) :
+    step P loop none level
+      = (loop, { edgeOut := [], subscriptions := P.subscriptions loop.state level,
+                 view := P.view loop.state level }) := by
+  cases loop
+  subst h
+  simp [step]
+
+theorem runFrom_eraseIdx_none (loop : Loop P.State Req Route)
+    (xs ys : List (Option (Arrival Msg Outcome) × Level)) (level : Level)
+    (h : loop.unsent = [] ∨ xs ≠ []) :
+    ((machine P).runFrom loop (xs ++ (none, level) :: ys)).eraseIdx xs.length
+      = (machine P).runFrom loop (xs ++ ys) := by
+  induction xs generalizing loop with
+  | nil =>
+    show ((step P loop none level).2
+      :: (machine P).runFrom (step P loop none level).1 ys).eraseIdx 0 = _
+    rw [step_none_idle loop (h.resolve_right (by simp))]
+    rfl
+  | cons x xs ih =>
+    show (step P loop x.1 x.2).2
+        :: ((machine P).runFrom (step P loop x.1 x.2).1
+          (xs ++ (none, level) :: ys)).eraseIdx xs.length
+      = (step P loop x.1 x.2).2
+        :: (machine P).runFrom (step P loop x.1 x.2).1 (xs ++ ys)
+    exact congrArg _ (ih _ (.inl rfl))
+
+/-- Removing a tick with no arrival from a run, unless it is the first tick
+    and `init` has commands, removes its line and changes no other line. -/
+theorem run_eraseIdx_none (xs ys : List (Option (Arrival Msg Outcome) × Level))
+    (level : Level) (h : P.init.2 = [] ∨ xs ≠ []) :
+    ((machine P).run (xs ++ (none, level) :: ys)).eraseIdx xs.length
+      = (machine P).run (xs ++ ys) :=
+  runFrom_eraseIdx_none (start P) xs ys level h
+
 end Loop
 
 end Tea
