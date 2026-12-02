@@ -73,12 +73,19 @@ record it in Open Questions.
 
 - [x] 1. `lakefile.toml`: the `Tea` library, `Tea.lean` its root
 - [x] 2. `Tea/Ports.lean`, with `toMachine_step_none`
-- [ ] 3. `Tea/Program.lean`
+- [x] 3. `Tea/Program.lean`
 - [ ] 4. `Tea/Canvas.lean`, with the hand-written table checked
 - [ ] 5. `Tea/Ask.lean`, with the first rows checked
 - [ ] 6. `docs/tea.md`, `docs/project-factorization.md`, `claims.md`
 
 ## Decisions
+
+- `Program` has seven type parameters: `Msg`, `Level`, `Req` (a command's
+  request), `Route` (its reply route), `Outcome` (a reply's value), `Subs`,
+  `View`. `onReply : Route → Outcome → Msg` is the typed `Msg(reply, outcome)`;
+  routes and outcomes are separate types so the next unit's `pending` can hold a
+  route without a value. `State` is a field, as in `Machine`, not a parameter.
+- `Ports` imports only `Mealy.Machine`; nothing here needs `MachineLaws`.
 
 ## Open Questions
 

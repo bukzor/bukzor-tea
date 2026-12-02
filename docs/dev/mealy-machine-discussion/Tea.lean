@@ -7,3 +7,4 @@ Programs here have host types, so nothing finite of the kernel applies: the
 library imports no kernel module but `Mealy.Machine` and `Mealy.MachineLaws`.
 -/
 import Tea.Ports
+import Tea.Program
