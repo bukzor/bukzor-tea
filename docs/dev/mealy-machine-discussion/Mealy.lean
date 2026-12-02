@@ -6,3 +6,4 @@ import Mealy.Semantics
 import Mealy.Equiv
 import Mealy.Laws
 import Mealy.Normalize
+import Mealy.Opt
