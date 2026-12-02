@@ -3,3 +3,4 @@ import Mealy.Fn
 import Mealy.Term
 import Mealy.Derived
 import Mealy.Semantics
+import Mealy.Equiv
