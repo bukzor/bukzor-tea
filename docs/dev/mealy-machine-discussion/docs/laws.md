@@ -128,6 +128,8 @@ Not rewrite laws, but facts the rest depends on.
   - `Bisim m n ↔ m ≈ n`
 - `decEq_correct`: checked
   - `decEq m n = true ↔ m ≈ n`
+- `decEq_complete`: proved, Lean 4.36.0
+  - if `m ≈ n` then `decEq m n = true`
 - `stepFn_eval`: proved, Lean 4.36.0
   - the reified step function evaluates to `step`
 - `normalize_correct`: proved, Lean 4.36.0

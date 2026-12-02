@@ -42,7 +42,18 @@ When done, update the note at `Pass.checked` and the statuses in `docs/laws.md`.
 
 ## Steps
 
+- [x] Completeness: `decEq_complete` (`m ≈ n → decEq m n = true`)
+- [ ] Counting helpers: `Ty.elems_length`, a strict-growth lemma for the measure
+      of `seen`
+- [ ] Soundness: `decEq_sound` (`decEq m n = true → m ≈ n`)
+- [ ] Assemble `decEq_correct`; update the `Pass.checked` note and
+      `docs/laws.md`
+
 ## Decisions
+
+- `decEq` keeps its definition. Fuel exhaustion is unreachable (each round adds
+  a new pair to `seen`), so the fuel costs one counting argument, which only
+  soundness needs; any restatement would need the same argument.
 
 ## Open Questions
 

@@ -107,6 +107,36 @@ def decEqLoop {a b : Ty} (m n : Machine a b) :
     pairs of states. -/
 def decEq {a b : Ty} (m n : Machine a b) : Bool :=
   decEqLoop m n (m.stateTy.card * n.stateTy.card) [(m.init, n.init)] [(m.init, n.init)]
+
+/-- If a bisimulation relates every frontier pair, the loop finds no
+    disagreement, whatever its fuel. -/
+theorem decEqLoop_of_bisim {a b : Ty} {m n : Machine a b}
+    (R : m.stateTy.denote → n.stateTy.denote → Prop)
+    (hR : ∀ sm sn, R sm sn → ∀ x,
+      (m.step x sm).1 = (n.step x sn).1 ∧ R (m.step x sm).2 (n.step x sn).2) :
+    ∀ fuel frontier seen, (∀ p ∈ frontier, R p.1 p.2) →
+      decEqLoop m n fuel frontier seen = true
+  | 0, _, _, _ => by simp [decEqLoop]
+  | fuel + 1, frontier, seen, hf => by
+      have hall : ∀ p ∈ frontier, ∀ x ∈ a.elems,
+          (m.step x p.1).1 = (n.step x p.2).1 ∧ R (m.step x p.1).2 (n.step x p.2).2 :=
+        fun p hp x _ => hR p.1 p.2 (hf p hp) x
+      simp only [decEqLoop]
+      split
+      · split
+        · rfl
+        · apply decEqLoop_of_bisim R hR
+          intro q hq
+          simp only [List.mem_filter, List.mem_eraseDups, List.mem_map, List.mem_flatMap] at hq
+          obtain ⟨⟨r, ⟨p, hp, x, hx, rfl⟩, rfl⟩, -⟩ := hq
+          exact (hall p hp x hx).2
+      · next hne => exact absurd (by simpa using fun p hp x hx => (hall p hp x hx).1) hne
+
+/-- Completeness: `decEq` accepts every pair of equivalent machines. -/
+theorem decEq_complete {a b : Ty} {m n : Machine a b} (h : m ≈ n) : decEq m n = true := by
+  obtain ⟨R, h0, hR⟩ := (bisim_iff_traceEq m n).2 h
+  exact decEqLoop_of_bisim R hR _ _ _ (by simpa using h0)
+
 theorem decEq_correct {a b : Ty} (m n : Machine a b) : decEq m n = true ↔ m ≈ n := sorry
 
 end Machine
