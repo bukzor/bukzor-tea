@@ -133,7 +133,8 @@ def step(program, loop, arrival: Arrival, level: Data) -> tuple[Loop[State], Out
 
 It returns the new `Loop` and the `Output`. What follows from the order:
 
-- Tags count every command sent, from 0, whether or not it wants a reply.
+- Tags count every command sent, from 0, whether or not it wants a reply. A tag,
+  in a reply as in a sent command, is an integer from 0 to `2**53 - 1`.
 - A reply matches only a command that an earlier call sent. A second reply to
   one tag is dropped, and so is a reply to a command that wanted none.
 
