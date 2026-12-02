@@ -82,10 +82,32 @@ def dropReg {a b : Ty} (s : Ty) (i : s.denote) (body : Machine (.prod a s) (.pro
     Machine a b :=
   .arr (.pair .id (Fn.const s i)) ⟫ body ⟫ .arr .fst
 
+/-- Remove dead registers, bottom-up. At each `loopD`, `dropReg` is kept only
+    where `decEq` confirms it, so a refused rewrite leaves the others. -/
+def dropDead {a b : Ty} : Machine a b → Machine a b
+  | .arr f          => .arr f
+  | .seq m n        => m.dropDead ⟫ n.dropDead
+  | .par m n        => m.dropDead ∥ n.dropDead
+  | .loopD s i body =>
+      let body' := body.dropDead
+      if decEq (dropReg s i body') (.loopD s i body') then dropReg s i body'
+      else .loopD s i body'
+
+theorem dropDead_equiv {a b : Ty} : (m : Machine a b) → m.dropDead ≈ m
+  | .arr _          => TraceEq.refl _
+  | .seq m n        => seq_congr (dropDead_equiv m) (dropDead_equiv n)
+  | .par m n        => par_congr (dropDead_equiv m) (dropDead_equiv n)
+  | .loopD s i body => by
+      have h := loopD_congr (s := s) (i := i) (dropDead_equiv body)
+      simp only [dropDead]
+      split
+      · next hc => exact TraceEq.trans (decEq_sound hc) h
+      · exact h
+
 end Machine
 
 def fuseArr     : Pass := ⟨Machine.fuse, Machine.fuse_equiv⟩
-def dropDeadReg : Pass := sorry   -- remove registers whose value never reaches an output
+def dropDeadReg : Pass := ⟨Machine.dropDead, Machine.dropDead_equiv⟩
 def minimize    : Pass := sorry   -- partition refinement on the normal form
 -- A minimized machine may have any number `k` of states. Its state type is a
 -- `k`-fold `sum` of `unit`, so no code goes unused.
