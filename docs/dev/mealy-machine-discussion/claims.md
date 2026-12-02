@@ -86,9 +86,10 @@ so a claim that goes stale here misleads its readers there.
   proved. It is a congruence for `seq` with the second machine delayed
   (`Delayed.seq_right`), for `seq` into `arr` with the first delayed
   (`Delayed.seq_left_arr`), and for `par` with both sides delayed alike
-  (`Delayed.par`), all proved; the rest of its congruence is open
-  (`docs/decisions.md` O-001) -- certified(lake build, Lean 4.36.0, 2026-12-02:
-  passes, no `sorry` warning)
+  (`Delayed.par`), all proved. It is not one for `seq` into a stateful machine
+  with the first delayed (`Delayed.seq_left_counterexample`), nor for `loopD`
+  (`Delayed.loopD_counterexample`), both proved counterexamples --
+  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
   state type, initial state and step function, with no streams, so `run`
   executes on finite input lists and doubles as the simulator. `docs/laws.md`

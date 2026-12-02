@@ -128,6 +128,27 @@ theorem Delayed.par {A B C D : Type} {k : Nat} {M M' : Machine A B} {N N' : Mach
   rw [run_par, run_par, drop_zip, hm, hn, take_zip]
   simp
 
+/-- `seq_left_arr` fails for a stateful second machine. The delayed first
+    machine feeds it `k` outputs too many, so a machine that flips its input
+    on odd ticks sees the real stream out of phase. -/
+theorem Delayed.seq_left_counterexample :
+    let flipOdd : Machine Bool Bool := mealy Bool false fun x => (x.1 != x.2, !x.2)
+    Delayed 1 (arr id) (delay Bool false) ∧
+    ¬ Delayed 1 ((arr id).seq flipOdd) ((delay Bool false).seq flipOdd) := by
+  refine ⟨(Delayed.seq_delay (arr id) false).of_traceEq_right (id_seq _), ?_⟩
+  intro h
+  exact absurd (h [false, false]) (by decide)
+
+/-- `Delayed` is not a congruence for `loopD`. Delaying the body delays the
+    feedback path too, so the register is read late and holds stale values. -/
+theorem Delayed.loopD_counterexample :
+    let F : Machine (Bool × Bool) (Bool × Bool) := arr fun x => (x.2, x.1)
+    let F' := F.seq (delay (Bool × Bool) (false, true))
+    Delayed 1 F F' ∧ ¬ Delayed 1 (loopD Bool false F) (loopD Bool false F') := by
+  refine ⟨Delayed.seq_delay _ _, ?_⟩
+  intro h
+  exact absurd (h [false, false, false]) (by decide)
+
 end Machine
 
 end Mealy

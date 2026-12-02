@@ -299,6 +299,27 @@ record only, with no term-level form and no test.
 - `Machine.Delayed.par`: proved, Lean 4.36.0
   - if `Delayed k M M'` and `Delayed k N N'` then
     `Delayed k (M.par N) (M'.par N')`
+- `seq` with the first machine delayed, into any machine: refuted, Lean 4.36.0
+  - if `Delayed k M M'` then `Delayed k (M.seq N) (M'.seq N)`
+  - Counterexample, proved as `Machine.Delayed.seq_left_counterexample`:
+    `M = arr id`, `M' = delay Bool false`, and `N` the machine that flips its
+    input on odd ticks. On input `[false, false]` both sides emit
+    `[false, true]`, so the right side's output at tick 1, `true`, is not the
+    left side's at tick 0, `false`. `M'` feeds `N` one output too many, so `N`
+    sees the real stream out of phase.
+- `loopD` with the body delayed: refuted, Lean 4.36.0
+  - if `Delayed k F F'` then `Delayed k (loopD S i F) (loopD S i F')`
+  - Counterexample, proved as `Machine.Delayed.loopD_counterexample`: `F` swaps
+    input and register, so `loopD Bool false F` is a one-tick delay, and `F'` is
+    `F` followed by a register starting at `(false, true)`. On input
+    `[false, false, false]` the loop of `F` emits `[false, false, false]` and
+    the loop of `F'` emits `[false, false, true]`. Delaying the body delays the
+    feedback path too, so the register is read late.
+
+`par` needs the same delay on both sides: with `Delayed j M M'` and
+`Delayed k N N'` for `j ≠ k`, the pair `M'.par N'` emits `M`'s outputs `j` ticks
+late beside `N`'s `k` ticks late, which in general no single delay of `M.par N`
+matches. No counterexample is stated.
 
 ---
 
