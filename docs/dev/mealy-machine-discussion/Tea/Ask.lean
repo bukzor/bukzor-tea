@@ -1,4 +1,4 @@
-import Tea.Program
+import Tea.Loop
 
 namespace Tea.Ask
 
@@ -48,6 +48,25 @@ example :
     = [ ([⟨.hello, none⟩, ⟨.double 5, some .answer⟩, ⟨.log 5, none⟩], [], ⟨0⟩),
         ([⟨.double 7, some .answer⟩, ⟨.log 7, none⟩], [], ⟨0⟩),
         ([], [], ⟨14⟩) ] := by
+  decide
+
+/-- `traces/hand-written.jsonl`'s table through the spec's loop: each line's
+    sent commands (tag, reply route, request) and `total` as output, and its
+    "pending after" column as the tags in the `Loop` after each line. -/
+example :
+    let lines : List (Option (Arrival Msg Int) × Unit) :=
+      [ (some (.dispatch (.ask 5)), ()), (some (.dispatch (.ask 7)), ()),
+        (some (.reply 3 14), ()), (some (.reply 1 10), ()),
+        (some (.reply 3 99), ()), (some (.reply 2 1), ()),
+        (some (.reply 9 1), ()), (none, ()) ]
+    (Loop.machine program).run lines
+      = [ ⟨[⟨0, none, .hello⟩, ⟨1, some .answer, .double 5⟩, ⟨2, none, .log 5⟩],
+           [], ⟨0⟩⟩,
+          ⟨[⟨3, some .answer, .double 7⟩, ⟨4, none, .log 7⟩], [], ⟨0⟩⟩,
+          ⟨[], [], ⟨14⟩⟩, ⟨[], [], ⟨24⟩⟩, ⟨[], [], ⟨24⟩⟩, ⟨[], [], ⟨24⟩⟩,
+          ⟨[], [], ⟨24⟩⟩, ⟨[], [], ⟨24⟩⟩ ]
+    ∧ (Loop.states program lines).map (·.pending.map (·.1))
+      = [[1], [1, 3], [1], [], [], [], [], []] := by
   decide
 
 end Tea.Ask
