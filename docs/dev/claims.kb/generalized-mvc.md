@@ -17,18 +17,12 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     existence, not actual existence
   - FORMAL!: highly amenable to formal methods, and to informal reasoning
   - TEA_ALT!: a valid alternative to Elm's TEA
-  - OPTIMIZABLE? <- SOUND_PASSES: is there a further intended attribute, that a
-    conforming implementation can be compiled or rewritten for efficiency with a
-    soundness argument? The user's first message in this session named a
-    forgotten attribute. The sibling Lean project's rule is to enable efficient
-    compilation in general through general facility in reasoning about machines
-    (`mealy-machine-discussion/CLAUDE.md`), and its first prompt asked for ease
-    of formal reasoning, "thereby enabling automatic optimization, later"
-    (`docs/user-prompts.md`). Only the user can say whether this is the
-    forgotten attribute, and if so whether it joins V0_EXISTENCE.
   - PORTABLE!: implementable in many languages, including Python, TS and C,
     possibly with some loss of compile-time type safety
     - SPECCED!: has a spec that implementations can easily be checked against
+  - TEA_FIRST! <- TEA_ALT: work on TEA_ALT first, on the user's conjecture that
+    solving it largely yields PORTABLE too: "if so, let's focus on TEA_ALT".
+    PORTABLE_FROM_TEA_ALT assesses the conjecture.
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:
@@ -260,9 +254,9 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     - SNAPSHOT_OPT+ <- LINEAR: large component-state forces in-place updates,
       which conflicts with rollback and time-travel debugging, so the spec names
       snapshotting as an optional capability
-- KERNEL_RELATION+ <- COMPOSE CONFORMANCE: how this design meets the sibling
-  Lean kernel, which proves facts about lockstep machines -- ontology:
-  kernel-term
+- KERNEL_RELATION+ <- COMPOSE CONFORMANCE TEA_RELATION: how this design meets
+  the sibling Lean kernel, which proves facts about lockstep machines --
+  ontology: kernel-term
   - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE: a lockstep group is a
     kernel-term: seq, par and a feedback register are the kernel's four
     combinators, and the group normalizes to one register around one pure
@@ -341,6 +335,36 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     trace is a plain list of records, so the predicates are definable. An answer
     would be SERIAL and EDGE_OUTPUT_ORDER written as predicates and one runtime
     trace checked against them.
+  - TEA_BASIS? <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
+    FINITE_GAP: what formal basis does a design satisfying TEA_ALT stand on? A
+    TEA program's model holds unbounded data (strings, lists, records) and its
+    update is a function the author writes in the host language. The kernel's
+    types are finite and its pure functions are data. The user's ruling picks
+    one of the candidates below.
+    - BASIS_KERNEL_DIRECT+ <- KERNEL_TYPES KERNEL_FN_DATA: TEA programs are
+      kernel-terms. Recommended against: the kernel cannot hold a model with a
+      string or a list, and an author cannot write `update` as host code, so it
+      serves only the finite fragment.
+    - BASIS_KERNEL_GENERAL+ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
+      KERNEL_DECEQ: generalize the kernel by replacing its closed type universe
+      and its `Fn` data with a parameter, the host's types and functions, and
+      keep the four combinators and the trace theory. Congruence, bisimulation
+      and the normal form plausibly carry over, since the normal form needs no
+      table once functions are opaque. `decEq`, `Fn.ofFun`, the cost model and
+      enumeration do not. It gives up the reasons for D-004 and D-005 and
+      reopens their proofs. Not verified.
+    - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
+      front-runner. TEA_ALT stands on a separate, thin basis: a component is
+      init-fn, step-fn and project-fn over host types, with edge and level
+      ports, effects as data (DATA_PORTS), the runtime rules, and trace
+      equivalence defined as the kernel defines it, by agreement on every input
+      sequence. A bridge takes a component whose types are finite to a
+      kernel-term, so SOUND_PASSES and SUBSTITUTION cover that fragment. The
+      kernel's own precedent is nondeterminism, which stays out as a sibling
+      library with its own term type and a function into the core
+      (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
+      statement over unbounded types, which this basis can state and the kernel
+      as it stands cannot. The kernel's proofs stay intact.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them -- ontology:
   proof-of-existence
@@ -360,6 +384,14 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     on both a Python and a C runtime demonstrates PORTABLE. The two sit at
     opposite ends (dynamic and garbage-collected; static with no allocation), so
     a TS runtime adds no new evidence.
+    - PORTABLE_FROM_TEA_ALT+ <- TEA_ALT_PROOF PORTABLE_PROOF KERNEL_NO_EXPORT:
+      solving TEA_ALT supplies PORTABLE's design but not its proof. A TEA_ALT
+      design that fixes data-only ports and a language-neutral replay-trace spec
+      reduces PORTABLE to writing one runtime and translating components per
+      language. It supplies neither the runtimes nor the translations. Lowering
+      kernel-terms to transistors is a different target: it covers finite
+      components only, and no exporter exists (KERNEL_NO_EXPORT), so it is not
+      evidence for PORTABLE in Python, TS and C.
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED V0_PLAN TRACE_SIZE: TEA_ALT is demonstrated
     by reimplementing Elm's counter-plus-HTTP example and matching Elm's version
     in size and in replay fidelity. TEA_SUBSUMED alone does not demonstrate it:
@@ -467,3 +499,11 @@ prose in `docs/dev/` and, for the Lean kernel, from the definitions in
     records `Mealy/Example.lean` printing the example's trace
   - KERNEL_LAZY: D-009: `normalize` multiplies component state spaces, so passes
     work on factored terms and normalization is for proofs and export
+  - KERNEL_NONDET: D-011: the kernel is deterministic; nondeterminism, if
+    needed, is a sibling library with its own term type and a `determinize`
+    function into the core
+  - KERNEL_NO_EXPORT: D-013 and `Mealy/`: exporters (to hardware or elsewhere)
+    are deferred, and the modules `Ty`, `Fn`, `Term`, `Derived`, `Semantics`,
+    `Equiv`, `Laws`, `Normalize`, `Opt` and `Example` include none. D-014
+    removed the kernel's `bit` and `nand` so as not to commit it to circuits,
+    with a backend free to lay a `sum` out in bits
