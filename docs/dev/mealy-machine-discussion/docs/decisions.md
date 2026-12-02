@@ -86,7 +86,7 @@ been tested against working code, because there is no working code yet.
 - **Why:** A universally quantified statement over input lists is directly
   testable. "A bisimulation exists" is existential, which random testing handles
   badly.
-- **Limit:** `≈` cannot express laws that shift timing. See O-001.
+- **Limit:** `≈` cannot express laws that shift timing. See D-018.
 
 ## D-008 Workflow: state, test, prove
 
@@ -237,15 +237,44 @@ been tested against working code, because there is no working code yet.
   input in each refinement round; the check explores pairs of states of `m` and
   of the result.
 
+## D-018 Timing-tolerant equivalence is `Machine.Delayed`
+
+> [!DRAFT] agent-authored 2026-12-02, vetoable.
+
+- **Status:** accepted
+- **Decision:** `Machine.Delayed k M N` (`Mealy/Timing.lean`), on records:
+  `∀ xs, (N.run xs).drop k = (M.run xs).take (xs.length - k)`. `N` emits from
+  tick `k` on what `M` emits from tick 0, and its first `k` outputs are
+  unconstrained.
+- **Why:** It states the timing laws `≈` cannot (D-007): a machine followed by a
+  register is it delayed by 1 (`Delayed.seq_delay`). Like `≈`, it quantifies
+  over finite input lists, so it is testable. `Delayed 0` is `≈`, delays add,
+  and `≈` on either side is absorbed.
+- **Unconstrained prefix:** the coarser choice. `seq_delay` holds for every
+  initial value of the register, and delays compose without tracking prefixes. A
+  law that needs a fixed prefix can add it as a conjunct.
+- **Congruence, partial:** it holds for `seq` with the second machine delayed,
+  for `seq` into `arr` with the first delayed, and for `par` with both sides
+  delayed alike. It fails for `seq` into a stateful machine with the first
+  delayed, and for `loopD` with the body delayed, each by a proved
+  counterexample (`laws.md` section I). A rewrite under `loopD`, or before a
+  stateful machine, therefore needs `≈`.
+- **Answers:** O-001 in part.
+
 ---
 
 ## Open questions
 
 These are not decided. Each needs an entry above once it is.
 
-- **O-001 Delay-shifted equivalence.** Moore/Mealy conversion and registered
-  outputs change outputs by one step, so they are not `≈`. A second relation is
-  needed, with its own congruence story.
+- **O-001 Delay-shifted equivalence.** D-018 (`[!DRAFT]`) defines the relation
+  on records. Still open:
+  - A term-level form, and the Moore/Mealy conversion laws stated with it.
+  - Testing it: `MealyTest.lean` has no `Delayed` check.
+  - Composing machines delayed by different amounts, under `par` or before a
+    stateful machine, by padding the faster side with registers.
+  - Whether a delayed body has any loop-level statement, such as a loop with a
+    retimed register.
 - **O-003 The Lean module system.** Opting in with `module` gives enforced
   private/public boundaries. Decide after the skeleton compiles, and check
   whether the pinned toolchain still labels it experimental.

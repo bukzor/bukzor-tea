@@ -328,7 +328,8 @@ matches. No counterexample is stated.
 Each entry is a law, then what blocks stating it.
 
 - Moore to Mealy, Mealy to Moore
-  - Shifts timing; needs the relation in decisions.md O-001.
+  - Nothing blocks it. Mealy to Moore shifts outputs by one tick, which
+    `Machine.Delayed` (section I) states.
 - `registered` is `m` delayed by one step, on terms
   - Nothing blocks it. The record form is `Machine.Delayed.seq_delay`, and
     `(m.registered i).denote` is `m.denote.seq (Machine.delay b.denote i)` by

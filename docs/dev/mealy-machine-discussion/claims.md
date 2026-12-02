@@ -77,19 +77,19 @@ so a claim that goes stale here misleads its readers there.
   exploring reachable pairs of states, with a fuel bound of the product of the
   two state sizes. Its correctness theorem `decEq_correct` is proved, and
   `Pass.checked` rests on it -- certified(lake build)
-- KERNEL_TIMING: `Mealy/Timing.lean`: `Machine.Delayed k M N`, on records over
-  any types, says `N` emits from tick `k` on what `M` emits from tick 0, its
-  first `k` outputs unconstrained; `Delayed 0` is `≈` (`delayed_zero_iff`,
-  proved). Delays add (`Delayed.trans`), and `≈` on either side is absorbed
-  (`Delayed.of_traceEq_left`, `Delayed.of_traceEq_right`), and a machine
-  followed by a one-tick register is it delayed by 1 (`Delayed.seq_delay`), all
-  proved. It is a congruence for `seq` with the second machine delayed
-  (`Delayed.seq_right`), for `seq` into `arr` with the first delayed
-  (`Delayed.seq_left_arr`), and for `par` with both sides delayed alike
-  (`Delayed.par`), all proved. It is not one for `seq` into a stateful machine
-  with the first delayed (`Delayed.seq_left_counterexample`), nor for `loopD`
-  (`Delayed.loopD_counterexample`), both proved counterexamples --
-  certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
+- KERNEL_TIMING: `docs/decisions.md` D-018 (`[!DRAFT]`) and `Mealy/Timing.lean`:
+  `Machine.Delayed k M N`, on records over any types, says `N` emits from tick
+  `k` on what `M` emits from tick 0, its first `k` outputs unconstrained;
+  `Delayed 0` is `≈` (`delayed_zero_iff`, proved). Delays add (`Delayed.trans`),
+  and `≈` on either side is absorbed (`Delayed.of_traceEq_left`,
+  `Delayed.of_traceEq_right`), and a machine followed by a one-tick register is
+  it delayed by 1 (`Delayed.seq_delay`), all proved. It is a congruence for
+  `seq` with the second machine delayed (`Delayed.seq_right`), for `seq` into
+  `arr` with the first delayed (`Delayed.seq_left_arr`), and for `par` with both
+  sides delayed alike (`Delayed.par`), all proved. It is not one for `seq` into
+  a stateful machine with the first delayed (`Delayed.seq_left_counterexample`),
+  nor for `loopD` (`Delayed.loopD_counterexample`), both proved counterexamples
+  -- certified(lake build, Lean 4.36.0, 2026-12-02: passes, no `sorry` warning)
 - KERNEL_EXEC: D-006 and `Mealy/Semantics.lean`: the semantics is a computed
   state type, initial state and step function, with no streams, so `run`
   executes on finite input lists and doubles as the simulator. `docs/laws.md`
