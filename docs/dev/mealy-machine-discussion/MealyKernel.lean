@@ -69,7 +69,11 @@ def Ty.default : (t : Ty) → t.denote
   | .prod a b => (a.default, b.default)
 instance (t : Ty) : Inhabited t.denote := ⟨t.default⟩
 
-theorem Ty.elems_complete (t : Ty) (x : t.denote) : x ∈ t.elems := sorry
+theorem Ty.elems_complete : (t : Ty) → (x : t.denote) → x ∈ t.elems
+  | .unit, () => by simp [elems]
+  | .sum a _, .inl x => by simp [elems, elems_complete a x]
+  | .sum _ b, .inr y => by simp [elems, elems_complete b y]
+  | .prod a b, (x, y) => by simp [elems, elems_complete a x, elems_complete b y]
 
 -- TODO: add `vec (n : Nat) (a : Ty)` once the basics work; it is sugar for nested `prod`.
 
@@ -144,7 +148,32 @@ def tab : (a : Ty) → {c b : Ty} → (a.denote → Fn c b) → Fn (.prod a c) b
     table. The term's size grows with `a.card`. -/
 def ofFun {a b : Ty} (f : a.denote → b.denote) : Fn a b :=
   .comp (.pair .id .drop) (tab a fun x => const b (f x))
-theorem eval_ofFun {a b : Ty} (f : a.denote → b.denote) : (ofFun f).eval = f := sorry
+
+@[simp] theorem eval_const {a : Ty} : (b : Ty) → (v : b.denote) → (x : a.denote) →
+    (const b v : Fn a b).eval x = v
+  | .unit,     (),     _ => rfl
+  | .sum b _,  .inl v, x => by simp [const, eval, eval_const b v x]
+  | .sum _ c,  .inr v, x => by simp [const, eval, eval_const c v x]
+  | .prod b c, (v, w), x => by simp [const, eval, eval_const b v x, eval_const c w x]
+
+@[simp] theorem eval_tab : (a : Ty) → {c b : Ty} → (k : a.denote → Fn c b) →
+    (x : a.denote) → (y : c.denote) → (tab a k).eval (x, y) = (k x).eval y
+  | .unit,       _, _, _, (), _ => rfl
+  | .sum a₁ _,   _, _, k, .inl x, y => by
+      simp [tab, eval, eval_tab a₁ (fun x => k (.inl x)) x y]
+  | .sum _ a₂,   _, _, k, .inr x, y => by
+      simp [tab, eval, eval_tab a₂ (fun x => k (.inr x)) x y]
+  | .prod a₁ a₂, c, _, k, (x₁, x₂), y => by
+      have h₁ := eval_tab a₁ (c := .prod a₂ c) (fun x => tab a₂ fun y => k (x, y)) x₁ (x₂, y)
+      have h₂ := eval_tab a₂ (fun y => k (x₁, y)) x₂ y
+      simp only [tab, eval, assocR]
+      exact h₁.trans h₂
+
+theorem eval_ofFun {a b : Ty} (f : a.denote → b.denote) : (ofFun f).eval = f := by
+  funext x
+  simp only [ofFun, eval]
+  exact (eval_tab a (c := .unit) (fun x => const b (f x)) x ()).trans
+    (eval_const (a := .unit) b (f x) ())
 end Fn
 
 
