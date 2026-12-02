@@ -5,9 +5,8 @@ file is the source of truth for status; the Lean file is the source of truth for
 the exact statement.
 
 **Every statement type-checks; none has been tested or proved here.** Checked on
-Lean 4.36.0, 2026-12-02, with `import Plausible` and section 9 removed. Expect
-some to need correction once they meet a random test, which is the purpose of
-the workflow.
+Lean 4.36.0, 2026-12-02, by `lean MealyKernel.lean`. Expect some to need
+correction once they meet a random test, which is the purpose of the workflow.
 
 Branch `wip/mealy-lake-project` proves sections A to F, and `eval_ofFun`, for
 this kernel under other names (`Machine` for `M`). That is evidence the

@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - improvements.kb/CLAUDE.md
@@ -60,8 +60,40 @@ trace is wrong), this file.
 
 ## Steps
 
+- [x] Move section 9 and `import Plausible` to `MealyKernelTest.lean`
+- [x] Define the three `Ty.denote` instances
+- [x] Add the detector, its `#eval`, and a pinning `example`
+- [x] `lean MealyKernel.lean` exits 0
+- [x] Update `CLAUDE.md` and the `docs/laws.md` header
+- [x] Commit
+
 ## Decisions
+
+- The example (`M.twoOnes`, helper `M.bits`) is a `###` subsection at the end of
+  section 4, since `#eval` needs `run`; section numbers are unchanged.
+- The step is `Fn.ofFun` over projections: it reads as the doc's prose ("output
+  is input AND state, next state is input"); a hand-built `Fn` term would not.
+- `Repr` goes through a new `Ty.render` (bits print `0`/`1`), and `Inhabited`
+  through a new `Ty.default`. For a concrete code such as `Ty.bit`, instance
+  search finds `Sum`'s own `Repr` first, so the `#eval` calls `Ty.render`
+  explicitly to print the doc's format.
+- `decide` succeeds; neither `rfl` nor `native_decide` was needed.
 
 ## Open Questions
 
+- `CLAUDE.md` "Next steps" (step 2, "so that `run` executes") and "Commands" are
+  now partly stale; they were outside this brief's scope.
+- The `Repr t.denote` instance only fires for a generic `t`; whether to keep it
+  or rely on `Ty.render` alone is the user's call.
+
 ## Final report
+
+- `lean MealyKernel.lean` on Lean 4.36.0: exit 0, only `sorry` warnings, prints
+  `"0 0 1 0 0 1 1"`. A mutated expected output (last bit `0`) makes `decide`
+  report the proposition false, so the `example` pins the trace.
+- `docs/background.md` trace is correct (hand-checked and by `decide`); not
+  edited.
+- `MealyKernelTest.lean` was not checked (needs Lake), as its header says.
+- Results: `MealyKernel.lean`, `MealyKernelTest.lean`, `CLAUDE.md` (Current
+  state, Where to look; Known issues removed, none remaining held),
+  `docs/laws.md` header. No deviations from the brief.

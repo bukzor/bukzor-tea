@@ -26,14 +26,20 @@ Other tools are deferred (see `docs/tooling.md`).
 
 ## Current state (2026-12-02)
 
-When this file was written the repository held two artifacts and the docs listed
-below. If that has changed, update this section first.
+When this file was written the repository held three artifacts and the docs
+listed below. If that has changed, update this section first.
 
 - `MealyKernel.lean`
-  - What: single-file skeleton of the whole design, in ten sections.
-  - Status: sections 1 to 8 type-check on Lean 4.36.0 once `import Plausible`
-    and section 9 are removed. Every proof and several definitions are `sorry`,
-    so nothing runs.
+  - What: single-file skeleton of the whole design, in ten sections, with the
+    running example from `docs/background.md` as `M.twoOnes`.
+  - Status: `lean MealyKernel.lean` exits 0 on Lean 4.36.0 with no Lake project.
+    It prints the example's trace, `0 0 1 0 0 1 1`, and checks it by `decide`.
+    Every proof and several definitions (`stepFn`, `decEq`, the passes) are
+    `sorry`.
+- `MealyKernelTest.lean`
+  - What: section 9 of the skeleton (generators, `checkLaw`), which imports
+    Plausible.
+  - Status: never type-checked; it needs a Lake project.
 - `docs/project-factorization.md`
   - What: a saved chat turn proposing the multi-file layout.
   - Status: a plan. Nothing in it is implemented, and its `lakefile.toml` has
@@ -46,15 +52,6 @@ Branch `wip/mealy-lake-project` holds a building Lake project for this kernel
 under other names (`Machine` for `M`), with the laws proved. It is evidence for
 `docs/decisions.md` D-014, not the plan of record.
 
-### Known issues in the skeleton
-
-- `import Plausible` heads the file, so it cannot be checked without Lake, and
-  it contradicts working rule 5 until the split.
-- The `DecidableEq` and `Repr` instances for `Ty.denote` are `sorry`, so `#eval`
-  and `decide` are blocked on any machine.
-- Section 9 (generators, `checkLaw`) has never met the type checker.
-- There is no example machine in Lean. `docs/background.md` has one in prose.
-
 ## Where to look
 
 - `docs/decisions.md`: why it is designed this way; what is settled and what is
@@ -65,7 +62,9 @@ under other names (`Machine` for `M`), with the laws proved. It is evidence for
 - `docs/tooling.md`: which external tools matter, and which were ruled out.
 - `docs/project-factorization.md`: how the code should be split into files and
   libraries.
-- `MealyKernel.lean`: what the design looks like concretely.
+- `MealyKernel.lean`: what the design looks like concretely, and one machine
+  running.
+- `MealyKernelTest.lean`: how laws are meant to be tested.
 
 `MealyKernel.lean` is the source of truth for names and signatures until it is
 split. `docs/laws.md` is the source of truth for the status of each law.

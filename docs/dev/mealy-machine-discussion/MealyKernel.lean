@@ -1,5 +1,6 @@
 /-
-MealyKernel.lean  --  SKELETON. Type-checks; nothing is proved. See CLAUDE.md.
+MealyKernel.lean  --  SKELETON. Runs with `lean MealyKernel.lean`; nothing is
+proved. See CLAUDE.md.
 
 Goal: a concrete floor for the plan.
   * four combinators over a closed universe of finite types
@@ -10,8 +11,6 @@ Goal: a concrete floor for the plan.
 Legend:  `sorry` = proof or definition still owed.   TODO = design work still owed.
 Sections are ordered so that each depends only on the ones above it.
 -/
-import Plausible
-
 namespace MealyKernel
 
 /-! ## 1. Closed universe of finite types
@@ -48,9 +47,28 @@ def Ty.toBool : Ty.bit.denote → Bool
   | .inl _ => false
   | .inr _ => true
 
-instance (t : Ty) : DecidableEq t.denote := sorry   -- by recursion on `t`
-instance (t : Ty) : Repr t.denote        := sorry   -- by recursion on `t`
-instance (t : Ty) : Inhabited t.denote   := sorry   -- first value in `elems` order
+instance Ty.instDecEq : (t : Ty) → DecidableEq t.denote
+  | .unit     => inferInstanceAs (DecidableEq Unit)
+  | .sum a b  => let _ := instDecEq a; let _ := instDecEq b
+                 inferInstanceAs (DecidableEq (a.denote ⊕ b.denote))
+  | .prod a b => let _ := instDecEq a; let _ := instDecEq b
+                 inferInstanceAs (DecidableEq (a.denote × b.denote))
+
+/-- A printable form of a value. Bits print as `0` and `1`. -/
+def Ty.render : (t : Ty) → t.denote → String
+  | .unit,          _ => "()"
+  | .sum .unit .unit, v => if Ty.toBool v then "1" else "0"
+  | .sum a _,  .inl x => s!"L{render a x}"
+  | .sum _ b,  .inr y => s!"R{render b y}"
+  | .prod a b,      v => s!"({render a v.1},{render b v.2})"
+instance (t : Ty) : Repr t.denote := ⟨fun v _ => t.render v⟩
+
+/-- The first value in `elems` order. -/
+def Ty.default : (t : Ty) → t.denote
+  | .unit     => ()
+  | .sum a _  => .inl a.default
+  | .prod a b => (a.default, b.default)
+instance (t : Ty) : Inhabited t.denote := ⟨t.default⟩
 
 theorem Ty.elems_complete (t : Ty) (x : t.denote) : x ∈ t.elems := sorry
 
@@ -225,6 +243,21 @@ theorem run_length {a b : Ty} (m : M a b) (xs : List a.denote) :
 theorem run_causal {a b : Ty} (m : M a b) (xs ys : List a.denote) (k : Nat)
     (h : xs.take k = ys.take k) : (m.run xs).take k = (m.run ys).take k := sorry
 
+/-! ### Running example: detect two consecutive ones (docs/background.md)
+
+The state is the previous input. The output is `input AND state`. -/
+
+def twoOnes : M .bit .bit :=
+  mealy .bit (Ty.ofBool false) <| Fn.ofFun fun v =>
+    (Ty.ofBool (Ty.toBool v.1 && Ty.toBool v.2), v.1)
+
+def bits (ns : List Nat) : List Ty.bit.denote := ns.map fun n => Ty.ofBool (n == 1)
+
+#eval " ".intercalate <| (twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1])).map (Ty.render .bit)
+
+example : twoOnes.run (bits [0, 1, 1, 0, 1, 1, 1]) = bits [0, 0, 1, 0, 0, 1, 1] := by
+  decide
+
 
 /-! ## 5. Equivalence
 
@@ -356,37 +389,7 @@ def minimize    : Pass := sorry   -- partition refinement on the normal form
 -- `k`-fold `sum` of `unit`, so no code goes unused.
 
 
-/-! ## 9. Property testing
-
-Laws quantify over typed terms, so generators are indexed by the types. -/
-
-open Plausible in
-def genVal (t : Ty) : Gen t.denote := sorry
-open Plausible in
-def genFn (a b : Ty) (size : Nat) : Gen (Fn a b) := sorry
-open Plausible in
-def genM (a b : Ty) (size : Nat) : Gen (M a b) := sorry   -- keep state types tiny
-open Plausible in
-def genTy (size : Nat) : Gen Ty := sorry
-
-/-- Existential package so a random test can pick the types too. -/
-structure SomeM where
-  a : Ty
-  b : Ty
-  m : M a b
-
-/-- Bounded check: do two machines agree on every input of length <= `k`? -/
-def agreeUpTo {a b : Ty} (m n : M a b) (k : Nat) : Bool := sorry
-
-/-- Test a candidate law: generate a term, apply both sides, compare traces. -/
-def checkLaw (lhs rhs : SomeM → Option SomeM) (trials : Nat := 200) : IO Bool := sorry
-
--- Example of intended use (uncomment when generators exist):
--- #eval checkLaw (fun ⟨_, _, m⟩ => some ⟨_, _, .arr .id ⟫ m⟩) (fun x => some x)
--- #eval checkLaw (fun ⟨_, _, m⟩ => some ⟨_, _, m.normalize⟩)   (fun x => some x)
-
--- TODO: shrinking for `M` (drop a combinator, shrink a state type), so that
---       counterexamples come back as small machines.
+/-! ## 9. Property testing: in `MealyKernelTest.lean` (needs Plausible). -/
 
 
 /-! ## 10. Later: exporters (not needed for the single-focus plan)
