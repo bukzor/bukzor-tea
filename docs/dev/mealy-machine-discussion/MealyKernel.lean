@@ -442,17 +442,25 @@ theorem arr_ext (f g : Fn a b) (h : f.eval = g.eval) : Machine.arr f ≈ Machine
 
 -- parallel composition
 theorem exchange (m : Machine a b) (m' : Machine b c) (n : Machine a' b') (n' : Machine b' d) :
-    (m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n') := sorry
+    (m ∥ n) ⟫ (m' ∥ n') ≈ (m ⟫ m') ∥ (n ⟫ n') :=
+  TraceEq.of_map (fun s => ((s.1.1, s.2.1), (s.1.2, s.2.2))) rfl
+    (by intro s x; simp [step] <;> rfl)
 
 -- feedback
 theorem loop_tighten_left (h : Machine a' a) (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
-    h ⟫ Machine.loopD s i f ≈ Machine.loopD s i ((h ∥ .arr .id) ⟫ f) := sorry
+    h ⟫ Machine.loopD s i f ≈ Machine.loopD s i ((h ∥ .arr .id) ⟫ f) :=
+  TraceEq.of_map (fun st => (st.2.1, ((st.1, ()), st.2.2))) rfl
+    (by intro st x; simp [step, Fn.eval] <;> rfl)
 theorem loop_tighten_right (h : Machine b b') (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
-    Machine.loopD s i f ⟫ h ≈ Machine.loopD s i (f ⟫ (h ∥ .arr .id)) := sorry
+    Machine.loopD s i f ⟫ h ≈ Machine.loopD s i (f ⟫ (h ∥ .arr .id)) :=
+  TraceEq.of_map (fun st => (st.1.1, (st.1.2, (st.2, ())))) rfl
+    (by intro st x; simp [step, Fn.eval] <;> rfl)
 theorem loop_merge (i : s.denote) (j : t.denote)
     (f : Machine (.prod (.prod a s) t) (.prod (.prod b s) t)) :
     Machine.loopD s i (Machine.loopD t j f)
-      ≈ Machine.loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR) := sorry
+      ≈ Machine.loopD (.prod s t) (i, j) (.arr Fn.assocL ⟫ f ⟫ .arr Fn.assocR) :=
+  TraceEq.of_map (fun st => ((st.1, st.2.1), ((), (st.2.2, ())))) rfl
+    (by intro st x; simp [step, Fn.eval, Fn.assocL, Fn.assocR] <;> rfl)
 
 -- registers
 theorem delay_par_delay (i : s.denote) (j : t.denote) :
@@ -468,7 +476,9 @@ theorem retime (f : Fn a b) (v : a.denote) :
 theorem loop_reencode (e : Fn s t) (d : Fn t s) (hd : ∀ x, d.eval (e.eval x) = x)
     (i : s.denote) (f : Machine (.prod a s) (.prod b s)) :
     Machine.loopD s i f
-      ≈ Machine.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) := sorry
+      ≈ Machine.loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e)) :=
+  TraceEq.of_map (fun st => (e.eval st.1, (((), ()), (st.2, ((), ()))))) rfl
+    (by intro st x; simp [step, Fn.eval, hd] <;> rfl)
 
 -- TODO: Moore <-> Mealy conversion and `registered` shift outputs by one
 --       step, so they need a "delayed equivalence" relation, not `≈`.
