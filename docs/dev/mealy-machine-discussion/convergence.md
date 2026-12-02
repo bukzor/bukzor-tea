@@ -33,8 +33,8 @@ The steps share the file, so they run in sequence.
 The proofs are ported. What remains is the branch's shape, and then the tests
 the branch names but does not have.
 
-- [ ] [Lake project around the single file](convergence.kb/2026-12-02-005-lake-skeleton.md)
-- [ ] [split into modules](convergence.kb/2026-12-02-006-split.md)
+- [x] [Lake project around the single file](convergence.kb/2026-12-02-005-lake-skeleton.md)
+- [x] [split into modules](convergence.kb/2026-12-02-006-split.md)
 - [ ] [cost model and checked passes](convergence.kb/2026-12-02-007-cost-checked.md)
 - [ ] [test library](convergence.kb/2026-12-02-008-test-library.md)
 
