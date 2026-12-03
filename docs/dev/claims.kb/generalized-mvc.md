@@ -1,10 +1,12 @@
 # Claim ledger: generalizing MVC
 
-2026-12-02. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
+2026-12-03. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
 P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
 sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
-prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
-`lake build` and `lake test` were run (Lean 4.36.0, both pass).
+prose, decision and finding files in `docs/dev/`. Four checks were run on
+2026-12-03, and all pass: the kernel's `lake build` and `lake test` (Lean
+4.36.0), `uv run python replay.py` in `python/`, and `pnpm replay` in
+`typescript/`.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
@@ -293,13 +295,20 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       rendering does. Convergence is judged by LEVEL_IDENTITY.
     - NO_REPLAY+ <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
-    - RULE_HOMES+ <- CLOSURE PUMP: each rule is kept in one of two places. The
-      pump keeps SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER and
-      FAIL_POLICY. An interleaved group, which to its members is part of the
-      runtime, keeps routing, mailbox order and LATE_REPLY inside its own
-      step-fn, where MACHINE_CONF checks them by exact replay. Strongest
-      disconfirmer: a spike in which incarnations cannot be told apart from
-      group state.
+    - RULE_HOMES+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump, or
+      by a machine that wraps the machines it serves. The pump keeps SERIAL,
+      NESTED_REPLY, FAIL_POLICY, the sampling of ATOMIC_LEVEL_INPUT and the
+      at-most-once of EDGE_OUTPUT_ORDER. A wrapping machine keeps its rules
+      inside its own step-fn, where MACHINE_CONF checks them by exact replay and
+      a proof can cover every machine it wraps:
+      - The loop of `spec/README.md` wraps one program. It keeps
+        correlation-tags, the order of EDGE_OUTPUT_ORDER and LATE_REPLY's drop
+        of a reply nobody is owed, each proved for every program (TEA_PROGRAM).
+      - An interleaved group, which to its members is part of the runtime, keeps
+        routing, mailbox order and LATE_REPLY.
+
+      Strongest disconfirmer: a spike in which incarnations cannot be told apart
+      from group state.
   - CONFORMANCE+ <- CONTRACT: how an implementation is checked against the rules
     -- ontology: reference-machine, trace-suite
     - REPLAY_TRACE+ <- DATA_PORTS: a replay-trace is a language-neutral JSON
@@ -308,10 +317,10 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       level-output is recorded as its value, or as its hash where size demands.
       DATA_PORTS makes every one of these values hashable and serializable.
     - TRACE_EQUIV+ <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: two machines are
-      equivalent if they produce the same edge-outputs and level-outputs
-      on every input sequence. A trace-suite samples that relation. For a
-      machine built from the sibling kernel's combinators it can be proved; for
-      any other it can be property-tested over generated input sequences
+      equivalent if they produce the same edge-outputs and level-outputs on
+      every input sequence. A trace-suite samples that relation. For a machine
+      built from the sibling kernel's combinators it can be proved; for any
+      other it can be property-tested over generated input sequences
       (Hypothesis, Plausible).
     - MACHINE_CONF+ <- REPLAY_TRACE PURE_STEP ROLLBACK FLOAT_REPLAY: a machine
       conforms if replaying a replay-trace reproduces its edge-outputs and
@@ -321,9 +330,9 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER, FAIL_POLICY,
       LATE_REPLY, CONVERGE and NO_REPLAY
     - FLOAT_REPLAY+: floating point that differs across platforms breaks
-      bit-exact replay, and exact comparison admits no tolerance. So
-      conformance requires bit-exact arithmetic (fixed point, or the same
-      binary), or hashes taken over quantized values.
+      bit-exact replay, and exact comparison admits no tolerance. So conformance
+      requires bit-exact arithmetic (fixed point, or the same binary), or hashes
+      taken over quantized values.
     - TRACE_SIZE+: high-rate level-inputs bloat replay-traces. Record a
       level-input only when step-fn or view-fn reads it, which requires an
       instrumented accessor for level-inputs.
@@ -343,11 +352,13 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
 - KERNEL_RELATION+ <- COMPOSE CONFORMANCE TEA_RELATION: how this design meets
   the sibling Lean kernel, which proves facts about lockstep machines --
   ontology: kernel-term
-  - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE KERNEL_SYNC: a lockstep group
-    over finite types is a kernel-term: its wiring is `seq` and `par`, its state
-    a `loopD` register, its step-fn an `arr`, and the group normalizes to one
-    register around one pure function. For those groups the kernel is the proved
-    core. A group with unbounded state has the same shape and none of the proofs
+  - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE KERNEL_SYNC KERNEL_LAWS_GENERIC:
+    a lockstep group over finite types is a kernel-term: its wiring is `seq` and
+    `par`, its state a `loopD` register, its step-fn an `arr`, and the group
+    normalizes to one register around one pure function. For those groups the
+    kernel is the proved core. A group with unbounded state is the same wiring
+    on the record's `seq`, `par` and `loopD`: it has the laws and the
+    congruences, and lacks the normal form and the equivalence checker
     (FINITE_GAP). Nothing in the kernel is the interleaved layer's: `seq` and
     `par` advance both parts within one tick.
   - CYCLE_UNWRITABLE+ <- CYCLE_CHECK KERNEL_FEEDBACK: the kernel is the instance
@@ -361,15 +372,18 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
     kernel constructor. The kernel's background already builds zero-or-many
     outputs this way. One occurrence per tick is what a sum carries; several
     need a list type, which the finite kernel lacks (FINITE_GAP).
-  - FINITE_GAP?: how does a machine with unbounded state (pending requests,
-    strings, maps) relate to a kernel whose types are finite? An answer would
-    state which part of a machine the kernel can carry (a finite control
-    skeleton, with the unbounded data outside it) and which proofs survive the
-    split. A candidate answer is an extended finite state machine (EFSM): the
-    kernel holds a finite control skeleton, and the unbounded data lives outside
-    it, reached through guards (kernel inputs that report predicates on the
-    data) and actions (kernel outputs that name data updates). Proofs then cover
-    the control skeleton for every data value the guards abstract.
+  - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
+    unbounded state (pending requests, strings, maps) get what the kernel gives
+    a finite one? The record carries any state type, and trace equivalence, the
+    laws, the congruences and causality are proved on it. Finiteness is what the
+    equivalence checker, the normal form and the checked passes need. An answer
+    would state which part of an unbounded machine those can reach, and which
+    proofs survive the split. A candidate answer is an extended finite state
+    machine (EFSM): the kernel holds a finite control skeleton, and the
+    unbounded data lives outside it, reached through guards (kernel inputs that
+    report predicates on the data) and actions (kernel outputs that name data
+    updates). Proofs then cover the control skeleton for every data value the
+    guards abstract.
   - SOUND_PASSES+ <- KERNEL_AS_LOCKSTEP KERNEL_PASS KERNEL_DECEQ: an optimizer
     pass over lockstep machines carries a proof that it preserves TRACE_EQUIV,
     because it is a kernel pass. This is stronger than the sampled conformance
@@ -377,37 +391,54 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
     optimizer joins by having its result confirmed by the kernel's equivalence
     checker (proved correct), which is feasible only for machines of small
     state.
-  - SUBSTITUTION+ <- KERNEL_CONGRUENCE TRACE_EQUIV: in the kernel fragment,
-    replacing a machine by a TRACE_EQUIV one, anywhere inside a lockstep
-    composition, preserves the composition's TRACE_EQUIV. A machine is then
-    checked once and holds in every lockstep context. Nothing here shows the
-    same for interleaved composition (INTERLEAVED_AS_SCHEDULED).
+  - SUBSTITUTION+ <- KERNEL_CONGRUENCE TRACE_EQUIV: replacing a machine by a
+    TRACE_EQUIV one, anywhere inside a lockstep composition, preserves the
+    composition's TRACE_EQUIV. This holds for machines over any types, since the
+    congruences are proved on the record. A machine is then checked once and
+    holds in every lockstep context. Nothing here shows the same for interleaved
+    composition (INTERLEAVED_AS_SCHEDULED).
   - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EDGE_AS_OPTION CLOSURE SCHEDULE:
     can an interleaved group over finite types be written as a kernel-term?
     CLOSURE and SCHEDULE make it a machine over host types. The kernel sketch:
     members sit in a lockstep `par`, each edge port is a sum (EDGE_AS_OPTION),
     and the schedule input chooses which member sees its edge-input on a tick
     and which sees an absence. An answer would be a two-member group written
-    this way, with the commutation law of two independent members proved.
+    this way, with the commutation law of two independent members proved. That
+    law is coarser than TRACE_EQUIV: swapping two adjacent schedule entries of
+    independent members changes the input sequence, so it equates runs up to
+    that swap.
   - CAUSAL_PREFIX+ <- REPLAY_TRACE KERNEL_CAUSAL: the kernel proves that one
     output is produced per input and that the first k outputs depend only on the
     first k inputs. For a replay-trace this means one record per step-fn call,
     and that a recorded prefix fixes the outputs of that prefix, so a trace can
     be checked incrementally and a divergence located at its first differing
     record.
-  - TIMING_RELATIONS?: TRACE_EQUIV equates traces tick by tick. CONVERGE lets a
-    runtime skip intermediate level-output values, and a registered output
-    arrives a tick late, so neither is a TRACE_EQUIV. The kernel lists a
-    delay-shifted equivalence as open (KERNEL_TIMING). An answer would define
-    the coarser relation (equality after dropping skipped or repeated level
-    values) and show it is a congruence for lockstep composition.
-  - KERNEL_ORACLE+ <- KERNEL_EXEC TRACE_EQUIV: for a machine written as a
-    kernel-term, the kernel's executable `run` is a reference for its
-    replay-traces. An implementation in Python or C is checked by feeding
-    generated input sequences to both and comparing outputs, with no
-    hand-written expected values. That is a concrete form of SPECCED's "easily
-    checked", for the fragment. The cost: a JSON trace exporter, which the
-    kernel has not written (its exporters are deferred).
+  - TIMING_RELATIONS? <- KERNEL_TIMING TEA_PROGRAM: which relation equates two
+    machines that differ only in skipped level values? TRACE_EQUIV equates
+    traces tick by tick. CONVERGE lets a runtime skip intermediate level-output
+    values, and a registered output arrives a tick late, so neither is a
+    TRACE_EQUIV. The late arrival has its relation, the kernel's `Delayed k`: a
+    congruence for `seq` and `par` in the cases KERNEL_TIMING lists and, by a
+    proved counterexample, none for `loopD`. The skipping has no relation yet.
+    An answer would define one (equality after dropping skipped or repeated
+    level values) and show where it is a congruence. One piece exists for the
+    loop of a TEA program: removing a tick with no arrival changes no other
+    record.
+  - LIVENESS? <- KERNEL_EQUIV SCHEDULE: which layer states that something
+    eventually happens (every tagged edge-output is answered, a mailbox drains)?
+    The record's semantics is over finite input lists, so every theorem on it is
+    a safety property, and EDGE_OUTPUT_ORDER's promise of an outcome is a
+    liveness one. An answer would be a predicate over the infinite runs of a
+    record, with a fairness assumption on the schedule, and one such property
+    proved for a two-member group.
+  - KERNEL_ORACLE <- KERNEL_EXEC TRACE_EQUIV TEA_PROGRAM: the kernel's
+    executable semantics is the reference for replay-traces. Its executable
+    `TeaTrace` generates the trace files under `spec/*/traces/` from the proved
+    loop, from fixed seeds, and the Python and TypeScript bindings replay every
+    one. Expected values are hand-written in two files only, one per program,
+    and the kernel replays those too. -- certified(lake test, Lean 4.36.0;
+    `uv run python replay.py`; `pnpm replay`; 2026-12-03: all ten traces ok, the
+    eight generated ones regenerated the same)
   - FINITE_CODEGEN? <- EDGE_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
     kernel-term compile mechanically to C_BINDING's shape? The normal form is
     one register around one pure function over finite types, so state is an
@@ -454,8 +485,8 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       the runtime rules are sibling libraries over it. It beats
       BASIS_THIN_BRIDGED by having one definition of equivalence and no bridge
       proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
-      D-004 and D-005 untouched. Planned and not yet built:
-      `mealy-machine-discussion/semantic-layer.md`.
+      D-004 and D-005 untouched. Built: `mealy-machine-discussion/Mealy/`'s
+      `Machine.lean` and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
     - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
       Declined for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a separate, thin
       basis: a machine is init-fn, step-fn and view-fn over host types, with
@@ -468,17 +499,46 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
       statement over unbounded types, which this basis can state and the kernel
       as it stands cannot. The kernel's proofs stay intact.
+  - BASIS_FIT+ <- PURE_STEP EDGE_LEVEL NO_REPLAY SCHEDULE TLA_MAP
+    BASIS_SEMANTIC_LAYER: the Mealy record is the basis because it is the
+    smallest core that executes, and the neighboring formalisms are layers over
+    it. Expressive power does not choose among them, since each encodes the
+    others once a datapath is added. Declined alternatives, each with what
+    making it executable and replayable turns it into:
+    - A Moore machine (output a function of state alone) emits within the tick
+      when its output is read after the transition, with its edge-outputs held
+      in state. An edge-output then persists as a level does: the runtime must
+      read it exactly once, and a restart that re-derives outputs from state
+      re-emits it, against NO_REPLAY. The Mealy step attaches an edge-output to
+      a transition and a view-fn to a state, so the edge/level split is in the
+      types.
+    - An I/O automaton whose every choice is supplied and recorded is a Mealy
+      machine with the choices as an edge-input, which is SCHEDULE.
+    - A TLA+ specification made executable is an Init and a deterministic Next,
+      which are init-fn and step-fn (TLA_MAP). Its implementations are then
+      checked by recorded trace, as this design's are.
+
+    Strongest disconfirmer: a property the owner needs that no relation on Mealy
+    records states. The nearest candidates are the commutation law of
+    INTERLEAVED_AS_SCHEDULED, and LIVENESS.
 - PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them
   - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV MACHINE_CONF
-    MC_TOOLS: FORMAL's "highly amenable" is met in three grades, each cheaper
-    and promising less. Proved: kernel-term machines (SOUND_PASSES,
-    SUBSTITUTION). Checked: any machine, by exhaustive or property-based
-    exploration against a model (MC_TOOLS, TLA+). Sampled: any machine or
-    runtime, by trace-suite conformance (MACHINE_CONF). A claim about this
-    design says which grade it holds at. This answers FORMAL for the whole
-    design without claiming proofs the kernel cannot give (FINITE_GAP,
-    INTERLEAVED_AS_SCHEDULED, TIMING_RELATIONS).
+    MC_TOOLS TEA_PROGRAM: FORMAL's "highly amenable" is met in three grades,
+    each cheaper and promising less. A claim about this design says which grade
+    it holds at.
+    - Proved: for any machine, the laws and SUBSTITUTION; for the loop of any
+      TEA program, its invariants (TEA_PROGRAM); for kernel-term machines,
+      decided equivalence and SOUND_PASSES as well.
+    - Checked: any machine, by exhaustive or property-based exploration against
+      a model (MC_TOOLS, TLA+).
+    - Sampled: any machine or runtime, by trace-suite conformance
+      (MACHINE_CONF).
+
+    This answers FORMAL for the whole design without claiming proofs the kernel
+    cannot give (FINITE_GAP, INTERLEAVED_AS_SCHEDULED, TIMING_RELATIONS,
+    LIVENESS).
+
   - SPECCED_PROOF+ <- MACHINE_CONF RUNTIME_CONF KERNEL_ORACLE: SPECCED is met by
     MACHINE_CONF and RUNTIME_CONF, in the same shape as the CommonMark spec
     tests
@@ -492,8 +552,8 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
       reduces PORTABLE to writing one runtime and translating machines per
       language. It supplies neither the runtimes nor the translations. Lowering
       kernel-terms to transistors is a different target: it covers finite
-      machines only, and no exporter exists (KERNEL_NO_EXPORT), so it is not
-      evidence for PORTABLE in Python, TS and C.
+      machines only, and no netlist exporter exists (KERNEL_NO_EXPORT), so it is
+      not evidence for PORTABLE in Python, TS and C.
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
     demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
     Elm's version in size and in replay fidelity. TEA_SUBSUMED alone does not
@@ -517,6 +577,21 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
     - one small machine, such as a debounced button with a timeout, run on both
       runtimes and checked with Hypothesis or TLA+ (FORMAL)
     - a reimplementation of Elm's counter-plus-HTTP example (TEA_ALT)
+  - V0_BUILT <- V0_PLAN ACCEPTANCE KERNEL_ORACLE: what stands of V0_PLAN's four
+    parts. The build followed ACCEPTANCE, by the plan in
+    `../subagent-handoffs.kb/kernel-to-tea-bridge.md`, so it has TypeScript
+    where V0_PLAN has C and a pausable canvas where V0_PLAN has Elm's counter.
+    - SPECCED: built. `spec/README.md` and `spec/trace.schema.json`.
+    - PORTABLE: a Python and a TypeScript binding, each with a pump, replay one
+      suite of ten traces. Unbuilt: a C pump, and a group of either kind.
+    - FORMAL: the loop's invariants are proved in Lean for every program
+      (TEA_PROGRAM). Unbuilt: a machine checked with Hypothesis or TLA+.
+    - TEA_ALT: two programs, the canvas and an asker that exercises request and
+      reply. Unbuilt: Elm's counter-plus-HTTP, and the size comparison of
+      TEA_ALT_PROOF.
+
+    -- certified(`ls spec python typescript`; KERNEL_ORACLE's checks;
+    2026-12-03)
 - LITERATURE: published work this design leans on, proper nouns last --
   ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io, efsm
   - IOA: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
@@ -538,10 +613,10 @@ prose, decision and finding files in `docs/dev/`. Of these, only the kernel's
 - SIBLING_WORK: what two other efforts in this repository established, read from
   their prose on 2026-12-02 (paths relative to `docs/dev/`) -- ontology:
   tea-spec, mealy-kernel
-  - KERNEL_IMPORT: every `KERNEL_` label cited in this ledger is defined in
-    `mealy-machine-discussion/claims.md`, which the kernel's own agent keeps
-    current. This ledger restates none of them; read the claim there before
-    relying on it.
+  - KERNEL_IMPORT: every `KERNEL_` label cited in this ledger, and TEA_PROGRAM,
+    is defined in `mealy-machine-discussion/claims.md`, which the kernel's own
+    agent keeps current. This ledger restates none of them; read the claim there
+    before relying on it.
   - SPEC_SERIAL: `SPEC.md` F8: messages are processed one at a time, in dispatch
     order, with no re-entrancy; subscriptions are reconciled, and `render` is
     called, only once the queue is empty
