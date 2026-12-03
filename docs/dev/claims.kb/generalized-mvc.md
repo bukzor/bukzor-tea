@@ -1,12 +1,12 @@
 # Claim ledger: generalizing MVC
 
-2026-12-03. Notation: `Skill(llm-claims)`. The literature facts (PRIOR_ART, IOA,
-SCADE, P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
-sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
-prose, decision and finding files in `docs/dev/`. Four checks were run on
-2026-12-03, and all pass: the kernel's `lake build` and `lake test` (Lean
-4.36.0), `uv run python replay.py` in `python/`, and `pnpm replay` in
-`typescript/`.
+2026-12-03. Notation: `Skill(llm-claims)`. Facts about published systems have
+not been checked against sources: PRIOR_ART, everything under LITERATURE, and
+the systems that other claims name as instances. The facts about the sibling
+efforts (SIBLING_WORK) were read from their prose, decision and finding files in
+`docs/dev/`. Four checks were run on 2026-12-03, and all pass: the kernel's
+`lake build` and `lake test` (Lean 4.36.0), `uv run python replay.py` in
+`python/`, and `pnpm replay` in `typescript/`.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
@@ -41,7 +41,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     implemented in readable TypeScript. Believability and usability matter more
     than fidelity: if the owner can believe the problem is solved, and then use
     that proof of existence to solve it in fact, that is hearty acceptance.
-  - KEYBOARD_PROBLEM+ <- ACCEPTANCE: the problem, as read from the code on
+  - KEYBOARD_PROBLEM! <- ACCEPTANCE: the problem, as read from the code on
     2026-12-02. `apps/bukzor-shadertoy/src/pages/canvas/keys.ts` turns a
     key-down into a command (toggle, resume, step, help) and stops at
     `run(command)`, whose body is a todo. Nothing carries the command to the
@@ -51,14 +51,23 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:
   machine, runtime, pump, state, init-fn, step-fn
-  - PUMP+ <- PURE_STEP: a machine never calls its runtime. The smallest runtime
-    is a pump: a caller's loop that feeds step-fn and hands on what it returns.
-    A machine therefore embeds in firmware, a game engine or a C library with no
-    framework around it. Declined alternative: a runtime that owns the program's
-    entry point, as Elm's does.
-  - PURE_STEP+: step-fn is total (defined for every input) and deterministic. It
+  - PUMP <- PURE_STEP: a machine never calls its runtime, since step-fn performs
+    no I/O and its effects are data. The smallest runtime is therefore a pump: a
+    caller's loop that feeds step-fn and hands on what it returns. A machine
+    embeds in firmware, a game engine or a C library with no framework around
+    it, and a runtime that owns the program's entry point, as Elm's does, is one
+    pump among others.
+  - PURE_STEP <- MACHINE: a Mealy machine's step is a function of state and
+    input, so step-fn is total (defined for every input) and deterministic. It
     never reads a clock, entropy or I/O. Time arrives as input; randomness is a
     seed kept in state or entropy supplied as input.
+  - CHECK_BY_REPLAY+ <- SPEC_FORM SPECCED PORTABLE ROLLBACK: an implementation
+    is checked by replay. What a machine was given is recorded and given again,
+    to the same implementation or to another, and what it returns is compared
+    exactly. One recorded run then checks an implementation in any language, and
+    a failure reproduces. Declined alternative: comparison within a tolerance,
+    under which two implementations drift apart while both pass. The cost of
+    exactness is FLOAT_REPLAY.
   - PRIOR_ART: TEA, gen_server, sans-IO protocol libraries, Lustre and
     fixed-timestep game loops all share the Mealy shape. Only TEA, sans-IO and
     Lustre also keep effects as data: gen_server callbacks and typical game
@@ -67,11 +76,16 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
 - IO+ <- MACHINE: every input and output port is either edge or level --
   ontology: edge, level, edge-input, level-input, edge-output, level-output,
   port, view-fn, correlation-tag
-  - SHAPE+ <- NAMED_PORTS: the three functions' signatures:
-    - init-fn : () → (state, [edge-output])
-    - step-fn : (state, edge-input, level-input) → (state, [edge-output])
+  - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS: the three functions' signatures,
+    each fixed by the kinds of its ports:
+    - init-fn : () → (state, [edge-output]). Entering the first state is a
+      transition, and emits as any other may.
+    - step-fn : (state, edge-input, level-input) → (state, [edge-output]). Each
+      edge-input matters, in order, so each gets one call. An edge-output is an
+      occurrence, so it belongs to the transition that emits it.
     - view-fn : (state, level-input) → level-output, one view-fn per
-      level-output port
+      level-output port. A level-output is a current value, so it is a function
+      of the current state and level-input, computable at any moment.
   - EDGE_LEVEL+: an edge port carries occurrences that each matter, exactly once
     and in order. A level port carries a current value, where intermediate
     values may be skipped. Every input is an edge-input or a level-input; every
@@ -86,19 +100,22 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     level-outputs. Subscriptions are a view whose audience is the runtime.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
-  - REQ_RESP+: request/response is an edge-output carrying a correlation-tag,
-    with the result arriving later as an edge-input. gen_server's call and TEA's
-    Cmd Msg tagger are sugar over this.
-  - DATA_PORTS+ <- EDGE_LEVEL SPEC_FUNCTIONS: every value on a port is
-    first-order data, holding no function and no handle to one. Equality,
-    hashing and serialization are then defined for it with no discipline asked
-    of the author, and recording and replay need all three. Declined
-    alternative: TEA-style commands that hold a reply-building function. A spike
-    found those compare equal only while every mapper is a named module-level
-    function, a discipline no type enforces, and they have no hash or JSON form.
-    Costs: a reply needs a declared route back to its sender (ROUTE), and a
-    level-output that offers interactions (a DOM tree with click targets) names
-    each resulting edge-input as data, where Elm's Html holds a function.
+  - REQ_RESP <- PURE_STEP EDGE_LEVEL DATA_PORTS: step-fn cannot wait for an
+    answer, so request/response is an edge-output carrying a correlation-tag,
+    with the result arriving later as an edge-input. The tag is data, since no
+    function crosses a port. gen_server's call and TEA's Cmd Msg tagger are
+    sugar over this.
+  - DATA_PORTS <- CHECK_BY_REPLAY EDGE_LEVEL SPEC_FUNCTIONS: every value on a
+    port is first-order data, holding no function and no handle to one.
+    Recording and replay need equality, hashing and serialization of every such
+    value, in every language, and first-order data has all three with no
+    discipline asked of the author. TEA-style commands that hold a
+    reply-building function lack them: a spike found those compare equal only
+    while every mapper is a named module-level function, a discipline no type
+    enforces, and they have no hash or JSON form. Costs: a reply needs a
+    declared route back to its sender (ROUTE), and a level-output that offers
+    interactions (a DOM tree with click targets) names each resulting edge-input
+    as data, where Elm's Html holds a function.
   - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL REQ_RESP SPEC_D4: a value the machine
     reads can reach it two ways. As a level-input it is sampled atomically with
     the step-fn call, so step-fn has it in the same call as the edge-input that
@@ -118,52 +135,54 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     as a DOM tree with click targets, is this port's domain-specific form.
 - COMPOSE+ <- IO: machines compose through two operators that nest -- ontology:
   lockstep, interleaved, group, member, mailbox, schedule, route
-  - INTERLEAVED+: interleaved actors. Edge-outputs are wired to other machines'
-    edge-inputs by address, and supervision is the runtime's policy when step-fn
-    fails. This fits UI and networking.
+  - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. Edge-outputs
+    are wired to other members' edge-inputs by address, and supervision is the
+    runtime's policy when step-fn fails. The group's state holds its members'
+    states and one mailbox per member. Its edge-inputs are its members'
+    edge-inputs tagged by route, and its level-output is its members'
+    level-outputs keyed by route. An edge-output that a member addresses to
+    another member is appended to that member's mailbox; any other leaves the
+    group tagged with its route.
   - LOCKSTEP+: a group of machines advances together on a shared tick.
     Level-output-to-level-input wiring takes effect within the same tick, along
     a graph with no cycles; any cycle passes through state and is delayed one
     tick (Lustre's pre). The wiring is fixed when the group is built; things
-    that come and go, such as a game's entities, are data in state. This fits
-    games, embedded systems and shaders.
-  - CLOSURE+ <- INTERLEAVED LOCKSTEP ROUTE: a group is a machine, under either
+    that come and go, such as a game's entities, are data in state.
+  - CLOSURE <- INTERLEAVED LOCKSTEP SCHEDULE: a group is a machine, under either
     operator, which is what lets the design apply to any subsystem. A lockstep
-    group is one by construction. An interleaved group is one whose state holds
-    its members' states and one mailbox per member, whose edge-inputs are its
-    members' edge-inputs tagged by route, and whose level-output is its members'
-    level-outputs keyed by route. An edge-output that a member addresses to
-    another member is appended to that member's mailbox; any other leaves the
-    group tagged with its route.
-  - SCHEDULE+ <- CLOSURE PURE_STEP: which member next takes the head of its
-    mailbox is an edge-input to the group, supplied from outside. The group's
-    step-fn is then deterministic, a replay-trace records the schedule, and
-    TRACE_EQUIV, which quantifies over every input sequence, covers every
-    schedule, as IOA's interleaving semantics does. Declined alternative: a
-    fixed delivery policy inside the group, which hides every other schedule
-    from checking. Such a policy is a small machine upstream that emits the
-    schedule.
+    group is one whose state is its members' states and whose step-fn runs each
+    member's once per tick. An interleaved group is one because INTERLEAVED
+    gives it a state and ports, and SCHEDULE makes its step-fn a function.
+  - SCHEDULE+ <- INTERLEAVED PURE_STEP CHECK_BY_REPLAY: which member next takes
+    the head of its mailbox is an edge-input to the group, supplied from
+    outside. The group's step-fn is then deterministic, a replay-trace records
+    the schedule, and TRACE_EQUIV, which quantifies over every input sequence,
+    covers every schedule, as IOA's interleaving semantics does. Declined
+    alternative: a fixed delivery policy inside the group, which hides every
+    other schedule from checking. Such a policy is a small machine upstream that
+    emits the schedule.
   - NEST <- CLOSURE: both operators yield a machine, so they nest in either
     order to any depth. Examples: a lockstep game simulation inside interleaved
     networking; a microcontroller control loop alongside interleaved comms.
   - WIRING+: wiring declared once replaces TEA's hand-written wrapping of child
     messages
-  - ROUTE+ <- WIRING DATA_PORTS: wiring attaches a route, a first-order tag or
-    path, to each edge-output a child emits and strips it from the reply, so the
-    reply reaches the right edge-input at any depth of nesting and no function
-    crosses a port. A spike's recommended carrier is a message constructor the
-    runtime makes; the type system sees a function and the runtime stores its
-    data.
+  - ROUTE <- WIRING DATA_PORTS REQ_RESP: a reply has to reach its sender at any
+    depth of nesting, and no function crosses a port. So wiring attaches a
+    route, a first-order tag or path, to each edge-output a child emits and
+    strips it from the reply. A spike's recommended carrier is a message
+    constructor the runtime makes; the type system sees a function and the
+    runtime stores its data.
   - CYCLE_CHECK+ <- LOCKSTEP: Lustre detects cycles in lockstep wiring at
     compile time. Where the wiring language has a single feedback form that
     includes the delay, a cycle without delay cannot be written, and no check is
     needed. Elsewhere, in Python and TS, detection is cheapest at runtime.
 - RECONCILIATION+ <- IO COMPOSE: how the runtime keeps a level-output current,
   and what that makes of restarts and resources -- ontology: reconcile
-  - RECONCILE+: the runtime realizes each level-output by reconciliation:
-    compare the latest level-output with what is currently in place, then apply
-    the difference. Instances: VDOM diffing, immediate-mode redraw (the trivial
-    reconciler), GPIO register writes, Kubernetes controllers.
+  - RECONCILE <- EDGE_LEVEL: a level-output is a current value, so the runtime
+    realizes it by reconciliation: compare the latest level-output with what is
+    currently in place, then apply the difference. Instances: VDOM diffing,
+    immediate-mode redraw (the trivial reconciler), GPIO register writes,
+    Kubernetes controllers.
   - LEVEL_IDENTITY+ <- RECONCILE DATA_PORTS ROUTE SPEC_SUB_IDENTITY:
     reconciliation needs a decidable sameness on the parts of a level-output, to
     know what to leave running. A part's identity is its value together with its
@@ -186,22 +205,35 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     and stops when it disappears, and a restart re-derives the set. Work that
     runs once and reports back is no member: it is a tagged edge-output
     (REQ_RESP).
-  - RESTART_SPLIT+ <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
-    meaning, not an optimization. After a restart, the runtime re-derives and
-    re-applies level-outputs and never replays edge-outputs. BEAM, though built
-    on edges alone, already makes this split implicitly: a restarted process's
-    init/1 re-creates its monitors, timers and registrations, and no message is
-    resent. Kubernetes chose level-triggered reconciliation for the same reason.
-- MAPPINGS+ <- IO COMPOSE: the four port kinds and two compositions applied to
+  - RESTART_SPLIT <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
+    meaning, not an optimization. An edge-output happens exactly once and a
+    level-output is a current value, so after a restart the runtime re-derives
+    and re-applies level-outputs and never replays edge-outputs. BEAM, though
+    built on edges alone, already makes this split implicitly: a restarted
+    process's init/1 re-creates its monitors, timers and registrations, and no
+    message is resent. Kubernetes chose level-triggered reconciliation for the
+    same reason.
+- MAPPINGS <- IO COMPOSE: the four port kinds and two compositions applied to
   each intended domain
+  - DOMAIN_MODELING+ <- EDGE_LEVEL LOCKSTEP INTERLEAVED: the modeling choices
+    that the mappings below make, each tentative until a machine in its domain
+    is built:
+    - A fixed-timestep simulation tick is an edge-input, since each tick
+      matters, in order. dt and the render time are level-inputs.
+    - 3D programming maps as games do.
+    - A CLI's argv is one occurrence of an edge-input. Its environment variables
+      and tty size are level-inputs.
+    - A BEAM process's reads of ETS and persistent_term are level-inputs.
+    - Lockstep fits games, embedded systems and shaders. Interleaved fits UI and
+      networking.
   - MAP_UI <- EDGE_LEVEL: edge-inputs: clicks, keys, HTTP replies. Level-inputs:
     viewport size, current time. Edge-outputs: HTTP requests, navigation.
     Level-outputs: DOM, timer subscriptions.
-  - MAP_GAME <- EDGE_LEVEL: edge-inputs: key presses, packets, ticks.
-    Level-inputs: gamepad axes, dt. Edge-outputs: one-shot sounds, network
-    sends, saves. Level-outputs: draw list or scene graph and audio mix,
+  - MAP_GAME <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: key presses, packets,
+    ticks. Level-inputs: gamepad axes, dt. Edge-outputs: one-shot sounds,
+    network sends, saves. Level-outputs: draw list or scene graph and audio mix,
     interpolated at α (the fraction of the way between ticks). 3D programming
-    fits the same way.
+    takes the same mapping.
   - MAP_SHADER <- EDGE_LEVEL SHAPE: shaders are the level-only special case. A
     fragment shader is a pure view-fn over uniforms and varyings; a
     compute-shader ping-pong is a step-fn with no edge-inputs.
@@ -211,16 +243,17 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
   - MAP_EMBEDDED <- EDGE_LEVEL: edge-inputs: interrupts, UART receive.
     Level-inputs: GPIO and ADC readings. Edge-outputs: UART transmit, flash
     writes. Level-outputs: pin levels, PWM duty cycle.
-  - MAP_CLI <- EDGE_LEVEL: edge-inputs: argv (one occurrence), stdin lines,
-    signals. Level-inputs: environment variables, tty size. Edge-outputs: stdout
-    lines, file writes, exit code. Level-outputs: TUI screen, progress bar.
-    Plain stdout is an edge-output; a TUI screen is a level-output.
-  - MAP_BEAM <- EDGE_LEVEL MEMBERSHIP: edge-inputs: messages, timeouts, DOWN
-    notices. Level-inputs: reads of ETS and persistent_term, made inline inside
-    callbacks, so a trace of messages cannot replay them. Edge-outputs: sends,
-    and the spawn of a one-shot task. Level-outputs: timer and pubsub interest,
-    and a supervisor's child specs.
-- TEA_RELATION+ <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
+  - MAP_CLI <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: argv (one occurrence),
+    stdin lines, signals. Level-inputs: environment variables, tty size.
+    Edge-outputs: stdout lines, file writes, exit code. Level-outputs: TUI
+    screen, progress bar. Plain stdout is an edge-output; a TUI screen is a
+    level-output.
+  - MAP_BEAM <- EDGE_LEVEL MEMBERSHIP DOMAIN_MODELING: edge-inputs: messages,
+    timeouts, DOWN notices. Level-inputs: reads of ETS and persistent_term, made
+    inline inside callbacks, so a trace of messages cannot replay them.
+    Edge-outputs: sends, and the spawn of a one-shot task. Level-outputs: timer
+    and pubsub interest, and a supervisor's child specs.
+- TEA_RELATION <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
   - TEA_VOCAB <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
     update function is step-fn, Model is state, Msg is edge-input, Cmd is
     edge-output, and view and subscriptions are level-outputs.
@@ -242,23 +275,26 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     round trip, on evidence they call thin, and record its cost: the value
     reaches `update` one message later. A level-input is the "something
     lighter", and under LEVEL_INPUT_ENCODING the clock is one.
-- CONTRACT+ <- IO COMPOSE RECONCILIATION: the spec is a list of runtime and
-  machine rules, and conformance is checked by replay -- ontology: replay-trace,
-  conformance
+- CONTRACT+ <- IO COMPOSE RECONCILIATION CHECK_BY_REPLAY: the spec is a list of
+  runtime and machine rules, and conformance is checked by replay -- ontology:
+  replay-trace, conformance
   - RUNTIME_RULES+ <- CONTRACT: what a runtime promises each machine --
     ontology: nested-reply, in-flight, incarnation
-    - SERIAL+: step-fn runs serially per machine, never concurrently with itself
-    - NESTED_REPLY+ <- SERIAL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: a reply that
-      arrives while a step-fn call is running (a nested-reply, from an
-      interpreter that answers synchronously) is queued as an edge-input and
-      delivered after the call returns, in arrival order. A nested-reply is
-      never a nested step-fn call, which would break SERIAL. Reconciliation
-      likewise runs between step-fn calls and never during one; how often is
-      each port's own matter (NAMED_PORTS). TEA's schedule, reconcile only once
-      the queue is empty, is one lawful choice, and it can starve a level-output
-      under a flood of edge-inputs.
-    - ATOMIC_LEVEL_INPUT+: each step-fn call sees one atomic level-input, and
-      the replay-trace records it
+    - SERIAL <- PURE_STEP: step-fn runs serially per machine, never concurrently
+      with itself, since each call needs the state that the call before it
+      returned
+    - NESTED_REPLY <- SERIAL EDGE_LEVEL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: a
+      reply that arrives while a step-fn call is running (a nested-reply, from
+      an interpreter that answers synchronously) is queued as an edge-input and
+      delivered after the call returns, in arrival order. It is never a nested
+      step-fn call, which would break SERIAL, and never dropped, since every
+      edge-input matters. Reconciliation likewise runs between step-fn calls and
+      never during one; how often is each port's own matter (NAMED_PORTS). TEA's
+      schedule, reconcile only once the queue is empty, is one lawful choice,
+      and it can starve a level-output under a flood of edge-inputs.
+    - ATOMIC_LEVEL_INPUT <- SHAPE CHECK_BY_REPLAY: each step-fn call sees one
+      atomic level-input, since it is one argument of the call, and the
+      replay-trace records it, since replay has to supply it again
     - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs execute in the
       order emitted, at most once. An edge-output carrying a correlation-tag
       gets its outcome back as an edge-input, failure included; a
@@ -290,10 +326,11 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
       nothing new, or by a runtime guarantee that every tagged edge-output gets
       an outcome, which EDGE_OUTPUT_ORDER states and no interpreter that hangs
       can honor?
-    - CONVERGE+ <- LEVEL_IDENTITY: level-outputs converge to view-fn applied to
-      the current state and level-input, and intermediate values may be skipped.
-      A level-output can change with the level-input alone, as time-interpolated
-      rendering does. Convergence is judged by LEVEL_IDENTITY.
+    - CONVERGE <- EDGE_LEVEL SHAPE RECONCILE LEVEL_IDENTITY: level-outputs
+      converge to view-fn applied to the current state and level-input, and
+      intermediate values may be skipped. A level-output can change with the
+      level-input alone, as time-interpolated rendering does. Convergence is
+      judged by LEVEL_IDENTITY.
     - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
     - RULE_HOMES+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump, or
@@ -312,32 +349,33 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
       from group state.
   - CONFORMANCE+ <- CONTRACT: how an implementation is checked against the rules
     -- ontology: reference-machine, trace-suite
-    - REPLAY_TRACE+ <- DATA_PORTS: a replay-trace is a language-neutral JSON
-      sequence of (edge-input, level-input, [edge-output], level-output)
-      records, one per tick; a tick with no edge-input calls no step-fn. A
-      level-output is recorded as its value, or as its hash where size demands.
-      DATA_PORTS makes every one of these values hashable and serializable.
-    - TRACE_EQUIV+ <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: two machines are
-      equivalent if they produce the same edge-outputs and level-outputs on
-      every input sequence. A trace-suite samples that relation. For a machine
-      built from the sibling kernel's combinators it can be proved; for any
-      other it can be property-tested over generated input sequences
-      (Hypothesis, Plausible).
-    - MACHINE_CONF+ <- REPLAY_TRACE PURE_STEP ROLLBACK FLOAT_REPLAY: a machine
-      conforms if replaying a replay-trace reproduces its edge-outputs and
-      level-outputs exactly
+    - REPLAY_TRACE+ <- DATA_PORTS CHECK_BY_REPLAY: a replay-trace is a
+      language-neutral JSON sequence of (edge-input, level-input, [edge-output],
+      level-output) records, one per tick; a tick with no edge-input calls no
+      step-fn. A level-output is recorded as its value, or as its hash where
+      size demands. DATA_PORTS makes every one of these values hashable and
+      serializable.
+    - TRACE_EQUIV <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: equivalence of machines
+      is the kernel's relation, read on ports: two machines are equivalent if
+      they produce the same edge-outputs and level-outputs on every input
+      sequence. A trace-suite samples that relation. For a machine built from
+      the sibling kernel's combinators it can be proved; for any other it can be
+      property-tested over generated input sequences (Hypothesis, Plausible).
+    - MACHINE_CONF <- CHECK_BY_REPLAY REPLAY_TRACE PURE_STEP: a machine conforms
+      if replaying a replay-trace reproduces its edge-outputs and level-outputs
+      exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
       SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER, FAIL_POLICY,
       LATE_REPLY, CONVERGE and NO_REPLAY
-    - FLOAT_REPLAY+: floating point that differs across platforms breaks
-      bit-exact replay, and exact comparison admits no tolerance. So conformance
-      requires bit-exact arithmetic (fixed point, or the same binary), or hashes
-      taken over quantized values.
+    - FLOAT_REPLAY <- MACHINE_CONF: floating point that differs across platforms
+      breaks bit-exact replay, and exact comparison admits no tolerance. So
+      conformance requires bit-exact arithmetic (fixed point, or the same
+      binary), or hashes taken over quantized values.
     - TRACE_SIZE+: high-rate level-inputs bloat replay-traces. Record a
       level-input only when step-fn or view-fn reads it, which requires an
       instrumented accessor for level-inputs.
-  - PORTING+ <- CONTRACT: what a conforming runtime needs from a host language
+  - PORTING <- CONTRACT: what a conforming runtime needs from a host language
     - C_BINDING+: in C, state is a struct and step-fn takes a pointer to it.
       Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
       and edge-outputs are tagged unions. The tagged unions are the type-safety
@@ -367,12 +405,13 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     includes the register, so a cycle without delay cannot be written. A
     lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
     delayed one tick" hold by construction.
-  - EDGE_AS_OPTION+ <- LOCKSTEP KERNEL_TYPES KERNEL_ABSENT: in lockstep, an edge
-    port is a sum type, absent or present on each tick, and a level port is a
-    plain value. Machines are then terms over sums and products, with no new
-    kernel constructor. The kernel's background already builds zero-or-many
-    outputs this way. One occurrence per tick is what a sum carries; several
-    need a list type, which the finite kernel lacks (FINITE_GAP).
+  - EDGE_AS_OPTION <- LOCKSTEP EDGE_LEVEL KERNEL_TYPES KERNEL_ABSENT: in
+    lockstep every port has a value on every tick, so an edge port is a sum
+    type, absent or present on each tick, and a level port is a plain value.
+    Machines are then terms over sums and products, with no new kernel
+    constructor. The kernel's background already builds zero-or-many outputs
+    this way. One occurrence per tick is what a sum carries; several need a list
+    type, which the finite kernel lacks (FINITE_GAP).
   - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
     unbounded state (pending requests, strings, maps) get what the kernel gives
     a finite one? The record carries any state type, and trace equivalence, the
@@ -455,17 +494,17 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     trace is a plain list of records, so the predicates are definable. An answer
     would be SERIAL and EDGE_OUTPUT_ORDER written as predicates and one runtime
     trace checked against them.
-  - TEA_BASIS+ <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
+  - TEA_BASIS <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
     FINITE_GAP BASIS_SEMANTIC_LAYER: the formal basis of a design satisfying
     TEA_ALT. A TEA program's model holds unbounded data (strings, lists,
     records) and its update is a function the author writes in the host
     language. The kernel's types are finite and its pure functions are data. The
     design stands on BASIS_SEMANTIC_LAYER; the other candidates below were
     declined for the reasons each gives.
-    - BASIS_KERNEL_DIRECT+ <- KERNEL_TYPES KERNEL_FN_DATA: TEA programs are
-      kernel-terms. Recommended against: the kernel cannot hold a model with a
-      string or a list, and an author cannot write `update` as host code, so it
-      serves only the finite fragment.
+    - BASIS_KERNEL_DIRECT <- KERNEL_TYPES KERNEL_FN_DATA: kernel-terms cannot be
+      the basis for TEA programs. The kernel cannot hold a model with a string
+      or a list, and an author cannot write `update` as host code, so terms
+      serve only the finite fragment.
     - BASIS_KERNEL_GENERAL+ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
       KERNEL_DECEQ KERNEL_LAWS_GENERIC: generalize the kernel by replacing its
       closed type universe and its `Fn` data with a parameter, the host's types
@@ -522,7 +561,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     Strongest disconfirmer: a property the owner needs that no relation on Mealy
     records states. The nearest candidates are the commutation law of
     INTERLEAVED_AS_SCHEDULED, and LIVENESS.
-- PROOFS+ <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
+- PROOFS <- MVC_GEN CONTRACT KERNEL_RELATION: one proof of existence per
   attribute of MVC_GEN, and the plan that supplies them
   - ASSURANCE_GRADES+ <- SOUND_PASSES SUBSTITUTION TRACE_EQUIV MACHINE_CONF
     MC_TOOLS TEA_PROGRAM: FORMAL's "highly amenable" is met in three grades,
