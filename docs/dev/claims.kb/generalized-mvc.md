@@ -1,22 +1,39 @@
 # Claim ledger: generalizing MVC
 
-2026-12-03. Notation: `Skill(llm-claims)`. Facts about published systems have
-not been checked against sources: PRIOR_ART, everything under LITERATURE, and
-the systems that other claims name as instances. The facts about the sibling
-efforts (SIBLING_WORK) were read from their prose, decision and finding files in
-`docs/dev/`. Four checks were run on 2026-12-03, and all pass: the kernel's
-`lake build` and `lake test` (Lean 4.36.0), `uv run python replay.py` in
-`python/`, and `pnpm replay` in `typescript/`.
+2026-12-03. Notation: `Skill(llm-claims)`, with two marks it does not yet
+define, `?+` and `?!`.
+
+> [!@bukzor] 2026-12-03, sensatim: ideally every `+` and `!` is a stipulation.
+> My testimony counts as one: it is believed only because I say so. Temporary
+> stipulations, hypotheses, judgments and verdicts are marked `?+` or `?!`. They
+> are open in the sense that they may close.
+
+- `+` and `!` sign a stipulation, the agent's or the owner's: a goal, a
+  definition, a rule, a choice, a plan, an acceptance criterion.
+- `?+` and `?!` sign an open question together with the answer its holder works
+  from. The text names what would close it. A stipulation takes this mark when
+  evidence would close it.
+- `?` signs an open question to which nobody holds an answer.
+- A bare claim is settled by what is on the page: the claims it cites, or a
+  certified check.
+
+Facts about published systems are held from memory, and marked `?+` until they
+are checked against sources. The facts about the sibling efforts (SIBLING_WORK)
+were read from their prose, decision and finding files in `docs/dev/`. Four
+checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
+`lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
+`pnpm replay` in `typescript/`.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
     systems, CLI, networking (think: Erlang's BEAM), and shaders if they prove
     feasible and wise
-  - SHADERS+ <- DOMAINS MAP_SHADER V0_EXISTENCE: shaders are in scope; both of
+  - SHADERS?+ <- DOMAINS MAP_SHADER V0_EXISTENCE: shaders are in scope; both of
     DOMAINS's conditions are met. Feasible: they are the level-only case
     (MAP_SHADER). Wise: no claim here exists for their sake, so they cost the
     design nothing, and V0_EXISTENCE asks for proof per attribute, not per
-    domain.
+    domain. Whether it is wise is the owner's to rule, and that ruling closes
+    this.
   - V0_EXISTENCE!: at version zero, the attributes below need only proof of
     existence, not actual existence
   - FORMAL!: highly amenable to formal methods, and to informal reasoning
@@ -24,9 +41,12 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
   - PORTABLE!: implementable in many languages, including Python, TS and C,
     possibly with some loss of compile-time type safety
     - SPECCED!: has a spec that implementations can easily be checked against
-  - TEA_FIRST! <- TEA_ALT: work on TEA_ALT first, on the user's conjecture that
-    solving it largely yields PORTABLE too: "if so, let's focus on TEA_ALT".
-    PORTABLE_FROM_TEA_ALT assesses the conjecture.
+  - TEA_FIRST! <- TEA_ALT PORTABLE_VIA_TEA: work on TEA_ALT first: "if so, let's
+    focus on TEA_ALT". The condition is PORTABLE_VIA_TEA.
+  - PORTABLE_VIA_TEA?! <- TEA_ALT PORTABLE: solving TEA_ALT largely yields
+    PORTABLE too. This is the owner's conjecture, and PORTABLE_FROM_TEA_ALT is
+    the agent's answer to it. A binding in a third language, written from the
+    TEA spec alone, would close it.
   - TS_LIBRARY!: `@bukzor/tea`, the TypeScript library that `SPEC.md` specifies,
     was wanted and will probably be wanted again, and it is not the primary goal
     today. It was asked for so that `my-own-shadertoy` could take it as a
@@ -68,11 +88,11 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
     a failure reproduces. Declined alternative: comparison within a tolerance,
     under which two implementations drift apart while both pass. The cost of
     exactness is FLOAT_REPLAY.
-  - PRIOR_ART: TEA, gen_server, sans-IO protocol libraries, Lustre and
+  - PRIOR_ART?+: TEA, gen_server, sans-IO protocol libraries, Lustre and
     fixed-timestep game loops all share the Mealy shape. Only TEA, sans-IO and
     Lustre also keep effects as data: gen_server callbacks and typical game
     loops perform I/O inline.
-  - TLA_MAP: init-fn and step-fn correspond directly to TLA+'s Init and Next
+  - TLA_MAP?+: init-fn and step-fn correspond directly to TLA+'s Init and Next
 - IO+ <- MACHINE: every input and output port is either edge or level --
   ontology: edge, level, edge-input, level-input, edge-output, level-output,
   port, view-fn, correlation-tag
@@ -175,7 +195,8 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
   - CYCLE_CHECK+ <- LOCKSTEP: Lustre detects cycles in lockstep wiring at
     compile time. Where the wiring language has a single feedback form that
     includes the delay, a cycle without delay cannot be written, and no check is
-    needed. Elsewhere, in Python and TS, detection is cheapest at runtime.
+    needed. Elsewhere, in Python and TS, a binding checks for cycles when the
+    group is built.
 - RECONCILIATION+ <- IO COMPOSE: how the runtime keeps a level-output current,
   and what that makes of restarts and resources -- ontology: reconcile
   - RECONCILE <- EDGE_LEVEL: a level-output is a current value, so the runtime
@@ -215,7 +236,7 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
     same reason.
 - MAPPINGS <- IO COMPOSE: the four port kinds and two compositions applied to
   each intended domain
-  - DOMAIN_MODELING+ <- EDGE_LEVEL LOCKSTEP INTERLEAVED: the modeling choices
+  - DOMAIN_MODELING?+ <- EDGE_LEVEL LOCKSTEP INTERLEAVED: the modeling choices
     that the mappings below make, each tentative until a machine in its domain
     is built:
     - A fixed-timestep simulation tick is an edge-input, since each tick
@@ -257,7 +278,7 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
   - TEA_VOCAB <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
     update function is step-fn, Model is state, Msg is edge-input, Cmd is
     edge-output, and view and subscriptions are level-outputs.
-  - TEA_GAP: TEA has no level-inputs. Values like window size and current time
+  - TEA_GAP?+: TEA has no level-inputs. Values like window size and current time
     arrive as messages, from subscriptions or tasks.
   - TEA_SUBSUMED <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_GAP: TEA is the
     edge-input-only special case of this design: one machine whose view and
@@ -333,8 +354,8 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
       judged by LEVEL_IDENTITY.
     - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
-    - RULE_HOMES+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump, or
-      by a machine that wraps the machines it serves. The pump keeps SERIAL,
+    - RULE_HOMES?+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump,
+      or by a machine that wraps the machines it serves. The pump keeps SERIAL,
       NESTED_REPLY, FAIL_POLICY, the sampling of ATOMIC_LEVEL_INPUT and the
       at-most-once of EDGE_OUTPUT_ORDER. A wrapping machine keeps its rules
       inside its own step-fn, where MACHINE_CONF checks them by exact replay and
@@ -505,7 +526,7 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
       the basis for TEA programs. The kernel cannot hold a model with a string
       or a list, and an author cannot write `update` as host code, so terms
       serve only the finite fragment.
-    - BASIS_KERNEL_GENERAL+ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
+    - BASIS_KERNEL_GENERAL?+ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
       KERNEL_DECEQ KERNEL_LAWS_GENERIC: generalize the kernel by replacing its
       closed type universe and its `Fn` data with a parameter, the host's types
       and functions, and keep the four combinators and the trace theory.
@@ -527,19 +548,20 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
       proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
       D-004 and D-005 untouched. Built: `mealy-machine-discussion/Mealy/`'s
       `Machine.lean` and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
-    - BASIS_THIN_BRIDGED+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS TEA_SUBSUMED:
-      Declined for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a separate, thin
-      basis: a machine is init-fn, step-fn and view-fn over host types, with
-      edge and level ports, effects as data (DATA_PORTS), the runtime rules, and
-      trace equivalence defined as the kernel defines it, by agreement on every
-      input sequence. A bridge takes a machine whose types are finite to a
-      kernel-term, so SOUND_PASSES and SUBSTITUTION cover that fragment. The
-      kernel's own precedent is nondeterminism, which stays out as a sibling
-      library with its own term type and a function into the core
+    - BASIS_THIN_BRIDGED?+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS
+      TEA_SUBSUMED: Declined for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
+      separate, thin basis: a machine is init-fn, step-fn and view-fn over host
+      types, with edge and level ports, effects as data (DATA_PORTS), the
+      runtime rules, and trace equivalence defined as the kernel defines it, by
+      agreement on every input sequence. A bridge takes a machine whose types
+      are finite to a kernel-term, so SOUND_PASSES and SUBSTITUTION cover that
+      fragment. The kernel's own precedent is nondeterminism, which stays out as
+      a sibling library with its own term type and a function into the core
       (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
       statement over unbounded types, which this basis can state and the kernel
-      as it stands cannot. The kernel's proofs stay intact.
-  - BASIS_FIT <- PURE_STEP EDGE_LEVEL NO_REPLAY SCHEDULE TLA_MAP
+      as it stands cannot. The kernel's proofs stay intact. Building the bridge
+      would test it.
+  - BASIS_FIT?+ <- PURE_STEP EDGE_LEVEL NO_REPLAY SCHEDULE TLA_MAP
     BASIS_SEMANTIC_LAYER: the Mealy record is the basis because it is the
     smallest core that executes, and the neighboring formalisms are layers over
     it. Expressive power does not choose among them, since each encodes the
@@ -579,21 +601,26 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
     cannot give (FINITE_GAP, INTERLEAVED_AS_SCHEDULED, TIMING_RELATIONS,
     LIVENESS).
 
-  - SPECCED_PROOF+ <- MACHINE_CONF RUNTIME_CONF KERNEL_ORACLE: SPECCED is met by
-    MACHINE_CONF and RUNTIME_CONF, in the same shape as the CommonMark spec
-    tests
+  - SPECCED_PROOF+ <- MACHINE_CONF RUNTIME_CONF KERNEL_ORACLE: SPECCED counts as
+    met when a machine passes MACHINE_CONF and a runtime passes RUNTIME_CONF, in
+    the same shape as the CommonMark spec tests
   - PORTABLE_PROOF+ <- C_BINDING SPECCED_PROOF: one replay-trace suite passing
     on both a Python and a C runtime demonstrates PORTABLE. The two sit at
-    opposite ends (dynamic and garbage-collected; static with no allocation), so
-    a TS runtime adds no new evidence.
-    - PORTABLE_FROM_TEA_ALT+ <- TEA_ALT_PROOF PORTABLE_PROOF KERNEL_NO_EXPORT:
-      solving TEA_ALT supplies PORTABLE's design but not its proof. A TEA_ALT
-      design that fixes data-only ports and a language-neutral replay-trace spec
-      reduces PORTABLE to writing one runtime and translating machines per
-      language. It supplies neither the runtimes nor the translations. Lowering
-      kernel-terms to transistors is a different target: it covers finite
-      machines only, and no netlist exporter exists (KERNEL_NO_EXPORT), so it is
-      not evidence for PORTABLE in Python, TS and C.
+    opposite ends (dynamic and garbage-collected; static with no allocation).
+    - PORTABLE_FROM_TEA_ALT?+ <- PORTABLE_VIA_TEA TEA_ALT_PROOF PORTABLE_PROOF
+      KERNEL_NO_EXPORT: solving TEA_ALT supplies PORTABLE's design but not its
+      proof. A TEA_ALT design that fixes data-only ports and a language-neutral
+      replay-trace spec reduces PORTABLE to writing one runtime and translating
+      machines per language. It supplies neither the runtimes nor the
+      translations. Lowering kernel-terms to transistors is a different target:
+      it covers finite machines only, and no netlist exporter exists
+      (KERNEL_NO_EXPORT), so it is not evidence for PORTABLE in Python, TS and
+      C. V0_BUILT is the evidence so far: two bindings were written from the
+      spec, and each needed its own runtime.
+    - TS_EVIDENCE?+ <- PORTABLE_PROOF: a TypeScript runtime adds no evidence for
+      PORTABLE beyond what Python and C give, since TypeScript sits between
+      them. A C binding would close it, by comparing what each of the three
+      bindings forced the spec to change.
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
     demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
     Elm's version in size and in replay fidelity. TEA_SUBSUMED alone does not
@@ -602,12 +629,13 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
     all-messages rule makes replay trivial, and the view names its edge-inputs
     as data (DATA_PORTS), where Elm's Html holds functions. The size comparison
     counts both.
-  - FORMAL_PROOF+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES V0_PLAN:
-    the pattern is amenable to formal methods: IOA covers interleaved
+  - FORMAL_PROOF?+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES
+    V0_PLAN: the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
     checking of real code. The sibling kernel is a proved instance for the
     lockstep fragment. V0_PLAN's checked machine carries the demonstration to
-    this design.
+    this design. It closes when the literature facts are checked against sources
+    and that machine is built.
   - V0_PLAN+ <- V0_EXISTENCE PUMP CLOSURE: the minimal version zero has four
     parts, one per attribute:
     - a one-page spec plus the replay-trace schema (SPECCED)
@@ -621,33 +649,33 @@ efforts (SIBLING_WORK) were read from their prose, decision and finding files in
     parts. The build followed ACCEPTANCE, by the plan in
     `../subagent-handoffs.kb/kernel-to-tea-bridge.md`, so it has TypeScript
     where V0_PLAN has C and a pausable canvas where V0_PLAN has Elm's counter.
-    - SPECCED: built. `spec/README.md` and `spec/trace.schema.json`.
-    - PORTABLE: a Python and a TypeScript binding, each with a pump, replay one
-      suite of ten traces. Unbuilt: a C pump, and a group of either kind.
-    - FORMAL: the loop's invariants are proved in Lean for every program
+    - For SPECCED: built. `spec/README.md` and `spec/trace.schema.json`.
+    - For PORTABLE: a Python and a TypeScript binding, each with a pump, replay
+      one suite of ten traces. Unbuilt: a C pump, and a group of either kind.
+    - For FORMAL: the loop's invariants are proved in Lean for every program
       (TEA_PROGRAM). Unbuilt: a machine checked with Hypothesis or TLA+.
-    - TEA_ALT: two programs, the canvas and an asker that exercises request and
-      reply. Unbuilt: Elm's counter-plus-HTTP, and the size comparison of
+    - For TEA_ALT: two programs, the canvas and an asker that exercises request
+      and reply. Unbuilt: Elm's counter-plus-HTTP, and the size comparison of
       TEA_ALT_PROOF.
 
     -- certified(`ls spec python typescript`; KERNEL_ORACLE's checks;
     2026-12-03)
 - LITERATURE: published work this design leans on, proper nouns last --
   ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io, efsm
-  - IOA: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
+  - IOA?+: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
     interleaved machines
-  - SCADE: SCADE, built on Lustre, has a code generator qualified under DO-178C
-    for avionics
-  - P_LANG: the P language is used for production protocols and drivers at
+  - SCADE?+: SCADE, built on Lustre, has a code generator qualified under
+    DO-178C for avionics
+  - P_LANG?+: the P language is used for production protocols and drivers at
     Microsoft and AWS
-  - MC_TOOLS: Erlang QuickCheck's eqc_statem, Hypothesis's RuleBasedStateMachine
-    and Rust's stateright all model-check or property-test code shaped like a
-    state machine
-  - ROLLBACK: lockstep and rollback netcode (GGPO) work only with a
+  - MC_TOOLS?+: Erlang QuickCheck's eqc_statem, Hypothesis's
+    RuleBasedStateMachine and Rust's stateright all model-check or property-test
+    code shaped like a state machine
+  - ROLLBACK?+: lockstep and rollback netcode (GGPO) work only with a
     deterministic step over recorded inputs
-  - SANS_IO: sans-IO libraries such as Python's h11 show that protocol logic
+  - SANS_IO?+: sans-IO libraries such as Python's h11 show that protocol logic
     with effects as data is practical in a dynamic language
-  - EFSM: extended finite state machines pair a finite control with data
+  - EFSM?+: extended finite state machines pair a finite control with data
     variables, and gate transitions on guards over the data and perform actions
     that update it
 - SIBLING_WORK: what two other efforts in this repository established, read from
