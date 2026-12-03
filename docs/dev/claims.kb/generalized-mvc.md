@@ -499,7 +499,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
       (KERNEL_NONDET). TEA_ALT's validity is an embedding of TEA programs, a
       statement over unbounded types, which this basis can state and the kernel
       as it stands cannot. The kernel's proofs stay intact.
-  - BASIS_FIT+ <- PURE_STEP EDGE_LEVEL NO_REPLAY SCHEDULE TLA_MAP
+  - BASIS_FIT <- PURE_STEP EDGE_LEVEL NO_REPLAY SCHEDULE TLA_MAP
     BASIS_SEMANTIC_LAYER: the Mealy record is the basis because it is the
     smallest core that executes, and the neighboring formalisms are layers over
     it. Expressive power does not choose among them, since each encodes the

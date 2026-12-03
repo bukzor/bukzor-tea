@@ -14,6 +14,9 @@ as its first use. The design is one claim ledger,
 > appointed boss of the other agents. It coordinates and instructs them, spawns
 > separate agents, and may replace them.
 
+> [!@bukzor] 2026-12-03, sensatim: the ledger's writer may amend a `!` claim to
+> match what the owner now means (a retcon), keeping the owner's sense.
+
 The coordinator directs them as the owner would, by
 `docs/dev/subagent-handoffs.kb/owner-modus-operandi.md`.
 
