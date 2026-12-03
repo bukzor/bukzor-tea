@@ -1,7 +1,7 @@
 # Claim ledger: generalizing MVC
 
-2026-12-03. Notation: `Skill(llm-claims)`. The literature facts (IOA, SCADE,
-P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
+2026-12-03. Notation: `Skill(llm-claims)`. The literature facts (PRIOR_ART, IOA,
+SCADE, P_LANG, MC_TOOLS, ROLLBACK, SANS_IO, EFSM) have not been checked against
 sources. The facts about the sibling efforts (SIBLING_WORK) were read from their
 prose, decision and finding files in `docs/dev/`. Four checks were run on
 2026-12-03, and all pass: the kernel's `lake build` and `lake test` (Lean
@@ -59,7 +59,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
   - PURE_STEP+: step-fn is total (defined for every input) and deterministic. It
     never reads a clock, entropy or I/O. Time arrives as input; randomness is a
     seed kept in state or entropy supplied as input.
-  - PRIOR_ART+: TEA, gen_server, sans-IO protocol libraries, Lustre and
+  - PRIOR_ART: TEA, gen_server, sans-IO protocol libraries, Lustre and
     fixed-timestep game loops all share the Mealy shape. Only TEA, sans-IO and
     Lustre also keep effects as data: gen_server callbacks and typical game
     loops perform I/O inline.
@@ -76,14 +76,14 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     and in order. A level port carries a current value, where intermediate
     values may be skipped. Every input is an edge-input or a level-input; every
     output is an edge-output or a level-output.
-  - SOURCE_PORTS+: edge or level is a property of a port, not of a physical
-    source. One keyboard can feed an edge-input port (key-downs) and a
+  - SOURCE_PORTS <- EDGE_LEVEL: edge or level is a property of a port, not of a
+    physical source. One keyboard can feed an edge-input port (key-downs) and a
     level-input port (which keys are held).
   - MVC_SPLIT+: classical MVC's controller splits in two. Decoding raw input
     into domain edge-inputs becomes an adapter, either in the runtime or as an
     upstream machine. Applying those edge-inputs becomes step-fn.
-  - VIEW_IS_LEVEL_OUTPUT+: TEA's view and subscriptions are both level-outputs.
-    Subscriptions are a view whose audience is the runtime.
+  - VIEW_IS_LEVEL_OUTPUT <- EDGE_LEVEL: TEA's view and subscriptions are both
+    level-outputs. Subscriptions are a view whose audience is the runtime.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
   - REQ_RESP+: request/response is an edge-output carrying a correlation-tag,
@@ -143,7 +143,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     fixed delivery policy inside the group, which hides every other schedule
     from checking. Such a policy is a small machine upstream that emits the
     schedule.
-  - NEST+ <- CLOSURE: both operators yield a machine, so they nest in either
+  - NEST <- CLOSURE: both operators yield a machine, so they nest in either
     order to any depth. Examples: a lockstep game simulation inside interleaved
     networking; a microcontroller control loop alongside interleaved comms.
   - WIRING+: wiring declared once replaces TEA's hand-written wrapping of child
@@ -194,47 +194,48 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     resent. Kubernetes chose level-triggered reconciliation for the same reason.
 - MAPPINGS+ <- IO COMPOSE: the four port kinds and two compositions applied to
   each intended domain
-  - MAP_UI+: edge-inputs: clicks, keys, HTTP replies. Level-inputs: viewport
-    size, current time. Edge-outputs: HTTP requests, navigation. Level-outputs:
-    DOM, timer subscriptions.
-  - MAP_GAME+: edge-inputs: key presses, packets, ticks. Level-inputs: gamepad
-    axes, dt. Edge-outputs: one-shot sounds, network sends, saves.
-    Level-outputs: draw list or scene graph and audio mix, interpolated at α
-    (the fraction of the way between ticks). 3D programming fits the same way.
-  - MAP_SHADER+: shaders are the level-only special case. A fragment shader is a
-    pure view-fn over uniforms and varyings; a compute-shader ping-pong is a
-    step-fn with no edge-inputs.
-  - SHADER_PARALLEL+ <- MAP_SHADER: having no edge ports removes ordering
+  - MAP_UI <- EDGE_LEVEL: edge-inputs: clicks, keys, HTTP replies. Level-inputs:
+    viewport size, current time. Edge-outputs: HTTP requests, navigation.
+    Level-outputs: DOM, timer subscriptions.
+  - MAP_GAME <- EDGE_LEVEL: edge-inputs: key presses, packets, ticks.
+    Level-inputs: gamepad axes, dt. Edge-outputs: one-shot sounds, network
+    sends, saves. Level-outputs: draw list or scene graph and audio mix,
+    interpolated at α (the fraction of the way between ticks). 3D programming
+    fits the same way.
+  - MAP_SHADER <- EDGE_LEVEL SHAPE: shaders are the level-only special case. A
+    fragment shader is a pure view-fn over uniforms and varyings; a
+    compute-shader ping-pong is a step-fn with no edge-inputs.
+  - SHADER_PARALLEL <- MAP_SHADER: having no edge ports removes ordering
     constraints at the shader's I/O boundary. The parallelism itself comes from
     a level-output computed independently per element.
-  - MAP_EMBEDDED+: edge-inputs: interrupts, UART receive. Level-inputs: GPIO and
-    ADC readings. Edge-outputs: UART transmit, flash writes. Level-outputs: pin
-    levels, PWM duty cycle.
-  - MAP_CLI+: edge-inputs: argv (one occurrence), stdin lines, signals.
-    Level-inputs: environment variables, tty size. Edge-outputs: stdout lines,
-    file writes, exit code. Level-outputs: TUI screen, progress bar. Plain
-    stdout is an edge-output; a TUI screen is a level-output.
-  - MAP_BEAM+ <- MEMBERSHIP: edge-inputs: messages, timeouts, DOWN notices.
-    Level-inputs: reads of ETS and persistent_term, made inline inside
+  - MAP_EMBEDDED <- EDGE_LEVEL: edge-inputs: interrupts, UART receive.
+    Level-inputs: GPIO and ADC readings. Edge-outputs: UART transmit, flash
+    writes. Level-outputs: pin levels, PWM duty cycle.
+  - MAP_CLI <- EDGE_LEVEL: edge-inputs: argv (one occurrence), stdin lines,
+    signals. Level-inputs: environment variables, tty size. Edge-outputs: stdout
+    lines, file writes, exit code. Level-outputs: TUI screen, progress bar.
+    Plain stdout is an edge-output; a TUI screen is a level-output.
+  - MAP_BEAM <- EDGE_LEVEL MEMBERSHIP: edge-inputs: messages, timeouts, DOWN
+    notices. Level-inputs: reads of ETS and persistent_term, made inline inside
     callbacks, so a trace of messages cannot replay them. Edge-outputs: sends,
     and the spawn of a one-shot task. Level-outputs: timer and pubsub interest,
     and a supervisor's child specs.
 - TEA_RELATION+ <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
-  - TEA_VOCAB+ <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
+  - TEA_VOCAB <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
     update function is step-fn, Model is state, Msg is edge-input, Cmd is
     edge-output, and view and subscriptions are level-outputs.
   - TEA_GAP: TEA has no level-inputs. Values like window size and current time
     arrive as messages, from subscriptions or tasks.
-  - TEA_SUBSUMED+ <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_GAP: TEA is the
+  - TEA_SUBSUMED <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_GAP: TEA is the
     edge-input-only special case of this design: one machine whose view and
     subscriptions are level-outputs.
-  - TEA_TREE+ <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
+  - TEA_TREE <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
     map and batch over commands and subscriptions, is composition inside one
     machine: the parent's step-fn calls the child's, and there is one queue. It
     is neither lockstep (the children do not advance together) nor interleaved
     (a child has no queue or address of its own). WIRING and ROUTE do by
     declaration what map does by hand.
-  - D4_IS_LEVEL_INPUT+ <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
+  - D4_IS_LEVEL_INPUT <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
     open question D4 (is a synchronous read like the clock a command with a
     reply, or something lighter) is this design's choice between a level-input
     and an edge round trip. Its spikes recommend the read command, the edge
@@ -293,7 +294,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
       the current state and level-input, and intermediate values may be skipped.
       A level-output can change with the level-input alone, as time-interpolated
       rendering does. Convergence is judged by LEVEL_IDENTITY.
-    - NO_REPLAY+ <- RESTART_SPLIT: on restart, the runtime re-applies
+    - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
     - RULE_HOMES+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump, or
       by a machine that wraps the machines it serves. The pump keeps SERIAL,
@@ -343,7 +344,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
       loss PORTABLE allows.
     - LINEAR: a step-fn that mutates state in place is still a function from old
       state to new, provided nothing keeps a reference to the old one
-    - BOUNDED_OUTPUT+ <- C_BINDING: a cap on edge-outputs per step-fn call means
+    - BOUNDED_OUTPUT <- C_BINDING: a cap on edge-outputs per step-fn call means
       no heap allocation and analyzable worst-case execution time, which
       embedded systems need
     - SNAPSHOT_OPT+ <- LINEAR: large state forces in-place updates, which
@@ -352,7 +353,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
 - KERNEL_RELATION+ <- COMPOSE CONFORMANCE TEA_RELATION: how this design meets
   the sibling Lean kernel, which proves facts about lockstep machines --
   ontology: kernel-term
-  - KERNEL_AS_LOCKSTEP+ <- LOCKSTEP KERNEL_CORE KERNEL_SYNC KERNEL_LAWS_GENERIC:
+  - KERNEL_AS_LOCKSTEP <- LOCKSTEP KERNEL_CORE KERNEL_SYNC KERNEL_LAWS_GENERIC:
     a lockstep group over finite types is a kernel-term: its wiring is `seq` and
     `par`, its state a `loopD` register, its step-fn an `arr`, and the group
     normalizes to one register around one pure function. For those groups the
@@ -361,7 +362,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     congruences, and lacks the normal form and the equivalence checker
     (FINITE_GAP). Nothing in the kernel is the interleaved layer's: `seq` and
     `par` advance both parts within one tick.
-  - CYCLE_UNWRITABLE+ <- CYCLE_CHECK KERNEL_FEEDBACK: the kernel is the instance
+  - CYCLE_UNWRITABLE <- CYCLE_CHECK KERNEL_FEEDBACK: the kernel is the instance
     of CYCLE_CHECK's single feedback form: its only feedback constructor
     includes the register, so a cycle without delay cannot be written. A
     lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
@@ -384,14 +385,14 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     report predicates on the data) and actions (kernel outputs that name data
     updates). Proofs then cover the control skeleton for every data value the
     guards abstract.
-  - SOUND_PASSES+ <- KERNEL_AS_LOCKSTEP KERNEL_PASS KERNEL_DECEQ: an optimizer
+  - SOUND_PASSES <- KERNEL_AS_LOCKSTEP KERNEL_PASS KERNEL_DECEQ: an optimizer
     pass over lockstep machines carries a proof that it preserves TRACE_EQUIV,
     because it is a kernel pass. This is stronger than the sampled conformance
     of TRACE_EQUIV, and available to the kernel-term fragment only. An external
     optimizer joins by having its result confirmed by the kernel's equivalence
     checker (proved correct), which is feasible only for machines of small
     state.
-  - SUBSTITUTION+ <- KERNEL_CONGRUENCE TRACE_EQUIV: replacing a machine by a
+  - SUBSTITUTION <- KERNEL_CONGRUENCE TRACE_EQUIV: replacing a machine by a
     TRACE_EQUIV one, anywhere inside a lockstep composition, preserves the
     composition's TRACE_EQUIV. This holds for machines over any types, since the
     congruences are proved on the record. A machine is then checked once and
@@ -407,7 +408,7 @@ prose, decision and finding files in `docs/dev/`. Four checks were run on
     law is coarser than TRACE_EQUIV: swapping two adjacent schedule entries of
     independent members changes the input sequence, so it equates runs up to
     that swap.
-  - CAUSAL_PREFIX+ <- REPLAY_TRACE KERNEL_CAUSAL: the kernel proves that one
+  - CAUSAL_PREFIX <- REPLAY_TRACE KERNEL_CAUSAL: the kernel proves that one
     output is produced per input and that the first k outputs depend only on the
     first k inputs. For a replay-trace this means one record per step-fn call,
     and that a recorded prefix fixes the outputs of that prefix, so a trace can
