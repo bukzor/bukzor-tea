@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -79,10 +79,62 @@ the replay tests you list.
 
 ## Steps
 
-## Decisions
+- [x] `wire.py`, `tea.py`, `canvas.py`, `ask.py`, `pump.py`, with their tests
+- [x] `replay.py` and its test, `README.md`; checks
+
+## Decisions (mine, open to veto)
+
+- A stateful part implements `Machine`: `init(level)`, `update(state, edge,
+  level)` with edge-outputs, and `view`. That is the Lean `Ports` record, and
+  `Program` extends it with `subscriptions`. I declined `Ports` as a name (it
+  reads oddly on a clock) and a `Part` without edge-outputs. Parts' outputs are
+  typed `Never` and forwarded, so the checker would catch a part that sent any.
+- A kind of message is a frozen dataclass of at most one field, named on the
+  wire by its class name. I declined a `route` ClassVar, which the author would
+  still have to write.
+- Requests and the view are typed too: the owner ruled out bare dicts.
+- `init` runs in the first `step` (`loop` is None before it), and `unsent` is
+  gone. I declined `start(program, level)`, whose level-input no trace records.
+- The subscriptions are `Frames`, `KeyDowns(send)` and `Inbox(send)`, which is
+  the asker's outside source. `Every` is unbuilt because nothing uses it. I
+  declined `Port` as a name, because the ledger already uses the word.
+- The pump compares level-outputs with `==`, leaving `equal` to replay alone.
 
 ## Open Questions
 
+- The wire below will be copied into the spec, the Lean and the TypeScript,
+  which makes it costly to undo once wave 5 lands: veto it before then. Python
+  class names become wire names.
+
 ## Final report
+
+**Checks:** pyright strict and ruff are clean. pytest gives 6 passed and 10
+failed, and the 10 are exactly `it_replays_every_trace_exactly`:
+
+- canvas: four traces fail with KeyError `/key`, because a route is now a kind
+  name. hand-written fails at line 1, where subscriptions are
+  `[{"KeyDowns": "KeyDown"}]` against `[]`.
+- ask: three fail with KeyError `/ask`, and dispatches-on-the-reply-route with
+  KeyError `/answer`. replies-nobody-is-owed fails at line 1, where the request
+  is `"Hello"` against `"hello"`.
+
+**The wire must change** (`python/replay_test.py` holds worked lines):
+
+1. A route is a kind name. `/key` becomes `KeyDown`, whose value is the raw key
+   (unbound keys are ignored), and `/ask` and `/answer` become `Ask` and
+   `Answer`, as does the `edge_out` reply. The segment grammar goes.
+2. Requests and subscriptions are written `"Name"` or `{"Name": payload}`:
+   `"Hello"`, `{"Double": n}`, `{"Inbox": "Ask"}`. The canvas has
+   `{"KeyDowns": "KeyDown"}`, plus `"Frames"` while running.
+3. The canvas view is `{"shader": {"time": t}, "help": null | [lines]}`.
+4. `init` reads the first line's `level_in`. The canvas starts paused at
+   `origin = frozen = now`, and every view time is unchanged.
+
+**Deviations:** `Part` became `Machine`, per the amended brief. The asker
+gained `Inbox`, and the pump test's host runs only the sources it subscribes to.
+
+**What I would simplify:** `Canvas.subscriptions` reads `state.clock.frozen`,
+so pausing leaks out of the clock, and a clock view of `(time, running)` would
+confine it. `replay.Wire` lists each program's kinds by hand.
 
 [plan]: ../kernel-to-tea-bridge.md
