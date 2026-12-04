@@ -38,7 +38,7 @@ class DescribePump:
         sources = Sources[canvas.KeyDown]()
         drawn: list[canvas.View] = []
 
-        pump = Pump(
+        pump = Pump[canvas.State, canvas.KeyDown, canvas.World, canvas.View](
             canvas.CANVAS,
             sample_level=lambda: canvas.World(canvas.Instant(clock)),
             interpret=lambda request, answer: None,

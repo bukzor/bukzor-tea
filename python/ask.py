@@ -5,7 +5,7 @@ each number it is given, and totals the answers. Its state is the total.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from tea import Cmd, Inbox, Next, Program, Subscription
+from tea import Cmd, Inbox, Machine, Next, Subscription
 
 
 @dataclass(frozen=True)
@@ -49,7 +49,7 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(Program[int, Message, None, View, Request]):
+class Asker(Machine[int, Message, None, View, Cmd[Request, Message]]):
     def init(self, level: None) -> Next[int, Cmd[Request, Message]]:
         return 0, (Cmd(Hello()),)
 

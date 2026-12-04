@@ -4,14 +4,15 @@ it. Its numbered comments are that section's four rules.
 
 from collections import deque
 from collections.abc import Callable, Sequence
+from typing import Never
 
-from tea import Arrival, Loop, Output, Program, Reply, Sample, Subscription, step
+from tea import Arrival, Cmd, Loop, Machine, Output, Reply, Sample, Subscription, step
 from wire import Data
 
 type Answer = Callable[[Data], None]  # appends Reply(tag, outcome) to the queue
 
 
-class Pump[State, Message, Level, View, Request]:
+class Pump[State, Message, Level, View, Request = Never]:
     """One `Loop`, a first-in-first-out queue of arrivals and samples, an
     interpreter, and a reconciler for each level-output.
 
@@ -23,7 +24,7 @@ class Pump[State, Message, Level, View, Request]:
 
     def __init__(
         self,
-        program: Program[State, Message, Level, View, Request],
+        program: Machine[State, Message, Level, View, Cmd[Request, Message]],
         sample_level: Callable[[], Level],
         interpret: Callable[[Request, Answer], None],
         reconcile_subscriptions: Callable[[Sequence[Subscription[Message]]], None],

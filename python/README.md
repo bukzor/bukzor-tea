@@ -2,8 +2,8 @@
 
 [`../spec/README.md`][spec], implemented to be read beside it, in this order:
 
-- `tea.py`: a program, the machine shape its stateful parts share, and the
-  loop's `step`
+- `tea.py`: a machine, the one shape of a program and of its stateful parts,
+  and the loop's `step`
 - `canvas.py`, `ask.py`: the two example programs
 - `pump.py`: the pump, the impure caller of `step`
 - `wire.py`: data, and the one encoding between it and typed values

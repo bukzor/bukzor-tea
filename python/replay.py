@@ -13,10 +13,11 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Never
 
 import ask
 import canvas
-from tea import Arrival, Dispatch, Kind, Program, Reply, Sample, step
+from tea import Arrival, Cmd, Dispatch, Kind, Machine, Reply, Sample, step
 from wire import Data, as_data, decode, encode, encode_kind, equal
 
 SPEC = Path(__file__).parent.parent / "spec"
@@ -97,8 +98,8 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, Level, View, Request](
-    program: Program[State, Message, Level, View, Request],
+def replay[State, Message, Level, View, Request = Never](
+    program: Machine[State, Message, Level, View, Cmd[Request, Message]],
     wire: Wire[Message, Level],
     lines: Sequence[str],
 ) -> Divergence | None:

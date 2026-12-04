@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType
 
-from tea import Frames, Key, KeyDowns, Machine, Next, Program, Subscription
+from tea import Frames, Key, KeyDowns, Machine, Next, Subscription
 
 type Command = Literal["toggle", "resume", "step", "help"]
 Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms
@@ -153,7 +153,7 @@ class View:
 
 
 @dataclass(frozen=True)
-class Canvas(Program[State, KeyDown, World, View]):
+class Canvas(Machine[State, KeyDown, World, View]):
     bindings: Bindings
     clock: Clock
     help: Help

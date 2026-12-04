@@ -101,6 +101,13 @@ the replay tests on stale traces.
   messages, except what the parent meets itself. The clock now demands its own
   `Frames`, typed `Sequence[Frames]`; `ClockView` lost its one reader and is
   gone. `Program` adds no method of its own. The wire is unchanged.
+- Ruled, on "the intent was to unify such that we could get down to 'one
+  thing'": `Program` is gone. A program is a `Machine` whose edge-outputs are
+  `Cmd`s, which `step`, `Pump` and `replay` state as their parameter's type.
+  The canvas is `Machine[State, KeyDown, World, View]`, sending nothing.
+  `Request` defaults to `Never` on all three; pyright still cannot solve it
+  from a `Never` output, so a host of a program that sends nothing names the
+  pump's type (`pump_test.py`). The wire is unchanged.
 
 ## Open Questions
 

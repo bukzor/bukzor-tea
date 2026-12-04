@@ -95,17 +95,6 @@ class Machine[State, Edge, Level, View, Out = Never](Protocol):
     ) -> Sequence[Subscription[Edge]]: ...
 
 
-class Program[State, Message, Level, View, Request = Never](
-    Machine[State, Message, Level, View, Cmd[Request, Message]], Protocol
-):
-    """The four parts of TEA: a machine whose edge-inputs are its messages and
-    whose edge-outputs are commands. Its subscriptions' audience is the runtime.
-
-    Every source of messages is named by an output: a subscription for an
-    outside source, a command's `reply` for an outcome.
-    """
-
-
 # ## The loop
 
 
@@ -157,14 +146,19 @@ class Loop[State, Message]:
     pending: Mapping[int, Kind[Message]]  # tag -> reply kind, per command owed one
 
 
-def step[State, Message, Level, View, Request](
-    program: Program[State, Message, Level, View, Request],
+def step[State, Message, Level, View, Request = Never](
+    program: Machine[State, Message, Level, View, Cmd[Request, Message]],
     loop: Loop[State, Message] | None,
     arrival: Arrival[Message] | Sample,
     level: Level,
 ) -> tuple[Loop[State, Message], Output[Request, Message, View]]:
     """One call of the loop: an arrival or a sample, and the level-input, in; one
     output out. `loop` is None before the first call, which starts the program.
+
+    A program is a machine whose edge-outputs are commands; its edge-inputs are
+    its messages, and its subscriptions' audience is the runtime. Every source of
+    messages is named by an output: a subscription for an outside source, a
+    command's `reply` for an outcome.
 
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
