@@ -5,7 +5,6 @@ import canvas
 from tea.pump import Answer, Pump
 from tea.sources.browser import Frames, Key, KeyDowns
 from tea.sources.sources import Inbox, Subscription
-from tea.tea import Dispatch
 from tea.wire import Data, decode
 
 
@@ -17,21 +16,16 @@ class Sources[Message]:
     def __init__(self):
         self.running: Sequence[Subscription[Message]] = ()
         self.reconciled: list[Sequence[Subscription[Message]]] = []
-        self.sent: list[Dispatch[Message]] = []
 
     def reconcile(self, subscriptions: Sequence[Subscription[Message]]) -> None:
         self.running = subscriptions
         self.reconciled.append(subscriptions)
 
-    def press(self, key: Key) -> list[Dispatch[Message]]:
-        return [Dispatch(s.send(key)) for s in self.running if isinstance(s, KeyDowns)]
+    def press(self, key: Key) -> list[Message]:
+        return [s.send(key) for s in self.running if isinstance(s, KeyDowns)]
 
-    def deliver(self, value: Data) -> list[Dispatch[Message]]:
-        return [
-            Dispatch(decode(s.send, value))
-            for s in self.running
-            if isinstance(s, Inbox)
-        ]
+    def deliver(self, value: Data) -> list[Message]:
+        return [decode(s.send, value) for s in self.running if isinstance(s, Inbox)]
 
 
 class DescribePump:
@@ -50,15 +44,15 @@ class DescribePump:
             reconcile_view=drawn.append,
         )
         pump.drain()
-        for dispatch in sources.press(Key("r")):
-            pump.append(dispatch)
+        for msg in sources.press(Key("r")):
+            pump.append(msg)
         pump.drain()
         clock = 5016
         pump.sample()  # a frame
         pump.drain()
         clock = 5040
-        for dispatch in sources.press(Key(" ")):
-            pump.append(dispatch)
+        for msg in sources.press(Key(" ")):
+            pump.append(msg)
         pump.drain()
         clock = 9000
         pump.sample()
@@ -88,8 +82,8 @@ class DescribePump:
             reconcile_view=events.append,
         )
         pump.drain()
-        for dispatch in [*sources.deliver(5), *sources.deliver(7)]:
-            pump.append(dispatch)
+        for msg in [*sources.deliver(5), *sources.deliver(7)]:
+            pump.append(msg)
         pump.drain()
 
         # An answer made during a call is a later arrival, behind the second ask.

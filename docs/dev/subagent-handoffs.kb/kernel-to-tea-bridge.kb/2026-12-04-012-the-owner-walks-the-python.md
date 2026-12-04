@@ -132,6 +132,12 @@ the replay tests on stale traces.
   `tea/sources/sources.py` (the owner's `tea.source`, put under the package
   rule instead, and okayed), each arena beside it (`browser.py`). `Kind` moved
   to `wire.py`, which breaks the import cycle `tea` <-> `sources`.
+- Ruled: "we should remove any types that can be removed, just generally,
+  where it doesn't sacrifice clarity, typesafety." `Dispatch` is gone (the
+  owner had seen its name and docstring disagree): `Arrival` is
+  `Message | Reply`. The trace keeps `"dispatch"`; a `[!TODO]` in
+  `spec/README.md` carries the ruling. The test's unread `Sources.sent` went
+  too.
 
 ## Open Questions
 

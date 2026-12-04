@@ -17,7 +17,7 @@ from typing import Never
 
 import ask
 import canvas
-from tea.tea import Arrival, Cmd, Dispatch, Machine, Reply, Sample, step
+from tea.tea import Arrival, Cmd, Machine, Reply, Sample, step
 from tea.wire import Data, Kind, as_data, decode, encode, encode_kind, equal
 
 SPEC = Path(__file__).parent.parent / "spec"
@@ -38,7 +38,7 @@ class Wire[Message, Level]:
                 return Sample()
             case {"dispatch": {"route": str(route), "value": value}}:
                 kind = {kind.__name__: kind for kind in self.kinds}[route]
-                return Dispatch(decode(kind, value))
+                return decode(kind, value)
             case {"reply": {"tag": int(tag), "value": value}}:
                 return Reply(tag, value)
             case _:

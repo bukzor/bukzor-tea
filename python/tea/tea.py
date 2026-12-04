@@ -65,13 +65,6 @@ class Machine[State, Edge, Level, View, Out = Never](Protocol):
 
 
 @dataclass(frozen=True)
-class Dispatch[Message]:
-    """A message from outside: from a subscription's source."""
-
-    msg: Message
-
-
-@dataclass(frozen=True)
 class Reply:
     """The outcome of the command that left with this tag, as the interpreter
     gave it.
@@ -81,7 +74,8 @@ class Reply:
     value: Data
 
 
-type Arrival[Message] = Dispatch[Message] | Reply
+type Arrival[Message] = Message | Reply
+"""What enters the loop: a message from a subscription's source, or a reply."""
 
 
 @dataclass(frozen=True)
@@ -141,12 +135,12 @@ def step[State, Message, Level, View, Request = Never](
     match arrival:
         case Sample():
             msg = None
-        case Dispatch():
-            msg = arrival.msg
         case Reply(tag, value) if tag in pending:
             msg = decode(pending.pop(tag), value)
         case Reply():
             msg = None  # dropped: no command still owed an outcome has this tag
+        case _:
+            msg = arrival
 
     # 2. Update.
     if msg is None:

@@ -164,6 +164,12 @@ def step(program, loop, arrival: Arrival, level: Data) -> tuple[Loop[State], Out
 4. View. `subscriptions` is `program.subscriptions(state, level)` and `view` is
    `program.view(state, level)`, from step 2's `state` and this call's `level`.
 
+> [!TODO] The owner's ruling of 2026-12-04, sensatim: "we should remove any
+> types that can be removed, just generally, where it doesn't sacrifice
+> clarity, typesafety." So `Dispatch` goes: a message from outside is the
+> message itself, and `Arrival` is `Msg | Reply`. The trace's `"dispatch"` key
+> stays. `python/tea/tea.py` already has it.
+
 > [!TODO] Agent-authored 2026-12-04, vetoable: `None` is not an arrival, since
 > nothing arrived. It is a sample: a reader of the level-outputs asking for
 > them at the current level-input. Rename it here and in the pump.
