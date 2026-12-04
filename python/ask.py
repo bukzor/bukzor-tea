@@ -5,7 +5,7 @@ each number it is given, and totals the answers. Its state is the total.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from tea import Cmd, Inbox, Program, Subscription
+from tea import Cmd, Inbox, Next, Program, Subscription
 
 
 @dataclass(frozen=True)
@@ -50,12 +50,12 @@ class View:
 
 @dataclass(frozen=True)
 class Asker(Program[int, Message, None, View, Request]):
-    def init(self, level: None) -> tuple[int, Sequence[Cmd[Request, Message]]]:
+    def init(self, level: None) -> Next[int, Cmd[Request, Message]]:
         return 0, (Cmd(Hello()),)
 
     def update(
         self, total: int, msg: Message, level: None
-    ) -> tuple[int, Sequence[Cmd[Request, Message]]]:
+    ) -> Next[int, Cmd[Request, Message]]:
         match msg:
             case Ask(n):
                 return total, (Cmd(Double(n), reply=Answer), Cmd(Log(n)))

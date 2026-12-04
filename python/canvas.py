@@ -6,9 +6,9 @@ and the shader are a function and a record.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Literal, Never, NewType
+from typing import Literal, NewType
 
-from tea import Frames, Key, KeyDowns, Machine, Program, Subscription
+from tea import Frames, Key, KeyDowns, Machine, Next, Program, Subscription
 
 type Command = Literal["toggle", "resume", "step", "help"]
 Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms
@@ -67,12 +67,12 @@ class Clock(Machine[ClockState, Command, Instant, Duration]):
 
     step_ms: Duration  # how far "step" moves it
 
-    def init(self, now: Instant) -> tuple[ClockState, Sequence[Never]]:
+    def init(self, now: Instant) -> Next[ClockState]:
         return ClockState(origin=now, frozen=now), ()  # paused, at zero
 
     def update(
         self, state: ClockState, command: Command, now: Instant
-    ) -> tuple[ClockState, Sequence[Never]]:
+    ) -> Next[ClockState]:
         match command, state.frozen:
             case "toggle", None:
                 return replace(state, frozen=now), ()
@@ -105,12 +105,10 @@ class Help(Machine[bool, Command, None, Lines | None]):
 
     bindings: Bindings
 
-    def init(self, level: None) -> tuple[bool, Sequence[Never]]:
+    def init(self, level: None) -> Next[bool]:
         return False, ()
 
-    def update(
-        self, state: bool, command: Command, level: None
-    ) -> tuple[bool, Sequence[Never]]:
+    def update(self, state: bool, command: Command, level: None) -> Next[bool]:
         return (not state if command == "help" else state), ()
 
     def view(self, state: bool, level: None) -> Lines | None:
@@ -141,14 +139,12 @@ class Canvas(Program[State, KeyDown, World, View]):
     clock: Clock
     help: Help
 
-    def init(self, level: World) -> tuple[State, Sequence[Never]]:
+    def init(self, level: World) -> Next[State]:
         clock, clock_out = self.clock.init(level.now)
         help_open, help_out = self.help.init(None)
         return State(clock, help_open), (*clock_out, *help_out)
 
-    def update(
-        self, state: State, msg: KeyDown, level: World
-    ) -> tuple[State, Sequence[Never]]:
+    def update(self, state: State, msg: KeyDown, level: World) -> Next[State]:
         command = keymap(self.bindings, msg)
         if command is None:
             return state, ()

@@ -82,6 +82,10 @@ the replay tests on stale traces.
 - On "`int` isn't very descriptive": the canvas's times are `Instant` (a
   reading of the world's clock) and `Duration` (an elapsed time), both
   `NewType`s of `int` in whole ms. The wire is unchanged.
+- Ruled: a part that sends nothing keeps the machine's full shape ("no, not
+  not, maybe never"); a shorthand for it would be an ergonomics layer, decided
+  after more usage, now a `# TODO` on `Machine`. Asked for less noise, the
+  return type is the alias `Next[State, Out = Never]`.
 
 ## Open Questions
 

@@ -61,6 +61,14 @@ class Inbox[Message]:
 type Subscription[Message] = Frames | KeyDowns[Message] | Inbox[Message]
 
 
+type Next[State, Out = Never] = tuple[State, Sequence[Out]]
+"""What `init` and `update` give: the next state, and the edge-outputs sent."""
+
+
+# TODO(owner, 2026-12-04): if we really want it (and we should determine that
+# after more usage), an "ergonomics layer" that lets us write a Machine without
+# outputs in a shorthand, but the runtime can use it as a standard Machine
+# without special casing. "No, not not, maybe never."
 class Machine[State, Edge, Level, View, Out = Never](Protocol):
     """A state, with an edge-input (an occurrence: it happened once) and a
     level-input (a sample: a value that always exists), told apart. It answers
@@ -70,11 +78,9 @@ class Machine[State, Edge, Level, View, Out = Never](Protocol):
     once for that call.
     """
 
-    def init(self, level: Level, /) -> tuple[State, Sequence[Out]]: ...
+    def init(self, level: Level, /) -> Next[State, Out]: ...
 
-    def update(
-        self, state: State, edge: Edge, level: Level, /
-    ) -> tuple[State, Sequence[Out]]: ...
+    def update(self, state: State, edge: Edge, level: Level, /) -> Next[State, Out]: ...
 
     def view(self, state: State, level: Level, /) -> View: ...
 
