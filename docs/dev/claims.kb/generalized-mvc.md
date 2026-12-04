@@ -76,9 +76,17 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     embeds in firmware, a game engine or a C library with no framework around
     it, and a runtime that owns the program's entry point, as Elm's does, is one
     pump among others.
-  - MACHINE_REGISTERED!: a part that holds no state is a function. A machine is
-    what is registered with the runtime, by an explicit call; an annotation is a
-    later, optional layer.
+  - MACHINE_REGISTERED!: a part that holds no state is a function. What is
+    registered with the runtime, by an explicit call, is a machine; an
+    annotation is a later, optional layer.
+  - PART_MACHINE?! <- MACHINE_REGISTERED EDGE_LEVEL: a part that holds state and
+    is wired by hand inside a program is better represented by a machine: the
+    owner's answer, given with "but I could be wrong". The program that wires
+    it hands it an edge-input and a level-input, which mean for the part what
+    they mean for the program. The owner walking `python/canvas.py`'s clock and
+    help, written this way, closes it.
+  - PART_NO_WORLD! <- PART_MACHINE: a part has no subscriptions and no source of
+    level-input of its own. Only the registered program talks to the world.
   - PURE_STEP <- MACHINE: a Mealy machine's step is a function of state and
     input, so step-fn is total (defined for every input) and deterministic. It
     never reads a clock, entropy or I/O. Time arrives as input; randomness is a
@@ -123,9 +131,13 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   - SOURCE_PORTS <- EDGE_LEVEL: edge or level is a property of a port, not of a
     physical source. One keyboard can feed an edge-input port (key-downs) and a
     level-input port (which keys are held).
-  - MVC_SPLIT+: classical MVC's controller splits in two. Decoding raw input
-    into domain edge-inputs becomes an adapter, either in the runtime or as an
-    upstream machine. Applying those edge-inputs becomes step-fn.
+  - MVC_SPLIT+ <- DECODE_IN_PROGRAM: classical MVC's controller splits in two.
+    Turning a device's raw input into an event any program could use (a
+    key-down carrying its key) is an adapter's. Turning that event into the
+    program's own commands, and applying them, is step-fn's.
+  - DECODE_IN_PROGRAM!: decoding input into a program's own commands is too
+    coupled to the program to exist statically in the runtime, which is meant to
+    be reused across programs.
   - KEYMAP_IN_PROGRAM! <- KEYBOARD_PROBLEM: in the canvas, the key handler and
     the help text belong in the program. The keymap belongs in the pure part,
     turning a raw key-down into a command, and the help lines come out of
@@ -315,6 +327,11 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     part of its own, so that the part that feeds the shader is
     handed a time and knows nothing of pausing. Parts wired by hand inside one
     program, as TEA_TREE composes them, are close to what was expected.
+  - ONE_CONCERN_PER_PART! (todo) <- PAUSE_PART: confining a concern that has
+    state to one part, so that the others are handed a value derived from it,
+    is advice to an author and no rule of the design. It is worth recording.
+    Where an author will read it is the coordinator's choice: the spec's canvas
+    page, where the clock is introduced.
   - D4_IS_LEVEL_INPUT <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
     open question D4 (is a synchronous read like the clock a command with a
     reply, or something lighter) is this design's choice between a level-input
