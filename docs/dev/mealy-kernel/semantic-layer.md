@@ -50,3 +50,9 @@ Not in this plan:
 - Every law of `Mealy/Laws.lean` has a record-level form from which the
   term-level one follows.
 - `prettier --prose-wrap always --check` passes on every `.md` here.
+
+## Record
+
+Closed 2026-12-04; the owner accepted the layer as the formal basis. Commits
+`57172b1..c87963f`; the handoff files are in `git log -- semantic-layer.kb/`
+(under the directory's former name, `docs/dev/mealy-machine-discussion/`).

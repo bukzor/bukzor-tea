@@ -54,7 +54,7 @@ other home; it links to design, code and findings, never copies them.
   `prettier --prose-wrap always --write PATH` and re-read before editing again.
 - Git: every command names its paths. Never `git stash`, never bare
   `git add`/`git commit`. Commit with
-  `git commit-files PATHS... -- -m 'mealy-machine-discussion: ...'`, the message
+  `git commit-files PATHS... -- -m 'mealy-kernel: ...'`, the message
   single-quoted and ending with a `Co-Authored-By:` line for your own model. Do
   not push. On an `index.lock` collision, retry.
 - Scratch goes in the repo-root `trash/` (already gitignored).
