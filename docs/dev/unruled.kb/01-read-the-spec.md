@@ -35,6 +35,46 @@ replies, so the spec has two: the canvas, and a small "asker" at
 
 **Your answer lands in:** the spec itself, and the plan's wave 1 checkbox.
 
+## Answered in chat, 2026-12-04
+
+Taken down by the session `unruled-01-read-the-spec`, for the coordinator to
+file. The review itself, reading the spec, is still open.
+
+> [!@bukzor] 2026-12-04, sensatim:
+>
+> - There are three goals, closed in this order: TEA-first is complete; we have
+>   a generalized MVC; it is practically useful. The keyboard demo is evidence
+>   toward the first two before it is a thing to use.
+> - TEA_FIRST is a tentative, good-enough stipulation, not a requirement.
+> - Whole numbers only is fine for the formal side, meaning traces and
+>   conformance. Whether an end-user's program may carry a fraction stays
+>   undetermined.
+> - The clock as a level-input is preferable to a tick message, to a read
+>   command with a reply, and to keeping the clock outside `update`.
+> - "Additionally" meant in addition to the counter-plus-HTTP example: two
+>   demos are evidence against overfitting. Counter-plus-HTTP is therefore
+>   owed.
+> - What stands between the built slice and a generalized MVC is recorded as
+>   open claims, for later milestones, and is not worked now.
+
+> [!DRAFT] agent-authored 2026-12-04 by the same session, vetoable: what those
+> open claims are.
+
+The ledger already holds most of them open: no group of either kind is built
+(V0_BUILT), INTERLEAVED_AS_SCHEDULED, FINITE_GAP, TIMING_RELATIONS, LIVENESS,
+RULES_AS_TRACE_PREDICATES, TS_EVIDENCE, DOMAIN_MODELING, CANCEL_FATE. Three it
+lacks:
+
+- Is every port an edge or a level? EDGE_LEVEL says so, and nothing has tried
+  a port that fits neither well: pointer movement, or a stream with
+  backpressure.
+- Is the design fitted to its own examples? The spec, both programs and the
+  traces were written together. A program that existed first, in a domain
+  other than UI, would answer.
+- Does the built slice stand for the rest? The spec declares stop, restart,
+  failure and cancellation absent, so RESTART_SPLIT, NO_REPLAY, FAIL_POLICY,
+  OWNED_RESOURCE and MEMBERSHIP have no machine behind them.
+
 [spec]: ../../../spec/README.md
 [canvas]: ../../../spec/canvas/README.md
 [ask]: ../../../spec/ask/README.md
