@@ -63,10 +63,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
 - [ ] Wave 4: the owner's review of 2026-12-04, carried into the Python first,
       since Python is what the owner reads. [The Python follows the
-      review][w4p]; then counter-plus-HTTP in Python, with the size comparison
-      against Elm's. Beside them, [the ledger takes the owner's answers][w4l]
-      (done). The wave closes on the owner walking the Python, with a session of
-      their own; that walk also takes the ledger unit's two open questions.
+      review][w4p] (done), and [the ledger takes the owner's answers][w4l]
+      (done). Then [the owner walks the Python][w4w], with a session of their
+      own, before anything copies its shapes. Then counter-plus-HTTP in Python,
+      on the interface that walk leaves, with the size comparison against
+      Elm's.
 - [ ] Wave 5: the spec's prose and its hand-written traces follow the Python.
       The kernel session reviews the change against the Lean.
 - [ ] Wave 6, in parallel: the Lean follows and regenerates the traces; the
@@ -95,3 +96,4 @@ What the review leaves owed, site by site, is `/.claude/todo.md`.
 [w2d]: kernel-to-tea-bridge.kb/2026-12-02-009-lean-trace-exporter.md
 [w4p]: kernel-to-tea-bridge.kb/2026-12-04-010-python-follows-the-review.md
 [w4l]: kernel-to-tea-bridge.kb/2026-12-04-011-ledger-takes-the-owners-answers.md
+[w4w]: kernel-to-tea-bridge.kb/2026-12-04-012-the-owner-walks-the-python.md

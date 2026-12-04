@@ -1,0 +1,74 @@
+---
+managed-by: Skill(llm-subtask)
+status: open
+blocked-by: []
+required-reading:
+  - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
+  - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md
+  - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-04-010-python-follows-the-review.md # its Decisions, Open Questions and Final report
+  - docs/dev/unruled.kb/01-read-the-spec.md # what the owner said on the first walk
+  - python/README.md # then tea.py, wire.py, canvas.py, ask.py, pump.py
+---
+
+# The owner walks the Python, with you
+
+**Parent:** [the bridge plan][plan] (wave 4)
+
+## Problem Statement
+
+You are working with the owner, live, in this window. They reviewed the spec on
+2026-12-04 by reading `python/`, and left rulings. Unit 010 then rewrote
+`python/` to embody every one of them (`git show 7bbcc1b`). Nothing else has
+followed it yet: the spec's prose, the Lean, the traces and the TypeScript
+will copy whatever shapes stand here when this walk ends. So this is the cheap
+moment to change them, and the purpose of the walk is the owner's verdict on
+the Python: right, or what to change.
+
+Walk it with them in the order a reader meets it, a screenful at a time, and
+let them steer. Show code and ask what they think; do not present a tour. Keep
+your own turns short. When they rule, make the change in `python/` there and
+then if it is small, keeping `pyright` strict and `ruff` clean, and commit it.
+A change too large for the sitting becomes a `# TODO` comment at its site, in
+their words, as the first walk left them.
+
+Put these to the owner at the place in the code where each arises. Each is a
+choice unit 010 made that is costly to undo once copied:
+
+- The wire: a message, a request and a subscription are named on the wire by
+  their Python class names (`KeyDown`, `{"Double": n}`, `{"KeyDowns":
+  "KeyDown"}`). The four changes the wire needs are listed in unit 010's Final
+  report.
+- A stateful part implements `Machine`, and `Program` extends it with
+  `subscriptions`. The owner said such a part is "better represented by a
+  Machine, but I could be wrong" (the ledger's PART_MACHINE): seeing the clock
+  and the help written this way is what settles it.
+- `init` runs inside the first `step`, reading that step's level-input.
+- `Canvas.subscriptions` reads `state.clock.frozen`, so pausing leaks out of
+  the clock. Unit 010 suggests a clock view of `(time, running)`.
+
+The replay tests fail by intent: the traces are stale until the Lean
+regenerates them. Do not edit `/spec/` beyond adding a `[!TODO]` callout for a
+ruling that bears on it, and do not touch the ledger: tell the coordinator
+instead.
+
+When the owner is done, write the Final report: each ruling in their words,
+what you changed, what you left as a TODO, and what the wire now is. Then set
+`status: done`, commit, and drop a file holding `done` and this file's path
+into `.claude/postbox/from/python-walk/` at the repo root (write it elsewhere
+and `mv` it in).
+
+**Checks:** `pyright` strict and `ruff` clean; `pytest` passes everything but
+the replay tests on stale traces.
+
+**Scope (only these files):** `/python/`; `[!TODO]` callouts added to
+`/spec/README.md` and `/spec/canvas/README.md`; this file's sections below.
+
+## Steps
+
+## Decisions
+
+## Open Questions
+
+## Final report
+
+[plan]: ../kernel-to-tea-bridge.md
