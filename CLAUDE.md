@@ -17,13 +17,6 @@ as its first use. The design is one claim ledger,
 > [!@bukzor] 2026-12-03, sensatim: the ledger's writer may amend a `!` claim to
 > match what the owner now means (a retcon), keeping the owner's sense.
 
-> [!@bukzor] 2026-12-04: "agents write to claims where they have authority, and
-> notify the coordinator if/as necessary"
-
-> [!DRAFT] agent-authored 2026-12-04, vetoable: so a ruling is recorded by the
-> agent that hears it. Where it lands on a claim another agent writes, that
-> writer records it on the hearer's word, and the owner is not asked twice.
-
 The coordinator directs them as the owner would, by
 `docs/dev/subagent-handoffs.kb/owner-modus-operandi.md`.
 
@@ -33,7 +26,7 @@ else only reads it.
 | Path                                                                                                    | Writer                                                  |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `docs/dev/mealy-kernel/`                                                                                | the kernel session, `mealy-kernel`                      |
-| `docs/dev/claims.kb/generalized-mvc.md`, `docs/dev/subagent-handoffs.kb/`, this file, `.gitignore`      | the coordinator                                         |
+| `docs/dev/subagent-handoffs.kb/`, this file, `.gitignore`                                               | the coordinator                                         |
 | `docs/dev/unruled.kb/`                                                                                  | the coordinator, and the owner, who answers in place    |
 | `spec/`, `python/`, `typescript/`                                                                       | the agent whose open handoff file lists the path        |
 | `docs/dev/SPEC.md`, the rest of `docs/dev/claims.kb/`, `docs/dev/design-space-exploration.*`, `spikes/` | nobody: the earlier TEA-spec effort, frozen as evidence |

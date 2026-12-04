@@ -41,7 +41,7 @@ in their own homes, and a handoff file links to them and never copies them.
   that goes on a branch of its own, named in the Final report; work that cannot
   be reviewed is sent back to be cut down.
 - Stay inside the brief's file list. Other agents run at the same time on other
-  files; never edit theirs, the parent plan or the ledger. When the cause of
+  files; never edit theirs or the parent plan. When the cause of
   your problem lies outside the list, tell the coordinator at once: it can
   widen the list while you run.
 - The owner reads Python fluently and does not read Lean. Prose and Python are
