@@ -89,6 +89,10 @@ the replay tests on stale traces.
 - Ruled: the clock, shader and help "look good". On the owner's nits, both
   taken: `Shader` is `ShaderUniforms`, and the help's state is `HelpState =
   Literal["open", "closed"]`, not `bool`. The wire is unchanged.
+- Ruled (a): the clock's view is `ClockView(time, status)`, and
+  `subscriptions` reads it rather than `ClockState.frozen`. The edit was in the
+  working tree already, presumably the owner's; I fixed its docstring and
+  committed it. The wire is unchanged.
 
 ## Open Questions
 

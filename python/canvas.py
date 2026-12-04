@@ -60,9 +60,15 @@ class ClockState:
 
 
 @dataclass(frozen=True)
-class Clock(Machine[ClockState, Command, Instant, Duration]):
+class ClockView:
+    time: Duration
+    status: Literal["running", "paused"]
+
+
+@dataclass(frozen=True)
+class Clock(Machine[ClockState, Command, Instant, ClockView]):
     """Its edge-input is a command, its level-input the world's reading, and its
-    view the time it reads.
+    view the time it reads and whether it runs.
     """
 
     step_ms: Duration  # how far "step" moves it
@@ -87,8 +93,11 @@ class Clock(Machine[ClockState, Command, Instant, Duration]):
             case _:
                 return state, ()
 
-    def view(self, state: ClockState, now: Instant) -> Duration:
-        return Duration((now if state.frozen is None else state.frozen) - state.origin)
+    def view(self, state: ClockState, now: Instant) -> ClockView:
+        if state.frozen is None:
+            return ClockView(Duration(now - state.origin), "running")
+        else:
+            return ClockView(Duration(state.frozen - state.origin), "paused")
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -171,14 +180,15 @@ class Canvas(Program[State, KeyDown, World, View]):
         """Key-downs always. Frames while the clock runs: the time in `view`
         moves only then.
         """
-        if state.clock.frozen is None:
+        if self.clock.view(state.clock, level.now).status == "running":
             return (KeyDowns(KeyDown), Frames())
         else:
             return (KeyDowns(KeyDown),)
 
     def view(self, state: State, level: World) -> View:
+        clock = self.clock.view(state.clock, level.now)
         return View(
-            ShaderUniforms(self.clock.view(state.clock, level.now)),
+            ShaderUniforms(clock.time),
             self.help.view(state.help, None),
         )
 
