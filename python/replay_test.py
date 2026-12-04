@@ -25,7 +25,11 @@ def line(edge_in: Data, level_in: Data, edge_out: Data, subs: Data, view: Data) 
 
 
 def key(key: str) -> Data:
-    return {"dispatch": {"route": "KeyDown", "value": key}}
+    return {"message": {"kind": "KeyDown", "value": key}}
+
+
+def response(number: int, outcome: Data) -> Data:
+    return {"response": {"number": number, "outcome": outcome}}
 
 
 def shader(time: int, help: Data = None) -> Data:
@@ -50,19 +54,19 @@ CANVAS_TRACE = [
 INBOX: Data = {"Inbox": "Ask"}
 ASK_TRACE = [
     line(
-        {"dispatch": {"route": "Ask", "value": 5}},
+        {"message": {"kind": "Ask", "value": 5}},
         None,
         [
-            {"tag": 0, "reply": None, "request": "Hello"},
-            {"tag": 1, "reply": "Answer", "request": {"Double": 5}},
-            {"tag": 2, "reply": None, "request": {"Log": 5}},
+            {"number": 0, "command": "Hello", "response_as": None},
+            {"number": 1, "command": {"Double": 5}, "response_as": "Answer"},
+            {"number": 2, "command": {"Log": 5}, "response_as": None},
         ],
         [INBOX],
         {"total": 0},
     ),
-    line({"reply": {"tag": 1, "value": 10}}, None, [], [INBOX], {"total": 10}),
-    line({"reply": {"tag": 2, "value": 1}}, None, [], [INBOX], {"total": 10}),
-    line({"reply": {"tag": 1, "value": 99}}, None, [], [INBOX], {"total": 10}),
+    line(response(1, 10), None, [], [INBOX], {"total": 10}),
+    line(response(2, 1), None, [], [INBOX], {"total": 10}),
+    line(response(1, 99), None, [], [INBOX], {"total": 10}),
 ]
 
 

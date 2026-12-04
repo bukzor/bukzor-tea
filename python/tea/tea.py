@@ -7,7 +7,7 @@ source of messages, is in `sources/`.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Never, Protocol
+from typing import Never, NewType, Protocol
 
 from .sources.sources import Subscription
 from .wire import Data, Kind, decode
@@ -16,18 +16,18 @@ from .wire import Data, Kind, decode
 
 
 @dataclass(frozen=True)
-class Cmd[Request, Message]:
-    """An edge-output: a request for an interpreter outside the program.
+class Request[Command, Message]:
+    """An edge-output: a command for an interpreter outside the program.
 
-    Given a `reply` kind, the outcome comes back later as a message of that kind,
-    carrying it. `None`: no outcome is wanted.
+    Given `response_as`, a kind, the outcome comes back later as a message of
+    that kind, carrying it. `None`: no outcome is wanted.
     """
 
-    request: Request
-    reply: Kind[Message] | None = None
+    command: Command
+    response_as: Kind[Message] | None = None
 
 
-type Next[State, Out = Never] = tuple[State, Sequence[Out]]
+type Next[State, EdgeOutput = Never] = tuple[State, Sequence[EdgeOutput]]
 """What `init` and `update` give: the next state, and the edge-outputs sent."""
 
 
@@ -35,7 +35,7 @@ type Next[State, Out = Never] = tuple[State, Sequence[Out]]
 # after more usage), an "ergonomics layer" that lets us write a Machine without
 # outputs in a shorthand, but the runtime can use it as a standard Machine
 # without special casing. "No, not now, maybe never."
-class Machine[State, Edge, Level, View, Out = Never](Protocol):
+class Machine[State, EdgeInput, LevelInput, View, EdgeOutput = Never](Protocol):
     """A state, with an edge-input (an occurrence: it happened once) and a
     level-input (a sample: a value that always exists), told apart. It answers
     each edge-input with edge-outputs. It has two level-outputs: its view, for
@@ -50,117 +50,123 @@ class Machine[State, Edge, Level, View, Out = Never](Protocol):
     the parent's messages, except those the parent meets itself.
     """
 
-    def init(self, level: Level, /) -> Next[State, Out]: ...
+    def init(self, level: LevelInput, /) -> Next[State, EdgeOutput]: ...
 
-    def update(self, state: State, edge: Edge, level: Level, /) -> Next[State, Out]: ...
+    def update(
+        self, state: State, edge: EdgeInput, level: LevelInput, /
+    ) -> Next[State, EdgeOutput]: ...
 
-    def view(self, state: State, level: Level, /) -> View: ...
+    def view(self, state: State, level: LevelInput, /) -> View: ...
 
     def subscriptions(
-        self, state: State, level: Level, /
-    ) -> Sequence[Subscription[Edge]]: ...
+        self, state: State, level: LevelInput, /
+    ) -> Sequence[Subscription[EdgeInput]]: ...
 
 
 # ## The loop
 
+RequestNumber = NewType("RequestNumber", int)  # its place in the order sent, from 0
+
 
 @dataclass(frozen=True)
-class Reply:
-    """The outcome of the command that left with this tag, as the interpreter
-    gave it.
+class Response:
+    """The outcome of the request sent with this number, as the interpreter gave
+    it.
     """
 
-    tag: int
-    value: Data
+    number: RequestNumber
+    outcome: Data
 
 
-type Arrival[Message] = Message | Reply
-"""What enters the loop: a message from a subscription's source, or a reply."""
-
-
-@dataclass(frozen=True)
-class Sample:
-    """No arrival: the level-outputs, read at this call's level-input."""
+type Arrival[Message] = Message | Response
+"""What enters the loop: a message from a subscription's source, or a response."""
 
 
 @dataclass(frozen=True)
-class Sent[Request, Message]:
-    """A command as it leaves the loop."""
-
-    tag: int
-    reply: Kind[Message] | None
-    request: Request
+class Refresh:
+    """No arrival: re-read the level-outputs, at this call's level-input."""
 
 
 @dataclass(frozen=True)
-class Output[Request, Message, View]:
-    edge_out: Sequence[Sent[Request, Message]]
+class Sent[Command, Message]:
+    """One sending of a request: the request, and its number."""
+
+    number: RequestNumber
+    request: Request[Command, Message]
+
+
+@dataclass(frozen=True)
+class Output[Command, Message, View]:
+    sent: Sequence[Sent[Command, Message]]
     subscriptions: Sequence[Subscription[Message]]
     view: View
 
 
 @dataclass(frozen=True)
-class Loop[State, Message]:
-    state: State
-    next_tag: int  # how many commands have been sent
-    pending: Mapping[int, Kind[Message]]  # tag -> reply kind, per command owed one
+class LoopState[State, Message]:
+    program_state: State
+    requests_sent: int
+    # By number, the kind each response still owed comes back as.
+    responses_owed: Mapping[RequestNumber, Kind[Message]]
 
 
-def step[State, Message, Level, View, Request = Never](
-    program: Machine[State, Message, Level, View, Cmd[Request, Message]],
-    loop: Loop[State, Message] | None,
-    arrival: Arrival[Message] | Sample,
+def step[State, Message, Level, View, Command = Never](
+    program: Machine[State, Message, Level, View, Request[Command, Message]],
+    loop_state: LoopState[State, Message] | None,
+    arrival: Arrival[Message] | Refresh,
     level: Level,
-) -> tuple[Loop[State, Message], Output[Request, Message, View]]:
-    """One call of the loop: an arrival or a sample, and the level-input, in; one
-    output out. `loop` is None before the first call, which starts the program.
+) -> tuple[LoopState[State, Message], Output[Command, Message, View]]:
+    """One call of the loop: an arrival or a refresh, and the level-input, in; one
+    output out. `loop_state` is None before the first call, which starts the
+    program.
 
-    A program is a machine whose edge-outputs are commands; its edge-inputs are
+    A program is a machine whose edge-outputs are requests; its edge-inputs are
     its messages, and its subscriptions' audience is the runtime. Every source of
     messages is named by an output: a subscription for an outside source, a
-    command's `reply` for an outcome.
+    request's `response_as` for an outcome.
 
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
-    # 0. Start. `init` is given the first call's level-input; its commands
+    # 0. Start. `init` is given the first call's level-input; its requests
     # leave ahead of that call's own.
-    if loop is None:
-        state, sent_first = program.init(level)
-        loop = Loop(state, next_tag=0, pending={})
+    if loop_state is None:
+        program_state, from_init = program.init(level)
+        loop_state = LoopState(program_state, requests_sent=0, responses_owed={})
     else:
-        sent_first = ()
-    pending = dict(loop.pending)
+        from_init = ()
+    responses_owed = dict(loop_state.responses_owed)
 
     # 1. Resolve. The arrival becomes at most one message.
     match arrival:
-        case Sample():
+        case Refresh():
             msg = None
-        case Reply(tag, value) if tag in pending:
-            msg = decode(pending.pop(tag), value)
-        case Reply():
-            msg = None  # dropped: no command still owed an outcome has this tag
+        case Response(number, outcome) if number in responses_owed:
+            msg = decode(responses_owed.pop(number), outcome)
+        case Response():
+            msg = None  # dropped: no request still owed a response has this number
         case _:
             msg = arrival
 
     # 2. Update.
     if msg is None:
-        state, cmds = loop.state, ()
+        program_state, requests = loop_state.program_state, ()
     else:
-        state, cmds = program.update(loop.state, msg, level)
+        program_state, requests = program.update(loop_state.program_state, msg, level)
 
     # 3. Send.
-    next_tag = loop.next_tag
-    edge_out: list[Sent[Request, Message]] = []
-    for cmd in [*sent_first, *cmds]:
-        if cmd.reply is not None:
-            pending[next_tag] = cmd.reply
-        edge_out.append(Sent(next_tag, cmd.reply, cmd.request))
-        next_tag += 1
+    requests_sent = loop_state.requests_sent
+    sent: list[Sent[Command, Message]] = []
+    for request in [*from_init, *requests]:
+        number = RequestNumber(requests_sent)
+        if request.response_as is not None:
+            responses_owed[number] = request.response_as
+        sent.append(Sent(number, request))
+        requests_sent += 1
 
     # 4. View.
     output = Output(
-        edge_out,
-        subscriptions=program.subscriptions(state, level),
-        view=program.view(state, level),
+        sent,
+        subscriptions=program.subscriptions(program_state, level),
+        view=program.view(program_state, level),
     )
-    return Loop(state, next_tag=next_tag, pending=pending), output
+    return LoopState(program_state, requests_sent, responses_owed), output

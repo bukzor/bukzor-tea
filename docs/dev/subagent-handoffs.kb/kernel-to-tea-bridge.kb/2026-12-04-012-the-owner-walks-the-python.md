@@ -138,6 +138,28 @@ the replay tests on stale traces.
   `Message | Reply`. The trace keeps `"dispatch"`; a `[!TODO]` in
   `spec/README.md` carries the ruling. The test's unread `Sources.sent` went
   too.
+- Ruled: `World` stays ("`World.now: Instant`... `Instant`, on its own, seems
+  less intelligible"). On the loop's names, worked from a plain-English story,
+  approved ("sounds right to me"), out to a critic (fable, high) before it is
+  made: `Cmd[Request, Message]` -> `Request[Command, Message]` (`.command`,
+  `.reply`); `Reply(tag, value)` -> `Response(to, value)`; `tag` ->
+  `RequestNumber`; `Sent` removed, `Output.requests: Mapping[RequestNumber,
+  Request]`; `Loop(state, next_tag, pending)` -> `LoopState(state,
+  requests_sent, responses_owed)` (the owner's lengthening); `pump.Answer` ->
+  `Respond`. The owner: the payload is a "command", and one number serves a
+  request and its response.
+- Ruled, after the critic: as the line above, except `Sent(number, request)`
+  stays (one sending of a request, the owner's "one send of toggle");
+  `response_as` and `Response.outcome` give the return leg one root; `Sample`
+  is `Refresh`; a subscription's `send` is `message`; the wire's arrivals are
+  `message{kind, value}` and `response{number, outcome}`, a sent request
+  `{number, command, response_as}`. The owner: `Response.number`, since
+  "fields with semantic equality [have] exactly-matching names" (now in
+  `~/.claude/reference.kb/python/style.md`); and "let the description dictate
+  the name": `Machine[State, EdgeInput, LevelInput, View, EdgeOutput]`.
+- Ruled, against the brief's "what the wire now is": no list of what the spec,
+  the Lean or the TypeScript must follow. "Why list at all? let it be
+  single-sourced in the python." The Final report points at the Python.
 - Ruled: `World` stays, though it has one field: "I like World.now:Instant.
   Instant, on its own, seems less intelligible."
 

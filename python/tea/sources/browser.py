@@ -19,6 +19,6 @@ Key = NewType("Key", str)  # a key's name, as the browser reports it: " ", "r"
 
 @dataclass(frozen=True)
 class KeyDowns[Message](sources.Subscription[Message]):
-    """Each key-down, as `send(key)`."""
+    """Each key-down, as `message(key)`."""
 
-    send: Callable[[Key], Message]
+    message: Callable[[Key], Message]

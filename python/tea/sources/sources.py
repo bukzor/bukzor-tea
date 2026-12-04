@@ -17,8 +17,8 @@ class Subscription[Message]:
 
 @dataclass(frozen=True)
 class Inbox[Message](Subscription[Message]):
-    """Messages of the kind `send`, from whatever outside source the host wires
-    to it.
+    """Messages of the kind `message`, from whatever outside source the host
+    wires to it.
     """
 
-    send: Kind[Message]
+    message: Kind[Message]

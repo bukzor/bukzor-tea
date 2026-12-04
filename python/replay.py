@@ -17,7 +17,15 @@ from typing import Never
 
 import ask
 import canvas
-from tea.tea import Arrival, Cmd, Machine, Reply, Sample, step
+from tea.tea import (
+    Arrival,
+    Machine,
+    Refresh,
+    Request,
+    RequestNumber,
+    Response,
+    step,
+)
 from tea.wire import Data, Kind, as_data, decode, encode, encode_kind, equal
 
 SPEC = Path(__file__).parent.parent / "spec"
@@ -32,15 +40,15 @@ class Wire[Message, Level]:
     kinds: Sequence[Kind[Message]]
     level: Callable[[Data], Level]
 
-    def arrival(self, edge_in: Data) -> Arrival[Message] | Sample:
+    def arrival(self, edge_in: Data) -> Arrival[Message] | Refresh:
         match edge_in:
             case None:
-                return Sample()
-            case {"dispatch": {"route": str(route), "value": value}}:
-                kind = {kind.__name__: kind for kind in self.kinds}[route]
+                return Refresh()
+            case {"message": {"kind": str(name), "value": value}}:
+                kind = {kind.__name__: kind for kind in self.kinds}[name]
                 return decode(kind, value)
-            case {"reply": {"tag": int(tag), "value": value}}:
-                return Reply(tag, value)
+            case {"response": {"number": int(number), "outcome": outcome}}:
+                return Response(RequestNumber(number), outcome)
             case _:
                 raise AssertionError(edge_in)
 
@@ -98,25 +106,26 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, Level, View, Request = Never](
-    program: Machine[State, Message, Level, View, Cmd[Request, Message]],
+def replay[State, Message, Level, View, Command = Never](
+    program: Machine[State, Message, Level, View, Request[Command, Message]],
     wire: Wire[Message, Level],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
     replays them exactly. Nothing is supplied that the trace does not hold.
     """
-    loop = None
-    for number, line in enumerate(lines, start=1):
+    loop_state = None
+    for line_number, line in enumerate(lines, start=1):
         r = parse_record(line)
-        loop, out = step(program, loop, wire.arrival(r.edge_in), wire.level(r.level_in))
+        arrival, level = wire.arrival(r.edge_in), wire.level(r.level_in)
+        loop_state, out = step(program, loop_state, arrival, level)
         edge_out: Data = [
             {
-                "tag": sent.tag,
-                "reply": encode(sent.reply),
-                "request": encode_kind(sent.request),
+                "number": sent.number,
+                "command": encode_kind(sent.request.command),
+                "response_as": encode(sent.request.response_as),
             }
-            for sent in out.edge_out
+            for sent in out.sent
         ]
         subscriptions: Data = [encode_kind(s) for s in out.subscriptions]
         for differed, ours, trace in (
@@ -125,7 +134,7 @@ def replay[State, Message, Level, View, Request = Never](
             ("view", encode(out.view), r.view),
         ):
             if not equal(ours, trace):
-                return Divergence(number, differed, ours, trace)
+                return Divergence(line_number, differed, ours, trace)
     return None
 
 

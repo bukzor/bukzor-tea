@@ -167,8 +167,9 @@ def step(program, loop, arrival: Arrival, level: Data) -> tuple[Loop[State], Out
 > [!TODO] The owner's ruling of 2026-12-04, sensatim: "we should remove any
 > types that can be removed, just generally, where it doesn't sacrifice
 > clarity, typesafety." So `Dispatch` goes: a message from outside is the
-> message itself, and `Arrival` is `Msg | Reply`. The trace's `"dispatch"` key
-> stays. `python/tea/tea.py` already has it.
+> message itself. The loop's names and the trace's keys were renamed on the
+> owner's walk of the same day. The single source is the Python:
+> `python/tea/tea.py` for the shapes, `python/replay_test.py` for worked lines.
 
 > [!TODO] Agent-authored 2026-12-04, vetoable: `None` is not an arrival, since
 > nothing arrived. It is a sample: a reader of the level-outputs asking for

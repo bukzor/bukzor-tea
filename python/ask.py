@@ -41,7 +41,7 @@ class Log:
     n: int
 
 
-type Request = Hello | Double | Log
+type Command = Hello | Double | Log
 
 
 @dataclass(frozen=True)
@@ -50,16 +50,19 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(tea.Machine[int, Message, None, View, tea.Cmd[Request, Message]]):
-    def init(self, level: None) -> tea.Next[int, tea.Cmd[Request, Message]]:
-        return 0, (tea.Cmd(Hello()),)
+class Asker(tea.Machine[int, Message, None, View, tea.Request[Command, Message]]):
+    def init(self, level: None) -> tea.Next[int, tea.Request[Command, Message]]:
+        return 0, (tea.Request(Hello()),)
 
     def update(
         self, total: int, msg: Message, level: None
-    ) -> tea.Next[int, tea.Cmd[Request, Message]]:
+    ) -> tea.Next[int, tea.Request[Command, Message]]:
         match msg:
             case Ask(n):
-                return total, (tea.Cmd(Double(n), reply=Answer), tea.Cmd(Log(n)))
+                return total, (
+                    tea.Request(Double(n), response_as=Answer),
+                    tea.Request(Log(n)),
+                )
             case Answer(doubled):
                 return total + doubled, ()
 

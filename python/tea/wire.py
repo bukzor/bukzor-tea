@@ -2,7 +2,7 @@
 between it and the typed values a program is written in.
 
 A program never sees `Data` or a kind's name as a string. They exist here, where
-a value crosses to or from the outside: a reply's outcome, a trace's lines.
+a value crosses to or from the outside: a response's outcome, a trace's lines.
 """
 
 from collections.abc import Callable, Mapping, Sequence
