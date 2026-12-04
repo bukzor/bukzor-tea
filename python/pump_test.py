@@ -38,6 +38,8 @@ class DescribePump:
         sources = Sources[canvas.KeyDown]()
         drawn: list[canvas.View] = []
 
+        # Named in full: pyright leaves Request unsolved for a program whose
+        # edge-outputs are Never, ignoring its default (trash/never_output_repro).
         pump = Pump[canvas.State, canvas.KeyDown, canvas.World, canvas.View](
             canvas.CANVAS,
             sample_level=lambda: canvas.World(canvas.Instant(clock)),
