@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -61,10 +61,66 @@ sections below.
 
 ## Steps
 
+- [x] File the first block (goals, TEA_FIRST, whole numbers, clock, the
+      second demo, the gaps) and sweep its dependents.
+- [x] File the second block (reading `python/canvas.py`); `git rm` unruled 03.
+- [x] The three open claims; check the other nine.
+- [x] Checks, quality passes, commit.
+
 ## Decisions
+
+- Where a later owner ruling of 2026-12-04 (a `[!TODO]` callout in
+  `spec/README.md`, commit a0d722d, after unruled 01's blocks) sharpens a block
+  ruling, the ledger files the later one: `init` is given the level-input
+  (INIT_READS_WORLD, and SHAPE's init-fn now takes it); a binding types each
+  kind of message (CHECKED_MEMBERS). Reason: the ledger must say what the
+  owner now wants.
+- The same applies to "the spec owes a sentence on why keys need no
+  subscription". The later callout says the opposite: no adapter is wired
+  that the program did not ask for, the key adapter included. SOURCES_NAMED
+  files the later one, and the earlier sentence is not filed.
+- TEA_FIRST is `?!`: the ledger's header ruling marks temporary stipulations
+  `?+` or `?!`, and "tentative" is temporary. It closes when the owner confirms
+  or replaces it.
+- The draft said the ledger held nine gaps open. Eight were `?`. V0_BUILT is a
+  certified fact, so its unbuilt groups and C pump had no open mark. V0_PLAN
+  now carries `(todo)`. GAPS_LATER lists all twelve.
 
 ## Open Questions
 
+- KEYMAP_IN_PROGRAM and PAUSE_PART are filed for the canvas only. Do they
+  generalize? If they do, MVC_SPLIT drops the option of decoding raw input
+  in the runtime, and the other reading would be filed as a rule for every
+  program.
+- MACHINE_REGISTERED: is a part that holds state and is wired by hand inside
+  one program a machine? MACHINE+ reads as yes. The ruling, read narrowly,
+  reads as no unless the part is registered.
+
 ## Final report
+
+Checks: the brief's mark grep over `git diff aa70464` lists 16 new or changed
+claim lines. Each mark is earned: `!` records a ruling, `?` names what would
+close it, `+ (todo)` is a plan not yet built. Every `<-` on them names a
+defined label, and none forms a ring.
+
+Each sentence of the two blocks traced to its claim:
+
+- Block 1: three goals in order, and the demo as evidence: GOAL_ORDER.
+  Tentative: TEA_FIRST. Whole numbers: WHOLE_NUMBERS and PROGRAM_FRACTIONS.
+  Clock: CLOCK_LEVEL_INPUT. "Additionally", overfitting and counter-plus-HTTP
+  owed: ACCEPTANCE, V0_BUILT, V0_PLAN `(todo)`. Open claims for later:
+  GAPS_LATER, EDGE_LEVEL_FIT, OVERFIT, SLICE_COVERAGE.
+- Block 2: keymap, help lines and the one boolean: KEYMAP_IN_PROGRAM. Pausing
+  and parts wired by hand: PAUSE_PART. `init`: INIT_READS_WORLD and SHAPE.
+  `subscriptions`: SOURCES_NAMED. Strings and dicts: CHECKED_MEMBERS. A
+  stateless part, registration and annotation: MACHINE_REGISTERED.
+
+Unruled 03 is removed. Unruled 01 is unchanged. Commits: 0ec70d2, 1223a84, and
+this file.
+
+Simplify: once its gaps are claims here, unruled 01's agent draft can be cut.
+The spec's `[!TODO]` callouts now repeat INIT_READS_WORLD, SOURCES_NAMED and
+CHECKED_MEMBERS. Each callout can shrink to a pointer at its claim once it is
+burned down.
 
 [plan]: ../kernel-to-tea-bridge.md
