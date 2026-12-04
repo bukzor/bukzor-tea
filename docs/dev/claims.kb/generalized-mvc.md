@@ -1,21 +1,11 @@
 # Claim ledger: generalizing MVC
 
-2026-12-03. Notation: `Skill(llm-claims)`, with two marks it does not yet
-define, `?+` and `?!`.
+2026-12-03. Notation: `Skill(llm-claims)`.
 
 > [!@bukzor] 2026-12-03, sensatim: ideally every `+` and `!` is a stipulation.
 > My testimony counts as one: it is believed only because I say so. Temporary
 > stipulations, hypotheses, judgments and verdicts are marked `?+` or `?!`. They
 > are open in the sense that they may close.
-
-- `+` and `!` sign a stipulation, the agent's or the owner's: a goal, a
-  definition, a rule, a choice, a plan, an acceptance criterion.
-- `?+` and `?!` sign an open question together with the answer its holder works
-  from. The text names what would close it. A stipulation takes this mark when
-  evidence would close it.
-- `?` signs an open question to which nobody holds an answer.
-- A bare claim is settled by what is on the page: the claims it cites, or a
-  certified check.
 
 Facts about published systems are held from memory, and marked `?+` until they
 are checked against sources. The facts about the sibling efforts (SIBLING_WORK)
@@ -526,10 +516,11 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       the basis for TEA programs. The kernel cannot hold a model with a string
       or a list, and an author cannot write `update` as host code, so terms
       serve only the finite fragment.
-    - BASIS_KERNEL_GENERAL?+ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
-      KERNEL_DECEQ KERNEL_LAWS_GENERIC: generalize the kernel by replacing its
-      closed type universe and its `Fn` data with a parameter, the host's types
-      and functions, and keep the four combinators and the trace theory.
+    - ~~BASIS_KERNEL_GENERAL~~ <- KERNEL_TYPES KERNEL_FN_DATA KERNEL_CONGRUENCE
+      KERNEL_DECEQ KERNEL_LAWS_GENERIC: rejected for BASIS_SEMANTIC_LAYER. It
+      would generalize the kernel by replacing its closed type universe and its
+      `Fn` data with a parameter, the host's types and functions, and keep the
+      four combinators and the trace theory.
       Congruence, bisimulation and the normal form plausibly carry over, since
       the normal form needs no table once functions are opaque. `decEq`,
       `Fn.ofFun`, the cost model and enumeration do not. It gives up the reasons
@@ -549,8 +540,8 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
       D-004 and D-005 untouched. Built: `mealy-kernel/Mealy/`'s
       `Machine.lean` and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
-    - BASIS_THIN_BRIDGED?+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS
-      TEA_SUBSUMED: Declined for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
+    - ~~BASIS_THIN_BRIDGED~~ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS
+      TEA_SUBSUMED: rejected for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
       separate, thin basis: a machine is init-fn, step-fn and view-fn over host
       types, with edge and level ports, effects as data (DATA_PORTS), the
       runtime rules, and trace equivalence defined as the kernel defines it, by
