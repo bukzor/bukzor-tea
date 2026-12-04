@@ -76,6 +76,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     embeds in firmware, a game engine or a C library with no framework around
     it, and a runtime that owns the program's entry point, as Elm's does, is one
     pump among others.
+  - MACHINE_REGISTERED!: a part that holds no state is a function. A machine is
+    what is registered with the runtime, by an explicit call; an annotation is a
+    later, optional layer.
   - PURE_STEP <- MACHINE: a Mealy machine's step is a function of state and
     input, so step-fn is total (defined for every input) and deterministic. It
     never reads a clock, entropy or I/O. Time arrives as input; randomness is a
@@ -95,10 +98,14 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
 - IO+ <- MACHINE: every input and output port is either edge or level --
   ontology: edge, level, edge-input, level-input, edge-output, level-output,
   port, view-fn, correlation-tag
-  - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS: the three functions' signatures,
+  - INIT_READS_WORLD! (todo): `init` should not have to guess: it should be
+    able to ask for the world data it needs. It is given the level-input, as
+    `update` and the views are, so it can start from what the world is.
+  - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_READS_WORLD: the three functions' signatures,
     each fixed by the kinds of its ports:
-    - init-fn : () → (state, [edge-output]). Entering the first state is a
-      transition, and emits as any other may.
+    - init-fn : (level-input) → (state, [edge-output]). Entering the first
+      state is a transition, and emits as any other may. It reads the world
+      as step-fn does, so it never guesses (INIT_READS_WORLD).
     - step-fn : (state, edge-input, level-input) → (state, [edge-output]). Each
       edge-input matters, in order, so each gets one call. An edge-output is an
       occurrence, so it belongs to the transition that emits it.
@@ -119,8 +126,20 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   - MVC_SPLIT+: classical MVC's controller splits in two. Decoding raw input
     into domain edge-inputs becomes an adapter, either in the runtime or as an
     upstream machine. Applying those edge-inputs becomes step-fn.
+  - KEYMAP_IN_PROGRAM! <- KEYBOARD_PROBLEM: in the canvas, the key handler and
+    the help text belong in the program. The keymap belongs in the pure part,
+    turning a raw key-down into a command, and the help lines come out of
+    `view`, computed from the keybinds as data. A help overlay that is one
+    boolean is not convincing.
   - VIEW_IS_LEVEL_OUTPUT <- EDGE_LEVEL: TEA's view and subscriptions are both
     level-outputs. Subscriptions are a view whose audience is the runtime.
+  - SOURCES_NAMED! (todo) <- VIEW_IS_LEVEL_OUTPUT: `subscriptions` defines where
+    a program's edge-inputs come from, and the spec states the rule. Every
+    source of edge-inputs is named by an output of the program: a subscription
+    for an outside source, and a command's reply route for an outcome. No
+    adapter is wired that the program did not ask for, a key adapter included;
+    a canvas whose `subscriptions` returns `[]` reads as one where no key can
+    arrive.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
   - REQ_RESP <- PURE_STEP EDGE_LEVEL DATA_PORTS: step-fn cannot wait for an
@@ -292,6 +311,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     is neither lockstep (the children do not advance together) nor interleaved
     (a child has no queue or address of its own). WIRING and ROUTE do by
     declaration what map does by hand.
+  - PAUSE_PART! <- TEA_TREE: in the canvas, pausing should be confined to a
+    part of its own, so that the part that feeds the shader is
+    handed a time and knows nothing of pausing. Parts wired by hand inside one
+    program, as TEA_TREE composes them, are close to what was expected.
   - D4_IS_LEVEL_INPUT <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
     open question D4 (is a synchronous read like the clock a command with a
     reply, or something lighter) is this design's choice between a level-input
@@ -411,6 +434,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
       and edge-outputs are tagged unions. The tagged unions are the type-safety
       loss PORTABLE allows.
+    - CHECKED_MEMBERS! <- PORTABLE: routes as strings and the level-input as a
+      raw dict are good enough for the spec. An end-user wants members a type
+      checker can check: a binding gives a program's author a checked type per
+      kind of message, and the route as a string exists only on the wire.
     - LINEAR: a step-fn that mutates state in place is still a function from old
       state to new, provided nothing keeps a reference to the old one
     - BOUNDED_OUTPUT <- C_BINDING: a cap on edge-outputs per step-fn call means
