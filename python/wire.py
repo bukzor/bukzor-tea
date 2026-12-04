@@ -83,7 +83,8 @@ def decode[T](kind: Callable[..., T], value: Data) -> T:
             assert value is None, (kind, value)
             return kind()
         case (field,):
-            assert type(value) is field.type, (kind, value)
+            expected = getattr(field.type, "__supertype__", field.type)  # a NewType's
+            assert type(value) is expected, (kind, value)
             return kind(value)
         case many:
             raise AssertionError(kind, many)

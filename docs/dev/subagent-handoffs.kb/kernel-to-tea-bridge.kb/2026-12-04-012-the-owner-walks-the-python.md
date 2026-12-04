@@ -65,7 +65,20 @@ the replay tests on stale traces.
 
 ## Steps
 
+- [x] Read in. Baseline: pyright and ruff clean; pytest 6 passed, 10 failed
+      (the replay tests, as unit 010 listed)
+- [~] Walk `canvas.py`, the owner's reference, first, then `tea.py`, `wire.py`,
+      `ask.py`, `pump.py`
+- [ ] Final report; `status: done`; postbox
+
 ## Decisions
+
+- On the owner's ask to check each `str` and `Mapping`, and on the `Binding`
+  record they proposed: a key's name is `Key = NewType("Key", str)`, defined in
+  `tea.py` because the runtime's `KeyDowns` reports it, not a `Literal`,
+  because any key may arrive. Help text and `Lines` stay `str`, being just text.
+  `Bindings` is `tuple[Binding, ...]`. `wire.decode` unwraps a `NewType`. The
+  wire is unchanged.
 
 ## Open Questions
 

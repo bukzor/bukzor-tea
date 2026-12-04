@@ -6,7 +6,7 @@ the impure caller of `step`, is in `pump.py`.
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Never, Protocol
+from typing import Never, NewType, Protocol
 
 from wire import Data, decode
 
@@ -39,11 +39,14 @@ class Frames:
     """Re-read the views at the display's rate. Its source sends no message."""
 
 
+Key = NewType("Key", str)  # a key's name, as the host reports it: " ", "r"
+
+
 @dataclass(frozen=True)
 class KeyDowns[Message]:
     """Each key-down, as `send(key)`."""
 
-    send: Callable[[str], Message]
+    send: Callable[[Key], Message]
 
 
 @dataclass(frozen=True)

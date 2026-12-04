@@ -4,29 +4,38 @@ Only the clock and the help hold state, so only they are machines. The keymap
 and the shader are a function and a record.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never
 
-from tea import Frames, KeyDowns, Machine, Program, Subscription
+from tea import Frames, Key, KeyDowns, Machine, Program, Subscription
 
 type Command = Literal["toggle", "resume", "step", "help"]
-type Bindings = Mapping[str, tuple[Command, str]]  # key -> (command, help text)
 type Lines = tuple[str, ...]
 
-BINDINGS: Bindings = {
-    " ": ("toggle", "pause or run"),
-    "r": ("resume", "run"),
-    ".": ("step", "one frame on, paused"),
-    "?": ("help", "this help"),
-}
+
+@dataclass(frozen=True)
+class Binding:
+    key: Key
+    command: Command
+    help: str
+
+
+type Bindings = tuple[Binding, ...]
+
+BINDINGS: Bindings = (
+    Binding(Key(" "), "toggle", "pause or run"),
+    Binding(Key("r"), "resume", "run"),
+    Binding(Key("."), "step", "one frame on, paused"),
+    Binding(Key("?"), "help", "this help"),
+)
 
 
 @dataclass(frozen=True)
 class KeyDown:
     """The canvas's one kind of message: a key went down."""
 
-    key: str
+    key: Key
 
 
 @dataclass(frozen=True)
@@ -38,8 +47,7 @@ class World:
 
 # 1. The keymap: a raw key-down becomes a command, or nothing.
 def keymap(bindings: Bindings, msg: KeyDown) -> Command | None:
-    binding = bindings.get(msg.key)
-    return None if binding is None else binding[0]
+    return next((b.command for b in bindings if b.key == msg.key), None)
 
 
 # 2. The pausable clock: the only part that knows about pausing.
@@ -104,8 +112,7 @@ class Help(Machine[bool, Command, None, Lines | None]):
     def view(self, state: bool, level: None) -> Lines | None:
         if state:
             return tuple(
-                f"{'Space' if key == ' ' else key}  {text}"
-                for key, (_, text) in self.bindings.items()
+                f"{'Space' if b.key == ' ' else b.key}  {b.help}" for b in self.bindings
             )
         else:
             return None

@@ -3,7 +3,7 @@ from collections.abc import Sequence
 import ask
 import canvas
 from pump import Answer, Pump
-from tea import Dispatch, Frames, Inbox, KeyDowns, Subscription
+from tea import Dispatch, Frames, Inbox, Key, KeyDowns, Subscription
 from wire import Data, decode
 
 
@@ -21,7 +21,7 @@ class Sources[Message]:
         self.running = subscriptions
         self.reconciled.append(subscriptions)
 
-    def press(self, key: str) -> list[Dispatch[Message]]:
+    def press(self, key: Key) -> list[Dispatch[Message]]:
         return [Dispatch(s.send(key)) for s in self.running if isinstance(s, KeyDowns)]
 
     def deliver(self, value: Data) -> list[Dispatch[Message]]:
@@ -46,14 +46,14 @@ class DescribePump:
             reconcile_view=drawn.append,
         )
         pump.drain()
-        for dispatch in sources.press("r"):
+        for dispatch in sources.press(Key("r")):
             pump.append(dispatch)
         pump.drain()
         clock = 5016
         pump.sample()  # a frame
         pump.drain()
         clock = 5040
-        for dispatch in sources.press(" "):
+        for dispatch in sources.press(Key(" ")):
             pump.append(dispatch)
         pump.drain()
         clock = 9000
