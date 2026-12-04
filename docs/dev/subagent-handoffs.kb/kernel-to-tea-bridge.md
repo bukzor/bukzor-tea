@@ -19,8 +19,8 @@ of its own, so trace equivalence has one definition and every law is inherited.
 
 | #   | Rung        | What it is                                                                                            | Home                                     |
 | --- | ----------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 0   | `Term`      | finite syntax, `decEq`, the optimizer passes                                                          | `../mealy-machine-discussion/`, built    |
-| 1   | `Machine`   | the record over arbitrary types; trace equivalence, congruence, the laws                              | `../mealy-machine-discussion/`, built    |
+| 0   | `Term`      | finite syntax, `decEq`, the optimizer passes                                                          | `../mealy-kernel/`, built                |
+| 1   | `Machine`   | the record over arbitrary types; trace equivalence, congruence, the laws                              | `../mealy-kernel/`, built                |
 | 2   | ports       | the ledger's SHAPE as a function into `Machine`                                                       | a sister Lean library                    |
 | 3   | groups      | lockstep is rung 1's combinators; an interleaved group is a `Machine` (CLOSURE, SCHEDULE)             | deferred: one machine is enough for this |
 | 4   | TEA program | `init`, `update`, `subscriptions`, `view`, with a function to rung 2                                  | a sister Lean library                    |

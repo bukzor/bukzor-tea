@@ -268,7 +268,7 @@ An implementation conforms when it replays every trace under `spec/*/traces/`
 exactly. The first failing line is where it diverges: the kernel proves that a
 machine's first `k` outputs depend only on its first `k` inputs (`run_causal`).
 
-[machine]: ../docs/dev/mealy-machine-discussion/Mealy/Machine.lean
+[machine]: ../docs/dev/mealy-kernel/Mealy/Machine.lean
 [ledger]: ../docs/dev/claims.kb/generalized-mvc.md
 [canvas]: canvas/README.md
 [ask]: ask/README.md

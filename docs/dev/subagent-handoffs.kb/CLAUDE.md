@@ -16,7 +16,7 @@ running cannot be launched, so it is woken by a file landing in its postbox.
 
 - Each session's postbox is `.claude/postbox/from/<sender>/`, under the
   directory that session writes: the repo root for the coordinator,
-  `docs/dev/mealy-machine-discussion/` for the kernel session. Postboxes are
+  `docs/dev/mealy-kernel/` for the kernel session. Postboxes are
   untracked.
 - A message is a file named after a handoff file here. It holds one line: `do`,
   `reread`, `resume` or `done`, then that handoff file's path. The sender writes

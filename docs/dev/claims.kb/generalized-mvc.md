@@ -546,7 +546,7 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       the runtime rules are sibling libraries over it. It beats
       BASIS_THIN_BRIDGED by having one definition of equivalence and no bridge
       proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
-      D-004 and D-005 untouched. Built: `mealy-machine-discussion/Mealy/`'s
+      D-004 and D-005 untouched. Built: `mealy-kernel/Mealy/`'s
       `Machine.lean` and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
     - BASIS_THIN_BRIDGED?+ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS
       TEA_SUBSUMED: Declined for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
@@ -682,7 +682,7 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   their prose on 2026-12-02 (paths relative to `docs/dev/`) -- ontology:
   tea-spec, mealy-kernel
   - KERNEL_IMPORT: every `KERNEL_` label cited in this ledger, and TEA_PROGRAM,
-    is defined in `mealy-machine-discussion/claims.md`, which the kernel's own
+    is defined in `mealy-kernel/claims.md`, which the kernel's own
     agent keeps current. This ledger restates none of them; read the claim there
     before relying on it.
   - SPEC_SERIAL: `SPEC.md` F8: messages are processed one at a time, in dispatch

@@ -25,7 +25,7 @@ else only reads it.
 
 | Path                                                                                                    | Writer                                                  |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `docs/dev/mealy-machine-discussion/`                                                                    | the kernel session, `mealy-machine-discussion-0d`       |
+| `docs/dev/mealy-kernel/`                                                                                | the kernel session, `mealy-kernel`                      |
 | `docs/dev/claims.kb/generalized-mvc.md`, `docs/dev/subagent-handoffs.kb/`, this file, `.gitignore`      | the coordinator                                         |
 | `docs/dev/unruled.kb/`                                                                                  | the coordinator, and the owner, who answers in place    |
 | `spec/`, `python/`, `typescript/`                                                                       | the agent whose open handoff file lists the path        |
