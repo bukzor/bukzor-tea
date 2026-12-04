@@ -41,8 +41,13 @@ words, at their sites, outrank this list:
   (the canvas's keybinds) as fields. `init` takes the level-input and does not
   guess.
 - A part that has state (the clock, the help) groups its functions the same
-  way. A part with no state stays a function. A machine is what is registered
-  with the runtime, by an explicit call.
+  way. A part with no state stays a function. Asked on 2026-12-04 whether such
+  a part, wired by hand, is a machine, the owner said: "I think it's *better
+  represented* by a Machine, but I could be wrong." So give a stateful part
+  the machine's own shape, with what it is handed as an edge-input (a command:
+  it happened once) told apart in its types from what it is handed as a
+  level-input (the time: a sample). Only the outer program is registered with
+  the runtime, by an explicit call.
 - A route is the name of a kind of message and nothing more. An author gets a
   checked type per kind of message, and the name as a string exists only on the
   wire. `Cmd.reply` names a kind of message too.
