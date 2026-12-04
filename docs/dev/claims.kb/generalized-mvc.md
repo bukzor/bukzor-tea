@@ -31,8 +31,14 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   - PORTABLE!: implementable in many languages, including Python, TS and C,
     possibly with some loss of compile-time type safety
     - SPECCED!: has a spec that implementations can easily be checked against
-  - TEA_FIRST! <- TEA_ALT PORTABLE_VIA_TEA: work on TEA_ALT first: "if so, let's
-    focus on TEA_ALT". The condition is PORTABLE_VIA_TEA.
+  - GOAL_ORDER! <- TEA_FIRST MVC_GEN ACCEPTANCE: there are three goals, closed
+    in this order: TEA-first is complete (TEA_FIRST); we have a generalized MVC
+    (MVC_GEN); it is practically useful. The keyboard demo (ACCEPTANCE) is
+    evidence toward the first two before it is a thing to use.
+  - TEA_FIRST?! <- TEA_ALT PORTABLE_VIA_TEA: work on TEA_ALT first: "if so,
+    let's focus on TEA_ALT". The condition is PORTABLE_VIA_TEA. This is a
+    tentative, good-enough stipulation, not a requirement. The owner confirming
+    or replacing it closes it.
   - PORTABLE_VIA_TEA?! <- TEA_ALT PORTABLE: solving TEA_ALT largely yields
     PORTABLE too. This is the owner's conjecture, and PORTABLE_FROM_TEA_ALT is
     the agent's answer to it. A binding in a third language, written from the
@@ -50,7 +56,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     well-founded instances of this design, rooted in the rigorous Lean and
     implemented in readable TypeScript. Believability and usability matter more
     than fidelity: if the owner can believe the problem is solved, and then use
-    that proof of existence to solve it in fact, that is hearty acceptance.
+    that proof of existence to solve it in fact, that is hearty acceptance. The
+    keyboard case is wanted in addition to Elm's counter-plus-HTTP example
+    (V0_PLAN): two demos are evidence against overfitting, so counter-plus-HTTP
+    is owed.
   - KEYBOARD_PROBLEM! <- ACCEPTANCE: the problem, as read from the code on
     2026-12-02. `apps/bukzor-shadertoy/src/pages/canvas/keys.ts` turns a
     key-down into a command (toggle, resume, step, help) and stops at
@@ -100,6 +109,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     and in order. A level port carries a current value, where intermediate
     values may be skipped. Every input is an edge-input or a level-input; every
     output is an edge-output or a level-output.
+  - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit edge or level well?
+    Nothing has tried a port that fits neither well, such as pointer movement
+    or a stream with backpressure. Such a port written as a machine, with what
+    each encoding costs, would answer.
   - SOURCE_PORTS <- EDGE_LEVEL: edge or level is a property of a port, not of a
     physical source. One keyboard can feed an edge-input port (key-downs) and a
     level-input port (which keys are held).
@@ -286,6 +299,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     round trip, on evidence they call thin, and record its cost: the value
     reaches `update` one message later. A level-input is the "something
     lighter", and under LEVEL_INPUT_ENCODING the clock is one.
+  - CLOCK_LEVEL_INPUT! <- D4_IS_LEVEL_INPUT: the clock as a level-input is
+    preferable to a tick message, to a read command with a reply, and to
+    keeping the clock outside `update`.
 - CONTRACT+ <- IO COMPOSE RECONCILIATION CHECK_BY_REPLAY: the spec is a list of
   runtime and machine rules, and conformance is checked by replay -- ontology:
   replay-trace, conformance
@@ -383,6 +399,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       breaks bit-exact replay, and exact comparison admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
       binary), or hashes taken over quantized values.
+    - WHOLE_NUMBERS! <- FLOAT_REPLAY: whole numbers only is fine for the formal
+      side, meaning replay-traces and conformance.
+    - PROGRAM_FRACTIONS? <- WHOLE_NUMBERS: may an end-user's program carry a
+      fraction? The owner left it undetermined; their ruling closes it.
     - TRACE_SIZE+: high-rate level-inputs bloat replay-traces. Record a
       level-input only when step-fn or view-fn reads it, which requires an
       instrumented accessor for level-inputs.
@@ -628,7 +648,7 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     lockstep fragment. V0_PLAN's checked machine carries the demonstration to
     this design. It closes when the literature facts are checked against sources
     and that machine is built.
-  - V0_PLAN+ <- V0_EXISTENCE PUMP CLOSURE: the minimal version zero has four
+  - V0_PLAN+ (todo) <- V0_EXISTENCE PUMP CLOSURE: the minimal version zero has four
     parts, one per attribute:
     - a one-page spec plus the replay-trace schema (SPECCED)
     - a pump in Python and a no-malloc pump in C, each running one interleaved
@@ -640,7 +660,8 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   - V0_BUILT <- V0_PLAN ACCEPTANCE KERNEL_ORACLE: what stands of V0_PLAN's four
     parts. The build followed ACCEPTANCE, by the plan in
     `../subagent-handoffs.kb/kernel-to-tea-bridge.md`, so it has TypeScript
-    where V0_PLAN has C and a pausable canvas where V0_PLAN has Elm's counter.
+    where V0_PLAN has C, and a pausable canvas beside V0_PLAN's Elm counter,
+    which ACCEPTANCE still owes.
     - For SPECCED: built. `spec/README.md` and `spec/trace.schema.json`.
     - For PORTABLE: a Python and a TypeScript binding, each with a pump, replay
       one suite of ten traces. Unbuilt: a C pump, and a group of either kind.
@@ -652,6 +673,21 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
 
     -- certified(`ls spec python typescript`; KERNEL_ORACLE's checks;
     2026-12-03)
+  - GAPS_LATER! <- GOAL_ORDER V0_BUILT: what stands between the built slice and
+    a generalized MVC is recorded as open claims, for later milestones, and is
+    not worked now. They are V0_PLAN's unbuilt groups and C pump,
+    INTERLEAVED_AS_SCHEDULED, FINITE_GAP, TIMING_RELATIONS, LIVENESS,
+    RULES_AS_TRACE_PREDICATES, TS_EVIDENCE, DOMAIN_MODELING, CANCEL_FATE,
+    EDGE_LEVEL_FIT, OVERFIT and SLICE_COVERAGE.
+  - OVERFIT? <- ACCEPTANCE V0_BUILT: is the design fitted to its own examples?
+    The spec, both programs and the traces were written together. A program
+    that existed first, in a domain other than UI, written as a machine with no
+    change to the spec, would answer.
+  - SLICE_COVERAGE? <- V0_BUILT: does the built slice stand for the rest? The
+    spec declares stop, restart, failure and cancellation absent, so
+    RESTART_SPLIT, NO_REPLAY, FAIL_POLICY, OWNED_RESOURCE and MEMBERSHIP have no
+    machine behind them. A runtime that builds them, replaying traces that
+    exercise each, would answer.
 - LITERATURE: published work this design leans on, proper nouns last --
   ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io, efsm
   - IOA?+: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
