@@ -182,7 +182,7 @@ All entries so far date from 2026-12-02. The code builds on Lean 4.36.0 and
 
 ## D-015 The cost model is a parameter
 
-> [!DRAFT] agent-authored 2026-12-02, vetoable.
+> [!@bukzor] 2026-12-04: "That seems like an obviously good idea."
 
 - **Status:** accepted
 - **Decision:** `Term.cost` takes a `CostModel`: a cost for each `Fn` and for
@@ -288,8 +288,6 @@ These are not decided. Each needs an entry above once it is.
   experimental.
 - **O-004 A `vec n a` type code.** Sugar for nested `prod`, or a real
   constructor?
-- **O-005 Cost model.** Answered by D-015 (`[!DRAFT]`): the cost model is a
-  parameter.
 - **O-006 Generators and shrinking for `Term`.** Type-indexed generation and a
   shrinker that returns small machines are both undesigned.
 - **O-007 Enforcing the dependency-free core.** Convention, or separate
