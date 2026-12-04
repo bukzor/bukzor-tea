@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType
 
+import browser
 import tea
 
 type Command = Literal["toggle", "resume", "step", "help"]
@@ -18,7 +19,7 @@ type Lines = tuple[str, ...]
 
 @dataclass(frozen=True)
 class Binding:
-    key: tea.Key
+    key: browser.Key
     command: Command
     help: str
 
@@ -26,10 +27,10 @@ class Binding:
 type Bindings = tuple[Binding, ...]
 
 BINDINGS: Bindings = (
-    Binding(tea.Key(" "), "toggle", "pause or run"),
-    Binding(tea.Key("r"), "resume", "run"),
-    Binding(tea.Key("."), "step", "one frame on, paused"),
-    Binding(tea.Key("?"), "help", "this help"),
+    Binding(browser.Key(" "), "toggle", "pause or run"),
+    Binding(browser.Key("r"), "resume", "run"),
+    Binding(browser.Key("."), "step", "one frame on, paused"),
+    Binding(browser.Key("?"), "help", "this help"),
 )
 
 
@@ -37,7 +38,7 @@ BINDINGS: Bindings = (
 class KeyDown:
     """The canvas's one kind of message: a key went down."""
 
-    key: tea.Key
+    key: browser.Key
 
 
 @dataclass(frozen=True)
@@ -90,9 +91,11 @@ class Clock(tea.Machine[ClockState, Command, Instant, Duration]):
     def view(self, state: ClockState, now: Instant) -> Duration:
         return Duration((now if state.frozen is None else state.frozen) - state.origin)
 
-    def subscriptions(self, state: ClockState, now: Instant) -> Sequence[tea.Frames]:
+    def subscriptions(
+        self, state: ClockState, now: Instant
+    ) -> Sequence[browser.Frames]:
         """Frames while it runs: only then does its view move."""
-        return (tea.Frames(),) if state.frozen is None else ()
+        return (browser.Frames(),) if state.frozen is None else ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -177,7 +180,7 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
     ) -> Sequence[tea.Subscription[KeyDown]]:
         """Key-downs always, and whatever the clock and the help demand."""
         return (
-            tea.KeyDowns(KeyDown),
+            browser.KeyDowns(KeyDown),
             *self.clock.subscriptions(state.clock, level.now),
             *self.help.subscriptions(state.help, None),
         )

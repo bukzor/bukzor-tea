@@ -2,8 +2,9 @@ from collections.abc import Sequence
 
 import ask
 import canvas
+from browser import Frames, Key, KeyDowns
 from pump import Answer, Pump
-from tea import Dispatch, Frames, Inbox, Key, KeyDowns, Subscription
+from tea import Dispatch, Inbox, Subscription
 from wire import Data, decode
 
 

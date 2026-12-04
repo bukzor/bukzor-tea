@@ -6,6 +6,7 @@
   and the loop's `step`
 - `canvas.py`, `ask.py`: the two example programs
 - `pump.py`: the pump, the impure caller of `step`
+- `browser.py`: the sources of messages a browser host offers
 - `wire.py`: data, and the one encoding between it and typed values
 - `replay.py`: the replay harness, which replays every trace under
   `spec/*/traces/` by the spec's procedure

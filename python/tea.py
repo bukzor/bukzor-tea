@@ -1,12 +1,13 @@
 """A TEA program and its loop, as `spec/README.md` states them, in its order.
 
 Data, and the encoding between it and typed values, are in `wire.py`. The pump,
-the impure caller of `step`, is in `pump.py`.
+the impure caller of `step`, is in `pump.py`. The sources a browser host offers
+are in `browser.py`.
 """
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Never, NewType, Protocol
+from typing import Never, Protocol
 
 from wire import Data, decode
 
@@ -30,35 +31,21 @@ class Cmd[Request, Message]:
     reply: Kind[Message] | None = None
 
 
-# Subscriptions: what a program wants kept running, as the runtime offers it.
-# Each source of messages names the kind its messages arrive as.
+class Subscription[Message]:
+    """A source of messages a machine wants kept running. Each arena's host
+    defines the kinds it offers (`browser.py`), as frozen dataclasses: the loop
+    only compares them, and the wire names each by its class. A source that sends
+    messages names the kind they arrive as.
+    """
 
 
 @dataclass(frozen=True)
-class Frames:
-    """Re-read the views at the display's rate. Its source sends no message."""
-
-
-Key = NewType("Key", str)  # a key's name, as the host reports it: " ", "r"
-
-
-@dataclass(frozen=True)
-class KeyDowns[Message]:
-    """Each key-down, as `send(key)`."""
-
-    send: Callable[[Key], Message]
-
-
-@dataclass(frozen=True)
-class Inbox[Message]:
+class Inbox[Message](Subscription[Message]):
     """Messages of the kind `send`, from whatever outside source the host wires
     to it.
     """
 
     send: Kind[Message]
-
-
-type Subscription[Message] = Frames | KeyDowns[Message] | Inbox[Message]
 
 
 type Next[State, Out = Never] = tuple[State, Sequence[Out]]

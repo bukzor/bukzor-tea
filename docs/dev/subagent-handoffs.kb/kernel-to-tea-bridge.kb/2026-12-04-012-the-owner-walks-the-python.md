@@ -112,6 +112,13 @@ the replay tests on stale traces.
   (`trash/never_output_repro/issue`), and said to work around it meanwhile.
 - Ruled: `canvas.py` reads `import tea` and `tea.Machine`; I did `ask.py`
   the same, so the two examples read alike.
+- Ruled: `Frames`, `Key` and `KeyDowns` are a host's, not the core's; other
+  arenas will have very different sources, so the name says "browser". They
+  are `browser.py`, which imports `tea`; `tea.Subscription` is an open base
+  each source subclasses (pyright still rejects a source of the wrong message
+  type). Mine, vetoable: a flat `browser.py`, since `tea.browser` needs `tea`
+  as a package with code in `__init__.py`; `Inbox` stays in `tea`, the one
+  source every host has. The wire is unchanged.
 
 ## Open Questions
 
