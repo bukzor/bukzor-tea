@@ -57,6 +57,28 @@ file. The review itself, reading the spec, is still open.
 > - What stands between the built slice and a generalized MVC is recorded as
 >   open claims, for later milestones, and is not worked now.
 
+> [!@bukzor] 2026-12-04, sensatim, on reading `python/canvas.py`:
+>
+> - The key handler and the help text are missing from the program. The keymap
+>   belongs in the pure part, turning a raw key-down into a command, and the
+>   help lines come out of `view`, computed from the keybinds as data. This
+>   also answers `03-canvas-help-overlay.md`: one boolean is not convincing.
+> - Pausing should be confined to a part of its own, so that the part that
+>   feeds the shader is handed a time and knows nothing of pausing. Parts wired
+>   by hand inside one program are close to what was expected.
+> - `init` should not have to guess: it should be able to ask for the world
+>   data it needs.
+> - `subscriptions` returning `[]` read as "no key can arrive". The spec owes a
+>   sentence on why keys need no subscription.
+> - Routes as strings and the level-input as a raw dict are good enough for the
+>   spec. An end-user wants members a type checker can check.
+> - A part that holds no state is a function. A machine is what is registered
+>   with the runtime, by an explicit call; an annotation is a later, optional
+>   layer.
+
+The hand-wired canvas that was discussed is `trash/canvas_nested.py`, untracked,
+in the working tree of the session named above.
+
 > [!DRAFT] agent-authored 2026-12-04 by the same session, vetoable: what those
 > open claims are.
 
