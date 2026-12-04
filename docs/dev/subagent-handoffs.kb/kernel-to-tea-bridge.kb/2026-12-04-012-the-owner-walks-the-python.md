@@ -93,8 +93,22 @@ the replay tests on stale traces.
   `subscriptions` reads it rather than `ClockState.frozen`. The edit was in the
   working tree already, presumably the owner's; I fixed its docstring and
   committed it. The wire is unchanged.
+- Ruled, superseding the line above: every `Machine` has `subscriptions`, its
+  demand on its inputs, whose audience is whoever supplies them. The owner:
+  "this makes Machines automatically composable -- a larger machine's
+  subscriptions must be a superset of its components'." I refined it, in
+  `Machine`'s docstring: superset of each child's, translated to the parent's
+  messages, except what the parent meets itself. The clock now demands its own
+  `Frames`, typed `Sequence[Frames]`; `ClockView` lost its one reader and is
+  gone. `Program` adds no method of its own. The wire is unchanged.
 
 ## Open Questions
+
+- For the coordinator, not mine to edit: the ledger's PART_NO_WORLD! ("a part
+  has no subscriptions") contradicts the owner's ruling above. Its spirit
+  survives as "a part's demand goes to its parent; only the registered
+  program's reaches the world". The composition law (translated superset,
+  less what the parent meets) is a candidate claim and a Lean law for rung 3.
 
 ## Final report
 

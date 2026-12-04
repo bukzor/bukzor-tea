@@ -72,10 +72,16 @@ type Next[State, Out = Never] = tuple[State, Sequence[Out]]
 class Machine[State, Edge, Level, View, Out = Never](Protocol):
     """A state, with an edge-input (an occurrence: it happened once) and a
     level-input (a sample: a value that always exists), told apart. It answers
-    each edge-input with edge-outputs, and its level-output is its view.
+    each edge-input with edge-outputs. It has two level-outputs: its view, for
+    whoever reads it, and its subscriptions, its demand on its inputs, for
+    whoever supplies them.
 
     Its functions are pure and total, and each is given the level-input sampled
     once for that call.
+
+    Machines compose: a machine wired by hand inside another hands its parent
+    its subscriptions, and the parent's own contain each of them, translated to
+    the parent's messages, except those the parent meets itself.
     """
 
     def init(self, level: Level, /) -> Next[State, Out]: ...
@@ -84,21 +90,20 @@ class Machine[State, Edge, Level, View, Out = Never](Protocol):
 
     def view(self, state: State, level: Level, /) -> View: ...
 
+    def subscriptions(
+        self, state: State, level: Level, /
+    ) -> Sequence[Subscription[Edge]]: ...
+
 
 class Program[State, Message, Level, View, Request = Never](
     Machine[State, Message, Level, View, Cmd[Request, Message]], Protocol
 ):
     """The four parts of TEA: a machine whose edge-inputs are its messages and
-    whose edge-outputs are commands, with a second level-output, its
-    subscriptions, whose audience is the runtime.
+    whose edge-outputs are commands. Its subscriptions' audience is the runtime.
 
     Every source of messages is named by an output: a subscription for an
     outside source, a command's `reply` for an outcome.
     """
-
-    def subscriptions(
-        self, state: State, level: Level, /
-    ) -> Sequence[Subscription[Message]]: ...
 
 
 # ## The loop

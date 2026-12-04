@@ -6,7 +6,7 @@ and the shader are a function and a record.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Literal, NewType
+from typing import Literal, Never, NewType
 
 from tea import Frames, Key, KeyDowns, Machine, Next, Program, Subscription
 
@@ -60,15 +60,9 @@ class ClockState:
 
 
 @dataclass(frozen=True)
-class ClockView:
-    time: Duration
-    status: Literal["running", "paused"]
-
-
-@dataclass(frozen=True)
-class Clock(Machine[ClockState, Command, Instant, ClockView]):
+class Clock(Machine[ClockState, Command, Instant, Duration]):
     """Its edge-input is a command, its level-input the world's reading, and its
-    view the time it reads and whether it runs.
+    view the time it reads.
     """
 
     step_ms: Duration  # how far "step" moves it
@@ -93,11 +87,12 @@ class Clock(Machine[ClockState, Command, Instant, ClockView]):
             case _:
                 return state, ()
 
-    def view(self, state: ClockState, now: Instant) -> ClockView:
-        if state.frozen is None:
-            return ClockView(Duration(now - state.origin), "running")
-        else:
-            return ClockView(Duration(state.frozen - state.origin), "paused")
+    def view(self, state: ClockState, now: Instant) -> Duration:
+        return Duration((now if state.frozen is None else state.frozen) - state.origin)
+
+    def subscriptions(self, state: ClockState, now: Instant) -> Sequence[Frames]:
+        """Frames while it runs: only then does its view move."""
+        return (Frames(),) if state.frozen is None else ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -131,6 +126,9 @@ class Help(Machine[HelpState, Command, None, Lines | None]):
                 return "open", ()
             case _:
                 return state, ()
+
+    def subscriptions(self, state: HelpState, level: None) -> Sequence[Never]:
+        return ()
 
     def view(self, state: HelpState, level: None) -> Lines | None:
         if state == "open":
@@ -177,18 +175,16 @@ class Canvas(Program[State, KeyDown, World, View]):
     def subscriptions(
         self, state: State, level: World
     ) -> Sequence[Subscription[KeyDown]]:
-        """Key-downs always. Frames while the clock runs: the time in `view`
-        moves only then.
-        """
-        if self.clock.view(state.clock, level.now).status == "running":
-            return (KeyDowns(KeyDown), Frames())
-        else:
-            return (KeyDowns(KeyDown),)
+        """Key-downs always, and whatever the clock and the help demand."""
+        return (
+            KeyDowns(KeyDown),
+            *self.clock.subscriptions(state.clock, level.now),
+            *self.help.subscriptions(state.help, None),
+        )
 
     def view(self, state: State, level: World) -> View:
-        clock = self.clock.view(state.clock, level.now)
         return View(
-            ShaderUniforms(clock.time),
+            ShaderUniforms(self.clock.view(state.clock, level.now)),
             self.help.view(state.help, None),
         )
 
