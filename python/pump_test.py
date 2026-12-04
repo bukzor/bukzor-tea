@@ -40,7 +40,7 @@ class DescribePump:
 
         pump = Pump(
             canvas.CANVAS,
-            sample_level=lambda: canvas.World(clock),
+            sample_level=lambda: canvas.World(canvas.Instant(clock)),
             interpret=lambda request, answer: None,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=drawn.append,

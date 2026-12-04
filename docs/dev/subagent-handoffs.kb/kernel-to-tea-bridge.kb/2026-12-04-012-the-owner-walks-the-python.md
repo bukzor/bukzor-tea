@@ -79,6 +79,9 @@ the replay tests on stale traces.
   because any key may arrive. Help text and `Lines` stay `str`, being just text.
   `Bindings` is `tuple[Binding, ...]`. `wire.decode` unwraps a `NewType`. The
   wire is unchanged.
+- On "`int` isn't very descriptive": the canvas's times are `Instant` (a
+  reading of the world's clock) and `Duration` (an elapsed time), both
+  `NewType`s of `int` in whole ms. The wire is unchanged.
 
 ## Open Questions
 

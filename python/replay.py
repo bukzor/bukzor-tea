@@ -47,7 +47,7 @@ class Wire[Message, Level]:
 def canvas_level(level: Data) -> canvas.World:
     match level:
         case {"now": int(now)}:
-            return canvas.World(now)
+            return canvas.World(canvas.Instant(now))
         case _:
             raise AssertionError(level)
 

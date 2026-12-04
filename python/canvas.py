@@ -6,11 +6,13 @@ and the shader are a function and a record.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Literal, Never
+from typing import Literal, Never, NewType
 
 from tea import Frames, Key, KeyDowns, Machine, Program, Subscription
 
 type Command = Literal["toggle", "resume", "step", "help"]
+Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms
+Duration = NewType("Duration", int)  # an elapsed time, in whole ms
 type Lines = tuple[str, ...]
 
 
@@ -40,9 +42,9 @@ class KeyDown:
 
 @dataclass(frozen=True)
 class World:
-    """The canvas's level-input: the clock reading, in whole milliseconds."""
+    """The canvas's level-input: the world's clock reading."""
 
-    now: int
+    now: Instant
 
 
 # 1. The keymap: a raw key-down becomes a command, or nothing.
@@ -53,37 +55,39 @@ def keymap(bindings: Bindings, msg: KeyDown) -> Command | None:
 # 2. The pausable clock: the only part that knows about pausing.
 @dataclass(frozen=True)
 class ClockState:
-    origin: int  # the world's reading at which this clock reads zero
-    frozen: int | None  # None while running; else the world's reading it stopped at
+    origin: Instant  # the world's reading at which this clock reads zero
+    frozen: Instant | None  # None while running; else the world's reading it stopped at
 
 
 @dataclass(frozen=True)
-class Clock(Machine[ClockState, Command, int, int]):
+class Clock(Machine[ClockState, Command, Instant, Duration]):
     """Its edge-input is a command, its level-input the world's reading, and its
     view the time it reads.
     """
 
-    step_ms: int  # how far "step" moves it
+    step_ms: Duration  # how far "step" moves it
 
-    def init(self, now: int) -> tuple[ClockState, Sequence[Never]]:
+    def init(self, now: Instant) -> tuple[ClockState, Sequence[Never]]:
         return ClockState(origin=now, frozen=now), ()  # paused, at zero
 
     def update(
-        self, state: ClockState, command: Command, now: int
+        self, state: ClockState, command: Command, now: Instant
     ) -> tuple[ClockState, Sequence[Never]]:
         match command, state.frozen:
             case "toggle", None:
                 return replace(state, frozen=now), ()
             case (("toggle" | "resume"), int(frozen)):
-                return ClockState(origin=state.origin + now - frozen, frozen=None), ()
+                return ClockState(
+                    Instant(state.origin + (now - frozen)), frozen=None
+                ), ()
             case "step", frozen:
                 frozen = now if frozen is None else frozen
-                return replace(state, frozen=frozen + self.step_ms), ()
+                return replace(state, frozen=Instant(frozen + self.step_ms)), ()
             case _:
                 return state, ()
 
-    def view(self, state: ClockState, now: int) -> int:
-        return (now if state.frozen is None else state.frozen) - state.origin
+    def view(self, state: ClockState, now: Instant) -> Duration:
+        return Duration((now if state.frozen is None else state.frozen) - state.origin)
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -91,7 +95,7 @@ class Clock(Machine[ClockState, Command, int, int]):
 class Shader:
     """The uniforms the shader draws from."""
 
-    time: int  # whole milliseconds
+    time: Duration
 
 
 # 4. The help: open or closed, and its lines come from the keybinds.
@@ -171,4 +175,5 @@ class Canvas(Program[State, KeyDown, World, View]):
         )
 
 
-CANVAS = Canvas(BINDINGS, Clock(step_ms=16), Help(BINDINGS))  # 16: a frame at 60 Hz
+# 16 ms: a frame at 60 Hz
+CANVAS = Canvas(BINDINGS, Clock(step_ms=Duration(16)), Help(BINDINGS))
