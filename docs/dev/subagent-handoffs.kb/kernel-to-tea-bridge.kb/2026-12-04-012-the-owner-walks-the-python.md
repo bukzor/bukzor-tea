@@ -138,6 +138,8 @@ the replay tests on stale traces.
   `Message | Reply`. The trace keeps `"dispatch"`; a `[!TODO]` in
   `spec/README.md` carries the ruling. The test's unread `Sources.sent` went
   too.
+- Ruled: `World` stays, though it has one field: "I like World.now:Instant.
+  Instant, on its own, seems less intelligible."
 
 ## Open Questions
 
