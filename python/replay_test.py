@@ -1,11 +1,69 @@
+import json
 from pathlib import Path
 
 import pytest
 
+import ask
 import canvas
-from replay import SPEC, Divergence, replay, replay_file
+from replay import SPEC, Divergence, Wire, ask_level, canvas_level, replay, replay_file
+from wire import Data
 
 TRACES = sorted(SPEC.glob("*/traces/*.jsonl"))
+
+
+def line(edge_in: Data, level_in: Data, edge_out: Data, subs: Data, view: Data) -> str:
+    """One line of a trace, in the wire this package reads and writes."""
+    level_out: Data = {"subscriptions": subs, "view": view}
+    return json.dumps(
+        {
+            "edge_in": edge_in,
+            "level_in": level_in,
+            "edge_out": edge_out,
+            "level_out": level_out,
+        }
+    )
+
+
+def key(key: str) -> Data:
+    return {"dispatch": {"route": "KeyDown", "value": key}}
+
+
+def shader(time: int, help: Data = None) -> Data:
+    return {"shader": {"time": time}, "help": help}
+
+
+KEYS: Data = {"KeyDowns": "KeyDown"}
+HELP: Data = [
+    "Space  pause or run",
+    "r  run",
+    ".  one frame on, paused",
+    "?  this help",
+]
+CANVAS_WIRE = Wire([canvas.KeyDown], canvas_level)
+CANVAS_TRACE = [
+    line(None, {"now": 5000}, [], [KEYS], shader(0)),
+    line(key("r"), {"now": 5000}, [], [KEYS, "Frames"], shader(0)),
+    line(None, {"now": 5016}, [], [KEYS, "Frames"], shader(16)),
+    line(key("?"), {"now": 5020}, [], [KEYS, "Frames"], shader(20, HELP)),
+]
+
+INBOX: Data = {"Inbox": "Ask"}
+ASK_TRACE = [
+    line(
+        {"dispatch": {"route": "Ask", "value": 5}},
+        None,
+        [
+            {"tag": 0, "reply": None, "request": "Hello"},
+            {"tag": 1, "reply": "Answer", "request": {"Double": 5}},
+            {"tag": 2, "reply": None, "request": {"Log": 5}},
+        ],
+        [INBOX],
+        {"total": 0},
+    ),
+    line({"reply": {"tag": 1, "value": 10}}, None, [], [INBOX], {"total": 10}),
+    line({"reply": {"tag": 2, "value": 1}}, None, [], [INBOX], {"total": 10}),
+    line({"reply": {"tag": 1, "value": 99}}, None, [], [INBOX], {"total": 10}),
+]
 
 
 class DescribeReplay:
@@ -18,22 +76,28 @@ class DescribeReplay:
     def it_replays_every_trace_exactly(self, path: Path):
         assert replay_file(path) is None
 
-    def it_reports_the_first_divergence(self):
-        lines = (SPEC / "canvas/traces/hand-written.jsonl").read_text().splitlines()
-        lines[6] = lines[6].replace('"time": 56', '"time": 57')
-
-        assert replay(canvas.PROGRAM, lines) == Divergence(
-            line=7,
-            differed="view",
-            ours={"time": 56, "help": False},
-            trace={"time": 57, "help": False},
+    def it_replays_a_trace_of_each_program(self):
+        assert replay(canvas.CANVAS, CANVAS_WIRE, CANVAS_TRACE) is None
+        assert (
+            replay(ask.ASKER, Wire([ask.Ask, ask.Answer], ask_level), ASK_TRACE) is None
         )
 
-    def it_holds_true_unequal_to_1(self):
-        lines = (SPEC / "canvas/traces/hand-written.jsonl").read_text().splitlines()
-        lines[7] = lines[7].replace('"help": true', '"help": 1')
+    def it_reports_the_first_divergence(self):
+        lines = list(CANVAS_TRACE)
+        lines[2] = lines[2].replace('"time": 16', '"time": 17')
 
-        divergence = replay(canvas.PROGRAM, lines)
+        assert replay(canvas.CANVAS, CANVAS_WIRE, lines) == Divergence(
+            line=3,
+            differed="view",
+            ours={"shader": {"time": 16}, "help": None},
+            trace={"shader": {"time": 17}, "help": None},
+        )
+
+    def it_holds_false_unequal_to_0(self):
+        lines = list(CANVAS_TRACE)
+        lines[0] = lines[0].replace('"time": 0', '"time": false')
+
+        divergence = replay(canvas.CANVAS, CANVAS_WIRE, lines)
 
         assert divergence is not None
-        assert (divergence.line, divergence.differed) == (8, "view")
+        assert (divergence.line, divergence.differed) == (1, "view")

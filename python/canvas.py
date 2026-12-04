@@ -1,18 +1,18 @@
 """The pausable shader canvas: four small parts, wired by hand into one program.
 
-Only the clock and the help hold state. The keymap and the shader are plain
-functions.
+Only the clock and the help hold state, so only they are machines. The keymap
+and the shader are a function and a record.
 """
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Literal, Never
 
-from tea import Cmd, Data, Msg, Program
-
-STEP_MS = 16  # one frame at about 60 Hz
+from tea import Frames, KeyDowns, Machine, Program, Subscription
 
 type Command = Literal["toggle", "resume", "step", "help"]
-type Bindings = dict[str, tuple[Command, str]]  # key -> (command, help text)
+type Bindings = Mapping[str, tuple[Command, str]]  # key -> (command, help text)
+type Lines = tuple[str, ...]
 
 BINDINGS: Bindings = {
     " ": ("toggle", "pause or run"),
@@ -22,112 +22,146 @@ BINDINGS: Bindings = {
 }
 
 
-def keydown(key: str) -> Msg:
-    """The message a key-down arrives as."""
-    return Msg("/keydown", key)
+@dataclass(frozen=True)
+class KeyDown:
+    """The canvas's one kind of message: a key went down."""
+
+    key: str
 
 
-# TODO: group each part's functions (`clock_*`, `help_*`) into one structure a
-# type checker checks, as `Program` groups a program's.
+@dataclass(frozen=True)
+class World:
+    """The canvas's level-input: the clock reading, in whole milliseconds."""
+
+    now: int
 
 
 # 1. The keymap: a raw key-down becomes a command, or nothing.
-def keymap(bindings: Bindings, msg: Msg) -> Command | None:
-    match msg:
-        case Msg("/keydown", str(key)) if key in bindings:
-            return bindings[key][0]
-        case _:
-            return None
+def keymap(bindings: Bindings, msg: KeyDown) -> Command | None:
+    binding = bindings.get(msg.key)
+    return None if binding is None else binding[0]
 
 
 # 2. The pausable clock: the only part that knows about pausing.
 @dataclass(frozen=True)
-class Clock:
+class ClockState:
     origin: int  # the world's reading at which this clock reads zero
     frozen: int | None  # None while running; else the world's reading it stopped at
 
 
-def clock_update(clock: Clock, command: Command, now: int) -> Clock:
-    match command, clock.frozen:
-        case "toggle", None:
-            return replace(clock, frozen=now)
-        case ("toggle" | "resume"), int(frozen):
-            return Clock(origin=clock.origin + now - frozen, frozen=None)
-        case "step", frozen:
-            return replace(clock, frozen=(now if frozen is None else frozen) + STEP_MS)
-        case _:
-            return clock
+@dataclass(frozen=True)
+class Clock(Machine[ClockState, Command, int, int]):
+    """Its edge-input is a command, its level-input the world's reading, and its
+    view the time it reads.
+    """
 
+    step_ms: int  # how far "step" moves it
 
-def clock_time(clock: Clock, now: int) -> int:
-    return (now if clock.frozen is None else clock.frozen) - clock.origin
+    def init(self, now: int) -> tuple[ClockState, Sequence[Never]]:
+        return ClockState(origin=now, frozen=now), ()  # paused, at zero
+
+    def update(
+        self, state: ClockState, command: Command, now: int
+    ) -> tuple[ClockState, Sequence[Never]]:
+        match command, state.frozen:
+            case "toggle", None:
+                return replace(state, frozen=now), ()
+            case (("toggle" | "resume"), int(frozen)):
+                return ClockState(origin=state.origin + now - frozen, frozen=None), ()
+            case "step", frozen:
+                frozen = now if frozen is None else frozen
+                return replace(state, frozen=frozen + self.step_ms), ()
+            case _:
+                return state, ()
+
+    def view(self, state: ClockState, now: int) -> int:
+        return (now if state.frozen is None else state.frozen) - state.origin
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
-def shader_view(time: int) -> Data:
-    return {"time": time}
+@dataclass(frozen=True)
+class Shader:
+    """The uniforms the shader draws from."""
+
+    time: int  # whole milliseconds
 
 
 # 4. The help: open or closed, and its lines come from the keybinds.
-def help_update(is_open: bool, command: Command) -> bool:
-    return not is_open if command == "help" else is_open
+@dataclass(frozen=True)
+class Help(Machine[bool, Command, None, Lines | None]):
+    """Its state is whether it is open. It reads no level-input."""
 
+    bindings: Bindings
 
-def help_view(is_open: bool, bindings: Bindings) -> Data:
-    if not is_open:
-        return None
-    return [
-        f"{'Space' if key == ' ' else key}  {text}"
-        for key, (_, text) in bindings.items()
-    ]
+    def init(self, level: None) -> tuple[bool, Sequence[Never]]:
+        return False, ()
+
+    def update(
+        self, state: bool, command: Command, level: None
+    ) -> tuple[bool, Sequence[Never]]:
+        return (not state if command == "help" else state), ()
+
+    def view(self, state: bool, level: None) -> Lines | None:
+        if state:
+            return tuple(
+                f"{'Space' if key == ' ' else key}  {text}"
+                for key, (_, text) in self.bindings.items()
+            )
+        else:
+            return None
 
 
 # The wiring, by hand: this is the whole outer program.
 @dataclass(frozen=True)
 class State:
-    clock: Clock
+    clock: ClockState
     help_open: bool
 
 
-def now(level: Data) -> int:
-    """The clock reading in a level-input `{"now": n}`, in whole milliseconds."""
-    match level:
-        case {"now": int(n)}:
-            return n
-        case _:
-            raise AssertionError(level)
+@dataclass(frozen=True)
+class View:
+    shader: Shader
+    help: Lines | None
 
 
-def update(state: State, msg: Msg, level: Data) -> tuple[State, list[Cmd]]:
-    command = keymap(BINDINGS, msg)
-    if command is None:
-        return state, []
-    clock = clock_update(state.clock, command, now(level))
-    return State(clock, help_update(state.help_open, command)), []
+@dataclass(frozen=True)
+class Canvas(Program[State, KeyDown, World, View]):
+    bindings: Bindings
+    clock: Clock
+    help: Help
+
+    def init(self, level: World) -> tuple[State, Sequence[Never]]:
+        clock, clock_out = self.clock.init(level.now)
+        help_open, help_out = self.help.init(None)
+        return State(clock, help_open), (*clock_out, *help_out)
+
+    def update(
+        self, state: State, msg: KeyDown, level: World
+    ) -> tuple[State, Sequence[Never]]:
+        command = keymap(self.bindings, msg)
+        if command is None:
+            return state, ()
+        else:
+            clock, clock_out = self.clock.update(state.clock, command, level.now)
+            help_open, help_out = self.help.update(state.help_open, command, None)
+            return State(clock, help_open), (*clock_out, *help_out)
+
+    def subscriptions(
+        self, state: State, level: World
+    ) -> Sequence[Subscription[KeyDown]]:
+        """Key-downs always. Frames while the clock runs: the time in `view`
+        moves only then.
+        """
+        if state.clock.frozen is None:
+            return (KeyDowns(KeyDown), Frames())
+        else:
+            return (KeyDowns(KeyDown),)
+
+    def view(self, state: State, level: World) -> View:
+        return View(
+            Shader(self.clock.view(state.clock, level.now)),
+            self.help.view(state.help_open, None),
+        )
 
 
-def subscriptions(state: State, level: Data) -> Data:
-    """Where messages come from, and how often `view` is re-read.
-
-    "keydown": always, the source of `/keydown` messages. "frames": while the
-    clock runs, re-read `view` at the display's rate; it sends no message.
-    """
-    if state.clock.frozen is None:
-        return ["keydown", "frames"]
-    else:
-        return ["keydown"]
-
-
-def view(state: State, level: Data) -> Data:
-    return {
-        "shader": shader_view(clock_time(state.clock, now(level))),
-        "help": help_view(state.help_open, BINDINGS),
-    }
-
-
-PROGRAM = Program(
-    init=(State(Clock(origin=0, frozen=0), help_open=False), []),  # paused at zero
-    update=update,
-    subscriptions=subscriptions,
-    view=view,
-)
+CANVAS = Canvas(BINDINGS, Clock(step_ms=16), Help(BINDINGS))  # 16: a frame at 60 Hz

@@ -3,50 +3,53 @@ it. Its numbered comments are that section's four rules.
 """
 
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
-from tea import Arrival, Data, Program, Reply, equal, start, step
+from tea import Arrival, Loop, Output, Program, Reply, Sample, Subscription, step
+from wire import Data
 
 type Answer = Callable[[Data], None]  # appends Reply(tag, outcome) to the queue
-type Interpreter = Callable[[Data, Answer], None]  # performs one request
-type Reconciler = Callable[[Data], None]  # puts a level-output's new value in place
 
 
-class Pump[State]:
-    """One `Loop`, a first-in-first-out queue of arrivals, an interpreter, and a
-    reconciler for each level-output.
+class Pump[State, Message, Level, View, Request]:
+    """One `Loop`, a first-in-first-out queue of arrivals and samples, an
+    interpreter, and a reconciler for each level-output.
 
-    The callbacks only append; the host calls `drain`. An interpreter receives
-    every request and tells the kinds apart itself.
+    Constructing a pump is how a program is registered with the runtime. It
+    wires no source of messages itself: the subscriptions reconciler starts and
+    stops the sources the program names. The callbacks only append; the host
+    calls `drain`.
     """
 
     def __init__(
         self,
-        program: Program[State],
-        sample_level: Callable[[], Data],
-        interpret: Interpreter,
-        reconcile_subscriptions: Reconciler,
-        reconcile_view: Reconciler,
+        program: Program[State, Message, Level, View, Request],
+        sample_level: Callable[[], Level],
+        interpret: Callable[[Request, Answer], None],
+        reconcile_subscriptions: Callable[[Sequence[Subscription[Message]]], None],
+        reconcile_view: Callable[[View], None],
     ):
         self.program = program
         self.sample_level = sample_level
         self.interpret = interpret
-        self.reconcilers = {
-            "subscriptions": reconcile_subscriptions,
-            "view": reconcile_view,
-        }
-        self.in_place: dict[str, Data] = {}  # what each reconciler last applied
-        self.loop = start(program)
-        self.queue: deque[Arrival] = deque([None])  # sends init's commands
+        self.reconcile_subscriptions = reconcile_subscriptions
+        self.reconcile_view = reconcile_view
+        self.in_place: Output[Request, Message, View] | None = None  # last applied
+        self.loop: Loop[State, Message] | None = None  # the first step starts it
+        self.queue: deque[Arrival[Message] | Sample] = deque([Sample()])
 
-    def append(self, arrival: Arrival) -> None:
+    def append(self, arrival: Arrival[Message]) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
         self.queue.append(arrival)
 
+    def sample(self) -> None:
+        """1. Ask for the level-outputs at a fresh level-input, as a frame does."""
+        self.queue.append(Sample())
+
     def drain(self) -> None:
-        """Step every arrival in the queue, in order, until it is empty."""
+        """Step everything in the queue, in order, until it is empty."""
         while self.queue:
-            # 2. One arrival at a time, with the level-input sampled once.
+            # 2. One at a time, with the level-input sampled once.
             arrival = self.queue.popleft()
             self.loop, output = step(
                 self.program, self.loop, arrival, self.sample_level()
@@ -57,14 +60,16 @@ class Pump[State]:
                 self.interpret(sent.request, self.answer_for(sent.tag))
 
             # 4. Between calls, reconcile each level-output that changed.
-            self.reconcile("subscriptions", output.subscriptions)
-            self.reconcile("view", output.view)
+            self.reconcile(output)
 
     def answer_for(self, tag: int) -> Answer:
         """An answer bound to `tag` now: a lambda in the loop would see the last."""
         return lambda outcome: self.append(Reply(tag, outcome))
 
-    def reconcile(self, name: str, latest: Data) -> None:
-        if name not in self.in_place or not equal(self.in_place[name], latest):
-            self.reconcilers[name](latest)
-            self.in_place[name] = latest
+    def reconcile(self, output: Output[Request, Message, View]) -> None:
+        last = self.in_place
+        if last is None or tuple(last.subscriptions) != tuple(output.subscriptions):
+            self.reconcile_subscriptions(output.subscriptions)
+        if last is None or last.view != output.view:
+            self.reconcile_view(output.view)
+        self.in_place = output

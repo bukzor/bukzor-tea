@@ -2,11 +2,13 @@
 
 [`../spec/README.md`][spec], implemented to be read beside it, in this order:
 
-- `tea.py`: data, a program, and the loop's `start` and `step`
+- `tea.py`: a program, the machine shape its stateful parts share, and the
+  loop's `step`
 - `canvas.py`, `ask.py`: the two example programs
+- `pump.py`: the pump, the impure caller of `step`
+- `wire.py`: data, and the one encoding between it and typed values
 - `replay.py`: the replay harness, which replays every trace under
   `spec/*/traces/` by the spec's procedure
-- `pump.py`: the pump, the impure caller of `step`
 
 The checks:
 
