@@ -327,11 +327,11 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     part of its own, so that the part that feeds the shader is
     handed a time and knows nothing of pausing. Parts wired by hand inside one
     program, as TEA_TREE composes them, are close to what was expected.
-  - ONE_CONCERN_PER_PART! (todo) <- PAUSE_PART: confining a concern that has
-    state to one part, so that the others are handed a value derived from it,
-    is advice to an author and no rule of the design. It is worth recording.
-    Where an author will read it is the coordinator's choice: the spec's canvas
-    page, where the clock is introduced.
+  - ONE_CONCERN_PER_PART! <- PAUSE_PART: confining a concern that has state to
+    one part, so that the others are handed a value derived from it, is advice
+    to an author and no rule of the design. It is worth recording, and this
+    claim is its record: it outlives any example that shows it. A guide for
+    authors, when there is one, takes it from here.
   - D4_IS_LEVEL_INPUT <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
     open question D4 (is a synchronous read like the clock a command with a
     reply, or something lighter) is this design's choice between a level-input
