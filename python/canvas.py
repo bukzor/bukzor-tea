@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType
 
-from tea import Frames, Key, KeyDowns, Machine, Next, Subscription
+import tea
 
 type Command = Literal["toggle", "resume", "step", "help"]
 Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms
@@ -18,7 +18,7 @@ type Lines = tuple[str, ...]
 
 @dataclass(frozen=True)
 class Binding:
-    key: Key
+    key: tea.Key
     command: Command
     help: str
 
@@ -26,10 +26,10 @@ class Binding:
 type Bindings = tuple[Binding, ...]
 
 BINDINGS: Bindings = (
-    Binding(Key(" "), "toggle", "pause or run"),
-    Binding(Key("r"), "resume", "run"),
-    Binding(Key("."), "step", "one frame on, paused"),
-    Binding(Key("?"), "help", "this help"),
+    Binding(tea.Key(" "), "toggle", "pause or run"),
+    Binding(tea.Key("r"), "resume", "run"),
+    Binding(tea.Key("."), "step", "one frame on, paused"),
+    Binding(tea.Key("?"), "help", "this help"),
 )
 
 
@@ -37,7 +37,7 @@ BINDINGS: Bindings = (
 class KeyDown:
     """The canvas's one kind of message: a key went down."""
 
-    key: Key
+    key: tea.Key
 
 
 @dataclass(frozen=True)
@@ -60,19 +60,19 @@ class ClockState:
 
 
 @dataclass(frozen=True)
-class Clock(Machine[ClockState, Command, Instant, Duration]):
+class Clock(tea.Machine[ClockState, Command, Instant, Duration]):
     """Its edge-input is a command, its level-input the world's reading, and its
     view the time it reads.
     """
 
     step_ms: Duration  # how far "step" moves it
 
-    def init(self, now: Instant) -> Next[ClockState]:
+    def init(self, now: Instant) -> tea.Next[ClockState]:
         return ClockState(origin=now, frozen=now), ()  # paused, at zero
 
     def update(
         self, state: ClockState, command: Command, now: Instant
-    ) -> Next[ClockState]:
+    ) -> tea.Next[ClockState]:
         match command, state.frozen:
             case "toggle", None:
                 return replace(state, frozen=now), ()
@@ -90,9 +90,9 @@ class Clock(Machine[ClockState, Command, Instant, Duration]):
     def view(self, state: ClockState, now: Instant) -> Duration:
         return Duration((now if state.frozen is None else state.frozen) - state.origin)
 
-    def subscriptions(self, state: ClockState, now: Instant) -> Sequence[Frames]:
+    def subscriptions(self, state: ClockState, now: Instant) -> Sequence[tea.Frames]:
         """Frames while it runs: only then does its view move."""
-        return (Frames(),) if state.frozen is None else ()
+        return (tea.Frames(),) if state.frozen is None else ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -108,17 +108,17 @@ type HelpState = Literal["open", "closed"]
 
 
 @dataclass(frozen=True)
-class Help(Machine[HelpState, Command, None, Lines | None]):
+class Help(tea.Machine[HelpState, Command, None, Lines | None]):
     """It reads no level-input."""
 
     bindings: Bindings
 
-    def init(self, level: None) -> Next[HelpState]:
+    def init(self, level: None) -> tea.Next[HelpState]:
         return "closed", ()
 
     def update(
         self, state: HelpState, command: Command, level: None
-    ) -> Next[HelpState]:
+    ) -> tea.Next[HelpState]:
         match command, state:
             case "help", "open":
                 return "closed", ()
@@ -153,17 +153,17 @@ class View:
 
 
 @dataclass(frozen=True)
-class Canvas(Machine[State, KeyDown, World, View]):
+class Canvas(tea.Machine[State, KeyDown, World, View]):
     bindings: Bindings
     clock: Clock
     help: Help
 
-    def init(self, level: World) -> Next[State]:
+    def init(self, level: World) -> tea.Next[State]:
         clock, clock_out = self.clock.init(level.now)
         help, help_out = self.help.init(None)
         return State(clock, help), (*clock_out, *help_out)
 
-    def update(self, state: State, msg: KeyDown, level: World) -> Next[State]:
+    def update(self, state: State, msg: KeyDown, level: World) -> tea.Next[State]:
         command = keymap(self.bindings, msg)
         if command is None:
             return state, ()
@@ -174,10 +174,10 @@ class Canvas(Machine[State, KeyDown, World, View]):
 
     def subscriptions(
         self, state: State, level: World
-    ) -> Sequence[Subscription[KeyDown]]:
+    ) -> Sequence[tea.Subscription[KeyDown]]:
         """Key-downs always, and whatever the clock and the help demand."""
         return (
-            KeyDowns(KeyDown),
+            tea.KeyDowns(KeyDown),
             *self.clock.subscriptions(state.clock, level.now),
             *self.help.subscriptions(state.help, None),
         )

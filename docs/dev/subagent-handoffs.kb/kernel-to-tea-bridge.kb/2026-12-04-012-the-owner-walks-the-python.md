@@ -108,6 +108,10 @@ the replay tests on stale traces.
   `Request` defaults to `Never` on all three; pyright still cannot solve it
   from a `Never` output, so a host of a program that sends nothing names the
   pump's type (`pump_test.py`). The wire is unchanged.
+- The owner is reporting the pyright behavior upstream
+  (`trash/never_output_repro/issue`), and said to work around it meanwhile.
+- Ruled: `canvas.py` reads `import tea` and `tea.Machine`; I did `ask.py`
+  the same, so the two examples read alike.
 
 ## Open Questions
 
