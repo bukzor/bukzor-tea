@@ -5,6 +5,13 @@ takes four commands from the keyboard. They are the commands that `keys.ts` of
 `my-own-shadertoy` already turns a key-down into, before it stops at a
 `run(command)` with no body.
 
+> [!TODO] The owner's ruling of 2026-12-04, sensatim: restate this page as
+> [`python/canvas.py`][py] now has it. The keymap is inside the program, which
+> takes a raw key-down and makes the command itself. Pausing is confined to a
+> clock part, and the part that feeds the shader is handed a time. The help
+> lines come out of `view`, computed from the keybinds as data. The traces, the
+> Lean and the TypeScript follow.
+
 ## Ports
 
 | Port            | Kind         | Values                                                  |
@@ -99,4 +106,5 @@ columns show the state after the line's `update`, `S` is `subscriptions`, and
 | 12   | `step`   | 10030 | 9944     | 10046    | True   | `[]`         | 102         | frozen = 10030 + 16, less 9944    |
 | 13   | `help`   | 10040 | 9944     | 10046    | False  | `[]`         | 102         | help closes                       |
 
+[py]: ../../python/canvas.py
 [trace]: traces/hand-written.jsonl

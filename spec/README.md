@@ -31,6 +31,10 @@ type Data = None | bool | int | str | list[Data] | dict[str, Data]
 - A program's state is not data. It is any value the host language can hold; it
   never crosses a port and never appears in a trace.
 
+> [!TODO] The owner's ruling of 2026-12-04, sensatim: whole numbers only binds
+> traces and conformance. Whether an end-user's program may carry a fraction is
+> undetermined. Narrow "Data holds no float" to say so.
+
 ## A program
 
 ```python
@@ -76,6 +80,32 @@ Model is `State`.
   failure included. Request and response is nothing more than this pair. An
   interpreter is trusted, as an adapter is, to answer with a value the reply
   route accepts.
+
+> [!TODO] The owner's ruling of 2026-12-04, sensatim: `init` does not guess. It
+> is given the level-input, as `update` and the views are, so it can start from
+> what the world is. `start` and the first `step` change with it.
+
+> [!TODO] The owner's ruling of 2026-12-04, sensatim: a route is, today, the
+> name of a kind of message, and nothing more. No program, trace or test has a
+> route of two segments, so the segment grammar goes until machines are nested
+> by declaration. A binding gives a program's author a checked type per kind of
+> message, and the name as a string exists only on the wire. When nesting is
+> built, a path is a sequence of such names, one per level, added by the wiring
+> and not written by the author: a sequence, not one string with slashes.
+
+> [!TODO] The owner's reading of 2026-12-04, sensatim: `subscriptions` defines
+> where a program's messages come from. State the rule: every source of
+> messages is named by an output of the program, a subscription for an outside
+> source and a command's `reply` for an outcome. No adapter is wired that the
+> program did not ask for, a key adapter included. Say what a subscription that
+> re-reads the views asks for (`"frames"`), beside one whose source sends
+> messages (`"keydown"`, or a tick every 20 ms on a named route), and that a
+> subscription may carry parameters.
+
+> [!TODO] The owner's rulings of 2026-12-04, sensatim, on the Python beside
+> this spec: a program is a frozen dataclass that implements an interface a
+> type checker checks; a part of a program that has state groups its functions
+> the same way; and no bare `str` or `dict` stands where a checked type could.
 
 ## The loop
 
@@ -133,6 +163,10 @@ def step(program, loop, arrival: Arrival, level: Data) -> tuple[Loop[State], Out
    same order. `unsent` becomes empty.
 4. View. `subscriptions` is `program.subscriptions(state, level)` and `view` is
    `program.view(state, level)`, from step 2's `state` and this call's `level`.
+
+> [!TODO] Agent-authored 2026-12-04, vetoable: `None` is not an arrival, since
+> nothing arrived. It is a sample: a reader of the level-outputs asking for
+> them at the current level-input. Rename it here and in the pump.
 
 It returns the new `Loop` and the `Output`. What follows from the order:
 

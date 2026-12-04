@@ -30,6 +30,11 @@ def equal(a: Data, b: Data) -> bool:
 # ## A program
 
 
+# TODO: a route is the name of a kind of message, and nothing more: no route
+# here has two segments. A program should name its messages with something a
+# type checker checks (a frozen dataclass per kind, say), with the string only
+# on the wire. `Cmd.reply` names a kind of message too. When machines are
+# nested by declaration, a path is a `tuple` of such names, added by the wiring.
 @dataclass(frozen=True)
 class Msg:
     """An edge-input: `value`, entering the program at `route`, such as "/key"."""
@@ -50,6 +55,12 @@ class Cmd:
     reply: str | None
 
 
+# TODO: make `Program` an interface that a frozen dataclass implements, with
+# `update`, `subscriptions` and `view` as methods and a program's constants
+# (the canvas's keybinds) as fields. `init` then takes the level-input.
+# TODO: a typing pass over this package: no bare `str` or `dict` where a
+# checked type could stand (routes, subscriptions, the level-input, `Data`
+# that a program narrows).
 @dataclass(frozen=True)
 class Program[State]:
     """The four parts of TEA. The last argument of each function is the

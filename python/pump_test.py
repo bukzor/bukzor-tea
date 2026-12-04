@@ -4,8 +4,8 @@ from pump import Answer, Pump
 from tea import Data, Dispatch, Msg
 
 
-def key(command: str) -> Dispatch:
-    return Dispatch(Msg("/key", command))
+def key(key: str) -> Dispatch:
+    return Dispatch(canvas.keydown(key))
 
 
 class DescribePump:
@@ -25,23 +25,23 @@ class DescribePump:
             reconcile_view=drawn.append,
         )
         pump.drain()
-        pump.append(key("resume"))
+        pump.append(key("r"))
         pump.drain()
         clock = 5016
         pump.append(None)  # a frame
         pump.drain()
         clock = 5040
-        pump.append(key("toggle"))
+        pump.append(key(" "))
         pump.drain()
         clock = 9000
         pump.append(None)
         pump.drain()
 
-        assert frames == [[], ["frames"], []]
+        assert frames == [["keydown"], ["keydown", "frames"], ["keydown"]]
         assert drawn == [
-            {"time": 0, "help": False},
-            {"time": 16, "help": False},
-            {"time": 40, "help": False},
+            {"shader": {"time": 0}, "help": None},
+            {"shader": {"time": 16}, "help": None},
+            {"shader": {"time": 40}, "help": None},
         ]
 
     def it_runs_the_asker_with_an_interpreter_that_answers_at_once(self):
