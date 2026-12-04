@@ -61,6 +61,20 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 - [x] Wave 3: [the canvas example][w3] in TypeScript on a real page (key-down,
       frame loop, a drawn canvas), and a page of prose mapping it onto
       `my-own-shadertoy`'s `apps/bukzor-shadertoy/src/pages/canvas/keys.ts`.
+- [ ] Wave 4: the owner's review of 2026-12-04, carried into the Python first,
+      since Python is what the owner reads. [The Python follows the
+      review][w4p]; then counter-plus-HTTP in Python, with the size comparison
+      against Elm's. Beside them, [the ledger takes the owner's answers][w4l].
+      The wave closes on the owner walking the Python, with a session of their
+      own.
+- [ ] Wave 5: the spec's prose and its hand-written traces follow the Python.
+      The kernel session reviews the change against the Lean.
+- [ ] Wave 6, in parallel: the Lean follows and regenerates the traces; the
+      TypeScript binding and its page follow.
+- [ ] Wave 7: the owner walks the pump and the trace format, the rest of wave
+      1's review, with a session of their own.
+
+What the review leaves owed, site by site, is `/.claude/todo.md`.
 
 ## Success criteria
 
@@ -79,3 +93,5 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 [w3]: kernel-to-tea-bridge.kb/2026-12-02-007-canvas-page.md
 [w2c]: kernel-to-tea-bridge.kb/2026-12-02-008-lean-loop-laws.md
 [w2d]: kernel-to-tea-bridge.kb/2026-12-02-009-lean-trace-exporter.md
+[w4p]: kernel-to-tea-bridge.kb/2026-12-04-010-python-follows-the-review.md
+[w4l]: kernel-to-tea-bridge.kb/2026-12-04-011-ledger-takes-the-owners-answers.md
