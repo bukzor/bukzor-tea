@@ -17,8 +17,8 @@ from typing import Never
 
 import ask
 import canvas
-from tea import Arrival, Cmd, Dispatch, Kind, Machine, Reply, Sample, step
-from wire import Data, as_data, decode, encode, encode_kind, equal
+from tea.tea import Arrival, Cmd, Dispatch, Kind, Machine, Reply, Sample, step
+from tea.wire import Data, as_data, decode, encode, encode_kind, equal
 
 SPEC = Path(__file__).parent.parent / "spec"
 

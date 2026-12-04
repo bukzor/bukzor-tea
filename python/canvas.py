@@ -8,8 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType
 
-import browser
-import tea
+from tea import browser, tea
 
 type Command = Literal["toggle", "resume", "step", "help"]
 Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms

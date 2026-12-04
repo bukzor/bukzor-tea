@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Never, NewType
 
-import tea
+from . import tea
 
 
 @dataclass(frozen=True)

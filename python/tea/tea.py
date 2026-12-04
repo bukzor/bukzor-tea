@@ -9,7 +9,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Never, Protocol
 
-from wire import Data, decode
+from .wire import Data, decode
 
 # ## A program
 

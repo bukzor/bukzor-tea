@@ -70,6 +70,8 @@ the replay tests on stale traces.
 - [~] Walk `canvas.py`, the owner's reference, first, then `tea.py`, `wire.py`,
       `ask.py`, `pump.py`
 - [ ] Final report; `status: done`; postbox
+- [ ] Session end: commit `~/.claude/reference.kb/python/style.md` in the
+      dotfiles repo (held there till session end, by its rule)
 
 ## Decisions
 
@@ -119,6 +121,13 @@ the replay tests on stale traces.
   type). Mine, vetoable: a flat `browser.py`, since `tea.browser` needs `tea`
   as a package with code in `__init__.py`; `Inbox` stays in `tea`, the one
   source every host has. The wire is unchanged.
+- Ruled: "where you want a package/__init__.py to export things, instead put
+  the exported symbols into package/package.py, such that `import tea` becomes
+  `from tea import tea`". The package is `python/tea/`: `tea.py`,
+  `browser.py`, and, mine, `wire.py` and `pump.py`, since the core imports
+  `wire` and a package cannot lean on a loose module. `__init__.py` is empty.
+  The examples, `replay.py` and the tests stay outside, as its users. The
+  ruling is in `~/.claude/reference.kb/python/style.md` too.
 
 ## Open Questions
 
@@ -127,6 +136,8 @@ the replay tests on stale traces.
   survives as "a part's demand goes to its parent; only the registered
   program's reaches the world". The composition law (translated superset,
   less what the parent meets) is a candidate claim and a Lean law for rung 3.
+- For the coordinator: `docs/dev/unruled.kb/01-read-the-spec.md` links
+  `python/tea.py`, which is now `python/tea/tea.py`.
 
 ## Final report
 

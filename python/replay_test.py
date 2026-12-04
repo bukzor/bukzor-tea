@@ -6,7 +6,7 @@ import pytest
 import ask
 import canvas
 from replay import SPEC, Divergence, Wire, ask_level, canvas_level, replay, replay_file
-from wire import Data
+from tea.wire import Data
 
 TRACES = sorted(SPEC.glob("*/traces/*.jsonl"))
 

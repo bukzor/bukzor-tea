@@ -5,7 +5,7 @@ each number it is given, and totals the answers. Its state is the total.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-import tea
+from tea import tea
 
 
 @dataclass(frozen=True)

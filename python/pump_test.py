@@ -2,10 +2,10 @@ from collections.abc import Sequence
 
 import ask
 import canvas
-from browser import Frames, Key, KeyDowns
-from pump import Answer, Pump
-from tea import Dispatch, Inbox, Subscription
-from wire import Data, decode
+from tea.browser import Frames, Key, KeyDowns
+from tea.pump import Answer, Pump
+from tea.tea import Dispatch, Inbox, Subscription
+from tea.wire import Data, decode
 
 
 class Sources[Message]:
