@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from tea import tea
+from tea.sources import sources
 
 
 @dataclass(frozen=True)
@@ -64,8 +65,8 @@ class Asker(tea.Machine[int, Message, None, View, tea.Cmd[Request, Message]]):
 
     def subscriptions(
         self, total: int, level: None
-    ) -> Sequence[tea.Subscription[Message]]:
-        return (tea.Inbox(Ask),)
+    ) -> Sequence[sources.Subscription[Message]]:
+        return (sources.Inbox(Ask),)
 
     def view(self, total: int, level: None) -> View:
         return View(total)

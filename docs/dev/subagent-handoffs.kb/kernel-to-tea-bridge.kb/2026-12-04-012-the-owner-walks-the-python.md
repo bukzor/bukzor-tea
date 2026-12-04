@@ -128,6 +128,10 @@ the replay tests on stale traces.
   `wire` and a package cannot lean on a loose module. `__init__.py` is empty.
   The examples, `replay.py` and the tests stay outside, as its users. The
   ruling is in `~/.claude/reference.kb/python/style.md` too.
+- Ruled: sources are `tea.sources`: the base `Subscription` and `Inbox` in
+  `tea/sources/sources.py` (the owner's `tea.source`, put under the package
+  rule instead, and okayed), each arena beside it (`browser.py`). `Kind` moved
+  to `wire.py`, which breaks the import cycle `tea` <-> `sources`.
 
 ## Open Questions
 

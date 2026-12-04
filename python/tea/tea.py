@@ -1,22 +1,18 @@
 """A TEA program and its loop, as `spec/README.md` states them, in its order.
 
 Data, and the encoding between it and typed values, are in `wire.py`. The pump,
-the impure caller of `step`, is in `pump.py`. The sources a browser host offers
-are in `browser.py`.
+the impure caller of `step`, is in `pump.py`. What a subscription names, a
+source of messages, is in `sources/`.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Never, Protocol
 
-from .wire import Data, decode
+from .sources.sources import Subscription
+from .wire import Data, Kind, decode
 
 # ## A program
-
-type Kind[M] = Callable[..., M]
-"""A kind of message: a frozen dataclass of at most one field, whose value it
-carries. Its name, as a string, exists only on the wire.
-"""
 
 
 @dataclass(frozen=True)
@@ -29,23 +25,6 @@ class Cmd[Request, Message]:
 
     request: Request
     reply: Kind[Message] | None = None
-
-
-class Subscription[Message]:
-    """A source of messages a machine wants kept running. Each arena's host
-    defines the kinds it offers (`browser.py`), as frozen dataclasses: the loop
-    only compares them, and the wire names each by its class. A source that sends
-    messages names the kind they arrive as.
-    """
-
-
-@dataclass(frozen=True)
-class Inbox[Message](Subscription[Message]):
-    """Messages of the kind `send`, from whatever outside source the host wires
-    to it.
-    """
-
-    send: Kind[Message]
 
 
 type Next[State, Out = Never] = tuple[State, Sequence[Out]]

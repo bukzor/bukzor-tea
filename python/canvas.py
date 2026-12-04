@@ -8,7 +8,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType
 
-from tea import browser, tea
+from tea import tea
+from tea.sources import browser, sources
 
 type Command = Literal["toggle", "resume", "step", "help"]
 Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms
@@ -176,7 +177,7 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
 
     def subscriptions(
         self, state: State, level: World
-    ) -> Sequence[tea.Subscription[KeyDown]]:
+    ) -> Sequence[sources.Subscription[KeyDown]]:
         """Key-downs always, and whatever the clock and the help demand."""
         return (
             browser.KeyDowns(KeyDown),

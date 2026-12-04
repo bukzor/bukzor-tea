@@ -7,7 +7,9 @@
 - `canvas.py`, `ask.py`: the two example programs, which use the package as
   `from tea import tea`
 - `tea/pump.py`: the pump, the impure caller of `step`
-- `tea/browser.py`: the sources of messages a browser host offers
+- `tea/sources/sources.py`: what a subscription names, a source of messages,
+  and `Inbox`, the one every host has; `tea/sources/browser.py`: those a
+  browser host offers
 - `tea/wire.py`: data, and the one encoding between it and typed values
 - `replay.py`: the replay harness, which replays every trace under
   `spec/*/traces/` by the spec's procedure

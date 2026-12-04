@@ -2,9 +2,10 @@ from collections.abc import Sequence
 
 import ask
 import canvas
-from tea.browser import Frames, Key, KeyDowns
 from tea.pump import Answer, Pump
-from tea.tea import Dispatch, Inbox, Subscription
+from tea.sources.browser import Frames, Key, KeyDowns
+from tea.sources.sources import Inbox, Subscription
+from tea.tea import Dispatch
 from tea.wire import Data, decode
 
 

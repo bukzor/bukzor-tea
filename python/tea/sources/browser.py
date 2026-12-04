@@ -6,11 +6,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Never, NewType
 
-from . import tea
+from . import sources
 
 
 @dataclass(frozen=True)
-class Frames(tea.Subscription[Never]):
+class Frames(sources.Subscription[Never]):
     """Re-read the views at the display's rate. Its source sends no message."""
 
 
@@ -18,7 +18,7 @@ Key = NewType("Key", str)  # a key's name, as the browser reports it: " ", "r"
 
 
 @dataclass(frozen=True)
-class KeyDowns[Message](tea.Subscription[Message]):
+class KeyDowns[Message](sources.Subscription[Message]):
     """Each key-down, as `send(key)`."""
 
     send: Callable[[Key], Message]

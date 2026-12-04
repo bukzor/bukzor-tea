@@ -6,7 +6,8 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from typing import Never
 
-from .tea import Arrival, Cmd, Loop, Machine, Output, Reply, Sample, Subscription, step
+from .sources.sources import Subscription
+from .tea import Arrival, Cmd, Loop, Machine, Output, Reply, Sample, step
 from .wire import Data
 
 type Answer = Callable[[Data], None]  # appends Reply(tag, outcome) to the queue

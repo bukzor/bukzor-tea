@@ -11,6 +11,11 @@ from typing import TypeIs
 
 type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
+type Kind[M] = Callable[..., M]
+"""A kind of message: a frozen dataclass of at most one field, whose value it
+carries. Its name, as a string, exists only on the wire.
+"""
+
 
 def equal(a: Data, b: Data) -> bool:
     """The spec's equality of data, which is not Python's `==`.
@@ -72,7 +77,7 @@ def encode_kind(value: object) -> Data:
     return {name: payload(value)} if fields(value) else name
 
 
-def decode[T](kind: Callable[..., T], value: Data) -> T:
+def decode[T](kind: Kind[T], value: Data) -> T:
     """The value of `kind` that carries `value`, checked: `kind` is a frozen
     dataclass of at most one field, and that field's type is `value`'s own.
     """
