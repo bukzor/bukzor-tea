@@ -64,9 +64,9 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 - [ ] Wave 4: the owner's review of 2026-12-04, carried into the Python first,
       since Python is what the owner reads. [The Python follows the
       review][w4p]; then counter-plus-HTTP in Python, with the size comparison
-      against Elm's. Beside them, [the ledger takes the owner's answers][w4l].
-      The wave closes on the owner walking the Python, with a session of their
-      own.
+      against Elm's. Beside them, [the ledger takes the owner's answers][w4l]
+      (done). The wave closes on the owner walking the Python, with a session of
+      their own; that walk also takes the ledger unit's two open questions.
 - [ ] Wave 5: the spec's prose and its hand-written traces follow the Python.
       The kernel session reviews the change against the Lean.
 - [ ] Wave 6, in parallel: the Lean follows and regenerates the traces; the
