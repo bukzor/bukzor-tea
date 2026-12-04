@@ -536,8 +536,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       for D-004 and D-005. Evidence it is cheap: `Mealy/Semantics.lean`,
       `Mealy/Laws.lean` and the congruence proofs never enumerate a type
       (KERNEL_LAWS_GENERIC), so they should port unchanged. Not tried.
-    - BASIS_SEMANTIC_LAYER+ <- KERNEL_LAWS_GENERIC KERNEL_EQUIV KERNEL_NONDET
-      TEA_SUBSUMED: chosen; proposed by the kernel's agent. A plain record (a
+    - BASIS_SEMANTIC_LAYER! <- KERNEL_LAWS_GENERIC KERNEL_EQUIV KERNEL_NONDET
+      TEA_SUBSUMED: chosen; proposed by the kernel's agent, and accepted by the
+      owner in the kernel session on 2026-12-04: "Accepted". A plain record (a
       state type, an initial state and a step function over arbitrary types)
       sits beneath the kernel's syntax. Trace equivalence, bisimulation,
       congruence and the laws are stated once, on the record, and the kernel's

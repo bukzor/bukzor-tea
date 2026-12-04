@@ -17,6 +17,13 @@ as its first use. The design is one claim ledger,
 > [!@bukzor] 2026-12-03, sensatim: the ledger's writer may amend a `!` claim to
 > match what the owner now means (a retcon), keeping the owner's sense.
 
+> [!@bukzor] 2026-12-04: "agents write to claims where they have authority, and
+> notify the coordinator if/as necessary"
+
+> [!DRAFT] agent-authored 2026-12-04, vetoable: so a ruling is recorded by the
+> agent that hears it. Where it lands on a claim another agent writes, that
+> writer records it on the hearer's word, and the owner is not asked twice.
+
 The coordinator directs them as the owner would, by
 `docs/dev/subagent-handoffs.kb/owner-modus-operandi.md`.
 
