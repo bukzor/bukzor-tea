@@ -191,7 +191,6 @@ All entries so far date from 2026-12-02. The code builds on Lean 4.36.0 and
 - **Why:** What "cheaper" means belongs to a target (gates and bits, table size,
   branch count). Fixing one measure in the kernel would overfit it to that
   target, against the ruling recorded on D-014.
-- **Answers:** O-005.
 
 ## D-016 `dropDeadReg` checks each register with `decEq`
 
