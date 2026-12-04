@@ -77,9 +77,10 @@ class Clock(Machine[ClockState, Command, Instant, Duration]):
             case "toggle", None:
                 return replace(state, frozen=now), ()
             case (("toggle" | "resume"), int(frozen)):
-                return ClockState(
-                    Instant(state.origin + (now - frozen)), frozen=None
-                ), ()
+                return (
+                    ClockState(Instant(state.origin + (now - frozen)), frozen=None),
+                    (),
+                )
             case "step", frozen:
                 frozen = now if frozen is None else frozen
                 return replace(state, frozen=Instant(frozen + self.step_ms)), ()
@@ -92,27 +93,38 @@ class Clock(Machine[ClockState, Command, Instant, Duration]):
 
 # 3. The shader: it is given a time, and has never heard of pausing.
 @dataclass(frozen=True)
-class Shader:
+class ShaderUniforms:
     """The uniforms the shader draws from."""
 
     time: Duration
 
 
 # 4. The help: open or closed, and its lines come from the keybinds.
+type HelpState = Literal["open", "closed"]
+
+
 @dataclass(frozen=True)
-class Help(Machine[bool, Command, None, Lines | None]):
-    """Its state is whether it is open. It reads no level-input."""
+class Help(Machine[HelpState, Command, None, Lines | None]):
+    """It reads no level-input."""
 
     bindings: Bindings
 
-    def init(self, level: None) -> Next[bool]:
-        return False, ()
+    def init(self, level: None) -> Next[HelpState]:
+        return "closed", ()
 
-    def update(self, state: bool, command: Command, level: None) -> Next[bool]:
-        return (not state if command == "help" else state), ()
+    def update(
+        self, state: HelpState, command: Command, level: None
+    ) -> Next[HelpState]:
+        match command, state:
+            case "help", "open":
+                return "closed", ()
+            case "help", "closed":
+                return "open", ()
+            case _:
+                return state, ()
 
-    def view(self, state: bool, level: None) -> Lines | None:
-        if state:
+    def view(self, state: HelpState, level: None) -> Lines | None:
+        if state == "open":
             return tuple(
                 f"{'Space' if b.key == ' ' else b.key}  {b.help}" for b in self.bindings
             )
@@ -124,12 +136,12 @@ class Help(Machine[bool, Command, None, Lines | None]):
 @dataclass(frozen=True)
 class State:
     clock: ClockState
-    help_open: bool
+    help: HelpState
 
 
 @dataclass(frozen=True)
 class View:
-    shader: Shader
+    shader: ShaderUniforms
     help: Lines | None
 
 
@@ -141,8 +153,8 @@ class Canvas(Program[State, KeyDown, World, View]):
 
     def init(self, level: World) -> Next[State]:
         clock, clock_out = self.clock.init(level.now)
-        help_open, help_out = self.help.init(None)
-        return State(clock, help_open), (*clock_out, *help_out)
+        help, help_out = self.help.init(None)
+        return State(clock, help), (*clock_out, *help_out)
 
     def update(self, state: State, msg: KeyDown, level: World) -> Next[State]:
         command = keymap(self.bindings, msg)
@@ -150,8 +162,8 @@ class Canvas(Program[State, KeyDown, World, View]):
             return state, ()
         else:
             clock, clock_out = self.clock.update(state.clock, command, level.now)
-            help_open, help_out = self.help.update(state.help_open, command, None)
-            return State(clock, help_open), (*clock_out, *help_out)
+            help, help_out = self.help.update(state.help, command, None)
+            return State(clock, help), (*clock_out, *help_out)
 
     def subscriptions(
         self, state: State, level: World
@@ -166,8 +178,8 @@ class Canvas(Program[State, KeyDown, World, View]):
 
     def view(self, state: State, level: World) -> View:
         return View(
-            Shader(self.clock.view(state.clock, level.now)),
-            self.help.view(state.help_open, None),
+            ShaderUniforms(self.clock.view(state.clock, level.now)),
+            self.help.view(state.help, None),
         )
 
 

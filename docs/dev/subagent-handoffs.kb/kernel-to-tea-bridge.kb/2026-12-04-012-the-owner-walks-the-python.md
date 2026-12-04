@@ -86,6 +86,9 @@ the replay tests on stale traces.
   not, maybe never"); a shorthand for it would be an ergonomics layer, decided
   after more usage, now a `# TODO` on `Machine`. Asked for less noise, the
   return type is the alias `Next[State, Out = Never]`.
+- Ruled: the clock, shader and help "look good". On the owner's nits, both
+  taken: `Shader` is `ShaderUniforms`, and the help's state is `HelpState =
+  Literal["open", "closed"]`, not `bool`. The wire is unchanged.
 
 ## Open Questions
 
