@@ -53,7 +53,7 @@ def keymap(bindings: Bindings, key: browser.Key) -> Action | None:
 @dataclass(frozen=True)
 class ClockState:
     origin: host.Instant  # the world's reading at which this clock reads zero
-    # None while running; else the world's reading it stopped at
+    # None while running; else the world reading whose time the paused clock shows
     frozen: host.Instant | None
 
 

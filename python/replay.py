@@ -1,8 +1,8 @@
 """Replay trace files by the procedure of `spec/README.md`, "Replaying a trace".
 
-usage: uv run python replay.py [TRACE.jsonl...]
+usage: uv run python replay.py
 
-With no arguments it replays every file under `spec/*/traces/`. A trace's
+It replays every file under `spec/*/traces/`. A trace's
 program is the one its directory names. Prints `path: ok` for each trace that
 replays exactly, and for the first one that does not, the spec's report, then
 exits 1.
@@ -91,7 +91,7 @@ def encode_tagged(value: object) -> Data:
 
 
 def as_data(value: object) -> Data:
-    """`value`, a parsed JSON value, checked to be data: no float anywhere."""
+    """`value`, a parsed JSON value, typed as data; a float is refused."""
     if value is None or isinstance(value, bool | int | str):
         return value
     elif is_sequence(value):
@@ -125,7 +125,7 @@ def parse_edge_in(
             raise AssertionError(data)
 
 
-def canvas_level(level: Data) -> canvas.World:
+def parse_canvas_level(level: Data) -> canvas.World:
     match level:
         case {"now": int(now)}:
             return canvas.World(host.Instant(now))
@@ -133,7 +133,7 @@ def canvas_level(level: Data) -> canvas.World:
             raise AssertionError(level)
 
 
-def ask_level(level: Data) -> None:
+def parse_ask_level(level: Data) -> None:
     assert level is None, level
 
 
@@ -185,7 +185,7 @@ def parse_record(line: str) -> Record:
 
 def replay[State, Message, LevelInput, View, Command: host.Command[object] = Never](
     program: Machine[State, Message, LevelInput, View, Command],
-    level_of: Callable[[Data], LevelInput],
+    parse_level: Callable[[Data], LevelInput],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
@@ -199,7 +199,7 @@ def replay[State, Message, LevelInput, View, Command: host.Command[object] = Nev
             program,
             loop_state,
             parse_edge_in(r.edge_in, subscriptions),
-            level_of(r.level_in),
+            parse_level(r.level_in),
         )
         subscriptions = out.subscriptions
         edge_out: Data = [
@@ -226,16 +226,15 @@ def replay_file(path: Path) -> Divergence | None:
     lines = path.read_text(encoding="utf-8").splitlines()
     match path.parent.parent.name:
         case "canvas":
-            return replay(canvas.CANVAS, canvas_level, lines)
+            return replay(canvas.CANVAS, parse_canvas_level, lines)
         case "ask":
-            return replay(ask.ASKER, ask_level, lines)
+            return replay(ask.ASKER, parse_ask_level, lines)
         case name:
             raise AssertionError(name, path)
 
 
 def main() -> int:
-    paths = [Path(arg) for arg in sys.argv[1:]] or sorted(SPEC.glob("*/traces/*.jsonl"))
-    for path in paths:
+    for path in sorted(SPEC.glob("*/traces/*.jsonl")):
         divergence = replay_file(path)
         if divergence is None:
             print(f"{path}: ok")

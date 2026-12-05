@@ -5,14 +5,21 @@ import pytest
 
 import ask
 import canvas
-from replay import SPEC, Divergence, ask_level, canvas_level, replay, replay_file
+from replay import (
+    SPEC,
+    Divergence,
+    parse_ask_level,
+    parse_canvas_level,
+    replay,
+    replay_file,
+)
 from tea.host import Data
 
 TRACES = sorted(SPEC.glob("*/traces/*.jsonl"))
 
 
 def line(edge_in: Data, level_in: Data, edge_out: Data, subs: Data, view: Data) -> str:
-    """One line of a trace, in the wire this package reads and writes."""
+    """One line of a trace, in the wire this package reads."""
     level_out: Data = {"subscriptions": subs, "view": view}
     return json.dumps(
         {
@@ -83,26 +90,26 @@ class DescribeReplay:
         assert replay_file(path) is None
 
     def it_replays_a_trace_of_each_program(self):
-        assert replay(canvas.CANVAS, canvas_level, CANVAS_TRACE) is None
-        assert replay(ask.ASKER, ask_level, ASK_TRACE) is None
+        assert replay(canvas.CANVAS, parse_canvas_level, CANVAS_TRACE) is None
+        assert replay(ask.ASKER, parse_ask_level, ASK_TRACE) is None
 
     def it_refuses_an_outcome_its_command_is_not_answered_with(self):
         lines = [*ASK_TRACE[:2], line(response(2, 1), None, [], [ASKS], {"total": 0})]
 
         with pytest.raises(AssertionError, match="Log"):
-            _ = replay(ask.ASKER, ask_level, lines)
+            _ = replay(ask.ASKER, parse_ask_level, lines)
 
     def it_refuses_a_value_its_subscription_does_not_give(self):
         lines = [*ASK_TRACE[:1], line(event(ASKS, "5"), None, [], [ASKS], {"total": 0})]
 
         with pytest.raises(AssertionError, match="Asks"):
-            _ = replay(ask.ASKER, ask_level, lines)
+            _ = replay(ask.ASKER, parse_ask_level, lines)
 
     def it_reports_the_first_divergence(self):
         lines = list(CANVAS_TRACE)
         lines[2] = lines[2].replace('"time": 16', '"time": 17')
 
-        assert replay(canvas.CANVAS, canvas_level, lines) == Divergence(
+        assert replay(canvas.CANVAS, parse_canvas_level, lines) == Divergence(
             line=3,
             differed="view",
             ours={"shader": {"time": 16}, "help": None},
@@ -113,7 +120,7 @@ class DescribeReplay:
         lines = list(CANVAS_TRACE)
         lines[0] = lines[0].replace('"time": 0', '"time": false')
 
-        divergence = replay(canvas.CANVAS, canvas_level, lines)
+        divergence = replay(canvas.CANVAS, parse_canvas_level, lines)
 
         assert divergence is not None
         assert (divergence.line, divergence.differed) == (1, "view")

@@ -27,13 +27,13 @@ class Sources:
 
 
 class DescribePump:
-    def it_runs_the_canvas_with_a_clock_and_two_reconcilers(self):
+    def it_reconciles_only_what_changed(self):
         clock = 5000
         sources = Sources()
         drawn: list[canvas.View] = []
 
         # Named in full: pyright leaves Command unsolved for a program whose
-        # edge-outputs are Never, ignoring its default (trash/never_output_repro).
+        # edge-outputs are Never, ignoring its default.
         pump = Pump[canvas.State, canvas.Message, canvas.World, canvas.View](
             canvas.CANVAS,
             sample_level=lambda: canvas.World(Instant(clock)),
@@ -60,7 +60,7 @@ class DescribePump:
         assert sources.reconciled == [(keys,), (keys, Watch(Now())), (keys,)]
         assert [view.shader.time for view in drawn] == [0, 16, 40]
 
-    def it_runs_the_asker_with_an_interpreter_that_responds_at_once(self):
+    def it_queues_a_response_behind_earlier_arrivals(self):
         sources = Sources()
         seen: list[object] = []
 
