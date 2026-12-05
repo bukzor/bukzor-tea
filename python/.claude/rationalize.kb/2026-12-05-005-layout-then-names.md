@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -47,8 +47,28 @@ this file.
 
 ## Steps
 
+- [x] Layout (e85d1d8): `tea/tea.py` deleted; `tea/sources/` is `tea/host.py` and `tea/browser.py`; `wire.py` deleted, its replay-only half (`equal`, `is_sequence`, `is_mapping`, `encode`, `encode_kind`, `as_data`, `get_field`) now in `replay.py`, `Data` and `is_of` in `host.py`; README order follows
+- [x] Names and docstrings (9c7d7fb): findings 2, 5, 7 to 15, and `is_message`
+- [x] Re-read every file by the standard; trivial fixes made (see Decisions)
+
 ## Decisions
+
+- `Data` and `is_of` went to `host.py`: `Data` is what a host's events and responses carry, and `is_of` serves only `gives`. That left `wire.py` nothing, so it went.
+- Programs import `Machine` and `Next` from `tea.machine`, not through a re-export.
+- `fits` is `gives(origin, value)`, as 004 had it; the parameter is `origin` since a command is not a "source". `is_message` is `is_message_by_assumption`.
+- `arrival()` in replay is `parse_edge_in(data, ...)`; the loop's `arrival` parameter is `edge_in`. `Arrival` stays, for what the host gives; its docstring says the edge-input is that or a `Refresh`.
+- 14: `shader()` is `canvas_view()`, not `view()`, which `line()`'s `view` parameter would shadow.
+- 11: an `OutputName` alias, since the tuples that replay builds need the same type.
+- Beyond the findings: `Pump.in_place` is `last_applied`; docstrings that said "the wire" in the library now say "a trace".
 
 ## Open Questions
 
+- 10 not done as asked: pyright (strict, no `cast`) cannot read a `dict`'s keys, so `is_mapping` cannot check them. It stays an assumption, now said in its docstring (true of `json.loads`'s output only).
+- `Canvas` reads its keymap from `self.help.bindings` (13): true, but "the canvas's keymap is its help's bindings" is an odd statement. Owner's ear.
+- Not done, as briefed: 6 (`Watch` and held commands), 16 (`World`), the `start`/`step` split.
+- Commit e85d1d8 lacks the Co-Authored-By trailer; later ones have it.
+- Spec owes (004): its `Reply(tag)` is our `Response`; `ask.py:1`, `loop.py:1`, `pump.py:1` cite sections written in the `Dispatch` design.
+
 ## Final report
+
+Checks: pyright 0 errors; ruff check and format clean; pytest "10 failed, 8 passed", the same ten stale-trace replays as the baseline. The wire (the trace's JSON) did not change. Deviation: finding 10 (above). Docs changed: `python/README.md` reading order. Spec and ledger owe nothing beyond 004's list.

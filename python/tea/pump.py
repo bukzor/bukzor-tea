@@ -19,9 +19,9 @@ class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Nev
     """One `LoopState`, a first-in-first-out queue of arrivals and refreshes, an
     interpreter, and a reconciler for each level-output.
 
-    A pump wires no source of events itself: the subscriptions reconciler starts and
-    stops the sources the program names. The callbacks only append; the host
-    calls `drain`.
+    A pump wires no source of events itself: the subscriptions reconciler
+    starts and stops the sources the program names. The callbacks only append;
+    the host calls `drain`.
     """
 
     def __init__(
@@ -37,7 +37,7 @@ class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Nev
         self.interpret = interpret
         self.reconcile_subscriptions = reconcile_subscriptions
         self.reconcile_view = reconcile_view
-        self.in_place: Output[Command, View] | None = None  # last applied
+        self.last_applied: Output[Command, View] | None = None
         self.loop_state: LoopState[State, Command] | None = (
             None  # the first step starts it
         )
@@ -74,9 +74,9 @@ class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Nev
         return lambda outcome: self.append(Response(number, outcome))
 
     def reconcile(self, output: Output[Command, View]) -> None:
-        last = self.in_place
+        last = self.last_applied
         if last is None or tuple(last.subscriptions) != tuple(output.subscriptions):
             self.reconcile_subscriptions(output.subscriptions)
         if last is None or last.view != output.view:
             self.reconcile_view(output.view)
-        self.in_place = output
+        self.last_applied = output

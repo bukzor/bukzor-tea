@@ -40,7 +40,7 @@ class Reply[C: Command[object], Outcome]:
 class Subscription[Value]:
     """A source of events a machine wants kept running, typed by the value each
     event carries. Each arena's host defines the sources it offers (`browser.py`),
-    as frozen dataclasses: the loop only compares them, and the wire names each
+    as frozen dataclasses: the loop only compares them, and a trace names each
     by its class.
     """
 

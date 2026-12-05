@@ -23,7 +23,7 @@ class Response:
 
 type Arrival = host.Event[host.Subscription[object], Data] | Response
 """What the host gives the loop: an event from a subscription's source, or a
-response. With a `Refresh`, which gives nothing, it is the loop's edge-input.
+response. The loop's edge-input is an `Arrival` or a `Refresh`.
 """
 
 
