@@ -13,7 +13,7 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Never
+from typing import Never, override
 
 import ask
 import canvas
@@ -28,6 +28,8 @@ from tea.tea import (
     step,
 )
 from tea.wire import Data, Kind, as_data, decode, encode, encode_kind, equal
+
+load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
 
 SPEC = Path(__file__).parent.parent / "spec"
 
@@ -86,6 +88,7 @@ class Divergence:
     ours: Data
     trace: Data
 
+    @override
     def __str__(self) -> str:
         return (
             f"line {self.line}: {self.differed} differs\n"
@@ -95,7 +98,7 @@ class Divergence:
 
 
 def parse_record(line: str) -> Record:
-    match as_data(json.loads(line)):
+    match as_data(load_json(line)):
         case {
             "edge_in": edge_in,
             "level_in": level_in,

@@ -4,6 +4,7 @@ each number it is given, and totals the answers. Its state is the total.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import override
 
 from tea import tea
 from tea.sources import sources
@@ -51,9 +52,11 @@ class View:
 
 @dataclass(frozen=True)
 class Asker(tea.Machine[int, Message, None, View, tea.Request[Command, Message]]):
+    @override
     def init(self, level: None) -> tea.Next[int, tea.Request[Command, Message]]:
         return 0, (tea.Request(Hello()),)
 
+    @override
     def update(
         self, total: int, msg: Message, level: None
     ) -> tea.Next[int, tea.Request[Command, Message]]:
@@ -66,11 +69,13 @@ class Asker(tea.Machine[int, Message, None, View, tea.Request[Command, Message]]
             case Answer(doubled):
                 return total + doubled, ()
 
+    @override
     def subscriptions(
         self, total: int, level: None
     ) -> Sequence[sources.Subscription[Message]]:
         return (sources.Inbox(Ask),)
 
+    @override
     def view(self, total: int, level: None) -> View:
         return View(total)
 

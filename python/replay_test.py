@@ -71,13 +71,15 @@ ASK_TRACE = [
 ]
 
 
+def trace_id(path: Path) -> str:
+    return str(path.relative_to(SPEC))
+
+
 class DescribeReplay:
     def it_finds_traces(self):
         assert {path.parent.parent.name for path in TRACES} == {"canvas", "ask"}
 
-    @pytest.mark.parametrize(
-        "path", TRACES, ids=lambda path: str(path.relative_to(SPEC))
-    )
+    @pytest.mark.parametrize("path", TRACES, ids=[trace_id(p) for p in TRACES])
     def it_replays_every_trace_exactly(self, path: Path):
         assert replay_file(path) is None
 

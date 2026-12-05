@@ -6,7 +6,7 @@ and the shader are a function and a record.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Literal, Never, NewType
+from typing import Literal, Never, NewType, override
 
 from tea import tea
 from tea.sources import browser, sources
@@ -68,9 +68,11 @@ class Clock(tea.Machine[ClockState, Command, sources.Instant, Duration]):
 
     step_ms: Duration  # how far "step" moves it
 
+    @override
     def init(self, now: sources.Instant) -> tea.Next[ClockState]:
         return ClockState(origin=now, frozen=now), ()  # paused, at zero
 
+    @override
     def update(
         self, state: ClockState, command: Command, now: sources.Instant
     ) -> tea.Next[ClockState]:
@@ -90,9 +92,11 @@ class Clock(tea.Machine[ClockState, Command, sources.Instant, Duration]):
             case _:
                 return state, ()
 
+    @override
     def view(self, state: ClockState, now: sources.Instant) -> Duration:
         return Duration((now if state.frozen is None else state.frozen) - state.origin)
 
+    @override
     def subscriptions(
         self, state: ClockState, now: sources.Instant
     ) -> Sequence[sources.Watch]:
@@ -118,9 +122,11 @@ class Help(tea.Machine[HelpState, Command, None, Lines | None]):
 
     bindings: Bindings
 
+    @override
     def init(self, level: None) -> tea.Next[HelpState]:
         return "closed", ()
 
+    @override
     def update(
         self, state: HelpState, command: Command, level: None
     ) -> tea.Next[HelpState]:
@@ -132,9 +138,11 @@ class Help(tea.Machine[HelpState, Command, None, Lines | None]):
             case _:
                 return state, ()
 
+    @override
     def subscriptions(self, state: HelpState, level: None) -> Sequence[Never]:
         return ()
 
+    @override
     def view(self, state: HelpState, level: None) -> Lines | None:
         if state == "open":
             return tuple(
@@ -163,11 +171,13 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
     clock: Clock
     help: Help
 
+    @override
     def init(self, level: World) -> tea.Next[State]:
         clock, clock_out = self.clock.init(level.now)
         help, help_out = self.help.init(None)
         return State(clock, help), (*clock_out, *help_out)
 
+    @override
     def update(self, state: State, msg: KeyDown, level: World) -> tea.Next[State]:
         command = keymap(self.bindings, msg)
         if command is None:
@@ -177,6 +187,7 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
             help, help_out = self.help.update(state.help, command, None)
             return State(clock, help), (*clock_out, *help_out)
 
+    @override
     def subscriptions(
         self, state: State, level: World
     ) -> Sequence[sources.Subscription[KeyDown]]:
@@ -187,6 +198,7 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
             *self.help.subscriptions(state.help, None),
         )
 
+    @override
     def view(self, state: State, level: World) -> View:
         return View(
             ShaderUniforms(self.clock.view(state.clock, level.now)),

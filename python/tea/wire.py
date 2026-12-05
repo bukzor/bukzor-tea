@@ -11,6 +11,9 @@ from typing import TypeIs
 
 type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
+get_field: Callable[[object, str], object] = getattr
+"""`getattr`, typed to return the unknown value it is, not `Any`."""
+
 type Kind[M] = Callable[..., M]
 """A kind of message: a frozen dataclass of at most one field, whose value it
 carries. Its name, as a string, exists only on the wire.
@@ -51,7 +54,7 @@ def encode(value: object) -> Data:
     elif isinstance(value, type):
         return value.__name__
     elif is_dataclass(value):
-        return {f.name: encode(getattr(value, f.name)) for f in fields(value)}
+        return {f.name: encode(get_field(value, f.name)) for f in fields(value)}
     else:
         raise AssertionError(value)
 
@@ -63,7 +66,7 @@ def payload(value: object) -> Data:
         case ():
             return None
         case (field,):
-            return encode(getattr(value, field.name))
+            return encode(get_field(value, field.name))
         case many:
             raise AssertionError(value, many)  # a kind has at most one field
 

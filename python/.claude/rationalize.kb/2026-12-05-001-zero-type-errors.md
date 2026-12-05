@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -36,8 +36,28 @@ in Open Questions.
 
 ## Steps
 
+- [x] `@override` on the 20 Machine methods and `Divergence.__str__`
+- [x] `@final` on `Pump`
+- [x] the four `Any` sources typed
+- [x] checks, commit
+
 ## Decisions
+
+- `Pump` is `@final`: nothing subclasses it, and it holds one program's wiring,
+  so "a Pump is never extended" is true; annotating five attributes that
+  `__init__` already types would say less.
+- `Any` from `getattr` and `json.loads` is typed away at module-level
+  annotated aliases (`get_field` in `tea/wire.py`, `load_json` in `replay.py`).
+  Pyright narrows a local annotated assignment back to `Any`, and rejects a
+  `match` capture, but takes a module-level declared callable type.
+- `replay_test.py`: the parametrize `ids` lambda became a list built by a
+  named `trace_id(path: Path)`; ids are unchanged.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+`uv run pyright`: 0 errors; ruff check and format: clean; pytest: 10 failed,
+6 passed, the baseline ten. No behavior, name or wire change. No suppressions.

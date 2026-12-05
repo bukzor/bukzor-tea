@@ -4,7 +4,7 @@ it. Its numbered comments are that section's four rules.
 
 from collections import deque
 from collections.abc import Callable, Sequence
-from typing import Never
+from typing import Never, final
 
 from .loop import Arrival, LoopState, Output, Refresh, RequestNumber, Response, step
 from .machine import Machine, Request
@@ -14,6 +14,7 @@ from .wire import Data
 type Respond = Callable[[Data], None]  # appends Response(number, outcome) to the queue
 
 
+@final
 class Pump[State, Message, Level, View, Command: sources.Command[object] = Never]:
     """One `LoopState`, a first-in-first-out queue of arrivals and refreshes, an
     interpreter, and a reconciler for each level-output.
