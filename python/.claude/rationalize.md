@@ -28,7 +28,10 @@ worth a unit.
       rule, as findings. Later units come from it.
 - [x] [005](rationalize.kb/2026-12-05-005-layout-then-names.md): the review's
       findings, as ruled: layout, then names and docstrings.
-- [ ] [006](rationalize.kb/2026-12-05-006-second-review.md): a second review.
+- [x] [006](rationalize.kb/2026-12-05-006-second-review.md): a second review.
+  It found no fault in the design, and small things only.
+- [ ] [007](rationalize.kb/2026-12-05-007-second-reviews-findings.md): those
+      small things.
 
 ## Acceptance criteria
 
