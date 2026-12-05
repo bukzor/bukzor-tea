@@ -21,8 +21,8 @@ class Response:
     outcome: Data
 
 
-type Arrival[Message] = Message | Response
-"""What enters the loop: a message from a subscription's source, or a response."""
+type Arrival = sources.Event[sources.Subscription[object], Data] | Response
+"""What enters the loop: an event from a subscription's source, or a response."""
 
 
 @dataclass(frozen=True)
@@ -39,9 +39,9 @@ class Sent[Command: sources.Command[object]]:
 
 
 @dataclass(frozen=True)
-class Output[Command: sources.Command[object], Message, View]:
+class Output[Command: sources.Command[object], View]:
     sent: Sequence[Sent[Command]]
-    subscriptions: Sequence[sources.Subscription[Message]]
+    subscriptions: Sequence[sources.Subscription[object]]
     view: View
 
 
@@ -55,27 +55,27 @@ class LoopState[State, Command: sources.Command[object]]:
 def step[State, Message, Level, View, Command: sources.Command[object] = Never](
     program: Machine[State, Message, Level, View, Command],
     loop_state: LoopState[State, Command] | None,
-    arrival: Arrival[Message] | Refresh,
+    arrival: Arrival | Refresh,
     level: Level,
-) -> tuple[LoopState[State, Command], Output[Command, Message, View]]:
+) -> tuple[LoopState[State, Command], Output[Command, View]]:
     """One call of the loop: an arrival or a refresh, and the level-input, in; one
     output out. `loop_state` is None before the first call, which starts the
     program.
 
     A program is a machine whose edge-outputs are commands; its edge-inputs are
-    its messages, and its subscriptions' audience is the runtime. Every source of
-    messages is named by an output: a subscription for an outside source, a
-    command for its reply.
+    its messages, and its subscriptions' audience is the runtime. Each message
+    names the output it comes from: an event its subscription, a reply its
+    command.
 
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
 
-    def is_message(reply: object) -> TypeIs[Message]:
-        """A program's messages include the reply to each command it sends: a
-        rule no type the checker reads can state, so here it is assumed, not
-        checked.
+    def is_message(msg: object) -> TypeIs[Message]:
+        """A program's messages include the events of each subscription and the
+        reply to each command it names: a rule no type the checker reads can
+        state, so here it is assumed, not checked.
         """
-        return isinstance(reply, sources.Reply)
+        return isinstance(msg, sources.Event | sources.Reply)
 
     # 0. Start. `init` is given the first call's level-input; its commands
     # leave ahead of that call's own.
@@ -92,18 +92,19 @@ def step[State, Message, Level, View, Command: sources.Command[object] = Never](
             msg = None
         case Response(number, outcome) if number in unanswered:
             command = unanswered.pop(number)
-            assert sources.is_outcome(outcome, command), (command, outcome)
+            assert sources.fits(command, outcome), (command, outcome)
             msg = sources.Reply(command, outcome)
-            assert is_message(msg), msg
         case Response():
             msg = None  # dropped: no command still unanswered has this number
-        case _:
+        case sources.Event(subscription, value):
+            assert sources.fits(subscription, value), arrival
             msg = arrival
 
     # 2. Update.
     if msg is None:
         program_state, commands = loop_state.program_state, ()
     else:
+        assert is_message(msg), msg
         program_state, commands = program.update(loop_state.program_state, msg, level)
 
     # 3. Send. Each command is numbered in the order sent, and is unanswered.

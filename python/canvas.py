@@ -33,11 +33,8 @@ BINDINGS: Bindings = (
 )
 
 
-@dataclass(frozen=True)
-class KeyDown:
-    """The canvas's one kind of message: a key went down."""
-
-    key: browser.Key
+type Message = sources.Event[browser.KeyDowns, browser.Key]
+"""The canvas's one kind of message: a key went down."""
 
 
 @dataclass(frozen=True)
@@ -48,8 +45,8 @@ class World:
 
 
 # 1. The keymap: a raw key-down becomes a command, or nothing.
-def keymap(bindings: Bindings, msg: KeyDown) -> Command | None:
-    return next((b.command for b in bindings if b.key == msg.key), None)
+def keymap(bindings: Bindings, key: browser.Key) -> Command | None:
+    return next((b.command for b in bindings if b.key == key), None)
 
 
 # 2. The pausable clock: the only part that knows about pausing.
@@ -101,7 +98,7 @@ class Clock(tea.Machine[ClockState, Command, sources.Instant, Duration]):
         self, state: ClockState, now: sources.Instant
     ) -> Sequence[sources.Watch]:
         """While it runs, re-read it whenever the world's clock moves."""
-        return (sources.Watch(sources.Now),) if state.frozen is None else ()
+        return (sources.Watch(sources.Now()),) if state.frozen is None else ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -166,7 +163,7 @@ class View:
 
 
 @dataclass(frozen=True)
-class Canvas(tea.Machine[State, KeyDown, World, View]):
+class Canvas(tea.Machine[State, Message, World, View]):
     bindings: Bindings
     clock: Clock
     help: Help
@@ -178,8 +175,10 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
         return State(clock, help), (*clock_out, *help_out)
 
     @override
-    def update(self, state: State, msg: KeyDown, level: World) -> tea.Next[State]:
-        command = keymap(self.bindings, msg)
+    def update(self, state: State, msg: Message, level: World) -> tea.Next[State]:
+        match msg:
+            case sources.Event(browser.KeyDowns(), key):
+                command = keymap(self.bindings, key)
         if command is None:
             return state, ()
         else:
@@ -190,10 +189,10 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
     @override
     def subscriptions(
         self, state: State, level: World
-    ) -> Sequence[sources.Subscription[KeyDown]]:
+    ) -> Sequence[sources.Subscription[object]]:
         """Key-downs always, and whatever the clock and the help demand."""
         return (
-            browser.KeyDowns(KeyDown),
+            browser.KeyDowns(),
             *self.clock.subscriptions(state.clock, level.now),
             *self.help.subscriptions(state.help, None),
         )

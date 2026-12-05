@@ -20,7 +20,7 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
     interpreter, and a reconciler for each level-output.
 
     Constructing a pump is how a program is registered with the runtime. It
-    wires no source of messages itself: the subscriptions reconciler starts and
+    wires no source of events itself: the subscriptions reconciler starts and
     stops the sources the program names. The callbacks only append; the host
     calls `drain`.
     """
@@ -31,7 +31,7 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
         sample_level: Callable[[], Level],
         interpret: Callable[[Command, Respond], None],
         reconcile_subscriptions: Callable[
-            [Sequence[sources.Subscription[Message]]], None
+            [Sequence[sources.Subscription[object]]], None
         ],
         reconcile_view: Callable[[View], None],
     ):
@@ -40,13 +40,13 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
         self.interpret = interpret
         self.reconcile_subscriptions = reconcile_subscriptions
         self.reconcile_view = reconcile_view
-        self.in_place: Output[Command, Message, View] | None = None  # last applied
+        self.in_place: Output[Command, View] | None = None  # last applied
         self.loop_state: LoopState[State, Command] | None = (
             None  # the first step starts it
         )
-        self.queue: deque[Arrival[Message] | Refresh] = deque([Refresh()])
+        self.queue: deque[Arrival | Refresh] = deque([Refresh()])
 
-    def append(self, arrival: Arrival[Message]) -> None:
+    def append(self, arrival: Arrival) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
         self.queue.append(arrival)
 
@@ -76,7 +76,7 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
         """
         return lambda outcome: self.append(Response(number, outcome))
 
-    def reconcile(self, output: Output[Command, Message, View]) -> None:
+    def reconcile(self, output: Output[Command, View]) -> None:
         last = self.in_place
         if last is None or tuple(last.subscriptions) != tuple(output.subscriptions):
             self.reconcile_subscriptions(output.subscriptions)

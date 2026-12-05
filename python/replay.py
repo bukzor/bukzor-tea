@@ -26,33 +26,29 @@ from tea.tea import (
     Response,
     step,
 )
-from tea.wire import Data, Kind, as_data, decode, encode, encode_kind, equal
+from tea.wire import Data, as_data, encode, encode_kind, equal
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
 
 SPEC = Path(__file__).parent.parent / "spec"
 
 
-@dataclass(frozen=True)
-class Wire[Message, Level]:
-    """What a trace's lines need, to be read as one program's inputs: the kinds
-    of message it accepts, by name, and its level-input.
+def arrival(
+    edge_in: Data, subscriptions: Sequence[sources.Subscription[object]]
+) -> Arrival | Refresh:
+    """A line's `edge_in`, as it entered the loop. An event names one of
+    `subscriptions`, those the previous line kept running.
     """
-
-    kinds: Sequence[Kind[Message]]
-    level: Callable[[Data], Level]
-
-    def arrival(self, edge_in: Data) -> Arrival[Message] | Refresh:
-        match edge_in:
-            case None:
-                return Refresh()
-            case {"message": {"kind": str(name), "value": value}}:
-                kind = {kind.__name__: kind for kind in self.kinds}[name]
-                return decode(kind, value)
-            case {"response": {"number": int(number), "outcome": outcome}}:
-                return Response(CommandNumber(number), outcome)
-            case _:
-                raise AssertionError(edge_in)
+    match edge_in:
+        case None:
+            return Refresh()
+        case {"event": {"subscription": named, "value": value}}:
+            (subscription,) = [s for s in subscriptions if equal(encode_kind(s), named)]
+            return sources.Event(subscription, value)
+        case {"response": {"number": int(number), "outcome": outcome}}:
+            return Response(CommandNumber(number), outcome)
+        case _:
+            raise AssertionError(edge_in)
 
 
 def canvas_level(level: Data) -> canvas.World:
@@ -111,25 +107,30 @@ def parse_record(line: str) -> Record:
 
 def replay[State, Message, Level, View, Command: sources.Command[object] = Never](
     program: Machine[State, Message, Level, View, Command],
-    wire: Wire[Message, Level],
+    level_of: Callable[[Data], Level],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
     replays them exactly. Nothing is supplied that the trace does not hold.
     """
     loop_state = None
+    subscriptions: Sequence[sources.Subscription[object]] = ()
     for line_number, line in enumerate(lines, start=1):
         r = parse_record(line)
-        arrival, level = wire.arrival(r.edge_in), wire.level(r.level_in)
-        loop_state, out = step(program, loop_state, arrival, level)
+        loop_state, out = step(
+            program,
+            loop_state,
+            arrival(r.edge_in, subscriptions),
+            level_of(r.level_in),
+        )
+        subscriptions = out.subscriptions
         edge_out: Data = [
             {"number": sent.number, "command": encode_kind(sent.command)}
             for sent in out.sent
         ]
-        subscriptions: Data = [encode_kind(s) for s in out.subscriptions]
         for differed, ours, trace in (
             ("edge_out", edge_out, r.edge_out),
-            ("subscriptions", subscriptions, r.subscriptions),
+            ("subscriptions", [encode_kind(s) for s in subscriptions], r.subscriptions),
             ("view", encode(out.view), r.view),
         ):
             if not equal(ours, trace):
@@ -142,9 +143,9 @@ def replay_file(path: Path) -> Divergence | None:
     lines = path.read_text(encoding="utf-8").splitlines()
     match path.parent.parent.name:
         case "canvas":
-            return replay(canvas.CANVAS, Wire([canvas.KeyDown], canvas_level), lines)
+            return replay(canvas.CANVAS, canvas_level, lines)
         case "ask":
-            return replay(ask.ASKER, Wire([ask.Ask], ask_level), lines)
+            return replay(ask.ASKER, ask_level, lines)
         case name:
             raise AssertionError(name, path)
 

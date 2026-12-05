@@ -8,10 +8,10 @@
 - `canvas.py`, `ask.py`: the two example programs, which use the package as
   `from tea import tea`; `tea/tea.py` only re-exports
 - `tea/pump.py`: the pump, the impure caller of `step`
-- `tea/sources/sources.py`: what a program names of its host, sources of
-  messages and commands, the reply a command is answered with, and those every
-  host offers; `tea/sources/browser.py`: those a browser host offers
-- `tea/wire.py`: data, and the one encoding between it and typed values
+- `tea/sources/sources.py`: what a program names of its host, subscriptions
+  and commands, the event or reply each brings, and those every host offers; `tea/sources/browser.py`: those a browser host offers
+- `tea/wire.py`: data, how a typed value is written as data, and how data is
+  checked to be of a type
 - `replay.py`: the replay harness, which replays every trace under
   `spec/*/traces/` by the spec's procedure
 

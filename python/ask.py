@@ -11,10 +11,8 @@ from tea.sources import sources
 
 
 @dataclass(frozen=True)
-class Ask:
-    """Double `n`, and add the answer to the total."""
-
-    n: int
+class Asks(sources.Subscription[int]):
+    """Numbers to double, each to be added to the total once doubled."""
 
 
 @dataclass(frozen=True)
@@ -34,7 +32,7 @@ class Log(sources.Command[None]):
 
 type Command = Hello | Double | Log
 type Message = (
-    Ask
+    sources.Event[Asks, int]
     | sources.Reply[Hello, None]
     | sources.Reply[Double, int]
     | sources.Reply[Log, None]
@@ -55,7 +53,7 @@ class Asker(tea.Machine[int, Message, None, View, Command]):
     @override
     def update(self, total: int, msg: Message, level: None) -> tea.Next[int, Command]:
         match msg:
-            case Ask(n):
+            case sources.Event(Asks(), n):
                 return total, (Double(n), Log(n))
             case sources.Reply(Double(), doubled):
                 return total + doubled, ()
@@ -63,10 +61,8 @@ class Asker(tea.Machine[int, Message, None, View, Command]):
                 return total, ()
 
     @override
-    def subscriptions(
-        self, total: int, level: None
-    ) -> Sequence[sources.Subscription[Message]]:
-        return (sources.Inbox(Ask),)
+    def subscriptions(self, total: int, level: None) -> Sequence[Asks]:
+        return (Asks(),)
 
     @override
     def view(self, total: int, level: None) -> View:
