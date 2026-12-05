@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -66,8 +66,60 @@ Yours to settle and report:
 
 ## Steps
 
+- [x] `sources.Event`; a subscription typed by its value; `fits` checks both
+- [x] `canvas.py`, `ask.py` match on events; `Inbox`, `KeyDown`, `Ask` go
+- [x] `wire.py`, `replay.py`, the tests, `README.md` brought along
+- [x] try for no narrowing in `step` (`trash/event-guard-probe/`); checks
+
 ## Decisions
+
+- `Event[S, Value]` lives beside `Reply`: "every event has the subscription it
+  came from, and the value its source gave". `Subscription[Value]`;
+  `KeyDowns(Subscription[Key])` has no field; `Watch(Now())`.
+- `sources.fits(output, value)` replaces `is_outcome`: one check, for a command
+  or a subscription, by the type argument its class gives.
+- The host gives `Event(subscription, data)`, as it gives a response's data:
+  `Arrival = Event[Subscription[object], Data] | Response`. `step` checks either
+  with `fits` and narrows both at one `is_message`, just before `update`.
+  `Arrival` and `Output` lose their `Message` parameter.
+- `Machine.subscriptions` returns `Sequence[Subscription[object]]`. Nothing is
+  translated: an event names its subscription, so a parent can tell whose it
+  is. Canvas's parts need only that: the clock's `Watch` passes up unchanged.
+- A program's edge-input is only events and replies. Parts take whatever their
+  parent gives (the clock, a `Command`), so `Machine` keeps `EdgeInput` free.
+- `replay.Wire` goes; `replay` takes the level reader. An event's subscription
+  is found among the previous line's subscriptions by its encoding, so nothing
+  maps a name to a class.
+- `encode_kind` writes a kind-valued field as a kind (`payload` folded in), so
+  `Watch(Now())` stays `{"Watch": "Now"}`.
+- New test `it_refuses_a_value_its_subscription_does_not_give`, seen red with
+  the event's `fits` assertion removed.
 
 ## Open Questions
 
+- Narrowing: one place now, not none. Tried: (1) bound `step`'s `Message` to
+  events and replies: pyright holds `Event` and `Reply` invariant (a dataclass's
+  `__replace__`), and a bound would not narrow anyway. (2) A guard that reads
+  `update`'s annotation (`checked.py`): about 20 lines, 6 strict errors on the
+  `typing` reflection APIs, and it misses a one-member message type (canvas)
+  without another special case. (3) Programs taking the broad
+  `Event | Reply` and narrowing by pattern (`int(n)`) needs no guard, but undoes
+  002's decision that a program states the messages it accepts. I recommend the
+  one guard.
+- `step` passes an event from a subscription no longer held; it drops a
+  response nobody is owed. Dropping it would cost `LoopState` the subscriptions.
+  The replay harness refuses one. Owner's call.
+
 ## Final report
+
+pyright 0 errors; ruff clean; pytest: 10 failed (the baseline ten), 8 passed
+(the 7, plus the new refusal test). Deviations: none.
+
+The wire. `level_out.subscriptions`: `"KeyDowns"` (was
+`{"KeyDowns": "KeyDown"}`), `"Asks"` (was `{"Inbox": "Ask"}`), and
+`{"Watch": "Now"}` as before. `edge_in`'s `{"message": {"kind", "value"}}` is
+now `{"event": {"subscription", "value"}}`, where `subscription` is as the
+previous line's `level_out.subscriptions` wrote it, so no event is on a first
+line. `ask` has no `Ask` message: it subscribes to `Asks`, which gives an int.
+`spec/` owes this: the ask and canvas READMEs, the traces, and the TODO on where
+messages come from.
