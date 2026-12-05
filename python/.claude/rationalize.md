@@ -22,9 +22,9 @@ worth a unit.
       checker passes, so later units have a check to keep.
 - [x] [002](rationalize.kb/2026-12-05-002-reply-names-its-command.md):
       `Request.response_as` goes; a reply names the command it answers.
-- [ ] [003](rationalize.kb/2026-12-05-003-event-names-its-subscription.md):
+- [x] [003](rationalize.kb/2026-12-05-003-event-names-its-subscription.md):
       the same for subscriptions; no class is a value, on the wire or off it.
-- [ ] 004: a review of all of `python/` by the reading test and the minimality
+- [ ] [004](rationalize.kb/2026-12-05-004-review-by-the-reading-test.md): a review of all of `python/` by the reading test and the minimality
       rule, as findings. Later units come from it.
 
 ## Acceptance criteria
