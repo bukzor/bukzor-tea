@@ -15,20 +15,19 @@ type Respond = Callable[[Data], None]  # appends Response(number, outcome) to th
 
 
 @final
-class Pump[State, Message, Level, View, Command: host.Command[object] = Never]:
+class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Never]:
     """One `LoopState`, a first-in-first-out queue of arrivals and refreshes, an
     interpreter, and a reconciler for each level-output.
 
-    Constructing a pump is how a program is registered with the runtime. It
-    wires no source of events itself: the subscriptions reconciler starts and
+    A pump wires no source of events itself: the subscriptions reconciler starts and
     stops the sources the program names. The callbacks only append; the host
     calls `drain`.
     """
 
     def __init__(
         self,
-        program: Machine[State, Message, Level, View, Command],
-        sample_level: Callable[[], Level],
+        program: Machine[State, Message, LevelInput, View, Command],
+        sample_level: Callable[[], LevelInput],
         interpret: Callable[[Command, Respond], None],
         reconcile_subscriptions: Callable[[Sequence[host.Subscription[object]]], None],
         reconcile_view: Callable[[View], None],
@@ -56,9 +55,9 @@ class Pump[State, Message, Level, View, Command: host.Command[object] = Never]:
         """Step everything in the queue, in order, until it is empty."""
         while self.queue:
             # 2. One at a time, with the level-input sampled once.
-            arrival = self.queue.popleft()
+            edge_in = self.queue.popleft()
             self.loop_state, output = step(
-                self.program, self.loop_state, arrival, self.sample_level()
+                self.program, self.loop_state, edge_in, self.sample_level()
             )
 
             # 3. Perform the call's commands, in order, each once.

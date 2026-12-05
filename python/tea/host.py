@@ -53,13 +53,14 @@ class Event[S: Subscription[object], Value]:
     value: Value
 
 
-def fits(output: Command[object] | Subscription[object], value: Data) -> bool:
-    """`value` is of the type `output` is typed by: the one type argument its
-    class gives `Command` or `Subscription`.
+def gives(origin: Command[object] | Subscription[object], value: Data) -> bool:
+    """`origin` gives `value`: the command is answered with it, or the
+    subscription's source gives it. `value` is of the type `origin` is typed by,
+    the one type argument its class gives `Command` or `Subscription`.
     """
     (base,) = [
         b
-        for b in base_classes(type(output))
+        for b in base_classes(type(origin))
         if get_origin(b) in (Command, Subscription)
     ]
     (argument,) = type_arguments(base)

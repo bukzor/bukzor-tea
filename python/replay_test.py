@@ -32,7 +32,7 @@ def response(number: int, outcome: Data) -> Data:
     return {"response": {"number": number, "outcome": outcome}}
 
 
-def shader(time: int, help: Data = None) -> Data:
+def canvas_view(time: int, help: Data = None) -> Data:
     return {"shader": {"time": time}, "help": help}
 
 
@@ -45,10 +45,10 @@ HELP: Data = [
     "?  this help",
 ]
 CANVAS_TRACE = [
-    line(None, {"now": 5000}, [], [KEYS], shader(0)),
-    line(event(KEYS, "r"), {"now": 5000}, [], [KEYS, WATCH_NOW], shader(0)),
-    line(None, {"now": 5016}, [], [KEYS, WATCH_NOW], shader(16)),
-    line(event(KEYS, "?"), {"now": 5020}, [], [KEYS, WATCH_NOW], shader(20, HELP)),
+    line(None, {"now": 5000}, [], [KEYS], canvas_view(0)),
+    line(event(KEYS, "r"), {"now": 5000}, [], [KEYS, WATCH_NOW], canvas_view(0)),
+    line(None, {"now": 5016}, [], [KEYS, WATCH_NOW], canvas_view(16)),
+    line(event(KEYS, "?"), {"now": 5020}, [], [KEYS, WATCH_NOW], canvas_view(20, HELP)),
 ]
 
 ASKS: Data = "Asks"

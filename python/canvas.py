@@ -11,7 +11,7 @@ from typing import Literal, Never, NewType, override
 from tea import browser, host
 from tea.machine import Machine, Next
 
-type Command = Literal["toggle", "resume", "step", "help"]
+type Action = Literal["toggle", "resume", "step", "help"]
 Duration = NewType("Duration", int)  # an elapsed time, in whole ms
 type Lines = tuple[str, ...]
 
@@ -19,8 +19,8 @@ type Lines = tuple[str, ...]
 @dataclass(frozen=True)
 class Binding:
     key: browser.Key
-    command: Command
-    help: str
+    action: Action
+    description: str
 
 
 type Bindings = tuple[Binding, ...]
@@ -44,9 +44,9 @@ class World:
     now: host.Instant
 
 
-# 1. The keymap: a raw key-down becomes a command, or nothing.
-def keymap(bindings: Bindings, key: browser.Key) -> Command | None:
-    return next((b.command for b in bindings if b.key == key), None)
+# 1. The keymap: a raw key-down becomes an action, or nothing.
+def keymap(bindings: Bindings, key: browser.Key) -> Action | None:
+    return next((b.action for b in bindings if b.key == key), None)
 
 
 # 2. The pausable clock: the only part that knows about pausing.
@@ -58,8 +58,8 @@ class ClockState:
 
 
 @dataclass(frozen=True)
-class Clock(Machine[ClockState, Command, host.Instant, Duration]):
-    """Its edge-input is a command, its level-input the world's reading, and its
+class Clock(Machine[ClockState, Action, host.Instant, Duration]):
+    """Its edge-input is an action, its level-input the world's reading, and its
     view the time it reads.
     """
 
@@ -71,9 +71,9 @@ class Clock(Machine[ClockState, Command, host.Instant, Duration]):
 
     @override
     def update(
-        self, state: ClockState, command: Command, now: host.Instant
+        self, state: ClockState, action: Action, now: host.Instant
     ) -> Next[ClockState]:
-        match command, state.frozen:
+        match action, state.frozen:
             case "toggle", None:
                 return replace(state, frozen=now), ()
             case (("toggle" | "resume"), int(frozen)):
@@ -114,7 +114,7 @@ type HelpState = Literal["open", "closed"]
 
 
 @dataclass(frozen=True)
-class Help(Machine[HelpState, Command, None, Lines | None]):
+class Help(Machine[HelpState, Action, None, Lines | None]):
     """It reads no level-input."""
 
     bindings: Bindings
@@ -124,10 +124,8 @@ class Help(Machine[HelpState, Command, None, Lines | None]):
         return "closed", ()
 
     @override
-    def update(
-        self, state: HelpState, command: Command, level: None
-    ) -> Next[HelpState]:
-        match command, state:
+    def update(self, state: HelpState, action: Action, level: None) -> Next[HelpState]:
+        match action, state:
             case "help", "open":
                 return "closed", ()
             case "help", "closed":
@@ -143,7 +141,8 @@ class Help(Machine[HelpState, Command, None, Lines | None]):
     def view(self, state: HelpState, level: None) -> Lines | None:
         if state == "open":
             return tuple(
-                f"{'Space' if b.key == ' ' else b.key}  {b.help}" for b in self.bindings
+                f"{'Space' if b.key == ' ' else b.key}  {b.description}"
+                for b in self.bindings
             )
         else:
             return None
@@ -164,7 +163,6 @@ class View:
 
 @dataclass(frozen=True)
 class Canvas(Machine[State, Message, World, View]):
-    bindings: Bindings
     clock: Clock
     help: Help
 
@@ -178,12 +176,12 @@ class Canvas(Machine[State, Message, World, View]):
     def update(self, state: State, msg: Message, level: World) -> Next[State]:
         match msg:
             case host.Event(browser.KeyDowns(), key):
-                command = keymap(self.bindings, key)
-        if command is None:
+                action = keymap(self.help.bindings, key)
+        if action is None:
             return state, ()
         else:
-            clock, clock_out = self.clock.update(state.clock, command, level.now)
-            help, help_out = self.help.update(state.help, command, None)
+            clock, clock_out = self.clock.update(state.clock, action, level.now)
+            help, help_out = self.help.update(state.help, action, None)
             return State(clock, help), (*clock_out, *help_out)
 
     @override
@@ -206,4 +204,4 @@ class Canvas(Machine[State, Message, World, View]):
 
 
 # 16 ms: a frame at 60 Hz
-CANVAS = Canvas(BINDINGS, Clock(step_ms=Duration(16)), Help(BINDINGS))
+CANVAS = Canvas(Clock(step_ms=Duration(16)), Help(BINDINGS))

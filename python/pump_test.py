@@ -62,10 +62,10 @@ class DescribePump:
 
     def it_runs_the_asker_with_an_interpreter_that_responds_at_once(self):
         sources = Sources()
-        events: list[object] = []
+        seen: list[object] = []
 
         def interpret(command: ask.Command, respond: Respond):
-            events.append(command)
+            seen.append(command)
             match command:
                 case ask.Double(n):
                     respond(2 * n)
@@ -77,7 +77,7 @@ class DescribePump:
             sample_level=lambda: None,
             interpret=interpret,
             reconcile_subscriptions=sources.reconcile,
-            reconcile_view=events.append,
+            reconcile_view=seen.append,
         )
         pump.drain()
         for event in [*sources.give(ask.Asks(), 5), *sources.give(ask.Asks(), 7)]:
@@ -85,7 +85,7 @@ class DescribePump:
         pump.drain()
 
         # A response made during a call is a later arrival, behind the second ask.
-        assert events == [
+        assert seen == [
             ask.Hello(),
             ask.View(0),
             ask.Double(5),

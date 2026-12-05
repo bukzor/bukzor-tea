@@ -13,7 +13,7 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
-from typing import Never, TypeIs, override
+from typing import Literal, Never, TypeIs, override
 
 import ask
 import canvas
@@ -51,6 +51,10 @@ def is_sequence(value: object) -> TypeIs[Sequence[object]]:
 
 
 def is_mapping(value: object) -> TypeIs[Mapping[str, object]]:
+    """A dict is a mapping from str. Assumed, not checked: the checker cannot read
+    a dict's keys, and it is asked only of what `json.loads` gave, whose keys are
+    always str.
+    """
     return isinstance(value, dict)
 
 
@@ -68,10 +72,11 @@ def encode(value: object) -> Data:
         raise AssertionError(value)
 
 
-def encode_kind(value: object) -> Data:
-    """A value whose kind (its class) is the point, a command or a subscription,
-    as data: its kind's name, alone if the kind has no field, else a dict of it to
-    its one field, encoded the same way. Any other value is as `encode` has it.
+def encode_tagged(value: object) -> Data:
+    """A value whose class is the point, a command or a subscription, as data
+    tagged with its class's name: the name alone if the class has no field, else a
+    dict of it to its one field, tagged the same way. Any other value is as
+    `encode` has it.
     """
     if not is_dataclass(value):
         return encode(value)
@@ -80,7 +85,7 @@ def encode_kind(value: object) -> Data:
         case ():
             return name
         case (field,):
-            return {name: encode_kind(get_field(value, field.name))}
+            return {name: encode_tagged(get_field(value, field.name))}
         case many:
             raise AssertionError(value, many)
 
@@ -100,22 +105,24 @@ def as_data(value: object) -> Data:
 # The replay: a trace's lines, one call of `step` each.
 
 
-def arrival(
-    edge_in: Data, subscriptions: Sequence[host.Subscription[object]]
+def parse_edge_in(
+    data: Data, subscriptions: Sequence[host.Subscription[object]]
 ) -> Arrival | Refresh:
-    """A line's `edge_in`, as it entered the loop. An event names one of
+    """A line's `edge_in`, `data`, as the loop's edge-input. An event names one of
     `subscriptions`, those the previous line kept running.
     """
-    match edge_in:
+    match data:
         case None:
             return Refresh()
         case {"event": {"subscription": named, "value": value}}:
-            (subscription,) = [s for s in subscriptions if equal(encode_kind(s), named)]
+            (subscription,) = [
+                s for s in subscriptions if equal(encode_tagged(s), named)
+            ]
             return host.Event(subscription, value)
         case {"response": {"number": int(number), "outcome": outcome}}:
             return Response(CommandNumber(number), outcome)
         case _:
-            raise AssertionError(edge_in)
+            raise AssertionError(data)
 
 
 def canvas_level(level: Data) -> canvas.World:
@@ -141,12 +148,16 @@ class Record:
     view: Data
 
 
+type OutputName = Literal["edge_out", "subscriptions", "view"]
+"""What a line records of a call's output, besides its input."""
+
+
 @dataclass(frozen=True)
 class Divergence:
     """The spec's report: the first line whose output was not the trace's."""
 
     line: int
-    differed: str  # "edge_out", "subscriptions" or "view"
+    differed: OutputName
     ours: Data
     trace: Data
 
@@ -172,9 +183,9 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, Level, View, Command: host.Command[object] = Never](
-    program: Machine[State, Message, Level, View, Command],
-    level_of: Callable[[Data], Level],
+def replay[State, Message, LevelInput, View, Command: host.Command[object] = Never](
+    program: Machine[State, Message, LevelInput, View, Command],
+    level_of: Callable[[Data], LevelInput],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
@@ -187,19 +198,24 @@ def replay[State, Message, Level, View, Command: host.Command[object] = Never](
         loop_state, out = step(
             program,
             loop_state,
-            arrival(r.edge_in, subscriptions),
+            parse_edge_in(r.edge_in, subscriptions),
             level_of(r.level_in),
         )
         subscriptions = out.subscriptions
         edge_out: Data = [
-            {"number": sent.number, "command": encode_kind(sent.command)}
+            {"number": sent.number, "command": encode_tagged(sent.command)}
             for sent in out.sent
         ]
-        for differed, ours, trace in (
+        outputs: list[tuple[OutputName, Data, Data]] = [
             ("edge_out", edge_out, r.edge_out),
-            ("subscriptions", [encode_kind(s) for s in subscriptions], r.subscriptions),
+            (
+                "subscriptions",
+                [encode_tagged(s) for s in subscriptions],
+                r.subscriptions,
+            ),
             ("view", encode(out.view), r.view),
-        ):
+        ]
+        for differed, ours, trace in outputs:
             if not equal(ours, trace):
                 return Divergence(line_number, differed, ours, trace)
     return None

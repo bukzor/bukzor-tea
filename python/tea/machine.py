@@ -26,9 +26,8 @@ class Machine[State, EdgeInput, LevelInput, View, EdgeOutput = Never](Protocol):
     once for that call.
 
     Machines compose: a machine wired by hand inside another hands its parent
-    its subscriptions, and the parent's own contain each of them, except those
-    the parent meets itself. An event names its subscription, so the parent can
-    tell whose it is.
+    its subscriptions, and the parent's own contain each of them. An event names
+    its subscription, so the parent can tell whose it is.
     """
 
     def init(self, level: LevelInput, /) -> Next[State, EdgeOutput]: ...

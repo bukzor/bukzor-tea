@@ -22,7 +22,9 @@ class Response:
 
 
 type Arrival = host.Event[host.Subscription[object], Data] | Response
-"""What enters the loop: an event from a subscription's source, or a response."""
+"""What the host gives the loop: an event from a subscription's source, or a
+response. With a `Refresh`, which gives nothing, it is the loop's edge-input.
+"""
 
 
 @dataclass(frozen=True)
@@ -48,29 +50,27 @@ class Output[Command: host.Command[object], View]:
 @dataclass(frozen=True)
 class LoopState[State, Command: host.Command[object]]:
     program_state: State
-    commands_sent: int
+    next_number: CommandNumber
     unanswered: Mapping[CommandNumber, Command]
 
 
-def step[State, Message, Level, View, Command: host.Command[object] = Never](
-    program: Machine[State, Message, Level, View, Command],
+def step[State, Message, LevelInput, View, Command: host.Command[object] = Never](
+    program: Machine[State, Message, LevelInput, View, Command],
     loop_state: LoopState[State, Command] | None,
-    arrival: Arrival | Refresh,
-    level: Level,
+    edge_in: Arrival | Refresh,
+    level: LevelInput,
 ) -> tuple[LoopState[State, Command], Output[Command, View]]:
-    """One call of the loop: an arrival or a refresh, and the level-input, in; one
-    output out. `loop_state` is None before the first call, which starts the
-    program.
+    """One call of the loop: an edge-input and the level-input in; one output out.
+    `loop_state` is None before the first call, which starts the program.
 
     A program is a machine whose edge-outputs are commands; its edge-inputs are
-    its messages, and its subscriptions' audience is the runtime. Each message
-    names the output it comes from: an event its subscription, a reply its
-    command.
+    its messages. Each message names the output it comes from: an event its
+    subscription, a reply its command.
 
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
 
-    def is_message(msg: object) -> TypeIs[Message]:
+    def is_message_by_assumption(msg: object) -> TypeIs[Message]:
         """A program's messages include the events of each subscription and the
         reply to each command it names: a rule no type the checker reads can
         state, so here it is assumed, not checked.
@@ -81,35 +81,35 @@ def step[State, Message, Level, View, Command: host.Command[object] = Never](
     # leave ahead of that call's own.
     if loop_state is None:
         program_state, from_init = program.init(level)
-        loop_state = LoopState(program_state, commands_sent=0, unanswered={})
+        loop_state = LoopState(program_state, CommandNumber(0), unanswered={})
     else:
         from_init = ()
     unanswered = dict(loop_state.unanswered)
 
-    # 1. Resolve. The arrival becomes at most one message.
-    match arrival:
+    # 1. Resolve. The edge-input becomes at most one message.
+    match edge_in:
         case Refresh():
             msg = None
         case Response(number, outcome) if number in unanswered:
             command = unanswered.pop(number)
-            assert host.fits(command, outcome), (command, outcome)
+            assert host.gives(command, outcome), (command, outcome)
             msg = host.Reply(command, outcome)
         case Response():
             msg = None  # dropped: no command still unanswered has this number
         case host.Event(subscription, value):
-            assert host.fits(subscription, value), arrival
-            msg = arrival
+            assert host.gives(subscription, value), edge_in
+            msg = edge_in
 
     # 2. Update.
     if msg is None:
         program_state, commands = loop_state.program_state, ()
     else:
-        assert is_message(msg), msg
+        assert is_message_by_assumption(msg), msg
         program_state, commands = program.update(loop_state.program_state, msg, level)
 
     # 3. Send. Each command is numbered in the order sent, and is unanswered.
     sent = [
-        Sent(CommandNumber(loop_state.commands_sent + i), command)
+        Sent(CommandNumber(loop_state.next_number + i), command)
         for i, command in enumerate([*from_init, *commands])
     ]
     unanswered.update({s.number: s.command for s in sent})
@@ -120,5 +120,5 @@ def step[State, Message, Level, View, Command: host.Command[object] = Never](
         subscriptions=program.subscriptions(program_state, level),
         view=program.view(program_state, level),
     )
-    commands_sent = loop_state.commands_sent + len(sent)
-    return LoopState(program_state, commands_sent, unanswered), output
+    next_number = CommandNumber(loop_state.next_number + len(sent))
+    return LoopState(program_state, next_number, unanswered), output
