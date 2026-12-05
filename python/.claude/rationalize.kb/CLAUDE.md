@@ -39,6 +39,20 @@ Also the owner's: no bare `str` or `dict` where a checked type could stand; a
 program is a frozen dataclass implementing an interface the checker checks; no
 type that can be removed without losing clarity or type safety.
 
+## Minimality
+
+The owner's, verbatim (2026-12-05):
+
+> minimality: delete any code that's not doing anything useful, not required
+> for any "acceptance criteria"
+> only exception: if we have upcoming work "soon" that will clearly need the
+> capability -- in that case add that capability as an acceptance criterion
+
+The acceptance criteria are in `../rationalize.md`. Code that none of them
+needs is deleted, not kept for later. If you believe something unneeded today
+is clearly needed soon, do not keep it on your own warrant: name it in Open
+Questions as a proposed criterion.
+
 ## Protocol
 
 1. Work from your handoff file and keep it current: **Steps** as checkboxes

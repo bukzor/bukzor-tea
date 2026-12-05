@@ -25,6 +25,22 @@ worth a unit.
 - [ ] 003: a review of all of `python/` by the reading test, as findings.
       Later units come from it.
 
+## Acceptance criteria
+
+> [!DRAFT] agent-authored 2026-12-05, vetoable: read off what `python/` holds
+> today, not ruled by the owner.
+
+What `python/` must do. Code that none of these needs is deleted
+(`rationalize.kb/CLAUDE.md`, Minimality).
+
+1. State `Machine`, the one shape of a program and of its stateful parts, as an
+   interface the type checker checks.
+2. Run a program: the loop's pure `step`, and the pump that calls it.
+3. Hold the spec's two example programs, `ask.py` (commands and their
+   outcomes) and `canvas.py` (parts with state, a level-input, subscriptions),
+   each readable beside `spec/`.
+4. Replay every trace under `spec/*/traces/` and report the first divergence.
+
 ## Done when
 
 A review by the reading test finds nothing worth a unit, and the checks in
