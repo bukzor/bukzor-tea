@@ -26,9 +26,9 @@ worth a unit.
       the same for subscriptions; no class is a value, on the wire or off it.
 - [x] [004](rationalize.kb/2026-12-05-004-review-by-the-reading-test.md): a review of all of `python/` by the reading test and the minimality
       rule, as findings. Later units come from it.
-- [ ] [005](rationalize.kb/2026-12-05-005-layout-then-names.md): the review's
+- [x] [005](rationalize.kb/2026-12-05-005-layout-then-names.md): the review's
       findings, as ruled: layout, then names and docstrings.
-- [ ] 006: a second review.
+- [ ] [006](rationalize.kb/2026-12-05-006-second-review.md): a second review.
 
 ## Acceptance criteria
 
