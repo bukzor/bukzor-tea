@@ -1,27 +1,11 @@
-"""A machine, the one shape of a program and of its stateful parts, and the
-request a program sends: `spec/README.md`, "A program".
+"""A machine, the one shape of a program and of its stateful parts:
+`spec/README.md`, "A program".
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 from typing import Never, Protocol
 
 from .sources import sources
-from .wire import Kind
-
-
-@dataclass(frozen=True)
-class Request[Command: sources.Command[object], Message]:
-    """An edge-output: a command, sent once, for the host or the program's
-    interpreter to answer once.
-
-    Given `response_as`, a kind, the outcome comes back later as a message of
-    that kind, carrying it. `None`: no outcome is wanted.
-    """
-
-    command: Command
-    response_as: Kind[Message] | None = None
-
 
 type Next[State, EdgeOutput = Never] = tuple[State, Sequence[EdgeOutput]]
 """What `init` and `update` give: the next state, and the edge-outputs sent."""

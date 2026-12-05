@@ -91,11 +91,20 @@ def decode[T](kind: Kind[T], value: Data) -> T:
             assert value is None, (kind, value)
             return kind()
         case (field,):
-            expected = getattr(field.type, "__supertype__", field.type)  # a NewType's
-            assert type(value) is expected, (kind, value)
+            assert is_of(value, field.type), (kind, value)
             return kind(value)
         case many:
             raise AssertionError(kind, many)
+
+
+def is_of(value: Data, form: object) -> bool:
+    """`value` has the type `form` names, exactly: a NewType names its supertype,
+    and None names itself.
+    """
+    if form is None:
+        return value is None
+    else:
+        return type(value) is getattr(form, "__supertype__", form)
 
 
 def as_data(value: object) -> Data:

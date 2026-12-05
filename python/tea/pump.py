@@ -6,8 +6,8 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from typing import Never, final
 
-from .loop import Arrival, LoopState, Output, Refresh, RequestNumber, Response, step
-from .machine import Machine, Request
+from .loop import Arrival, CommandNumber, LoopState, Output, Refresh, Response, step
+from .machine import Machine
 from .sources import sources
 from .wire import Data
 
@@ -27,7 +27,7 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
 
     def __init__(
         self,
-        program: Machine[State, Message, Level, View, Request[Command, Message]],
+        program: Machine[State, Message, Level, View, Command],
         sample_level: Callable[[], Level],
         interpret: Callable[[Command, Respond], None],
         reconcile_subscriptions: Callable[
@@ -41,7 +41,7 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
         self.reconcile_subscriptions = reconcile_subscriptions
         self.reconcile_view = reconcile_view
         self.in_place: Output[Command, Message, View] | None = None  # last applied
-        self.loop_state: LoopState[State, Message] | None = (
+        self.loop_state: LoopState[State, Command] | None = (
             None  # the first step starts it
         )
         self.queue: deque[Arrival[Message] | Refresh] = deque([Refresh()])
@@ -65,12 +65,12 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
 
             # 3. Perform the call's commands, in order, each once.
             for sent in output.sent:
-                self.interpret(sent.request.command, self.respond_to(sent.number))
+                self.interpret(sent.command, self.respond_to(sent.number))
 
             # 4. Between calls, reconcile each level-output that changed.
             self.reconcile(output)
 
-    def respond_to(self, number: RequestNumber) -> Respond:
+    def respond_to(self, number: CommandNumber) -> Respond:
         """A responder bound to `number` now: a lambda in the loop would see the
         last.
         """

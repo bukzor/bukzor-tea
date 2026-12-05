@@ -4,22 +4,20 @@ in its order. The pump, its impure caller, is in `pump.py`.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Never, NewType
+from typing import Never, NewType, TypeIs
 
-from .machine import Machine, Request
+from .machine import Machine
 from .sources import sources
-from .wire import Data, Kind, decode
+from .wire import Data
 
-RequestNumber = NewType("RequestNumber", int)  # its place in the order sent, from 0
+CommandNumber = NewType("CommandNumber", int)  # its place in the order sent, from 0
 
 
 @dataclass(frozen=True)
 class Response:
-    """The outcome of the request sent with this number, as the interpreter gave
-    it.
-    """
+    """The outcome of the command sent with this number, as the host gave it."""
 
-    number: RequestNumber
+    number: CommandNumber
     outcome: Data
 
 
@@ -33,80 +31,87 @@ class Refresh:
 
 
 @dataclass(frozen=True)
-class Sent[Command: sources.Command[object], Message]:
-    """One sending of a request: the request, and its number."""
+class Sent[Command: sources.Command[object]]:
+    """One sending of a command: its number, and the command."""
 
-    number: RequestNumber
-    request: Request[Command, Message]
+    number: CommandNumber
+    command: Command
 
 
 @dataclass(frozen=True)
 class Output[Command: sources.Command[object], Message, View]:
-    sent: Sequence[Sent[Command, Message]]
+    sent: Sequence[Sent[Command]]
     subscriptions: Sequence[sources.Subscription[Message]]
     view: View
 
 
 @dataclass(frozen=True)
-class LoopState[State, Message]:
+class LoopState[State, Command: sources.Command[object]]:
     program_state: State
-    requests_sent: int
-    # By number, the kind each response still owed comes back as.
-    responses_owed: Mapping[RequestNumber, Kind[Message]]
+    commands_sent: int
+    unanswered: Mapping[CommandNumber, Command]
 
 
 def step[State, Message, Level, View, Command: sources.Command[object] = Never](
-    program: Machine[State, Message, Level, View, Request[Command, Message]],
-    loop_state: LoopState[State, Message] | None,
+    program: Machine[State, Message, Level, View, Command],
+    loop_state: LoopState[State, Command] | None,
     arrival: Arrival[Message] | Refresh,
     level: Level,
-) -> tuple[LoopState[State, Message], Output[Command, Message, View]]:
+) -> tuple[LoopState[State, Command], Output[Command, Message, View]]:
     """One call of the loop: an arrival or a refresh, and the level-input, in; one
     output out. `loop_state` is None before the first call, which starts the
     program.
 
-    A program is a machine whose edge-outputs are requests; its edge-inputs are
+    A program is a machine whose edge-outputs are commands; its edge-inputs are
     its messages, and its subscriptions' audience is the runtime. Every source of
     messages is named by an output: a subscription for an outside source, a
-    request's `response_as` for an outcome.
+    command for its reply.
 
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
-    # 0. Start. `init` is given the first call's level-input; its requests
+
+    def is_message(reply: object) -> TypeIs[Message]:
+        """A program's messages include the reply to each command it sends: a
+        rule no type the checker reads can state, so here it is assumed, not
+        checked.
+        """
+        return isinstance(reply, sources.Reply)
+
+    # 0. Start. `init` is given the first call's level-input; its commands
     # leave ahead of that call's own.
     if loop_state is None:
         program_state, from_init = program.init(level)
-        loop_state = LoopState(program_state, requests_sent=0, responses_owed={})
+        loop_state = LoopState(program_state, commands_sent=0, unanswered={})
     else:
         from_init = ()
-    responses_owed = dict(loop_state.responses_owed)
+    unanswered = dict(loop_state.unanswered)
 
     # 1. Resolve. The arrival becomes at most one message.
     match arrival:
         case Refresh():
             msg = None
-        case Response(number, outcome) if number in responses_owed:
-            msg = decode(responses_owed.pop(number), outcome)
+        case Response(number, outcome) if number in unanswered:
+            command = unanswered.pop(number)
+            assert sources.is_outcome(outcome, command), (command, outcome)
+            msg = sources.Reply(command, outcome)
+            assert is_message(msg), msg
         case Response():
-            msg = None  # dropped: no request still owed a response has this number
+            msg = None  # dropped: no command still unanswered has this number
         case _:
             msg = arrival
 
     # 2. Update.
     if msg is None:
-        program_state, requests = loop_state.program_state, ()
+        program_state, commands = loop_state.program_state, ()
     else:
-        program_state, requests = program.update(loop_state.program_state, msg, level)
+        program_state, commands = program.update(loop_state.program_state, msg, level)
 
-    # 3. Send.
-    requests_sent = loop_state.requests_sent
-    sent: list[Sent[Command, Message]] = []
-    for request in [*from_init, *requests]:
-        number = RequestNumber(requests_sent)
-        if request.response_as is not None:
-            responses_owed[number] = request.response_as
-        sent.append(Sent(number, request))
-        requests_sent += 1
+    # 3. Send. Each command is numbered in the order sent, and is unanswered.
+    sent = [
+        Sent(CommandNumber(loop_state.commands_sent + i), command)
+        for i, command in enumerate([*from_init, *commands])
+    ]
+    unanswered.update({s.number: s.command for s in sent})
 
     # 4. View.
     output = Output(
@@ -114,4 +119,5 @@ def step[State, Message, Level, View, Command: sources.Command[object] = Never](
         subscriptions=program.subscriptions(program_state, level),
         view=program.view(program_state, level),
     )
-    return LoopState(program_state, requests_sent, responses_owed), output
+    commands_sent = loop_state.commands_sent + len(sent)
+    return LoopState(program_state, commands_sent, unanswered), output

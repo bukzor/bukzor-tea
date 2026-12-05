@@ -3,20 +3,46 @@ and the commands it sends. Each arena's host offers its own (`browser.py`); the
 ones every host has are here.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Never, NewType
+from types import get_original_bases
+from typing import Never, NewType, get_args, get_origin
 
-from ..wire import Kind
+from ..wire import Data, Kind, is_of
 
 Instant = NewType("Instant", int)  # a point in time, in whole ms
+
+base_classes: Callable[[type], tuple[object, ...]] = get_original_bases
+"""`get_original_bases`, typed to return the unknown values they are, not `Any`."""
+type_arguments: Callable[[object], tuple[object, ...]] = get_args
+"""`get_args`, likewise."""
 
 
 class Command[Outcome]:
     """What a program asks of its host, typed by the outcome it is answered with.
-    Sent in a request, an edge, it is answered once, as a message. One whose
-    outcome always exists, is cheap to read and has no effect may instead be
-    held, a level, and answered in every call's level-input.
+    Sent, an edge, it is answered once, as a reply. One whose outcome always
+    exists, is cheap to read and has no effect may instead be held, a level, and
+    answered in every call's level-input.
     """
+
+
+@dataclass(frozen=True)
+class Reply[C: Command[object], Outcome]:
+    """A command sent, and the outcome it was answered with: the message its
+    answer arrives as.
+    """
+
+    command: C
+    outcome: Outcome
+
+
+def is_outcome(value: Data, command: Command[object]) -> bool:
+    """`value` is of the type `command` is answered with: the `Outcome` its class
+    names.
+    """
+    (base,) = [b for b in base_classes(type(command)) if get_origin(b) is Command]
+    (outcome,) = type_arguments(base)
+    return is_of(value, outcome)
 
 
 @dataclass(frozen=True)

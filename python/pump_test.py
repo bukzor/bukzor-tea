@@ -66,18 +66,18 @@ class DescribePump:
         sources = Sources[ask.Message]()
         events: list[object] = []
 
-        def double(command: ask.Command, respond: Respond):
+        def interpret(command: ask.Command, respond: Respond):
             events.append(command)
             match command:
                 case ask.Double(n):
                     respond(2 * n)
                 case ask.Hello() | ask.Log():
-                    pass
+                    respond(None)
 
         pump = Pump(
             ask.ASKER,
             sample_level=lambda: None,
-            interpret=double,
+            interpret=interpret,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=events.append,
         )

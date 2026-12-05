@@ -18,16 +18,6 @@ class Ask:
 
 
 @dataclass(frozen=True)
-class Answer:
-    """A doubling's outcome."""
-
-    doubled: int
-
-
-type Message = Ask | Answer
-
-
-@dataclass(frozen=True)
 class Hello(sources.Command[None]):
     """A note sent once, at the start."""
 
@@ -43,6 +33,12 @@ class Log(sources.Command[None]):
 
 
 type Command = Hello | Double | Log
+type Message = (
+    Ask
+    | sources.Reply[Hello, None]
+    | sources.Reply[Double, int]
+    | sources.Reply[Log, None]
+)
 
 
 @dataclass(frozen=True)
@@ -51,23 +47,20 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(tea.Machine[int, Message, None, View, tea.Request[Command, Message]]):
+class Asker(tea.Machine[int, Message, None, View, Command]):
     @override
-    def init(self, level: None) -> tea.Next[int, tea.Request[Command, Message]]:
-        return 0, (tea.Request(Hello()),)
+    def init(self, level: None) -> tea.Next[int, Command]:
+        return 0, (Hello(),)
 
     @override
-    def update(
-        self, total: int, msg: Message, level: None
-    ) -> tea.Next[int, tea.Request[Command, Message]]:
+    def update(self, total: int, msg: Message, level: None) -> tea.Next[int, Command]:
         match msg:
             case Ask(n):
-                return total, (
-                    tea.Request(Double(n), response_as=Answer),
-                    tea.Request(Log(n)),
-                )
-            case Answer(doubled):
+                return total, (Double(n), Log(n))
+            case sources.Reply(Double(), doubled):
                 return total + doubled, ()
+            case sources.Reply(Hello() | Log(), _):
+                return total, ()
 
     @override
     def subscriptions(

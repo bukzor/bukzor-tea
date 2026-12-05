@@ -20,10 +20,9 @@ import canvas
 from tea.sources import sources
 from tea.tea import (
     Arrival,
+    CommandNumber,
     Machine,
     Refresh,
-    Request,
-    RequestNumber,
     Response,
     step,
 )
@@ -51,7 +50,7 @@ class Wire[Message, Level]:
                 kind = {kind.__name__: kind for kind in self.kinds}[name]
                 return decode(kind, value)
             case {"response": {"number": int(number), "outcome": outcome}}:
-                return Response(RequestNumber(number), outcome)
+                return Response(CommandNumber(number), outcome)
             case _:
                 raise AssertionError(edge_in)
 
@@ -111,7 +110,7 @@ def parse_record(line: str) -> Record:
 
 
 def replay[State, Message, Level, View, Command: sources.Command[object] = Never](
-    program: Machine[State, Message, Level, View, Request[Command, Message]],
+    program: Machine[State, Message, Level, View, Command],
     wire: Wire[Message, Level],
     lines: Sequence[str],
 ) -> Divergence | None:
@@ -124,11 +123,7 @@ def replay[State, Message, Level, View, Command: sources.Command[object] = Never
         arrival, level = wire.arrival(r.edge_in), wire.level(r.level_in)
         loop_state, out = step(program, loop_state, arrival, level)
         edge_out: Data = [
-            {
-                "number": sent.number,
-                "command": encode_kind(sent.request.command),
-                "response_as": encode(sent.request.response_as),
-            }
+            {"number": sent.number, "command": encode_kind(sent.command)}
             for sent in out.sent
         ]
         subscriptions: Data = [encode_kind(s) for s in out.subscriptions]
@@ -149,7 +144,7 @@ def replay_file(path: Path) -> Divergence | None:
         case "canvas":
             return replay(canvas.CANVAS, Wire([canvas.KeyDown], canvas_level), lines)
         case "ask":
-            return replay(ask.ASKER, Wire([ask.Ask, ask.Answer], ask_level), lines)
+            return replay(ask.ASKER, Wire([ask.Ask], ask_level), lines)
         case name:
             raise AssertionError(name, path)
 

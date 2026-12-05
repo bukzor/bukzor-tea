@@ -58,15 +58,15 @@ ASK_TRACE = [
         {"message": {"kind": "Ask", "value": 5}},
         None,
         [
-            {"number": 0, "command": "Hello", "response_as": None},
-            {"number": 1, "command": {"Double": 5}, "response_as": "Answer"},
-            {"number": 2, "command": {"Log": 5}, "response_as": None},
+            {"number": 0, "command": "Hello"},
+            {"number": 1, "command": {"Double": 5}},
+            {"number": 2, "command": {"Log": 5}},
         ],
         [INBOX],
         {"total": 0},
     ),
     line(response(1, 10), None, [], [INBOX], {"total": 10}),
-    line(response(2, 1), None, [], [INBOX], {"total": 10}),
+    line(response(2, None), None, [], [INBOX], {"total": 10}),
     line(response(1, 99), None, [], [INBOX], {"total": 10}),
 ]
 
@@ -85,9 +85,13 @@ class DescribeReplay:
 
     def it_replays_a_trace_of_each_program(self):
         assert replay(canvas.CANVAS, CANVAS_WIRE, CANVAS_TRACE) is None
-        assert (
-            replay(ask.ASKER, Wire([ask.Ask, ask.Answer], ask_level), ASK_TRACE) is None
-        )
+        assert replay(ask.ASKER, Wire([ask.Ask], ask_level), ASK_TRACE) is None
+
+    def it_refuses_an_outcome_its_command_is_not_answered_with(self):
+        lines = [*ASK_TRACE[:1], line(response(2, 1), None, [], [INBOX], {"total": 0})]
+
+        with pytest.raises(AssertionError, match="Log"):
+            _ = replay(ask.ASKER, Wire([ask.Ask], ask_level), lines)
 
     def it_reports_the_first_divergence(self):
         lines = list(CANVAS_TRACE)
