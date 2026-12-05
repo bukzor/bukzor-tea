@@ -1,0 +1,68 @@
+# Handoffs for rationalizing the Python
+
+Each file here is one agent's unit of work toward `../rationalize.md`: the
+coordinator's brief, then the agent's own record. A handoff file holds only what
+has no other home: what the unit was asked, how far it got, what it chose and
+still doubts. What the code is belongs in the code.
+
+## The standard
+
+The owner's, verbatim (2026-12-05):
+
+> lines of python should "read into english" as sensical statements.
+>
+> good example:
+>
+>     class Response:
+>         number: RequestNumber
+>
+> read into english: "Every response has a number, which is a RequestNumber."
+>
+> bad example:
+>
+>     class Request:
+>         response_as: Kind[Message]
+>
+> read into english: "Every request has a 'response as', which is the kind of a
+> message."
+>
+> These are examples, meant to clarify, not to define your task.
+
+So: read each line you write or keep aloud as a statement about the thing. If
+the statement is false, vague, or needs a paragraph to defend, the code is
+wrong: rename it, retype it, or remove it. The goal is minimality and
+rationality. Prefer deleting a type, field, parameter or special case to
+explaining it. Start from a plain-English account of what a thing is and does,
+and let its name and type follow.
+
+Also the owner's: no bare `str` or `dict` where a checked type could stand; a
+program is a frozen dataclass implementing an interface the checker checks; no
+type that can be removed without losing clarity or type safety.
+
+## Protocol
+
+1. Work from your handoff file and keep it current: **Steps** as checkboxes
+   (`[~]` started, `[x]` finished), **Decisions** with reasons, **Open
+   Questions**. End with a **Final report**: check results, deviations from the
+   brief, what the wire (the trace's JSON) became if it changed. Then set
+   `status: done`, commit, and reply with the file's path and at most 150 words.
+2. The brief (frontmatter, Problem Statement) is the coordinator's. Edit only
+   your own sections, in place, at most 60 lines.
+
+## Every agent, every task
+
+- Read `~/.claude/must-read.kb/before/writing-python-code.md` and
+  `python/README.md` first, then your brief's `required-reading:`.
+- Write only inside `python/`, and only the files your brief lists. `spec/`,
+  `docs/` and the traces are other writers': report what they now owe.
+- Other agents share the git index. Stage often (`git add PATHS`); commit only
+  with `git commit-files PATHS -- -m MSG`, never bare. Commit in steps a
+  reviewer can read one at a time.
+- The checks, run from `python/`:
+  `uv run pyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q`.
+  No `# type: ignore`, `# pyright: ignore`, `cast`, or `Any` to get there.
+  Ten replay tests fail by intent, because the traces under `spec/` are stale:
+  the baseline is "10 failed, 6 passed" at commit `72323b1`. The
+  same ten may fail; nothing else may.
+- Scratch goes in the repo root's `trash/`.
+- Run checks in the foreground, and never end your turn waiting on a job.

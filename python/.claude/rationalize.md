@@ -1,0 +1,37 @@
+# Rationalize the Python
+
+The owner's instruction of 2026-12-05, to session `tea-reply-routing-solution-space`:
+
+> your goal is minimality, rationality for the code at hand. aggressively
+> refactor, rename until everything "makes sense" lines of python should "read
+> into english" as sensical statements.
+>
+> repeatedly review code for rationality and minimality, then use subagents to
+> improve.
+
+Their examples, and how every unit applies them, are in
+[`rationalize.kb/CLAUDE.md`](rationalize.kb/CLAUDE.md). That instruction makes
+this session the writer of `python/` while the plan is open.
+
+## Route
+
+Fix, then review, then fix what the review finds, until a review finds nothing
+worth a unit.
+
+- [ ] [001](rationalize.kb/2026-12-05-001-zero-type-errors.md): the type
+      checker passes, so later units have a check to keep.
+- [ ] [002](rationalize.kb/2026-12-05-002-reply-names-its-command.md):
+      `Request.response_as` goes; a reply names the command it answers.
+- [ ] 003: a review of all of `python/` by the reading test, as findings.
+      Later units come from it.
+
+## Done when
+
+A review by the reading test finds nothing worth a unit, and the checks in
+`README.md` pass, apart from the replay tests that wait on new traces.
+
+## Owed elsewhere
+
+`spec/`, the ledger and the traces follow the Python, and are other writers'.
+Each unit's Final report says what the wire became; the coordinator
+(`generalized-mvc-boss`) is told at close.
