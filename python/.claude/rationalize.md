@@ -18,7 +18,7 @@ this session the writer of `python/` while the plan is open.
 Fix, then review, then fix what the review finds, until a review finds nothing
 worth a unit.
 
-- [ ] [001](rationalize.kb/2026-12-05-001-zero-type-errors.md): the type
+- [x] [001](rationalize.kb/2026-12-05-001-zero-type-errors.md): the type
       checker passes, so later units have a check to keep.
 - [ ] [002](rationalize.kb/2026-12-05-002-reply-names-its-command.md):
       `Request.response_as` goes; a reply names the command it answers.
