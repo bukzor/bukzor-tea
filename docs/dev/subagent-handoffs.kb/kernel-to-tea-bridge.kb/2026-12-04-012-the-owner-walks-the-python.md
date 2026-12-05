@@ -173,6 +173,29 @@ the replay tests on stale traces.
 - For the coordinator: `docs/dev/unruled.kb/01-read-the-spec.md` links
   `python/tea.py`, which is now `python/tea/tea.py`.
 
+- Unruled, for a unit of its own: how a program's level-input is read. The
+  owner: `sample_level` "belongs as a method on Machine, except that it's
+  definitionally impure", and "we're solving the problem that `subscriptions`
+  solves for edge inputs an entirely different way for level inputs". Five
+  forms were floated in the walk (capability `sample_level(world)`, a
+  `level_subscription` constant, `Lazy(Level, now=browser.Now)`, typed field
+  sources `now: Instant = read(browser.Now())`, and the status quo). Two
+  reviewers then designed blind to them; both delete `sample_level`, the
+  per-program level decoders in `replay.py`, and `Frames`:
+  - Reviewer 1 (fable): the level type stays the declaration; a field's type
+    names a host reading (`now: sources.Instant`), and a generic host fills the
+    record from a per-arena `{type: reader}` map. `Frames` becomes
+    `Watch(Instant)`, a subscription: "re-read me when this reading changes".
+    Wire: `"Frames"` -> `{"Watch": "Instant"}`. Objection: the host boundary is
+    checked at run time.
+  - Reviewer 2 (opus): no level type; machine functions take `read`, a
+    memoized reader (`read(Now())`), and the host watches what the views read,
+    so `Frames` is derived. `Machine` loses its `LevelInput` parameter. Wire:
+    `level_in` becomes a list of `{reading, value}`. Objection: the level-input
+    is a capability, and what a call reads becomes part of the trace.
+  - Mine, written before reading theirs: as reviewer 2. Agent-standing,
+    vetoable: reviewer 2 at about 60%; reviewer 1 is the smaller, explicit step.
+
 ## Final report
 
 [plan]: ../kernel-to-tea-bridge.md
