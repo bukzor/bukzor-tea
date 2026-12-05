@@ -17,6 +17,7 @@ from typing import Never
 
 import ask
 import canvas
+from tea.sources import sources
 from tea.tea import (
     Arrival,
     Machine,
@@ -56,7 +57,7 @@ class Wire[Message, Level]:
 def canvas_level(level: Data) -> canvas.World:
     match level:
         case {"now": int(now)}:
-            return canvas.World(canvas.Instant(now))
+            return canvas.World(sources.Instant(now))
         case _:
             raise AssertionError(level)
 
@@ -106,7 +107,7 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, Level, View, Command = Never](
+def replay[State, Message, Level, View, Command: sources.Command[object] = Never](
     program: Machine[State, Message, Level, View, Request[Command, Message]],
     wire: Wire[Message, Level],
     lines: Sequence[str],

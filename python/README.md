@@ -2,14 +2,15 @@
 
 [`../spec/README.md`][spec], implemented to be read beside it, in this order:
 
-- `tea/tea.py`: a machine, the one shape of a program and of its stateful
-  parts, and the loop's `step`
+- `tea/machine.py`: a machine, the one shape of a program and of its stateful
+  parts, and the request a program sends
+- `tea/loop.py`: the loop's `step`
 - `canvas.py`, `ask.py`: the two example programs, which use the package as
-  `from tea import tea`
+  `from tea import tea`; `tea/tea.py` only re-exports
 - `tea/pump.py`: the pump, the impure caller of `step`
-- `tea/sources/sources.py`: what a subscription names, a source of messages,
-  and `Inbox`, the one every host has; `tea/sources/browser.py`: those a
-  browser host offers
+- `tea/sources/sources.py`: what a program names of its host, sources of
+  messages and commands, and those every host offers; `tea/sources/browser.py`:
+  those a browser host offers
 - `tea/wire.py`: data, and the one encoding between it and typed values
 - `replay.py`: the replay harness, which replays every trace under
   `spec/*/traces/` by the spec's procedure

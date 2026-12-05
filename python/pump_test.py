@@ -3,8 +3,8 @@ from collections.abc import Sequence
 import ask
 import canvas
 from tea.pump import Pump, Respond
-from tea.sources.browser import Frames, Key, KeyDowns
-from tea.sources.sources import Inbox, Subscription
+from tea.sources.browser import Key, KeyDowns
+from tea.sources.sources import Inbox, Instant, Now, Subscription, Watch
 from tea.wire import Data, decode
 
 
@@ -38,7 +38,7 @@ class DescribePump:
         # edge-outputs are Never, ignoring its default (trash/never_output_repro).
         pump = Pump[canvas.State, canvas.KeyDown, canvas.World, canvas.View](
             canvas.CANVAS,
-            sample_level=lambda: canvas.World(canvas.Instant(clock)),
+            sample_level=lambda: canvas.World(Instant(clock)),
             interpret=lambda command, respond: None,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=drawn.append,
@@ -59,7 +59,7 @@ class DescribePump:
         pump.drain()
 
         keys = KeyDowns(canvas.KeyDown)
-        assert sources.reconciled == [(keys,), (keys, Frames()), (keys,)]
+        assert sources.reconciled == [(keys,), (keys, Watch(Now)), (keys,)]
         assert [view.shader.time for view in drawn] == [0, 16, 40]
 
     def it_runs_the_asker_with_an_interpreter_that_responds_at_once(self):

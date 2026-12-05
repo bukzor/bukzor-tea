@@ -9,10 +9,9 @@ from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType
 
 from tea import tea
-from tea.sources import browser
+from tea.sources import browser, sources
 
 type Command = Literal["toggle", "resume", "step", "help"]
-Instant = NewType("Instant", int)  # a reading of the world's clock, in whole ms
 Duration = NewType("Duration", int)  # an elapsed time, in whole ms
 type Lines = tuple[str, ...]
 
@@ -45,7 +44,7 @@ class KeyDown:
 class World:
     """The canvas's level-input: the world's clock reading."""
 
-    now: Instant
+    now: sources.Instant
 
 
 # 1. The keymap: a raw key-down becomes a command, or nothing.
@@ -56,46 +55,49 @@ def keymap(bindings: Bindings, msg: KeyDown) -> Command | None:
 # 2. The pausable clock: the only part that knows about pausing.
 @dataclass(frozen=True)
 class ClockState:
-    origin: Instant  # the world's reading at which this clock reads zero
-    frozen: Instant | None  # None while running; else the world's reading it stopped at
+    origin: sources.Instant  # the world's reading at which this clock reads zero
+    # None while running; else the world's reading it stopped at
+    frozen: sources.Instant | None
 
 
 @dataclass(frozen=True)
-class Clock(tea.Machine[ClockState, Command, Instant, Duration]):
+class Clock(tea.Machine[ClockState, Command, sources.Instant, Duration]):
     """Its edge-input is a command, its level-input the world's reading, and its
     view the time it reads.
     """
 
     step_ms: Duration  # how far "step" moves it
 
-    def init(self, now: Instant) -> tea.Next[ClockState]:
+    def init(self, now: sources.Instant) -> tea.Next[ClockState]:
         return ClockState(origin=now, frozen=now), ()  # paused, at zero
 
     def update(
-        self, state: ClockState, command: Command, now: Instant
+        self, state: ClockState, command: Command, now: sources.Instant
     ) -> tea.Next[ClockState]:
         match command, state.frozen:
             case "toggle", None:
                 return replace(state, frozen=now), ()
             case (("toggle" | "resume"), int(frozen)):
                 return (
-                    ClockState(Instant(state.origin + (now - frozen)), frozen=None),
+                    ClockState(
+                        sources.Instant(state.origin + (now - frozen)), frozen=None
+                    ),
                     (),
                 )
             case "step", frozen:
                 frozen = now if frozen is None else frozen
-                return replace(state, frozen=Instant(frozen + self.step_ms)), ()
+                return replace(state, frozen=sources.Instant(frozen + self.step_ms)), ()
             case _:
                 return state, ()
 
-    def view(self, state: ClockState, now: Instant) -> Duration:
+    def view(self, state: ClockState, now: sources.Instant) -> Duration:
         return Duration((now if state.frozen is None else state.frozen) - state.origin)
 
     def subscriptions(
-        self, state: ClockState, now: Instant
-    ) -> Sequence[browser.Frames]:
-        """Frames while it runs: only then does its view move."""
-        return (browser.Frames(),) if state.frozen is None else ()
+        self, state: ClockState, now: sources.Instant
+    ) -> Sequence[sources.Watch]:
+        """While it runs, re-read it whenever the world's clock moves."""
+        return (sources.Watch(sources.Now),) if state.frozen is None else ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -177,7 +179,7 @@ class Canvas(tea.Machine[State, KeyDown, World, View]):
 
     def subscriptions(
         self, state: State, level: World
-    ) -> Sequence[tea.Subscription[KeyDown]]:
+    ) -> Sequence[sources.Subscription[KeyDown]]:
         """Key-downs always, and whatever the clock and the help demand."""
         return (
             browser.KeyDowns(KeyDown),

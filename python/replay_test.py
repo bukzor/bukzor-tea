@@ -37,6 +37,7 @@ def shader(time: int, help: Data = None) -> Data:
 
 
 KEYS: Data = {"KeyDowns": "KeyDown"}
+WATCH_NOW: Data = {"Watch": "Now"}
 HELP: Data = [
     "Space  pause or run",
     "r  run",
@@ -46,9 +47,9 @@ HELP: Data = [
 CANVAS_WIRE = Wire([canvas.KeyDown], canvas_level)
 CANVAS_TRACE = [
     line(None, {"now": 5000}, [], [KEYS], shader(0)),
-    line(key("r"), {"now": 5000}, [], [KEYS, "Frames"], shader(0)),
-    line(None, {"now": 5016}, [], [KEYS, "Frames"], shader(16)),
-    line(key("?"), {"now": 5020}, [], [KEYS, "Frames"], shader(20, HELP)),
+    line(key("r"), {"now": 5000}, [], [KEYS, WATCH_NOW], shader(0)),
+    line(None, {"now": 5016}, [], [KEYS, WATCH_NOW], shader(16)),
+    line(key("?"), {"now": 5020}, [], [KEYS, WATCH_NOW], shader(20, HELP)),
 ]
 
 INBOX: Data = {"Inbox": "Ask"}

@@ -27,17 +27,17 @@ type Message = Ask | Answer
 
 
 @dataclass(frozen=True)
-class Hello:
+class Hello(sources.Command[None]):
     """A note sent once, at the start."""
 
 
 @dataclass(frozen=True)
-class Double:
+class Double(sources.Command[int]):
     n: int
 
 
 @dataclass(frozen=True)
-class Log:
+class Log(sources.Command[None]):
     n: int
 
 
