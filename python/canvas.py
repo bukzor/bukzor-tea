@@ -8,8 +8,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Never, NewType, override
 
-from tea import tea
-from tea.sources import browser, sources
+from tea import browser, host
+from tea.machine import Machine, Next
 
 type Command = Literal["toggle", "resume", "step", "help"]
 Duration = NewType("Duration", int)  # an elapsed time, in whole ms
@@ -33,7 +33,7 @@ BINDINGS: Bindings = (
 )
 
 
-type Message = sources.Event[browser.KeyDowns, browser.Key]
+type Message = host.Event[browser.KeyDowns, browser.Key]
 """The canvas's one kind of message: a key went down."""
 
 
@@ -41,7 +41,7 @@ type Message = sources.Event[browser.KeyDowns, browser.Key]
 class World:
     """The canvas's level-input: the world's clock reading."""
 
-    now: sources.Instant
+    now: host.Instant
 
 
 # 1. The keymap: a raw key-down becomes a command, or nothing.
@@ -52,13 +52,13 @@ def keymap(bindings: Bindings, key: browser.Key) -> Command | None:
 # 2. The pausable clock: the only part that knows about pausing.
 @dataclass(frozen=True)
 class ClockState:
-    origin: sources.Instant  # the world's reading at which this clock reads zero
+    origin: host.Instant  # the world's reading at which this clock reads zero
     # None while running; else the world's reading it stopped at
-    frozen: sources.Instant | None
+    frozen: host.Instant | None
 
 
 @dataclass(frozen=True)
-class Clock(tea.Machine[ClockState, Command, sources.Instant, Duration]):
+class Clock(Machine[ClockState, Command, host.Instant, Duration]):
     """Its edge-input is a command, its level-input the world's reading, and its
     view the time it reads.
     """
@@ -66,39 +66,39 @@ class Clock(tea.Machine[ClockState, Command, sources.Instant, Duration]):
     step_ms: Duration  # how far "step" moves it
 
     @override
-    def init(self, now: sources.Instant) -> tea.Next[ClockState]:
+    def init(self, now: host.Instant) -> Next[ClockState]:
         return ClockState(origin=now, frozen=now), ()  # paused, at zero
 
     @override
     def update(
-        self, state: ClockState, command: Command, now: sources.Instant
-    ) -> tea.Next[ClockState]:
+        self, state: ClockState, command: Command, now: host.Instant
+    ) -> Next[ClockState]:
         match command, state.frozen:
             case "toggle", None:
                 return replace(state, frozen=now), ()
             case (("toggle" | "resume"), int(frozen)):
                 return (
                     ClockState(
-                        sources.Instant(state.origin + (now - frozen)), frozen=None
+                        host.Instant(state.origin + (now - frozen)), frozen=None
                     ),
                     (),
                 )
             case "step", frozen:
                 frozen = now if frozen is None else frozen
-                return replace(state, frozen=sources.Instant(frozen + self.step_ms)), ()
+                return replace(state, frozen=host.Instant(frozen + self.step_ms)), ()
             case _:
                 return state, ()
 
     @override
-    def view(self, state: ClockState, now: sources.Instant) -> Duration:
+    def view(self, state: ClockState, now: host.Instant) -> Duration:
         return Duration((now if state.frozen is None else state.frozen) - state.origin)
 
     @override
     def subscriptions(
-        self, state: ClockState, now: sources.Instant
-    ) -> Sequence[sources.Watch]:
+        self, state: ClockState, now: host.Instant
+    ) -> Sequence[host.Watch]:
         """While it runs, re-read it whenever the world's clock moves."""
-        return (sources.Watch(sources.Now()),) if state.frozen is None else ()
+        return (host.Watch(host.Now()),) if state.frozen is None else ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -114,19 +114,19 @@ type HelpState = Literal["open", "closed"]
 
 
 @dataclass(frozen=True)
-class Help(tea.Machine[HelpState, Command, None, Lines | None]):
+class Help(Machine[HelpState, Command, None, Lines | None]):
     """It reads no level-input."""
 
     bindings: Bindings
 
     @override
-    def init(self, level: None) -> tea.Next[HelpState]:
+    def init(self, level: None) -> Next[HelpState]:
         return "closed", ()
 
     @override
     def update(
         self, state: HelpState, command: Command, level: None
-    ) -> tea.Next[HelpState]:
+    ) -> Next[HelpState]:
         match command, state:
             case "help", "open":
                 return "closed", ()
@@ -163,21 +163,21 @@ class View:
 
 
 @dataclass(frozen=True)
-class Canvas(tea.Machine[State, Message, World, View]):
+class Canvas(Machine[State, Message, World, View]):
     bindings: Bindings
     clock: Clock
     help: Help
 
     @override
-    def init(self, level: World) -> tea.Next[State]:
+    def init(self, level: World) -> Next[State]:
         clock, clock_out = self.clock.init(level.now)
         help, help_out = self.help.init(None)
         return State(clock, help), (*clock_out, *help_out)
 
     @override
-    def update(self, state: State, msg: Message, level: World) -> tea.Next[State]:
+    def update(self, state: State, msg: Message, level: World) -> Next[State]:
         match msg:
-            case sources.Event(browser.KeyDowns(), key):
+            case host.Event(browser.KeyDowns(), key):
                 command = keymap(self.bindings, key)
         if command is None:
             return state, ()
@@ -189,7 +189,7 @@ class Canvas(tea.Machine[State, Message, World, View]):
     @override
     def subscriptions(
         self, state: State, level: World
-    ) -> Sequence[sources.Subscription[object]]:
+    ) -> Sequence[host.Subscription[object]]:
         """Key-downs always, and whatever the clock and the help demand."""
         return (
             browser.KeyDowns(),

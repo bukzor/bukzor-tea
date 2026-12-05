@@ -10,31 +10,98 @@ exits 1.
 
 import json
 import sys
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
-from typing import Never, override
+from typing import Never, TypeIs, override
 
 import ask
 import canvas
-from tea.sources import sources
-from tea.tea import (
-    Arrival,
-    CommandNumber,
-    Machine,
-    Refresh,
-    Response,
-    step,
-)
-from tea.wire import Data, as_data, encode, encode_kind, equal
+from tea import host
+from tea.host import Data
+from tea.loop import Arrival, CommandNumber, Refresh, Response, step
+from tea.machine import Machine
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
+get_field: Callable[[object, str], object] = getattr  # likewise
 
 SPEC = Path(__file__).parent.parent / "spec"
 
 
+# The wire: how a trace writes a value as data, and how data is compared.
+
+
+def equal(a: Data, b: Data) -> bool:
+    """The spec's equality of data, which is not Python's `==`.
+
+    `True == 1` in Python, and here they differ: two data are equal only when
+    they are the same kind of JSON value. Dicts compare in any key order.
+    """
+    match a, b:
+        case list(), list():
+            return len(a) == len(b) and all(map(equal, a, b))
+        case dict(), dict():
+            return a.keys() == b.keys() and all(equal(a[key], b[key]) for key in a)
+        case _:
+            return type(a) is type(b) and a == b
+
+
+def is_sequence(value: object) -> TypeIs[Sequence[object]]:
+    return isinstance(value, list | tuple)
+
+
+def is_mapping(value: object) -> TypeIs[Mapping[str, object]]:
+    return isinstance(value, dict)
+
+
+def encode(value: object) -> Data:
+    """`value` as data. A record (a dataclass) is a dict of its fields, and a
+    sequence is a list.
+    """
+    if value is None or isinstance(value, bool | int | str):
+        return value
+    elif is_sequence(value):
+        return [encode(item) for item in value]
+    elif is_dataclass(value):
+        return {f.name: encode(get_field(value, f.name)) for f in fields(value)}
+    else:
+        raise AssertionError(value)
+
+
+def encode_kind(value: object) -> Data:
+    """A value whose kind (its class) is the point, a command or a subscription,
+    as data: its kind's name, alone if the kind has no field, else a dict of it to
+    its one field, encoded the same way. Any other value is as `encode` has it.
+    """
+    if not is_dataclass(value):
+        return encode(value)
+    name = type(value).__name__
+    match fields(value):
+        case ():
+            return name
+        case (field,):
+            return {name: encode_kind(get_field(value, field.name))}
+        case many:
+            raise AssertionError(value, many)
+
+
+def as_data(value: object) -> Data:
+    """`value`, a parsed JSON value, checked to be data: no float anywhere."""
+    if value is None or isinstance(value, bool | int | str):
+        return value
+    elif is_sequence(value):
+        return [as_data(item) for item in value]
+    elif is_mapping(value):
+        return {key: as_data(item) for key, item in value.items()}
+    else:
+        raise AssertionError(value)
+
+
+# The replay: a trace's lines, one call of `step` each.
+
+
 def arrival(
-    edge_in: Data, subscriptions: Sequence[sources.Subscription[object]]
+    edge_in: Data, subscriptions: Sequence[host.Subscription[object]]
 ) -> Arrival | Refresh:
     """A line's `edge_in`, as it entered the loop. An event names one of
     `subscriptions`, those the previous line kept running.
@@ -44,7 +111,7 @@ def arrival(
             return Refresh()
         case {"event": {"subscription": named, "value": value}}:
             (subscription,) = [s for s in subscriptions if equal(encode_kind(s), named)]
-            return sources.Event(subscription, value)
+            return host.Event(subscription, value)
         case {"response": {"number": int(number), "outcome": outcome}}:
             return Response(CommandNumber(number), outcome)
         case _:
@@ -54,7 +121,7 @@ def arrival(
 def canvas_level(level: Data) -> canvas.World:
     match level:
         case {"now": int(now)}:
-            return canvas.World(sources.Instant(now))
+            return canvas.World(host.Instant(now))
         case _:
             raise AssertionError(level)
 
@@ -105,7 +172,7 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, Level, View, Command: sources.Command[object] = Never](
+def replay[State, Message, Level, View, Command: host.Command[object] = Never](
     program: Machine[State, Message, Level, View, Command],
     level_of: Callable[[Data], Level],
     lines: Sequence[str],
@@ -114,7 +181,7 @@ def replay[State, Message, Level, View, Command: sources.Command[object] = Never
     replays them exactly. Nothing is supplied that the trace does not hold.
     """
     loop_state = None
-    subscriptions: Sequence[sources.Subscription[object]] = ()
+    subscriptions: Sequence[host.Subscription[object]] = ()
     for line_number, line in enumerate(lines, start=1):
         r = parse_record(line)
         loop_state, out = step(

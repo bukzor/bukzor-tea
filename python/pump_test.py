@@ -2,11 +2,10 @@ from collections.abc import Sequence
 
 import ask
 import canvas
+from tea.browser import KeyDowns
+from tea.host import Data, Event, Instant, Now, Subscription, Watch
 from tea.loop import Arrival
 from tea.pump import Pump, Respond
-from tea.sources.browser import KeyDowns
-from tea.sources.sources import Event, Instant, Now, Subscription, Watch
-from tea.wire import Data
 
 
 class Sources:

@@ -1,6 +1,9 @@
 """What a program names of its host: the sources of events it subscribes to, and
-the commands it sends. Each arena's host offers its own (`browser.py`); the ones
-every host has are here.
+the commands it sends, and the data the host gives back. Each arena's host offers
+its own sources (`browser.py`); the ones every host has are here.
+
+A program never sees `Data` as such. It exists where a value crosses from the
+host: an event's value, a response's outcome.
 """
 
 from collections.abc import Callable
@@ -8,7 +11,7 @@ from dataclasses import dataclass
 from types import get_original_bases
 from typing import Never, NewType, get_args, get_origin
 
-from ..wire import Data, is_of
+type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
 Instant = NewType("Instant", int)  # a point in time, in whole ms
 
@@ -61,6 +64,16 @@ def fits(output: Command[object] | Subscription[object], value: Data) -> bool:
     ]
     (argument,) = type_arguments(base)
     return is_of(value, argument)
+
+
+def is_of(value: Data, form: object) -> bool:
+    """`value` has the type `form` names, exactly: a NewType names its supertype,
+    and None names itself.
+    """
+    if form is None:
+        return value is None
+    else:
+        return type(value) is getattr(form, "__supertype__", form)
 
 
 @dataclass(frozen=True)

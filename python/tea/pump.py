@@ -6,16 +6,16 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from typing import Never, final
 
+from . import host
+from .host import Data
 from .loop import Arrival, CommandNumber, LoopState, Output, Refresh, Response, step
 from .machine import Machine
-from .sources import sources
-from .wire import Data
 
 type Respond = Callable[[Data], None]  # appends Response(number, outcome) to the queue
 
 
 @final
-class Pump[State, Message, Level, View, Command: sources.Command[object] = Never]:
+class Pump[State, Message, Level, View, Command: host.Command[object] = Never]:
     """One `LoopState`, a first-in-first-out queue of arrivals and refreshes, an
     interpreter, and a reconciler for each level-output.
 
@@ -30,9 +30,7 @@ class Pump[State, Message, Level, View, Command: sources.Command[object] = Never
         program: Machine[State, Message, Level, View, Command],
         sample_level: Callable[[], Level],
         interpret: Callable[[Command, Respond], None],
-        reconcile_subscriptions: Callable[
-            [Sequence[sources.Subscription[object]]], None
-        ],
+        reconcile_subscriptions: Callable[[Sequence[host.Subscription[object]]], None],
         reconcile_view: Callable[[View], None],
     ):
         self.program = program

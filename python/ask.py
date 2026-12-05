@@ -6,36 +6,36 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
-from tea import tea
-from tea.sources import sources
+from tea import host
+from tea.machine import Machine, Next
 
 
 @dataclass(frozen=True)
-class Asks(sources.Subscription[int]):
+class Asks(host.Subscription[int]):
     """Numbers to double, each to be added to the total once doubled."""
 
 
 @dataclass(frozen=True)
-class Hello(sources.Command[None]):
+class Hello(host.Command[None]):
     """A note sent once, at the start."""
 
 
 @dataclass(frozen=True)
-class Double(sources.Command[int]):
+class Double(host.Command[int]):
     n: int
 
 
 @dataclass(frozen=True)
-class Log(sources.Command[None]):
+class Log(host.Command[None]):
     n: int
 
 
 type Command = Hello | Double | Log
 type Message = (
-    sources.Event[Asks, int]
-    | sources.Reply[Hello, None]
-    | sources.Reply[Double, int]
-    | sources.Reply[Log, None]
+    host.Event[Asks, int]
+    | host.Reply[Hello, None]
+    | host.Reply[Double, int]
+    | host.Reply[Log, None]
 )
 
 
@@ -45,19 +45,19 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(tea.Machine[int, Message, None, View, Command]):
+class Asker(Machine[int, Message, None, View, Command]):
     @override
-    def init(self, level: None) -> tea.Next[int, Command]:
+    def init(self, level: None) -> Next[int, Command]:
         return 0, (Hello(),)
 
     @override
-    def update(self, total: int, msg: Message, level: None) -> tea.Next[int, Command]:
+    def update(self, total: int, msg: Message, level: None) -> Next[int, Command]:
         match msg:
-            case sources.Event(Asks(), n):
+            case host.Event(Asks(), n):
                 return total, (Double(n), Log(n))
-            case sources.Reply(Double(), doubled):
+            case host.Reply(Double(), doubled):
                 return total + doubled, ()
-            case sources.Reply(Hello() | Log(), _):
+            case host.Reply(Hello() | Log(), _):
                 return total, ()
 
     @override

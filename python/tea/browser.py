@@ -5,11 +5,11 @@ may name there. Another arena (a terminal, a server) offers its own.
 from dataclasses import dataclass
 from typing import NewType
 
-from . import sources
+from . import host
 
 Key = NewType("Key", str)  # a key's name, as the browser reports it: " ", "r"
 
 
 @dataclass(frozen=True)
-class KeyDowns(sources.Subscription[Key]):
+class KeyDowns(host.Subscription[Key]):
     """Each key-down, giving the key's name."""

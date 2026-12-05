@@ -5,7 +5,7 @@
 from collections.abc import Sequence
 from typing import Never, Protocol
 
-from .sources import sources
+from . import host
 
 type Next[State, EdgeOutput = Never] = tuple[State, Sequence[EdgeOutput]]
 """What `init` and `update` give: the next state, and the edge-outputs sent."""
@@ -41,4 +41,4 @@ class Machine[State, EdgeInput, LevelInput, View, EdgeOutput = Never](Protocol):
 
     def subscriptions(
         self, state: State, level: LevelInput, /
-    ) -> Sequence[sources.Subscription[object]]: ...
+    ) -> Sequence[host.Subscription[object]]: ...

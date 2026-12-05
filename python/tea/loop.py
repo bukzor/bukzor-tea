@@ -6,9 +6,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Never, NewType, TypeIs
 
+from . import host
+from .host import Data
 from .machine import Machine
-from .sources import sources
-from .wire import Data
 
 CommandNumber = NewType("CommandNumber", int)  # its place in the order sent, from 0
 
@@ -21,7 +21,7 @@ class Response:
     outcome: Data
 
 
-type Arrival = sources.Event[sources.Subscription[object], Data] | Response
+type Arrival = host.Event[host.Subscription[object], Data] | Response
 """What enters the loop: an event from a subscription's source, or a response."""
 
 
@@ -31,7 +31,7 @@ class Refresh:
 
 
 @dataclass(frozen=True)
-class Sent[Command: sources.Command[object]]:
+class Sent[Command: host.Command[object]]:
     """One sending of a command: its number, and the command."""
 
     number: CommandNumber
@@ -39,20 +39,20 @@ class Sent[Command: sources.Command[object]]:
 
 
 @dataclass(frozen=True)
-class Output[Command: sources.Command[object], View]:
+class Output[Command: host.Command[object], View]:
     sent: Sequence[Sent[Command]]
-    subscriptions: Sequence[sources.Subscription[object]]
+    subscriptions: Sequence[host.Subscription[object]]
     view: View
 
 
 @dataclass(frozen=True)
-class LoopState[State, Command: sources.Command[object]]:
+class LoopState[State, Command: host.Command[object]]:
     program_state: State
     commands_sent: int
     unanswered: Mapping[CommandNumber, Command]
 
 
-def step[State, Message, Level, View, Command: sources.Command[object] = Never](
+def step[State, Message, Level, View, Command: host.Command[object] = Never](
     program: Machine[State, Message, Level, View, Command],
     loop_state: LoopState[State, Command] | None,
     arrival: Arrival | Refresh,
@@ -75,7 +75,7 @@ def step[State, Message, Level, View, Command: sources.Command[object] = Never](
         reply to each command it names: a rule no type the checker reads can
         state, so here it is assumed, not checked.
         """
-        return isinstance(msg, sources.Event | sources.Reply)
+        return isinstance(msg, host.Event | host.Reply)
 
     # 0. Start. `init` is given the first call's level-input; its commands
     # leave ahead of that call's own.
@@ -92,12 +92,12 @@ def step[State, Message, Level, View, Command: sources.Command[object] = Never](
             msg = None
         case Response(number, outcome) if number in unanswered:
             command = unanswered.pop(number)
-            assert sources.fits(command, outcome), (command, outcome)
-            msg = sources.Reply(command, outcome)
+            assert host.fits(command, outcome), (command, outcome)
+            msg = host.Reply(command, outcome)
         case Response():
             msg = None  # dropped: no command still unanswered has this number
-        case sources.Event(subscription, value):
-            assert sources.fits(subscription, value), arrival
+        case host.Event(subscription, value):
+            assert host.fits(subscription, value), arrival
             msg = arrival
 
     # 2. Update.
