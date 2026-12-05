@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - python/.claude/rationalize.kb/2026-12-05-001-zero-type-errors.md
 required-reading:
@@ -76,8 +76,61 @@ them along. `README.md` describes the modules: keep it true.
 
 ## Steps
 
+- [x] probe the loop's typing (`trash/reply-guard-probe/`)
+- [x] `Request` goes; `sources.Reply`; the loop holds unanswered commands
+- [x] `ask.py`, `replay.py`, the tests, `README.md` brought along
+- [x] checks, commit
+
 ## Decisions
+
+- Names: `CommandNumber` (no request is left for `RequestNumber` to number);
+  `Response` stays the host's answer, a number and data (the owner's own
+  example; the wire's key); `Reply[C, Outcome]` is the program's message;
+  `Sent` is `(number, command)`; `LoopState.commands_sent`, `.unanswered`.
+- `Reply` lives in `sources.py` beside `Command`: a program names it as it names
+  `sources.Command`, so `tea.py` does not re-export it.
+- Data to a checked outcome: `sources.is_outcome` reads the `Outcome` the
+  command's class names in its `Command[...]` base, and `wire.is_of` checks it
+  exactly (a NewType as its supertype; None as None). `decode` shares `is_of`.
+  Outcomes are passed through as data, so only scalar outcomes pass, which is
+  every outcome today. An outcome of the wrong type fails hard. Before, a
+  response to a request with no `response_as` was dropped whatever it held.
+- `Command[None]` answered: built as decided; it cost `ask.py` one `case`. The
+  test host now answers `Hello` and `Log` with `None`.
 
 ## Open Questions
 
+- The one assumption the checker can't see: `step`'s nested `is_message` guard
+  narrows a `Reply` to the program's `Message` by checking only that it is a
+  `Reply`. No Python type can say "Message contains `Reply[C, Outcome]` for
+  every C the program sends". Pyright rejects a bound that mentions another
+  type parameter, and it narrows a generic class from `object` to `Unknown`
+  arguments. So the guard does what a `cast` would, and its docstring says so.
+  The program's half is checked by nothing: a program that leaves a reply out
+  of its `Message` fails at run time, when its `update` returns None. A fully
+  checked guard would reflect on the program's `update` annotation, about 25
+  lines of reflection on `Any`-typed APIs. I judged it not worth those lines.
+  Overrule if the owner counts this guard as a cast.
+- `Reply[Double, str]` type-checks in a message union. Pairing is checked only
+  at run time (`is_outcome`).
+- `is_outcome` reads only a direct `Command[X]` base. No command needs more.
+
 ## Final report
+
+pyright 0 errors; ruff clean; pytest: 10 failed (the baseline ten), 7 passed
+(the old 6, plus `it_refuses_an_outcome_its_command_is_not_answered_with`,
+seen red under a mutation of `is_outcome`). Deviations: none.
+
+The wire: an `edge_out` entry is `{"number", "command"}`, with no
+`response_as`. Every command is owed a response, a `Command[None]` too, with
+outcome `null`. A response of the wrong type for an unanswered command is an
+error, not dropped. `ask` takes no `Answer` message kind. `spec/` (the ask
+README, its traces, the procedure for dropping responses) owes this.
+
+Next unit, what I would do: treat a subscription like a command. A message from
+a source is `(subscription, value)`, matched as
+`case Event(KeyDowns(), key)`, with the value checked by the type the
+subscription class names, as `is_outcome` does. Then `Inbox.message`,
+`KeyDowns.message` and `replay.Wire.kinds` go, and the trace names a message by
+its subscription. `Watch.command` becomes an instance, `Watch(Now())`: data, not
+a class. `wire.Kind`, `decode` and `encode`'s class branch then go too.
