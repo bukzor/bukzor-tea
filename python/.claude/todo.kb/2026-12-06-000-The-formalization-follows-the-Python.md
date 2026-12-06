@@ -50,14 +50,18 @@ A sketch. Each line is a change in `python/` and what it touches.
       `Loop`, every law that carries `level`; the ledger's EDGE_LEVEL, SHAPE,
       INIT_READS_WORLD, LEVEL_INPUT_ENCODING, D4_IS_LEVEL_INPUT, PART_NO_WORLD.
       Level-outputs stay. (Unit 010; not yet ruled as final.)
-- [ ] A subscription is an edge configuration: a source, which may be dense,
-      and declared preprocessing (`Sampled` first). Its meaning is a Mealy
-      machine over the dense stream, its reference machine; a host may
-      substitute any shortcut with the same outputs. Wants: the law that
-      licenses each shortcut (for "keep the latest": the state after a run
-      depends only on the last input), and a home in the kernel's term
-      language (`Mealy/Term.lean`, `Equiv.lean`, `Opt.lean`; the fit is
-      unverified). (In flight.)
+- [ ] A subscription is an object that says which events it matches (`Each`,
+      `Sampled`); an event is an instance of its own class, and what a program
+      causes is an event too. There is no command, reply or response.
+- [ ] Two layers and a relation between them, by the owner's ruling. The
+      formal layer: every subscription is a small machine (`Each` the trivial
+      one; `Sampled` as the Python's `Sampling` defines it), over a source
+      that may be dense. The fast layer: a host serves a subscription
+      directly. Wanted: the equivalence, proven, of which the Python holds
+      only a test (the program is given the same messages in the same order,
+      and shows the same views). A home in the kernel's term language
+      (`Mealy/Term.lean`, `Equiv.lean`, `Opt.lean`) is likely; the fit is
+      unverified.
 - [ ] A monitor: a machine wrapped so that it also yields a record of each
       call. Wants: the erasure law (a monitor changes nothing), and a
       definition of a trace as a run's inputs paired with its outputs, valid

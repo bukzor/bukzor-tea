@@ -101,6 +101,9 @@ looked at the whole.
       doubt, shared by the coordinator; built on "I suspect".
 - [x] [020](rationalize.kb/2026-12-06-020-two-layers-two-types.md): the two
       layers of subscription get two types, so the checker checks the layering.
+- [ ] [021](rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md): the
+      pump serves `Sampled` itself; `Sampling` stays as the reference; the two
+      are tested equal. Held: the owner has uncommitted edits in `python/`.
 
 ## The owner's rulings, 2026-12-06
 
@@ -136,6 +139,13 @@ Sensatim, except where quoted.
 - Then, having seen it built: "is class-based subscriptions helping us more
   than it's causing pain? I suspect we might should use our own objects rather
   than types."
+- Two layers: "a very formal layer and a less-formal but fast layer, with a
+  (ideally, proven) equivalence relation between them". The edge-only layer as
+  an internal detail: "i like the sound of this". Every subscription a small
+  machine: "the right thing for the formalism. But we still want to enable
+  separation of formal-definition from implementation." The pump serving
+  `Sampled` directly: "To the extent that it matches the formalized (or,
+  formalizable) definition, yes. But only to that extent."
 
 ## For the owner
 
