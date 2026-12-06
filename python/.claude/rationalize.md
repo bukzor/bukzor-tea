@@ -99,7 +99,7 @@ looked at the whole.
 - [x] [019](rationalize.kb/2026-12-06-019-a-subscription-is-an-object.md): a
       subscription is an object of the library's own, not a class. The owner's
       doubt, shared by the coordinator; built on "I suspect".
-- [ ] [020](rationalize.kb/2026-12-06-020-two-layers-two-types.md): the two
+- [x] [020](rationalize.kb/2026-12-06-020-two-layers-two-types.md): the two
       layers of subscription get two types, so the checker checks the layering.
 
 ## The owner's rulings, 2026-12-06
