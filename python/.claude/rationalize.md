@@ -68,7 +68,7 @@ looked at the whole.
 - [x] [010](rationalize.kb/2026-12-06-010-canvas-edge-only-for-inspection.md):
       the canvas and the library with no level-input, as one commit for the
       owner to inspect. Not ruled.
-- [ ] [011](rationalize.kb/2026-12-06-011-sampled-an-edge-configuration.md):
+- [x] [011](rationalize.kb/2026-12-06-011-sampled-an-edge-configuration.md):
       a subscription as an edge configuration: `Sampled`, and its reference
       machine.
 - [ ] 012: monitors, and the trace as a monitor's records.
