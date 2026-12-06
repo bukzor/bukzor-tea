@@ -68,6 +68,11 @@ looked at the whole.
 - [x] [010](rationalize.kb/2026-12-06-010-canvas-edge-only-for-inspection.md):
       the canvas and the library with no level-input, as one commit for the
       owner to inspect. Not ruled.
+- [ ] [011](rationalize.kb/2026-12-06-011-sampled-an-edge-configuration.md):
+      a subscription as an edge configuration: `Sampled`, and its reference
+      machine.
+- [ ] 012: monitors, and the trace as a monitor's records.
+- [ ] 013: a review.
 
 ## The owner's rulings, 2026-12-06
 
@@ -84,6 +89,16 @@ Sensatim, except where quoted.
   With the number of 'kinds' of module minimized (ideally, zero)."
 - `Response` beside `Reply` is "not a ruling. open for rationalization, entire
   replacement."
+- Time on every event is rejected "as a special casing workaround"; wanted is
+  "a generic solution for this and other, similar prroblems": "a declarative
+  edge configuration", construed as a subscription. Its meaning is a machine;
+  "the engine implements such things 'in hardware' -- think oscilliscope
+  settings pre-processing raw voltage."
+- Monitors: "explicit Monitors inserted just where we want", "to avoid ad-hoc
+  special casas about where/how to tqake traces but isntead allow it to be
+  explicitly denoted/configured", and as "a generic tool for driving,
+  producing data for visualizations/debugging."
+- Order: the Python first; the formalization later, from it.
 
 ## For the owner
 
@@ -103,18 +118,7 @@ Agent decisions and proposals, each vetoable:
 
 ## Owed elsewhere
 
-`spec/`, the ledger and the traces follow the Python, and are other writers'.
-Not yet handed to the coordinator (`generalized-mvc-boss`): the design above
-is unruled, and the spec should not follow it before the owner has.
-
-- A trace's `edge_out` entry is `{"number", "command"}`: no `response_as`.
-  Every command is owed a response, with outcome `null` for a `Command[None]`.
-  A response of the wrong type for its command is an error, not dropped.
-- `level_out.subscriptions` are `"KeyDowns"`, `"Asks"`, `{"Watch": "Now"}`.
-- `edge_in` for an event is `{"event": {"subscription", "value"}}`, the
-  subscription written as the previous line's subscriptions wrote it; so no
-  event is on a first line.
-- `ask` has no `Ask` or `Answer` message; it subscribes to `Asks`.
-- The spec's `Reply(tag)` is the Python's `Response`; its pump rule 4 compares
-  views by data equality where the Python uses `==`; `ask.py`, `loop.py` and
-  `pump.py` cite sections still written in the `Dispatch` design.
+`spec/`, the Lean, the ledger and the traces follow the Python, and are other
+writers'. What they need to be told is one list,
+`todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`, left for
+later by the owner's word: the Python is done first and is their reference.
