@@ -101,12 +101,12 @@ looked at the whole.
       doubt, shared by the coordinator; built on "I suspect".
 - [x] [020](rationalize.kb/2026-12-06-020-two-layers-two-types.md): the two
       layers of subscription get two types, so the checker checks the layering.
-- [ ] [021](rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md): the
+- [x] [021](rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md): the
       pump serves `Sampled` itself; `Sampling` stays as the reference; the two
-      are tested equal. Held: the owner has uncommitted edits in `python/`.
+      are tested equal.
 - [ ] [022](rationalize.kb/2026-12-06-022-every-subscription-is-a-small-machine.md):
       every subscription is a small machine, so the reference is one general
-      rule. Waits for 021. Then a fourth review, and the handoff to the
+      rule. Then a fourth review, and the handoff to the
       formalization.
 - [ ] 023, unbriefed: starting is an event. `init` gives only a state; a
       program that does something at the start subscribes to a `Started`

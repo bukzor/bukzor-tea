@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - python/.claude/rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings, the last of them especially
@@ -63,6 +62,21 @@ answer, [!DRAFT] 2026-12-06, to be made true in the types or refuted:
 - `Each(Ask)` is then the identity over the source `Ask`, not a thing that
   asks for itself. If unit 020's `Program` ("holds only `Each`") survives
   unit 021, it is a candidate to be restated as "is handed sources".
+
+**What unit 021 found** (its Open Questions; probes `trash/021/divergence.py`
+and `divergence2.py`): the pump and the reference differ in two cases, and in
+when a reading is taken. All three come from one thing: the reference lets
+other events pass between asking for a reading and getting it, and so needs a
+queue, judges an event when it arrives and not at its turn, and performs what
+a message caused late. The pump does none of that. The coordinator's ruling,
+[!DRAFT] 2026-12-06, vetoable by the owner: the definition changes, not the
+pump. The owner allowed the pump to serve `Sampled` "to the extent that it
+matches the formalized (or, formalizable) definition"; the definition worth
+formalizing is the one in which a message is judged at its turn and what it
+causes is performed before the next, as for a program that holds no `Sampled`.
+So the new reference should make the relation hold without exceptions, both
+probes becoming tests that pass, under whatever premise about the host it
+needs (question 3), stated once.
 
 Questions the design must answer; settle each and record it under Decisions:
 
