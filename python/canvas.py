@@ -32,13 +32,6 @@ BINDINGS: Bindings = (
     Binding(browser.Key("?"), "help", "this help"),
 )
 
-type TimeAt[Value] = tea.Event[
-    tea.Sampled[tea.Instant, Value], tea.Sample[tea.Instant, Value]
-]
-"""The time, read at an event that gave a `Value`."""
-type Message = TimeAt[browser.Key] | TimeAt[None]
-"""The time at a key-down, or at a frame."""
-
 
 # 1. The keymap: a raw key-down becomes an action, or nothing.
 def keymap(bindings: Bindings, key: browser.Key) -> Action | None:
@@ -58,8 +51,9 @@ class Running:
 
 
 type ClockState = Paused | Running
-type ClockMessage = tea.Sample[tea.Instant, Action] | TimeAt[None]
-"""An action and the time it was taken at, or the time at a frame."""
+TimeAtFrame = tea.Sampled[tea.Time, browser.Frame]
+TimeAtAction = tea.Sampled[tea.Time, Action]
+type ClockMessage = TimeAtAction | TimeAtFrame
 
 
 @dataclass(frozen=True)
@@ -75,15 +69,15 @@ class Clock(tea.Machine[ClockState, ClockMessage, Duration]):
     @override
     def update(self, state: ClockState, message: ClockMessage) -> tea.Next[ClockState]:
         match message, state:
-            case tea.Sample(now, "toggle"), Running(origin):
+            case tea.Sampled(tea.Time(now), "toggle"), Running(origin):
                 return Paused(Duration(now - origin)), ()
-            case tea.Sample(now, "toggle" | "resume"), Paused(shows):
+            case tea.Sampled(tea.Time(now), "toggle" | "resume"), Paused(shows):
                 return Running(tea.Instant(now - shows), shows), ()
-            case tea.Sample(now, "step"), Running(origin):
+            case tea.Sampled(tea.Time(now), "step"), Running(origin):
                 return Paused(Duration(now - origin + self.step_ms)), ()
-            case tea.Sample(_, "step"), Paused(shows):
+            case tea.Sampled(_, "step"), Paused(shows):
                 return Paused(Duration(shows + self.step_ms)), ()
-            case tea.Event(_, tea.Sample(now)), Running(origin):  # a frame
+            case tea.Sampled(tea.Time(now), browser.Frame()), Running(origin):
                 return Running(origin, Duration(now - origin)), ()
             case _:
                 return state, ()
@@ -93,12 +87,10 @@ class Clock(tea.Machine[ClockState, ClockMessage, Duration]):
         return state.shows
 
     @override
-    def subscriptions(
-        self, state: ClockState
-    ) -> Sequence[tea.Sampled[tea.Instant, None]]:
+    def subscriptions(self, state: ClockState) -> Sequence[type[TimeAtFrame]]:
         """While it runs, the time at each frame."""
         if isinstance(state, Running):
-            return (tea.Sampled(tea.Time(), at=browser.Frames()),)
+            return (TimeAtFrame,)
         else:
             return ()
 
@@ -134,7 +126,7 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
                 return state, ()
 
     @override
-    def subscriptions(self, state: HelpState) -> Sequence[Never]:
+    def subscriptions(self, state: HelpState) -> Sequence[type[Never]]:
         return ()
 
     @override
@@ -149,6 +141,10 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
 
 
 # The wiring, by hand: this is the whole outer program.
+TimeAtKeyDown = tea.Sampled[tea.Time, browser.KeyDown]
+type Message = TimeAtKeyDown | ClockMessage
+
+
 @dataclass(frozen=True)
 class State:
     clock: ClockState
@@ -173,30 +169,25 @@ class Canvas(tea.Machine[State, Message, View]):
         return State(clock, help), (*clock_out, *help_out)
 
     @override
-    def update(self, state: State, msg: Message) -> tea.Next[State]:
-        match msg:
-            case tea.Event(tea.Sampled(tea.Time(), at=browser.Frames())):
-                clock, clock_out = self.clock.update(state.clock, msg)
-                return replace(state, clock=clock), clock_out
-            case tea.Event(
-                tea.Sampled(tea.Time(), at=browser.KeyDowns()),
-                tea.Sample(now, at=key),
-            ):
+    def update(self, state: State, message: Message) -> tea.Next[State]:
+        match message:
+            case tea.Sampled(tea.Time() as time, browser.KeyDown(key)):
                 action = keymap(self.help.bindings, key)
             case _:
-                raise AssertionError(msg)
+                clock, clock_out = self.clock.update(state.clock, message)
+                return replace(state, clock=clock), clock_out
         if action is None:
             return state, ()
         else:
-            clock, clock_out = self.clock.update(state.clock, tea.Sample(now, action))
+            clock, clock_out = self.clock.update(state.clock, tea.Sampled(time, action))
             help, help_out = self.help.update(state.help, action)
             return State(clock, help), (*clock_out, *help_out)
 
     @override
-    def subscriptions(self, state: State) -> Sequence[tea.Subscription[object]]:
-        """The time at each key-down, and whatever the clock and the help demand."""
+    def subscriptions(self, state: State) -> Sequence[type[Message]]:
+        """The time at each key-down, and whatever the clock and the help hold."""
         return (
-            tea.Sampled(tea.Time(), at=browser.KeyDowns()),
+            TimeAtKeyDown,
             *self.clock.subscriptions(state.clock),
             *self.help.subscriptions(state.help),
         )

@@ -8,17 +8,17 @@ are the exception: `from tea import browser`. Inside `tea/`, in this order:
 - `tea/machine.py`: a machine, the one shape of a program and of its stateful
   parts
 - `tea/loop.py`: the loop's `step`
-- `tea/sampling.py`: `Sampled`, a subscription to a dense source read at each
-  event of another, and its meaning, the machine `Sampling`
+- `tea/sampling.py`: `Sampled`, a reading of a dense source taken at an event
+  of another, and its meaning, the machine `Sampling`
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`), and `replay`, which checks
   records against a machine; `tea/wire.py`: how a record's values are written
   as JSON, and read back
 - `tea/pump.py`: the pump, the impure caller of `step`
-- `tea/host.py`: what a program names of its host, commands and subscriptions,
-  the event a subscription brings, and those every host offers; `tea/browser.py`:
-  those a browser host offers
+- `tea/host.py`: what an event and a subscription are (an instance, and its
+  class), and the events every host offers; `tea/browser.py`: those a browser
+  host offers
 
 The checks:
 

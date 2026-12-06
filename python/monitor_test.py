@@ -5,9 +5,9 @@ import canvas
 from tea import browser, tea
 
 
-def records[State, Message, View, Command: tea.Command](
-    program: tea.Machine[State, Message, View, Command],
-    events: Iterable[tea.Event | None],
+def records[State, Message, View, Caused](
+    program: tea.Machine[State, Message, View, Caused],
+    events: Iterable[object],
     *names: str,
 ) -> list[tea.Record]:
     """What the monitors named `names` record while `program` is given `events`."""
@@ -19,20 +19,16 @@ def records[State, Message, View, Command: tea.Command](
     return records
 
 
-ASKS: tuple[tea.Event | None, ...] = (
-    None,
-    tea.Event(ask.Asks(), 5),
-    tea.Event(ask.Doublings(), ask.Doubling(5, 10)),
-)
+ASKS = (None, ask.Ask(5), ask.Doubled(5, 10))
 
-RUN_THEN_STEP: tuple[tea.Event | None, ...] = (
+RUN_THEN_STEP = (
     None,
-    tea.Event(browser.KeyDowns(), browser.Key("r")),
-    tea.Event(tea.Time(), tea.Instant(5000)),
-    tea.Event(browser.Frames(), None),
-    tea.Event(tea.Time(), tea.Instant(5016)),
-    tea.Event(browser.KeyDowns(), browser.Key(".")),
-    tea.Event(tea.Time(), tea.Instant(5020)),
+    browser.KeyDown(browser.Key("r")),
+    tea.Time(tea.Instant(5000)),
+    browser.Frame(),
+    tea.Time(tea.Instant(5016)),
+    browser.KeyDown(browser.Key(".")),
+    tea.Time(tea.Instant(5020)),
 )
 
 ASKER_KNOWN = tea.vocabulary(ask, tea)
@@ -44,7 +40,7 @@ STEPPED = tea.Record(
     "update",
     (
         canvas.Running(tea.Instant(5000), canvas.Duration(16)),
-        tea.Sample(tea.Instant(5020), "step"),
+        tea.Sampled(tea.Time(tea.Instant(5020)), "step"),
     ),
     (canvas.Paused(canvas.Duration(36)), ()),
 )
@@ -63,7 +59,7 @@ class DescribeMonitor:
         assert line == (
             '{"monitor": "clock", "function": "update", "arguments": ['
             '{"Running": {"origin": 5000, "shows": 16}}, '
-            '{"Sample": {"reading": 5020, "at": "step"}}], '
+            '{"Sampled": {"reading": {"Time": {"now": 5020}}, "at": "step"}}], '
             '"result": [{"Paused": {"shows": 36}}, []]}'
         )
         assert tea.Record.from_json(line, CANVAS_KNOWN) == STEPPED
