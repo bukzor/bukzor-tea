@@ -108,6 +108,13 @@ looked at the whole.
       every subscription is a small machine, so the reference is one general
       rule. Waits for 021. Then a fourth review, and the handoff to the
       formalization.
+- [ ] 023, unbriefed: starting is an event. `init` gives only a state; a
+      program that does something at the start subscribes to a `Started`
+      event; `tea.UNSTARTED` goes. The owner agrees it differs from the
+      `start` they rejected.
+- [ ] 024, unbriefed: the host is the program's mirror image. A host module is
+      one kind: given what was caused, it gives events. Unruled; the
+      coordinator's suggestion.
 
 ## The owner's rulings, 2026-12-06
 
@@ -157,6 +164,9 @@ Sensatim, except where quoted.
 - Terms: a "mealy machine" (a state and a step; what a subscription is) versus
   a "tea machine" (that, with a view and subscriptions; what a program is):
   "i'd term those 'mealy machine' versus 'tea machine'".
+- On starting as an event (`init` gives only a state; a program subscribes to
+  a `Started` event; no `tea.UNSTARTED`), asked whether it differs from the
+  `start` rejected above: "I do agree, yes."
 
 ## For the owner
 

@@ -77,6 +77,19 @@ A sketch. Each line is a change in `python/` and what it touches.
       sections still written in the `Dispatch` design.
 - [ ] The TypeScript binding follows the same reference.
 
+## Ideas
+
+Not committed; for the formalization to take or leave.
+
+- [ ] View and subscriptions are one thing: each is a function of state that
+      shows something to someone, the view to whoever reads the program, the
+      subscriptions to its host. So a tea machine is a mealy machine with one
+      thing it shows, of which its subscriptions are the part addressed to
+      the host. The Lean already has them near this (`Tea/Ports.lean`, one
+      output of the machine). The Python keeps two methods, because they read
+      better in a program. (The coordinator's idea, 2026-12-06; the owner:
+      "add it as an idea to the formalization todo list".)
+
 ## Open Questions
 
 Unruled in the Python, so not yet anything to formalize:
