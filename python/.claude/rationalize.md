@@ -71,11 +71,15 @@ looked at the whole.
 - [x] [011](rationalize.kb/2026-12-06-011-sampled-an-edge-configuration.md):
       a subscription as an edge configuration: `Sampled`, and its reference
       machine.
-- [ ] [012](rationalize.kb/2026-12-06-012-a-command-only-causes.md): a command
+- [x] [012](rationalize.kb/2026-12-06-012-a-command-only-causes.md): a command
       only causes; a result is an event of a subscription. The owner's
       proposal, endorsed by the coordinator; built before they said "go".
-- [ ] 013: monitors, and the trace as a monitor's records.
-- [ ] 014: a review.
+- [ ] [013](rationalize.kb/2026-12-06-013-monitors.md): monitors, and the
+      trace as a monitor's records.
+- [ ] [014](rationalize.kb/2026-12-06-014-probe-an-event-is-its-own-class.md):
+      a probe, in `trash/`: an event is an instance of its own class, and a
+      subscription is the class.
+- [ ] 015: a review.
 
 ## The owner's rulings, 2026-12-06
 
@@ -105,19 +109,19 @@ Sensatim, except where quoted.
 
 ## For the owner
 
-Agent decisions and proposals, each vetoable:
+Agent decisions and open points, each vetoable:
 
-1. A reply names its command and an event names its subscription (002, 003).
-2. Every command is answered, a `Command[None]` too.
-3. `step` assumes, unchecked, that a program's message type lists what it is
+1. An event names its subscription (003). Under probe (014): an event as an
+   instance of its own class, the subscription being the class.
+2. A command only causes, and a result is an event (012). The loop's state is
+   the program's; `step` drops an event whose subscription is no longer held.
+3. The host puts subscriptions in place before it performs commands (012),
+   which swaps two of the spec's pump rules.
+4. `step` assumes, unchecked, that a program's message type lists what it is
    about to be given (`is_message_by_assumption`).
-4. `step` passes on an event from a subscription no longer held, though it
-   drops a response nobody is owed.
-5. Proposed, not built: the host answers with the `Reply` itself, so
-   `Response`, `CommandNumber`, `Sent` and the loop's record of unanswered
-   commands go, and 3 and 4 with them.
-6. Open, not designed: how a level-input is read, given the generic-host goal.
-7. The acceptance criteria above are still a draft.
+5. No level-input (010); `Sampled` and its reference machine as an optional
+   wrapper, not the main API (011, 012).
+6. The acceptance criteria above are a draft, and 3 and 4 are out of date.
 
 ## Owed elsewhere
 
