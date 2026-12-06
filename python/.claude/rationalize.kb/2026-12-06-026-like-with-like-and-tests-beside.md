@@ -49,6 +49,16 @@ interface it is. If a name a program does not use still reads as part of what
 a program author must know (judge by `ask.py`, `canvas.py` and the README),
 keep it and say why.
 
+The owner, on a host reaching the pump by its own module: "a tea_host.py
+containing what host needs, separately, might be a good idea. maybe. but if
+it's just pump, probably not". So do not make one on spec. List in your Final
+report what a host author needs that a program author does not (the pump;
+`Read`, which every host answers; anything else you find), and what a tool
+that reads traces needs. If the host's list is the pump and little more, a
+host imports the pump's module and there is no second interface file. If it
+is more, propose the file and its contents under Open Questions; do not
+build it.
+
 For the tests:
 
 - A test of a module in `tea/` is its sibling, `tea/x_test.py` for
