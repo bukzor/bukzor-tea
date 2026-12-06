@@ -82,7 +82,7 @@ looked at the whole.
 - [x] [014](rationalize.kb/2026-12-06-014-probe-an-event-is-its-own-class.md):
       a probe, in `trash/`: an event is an instance of its own class, and a
       subscription is the class.
-- [ ] [015](rationalize.kb/2026-12-06-015-a-trace-names-no-module.md): a
+- [x] [015](rationalize.kb/2026-12-06-015-a-trace-names-no-module.md): a
       trace names no module, and reading one imports nothing (013's reader
       was `pickle` in all but name).
 - [ ] [016](rationalize.kb/2026-12-06-016-an-event-is-its-own-class.md): an
