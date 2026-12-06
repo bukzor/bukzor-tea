@@ -8,7 +8,7 @@ An event is a frozen dataclass instance. A program holds subscriptions; a
 subscription names sources; a source names nothing.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Never, Protocol, override
 
@@ -64,13 +64,9 @@ class Each[Message](Subscription[Message]):
         return self, (event,) if isinstance(event, self.source) else ()
 
 
-def held[Message](
-    event: object, subscriptions: Sequence[Subscription[Message]]
-) -> Message | None:
-    """`event`, as the first of `subscriptions` that matches it gives it; None
-    if none matches it.
-    """
-    return next((m for s in subscriptions if (m := s.match(event)) is not None), None)
+def sources_of(subscriptions: Iterable[Subscription[object]]) -> tuple[Source, ...]:
+    """The sources `subscriptions` name, each once, in order."""
+    return tuple(dict.fromkeys(src for s in subscriptions for src in s.sources))
 
 
 # TODO(owner, 2026-12-04): if we really want it (and we should determine that

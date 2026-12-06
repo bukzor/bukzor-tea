@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
-from .machine import Machine, Subscription, held
+from .machine import Machine, Subscription
 
 
 @final
@@ -24,6 +24,15 @@ class Output[Message, Caused, View]:
     caused: Sequence[Caused]
     subscriptions: Sequence[Subscription[Message]]
     view: View
+
+
+def held[Message](
+    event: object, subscriptions: Sequence[Subscription[Message]]
+) -> Message | None:
+    """`event`, as the first of `subscriptions` that matches it gives it; None
+    if none matches it.
+    """
+    return next((m for s in subscriptions if (m := s.match(event)) is not None), None)
 
 
 def step[State, Message, View, Caused = Never](

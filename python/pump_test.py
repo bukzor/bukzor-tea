@@ -33,13 +33,13 @@ class Host[State, Message, View, Caused]:
     ):
         self.now = tea.Instant(0)
         self.perform = perform
-        self.running: Sequence[tea.Each[object]] = ()
-        self.reconciled: list[Sequence[tea.Each[object]]] = []
+        self.running: Sequence[tea.Source] = ()
+        self.reconciled: list[Sequence[tea.Source]] = []
         self.drawn: list[View] = []
         self.pump = tea.Pump(
             program,
             interpret=self.interpret,
-            reconcile_subscriptions=self.reconcile,
+            reconcile_sources=self.reconcile,
             reconcile_view=self.drawn.append,
         )
         self.pump.drain()
@@ -52,13 +52,13 @@ class Host[State, Message, View, Caused]:
             case _:
                 self.perform(caused, self.give)
 
-    def reconcile(self, subscriptions: Sequence[tea.Each[object]]) -> None:
-        self.running = subscriptions
-        self.reconciled.append(subscriptions)
+    def reconcile(self, sources: Sequence[tea.Source]) -> None:
+        self.running = sources
+        self.reconciled.append(sources)
 
     def give(self, event: object) -> None:
         self.pump.append(tea.Time(self.now))
-        if tea.held(event, self.running) is not None:
+        if isinstance(event, tuple(self.running)):
             self.pump.append(event)
 
     def happen(self, *events: object) -> None:
@@ -254,8 +254,7 @@ class DescribePump:
     def it_reconciles_only_what_changed(self):
         host = run(canvas.CANVAS, RUN_PAUSE_STEP)
 
-        keys, time = tea.Each(browser.KeyDown), tea.Each(tea.Time)
-        frames = tea.Each(browser.Frame)
+        keys, time, frames = browser.KeyDown, tea.Time, browser.Frame
         assert host.reconciled == [
             (time, keys),
             (time, keys, frames),

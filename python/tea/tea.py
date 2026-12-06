@@ -14,7 +14,6 @@ from .machine import Mealy as Mealy
 from .machine import Next as Next
 from .machine import Source as Source
 from .machine import Subscription as Subscription
-from .machine import held as held
 from .monitor import Divergence as Divergence
 from .monitor import Monitor as Monitor
 from .monitor import Record as Record

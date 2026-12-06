@@ -20,8 +20,8 @@ are the exception: `from tea import browser`. Inside `tea/`, in this order:
   while its name is monitored (`monitoring`), and `replay`, which checks
   records against a machine; `tea/wire.py`: how a record's values are written
   as JSON, and read back
-- `tea/pump.py`: the pump, the impure caller of `step`, which serves `Sampled`
-  itself
+- `tea/pump.py`: the pump, the impure caller of `step`, which serves `Each`
+  and `Sampled` itself
 - `tea/host.py`: what every host offers, the world's time and `Read`, which
   causes a reading of it; `tea/browser.py`: the events a browser host offers
 

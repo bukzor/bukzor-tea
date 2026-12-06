@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Never, override
 
 from .loop import step
-from .machine import Each, Machine, Mealy, Next, Subscription
+from .machine import Each, Machine, Mealy, Next, Subscription, sources_of
 
 
 @dataclass(frozen=True)
@@ -75,8 +75,7 @@ class Reference[State, Message, View, Caused = Never](
     def subscriptions(
         self, state: ReferenceState[State, Message]
     ) -> Sequence[Each[object]]:
-        sources = (source for s in state.machines for source in s.sources)
-        return tuple(Each(source) for source in dict.fromkeys(sources))
+        return tuple(Each(source) for source in sources_of(state.machines))
 
     @override
     def view(self, state: ReferenceState[State, Message]) -> View:

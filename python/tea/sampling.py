@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
-from .machine import Each, Mealy, Source, Subscription
+from .machine import Mealy, Source, Subscription
 
 
 @dataclass(frozen=True)
@@ -76,48 +76,3 @@ class Latest[Reading, At](Mealy[Sample[Reading, At]]):
             return self, (Sample(self.reading, event),)
         else:
             return self, ()
-
-
-@dataclass(frozen=True)
-class Waiting:
-    """An event, `at`, waiting for a reading of the dense source `source`."""
-
-    source: type[object]
-    at: object
-
-
-def arrivals(
-    subscriptions: Sequence[Subscription[object]], event: object
-) -> Sequence[object]:
-    """`event`, if one of `subscriptions` matches it, and an event waiting for a
-    reading for each `Sampled` among them taken at it; each once, however many
-    of them ask for it, in the order of the first that does.
-    """
-    arrived: list[object] = []
-    for s in subscriptions:
-        match s:
-            case _ if s.match(event) is not None:
-                arrival = event
-            case Sampled(source, at) if isinstance(event, at):
-                arrival = Waiting(source, event)
-            case _:
-                continue
-        if arrival not in arrived:
-            arrived.append(arrival)
-    return arrived
-
-
-def served(subscriptions: Sequence[Subscription[object]]) -> tuple[Each[object], ...]:
-    """What a host runs for `subscriptions`: each `Sampled` as its source and the
-    class it is taken at, and each `Each` as itself; each once.
-    """
-    each: list[Each[object]] = []
-    for s in subscriptions:
-        match s:
-            case Sampled(source, at):
-                each += (Each(source), Each(at))
-            case Each():
-                each.append(s)
-            case _:
-                raise AssertionError(s)
-    return tuple(dict.fromkeys(each))
