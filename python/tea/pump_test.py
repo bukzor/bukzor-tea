@@ -7,8 +7,8 @@ import pytest
 import ask
 import canvas
 from tea import browser, tea
+from tea.machine_test import Poke, Tick
 from tea.reference_test import Tock, Twice, UntilPoked, Witness
-from tea.sampling_test import Poke, Tick
 
 type Give = Callable[[object], None]
 """A source gives an event: the pump is given it, if the program holds its class."""

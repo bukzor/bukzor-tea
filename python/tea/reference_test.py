@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from typing import override
 
 from tea import tea
-from tea.sampling_test import Poke, Tick, TimeAtTick, time
+from tea.machine_test import Poke, Tick
+from tea.sampling_test import TimeAtTick, time
 
 type Message = TimeAtTick | Poke
 

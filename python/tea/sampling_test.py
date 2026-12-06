@@ -1,19 +1,5 @@
-from dataclasses import dataclass
-
 from tea import tea
-
-
-@dataclass(frozen=True)
-class Tick:
-    """A numbered tick."""
-
-    n: int
-
-
-@dataclass(frozen=True)
-class Poke:
-    """A poke, which carries nothing."""
-
+from tea.machine_test import Poke, Tick
 
 type TimeAtTick = tea.Sample[tea.Time, Tick]
 
