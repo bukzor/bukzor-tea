@@ -104,6 +104,10 @@ looked at the whole.
 - [ ] [021](rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md): the
       pump serves `Sampled` itself; `Sampling` stays as the reference; the two
       are tested equal. Held: the owner has uncommitted edits in `python/`.
+- [ ] [022](rationalize.kb/2026-12-06-022-every-subscription-is-a-small-machine.md):
+      every subscription is a small machine, so the reference is one general
+      rule. Waits for 021. Then a fourth review, and the handoff to the
+      formalization.
 
 ## The owner's rulings, 2026-12-06
 
@@ -146,6 +150,8 @@ Sensatim, except where quoted.
   separation of formal-definition from implementation." The pump serving
   `Sampled` directly: "To the extent that it matches the formalized (or,
   formalizable) definition, yes. But only to that extent."
+- To "'every subscription is a small machine' makes `Each` and `Sampled` one
+  kind in the formal layer": "yes, plan it."
 
 ## For the owner
 

@@ -1,0 +1,93 @@
+---
+managed-by: Skill(llm-subtask)
+status: open
+blocked-by:
+  - python/.claude/rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md
+required-reading:
+  - python/.claude/rationalize.kb/CLAUDE.md
+  - python/.claude/rationalize.md # the owner's rulings, the last of them especially
+  - python/.claude/rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md # what the pump, the reference and their relation became
+  - python/tea/machine.py
+  - python/tea/sampling.py # the reference as it is: one machine that knows `Sampled`
+  - python/tea/sampling_test.py
+  - python/tea/pump.py
+  - python/canvas.py
+---
+
+# Every subscription is a small machine
+
+**Parent:** [the plan](../rationalize.md) (twenty-second)
+
+## Problem Statement
+
+The owner, 2026-12-06, on "every subscription is a small machine": "I think
+this is the right thing for the formalism. But we still want to enable
+separation of formal-definition from implementation." And, to "it makes
+`Each` and `Sampled` one kind in the formal layer": "yes, plan it."
+
+Today the reference, `Sampling`, is one machine that knows what a `Sampled`
+is: a special case. Make it a general rule with no special case in it.
+
+- **A subscription defines a small machine.** Given the plain events it asks
+  its host for, it says, event by event, what its holder is given and what it
+  causes. `Each(Ask)` is the trivial one: it asks for each `Ask`, gives each,
+  causes nothing, and has no state. `Sampled(Time, at=Frame)` asks for each
+  `Frame` and each `Time`; at a frame it causes `Read(Time)`; at the reading
+  it gives `Sample(reading, frame)`.
+- **The reference is one generic machine** that runs a program over the
+  machines of the subscriptions it holds, and names no kind of subscription.
+  A new kind (a debounce, a predicate) is then a new small machine and no
+  change to the reference. Do not build one; say in your Final report, in a
+  few lines, what a debounce would be here, to check the claim.
+- **The fast layer stays separate.** How the pump serves a subscription is
+  the implementation; the small machine is the definition; the relation unit
+  021 tests is what joins them. The relation's test should now hold for any
+  subscription the pump serves, stated once.
+
+Questions the design must answer; settle each and record it under Decisions:
+
+1. **Where a small machine's state lives.** The reference must hold state for
+   subscriptions of different kinds at once, and Python has no type for "some
+   state, I do not know which". One way: a subscription steps to its own
+   successor (the machine is its state), and the reference keeps, for each
+   subscription the program holds, where it has got to. Others may read
+   better. No `Any`, no cast.
+2. **What happens to that state when the program stops holding the
+   subscription, and when it holds it again.** The simplest rule (it is
+   dropped; held again, it starts fresh) is right only if it gives the
+   program what today's reference gives it. Today an event still waiting when
+   its subscription is dropped is never given.
+3. **Order between subscriptions.** Today one queue across all subscriptions
+   keeps arrival order: an event waiting for its reading is overtaken by
+   nothing. Small machines that run side by side have no such queue. Either
+   order is by completion, or the host owes a law (a reading asked for is
+   answered before any other event) under which the two orders are the same
+   and the queue is unnecessary. If such a law is what makes the fast pump
+   equal the reference, state it as the relation's premise, in words the
+   formalization can turn into a hypothesis. This is the question most likely
+   to shrink `sampling.py`; it is also the one most likely to be wrong, so
+   show the case that decides it as a test.
+4. **One event, several subscriptions.** A program is given an event once,
+   however many of its subscriptions give it (unit 020's rule). Say how that
+   reads when each subscription gives independently.
+
+By the minimality rule the result should be smaller than what it replaces:
+`sampling.py` is the largest module in the library, for one program's clock.
+If the general form comes out larger than the special case, stop and report
+the two side by side; do not land it.
+
+`ask.py` and `canvas.py` should not change, or should read better. Names are
+yours: settle them where programs and the reference's docstring read them.
+
+Commits that each pass the checks. The record last.
+
+**Scope (only these files):** `python/*.py`, `python/tea/**`, `python/README.md`,
+this file.
+
+## Steps
+
+## Decisions
+
+## Open Questions
+
+## Final report
