@@ -85,10 +85,11 @@ looked at the whole.
 - [x] [015](rationalize.kb/2026-12-06-015-a-trace-names-no-module.md): a
       trace names no module, and reading one imports nothing (013's reader
       was `pickle` in all but name).
-- [ ] [016](rationalize.kb/2026-12-06-016-an-event-is-its-own-class.md): an
+- [x] [016](rationalize.kb/2026-12-06-016-an-event-is-its-own-class.md): an
       event is an instance of its own class; a subscription is the class. The
       owner's ruling, on the probe (014).
-- [ ] 017: a review.
+- [ ] [017](rationalize.kb/2026-12-06-017-third-review.md): a third review,
+      of the whole.
 
 ## The owner's rulings, 2026-12-06
 
