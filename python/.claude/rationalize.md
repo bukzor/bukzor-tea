@@ -35,27 +35,31 @@ worth a unit.
 
 ## Acceptance criteria
 
-> [!DRAFT] agent-authored 2026-12-05, vetoable: read off what `python/` holds
-> today, not ruled by the owner.
+> [!DRAFT] agent-authored 2026-12-06 (the third review's wording, unit 017),
+> vetoable: read off what `python/` holds, not ruled by the owner.
 
 What `python/` must do. Code that none of these needs is deleted
 (`rationalize.kb/CLAUDE.md`, Minimality).
 
 1. State `Machine`, the one shape of a program and of its stateful parts, as an
    interface the type checker checks.
-2. Run a program: the loop's pure `step`, and the pump that calls it.
-3. Hold the spec's two example programs, `ask.py` (commands and their
-   outcomes) and `canvas.py` (parts with state, a level-input, subscriptions),
-   each readable beside `spec/`.
-4. Monitor any machine under a name, where machines are composed; write its
+2. Run a program: the loop's pure `step`, and the pump that calls it, which
+   puts subscriptions in place before it performs what the program causes.
+3. Hold the two example programs: `ask.py` (a cause whose result is an event
+   it holds) and `canvas.py` (parts composed by hand, the time read with
+   `Sampled`), each readable beside `spec/`.
+4. A subscription is a class, or a class given arguments that are matched; a
+   program is given only events it holds. `Sampled` has a meaning, `Sampling`,
+   that needs no help from the host.
+5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
-   machine, naming each call it does not reproduce. (Unit 013's wording. The
-   traces under `spec/` wait for the formalization.)
+   machine, naming each call it does not reproduce. A trace names no module,
+   and reading one builds only classes in the caller's vocabulary.
 
 ## Done when
 
 A review by the reading test finds nothing worth a unit, and the checks in
-`README.md` pass, apart from the replay tests that wait on new traces.
+`README.md` pass.
 
 ## State, 2026-12-06
 
@@ -88,8 +92,10 @@ looked at the whole.
 - [x] [016](rationalize.kb/2026-12-06-016-an-event-is-its-own-class.md): an
       event is an instance of its own class; a subscription is the class. The
       owner's ruling, on the probe (014).
-- [ ] [017](rationalize.kb/2026-12-06-017-third-review.md): a third review,
+- [x] [017](rationalize.kb/2026-12-06-017-third-review.md): a third review,
       of the whole.
+  It found the design sound, one fault in `Sampling`, and small things.
+- [ ] [018](rationalize.kb/2026-12-06-018-third-reviews-findings.md): those.
 
 ## The owner's rulings, 2026-12-06
 
@@ -127,17 +133,18 @@ Sensatim, except where quoted.
 
 Agent decisions and open points, each vetoable:
 
-1. An event names its subscription (003). Under probe (014): an event as an
-   instance of its own class, the subscription being the class.
-2. A command only causes, and a result is an event (012). The loop's state is
-   the program's; `step` drops an event whose subscription is no longer held.
-3. The host puts subscriptions in place before it performs commands (012),
-   which swaps two of the spec's pump rules.
-4. `step` assumes, unchecked, that a program's message type lists what it is
-   about to be given (`is_message_by_assumption`).
-5. No level-input (010); `Sampled` and its reference machine as an optional
+1. No level-input (010); `Sampled` and its reference machine as an optional
    wrapper, not the main API (011, 012).
-6. The acceptance criteria above are a draft, and 3 and 4 are out of date.
+2. The host puts subscriptions in place before it performs what a program
+   causes (012), which swaps two of the spec's pump rules.
+3. `tea.UNSTARTED` marks a program not yet started: the question of what
+   starts a program, still open.
+4. `type[TimeAtFrame]`: a sampled subscription is a class given arguments,
+   which only the checker reads as a class. Its cure is the held future
+   improvement (predicates as classes).
+5. The old trace format, `replay.py` and its ten tests are deleted (013); the
+   traces under `spec/` wait for the formalization.
+6. The acceptance criteria above are a draft.
 
 ## Owed elsewhere
 

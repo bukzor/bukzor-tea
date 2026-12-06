@@ -110,8 +110,6 @@ Questions as a proposed criterion.
 - The checks, run from `python/`:
   `uv run pyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q`.
   No `# type: ignore`, `# pyright: ignore`, `cast`, or `Any` to get there.
-  Ten replay tests fail by intent, because the traces under `spec/` are stale:
-  the baseline is "10 failed, 6 passed" at commit `72323b1`. The
-  same ten may fail; nothing else may.
+  Every test passes; none fails by intent.
 - Scratch goes in the repo root's `trash/`.
 - Run checks in the foreground, and never end your turn waiting on a job.
