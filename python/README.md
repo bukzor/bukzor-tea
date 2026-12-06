@@ -1,6 +1,9 @@
 # The spec in Python
 
-[`../spec/README.md`][spec], implemented to be read beside it, in this order:
+[`../spec/README.md`][spec], implemented to be read beside it. Code outside `tea/` names the library only
+through its public interface, `tea/tea.py`, which re-exports and defines
+nothing: `from tea import tea`, then `tea.Machine`. A browser host's offerings
+are the exception: `from tea import browser`. Inside `tea/`, in this order:
 
 - `tea/machine.py`: a machine, the one shape of a program and of its stateful
   parts

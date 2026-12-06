@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md # "The program is the reader": the ruling this unit carries out
@@ -46,8 +46,37 @@ this file.
 
 ## Steps
 
+- [x] Restore `tea/tea.py`, complete: 17 names, each used outside `tea/`
+- [x] Point `ask.py`, `canvas.py`, `replay.py`, both tests at it
+- [x] Decide `browser`; read `ask.py` and `canvas.py` as a first reader
+- [x] Keep `README.md` true; run the checks; commit
+
 ## Decisions
+
+- `browser` stays apart: `from tea import browser`. In `canvas.py`,
+  `browser.Key` and `tea.Event[browser.KeyDowns, browser.Key]` tell a reader
+  which names are the core's and which a browser host's; `tea.KeyDowns` would
+  claim every host has key-downs. Tests use it the same way.
+- Left out, because no outside code names them: `Sent`, `Output`, `LoopState`
+  (the old file held them), `gives`, `is_of`. `Instant`, `Now`, `Watch`, `Data`
+  went in: programs and the harness name them.
 
 ## Open Questions
 
+Reading `ask.py` and `canvas.py` as `tea.X`; not renamed here:
+
+- `tea.Next[ClockState]` reads "the tea next of a state": vague. `Next` says
+  neither what it is (a state and the commands sent) nor whose.
+- `tea.step(...)` in `replay.py` reads "tea steps", not "advance the loop one
+  call"; `tea.Respond` and `tea.Refresh` likewise name nothing alone.
+- `ask.Command` (the asker's union) beside `tea.Command` (the base) reads
+  well only because of the prefix; the bare word means two things in one file.
+- `tea.Data`: fine in the harness, but its docstring says a program never sees
+  it; it is the harness's name, perhaps better under a `wire` of its own.
+- The rest read true: `tea.Machine[...]`, `tea.Event[...]`, `tea.Instant`,
+  `tea.Watch(tea.Now())`.
+
 ## Final report
+
+Checks: pyright, ruff, format clean; pytest "10 failed, 8 passed", the same
+ten replay traces as the baseline. Deviations: none. The wire is unchanged.

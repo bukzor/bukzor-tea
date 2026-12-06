@@ -6,36 +6,35 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
-from tea import host
-from tea.machine import Machine, Next
+from tea import tea
 
 
 @dataclass(frozen=True)
-class Asks(host.Subscription[int]):
+class Asks(tea.Subscription[int]):
     """Numbers to double, each to be added to the total once doubled."""
 
 
 @dataclass(frozen=True)
-class Hello(host.Command[None]):
+class Hello(tea.Command[None]):
     """A note sent once, at the start."""
 
 
 @dataclass(frozen=True)
-class Double(host.Command[int]):
+class Double(tea.Command[int]):
     n: int
 
 
 @dataclass(frozen=True)
-class Log(host.Command[None]):
+class Log(tea.Command[None]):
     n: int
 
 
 type Command = Hello | Double | Log
 type Message = (
-    host.Event[Asks, int]
-    | host.Reply[Hello, None]
-    | host.Reply[Double, int]
-    | host.Reply[Log, None]
+    tea.Event[Asks, int]
+    | tea.Reply[Hello, None]
+    | tea.Reply[Double, int]
+    | tea.Reply[Log, None]
 )
 
 
@@ -45,19 +44,19 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(Machine[int, Message, None, View, Command]):
+class Asker(tea.Machine[int, Message, None, View, Command]):
     @override
-    def init(self, level: None) -> Next[int, Command]:
+    def init(self, level: None) -> tea.Next[int, Command]:
         return 0, (Hello(),)
 
     @override
-    def update(self, total: int, msg: Message, level: None) -> Next[int, Command]:
+    def update(self, total: int, msg: Message, level: None) -> tea.Next[int, Command]:
         match msg:
-            case host.Event(Asks(), n):
+            case tea.Event(Asks(), n):
                 return total, (Double(n), Log(n))
-            case host.Reply(Double(), doubled):
+            case tea.Reply(Double(), doubled):
                 return total + doubled, ()
-            case host.Reply(Hello() | Log(), _):
+            case tea.Reply(Hello() | Log(), _):
                 return total, ()
 
     @override

@@ -17,10 +17,7 @@ from typing import Literal, Never, TypeIs, override
 
 import ask
 import canvas
-from tea import host
-from tea.host import Data
-from tea.loop import Arrival, CommandNumber, Refresh, Response, step
-from tea.machine import Machine
+from tea import tea
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
 get_field: Callable[[object, str], object] = getattr  # likewise
@@ -31,7 +28,7 @@ SPEC = Path(__file__).parent.parent / "spec"
 # The wire: how a trace writes a value as data, and how data is compared.
 
 
-def equal(a: Data, b: Data) -> bool:
+def equal(a: tea.Data, b: tea.Data) -> bool:
     """The spec's equality of data, which is not Python's `==`.
 
     `True == 1` in Python, and here they differ: two data are equal only when
@@ -58,7 +55,7 @@ def is_mapping(value: object) -> TypeIs[Mapping[str, object]]:
     return isinstance(value, dict)
 
 
-def encode(value: object) -> Data:
+def encode(value: object) -> tea.Data:
     """`value` as data. A record (a dataclass) is a dict of its fields, and a
     sequence is a list.
     """
@@ -72,7 +69,7 @@ def encode(value: object) -> Data:
         raise AssertionError(value)
 
 
-def encode_tagged(value: object) -> Data:
+def encode_tagged(value: object) -> tea.Data:
     """A value whose class is the point, a command or a subscription, as data
     tagged with its class's name: the name alone if the class has no field, else a
     dict of it to its one field, tagged the same way. Any other value is as
@@ -90,7 +87,7 @@ def encode_tagged(value: object) -> Data:
             raise AssertionError(value, many)
 
 
-def as_data(value: object) -> Data:
+def as_data(value: object) -> tea.Data:
     """`value`, a parsed JSON value, typed as data; a float is refused."""
     if value is None or isinstance(value, bool | int | str):
         return value
@@ -106,34 +103,34 @@ def as_data(value: object) -> Data:
 
 
 def parse_edge_in(
-    data: Data, subscriptions: Sequence[host.Subscription[object]]
-) -> Arrival | Refresh:
+    data: tea.Data, subscriptions: Sequence[tea.Subscription[object]]
+) -> tea.Arrival | tea.Refresh:
     """A line's `edge_in`, `data`, as the loop's edge-input. An event names one of
     `subscriptions`, those the previous line kept running.
     """
     match data:
         case None:
-            return Refresh()
+            return tea.Refresh()
         case {"event": {"subscription": named, "value": value}}:
             (subscription,) = [
                 s for s in subscriptions if equal(encode_tagged(s), named)
             ]
-            return host.Event(subscription, value)
+            return tea.Event(subscription, value)
         case {"response": {"number": int(number), "outcome": outcome}}:
-            return Response(CommandNumber(number), outcome)
+            return tea.Response(tea.CommandNumber(number), outcome)
         case _:
             raise AssertionError(data)
 
 
-def parse_canvas_level(level: Data) -> canvas.World:
+def parse_canvas_level(level: tea.Data) -> canvas.World:
     match level:
         case {"now": int(now)}:
-            return canvas.World(host.Instant(now))
+            return canvas.World(tea.Instant(now))
         case _:
             raise AssertionError(level)
 
 
-def parse_ask_level(level: Data) -> None:
+def parse_ask_level(level: tea.Data) -> None:
     assert level is None, level
 
 
@@ -141,11 +138,11 @@ def parse_ask_level(level: Data) -> None:
 class Record:
     """One line of a trace: what a call of `step` was given and returned."""
 
-    edge_in: Data
-    level_in: Data
-    edge_out: Data
-    subscriptions: Data
-    view: Data
+    edge_in: tea.Data
+    level_in: tea.Data
+    edge_out: tea.Data
+    subscriptions: tea.Data
+    view: tea.Data
 
 
 type OutputName = Literal["edge_out", "subscriptions", "view"]
@@ -158,8 +155,8 @@ class Divergence:
 
     line: int
     differed: OutputName
-    ours: Data
-    trace: Data
+    ours: tea.Data
+    trace: tea.Data
 
     @override
     def __str__(self) -> str:
@@ -183,30 +180,30 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, LevelInput, View, Command: host.Command[object] = Never](
-    program: Machine[State, Message, LevelInput, View, Command],
-    parse_level: Callable[[Data], LevelInput],
+def replay[State, Message, LevelInput, View, Command: tea.Command[object] = Never](
+    program: tea.Machine[State, Message, LevelInput, View, Command],
+    parse_level: Callable[[tea.Data], LevelInput],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
     replays them exactly. Nothing is supplied that the trace does not hold.
     """
     loop_state = None
-    subscriptions: Sequence[host.Subscription[object]] = ()
+    subscriptions: Sequence[tea.Subscription[object]] = ()
     for line_number, line in enumerate(lines, start=1):
         r = parse_record(line)
-        loop_state, out = step(
+        loop_state, out = tea.step(
             program,
             loop_state,
             parse_edge_in(r.edge_in, subscriptions),
             parse_level(r.level_in),
         )
         subscriptions = out.subscriptions
-        edge_out: Data = [
+        edge_out: tea.Data = [
             {"number": sent.number, "command": encode_tagged(sent.command)}
             for sent in out.sent
         ]
-        outputs: list[tuple[OutputName, Data, Data]] = [
+        outputs: list[tuple[OutputName, tea.Data, tea.Data]] = [
             ("edge_out", edge_out, r.edge_out),
             (
                 "subscriptions",

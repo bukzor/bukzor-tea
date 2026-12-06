@@ -2,10 +2,7 @@ from collections.abc import Sequence
 
 import ask
 import canvas
-from tea.browser import KeyDowns
-from tea.host import Data, Event, Instant, Now, Subscription, Watch
-from tea.loop import Arrival
-from tea.pump import Pump, Respond
+from tea import browser, tea
 
 
 class Sources:
@@ -14,16 +11,18 @@ class Sources:
     """
 
     def __init__(self):
-        self.running: Sequence[Subscription[object]] = ()
-        self.reconciled: list[Sequence[Subscription[object]]] = []
+        self.running: Sequence[tea.Subscription[object]] = ()
+        self.reconciled: list[Sequence[tea.Subscription[object]]] = []
 
-    def reconcile(self, subscriptions: Sequence[Subscription[object]]) -> None:
+    def reconcile(self, subscriptions: Sequence[tea.Subscription[object]]) -> None:
         self.running = subscriptions
         self.reconciled.append(subscriptions)
 
-    def give(self, subscription: Subscription[object], value: Data) -> list[Arrival]:
+    def give(
+        self, subscription: tea.Subscription[object], value: tea.Data
+    ) -> list[tea.Arrival]:
         """The source `subscription` names gives `value`: an event, if it runs."""
-        return [Event(subscription, value)] if subscription in self.running else []
+        return [tea.Event(subscription, value)] if subscription in self.running else []
 
 
 class DescribePump:
@@ -34,37 +33,37 @@ class DescribePump:
 
         # Named in full: pyright leaves Command unsolved for a program whose
         # edge-outputs are Never, ignoring its default.
-        pump = Pump[canvas.State, canvas.Message, canvas.World, canvas.View](
+        pump = tea.Pump[canvas.State, canvas.Message, canvas.World, canvas.View](
             canvas.CANVAS,
-            sample_level=lambda: canvas.World(Instant(clock)),
+            sample_level=lambda: canvas.World(tea.Instant(clock)),
             interpret=lambda command, respond: None,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=drawn.append,
         )
         pump.drain()
-        for event in sources.give(KeyDowns(), "r"):
+        for event in sources.give(browser.KeyDowns(), "r"):
             pump.append(event)
         pump.drain()
         clock = 5016
         pump.refresh()  # a frame
         pump.drain()
         clock = 5040
-        for event in sources.give(KeyDowns(), " "):
+        for event in sources.give(browser.KeyDowns(), " "):
             pump.append(event)
         pump.drain()
         clock = 9000
         pump.refresh()
         pump.drain()
 
-        keys = KeyDowns()
-        assert sources.reconciled == [(keys,), (keys, Watch(Now())), (keys,)]
+        keys = browser.KeyDowns()
+        assert sources.reconciled == [(keys,), (keys, tea.Watch(tea.Now())), (keys,)]
         assert [view.shader.time for view in drawn] == [0, 16, 40]
 
     def it_queues_a_response_behind_earlier_arrivals(self):
         sources = Sources()
         seen: list[object] = []
 
-        def interpret(command: ask.Command, respond: Respond):
+        def interpret(command: ask.Command, respond: tea.Respond):
             seen.append(command)
             match command:
                 case ask.Double(n):
@@ -72,7 +71,7 @@ class DescribePump:
                 case ask.Hello() | ask.Log():
                     respond(None)
 
-        pump = Pump(
+        pump = tea.Pump(
             ask.ASKER,
             sample_level=lambda: None,
             interpret=interpret,

@@ -13,14 +13,20 @@ from replay import (
     replay,
     replay_file,
 )
-from tea.host import Data
+from tea import tea
 
 TRACES = sorted(SPEC.glob("*/traces/*.jsonl"))
 
 
-def line(edge_in: Data, level_in: Data, edge_out: Data, subs: Data, view: Data) -> str:
+def line(
+    edge_in: tea.Data,
+    level_in: tea.Data,
+    edge_out: tea.Data,
+    subs: tea.Data,
+    view: tea.Data,
+) -> str:
     """One line of a trace, in the wire this package reads."""
-    level_out: Data = {"subscriptions": subs, "view": view}
+    level_out: tea.Data = {"subscriptions": subs, "view": view}
     return json.dumps(
         {
             "edge_in": edge_in,
@@ -31,21 +37,21 @@ def line(edge_in: Data, level_in: Data, edge_out: Data, subs: Data, view: Data) 
     )
 
 
-def event(subscription: Data, value: Data) -> Data:
+def event(subscription: tea.Data, value: tea.Data) -> tea.Data:
     return {"event": {"subscription": subscription, "value": value}}
 
 
-def response(number: int, outcome: Data) -> Data:
+def response(number: int, outcome: tea.Data) -> tea.Data:
     return {"response": {"number": number, "outcome": outcome}}
 
 
-def canvas_view(time: int, help: Data = None) -> Data:
+def canvas_view(time: int, help: tea.Data = None) -> tea.Data:
     return {"shader": {"time": time}, "help": help}
 
 
-KEYS: Data = "KeyDowns"
-WATCH_NOW: Data = {"Watch": "Now"}
-HELP: Data = [
+KEYS: tea.Data = "KeyDowns"
+WATCH_NOW: tea.Data = {"Watch": "Now"}
+HELP: tea.Data = [
     "Space  pause or run",
     "r  run",
     ".  one frame on, paused",
@@ -58,7 +64,7 @@ CANVAS_TRACE = [
     line(event(KEYS, "?"), {"now": 5020}, [], [KEYS, WATCH_NOW], canvas_view(20, HELP)),
 ]
 
-ASKS: Data = "Asks"
+ASKS: tea.Data = "Asks"
 ASK_TRACE = [
     line(None, None, [{"number": 0, "command": "Hello"}], [ASKS], {"total": 0}),
     line(
