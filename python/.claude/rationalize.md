@@ -71,8 +71,11 @@ looked at the whole.
 - [x] [011](rationalize.kb/2026-12-06-011-sampled-an-edge-configuration.md):
       a subscription as an edge configuration: `Sampled`, and its reference
       machine.
-- [ ] 012: monitors, and the trace as a monitor's records.
-- [ ] 013: a review.
+- [ ] [012](rationalize.kb/2026-12-06-012-a-command-only-causes.md): a command
+      only causes; a result is an event of a subscription. The owner's
+      proposal, endorsed by the coordinator; built before they said "go".
+- [ ] 013: monitors, and the trace as a monitor's records.
+- [ ] 014: a review.
 
 ## The owner's rulings, 2026-12-06
 
