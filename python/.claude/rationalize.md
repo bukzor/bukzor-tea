@@ -61,7 +61,7 @@ finding no fault in the design. The owner then ruled on what they had left
 (below), which reopened the plan. `rationalize.kb/` is kept until the owner has
 looked at the whole.
 
-- [ ] [008](rationalize.kb/2026-12-06-008-tea-tea-is-the-public-interface.md):
+- [x] [008](rationalize.kb/2026-12-06-008-tea-tea-is-the-public-interface.md):
       `tea/tea.py` comes back, as the whole public interface.
 
 ## The owner's rulings, 2026-12-06
