@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -69,8 +69,54 @@ this file.
 
 ## Steps
 
+- [x] `arrivals` and `served` out of `Sampling`, shared with the pump (1/3)
+- [x] The pump serves `Sampled`; `Program`, `Holding` go; canvas unwrapped (2/3)
+- [x] The relation tested and stated; divergences probed (`trash/021/`) (3/3)
+
 ## Decisions
+
+- The reading comes back by the queue: the pump causes `Read(source)`, asserts
+  exactly one event was appended, of `source`'s class, and pops it. No new kind
+  of module. All of an event's readings are taken before any of its arrivals is
+  given, as `Sampling` causes its `Read`s before the program's own causes.
+- The host is handed `served(...)`, what it runs, and reconciled only when that
+  changes. `interpret` takes `Caused | Read`, so every host answers `Read`
+  (`host.py` already says every host offers it); the asker's test modules
+  raise on one.
+- Deleted (minimality): `Program`, `Holding`, `Monitor`'s `Held`. Kept:
+  `Output`'s `Message` (types the program's subscriptions); `Sampling`
+  returning `Each` only; `ask.py`'s `Each` annotation (true, free).
+- The relation compares the monitored `update` records (message and state)
+  and the last view drawn. Views drawn differ in number: `Sampling` gives
+  several messages at one reading and the host draws the last (rule 4 allows).
+- `monitor_test` gives the canvas its samples directly; same records.
 
 ## Open Questions
 
+- Two findings: the two differ (probes `trash/021/divergence.py`, `...2.py`),
+  as `Sampling`'s docstring states. (1) A tick and a poke together; the tick's
+  sample makes the program hold the time at each poke. The pump gives that
+  sample; `Sampling` judged the poke on arrival, before the tick's sample, and
+  drops it. (2) The tick's sample causes a doubling; the poke makes the program
+  hold `Doubled`. `Sampling` performs the doubling after the poke, so its
+  result is given; the pump performs it first, and the host drops it. **The
+  pump is right in both**: it treats each message as a program holding no
+  `Sampled` is treated (judged at its turn; what it causes performed before the
+  next message), and `Sampling`'s answer depends on how long a reading took.
+  Proposed: amend `Sampling` to match, which makes the relation unconditional.
+  Not done: it changes the definition.
+- A third difference, excluded by the relation's hypothesis: `Sampling` reads
+  at arrival, and also for events it later drops; the pump reads at the turn.
+  With a moving clock, readings differ. The formalization needs a model of
+  when a dense source is read.
+- Not tested by the relation: an event held both plainly and by a `Sampled`.
+  Its order comes from `arrivals`, shared by both.
+
 ## Final report
+
+Checks clean on each commit's tree: pyright 0, ruff, format; pytest 25 passed
+(5 new). Relation tests seen red under mutation: the pump pairing the oldest
+queued event (4 fail), `Sampling` skipping its turn check (2 fail). The wire is
+unchanged. Owed by `spec/`: the pump serves `Sampled` and interprets `Read`;
+rule 3's "an interpreter that answers at once has still only appended" no
+longer holds for a `Read` the pump causes, whose answer it takes back.
