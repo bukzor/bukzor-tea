@@ -54,32 +54,47 @@ What `python/` must do. Code that none of these needs is deleted
 A review by the reading test finds nothing worth a unit, and the checks in
 `README.md` pass, apart from the replay tests that wait on new traces.
 
-## State, 2026-12-05
+## State, 2026-12-06
 
-Done by its own criterion: the second review (006) found no fault in the design
-and only small things, which 007 applied. Commits `72323b1..4acbb48`, on
-`python/`. The checks pass, apart from the ten replay tests that wait on new
-traces. Every unit was accepted by the coordinating session, none yet reviewed
-by the owner, so `rationalize.kb/` is kept until they have looked.
+Units 001 to 007 are commits `72323b1..4acbb48`: two reviews, the second
+finding no fault in the design. The owner then ruled on what they had left
+(below), which reopened the plan. `rationalize.kb/` is kept until the owner has
+looked at the whole.
+
+- [ ] [008](rationalize.kb/2026-12-06-008-tea-tea-is-the-public-interface.md):
+      `tea/tea.py` comes back, as the whole public interface.
+
+## The owner's rulings, 2026-12-06
+
+Sensatim, except where quoted.
+
+- `tea/tea.py` is the public interface, and the pattern is the owner's own
+  (`rationalize.kb/CLAUDE.md`, "The program is the reader"). Unit 005 deleted
+  it against their ruling of 2026-12-04; 008 restores it.
+- No `start` beside `step`: "It seems to me it can't be minimal."
+- "I like the unification on Command" was a preference among the options known
+  then, not a requirement.
+- A goal: "make the host entirely generic. Eventually, before we're '1.0', the
+  host should need no program-specific code, or at most modular, reusable code.
+  With the number of 'kinds' of module minimized (ideally, zero)."
+- `Response` beside `Reply` is "not a ruling. open for rationalization, entire
+  replacement."
 
 ## For the owner
 
-Agent decisions, each vetoable, most consequential first:
+Agent decisions and proposals, each vetoable:
 
 1. A reply names its command and an event names its subscription (002, 003).
-   `Request`, `response_as`, `Inbox`, `Kind`, `decode` and the wrapper message
-   classes are gone.
-2. Every command is answered, a `Command[None]` too, so a program matches
-   replies it has no use for (`ask.py`).
-3. `step` assumes, unchecked, that a program's message type lists the reply or
-   event it is about to be given (`is_message_by_assumption`, `tea/loop.py`).
-   Three ways to remove it failed; 003's Open Questions say how.
-4. `step` passes on an event from a subscription the program no longer holds,
-   though it drops a response nobody is owed (003).
-5. Not touched, because the owner has ruled or has it open: a `start`/`step`
-   split, `Watch` and held commands, `World` (004's Open Questions and findings
-   6 and 16). `Response` beside `Reply` wants the owner's ear.
-6. The acceptance criteria above are still a draft.
+2. Every command is answered, a `Command[None]` too.
+3. `step` assumes, unchecked, that a program's message type lists what it is
+   about to be given (`is_message_by_assumption`).
+4. `step` passes on an event from a subscription no longer held, though it
+   drops a response nobody is owed.
+5. Proposed, not built: the host answers with the `Reply` itself, so
+   `Response`, `CommandNumber`, `Sent` and the loop's record of unanswered
+   commands go, and 3 and 4 with them.
+6. Open, not designed: how a level-input is read, given the generic-host goal.
+7. The acceptance criteria above are still a draft.
 
 ## Owed elsewhere
 

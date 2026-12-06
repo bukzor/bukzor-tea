@@ -39,6 +39,34 @@ Also the owner's: no bare `str` or `dict` where a checked type could stand; a
 program is a frozen dataclass implementing an interface the checker checks; no
 type that can be removed without losing clarity or type safety.
 
+## The program is the reader
+
+> [!DRAFT] agent-authored 2026-12-06, vetoable: extrapolated at the owner's
+> request from the two rulings beneath it.
+
+The library is read through the programs written against it. So judge every
+name, module boundary and type where a program uses it: a line of user code
+should read into English as a true statement, by someone who knows nothing of
+the library's insides. Minimality counts what the program's reader must know
+and read, not the library's lines. A class with one field, or a module that
+only re-exports, is doing something useful when user code reads worse, or must
+know more, without it.
+
+> [!@bukzor] 2026-12-06: "the {{package}}/{{package}}.py pattern, albeit novel,
+> is self-consistent and i plan to use it as my pattern for denoting public
+> api, as a more rational alternative to __init__.py. without it, all callers
+> need too much knowledge of internals, imo. plus i like how "tea.Machine"
+> reads."
+
+> [!@bukzor] 2026-12-04, on `World`, which has one field: "I like
+> World.now:Instant. Instant, on its own, seems less intelligible."
+
+> [!@bukzor] 2026-12-06: "It matters how the user code reads, and
+> module/interface naming/structure is part of that."
+
+So `tea/tea.py` is the package's public interface, whole: code outside `tea/`
+names the library only through it (`from tea import tea`; `tea.Machine`).
+
 ## Minimality
 
 The owner's, verbatim (2026-12-05):
