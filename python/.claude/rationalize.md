@@ -85,7 +85,10 @@ looked at the whole.
 - [ ] [015](rationalize.kb/2026-12-06-015-a-trace-names-no-module.md): a
       trace names no module, and reading one imports nothing (013's reader
       was `pickle` in all but name).
-- [ ] 016: a review.
+- [ ] [016](rationalize.kb/2026-12-06-016-an-event-is-its-own-class.md): an
+      event is an instance of its own class; a subscription is the class. The
+      owner's ruling, on the probe (014).
+- [ ] 017: a review.
 
 ## The owner's rulings, 2026-12-06
 
@@ -112,6 +115,12 @@ Sensatim, except where quoted.
   explicitly denoted/configured", and as "a generic tool for driving,
   producing data for visualizations/debugging."
 - Order: the Python first; the formalization later, from it.
+- Subscriptions are classes: "we could have subscriptions be classes
+  invariantly, and check subscriptions with isinstance invariantly", and
+  "using classes for subscriptions, encoded to an idnetifier-string matches
+  those future improvements well enough." The future improvements, held
+  "indefinitely": predicates as classes that implement `__instancecheck__`
+  (`AttrGreater(y=2)`), and an encoding of classes to JSON for them.
 
 ## For the owner
 
