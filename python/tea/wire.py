@@ -3,11 +3,15 @@
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import fields, is_dataclass
+from operator import attrgetter
 from types import ModuleType
 from typing import TypeIs
 
+from .host import arguments_of, is_subscription, origin_of
+
 get_field: Callable[[object, str], object] = getattr  # typed `object`, not `Any`
 contents: Callable[[object], Mapping[str, object]] = vars  # likewise
+name_of: Callable[[object], str] = attrgetter("__name__")
 
 type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
@@ -45,14 +49,29 @@ def vocabulary(*modules: ModuleType) -> Vocabulary:
     return known
 
 
+def written_name(subscription: object) -> str:
+    """A class's bare name; a class given arguments, its name given theirs:
+    `Sampled[Time, KeyDown]`.
+    """
+    origin = origin_of(subscription)
+    if origin is None:
+        return name_of(subscription)
+    else:
+        arguments = ", ".join(map(written_name, arguments_of(subscription)))
+        return f"{name_of(origin)}[{arguments}]"
+
+
 def encode(value: object) -> Data:
-    """`value` as data: a sequence as a list, and a record (a dataclass) as a
-    dict of its class's name to a dict of its fields.
+    """`value` as data: a sequence as a list, a class (a subscription) as its
+    bare name, and a record (a dataclass) as a dict of its class's name to a
+    dict of its fields.
     """
     if value is None or isinstance(value, bool | int | str):
         return value
     elif is_sequence(value):
         return [encode(item) for item in value]
+    elif is_subscription(value):
+        return written_name(value)
     elif is_dataclass(value):
         return {
             type(value).__name__: {
@@ -65,7 +84,8 @@ def encode(value: object) -> Data:
 
 def decode(data: object, known: Vocabulary) -> object:
     """The value `data` writes, as `encode` writes it; a list is read as a
-    tuple. A record is built only of a class in `known`.
+    tuple. A record is built only of a class in `known`. A class is read as the
+    name it is written as: a string cannot say that it names one.
     """
     if data is None or isinstance(data, bool | int | str):
         return data

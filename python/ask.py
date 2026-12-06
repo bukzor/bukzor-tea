@@ -10,40 +10,39 @@ from tea import tea
 
 
 @dataclass(frozen=True)
-class Asks(tea.Subscription[int]):
-    """Numbers to double, each to be added to the total once doubled."""
-
-
-@dataclass(frozen=True)
-class Doubling:
-    n: int
-    double: int
-
-
-@dataclass(frozen=True)
-class Doublings(tea.Subscription[Doubling]):
-    """Each doubling done, saying what was doubled."""
-
-
-@dataclass(frozen=True)
-class Hello(tea.Command):
-    """A note sent once, at the start."""
-
-
-@dataclass(frozen=True)
-class Double(tea.Command):
-    """Double `n`. The doubling is seen at `Doublings`."""
+class Ask:
+    """Someone asks that `n` be doubled, and added to the total once doubled."""
 
     n: int
 
 
 @dataclass(frozen=True)
-class Log(tea.Command):
+class Doubled:
+    """`n` was doubled, giving `doubled`."""
+
+    n: int
+    doubled: int
+
+
+@dataclass(frozen=True)
+class Hello:
+    """A note, caused once, at the start."""
+
+
+@dataclass(frozen=True)
+class Double:
+    """That `n` be doubled. Its result is a `Doubled`."""
+
     n: int
 
 
-type Command = Hello | Double | Log
-type Message = tea.Event[Asks, int] | tea.Event[Doublings, Doubling]
+@dataclass(frozen=True)
+class Log:
+    n: int
+
+
+type Message = Ask | Doubled
+type Caused = Hello | Double | Log
 
 
 @dataclass(frozen=True)
@@ -52,22 +51,22 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(tea.Machine[int, Message, View, Command]):
+class Asker(tea.Machine[int, Message, View, Caused]):
     @override
-    def init(self) -> tea.Next[int, Command]:
+    def init(self) -> tea.Next[int, Caused]:
         return 0, (Hello(),)
 
     @override
-    def update(self, total: int, msg: Message) -> tea.Next[int, Command]:
-        match msg:
-            case tea.Event(Asks(), n):
+    def update(self, total: int, message: Message) -> tea.Next[int, Caused]:
+        match message:
+            case Ask(n):
                 return total, (Double(n), Log(n))
-            case tea.Event(Doublings(), Doubling(_, double)):
-                return total + double, ()
+            case Doubled(_, doubled):
+                return total + doubled, ()
 
     @override
-    def subscriptions(self, total: int) -> Sequence[Asks | Doublings]:
-        return (Asks(), Doublings())
+    def subscriptions(self, total: int) -> Sequence[type[Message]]:
+        return (Ask, Doubled)
 
     @override
     def view(self, total: int) -> View:

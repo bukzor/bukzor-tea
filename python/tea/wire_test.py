@@ -4,7 +4,7 @@ from types import ModuleType
 
 import pytest
 
-from tea import wire
+from tea import tea, wire
 
 
 class DescribeSame:
@@ -16,6 +16,12 @@ class DescribeSame:
 @dataclass(frozen=True)
 class Point:
     x: int
+
+
+class DescribeEncode:
+    def it_writes_a_class_as_its_bare_name_and_its_arguments_so(self):
+        assert wire.encode(Point) == "Point"
+        assert wire.encode(tea.Sampled[tea.Time, Point]) == "Sampled[Time, Point]"
 
 
 class DescribeVocabulary:

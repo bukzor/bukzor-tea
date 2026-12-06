@@ -6,37 +6,37 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from typing import Never, final
 
-from . import host
 from .loop import UNSTARTED, Output, Unstarted, step
 from .machine import Machine
 
 
 @final
-class Pump[State, Message, View, Command: host.Command = Never]:
+class Pump[State, Message, View, Caused = Never]:
     """The program's state, a first-in-first-out queue of events, an
-    interpreter, and a reconciler for each level-output.
+    interpreter of what the program causes, and a reconciler for each
+    level-output.
 
     A pump wires no source of events itself: the subscriptions reconciler
-    starts and stops the sources the program names, and a source appends what it
-    gives. The host calls `drain`.
+    starts and stops the sources of the classes the program holds, and a source
+    appends what it gives. The host calls `drain`.
     """
 
     def __init__(
         self,
-        program: Machine[State, Message, View, Command],
-        interpret: Callable[[Command], None],
-        reconcile_subscriptions: Callable[[Sequence[host.Subscription[object]]], None],
+        program: Machine[State, Message, View, Caused],
+        interpret: Callable[[Caused], None],
+        reconcile_subscriptions: Callable[[Sequence[type[object]]], None],
         reconcile_view: Callable[[View], None],
     ):
         self.program = program
         self.interpret = interpret
         self.reconcile_subscriptions = reconcile_subscriptions
         self.reconcile_view = reconcile_view
-        self.last_applied: Output[Command, View] | None = None
+        self.last_applied: Output[Caused, View] | None = None
         self.state: State | Unstarted = UNSTARTED
-        self.queue: deque[host.Event | None] = deque([None])  # None: the start
+        self.queue: deque[object | None] = deque([None])  # None: the start
 
-    def append(self, event: host.Event) -> None:
+    def append(self, event: object) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
         self.queue.append(event)
 
@@ -47,15 +47,15 @@ class Pump[State, Message, View, Command: host.Command = Never]:
             event = self.queue.popleft()
             self.state, output = step(self.program, self.state, event)
 
-            # 3. Reconcile each level-output that changed, before the commands:
-            # what a command causes can be seen at a source it has just begun.
+            # 3. Reconcile each level-output that changed, before what was
+            # caused: its result can be seen at a source just begun.
             self.reconcile(output)
 
-            # 4. Perform the call's commands, in order, each once.
-            for command in output.commands:
-                self.interpret(command)
+            # 4. Interpret what the call caused, in order, each once.
+            for caused in output.caused:
+                self.interpret(caused)
 
-    def reconcile(self, output: Output[Command, View]) -> None:
+    def reconcile(self, output: Output[Caused, View]) -> None:
         last = self.last_applied
         if last is None or tuple(last.subscriptions) != tuple(output.subscriptions):
             self.reconcile_subscriptions(output.subscriptions)

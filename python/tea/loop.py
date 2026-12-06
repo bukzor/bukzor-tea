@@ -6,8 +6,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
-from . import host
-from .machine import Machine, is_message_by_assumption
+from .host import is_held
+from .machine import Machine
 
 
 @final
@@ -21,36 +21,31 @@ UNSTARTED = Unstarted()
 
 
 @dataclass(frozen=True)
-class Output[Command: host.Command, View]:
-    commands: Sequence[Command]
-    subscriptions: Sequence[host.Subscription[object]]
+class Output[Caused, View]:
+    caused: Sequence[Caused]
+    subscriptions: Sequence[type[object]]
     view: View
 
 
-def step[State, Message, View, Command: host.Command = Never](
-    program: Machine[State, Message, View, Command],
+def step[State, Message, View, Caused = Never](
+    program: Machine[State, Message, View, Caused],
     state: State | Unstarted,
-    event: host.Event | None,
-) -> tuple[State, Output[Command, View]]:
+    event: object | None,
+) -> tuple[State, Output[Caused, View]]:
     """One call of the loop: an event in, or None to start the program; one
     output out. `state` is `UNSTARTED` before the first call, which starts the
     program.
 
-    A program is a machine whose messages are the events of its subscriptions. It
-    is given an event only while it holds the event's subscription.
+    The program is given an event only while it holds the event's class.
 
-    Deterministic: it reads no clock, performs no command and draws nothing.
+    Deterministic: it reads no clock, causes nothing and draws nothing.
     """
     if isinstance(state, Unstarted):
         assert event is None, event
-        state, commands = program.init()
+        state, caused = program.init()
+    elif is_held(event, program.subscriptions(state)):
+        state, caused = program.update(state, event)
     else:
         assert event is not None, state
-        subscription, value = event.subscription, event.value
-        assert host.is_of(value, host.value_type(subscription)), event
-        if subscription in program.subscriptions(state):
-            assert is_message_by_assumption(event, program), event
-            state, commands = program.update(state, event)
-        else:
-            commands = ()  # dropped: the program no longer holds its subscription
-    return state, Output(commands, program.subscriptions(state), program.view(state))
+        caused = ()  # dropped: the program does not hold its class
+    return state, Output(caused, program.subscriptions(state), program.view(state))

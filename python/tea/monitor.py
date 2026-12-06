@@ -9,7 +9,6 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Literal, Never, TypeIs, override
 
-from . import host
 from .machine import Machine, Next
 from .wire import Vocabulary, decode, encode, is_mapping, is_sequence, same
 
@@ -86,8 +85,8 @@ def monitoring(*names: str, into: Sink) -> Generator[None]:
 
 
 @dataclass(frozen=True)
-class Monitor[State, Message, View, Command = Never](
-    Machine[State, Message, View, Command]
+class Monitor[State, Message, View, Caused = Never](
+    Machine[State, Message, View, Caused]
 ):
     """`machine`, unchanged, under the name `name`. While `name` is monitored,
     each call of it is written to the sink as a record. That write is its one
@@ -95,14 +94,14 @@ class Monitor[State, Message, View, Command = Never](
     """
 
     name: str
-    machine: Machine[State, Message, View, Command]
+    machine: Machine[State, Message, View, Caused]
 
     @override
-    def init(self) -> Next[State, Command]:
+    def init(self) -> Next[State, Caused]:
         return self.record("init", (), self.machine.init())
 
     @override
-    def update(self, state: State, message: Message) -> Next[State, Command]:
+    def update(self, state: State, message: Message) -> Next[State, Caused]:
         return self.record(
             "update", (state, message), self.machine.update(state, message)
         )
@@ -112,7 +111,7 @@ class Monitor[State, Message, View, Command = Never](
         return self.record("view", (state,), self.machine.view(state))
 
     @override
-    def subscriptions(self, state: State) -> Sequence[host.Subscription[object]]:
+    def subscriptions(self, state: State) -> Sequence[type[Message]]:
         return self.record("subscriptions", (state,), self.machine.subscriptions(state))
 
     def record[Result](
@@ -133,8 +132,8 @@ class Divergence:
     result: object
 
 
-def replay[State, Message, View, Command](
-    machine: Machine[State, Message, View, Command], records: Iterable[Record]
+def replay[State, Message, View, Caused](
+    machine: Machine[State, Message, View, Caused], records: Iterable[Record]
 ) -> Iterator[Divergence]:
     """Each of `records` that `machine` does not reproduce. Each is checked
     alone: the function, given the recorded arguments, gives the recorded result.
