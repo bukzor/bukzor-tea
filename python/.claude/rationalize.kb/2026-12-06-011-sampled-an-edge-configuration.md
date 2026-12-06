@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -78,8 +78,61 @@ this file.
 
 ## Steps
 
+- [x] Library: `tea/sampling.py` (`Sampled`, `Sample`, the reference machine
+      `Sampling`) and its pure tests; `tea.tea` exports them and `Now`
+- [x] `canvas.py` against it, the time read at keys too; `Frames` gives
+      nothing; the pump test and the hand-written canvas trace follow
+- [x] Record
+
 ## Decisions
+
+- A sampled event's value is `tea.Sample(reading, at)`: what was read, and
+  the trigger's own value, named to echo `Sampled(what, at)`. A frame's is
+  `Sample(now, None)`, matched as `tea.Sample(now)`.
+- The match site mirrors the construction, one part per line:
+  `tea.Event(tea.Sampled(tea.Now(), at=browser.KeyDowns()), tea.Sample(now, at=key))`.
+  Pyright narrows through it (`key: Key`). Named constants as value
+  patterns were rejected: they hide what is subscribed to and do not narrow.
+  The clock, which has one subscription, matches `tea.Event(_, tea.Sample(now))  # a frame`.
+- Order: `Sampling` holds whatever arrives behind the first reading not yet
+  taken. A reply goes to the earliest unanswered equal command, which is exact
+  for commands answered at once, as `Sampled`'s docstring requires. The
+  program's own commands are tracked too, so a program that sends `Now` itself
+  still gets its own replies. Tested in `tea/sampling_test.py`.
+- `gives` is unchanged and is never asked about a `Sampled`: the host never
+  holds one, and the event is built from an event and a reply the loop has
+  already checked. If a `Sampled` did reach the host, the assertion would
+  fail, because its type argument is a generic alias.
+- Time at keys: yes. `Running(origin, shows)` replaces
+  `Running(shows, last_frame | None)`, so the two frame cases become one. A
+  step while running counts the time elapsed first, as the level design did.
+- `is_message_by_assumption` moves to `machine.py`, so `step` and
+  `Sampling` share one stated assumption.
+- `Sampling`'s subscriptions are deduplicated, since a host would otherwise
+  run a source twice.
 
 ## Open Questions
 
+- An event from a trigger the program no longer reads is dropped: there is
+  nothing to give the program in its place. The loop passes such events on
+  (For the owner, 4).
+- `Sampling` sends commands typed `tea.Command[object]`, so a pump's
+  interpreter loses the program's command type and needs a `case _: raise`.
+- `Canvas.update` needs `case _: raise AssertionError(msg)`: pyright narrows
+  each nested pattern but cannot see that the two together are exhaustive.
+
 ## Final report
+
+Checks: pyright, ruff check and ruff format are clean. pytest: 10 failed, 11
+passed. The ten are the same stale replay tests, and the three new passes are
+`tea/sampling_test.py`. I watched each new test fail under a mutation. The
+pump test's times are 0, 16, 32, 40, 56, 72: the pause freezes at the key, and
+the resume counts from it. No deviations from the brief.
+
+Wire: subscriptions are still `"KeyDowns"` and `"Frames"`, because the host
+never sees a `Sampled`. Every key-down and frame now has `edge_out`
+`[{"number": n, "command": "Now"}]`, and the next line answers it,
+`{"response": {"number": n, "outcome": <ms>}}`. That response line is where
+the view and subscriptions change. A frame event's value is `null`. `spec/`
+owes all of this. Acceptance criterion 3 in `../rationalize.md` still says
+the canvas has a level-input.
