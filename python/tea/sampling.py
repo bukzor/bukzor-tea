@@ -111,8 +111,16 @@ class Sampling[State, Message, View, Caused = Never](
     arrives behind it waits for it. Each is given only if the program holds it
     when its turn comes.
 
-    A host may take `Sampled` subscriptions itself instead. This is the meaning
-    it must keep: the same events, in the same order.
+    The relation. Run a program on one pump as it is written, and
+    `Sampling(program)` on another, their hosts giving the same events, and
+    answering each `Read` at once with a reading that stays the same while the
+    pump drains. Then the program is given the same messages, in the same
+    order, in the same states, except where a message newly makes it hold
+    - an event that arrived here while another waited for its reading, before
+      that message was given: here such an event is judged also by what the
+      program held when it arrived; or
+    - the result of something an earlier message given at the same reading
+      caused: here what they cause is performed only once all are given.
     """
 
     program: Machine[State, Message, View, Caused]

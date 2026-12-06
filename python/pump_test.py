@@ -5,6 +5,7 @@ from typing import final, override
 import ask
 import canvas
 from tea import browser, tea
+from tea.sampling_test import Poke, Tick, Twice, UntilPoked, Witness
 
 type Give = Callable[[object], None]
 """A source gives an event: the pump is given it, if the program holds its class."""
@@ -120,6 +121,22 @@ def run[State, Message, View](
     return host
 
 
+def given[State, Message, View](
+    program: tea.Machine[State, Message, View, tea.Read], script: Script
+) -> tuple[list[tea.Record], View]:
+    """Each call of `update` of the machine monitored as "given", while `program`
+    runs through `script`: the state it is given each message in, and what
+    follows. And the view the host draws last.
+
+    Not every view drawn: `Sampling` may give several messages at one reading,
+    and the host draws only the last of them.
+    """
+    records: list[tea.Record] = []
+    with tea.monitoring("given", into=records.append):
+        host = run(program, script)
+    return [r for r in records if r.function == "update"], host.drawn[-1]
+
+
 def key(name: str) -> browser.KeyDown:
     return browser.KeyDown(browser.Key(name))
 
@@ -133,6 +150,17 @@ RUN_PAUSE_STEP: Script = (
     (9000, (key("."),)),  # step, paused
     (9010, (key("r"),)),  # resume: it counts from here
     (9026, (browser.Frame(),)),
+)
+
+KEY_AND_FRAME_TOGETHER: Script = (
+    (5000, (key("r"),)),
+    (5016, (browser.Frame(), key(" "), browser.Frame())),  # one frame, then paused
+    (5032, (key("r"), key("."), browser.Frame())),
+)
+
+TICKS_AND_POKES_TOGETHER: Script = (
+    (100, (Tick(7), Poke(), Tick(8))),
+    (200, (Poke(), Tick(9), Poke(), Tick(10))),
 )
 
 
@@ -181,3 +209,41 @@ class DescribePump:
         host = Host(FirstDoubled(ns=(1, 2)), perform=asks)
 
         assert host.drawn == [None, 2]
+
+    class WhenItServesSampled:
+        """It gives the program what `Sampling` gives it, in the same order."""
+
+        def it_gives_the_canvas_its_scripted_run(self):
+            program = tea.Monitor("given", canvas.CANVAS)
+            as_written = given(program, RUN_PAUSE_STEP)
+
+            assert len(as_written[0]) == 7
+            assert as_written == given(tea.Sampling(program), RUN_PAUSE_STEP)
+
+        def it_gives_the_canvas_a_key_and_a_frame_that_happen_together(self):
+            program = tea.Monitor("given", canvas.CANVAS)
+            as_written = given(program, KEY_AND_FRAME_TOGETHER)
+
+            assert len(as_written[0]) == 5
+            assert as_written == given(tea.Sampling(program), KEY_AND_FRAME_TOGETHER)
+
+        def it_gives_events_behind_one_waiting_in_order(self):
+            program = tea.Monitor("given", Witness())
+            as_written = given(program, TICKS_AND_POKES_TOGETHER)
+
+            assert len(as_written[0]) == 7
+            assert as_written == given(tea.Sampling(program), TICKS_AND_POKES_TOGETHER)
+
+        def it_drops_a_sample_the_program_no_longer_holds_at_its_turn(self):
+            program = tea.Monitor("given", UntilPoked())
+            as_written = given(program, TICKS_AND_POKES_TOGETHER)
+
+            assert len(as_written[0]) == 4
+            assert as_written == given(tea.Sampling(program), TICKS_AND_POKES_TOGETHER)
+
+        def it_gives_an_event_once_however_many_subscriptions_match_it(self):
+            program = tea.Monitor("given", Twice())
+            as_written = given(program, TICKS_AND_POKES_TOGETHER)
+
+            assert len(as_written[0]) == 7
+            assert as_written == given(tea.Sampling(program), TICKS_AND_POKES_TOGETHER)

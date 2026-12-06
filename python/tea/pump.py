@@ -26,7 +26,8 @@ class Pump[State, Message, View, Caused = Never]:
     It serves `Sampled` itself: at an event a held `Sampled(source, at)` is
     taken at, it causes `Read(source)`, takes back the reading the host's
     module gives at once, and gives the program `Sample(reading, event)` there
-    and then.
+    and then. So it gives the program what `Sampling(program)` would, in the
+    same order, wherever `Sampling`'s statement of their relation says so.
     """
 
     def __init__(
