@@ -19,9 +19,10 @@ class Point:
 
 
 class DescribeEncode:
-    def it_writes_a_class_as_its_bare_name_and_its_arguments_so(self):
-        assert wire.encode(Point) == "Point"
-        assert wire.encode(tea.Sampled[tea.Time, Point]) == "Sampled[Time, Point]"
+    def it_writes_a_class_as_its_bare_name(self):
+        assert wire.encode(tea.Sampled(tea.Time, at=Point)) == {
+            "Sampled": {"source": "Time", "at": "Point"}
+        }
 
 
 class DescribeVocabulary:
