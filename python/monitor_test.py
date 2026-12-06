@@ -35,6 +35,10 @@ RUN_THEN_STEP: tuple[tea.Event | None, ...] = (
     tea.Event(tea.Time(), tea.Instant(5020)),
 )
 
+ASKER_KNOWN = tea.vocabulary(ask, tea)
+CANVAS_KNOWN = tea.vocabulary(canvas, browser, tea)
+"""What a trace of each program may hold: the records of these modules."""
+
 STEPPED = tea.Record(
     "clock",
     "update",
@@ -58,17 +62,17 @@ class DescribeMonitor:
 
         assert line == (
             '{"monitor": "clock", "function": "update", "arguments": ['
-            '{"canvas.Running": {"origin": 5000, "shows": 16}}, '
-            '{"tea.sampling.Sample": {"reading": 5020, "at": "step"}}], '
-            '"result": [{"canvas.Paused": {"shows": 36}}, []]}'
+            '{"Running": {"origin": 5000, "shows": 16}}, '
+            '{"Sample": {"reading": 5020, "at": "step"}}], '
+            '"result": [{"Paused": {"shows": 36}}, []]}'
         )
-        assert tea.Record.from_json(line) == STEPPED
+        assert tea.Record.from_json(line, CANVAS_KNOWN) == STEPPED
 
 
 class DescribeReplay:
     def it_replays_the_asker_from_its_lines(self):
         lines = [r.as_json() for r in records(ask.ASKER, ASKS, "asker")]
-        trace = [tea.Record.from_json(line) for line in lines]
+        trace = [tea.Record.from_json(line, ASKER_KNOWN) for line in lines]
 
         assert {r.function for r in trace} == {
             "init",
@@ -80,7 +84,7 @@ class DescribeReplay:
 
     def it_replays_the_canvas_from_its_lines(self):
         lines = [r.as_json() for r in records(canvas.CANVAS, RUN_THEN_STEP, "canvas")]
-        trace = [tea.Record.from_json(line) for line in lines]
+        trace = [tea.Record.from_json(line, CANVAS_KNOWN) for line in lines]
 
         assert {r.function for r in trace} == {
             "init",

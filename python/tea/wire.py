@@ -3,10 +3,11 @@
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import fields, is_dataclass
-from pydoc import locate
+from types import ModuleType
 from typing import TypeIs
 
 get_field: Callable[[object, str], object] = getattr  # typed `object`, not `Any`
+contents: Callable[[object], Mapping[str, object]] = vars  # likewise
 
 type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
@@ -26,32 +27,56 @@ def is_record_type(form: object) -> TypeIs[Callable[..., object]]:
     return isinstance(form, type) and is_dataclass(form)
 
 
+type Vocabulary = Mapping[str, Callable[..., object]]
+"""The records a trace may hold, each by its class's bare name."""
+
+
+def vocabulary(*modules: ModuleType) -> Vocabulary:
+    """The record classes (dataclasses) the `modules` hold, by name. Two
+    different classes of one name are an error.
+    """
+    known: dict[str, Callable[..., object]] = {}
+    for module in modules:
+        for name, form in contents(module).items():
+            if is_record_type(form):
+                kind = form.__name__
+                if known.setdefault(kind, form) is not form:
+                    raise ValueError(f"two record classes are named {kind}: {name}")
+    return known
+
+
 def encode(value: object) -> Data:
     """`value` as data: a sequence as a list, and a record (a dataclass) as a
-    dict of its class's full name to a dict of its fields.
+    dict of its class's name to a dict of its fields.
     """
     if value is None or isinstance(value, bool | int | str):
         return value
     elif is_sequence(value):
         return [encode(item) for item in value]
     elif is_dataclass(value):
-        name = f"{type(value).__module__}.{type(value).__qualname__}"
-        return {name: {f.name: encode(get_field(value, f.name)) for f in fields(value)}}
+        return {
+            type(value).__name__: {
+                f.name: encode(get_field(value, f.name)) for f in fields(value)
+            }
+        }
     else:
         raise AssertionError(value)
 
 
-def decode(data: object) -> object:
-    """The value `data` writes, as `encode` writes it; a list is read as a tuple."""
+def decode(data: object, known: Vocabulary) -> object:
+    """The value `data` writes, as `encode` writes it; a list is read as a
+    tuple. A record is built only of a class in `known`.
+    """
     if data is None or isinstance(data, bool | int | str):
         return data
     elif is_sequence(data):
-        return tuple(decode(item) for item in data)
+        return tuple(decode(item, known) for item in data)
     elif is_mapping(data):
         ((name, values),) = data.items()
-        record_type = locate(name)
-        assert is_record_type(record_type) and is_mapping(values), data
-        return record_type(**{field: decode(v) for field, v in values.items()})
+        if name not in known:
+            raise ValueError(f"a trace holds {name}, which is not a known record")
+        assert is_mapping(values), data
+        return known[name](**{f: decode(v, known) for f, v in values.items()})
     else:
         raise AssertionError(data)
 

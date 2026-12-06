@@ -23,3 +23,4 @@ from .pump import Pump as Pump
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled
 from .sampling import Sampling as Sampling
+from .wire import vocabulary as vocabulary

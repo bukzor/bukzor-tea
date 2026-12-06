@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -45,8 +45,30 @@ Writing needs no set. Nothing else about monitors changes.
 
 ## Steps
 
+- [x] tag is the class's bare name; `decode` takes the vocabulary
+- [x] `wire.vocabulary(*modules)`, exported as `tea.vocabulary`; `Record.from_json(line, known)`
+- [x] tests: bare tags, unknown name refused naming it, duplicate refused at construction
+
 ## Decisions
+
+- The set is given as modules (`tea.vocabulary(canvas, browser, tea)`): a class
+  added to a module is known at once, so none is left out by mistake, and the
+  line names no class. Classes one by one would have to track every addition.
+- A module's classes are all its dataclasses, imported ones included; the same
+  class twice is fine, two classes of one name raise `ValueError` in
+  `vocabulary`. `ask` and `canvas` each define a `View`, so a trace is read with
+  its program's vocabulary, not one for both.
+- An unknown name raises `ValueError` naming it; nothing is imported.
 
 ## Open Questions
 
+- A bare tag cannot tell two same-named classes apart, so modules that clash
+  cannot share one vocabulary. Accepted.
+- Nested `monitoring` and `Monitor.name: str` remain from 013.
+
 ## Final report
+
+Checks clean: pyright, ruff, format; pytest 16 passed. Mutation: removing the
+name check fails a test. Wire: tags are bare (`{"Running": {...}}`);
+`from_json` takes the vocabulary. `spec/` traces owe bare tags. README.md (not
+mine to edit) could mention `vocabulary`.

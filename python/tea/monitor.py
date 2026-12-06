@@ -11,7 +11,7 @@ from typing import Literal, Never, TypeIs, override
 
 from . import host
 from .machine import Machine, Next
-from .wire import decode, encode, is_mapping, is_sequence, same
+from .wire import Vocabulary, decode, encode, is_mapping, is_sequence, same
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
 method: Callable[[object, str], Callable[..., object]] = getattr  # likewise
@@ -46,7 +46,8 @@ class Record:
         )
 
     @staticmethod
-    def from_json(line: str) -> "Record":
+    def from_json(line: str, known: Vocabulary) -> "Record":
+        """The record `line` writes; its values are built of `known` classes only."""
         data = load_json(line)
         assert is_mapping(data), data
         match data:
@@ -57,7 +58,10 @@ class Record:
                 "result": result,
             } if is_function(function) and is_sequence(arguments):
                 return Record(
-                    monitor, function, tuple(map(decode, arguments)), decode(result)
+                    monitor,
+                    function,
+                    tuple(decode(a, known) for a in arguments),
+                    decode(result, known),
                 )
             case _:
                 raise AssertionError(data)

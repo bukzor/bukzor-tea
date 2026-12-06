@@ -1,3 +1,9 @@
+import sys
+from dataclasses import dataclass, make_dataclass
+from types import ModuleType
+
+import pytest
+
 from tea import wire
 
 
@@ -5,3 +11,27 @@ class DescribeSame:
     def it_holds_false_unlike_0_and_a_tuple_like_a_list(self):
         assert not wire.same(False, 0)
         assert wire.same((1, "a"), [1, "a"])
+
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+
+
+class DescribeVocabulary:
+    def it_reads_a_record_of_a_known_class_by_its_bare_name(self):
+        known = wire.vocabulary(sys.modules[__name__])
+
+        assert wire.encode(Point(1)) == {"Point": {"x": 1}}
+        assert wire.decode({"Point": {"x": 1}}, known) == Point(1)
+
+    def it_refuses_a_name_outside_it_and_says_which(self):
+        with pytest.raises(ValueError, match="os.system"):
+            _ = wire.decode({"os.system": {}}, wire.vocabulary())
+
+    def it_refuses_two_classes_of_one_name_when_it_is_given(self):
+        other = ModuleType("other")
+        vars(other)["Point"] = make_dataclass("Point", [("y", int)])
+
+        with pytest.raises(ValueError, match="Point"):
+            _ = wire.vocabulary(sys.modules[__name__], other)
