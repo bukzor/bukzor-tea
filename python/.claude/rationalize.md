@@ -63,6 +63,8 @@ looked at the whole.
 
 - [x] [008](rationalize.kb/2026-12-06-008-tea-tea-is-the-public-interface.md):
       `tea/tea.py` comes back, as the whole public interface.
+- [ ] [009](rationalize.kb/2026-12-06-009-probe-canvas-without-levels.md): a
+      probe, in `trash/`: the canvas written with edges only.
 
 ## The owner's rulings, 2026-12-06
 
