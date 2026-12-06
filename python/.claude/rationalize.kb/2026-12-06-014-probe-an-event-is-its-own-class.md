@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -72,8 +72,63 @@ Report, in the Final report, with the lines quoted:
 
 ## Steps
 
+- [x] `trash/event-class-probe/`: library, programs, trace writer/replayer
+      (`replay.py`), scripted runs (`probe_test.py`); `fae2cef` copied to `baseline/`
+
 ## Decisions
+
+- `Machine[State, Message, View, Caused]`; `subscriptions -> Sequence[type[Message]]`.
+  No `Event`, `Subscription` or `Command` class. Ask's `Ask(n)`, `Doubled(n, doubled)`.
+- A `Sampled` stream is the generic class given arguments, `Sampled[Time, KeyDown]`;
+  its event `Sampled(reading, at)` holds the trigger event whole. `is_of` checks such a
+  stream's arguments against the fields its parameters type.
+- Wire: an event is `"Frame"` or `{"KeyDown": {"key": "r"}}`; a stream its class name.
 
 ## Open Questions
 
+- A pattern with a field filled has no form here, nor a configured source
+  (`Interval(16)`, a URL). Neither program wants one ("only `r`" is the keymap's job
+  in `update`); the first slightly-general host will.
+- Two held classes with one `__name__` break reading a trace back (asserted).
+
 ## Final report
+
+Checks clean (pyright, ruff, format); pytest 11 passed. Lines, probe vs `fae2cef`:
+`ask.py` 74/77, `canvas.py` 206/217, `machine.py` 30/47, `loop.py` 51/56,
+`host.py` 73/76, `sampling.py` 153/154.
+
+Better: `case Ask(n):`, `return (Ask, Doubled)`, and in the canvas
+`case tea.Sampled(tea.Time() as time, browser.KeyDown(key)):` for
+`tea.Event(tea.Sampled(tea.Time(), at=browser.KeyDowns()), tea.Sample(now, at=key))`.
+The clock's frame case `tea.Sampled(tea.Time(now), browser.Frame())` replaces
+`tea.Event(_, tea.Sample(now))  # a frame`. The checker now proves the canvas's match
+exhaustive, so `case _: raise AssertionError(msg)` went. Worse:
+`TimeAtKeyDown = tea.Sampled[tea.Time, browser.KeyDown]` is an implicit alias, a type
+and a value at once (a `type` statement cannot be a value); `Sequence[type[Never]]`;
+`type[...]` in every `subscriptions`.
+
+Typing: `step(program, state, event: object | None)`. `is_message_by_assumption` is
+gone. `is_held(event, streams) -> TypeIs[Message]` checks at run time and narrows;
+`Sampling` checks its own `Sampled(reading, at)` against the stream it waited on.
+The cost is `host.is_of`, ~20 lines of introspection (`get_origin`, `__type_params__`,
+`get_type_hints`). A `Literal` argument (`TimeAtAction`) is not checkable, but only
+the canvas builds and reads those.
+
+Sampling: `Sampled(Time(), at=KeyDowns())` becomes `Sampled[Time, KeyDown]`, and
+`Sample(now, key)` becomes `Sampled(Time(now), KeyDown(key))`. `Read(source: type[object])`
+holds a class as a field, written `{"Read": {"source": "Time"}}`; the host compares
+`read.source is tea.Time`. It does not call it.
+
+Calling a class: the loop and `Sampling` never call a held class. A test replaces
+each held class's `__init__` with one that raises, and both programs still run
+(mutation: rebuilding the event in `step` fails it). One call exists:
+`replay.decode_event`, which looks up `{"Doubled": {...}}` by `__name__` among the
+classes held at the previous line, then calls `Doubled(**fields)`. `fae2cef` does
+the same call, `Doubling(**...)` in `decode`, but reaches the class through
+`value_type(subscription)`. This is not what `pickle` does: the lookup is over a
+closed set the program named, only replay does it, and a frozen dataclass's
+constructor only assigns fields.
+
+I would hand a first reader the class form, at 75%: the programs read as the
+owner's strawman reads. Against it: the configured-source gap above, and the
+implicit alias.
