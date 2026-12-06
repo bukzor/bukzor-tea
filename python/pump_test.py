@@ -2,6 +2,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import final, override
 
+import pytest
+
 import ask
 import canvas
 from tea import browser, tea
@@ -161,3 +163,11 @@ class DescribePump:
         host = Host(FirstDoubling(ns=(1, 2)), perform=double)
 
         assert host.drawn == [None, 2]
+
+
+class DescribeStep:
+    def it_refuses_a_value_its_subscription_does_not_give(self):
+        state, _ = tea.step(ask.ASKER, tea.UNSTARTED, None)
+
+        with pytest.raises(AssertionError, match="Asks"):
+            _ = tea.step(ask.ASKER, state, tea.Event(ask.Asks(), "5"))

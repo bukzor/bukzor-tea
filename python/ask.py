@@ -74,4 +74,4 @@ class Asker(tea.Machine[int, Message, View, Command]):
         return View(total)
 
 
-ASKER = Asker()
+ASKER = tea.Monitor("asker", Asker())

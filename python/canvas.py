@@ -58,15 +58,13 @@ class Running:
 
 
 type ClockState = Paused | Running
+type ClockMessage = tea.Sample[tea.Instant, Action] | TimeAt[None]
+"""An action and the time it was taken at, or the time at a frame."""
 
 
 @dataclass(frozen=True)
-class Clock(
-    tea.Machine[ClockState, tea.Sample[tea.Instant, Action] | TimeAt[None], Duration]
-):
-    """Its messages are the time at an action, and the time at a frame; its view
-    the time it reads.
-    """
+class Clock(tea.Machine[ClockState, ClockMessage, Duration]):
+    """Its view is the time it reads."""
 
     step_ms: Duration  # how far "step" moves it
 
@@ -75,9 +73,7 @@ class Clock(
         return Paused(Duration(0)), ()
 
     @override
-    def update(
-        self, state: ClockState, message: tea.Sample[tea.Instant, Action] | TimeAt[None]
-    ) -> tea.Next[ClockState]:
+    def update(self, state: ClockState, message: ClockMessage) -> tea.Next[ClockState]:
         match message, state:
             case tea.Sample(now, "toggle"), Running(origin):
                 return Paused(Duration(now - origin)), ()
@@ -167,7 +163,7 @@ class View:
 
 @dataclass(frozen=True)
 class Canvas(tea.Machine[State, Message, View]):
-    clock: Clock
+    clock: tea.Machine[ClockState, ClockMessage, Duration]
     help: Help
 
     @override
@@ -214,4 +210,9 @@ class Canvas(tea.Machine[State, Message, View]):
 
 
 # 16 ms: a frame at 60 Hz
-CANVAS = tea.Sampling(Canvas(Clock(step_ms=Duration(16)), Help(BINDINGS)))
+CANVAS = tea.Sampling(
+    tea.Monitor(
+        "canvas",
+        Canvas(tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS)),
+    )
+)
