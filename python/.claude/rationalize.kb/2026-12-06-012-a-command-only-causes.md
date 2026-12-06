@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -74,8 +74,62 @@ this file.
 
 ## Steps
 
+- [x] Library and `ask.py`: `Command` untyped; `Reply`, `Response`,
+      `CommandNumber`, `Sent`, `LoopState`, `Arrival`, `Respond`, `Now` and
+      `gives` gone; the pump reconciles before it performs; the test host's
+      modules
+- [x] `Sampled(source, at)` over a dense source, `tea.Time` and `tea.Read`; the
+      canvas against it
+- [x] Record
+
 ## Decisions
+
+- `step(program, state, event)`: the loop's state is the program's. `loop.py`
+  keeps `step` and `Output(commands, subscriptions, view)`. Before the first
+  call the state is `tea.UNSTARTED`, not None: a test program whose state is
+  None broke the None sentinel.
+- `step` drops an event whose subscription the program does not hold: the
+  successor of dropping a response nobody is owed. `Sampling` already dropped,
+  so 011's first Open Question closes with both dropping.
+- A doubling is `ask.Doubling(n, double)`, seen at `ask.Doublings()`. A host
+  gives typed values; the loop checks the value's class exactly (`is_of`, via
+  `tea.value_type`). `Data` and its `decode` move to `replay.py`, the wire.
+- Order: the pump reconciles, then performs (spec rules 3 and 4 swap). Tested
+  with `FirstDoubling`, which holds `Doublings` only until its first result.
+- A host module, in `pump_test.py`: `perform(command, give)` plus the sources
+  it gives at. `Clock` offers `Time` and `Read(Time())`; `double` offers
+  `Double` and `Doublings`. `Host` is generic and knows no program.
+- The time: `tea.Time()`, a source (`Now` was a command; `Sampled.what` is now
+  `source`), gives an event only when read, by `tea.Read(source)`. `Sampling`
+  holds `at` and `source`, sends `Read(source)` at each event of `at`, and
+  gives each reading to the first event waiting on that source: the earliest
+  reading taken after the event happened, since a dense source gives at once.
+  It keeps no record of what it sent.
+- 011's second Open Question: `Sampling`'s commands are `Command | Read`, so
+  the canvas's interpreter takes `tea.Read`, with no `case _`.
 
 ## Open Questions
 
+- The value check is shallow: a record's fields are checked neither by `step`
+  nor by `decode`.
+- `step` has two start signals that must agree (`UNSTARTED`, a None event),
+  asserted. One would need a `start` beside `step`, which the owner ruled out.
+- A program that holds `Time()` itself sees every reading, `Sampling`'s too,
+  and its own `Read` may serve a waiting event. That is correct by the rule
+  above, but no example needs it, and it is untested.
+- "For the owner" 2, 4 and 5 are moot; 3 stands, for events only.
+
 ## Final report
+
+Checks: pyright, ruff check and ruff format are clean. pytest: 10 failed, 11
+passed, the same ten stale replay tests. I watched each new test fail under a
+mutation: perform before reconcile, no drop, the last waiting event served, and
+`source` not held. Commit 1 alone does not import: `tea.py` re-exports the old
+`sampling.py`, which names `Reply`, until commit 2.
+
+Wire: `edge_out` is a list of tagged commands, with no numbers. `edge_in` is an
+event or null, and `response` is gone. The asker holds `["Asks", "Doublings"]`,
+and a doubling event's value is `{"n": 5, "double": 10}`. The canvas holds
+`["KeyDowns", "Time"]`, plus `"Frames"` while it runs. A key or a frame sends
+`{"Read": "Time"}`, and the reading comes back as an event of `"Time"`. `spec/`
+owes this, the pump's rule order, and a loop without `Sent` or `unanswered`.
