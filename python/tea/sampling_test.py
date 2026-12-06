@@ -45,16 +45,25 @@ class Recorder(tea.Machine[Seen, Message, Seen]):
         return seen
 
 
+@dataclass(frozen=True)
+class UntilPoked(Recorder):
+    """A recorder that holds the time at each tick only until it is poked."""
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[type[Message]]:
+        return (Poke,) if Poke() in seen else (TimeAtTick, Poke)
+
+
 def time(ms: int) -> tea.Time:
     return tea.Time(tea.Instant(ms))
 
 
 class DescribeSampling:
-    def it_holds_each_sampled_as_its_trigger_and_its_source(self):
+    def it_holds_each_sampled_as_the_two_classes_it_names(self):
         program = tea.Sampling(Recorder())
         state, _ = program.init()
 
-        assert program.subscriptions(state) == (Tick, tea.Time, Poke)
+        assert program.subscriptions(state) == (tea.Time, Tick, Poke)
 
     def it_gives_readings_to_waiting_events_in_order_and_holds_what_comes_after(
         self,
@@ -71,3 +80,17 @@ class DescribeSampling:
             tea.Sampled(time(200), Tick(8)),
         )
         assert caused == (tea.Read(tea.Time), tea.Read(tea.Time))
+
+    def it_gives_an_event_only_if_the_program_holds_it_at_its_turn(self):
+        program = tea.Sampling(UntilPoked())
+        state, _ = tea.step(program, tea.UNSTARTED, None)
+        for event in (Tick(7), Poke(), Tick(8), Poke(), time(100), time(200)):
+            state, _ = tea.step(program, state, event)
+
+        # Tick(8)'s sample is dropped, but only once its reading is taken: the
+        # second poke waits behind it.
+        assert program.view(state) == (
+            tea.Sampled(time(100), Tick(7)),
+            Poke(),
+            Poke(),
+        )

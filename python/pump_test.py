@@ -115,10 +115,10 @@ class DescribePump:
 
         keys, time, frames = browser.KeyDown, tea.Time, browser.Frame
         assert host.reconciled == [
-            (keys, time),
-            (keys, time, frames),
-            (keys, time),
-            (keys, time, frames),
+            (time, keys),
+            (time, keys, frames),
+            (time, keys),
+            (time, keys, frames),
         ]
         assert [view.shader.time for view in host.drawn] == [0, 16, 32, 40, 56, 72]
 
