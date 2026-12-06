@@ -65,6 +65,9 @@ looked at the whole.
       `tea/tea.py` comes back, as the whole public interface.
 - [x] [009](rationalize.kb/2026-12-06-009-probe-canvas-without-levels.md): a
       probe, in `trash/`: the canvas written with edges only.
+- [ ] [010](rationalize.kb/2026-12-06-010-canvas-edge-only-for-inspection.md):
+      the canvas and the library with no level-input, as one commit for the
+      owner to inspect. Not ruled.
 
 ## The owner's rulings, 2026-12-06
 
