@@ -104,13 +104,13 @@ def as_data(value: object) -> tea.Data:
 
 def parse_edge_in(
     data: tea.Data, subscriptions: Sequence[tea.Subscription[object]]
-) -> tea.Arrival | tea.Refresh:
-    """A line's `edge_in`, `data`, as the loop's edge-input. An event names one of
-    `subscriptions`, those the previous line kept running.
+) -> tea.Arrival | None:
+    """A line's `edge_in`, `data`, as the loop's arrival, None for the start. An
+    event names one of `subscriptions`, those the previous line kept running.
     """
     match data:
         case None:
-            return tea.Refresh()
+            return None
         case {"event": {"subscription": named, "value": value}}:
             (subscription,) = [
                 s for s in subscriptions if equal(encode_tagged(s), named)
@@ -122,24 +122,11 @@ def parse_edge_in(
             raise AssertionError(data)
 
 
-def parse_canvas_level(level: tea.Data) -> canvas.World:
-    match level:
-        case {"now": int(now)}:
-            return canvas.World(tea.Instant(now))
-        case _:
-            raise AssertionError(level)
-
-
-def parse_ask_level(level: tea.Data) -> None:
-    assert level is None, level
-
-
 @dataclass(frozen=True)
 class Record:
     """One line of a trace: what a call of `step` was given and returned."""
 
     edge_in: tea.Data
-    level_in: tea.Data
     edge_out: tea.Data
     subscriptions: tea.Data
     view: tea.Data
@@ -171,18 +158,16 @@ def parse_record(line: str) -> Record:
     match as_data(load_json(line)):
         case {
             "edge_in": edge_in,
-            "level_in": level_in,
             "edge_out": edge_out,
             "level_out": {"subscriptions": subscriptions, "view": view},
         }:
-            return Record(edge_in, level_in, edge_out, subscriptions, view)
+            return Record(edge_in, edge_out, subscriptions, view)
         case record:
             raise AssertionError(record)
 
 
-def replay[State, Message, LevelInput, View, Command: tea.Command[object] = Never](
-    program: tea.Machine[State, Message, LevelInput, View, Command],
-    parse_level: Callable[[tea.Data], LevelInput],
+def replay[State, Message, View, Command: tea.Command[object] = Never](
+    program: tea.Machine[State, Message, View, Command],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
@@ -193,10 +178,7 @@ def replay[State, Message, LevelInput, View, Command: tea.Command[object] = Neve
     for line_number, line in enumerate(lines, start=1):
         r = parse_record(line)
         loop_state, out = tea.step(
-            program,
-            loop_state,
-            parse_edge_in(r.edge_in, subscriptions),
-            parse_level(r.level_in),
+            program, loop_state, parse_edge_in(r.edge_in, subscriptions)
         )
         subscriptions = out.subscriptions
         edge_out: tea.Data = [
@@ -223,9 +205,9 @@ def replay_file(path: Path) -> Divergence | None:
     lines = path.read_text(encoding="utf-8").splitlines()
     match path.parent.parent.name:
         case "canvas":
-            return replay(canvas.CANVAS, parse_canvas_level, lines)
+            return replay(canvas.CANVAS, lines)
         case "ask":
-            return replay(ask.ASKER, parse_ask_level, lines)
+            return replay(ask.ASKER, lines)
         case name:
             raise AssertionError(name, path)
 

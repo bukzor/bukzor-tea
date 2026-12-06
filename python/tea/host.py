@@ -9,7 +9,7 @@ host: an event's value, a response's outcome.
 from collections.abc import Callable
 from dataclasses import dataclass
 from types import get_original_bases
-from typing import Never, NewType, get_args, get_origin
+from typing import NewType, get_args, get_origin
 
 type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
@@ -23,9 +23,7 @@ type_arguments: Callable[[object], tuple[object, ...]] = get_args
 
 class Command[Outcome]:
     """What a program asks of its host, typed by the outcome it is answered with.
-    Sent, an edge, it is answered once, as a reply. One whose outcome always
-    exists, is cheap to read and has no effect may instead be held, a level, and
-    answered in every call's level-input.
+    Sent, it is answered once, as a reply.
     """
 
 
@@ -80,12 +78,3 @@ def is_of(value: Data, form: object) -> bool:
 @dataclass(frozen=True)
 class Now(Command[Instant]):
     """What time it is, by the world's clock."""
-
-
-@dataclass(frozen=True)
-class Watch(Subscription[Never]):
-    """Re-read the level-outputs whenever the outcome of `command` changes. Its
-    source gives no event.
-    """
-
-    command: Command[object]

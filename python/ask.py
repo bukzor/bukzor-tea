@@ -44,13 +44,13 @@ class View:
 
 
 @dataclass(frozen=True)
-class Asker(tea.Machine[int, Message, None, View, Command]):
+class Asker(tea.Machine[int, Message, View, Command]):
     @override
-    def init(self, level: None) -> tea.Next[int, Command]:
+    def init(self) -> tea.Next[int, Command]:
         return 0, (Hello(),)
 
     @override
-    def update(self, total: int, msg: Message, level: None) -> tea.Next[int, Command]:
+    def update(self, total: int, msg: Message) -> tea.Next[int, Command]:
         match msg:
             case tea.Event(Asks(), n):
                 return total, (Double(n), Log(n))
@@ -60,11 +60,11 @@ class Asker(tea.Machine[int, Message, None, View, Command]):
                 return total, ()
 
     @override
-    def subscriptions(self, total: int, level: None) -> Sequence[Asks]:
+    def subscriptions(self, total: int) -> Sequence[Asks]:
         return (Asks(),)
 
     @override
-    def view(self, total: int, level: None) -> View:
+    def view(self, total: int) -> View:
         return View(total)
 
 

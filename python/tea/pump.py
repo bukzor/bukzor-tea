@@ -8,15 +8,15 @@ from typing import Never, final
 
 from . import host
 from .host import Data
-from .loop import Arrival, CommandNumber, LoopState, Output, Refresh, Response, step
+from .loop import Arrival, CommandNumber, LoopState, Output, Response, step
 from .machine import Machine
 
 type Respond = Callable[[Data], None]  # appends Response(number, outcome) to the queue
 
 
 @final
-class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Never]:
-    """One `LoopState`, a first-in-first-out queue of arrivals and refreshes, an
+class Pump[State, Message, View, Command: host.Command[object] = Never]:
+    """One `LoopState`, a first-in-first-out queue of arrivals, an
     interpreter, and a reconciler for each level-output.
 
     A pump wires no source of events itself: the subscriptions reconciler
@@ -26,14 +26,12 @@ class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Nev
 
     def __init__(
         self,
-        program: Machine[State, Message, LevelInput, View, Command],
-        sample_level: Callable[[], LevelInput],
+        program: Machine[State, Message, View, Command],
         interpret: Callable[[Command, Respond], None],
         reconcile_subscriptions: Callable[[Sequence[host.Subscription[object]]], None],
         reconcile_view: Callable[[View], None],
     ):
         self.program = program
-        self.sample_level = sample_level
         self.interpret = interpret
         self.reconcile_subscriptions = reconcile_subscriptions
         self.reconcile_view = reconcile_view
@@ -41,24 +39,18 @@ class Pump[State, Message, LevelInput, View, Command: host.Command[object] = Nev
         self.loop_state: LoopState[State, Command] | None = (
             None  # the first step starts it
         )
-        self.queue: deque[Arrival | Refresh] = deque([Refresh()])
+        self.queue: deque[Arrival | None] = deque([None])  # None: the start
 
     def append(self, arrival: Arrival) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
         self.queue.append(arrival)
 
-    def refresh(self) -> None:
-        """1. Ask for the level-outputs at a fresh level-input, as a frame does."""
-        self.queue.append(Refresh())
-
     def drain(self) -> None:
         """Step everything in the queue, in order, until it is empty."""
         while self.queue:
-            # 2. One at a time, with the level-input sampled once.
-            edge_in = self.queue.popleft()
-            self.loop_state, output = step(
-                self.program, self.loop_state, edge_in, self.sample_level()
-            )
+            # 2. One at a time.
+            arrival = self.queue.popleft()
+            self.loop_state, output = step(self.program, self.loop_state, arrival)
 
             # 3. Perform the call's commands, in order, each once.
             for sent in output.sent:

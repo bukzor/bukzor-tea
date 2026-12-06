@@ -27,37 +27,36 @@ class Sources:
 
 class DescribePump:
     def it_reconciles_only_what_changed(self):
-        clock = 5000
         sources = Sources()
         drawn: list[canvas.View] = []
 
-        # Named in full: pyright leaves Command unsolved for a program whose
-        # edge-outputs are Never, ignoring its default.
-        pump = tea.Pump[canvas.State, canvas.Message, canvas.World, canvas.View](
+        pump = tea.Pump(
             canvas.CANVAS,
-            sample_level=lambda: canvas.World(tea.Instant(clock)),
             interpret=lambda command, respond: None,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=drawn.append,
         )
-        pump.drain()
-        for event in sources.give(browser.KeyDowns(), "r"):
-            pump.append(event)
-        pump.drain()
-        clock = 5016
-        pump.refresh()  # a frame
-        pump.drain()
-        clock = 5040
-        for event in sources.give(browser.KeyDowns(), " "):
-            pump.append(event)
-        pump.drain()
-        clock = 9000
-        pump.refresh()
-        pump.drain()
 
-        keys = browser.KeyDowns()
-        assert sources.reconciled == [(keys,), (keys, tea.Watch(tea.Now())), (keys,)]
-        assert [view.shader.time for view in drawn] == [0, 16, 40]
+        def give(subscription: tea.Subscription[object], value: tea.Data) -> None:
+            for event in sources.give(subscription, value):
+                pump.append(event)
+            pump.drain()
+
+        keys, frames = browser.KeyDowns(), browser.Frames()
+        pump.drain()
+        give(keys, "r")  # run
+        give(frames, 5016)
+        give(frames, 5032)
+        give(keys, " ")  # pause
+        give(frames, 5056)  # wait: the source is not running, so no event
+        give(frames, 8992)
+        give(keys, ".")  # step, paused
+        give(keys, "r")  # resume
+        give(frames, 9026)  # the first frame since: the time is not counted
+        give(frames, 9042)
+
+        assert sources.reconciled == [(keys,), (keys, frames), (keys,), (keys, frames)]
+        assert [view.shader.time for view in drawn] == [0, 16, 32, 48]
 
     def it_queues_a_response_behind_earlier_arrivals(self):
         sources = Sources()
@@ -73,7 +72,6 @@ class DescribePump:
 
         pump = tea.Pump(
             ask.ASKER,
-            sample_level=lambda: None,
             interpret=interpret,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=seen.append,
