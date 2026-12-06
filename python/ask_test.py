@@ -1,7 +1,19 @@
 import ask
 from tea import tea
 from tea.monitor_test import records
-from tea.pump_test import Give, Host, asks
+from tea.pump_test import Give, Host
+
+
+def asks(caused: ask.Caused, give: Give) -> None:
+    """The asker's host modules: doubling, whose result is a `Doubled`, and
+    notes, which do nothing.
+    """
+    match caused:
+        case ask.Double(n):
+            give(ask.Doubled(n, 2 * n))
+        case ask.Hello() | ask.Log():
+            pass
+
 
 ASKS = (None, ask.Ask(5), ask.Doubled(5, 10))
 

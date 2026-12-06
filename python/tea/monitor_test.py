@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 
-import canvas
-from tea import browser, tea
+from tea import machine_test, tea
+from tea.machine_test import Counter, Tick
 
 
 def records[State, Message, View, Caused](
@@ -18,41 +18,35 @@ def records[State, Message, View, Caused](
     return records
 
 
-RUN_THEN_STEP = (
-    None,
-    tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
-    tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame()),
-    tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
-)
-
-CANVAS_KNOWN = tea.vocabulary(canvas, browser, tea)
-"""What a trace of the canvas may hold: the dataclasses of these modules."""
-
-STEPPED = tea.Record(
-    "clock",
-    "update",
-    (
-        canvas.Running(tea.Instant(5000), canvas.Duration(16)),
-        tea.Sample(tea.Time(tea.Instant(5020)), "step"),
-    ),
-    (canvas.Paused(canvas.Duration(36)), ()),
-)
-"""The clock, running, paused one frame on at 5020."""
+COUNTED = tea.Record("counter", "update", (0, Tick(1)), (1, ()))
+"""The counter, counting by one, at its first tick."""
 
 
 class DescribeMonitor:
     def it_records_only_the_monitors_named(self):
-        assert {r.monitor for r in records(canvas.CANVAS, RUN_THEN_STEP, "clock")} == {
-            "clock"
-        }
+        records: list[tea.Record] = []
+        with tea.monitoring("b", into=records.append):
+            _ = tea.Monitor("a", Counter(by=1)).init()
+            _ = tea.Monitor("b", Counter(by=1)).init()
+
+        assert [r.monitor for r in records] == ["b"]
 
     def it_writes_a_record_as_a_line_of_json_and_reads_it_back(self):
-        line = STEPPED.as_json()
+        line = COUNTED.as_json()
 
         assert line == (
-            '{"monitor": "clock", "function": "update", "arguments": ['
-            '{"Running": {"origin": 5000, "shows": 16}}, '
-            '{"Sample": {"reading": {"Time": {"now": 5020}}, "at": "step"}}], '
-            '"result": [{"Paused": {"shows": 36}}, []]}'
+            '{"monitor": "counter", "function": "update", '
+            '"arguments": [0, {"Tick": {"n": 1}}], "result": [1, []]}'
         )
-        assert tea.Record.from_json(line, CANVAS_KNOWN) == STEPPED
+        assert tea.Record.from_json(line, tea.vocabulary(machine_test)) == COUNTED
+
+
+class DescribeReplay:
+    def it_names_each_call_the_machine_does_not_reproduce(self):
+        program = tea.Monitor("counter", Counter(by=1))
+        trace = records(program, (None, Tick(1)), "counter")
+
+        assert list(tea.replay(Counter(by=1), trace)) == []
+        assert list(tea.replay(Counter(by=2), trace)) == [
+            tea.Divergence(COUNTED, (2, ()))
+        ]

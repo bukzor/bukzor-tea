@@ -4,10 +4,10 @@ from typing import final, override
 
 import pytest
 
-import ask
 from tea import tea
 from tea.machine_test import Poke, Tick
 from tea.reference_test import Tock, Twice, UntilPoked, Witness
+from tea.sampling_test import time
 
 type Give = Callable[[object], None]
 """A source gives an event: the pump is given it, if the program holds its class."""
@@ -16,9 +16,9 @@ type Give = Callable[[object], None]
 @final
 class Host[State, Message, View, Caused]:
     """A test host, made of modules, and knowing no program. Its sources run only
-    while the program holds their classes, as a page's keyboard listener, or
-    whoever asks the asker, would. A module is caused to do something, and gives
-    what follows as events of its own classes.
+    while the program holds their classes, as a page's keyboard listener would.
+    A module is caused to do something, and gives what follows as events of its
+    own classes.
 
     Its clock, the world's, is a dense source: it gives its reading just before
     each event any source gives, whether or not the program holds either, and
@@ -69,19 +69,51 @@ class Host[State, Message, View, Caused]:
         self.pump.drain()
 
 
-def asks(caused: ask.Caused, give: Give) -> None:
-    """The asker's host modules: doubling, whose result is a `Doubled`, and
-    notes, which do nothing.
-    """
-    match caused:
-        case ask.Double(n):
-            give(ask.Doubled(n, 2 * n))
-        case ask.Hello() | ask.Log():
-            pass
+@dataclass(frozen=True)
+class Double:
+    """That `n` be doubled. Its result is a `Doubled`."""
+
+    n: int
 
 
 @dataclass(frozen=True)
-class FirstDoubled(tea.Machine[int | None, ask.Doubled, int | None, ask.Double]):
+class Doubled:
+    """`n` was doubled, giving `doubled`."""
+
+    n: int
+    doubled: int
+
+
+def doubles(caused: Double, give: Give) -> None:
+    """The host module that doubles."""
+    give(Doubled(caused.n, 2 * caused.n))
+
+
+@dataclass(frozen=True)
+class Switch(tea.Machine[bool, Poke | Tick, bool]):
+    """Each poke turns it on or off. It holds ticks only while it is on, and they
+    change nothing. Its view is whether it is on.
+    """
+
+    @override
+    def init(self) -> tea.Next[bool]:
+        return False, ()
+
+    @override
+    def update(self, on: bool, message: Poke | Tick) -> tea.Next[bool]:
+        return (not on if isinstance(message, Poke) else on), ()
+
+    @override
+    def subscriptions(self, on: bool) -> Sequence[tea.Each[Poke | Tick]]:
+        return (tea.Each(Poke), tea.Each(Tick)) if on else (tea.Each(Poke),)
+
+    @override
+    def view(self, on: bool) -> bool:
+        return on
+
+
+@dataclass(frozen=True)
+class FirstDoubled(tea.Machine[int | None, Doubled, int | None, Double]):
     """It causes each of `ns` to be doubled at the start, and keeps the first
     doubled. It holds `Doubled` only until then.
     """
@@ -89,18 +121,18 @@ class FirstDoubled(tea.Machine[int | None, ask.Doubled, int | None, ask.Double])
     ns: tuple[int, ...]
 
     @override
-    def init(self) -> tea.Next[int | None, ask.Double]:
-        return None, tuple(ask.Double(n) for n in self.ns)
+    def init(self) -> tea.Next[int | None, Double]:
+        return None, tuple(Double(n) for n in self.ns)
 
     @override
     def update(
-        self, state: int | None, message: ask.Doubled
-    ) -> tea.Next[int | None, ask.Double]:
+        self, state: int | None, message: Doubled
+    ) -> tea.Next[int | None, Double]:
         return message.doubled, ()
 
     @override
-    def subscriptions(self, state: int | None) -> Sequence[tea.Each[ask.Doubled]]:
-        return (tea.Each(ask.Doubled),) if state is None else ()
+    def subscriptions(self, state: int | None) -> Sequence[tea.Each[Doubled]]:
+        return (tea.Each(Doubled),) if state is None else ()
 
     @override
     def view(self, state: int | None) -> int | None:
@@ -141,35 +173,36 @@ class TimesPokesOnceTicked(tea.Machine[PokedSeen, PokedMessage, PokedSeen]):
         return seen
 
 
-type DoublingMessage = tea.Sample[tea.Time, Tick] | Poke | ask.Doubled
+type DoublingMessage = tea.Sample[tea.Time, Tick] | Poke | Doubled
 type DoublingSeen = tuple[DoublingMessage, ...]
 
 
 @dataclass(frozen=True)
-class DoublesAtTick(
-    tea.Machine[DoublingSeen, DoublingMessage, DoublingSeen, ask.Double]
-):
-    """At the time at each tick it causes 1 to be doubled; once poked, it holds
-    each doubled. Its view is every message it was given.
+class DoublesAtTick(tea.Machine[DoublingSeen, DoublingMessage, DoublingSeen, Double]):
+    """At the time at each tick it causes the tick's number to be doubled; once
+    poked, it holds each doubled. Its view is every message it was given.
     """
 
     @override
-    def init(self) -> tea.Next[DoublingSeen, ask.Double]:
+    def init(self) -> tea.Next[DoublingSeen, Double]:
         return (), ()
 
     @override
     def update(
         self, seen: DoublingSeen, message: DoublingMessage
-    ) -> tea.Next[DoublingSeen, ask.Double]:
-        doubles = (ask.Double(1),) if isinstance(message, tea.Sample) else ()
-        return (*seen, message), doubles
+    ) -> tea.Next[DoublingSeen, Double]:
+        match message:
+            case tea.Sample(_, Tick(n)):
+                return (*seen, message), (Double(n),)
+            case _:
+                return (*seen, message), ()
 
     @override
     def subscriptions(
         self, seen: DoublingSeen
     ) -> Sequence[tea.Subscription[DoublingMessage]]:
         holds = (tea.Sampled(tea.Time, at=Tick), tea.Each(Poke))
-        return (*holds, tea.Each(ask.Doubled)) if Poke() in seen else holds
+        return (*holds, tea.Each(Doubled)) if Poke() in seen else holds
 
     @override
     def view(self, seen: DoublingSeen) -> DoublingSeen:
@@ -181,12 +214,12 @@ type Script = Sequence[tuple[int, Sequence[object]]]
 
 
 def run[State, Message, View](
-    program: tea.Machine[State, Message, View, ask.Caused], script: Script
-) -> Host[State, Message, View, ask.Caused]:
+    program: tea.Machine[State, Message, View, Double], script: Script
+) -> Host[State, Message, View, Double]:
     """A host that has run `program` through `script`, its clock reading each
     moment's time.
     """
-    host = Host(program, perform=asks)
+    host = Host(program, perform=doubles)
     for at, events in script:
         host.now = tea.Instant(at)
         host.happen(*events)
@@ -197,7 +230,7 @@ type Given = tuple[list[tea.Record], object]
 
 
 def given[State, Message, View](
-    program: tea.Machine[State, Message, View, ask.Caused], script: Script
+    program: tea.Machine[State, Message, View, Double], script: Script
 ) -> Given:
     """Each call of `update` of the machine monitored as "given", while `program`
     runs through `script`: the state it is given each message in, and what
@@ -213,7 +246,7 @@ def given[State, Message, View](
 
 
 def as_written_and_reference[State, Message, View](
-    program: tea.Machine[State, Message, View, ask.Caused], script: Script
+    program: tea.Machine[State, Message, View, Double], script: Script
 ) -> tuple[Given, Given]:
     """What `program` is given, run through `script` as it is written, and as
     its reference.
@@ -227,15 +260,48 @@ TICKS_AND_POKES_TOGETHER: Script = (
     (200, (Poke(), Tick(9), Poke(), Tock(10))),
 )
 
+ON_THEN_OFF: Script = (
+    (100, (Poke(),)),  # on
+    (200, (Tick(1), Tick(2))),
+    (300, (Poke(),)),  # off
+    (400, (Tick(3),)),  # the source is not running, so no event
+)
+
 
 class DescribePump:
+    def it_reconciles_only_what_changed(self):
+        host = run(Switch(), ON_THEN_OFF)
+
+        assert host.reconciled == [(Poke,), (Poke, Tick), (Poke,)]
+        assert host.drawn == [False, True, False]
+
+    def it_queues_a_result_behind_earlier_events(self):
+        performed: list[Double] = []
+
+        def perform(caused: Double, give: Give):
+            performed.append(caused)
+            doubles(caused, give)
+
+        host = Host(DoublesAtTick(), perform)
+        host.happen(Poke(), Tick(7), Tick(8))
+
+        assert performed == [Double(7), Double(8)]
+        # Each doubled is a later event, behind the second tick.
+        assert host.drawn[-1] == (
+            Poke(),
+            tea.Sample(time(0), Tick(7)),
+            tea.Sample(time(0), Tick(8)),
+            Doubled(7, 14),
+            Doubled(8, 16),
+        )
+
     def it_holds_the_new_subscriptions_before_it_interprets_what_was_caused(self):
-        host = Host(FirstDoubled(ns=(21,)), perform=asks)
+        host = Host(FirstDoubled(ns=(21,)), perform=doubles)
 
         assert host.drawn == [None, 42]
 
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
-        host = Host(FirstDoubled(ns=(1, 2)), perform=asks)
+        host = Host(FirstDoubled(ns=(1, 2)), perform=doubles)
 
         assert host.drawn == [None, 2]
 
