@@ -9,7 +9,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Literal, Never, TypeIs, override
 
-from .machine import Machine, Next
+from .machine import Machine, Next, Subscription
 from .wire import Vocabulary, decode, encode, is_mapping, is_sequence, same
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
@@ -111,7 +111,7 @@ class Monitor[State, Message, View, Caused = Never](
         return self.record("view", (state,), self.machine.view(state))
 
     @override
-    def subscriptions(self, state: State) -> Sequence[type[Message]]:
+    def subscriptions(self, state: State) -> Sequence[Subscription[Message]]:
         return self.record("subscriptions", (state,), self.machine.subscriptions(state))
 
     def record[Result](

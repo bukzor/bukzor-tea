@@ -6,10 +6,12 @@ nothing: `from tea import tea`, then `tea.Machine`. A browser host's offerings
 are the exception: `from tea import browser`. Inside `tea/`, in this order:
 
 - `tea/machine.py`: a machine, the one shape of a program and of its stateful
-  parts, and what an event and a subscription are (an instance, and its class)
+  parts, and what an event and a subscription are (a dataclass instance, and
+  one that matches events: `Each(Ask)`)
 - `tea/loop.py`: the loop's `step`
-- `tea/sampling.py`: `Sampled`, a reading of a dense source taken at an event
-  of another, and its meaning, the machine `Sampling`
+- `tea/sampling.py`: `Sample`, a reading of a dense source taken at an event
+  of another; `Sampled`, the subscription to them; and its meaning, the machine
+  `Sampling`
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`), and `replay`, which checks

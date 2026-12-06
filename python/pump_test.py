@@ -23,8 +23,8 @@ class Host[State, Message, View, Caused]:
         program: tea.Machine[State, Message, View, Caused],
         perform: Callable[[Caused, Give], None],
     ):
-        self.running: Sequence[type[object]] = ()
-        self.reconciled: list[Sequence[type[object]]] = []
+        self.running: Sequence[tea.Subscription[object]] = ()
+        self.reconciled: list[Sequence[tea.Subscription[object]]] = []
         self.drawn: list[View] = []
         self.pump = tea.Pump(
             program,
@@ -34,12 +34,12 @@ class Host[State, Message, View, Caused]:
         )
         self.pump.drain()
 
-    def reconcile(self, subscriptions: Sequence[type[object]]) -> None:
+    def reconcile(self, subscriptions: Sequence[tea.Subscription[object]]) -> None:
         self.running = subscriptions
         self.reconciled.append(subscriptions)
 
     def give(self, event: object) -> None:
-        if tea.is_held(event, self.running):
+        if tea.held(event, self.running) is not None:
             self.pump.append(event)
 
     def happen(self, event: object) -> None:
@@ -83,8 +83,10 @@ class FirstDoubled(tea.Machine[int | None, ask.Doubled, int | None, ask.Double])
         return message.doubled, ()
 
     @override
-    def subscriptions(self, state: int | None) -> Sequence[type[ask.Doubled]]:
-        return (ask.Doubled,) if state is None else ()
+    def subscriptions(
+        self, state: int | None
+    ) -> Sequence[tea.Subscription[ask.Doubled]]:
+        return (tea.Each(ask.Doubled),) if state is None else ()
 
     @override
     def view(self, state: int | None) -> int | None:
@@ -113,7 +115,8 @@ class DescribePump:
         press("r", at=9010)  # resume: it counts from here
         frame(at=9026)
 
-        keys, time, frames = browser.KeyDown, tea.Time, browser.Frame
+        keys, time = tea.Each(browser.KeyDown), tea.Each(tea.Time)
+        frames = tea.Each(browser.Frame)
         assert host.reconciled == [
             (time, keys),
             (time, keys, frames),

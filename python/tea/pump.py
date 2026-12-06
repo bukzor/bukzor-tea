@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from typing import Never, final
 
 from .loop import UNSTARTED, Output, Unstarted, step
-from .machine import Machine
+from .machine import Machine, Subscription
 
 
 @final
@@ -17,15 +17,15 @@ class Pump[State, Message, View, Caused = Never]:
     level-output.
 
     A pump wires no source of events itself: the subscriptions reconciler
-    starts and stops the sources of the classes the program holds, and a source
-    appends what it gives. The host calls `drain`.
+    starts and stops the sources the program's subscriptions match, and a
+    source appends what it gives. The host calls `drain`.
     """
 
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
         interpret: Callable[[Caused], None],
-        reconcile_subscriptions: Callable[[Sequence[type[object]]], None],
+        reconcile_subscriptions: Callable[[Sequence[Subscription[object]]], None],
         reconcile_view: Callable[[View], None],
     ):
         self.program = program

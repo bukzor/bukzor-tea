@@ -51,8 +51,8 @@ class Running:
 
 
 type ClockState = Paused | Running
-TimeAtFrame = tea.Sampled[tea.Time, browser.Frame]
-type TimeAtAction = tea.Sampled[tea.Time, Action]
+type TimeAtFrame = tea.Sample[tea.Time, browser.Frame]
+type TimeAtAction = tea.Sample[tea.Time, Action]
 type ClockMessage = TimeAtAction | TimeAtFrame
 
 
@@ -69,15 +69,15 @@ class Clock(tea.Machine[ClockState, ClockMessage, Duration]):
     @override
     def update(self, state: ClockState, message: ClockMessage) -> tea.Next[ClockState]:
         match message, state:
-            case tea.Sampled(tea.Time(now), "toggle"), Running(origin):
+            case tea.Sample(tea.Time(now), "toggle"), Running(origin):
                 return Paused(Duration(now - origin)), ()
-            case tea.Sampled(tea.Time(now), "toggle" | "resume"), Paused(shows):
+            case tea.Sample(tea.Time(now), "toggle" | "resume"), Paused(shows):
                 return Running(tea.Instant(now - shows), shows), ()
-            case tea.Sampled(tea.Time(now), "step"), Running(origin):
+            case tea.Sample(tea.Time(now), "step"), Running(origin):
                 return Paused(Duration(now - origin + self.step_ms)), ()
-            case tea.Sampled(_, "step"), Paused(shows):
+            case tea.Sample(_, "step"), Paused(shows):
                 return Paused(Duration(shows + self.step_ms)), ()
-            case tea.Sampled(tea.Time(now), browser.Frame()), Running(origin):
+            case tea.Sample(tea.Time(now), browser.Frame()), Running(origin):
                 return Running(origin, Duration(now - origin)), ()
             case _:
                 return state, ()
@@ -87,10 +87,12 @@ class Clock(tea.Machine[ClockState, ClockMessage, Duration]):
         return state.shows
 
     @override
-    def subscriptions(self, state: ClockState) -> Sequence[type[TimeAtFrame]]:
+    def subscriptions(
+        self, state: ClockState
+    ) -> Sequence[tea.Subscription[TimeAtFrame]]:
         """While it runs, the time at each frame."""
         if isinstance(state, Running):
-            return (TimeAtFrame,)
+            return (tea.Sampled(tea.Time, at=browser.Frame),)
         else:
             return ()
 
@@ -126,7 +128,7 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
                 return state, ()
 
     @override
-    def subscriptions(self, state: HelpState) -> Sequence[type[Never]]:
+    def subscriptions(self, state: HelpState) -> Sequence[tea.Subscription[Never]]:
         return ()
 
     @override
@@ -141,7 +143,7 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
 
 
 # The wiring, by hand: this is the whole outer program.
-TimeAtKeyDown = tea.Sampled[tea.Time, browser.KeyDown]
+type TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]
 type Message = TimeAtKeyDown | ClockMessage
 
 
@@ -171,7 +173,7 @@ class Canvas(tea.Machine[State, Message, View]):
     @override
     def update(self, state: State, message: Message) -> tea.Next[State]:
         match message:
-            case tea.Sampled(tea.Time() as time, browser.KeyDown(key)):
+            case tea.Sample(tea.Time() as time, browser.KeyDown(key)):
                 action = keymap(self.help.bindings, key)
             case _:
                 clock, clock_out = self.clock.update(state.clock, message)
@@ -179,15 +181,15 @@ class Canvas(tea.Machine[State, Message, View]):
         if action is None:
             return state, ()
         else:
-            clock, clock_out = self.clock.update(state.clock, tea.Sampled(time, action))
+            clock, clock_out = self.clock.update(state.clock, tea.Sample(time, action))
             help, help_out = self.help.update(state.help, action)
             return State(clock, help), (*clock_out, *help_out)
 
     @override
-    def subscriptions(self, state: State) -> Sequence[type[Message]]:
+    def subscriptions(self, state: State) -> Sequence[tea.Subscription[Message]]:
         """The time at each key-down, and whatever the clock and the help hold."""
         return (
-            TimeAtKeyDown,
+            tea.Sampled(tea.Time, at=browser.KeyDown),
             *self.clock.subscriptions(state.clock),
             *self.help.subscriptions(state.help),
         )

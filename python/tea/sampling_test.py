@@ -17,7 +17,7 @@ class Poke:
     """A poke, which carries nothing."""
 
 
-TimeAtTick = tea.Sampled[tea.Time, Tick]
+type TimeAtTick = tea.Sample[tea.Time, Tick]
 type Message = TimeAtTick | Poke
 type Seen = tuple[Message, ...]
 
@@ -37,8 +37,8 @@ class Witness(tea.Machine[Seen, Message, Seen]):
         return (*seen, message), ()
 
     @override
-    def subscriptions(self, seen: Seen) -> Sequence[type[Message]]:
-        return (TimeAtTick, Poke)
+    def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[Message]]:
+        return (tea.Sampled(tea.Time, at=Tick), tea.Each(Poke))
 
     @override
     def view(self, seen: Seen) -> Seen:
@@ -50,12 +50,21 @@ class UntilPoked(Witness):
     """A witness that holds the time at each tick only until it is poked."""
 
     @override
-    def subscriptions(self, seen: Seen) -> Sequence[type[Message]]:
-        return (Poke,) if Poke() in seen else (TimeAtTick, Poke)
+    def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[Message]]:
+        return (tea.Each(Poke),) if Poke() in seen else super().subscriptions(seen)
 
 
 def time(ms: int) -> tea.Time:
     return tea.Time(tea.Instant(ms))
+
+
+class DescribeSampled:
+    def it_matches_a_sample_of_its_source_taken_at_its_class_only(self):
+        at_tick = tea.Sample(time(1), Tick(7))
+
+        assert tea.Sampled(tea.Time, at=Tick).match(at_tick) == at_tick
+        assert tea.Sampled(tea.Time, at=Poke).match(at_tick) is None
+        assert tea.Sampled(Poke, at=Tick).match(at_tick) is None
 
 
 class DescribeSampling:
@@ -63,7 +72,11 @@ class DescribeSampling:
         program = tea.Sampling(Witness())
         state, _ = program.init()
 
-        assert program.subscriptions(state) == (tea.Time, Tick, Poke)
+        assert program.subscriptions(state) == (
+            tea.Each(tea.Time),
+            tea.Each(Tick),
+            tea.Each(Poke),
+        )
 
     def it_gives_readings_to_waiting_events_in_order_and_holds_what_comes_after(
         self,
@@ -75,9 +88,9 @@ class DescribeSampling:
             caused = (*caused, *more)
 
         assert program.view(state) == (
-            tea.Sampled(time(100), Tick(7)),
+            tea.Sample(time(100), Tick(7)),
             Poke(),
-            tea.Sampled(time(200), Tick(8)),
+            tea.Sample(time(200), Tick(8)),
         )
         assert caused == (tea.Read(tea.Time), tea.Read(tea.Time))
 
@@ -90,7 +103,7 @@ class DescribeSampling:
         # Tick(8)'s sample is dropped, but only once its reading is taken: the
         # second poke waits behind it.
         assert program.view(state) == (
-            tea.Sampled(time(100), Tick(7)),
+            tea.Sample(time(100), Tick(7)),
             Poke(),
             Poke(),
         )

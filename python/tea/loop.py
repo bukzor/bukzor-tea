@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
-from .machine import Machine, is_held
+from .machine import Machine, Subscription, held
 
 
 @final
@@ -22,7 +22,7 @@ UNSTARTED = Unstarted()
 @dataclass(frozen=True)
 class Output[Caused, View]:
     caused: Sequence[Caused]
-    subscriptions: Sequence[type[object]]
+    subscriptions: Sequence[Subscription[object]]
     view: View
 
 
@@ -35,16 +35,17 @@ def step[State, Message, View, Caused = Never](
     output out. `state` is `UNSTARTED` before the first call, which starts the
     program.
 
-    The program is given an event only while it holds the event's class.
+    The program is given an event only while a subscription it holds matches it,
+    as that subscription's match.
 
     Deterministic: it reads no clock, performs nothing and draws nothing.
     """
     if isinstance(state, Unstarted):
         assert event is None, event
         state, caused = program.init()
-    elif is_held(event, program.subscriptions(state)):
-        state, caused = program.update(state, event)
+    elif (message := held(event, program.subscriptions(state))) is not None:
+        state, caused = program.update(state, message)
     else:
         assert event is not None, state
-        caused = ()  # dropped: the program does not hold its class
+        caused = ()  # dropped: the program does not hold it
     return state, Output(caused, program.subscriptions(state), program.view(state))

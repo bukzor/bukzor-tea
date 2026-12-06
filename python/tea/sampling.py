@@ -1,5 +1,6 @@
-"""A reading of a dense source taken at an event of another, `Sampled`, and its
-meaning, the machine `Sampling`.
+"""A reading of a dense source taken at an event of another, `Sample`; the
+subscription to such readings, `Sampled`; and its meaning, the machine
+`Sampling`.
 """
 
 from collections.abc import Sequence
@@ -7,39 +8,48 @@ from dataclasses import dataclass
 from typing import Never, override
 
 from .host import Read
-from .machine import (
-    Machine,
-    Next,
-    arguments_of,
-    is_held,
-    is_of,
-    is_subscription,
-    origin_of,
-)
+from .machine import Each, Machine, Next, Subscription, held
 
 
 @dataclass(frozen=True)
-class Sampled[Reading, At]:
-    """A reading of a dense source, taken at an event. As a subscription it is
-    named by both classes: `Sampled[Time, KeyDown]`, the time at each key-down.
-    """
+class Sample[Reading, At]:
+    """A reading of a dense source, taken at an event."""
 
     reading: Reading
     at: At
 
 
-def reading_and_at(
-    subscription: object,
-) -> tuple[type[object], type[object]] | None:
-    """The classes a `Sampled` subscription reads and is read at; None for any
-    other subscription.
+@dataclass(frozen=True)
+class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
+    """A reading of the dense source `source`, taken at each event of the class
+    `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
     """
-    if origin_of(subscription) is Sampled:
-        reading, at = arguments_of(subscription)
-        assert is_subscription(reading) and is_subscription(at), subscription
-        return reading, at
-    else:
-        return None
+
+    source: type[Reading]
+    at: type[At]
+
+    @override
+    def match(self, event: object) -> Sample[Reading, At] | None:
+        match event:
+            # `object() as`: each field typed `object`, not unknown, so that
+            # `isinstance` narrows it
+            case Sample(object() as reading, object() as at) if isinstance(
+                reading, self.source
+            ) and isinstance(at, self.at):
+                return Sample(reading, at)
+            case _:
+                return None
+
+
+def taken(subscription: Subscription[object]) -> tuple[Subscription[object], ...]:
+    """What `Sampling` holds for `subscription`: a `Sampled`'s source and the
+    class it is taken at, and any other as itself.
+    """
+    match subscription:
+        case Sampled(source, at):
+            return Each(source), Each(at)
+        case _:
+            return (subscription,)
 
 
 @dataclass(frozen=True)
@@ -48,6 +58,17 @@ class Waiting:
 
     source: type[object]
     at: object
+
+
+def waiting_at(subscription: Subscription[object], event: object) -> Waiting | None:
+    """`event`, waiting for a reading, if `subscription` is a `Sampled` taken at
+    it.
+    """
+    match subscription:
+        case Sampled(source, at) if isinstance(event, at):
+            return Waiting(source, event)
+        case _:
+            return None
 
 
 @dataclass(frozen=True)
@@ -66,12 +87,13 @@ class Sampling[State, Message, View, Caused = Never](
     """`program`, its `Sampled` subscriptions taken by a machine that needs no
     help from its host: the meaning of `Sampled`.
 
-    For each `Sampled[Reading, At]` the program holds, it holds `Reading` and
-    `At`, and at each event of `At` it causes `Read(Reading)`. A reading goes to
-    the first event waiting on its source, which is the earliest reading taken
-    after that event happened. The program is then given `Sampled(reading,
-    event)`. An event waiting is overtaken by nothing: whatever arrives behind it
-    waits for it. Each is given only if the program holds it when its turn comes.
+    For each `Sampled(source, at)` the program holds, it holds each event of
+    `source` and of `at`, and at each event of `at` it causes `Read(source)`. A
+    reading goes to the first event waiting on its source, which is the earliest
+    reading taken after that event happened. The program is then given
+    `Sample(reading, event)`. An event waiting is overtaken by nothing: whatever
+    arrives behind it waits for it. Each is given only if the program holds it
+    when its turn comes.
 
     A host may take `Sampled` subscriptions itself instead. This is the meaning
     it must keep: the same events, in the same order.
@@ -98,21 +120,20 @@ class Sampling[State, Message, View, Caused = Never](
         reading, if there is one.
         """
         for i, h in enumerate(held):
-            if isinstance(h, Waiting) and is_of(reading, h.source):
-                return (*held[:i], Sampled(reading, h.at), *held[i + 1 :])
+            if isinstance(h, Waiting) and isinstance(reading, h.source):
+                return (*held[:i], Sample(reading, h.at), *held[i + 1 :])
         return held
 
     def arrive(self, program_state: State, event: object) -> Sequence[object]:
-        """`event`, as itself if the program holds its class, and as an event
-        waiting for each `Sampled` subscription the program holds at it.
+        """`event`, as itself for each subscription of the program's that matches
+        it, and as an event waiting for each `Sampled` taken at it.
         """
         arrived: list[object] = []
         for s in self.program.subscriptions(program_state):
-            sampled = reading_and_at(s)
-            if is_of(event, s):
+            if s.match(event) is not None:
                 arrived.append(event)
-            elif sampled is not None and is_of(event, sampled[1]):
-                arrived.append(Waiting(sampled[0], event))
+            elif (waiting := waiting_at(s, event)) is not None:
+                arrived.append(waiting)
         return arrived
 
     def give(
@@ -124,10 +145,11 @@ class Sampling[State, Message, View, Caused = Never](
         match state.held:
             case (first, *rest) if not isinstance(first, Waiting):
                 program_state = state.program_state
-                if is_held(first, self.program.subscriptions(program_state)):
-                    program_state, caused = self.program.update(program_state, first)
+                message = held(first, self.program.subscriptions(program_state))
+                if message is not None:
+                    program_state, caused = self.program.update(program_state, message)
                 else:
-                    caused = ()  # dropped: the program no longer holds its class
+                    caused = ()  # dropped: the program no longer holds it
                 return self.give(
                     SamplingState(program_state, tuple(rest)), (*sent, *caused)
                 )
@@ -135,13 +157,15 @@ class Sampling[State, Message, View, Caused = Never](
                 return state, sent
 
     @override
-    def subscriptions(self, state: SamplingState[State]) -> Sequence[type[object]]:
-        """The program's, each `Sampled` subscription as its reading and its
-        event, and the source of each event waiting; each once.
+    def subscriptions(
+        self, state: SamplingState[State]
+    ) -> Sequence[Subscription[object]]:
+        """The program's, each `Sampled` as its source and the class it is taken
+        at, and the source of each event waiting; each once.
         """
         program_holds = self.program.subscriptions(state.program_state)
-        holds = (c for s in program_holds for c in reading_and_at(s) or (s,))
-        waited_on = (h.source for h in state.held if isinstance(h, Waiting))
+        holds = (c for s in program_holds for c in taken(s))
+        waited_on = (Each(h.source) for h in state.held if isinstance(h, Waiting))
         return tuple(dict.fromkeys((*holds, *waited_on)))
 
     @override

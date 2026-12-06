@@ -40,7 +40,7 @@ STEPPED = tea.Record(
     "update",
     (
         canvas.Running(tea.Instant(5000), canvas.Duration(16)),
-        tea.Sampled(tea.Time(tea.Instant(5020)), "step"),
+        tea.Sample(tea.Time(tea.Instant(5020)), "step"),
     ),
     (canvas.Paused(canvas.Duration(36)), ()),
 )
@@ -59,7 +59,7 @@ class DescribeMonitor:
         assert line == (
             '{"monitor": "clock", "function": "update", "arguments": ['
             '{"Running": {"origin": 5000, "shows": 16}}, '
-            '{"Sampled": {"reading": {"Time": {"now": 5020}}, "at": "step"}}], '
+            '{"Sample": {"reading": {"Time": {"now": 5020}}, "at": "step"}}], '
             '"result": [{"Paused": {"shows": 36}}, []]}'
         )
         assert tea.Record.from_json(line, CANVAS_KNOWN) == STEPPED

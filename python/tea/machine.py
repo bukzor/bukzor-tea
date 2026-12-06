@@ -1,18 +1,53 @@
 """A machine, the one shape of a program and of its stateful parts:
 `spec/README.md`, "A program". And what its events and subscriptions are.
 
-An event is a frozen dataclass instance. A subscription is a class of events: a
-tag to match an event against, never called to build one. A generic class
-given arguments (`Sampled[Time, KeyDown]`) is a subscription to the events of
-that class whose fields typed by its parameters are of the arguments.
+An event is a frozen dataclass instance. A subscription is a frozen dataclass
+that matches events: `Each(Ask)` matches each `Ask`.
 """
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from operator import attrgetter
-from typing import Never, Protocol, TypeIs, get_args, get_origin, get_type_hints
+from typing import (
+    Never,
+    Protocol,
+    TypeIs,
+    get_args,
+    get_origin,
+    get_type_hints,
+    override,
+)
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `init` and `update` give: the next state, and the events it causes."""
+
+
+class Subscription[Message](Protocol):
+    """Which events its holder is given, each as a `Message`."""
+
+    def match(self, event: object, /) -> Message | None:
+        """`event`, as a `Message`, if this matches it; else None."""
+        ...
+
+
+@dataclass(frozen=True)
+class Each[Message](Subscription[Message]):
+    """Each event of the class `source`."""
+
+    source: type[Message]
+
+    @override
+    def match(self, event: object) -> Message | None:
+        return event if isinstance(event, self.source) else None
+
+
+def held[Message](
+    event: object, subscriptions: Sequence[Subscription[Message]]
+) -> Message | None:
+    """`event`, as the first of `subscriptions` that matches it gives it; None
+    if none matches it.
+    """
+    return next((m for s in subscriptions if (m := s.match(event)) is not None), None)
 
 
 # TODO(owner, 2026-12-04): if we really want it (and we should determine that
@@ -22,8 +57,7 @@ type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 class Machine[State, Message, View, Caused = Never](Protocol):
     """A state, changed only by its messages, each an event: it happened once. At
     each message it may cause events. Its view, for whoever reads it, and its
-    subscriptions, the classes of the events it holds, are functions of its
-    state.
+    subscriptions, which match the events it holds, are functions of its state.
 
     Its functions are pure and total.
 
@@ -38,7 +72,7 @@ class Machine[State, Message, View, Caused = Never](Protocol):
 
     def view(self, state: State, /) -> View: ...
 
-    def subscriptions(self, state: State, /) -> Sequence[type[Message]]: ...
+    def subscriptions(self, state: State, /) -> Sequence[Subscription[Message]]: ...
 
 
 class_of: Callable[[object], object] = type  # typed `object`, since the checker
