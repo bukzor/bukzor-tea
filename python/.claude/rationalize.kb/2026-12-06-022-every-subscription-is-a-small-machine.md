@@ -111,6 +111,42 @@ Questions the design must answer; settle each and record it under Decisions:
    one piece of code and say which name survives; if they are not, say what
    differs.
 
+**Amended 2026-12-06 17:50, while you run: what `Sampled`'s mealy machine
+is.** This brief gave it as "at a frame it causes `Read(Time)`; at the reading
+it gives `Sample(reading, frame)`": two steps and a waiting state between
+(call it A). A peer session, `tea-trajectory-review`, argues that A is the
+wrong instance to generalize from
+(`../postbox/from/tea-trajectory-review/022-read-a-level-at-an-edge.md`, a
+peer's claim the owner has not ruled on; read it). Its argument holds: under
+the host law of question 3 nothing can observe the waiting state, so the law
+and the wait are one fact stated twice. The coordinator agrees A goes. Two
+replacements; choose by building the reference's `Sampled` both ways if that
+is what it takes, and record the choice and its reason:
+
+- **B, the peer's:** a subscription's mealy machine is given each event
+  together with a reading of the dense sources it names. One step, no state.
+  It brings a second kind of input (a level) back into the formal layer,
+  below the program.
+- **C, the coordinator's, [!DRAFT]:** `Sampled`'s mealy machine is given
+  every event of both its sources, as plain events. It remembers the latest
+  reading; at each `at` event it gives `Sample(latest, event)`. One input per
+  step, one kind of input, no `Read`, no level, and a subscription's machine
+  causes nothing. This is the owner's own picture: "the only thing that makes
+  time special is there's so many of them", and "we can declaratively
+  configure a mealy machine for such things, but the engine implements such
+  things 'in hardware'". The pump is that hardware: it does not give every
+  tick, it reads at the event's turn. The relation's premise is then a
+  property of the machine, not a law about ordering: a reading that is
+  overwritten before any `at` event is unobservable, so a run with only the
+  tick just before each `at` event equals the run with all of them. A
+  debounce is natural here (it sees the ticks, so it can give after a quiet
+  time with no event of its own to wake it); under B it cannot.
+
+The coordinator prefers C. Either way: `Read` leaves the definition (the pump
+may still use it to ask its host); questions 2 and 3 should dissolve, and say
+so if they do; unit 021's two divergence probes pass as tests. If you have
+already built A, do not land it; say how far you had got.
+
 The goal is simpler, not smaller. The owner: "i don't know if 'smaller' is
 the right goal. often making things simpler means more, simpler pieces, which
 needs more lines". So judge the result by its pieces: each small machine
