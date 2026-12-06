@@ -48,9 +48,9 @@ What `python/` must do. Code that none of these needs is deleted
 3. Hold the two example programs: `ask.py` (a cause whose result is an event
    it holds) and `canvas.py` (parts composed by hand, the time read with
    `Sampled`), each readable beside `spec/`.
-4. A subscription is a class, or a class given arguments that are matched; a
-   program is given only events it holds. `Sampled` has a meaning, `Sampling`,
-   that needs no help from the host.
+4. A subscription is an object that says which events it matches (`Each`,
+   `Sampled`); a program is given only events a subscription it holds matches.
+   `Sampled` has a meaning, `Sampling`, that needs no help from the host.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
@@ -96,9 +96,11 @@ looked at the whole.
       of the whole.
   It found the design sound, one fault in `Sampling`, and small things.
 - [x] [018](rationalize.kb/2026-12-06-018-third-reviews-findings.md): those.
-- [ ] [019](rationalize.kb/2026-12-06-019-a-subscription-is-an-object.md): a
+- [x] [019](rationalize.kb/2026-12-06-019-a-subscription-is-an-object.md): a
       subscription is an object of the library's own, not a class. The owner's
       doubt, shared by the coordinator; built on "I suspect".
+- [ ] [020](rationalize.kb/2026-12-06-020-two-layers-two-types.md): the two
+      layers of subscription get two types, so the checker checks the layering.
 
 ## The owner's rulings, 2026-12-06
 
@@ -145,9 +147,8 @@ Agent decisions and open points, each vetoable:
    causes (012), which swaps two of the spec's pump rules.
 3. `tea.UNSTARTED` marks a program not yet started: the question of what
    starts a program, still open.
-4. `type[TimeAtFrame]`: a sampled subscription is a class given arguments,
-   which only the checker reads as a class. Its cure is the held future
-   improvement (predicates as classes).
+4. A subscription is an object of the library's own (019), built on the
+   owner's "I suspect", reversing "classes invariantly" of the same day.
 5. The old trace format, `replay.py` and its ten tests are deleted (013); the
    traces under `spec/` wait for the formalization.
 6. The acceptance criteria above are a draft.
