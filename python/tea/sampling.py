@@ -4,10 +4,9 @@ subscription to such readings, `Sampled`; and its mealy machine.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Never, override
+from typing import override
 
-from .host import Read
-from .machine import Each, Machine, Mealy, Next, Source, Subscription, held
+from .machine import Each, Mealy, Source, Subscription
 
 
 @dataclass(frozen=True)
@@ -122,99 +121,3 @@ def served(subscriptions: Sequence[Subscription[object]]) -> tuple[Each[object],
             case _:
                 raise AssertionError(s)
     return tuple(dict.fromkeys(each))
-
-
-@dataclass(frozen=True)
-class SamplingState[State]:
-    program_state: State
-    held: tuple[object, ...]
-    """What the program is yet to be given, in the order it arrived. Its first, if
-    any, is `Waiting` for its reading.
-    """
-
-
-@dataclass(frozen=True)
-class Sampling[State, Message, View, Caused = Never](
-    Machine[SamplingState[State], object, View, Caused | Read]
-):
-    """`program`, its `Sampled` subscriptions taken by a machine that needs no
-    help from its host: the meaning of `Sampled`. A program is run as it is
-    written; this is the reference the pump is held to.
-
-    For each `Sampled(source, at)` the program holds, it holds each event of
-    `source` and of `at`, and at each event of `at` it causes `Read(source)`. A
-    reading goes to the first event waiting on its source, which is the earliest
-    reading taken after that event happened. The program is then given
-    `Sample(reading, event)`. An event waiting is overtaken by nothing: whatever
-    arrives behind it waits for it. Each is given only if the program holds it
-    when its turn comes.
-
-    The relation. Run a program on one pump as it is written, and
-    `Sampling(program)` on another, their hosts giving the same events, and
-    answering each `Read` at once with a reading that stays the same while the
-    pump drains. Then the program is given the same messages, in the same
-    order, in the same states, except where a message newly makes it hold
-    - an event that arrived here while another waited for its reading, before
-      that message was given: here such an event is judged also by what the
-      program held when it arrived; or
-    - the result of something an earlier message given at the same reading
-      caused: here what they cause is performed only once all are given.
-    """
-
-    program: Machine[State, Message, View, Caused]
-
-    @override
-    def init(self) -> Next[SamplingState[State], Caused | Read]:
-        program_state, caused = self.program.init()
-        return SamplingState(program_state, held=()), caused
-
-    @override
-    def update(
-        self, state: SamplingState[State], event: object
-    ) -> Next[SamplingState[State], Caused | Read]:
-        arrived = arrivals(self.program.subscriptions(state.program_state), event)
-        held = (*self.take(state.held, event), *arrived)
-        reads = [Read(a.source) for a in arrived if isinstance(a, Waiting)]
-        return self.give(SamplingState(state.program_state, held), reads)
-
-    def take(self, held: tuple[object, ...], reading: object) -> tuple[object, ...]:
-        """`held`, its first event waiting on `reading`'s source given the
-        reading, if there is one.
-        """
-        for i, h in enumerate(held):
-            if isinstance(h, Waiting) and isinstance(reading, h.source):
-                return (*held[:i], Sample(reading, h.at), *held[i + 1 :])
-        return held
-
-    def give(
-        self, state: SamplingState[State], sent: Sequence[Caused | Read]
-    ) -> Next[SamplingState[State], Caused | Read]:
-        """The program given what it is owed, in order, up to the first event
-        waiting; what it causes, after `sent`.
-        """
-        match state.held:
-            case (first, *rest) if not isinstance(first, Waiting):
-                program_state = state.program_state
-                message = held(first, self.program.subscriptions(program_state))
-                if message is not None:
-                    program_state, caused = self.program.update(program_state, message)
-                else:
-                    caused = ()  # dropped: the program no longer holds it
-                return self.give(
-                    SamplingState(program_state, tuple(rest)), (*sent, *caused)
-                )
-            case _:
-                return state, sent
-
-    @override
-    def subscriptions(self, state: SamplingState[State]) -> Sequence[Each[object]]:
-        """The program's, each `Sampled` as its source and the class it is taken
-        at, and the source of each event waiting; each once.
-        """
-        program_holds = self.program.subscriptions(state.program_state)
-        waited_on = (Each(h.source) for h in state.held if isinstance(h, Waiting))
-        return tuple(dict.fromkeys((*served(program_holds), *waited_on)))
-
-    @override
-    def view(self, state: SamplingState[State]) -> View:
-        return self.program.view(state.program_state)

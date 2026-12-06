@@ -21,7 +21,7 @@ from .monitor import Record as Record
 from .monitor import monitoring as monitoring
 from .monitor import replay as replay
 from .pump import Pump as Pump
+from .reference import Reference as Reference
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled
-from .sampling import Sampling as Sampling
 from .wire import vocabulary as vocabulary

@@ -11,8 +11,10 @@ are the exception: `from tea import browser`. Inside `tea/`, in this order:
   `Ask`). And what an event is: a dataclass instance
 - `tea/loop.py`: the loop's `step`
 - `tea/sampling.py`: `Sample`, a reading of a dense source taken at an event
-  of another; `Sampled`, the subscription to them; and its meaning, the machine
-  `Sampling`, the reference the pump is held to
+  of another; and `Sampled`, the subscription to them, and its mealy machine
+- `tea/reference.py`: `Reference`, a program run as the mealy machines of its
+  subscriptions define: what a subscription means, and what the pump is held
+  to
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`), and `replay`, which checks
