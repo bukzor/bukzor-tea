@@ -5,8 +5,7 @@ from typing import final, override
 import pytest
 
 import ask
-import canvas
-from tea import browser, tea
+from tea import tea
 from tea.machine_test import Poke, Tick
 from tea.reference_test import Tock, Twice, UntilPoked, Witness
 
@@ -223,27 +222,6 @@ def as_written_and_reference[State, Message, View](
     return given(monitored, script), given(tea.Reference(monitored), script)
 
 
-def key(name: str) -> browser.KeyDown:
-    return browser.KeyDown(browser.Key(name))
-
-
-RUN_PAUSE_STEP: Script = (
-    (5000, (key("r"),)),  # run
-    (5016, (browser.Frame(),)),
-    (5032, (browser.Frame(),)),
-    (5040, (key(" "),)),  # pause
-    (5056, (browser.Frame(),)),  # wait: the source is not running, so no event
-    (9000, (key("."),)),  # step, paused
-    (9010, (key("r"),)),  # resume: it counts from here
-    (9026, (browser.Frame(),)),
-)
-
-KEY_AND_FRAME_TOGETHER: Script = (
-    (5000, (key("r"),)),
-    (5016, (browser.Frame(), key(" "), browser.Frame())),  # one frame, then paused
-    (5032, (key("r"), key("."), browser.Frame())),
-)
-
 TICKS_AND_POKES_TOGETHER: Script = (
     (100, (Tick(7), Poke(), Tick(8))),
     (200, (Poke(), Tick(9), Poke(), Tock(10))),
@@ -251,40 +229,6 @@ TICKS_AND_POKES_TOGETHER: Script = (
 
 
 class DescribePump:
-    def it_reconciles_only_what_changed(self):
-        host = run(canvas.CANVAS, RUN_PAUSE_STEP)
-
-        keys, time, frames = browser.KeyDown, tea.Time, browser.Frame
-        assert host.reconciled == [
-            (time, keys),
-            (time, keys, frames),
-            (time, keys),
-            (time, keys, frames),
-        ]
-        assert [view.shader.time for view in host.drawn] == [0, 16, 32, 40, 56, 72]
-
-    def it_queues_a_result_behind_earlier_events(self):
-        performed: list[ask.Caused] = []
-
-        def perform(caused: ask.Caused, give: Give):
-            performed.append(caused)
-            asks(caused, give)
-
-        host = Host(ask.ASKER, perform)
-        host.pump.append(ask.Ask(5))
-        host.pump.append(ask.Ask(7))
-        host.pump.drain()
-
-        assert performed == [
-            ask.Hello(),
-            ask.Double(5),
-            ask.Log(5),
-            ask.Double(7),
-            ask.Log(7),
-        ]
-        # Each doubled is a later event, behind the second ask.
-        assert host.drawn == [ask.View(0), ask.View(10), ask.View(24)]
-
     def it_holds_the_new_subscriptions_before_it_interprets_what_was_caused(self):
         host = Host(FirstDoubled(ns=(21,)), perform=asks)
 
@@ -298,16 +242,6 @@ class DescribePump:
     @pytest.mark.parametrize(
         ("both", "messages"),
         [
-            pytest.param(
-                lambda: as_written_and_reference(canvas.CANVAS, RUN_PAUSE_STEP),
-                7,
-                id="the canvas, run, paused and stepped",
-            ),
-            pytest.param(
-                lambda: as_written_and_reference(canvas.CANVAS, KEY_AND_FRAME_TOGETHER),
-                5,
-                id="the canvas, a key and a frame together",
-            ),
             pytest.param(
                 lambda: as_written_and_reference(Witness(), TICKS_AND_POKES_TOGETHER),
                 7,

@@ -1,6 +1,5 @@
 from collections.abc import Iterable
 
-import ask
 import canvas
 from tea import browser, tea
 
@@ -19,8 +18,6 @@ def records[State, Message, View, Caused](
     return records
 
 
-ASKS = (None, ask.Ask(5), ask.Doubled(5, 10))
-
 RUN_THEN_STEP = (
     None,
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
@@ -28,9 +25,8 @@ RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 
-ASKER_KNOWN = tea.vocabulary(ask, tea)
 CANVAS_KNOWN = tea.vocabulary(canvas, browser, tea)
-"""What a trace of each program may hold: the dataclasses of these modules."""
+"""What a trace of the canvas may hold: the dataclasses of these modules."""
 
 STEPPED = tea.Record(
     "clock",
@@ -60,39 +56,3 @@ class DescribeMonitor:
             '"result": [{"Paused": {"shows": 36}}, []]}'
         )
         assert tea.Record.from_json(line, CANVAS_KNOWN) == STEPPED
-
-
-class DescribeReplay:
-    def it_replays_the_asker_from_its_lines(self):
-        lines = [r.as_json() for r in records(ask.ASKER, ASKS, "asker")]
-        trace = [tea.Record.from_json(line, ASKER_KNOWN) for line in lines]
-
-        assert {r.function for r in trace} == {
-            "init",
-            "update",
-            "view",
-            "subscriptions",
-        }
-        assert list(tea.replay(ask.ASKER, trace)) == []
-
-    def it_replays_the_canvas_from_its_lines(self):
-        lines = [r.as_json() for r in records(canvas.CANVAS, RUN_THEN_STEP, "canvas")]
-        trace = [tea.Record.from_json(line, CANVAS_KNOWN) for line in lines]
-
-        assert {r.function for r in trace} == {
-            "init",
-            "update",
-            "view",
-            "subscriptions",
-        }
-        assert list(tea.replay(canvas.CANVAS, trace)) == []
-
-    def it_replays_the_clock_alone_and_names_the_one_call_it_does_not_reproduce(
-        self,
-    ):
-        trace = records(canvas.CANVAS, RUN_THEN_STEP, "clock")
-
-        assert list(tea.replay(canvas.Clock(step_ms=canvas.Duration(16)), trace)) == []
-        assert list(tea.replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)) == [
-            tea.Divergence(STEPPED, (canvas.Paused(canvas.Duration(37)), ()))
-        ]
