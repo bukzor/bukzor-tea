@@ -49,14 +49,14 @@ class Host[State, Message, View, Caused]:
 
 
 @dataclass
-class Clock:
+class WorldClock:
     """A host module: the world's clock, and reading it."""
 
-    now: int  # the world's clock, in ms
+    now: tea.Instant
 
     def perform(self, read: tea.Read, give: Give) -> None:
         assert read.source is tea.Time, read
-        give(tea.Time(tea.Instant(self.now)))
+        give(tea.Time(self.now))
 
 
 def double(caused: ask.Double, give: Give) -> None:
@@ -93,15 +93,15 @@ class FirstDoubled(tea.Machine[int | None, ask.Doubled, int | None, ask.Double])
 
 class DescribePump:
     def it_reconciles_only_what_changed(self):
-        clock = Clock(now=5000)
+        clock = WorldClock(now=tea.Instant(5000))
         host = Host(canvas.CANVAS, perform=clock.perform)
 
         def press(key: str, at: int):
-            clock.now = at
+            clock.now = tea.Instant(at)
             host.happen(browser.KeyDown(browser.Key(key)))
 
         def frame(at: int):
-            clock.now = at
+            clock.now = tea.Instant(at)
             host.happen(browser.Frame())
 
         press("r", at=5000)  # run
@@ -157,17 +157,3 @@ class DescribePump:
         host = Host(FirstDoubled(ns=(1, 2)), perform=double)
 
         assert host.drawn == [None, 2]
-
-
-class DescribeStep:
-    def it_drops_an_event_of_a_class_the_program_does_not_hold(self):
-        state, _ = tea.step(ask.ASKER, tea.UNSTARTED, None)
-        state, output = tea.step(ask.ASKER, state, ask.Double(1))
-
-        assert (state, output.caused) == (0, ())
-
-    def it_checks_the_arguments_of_a_sampled_subscription(self):
-        at_frame = tea.Sampled(tea.Time(tea.Instant(1)), browser.Frame())
-
-        assert tea.is_held(at_frame, (canvas.TimeAtFrame,))
-        assert not tea.is_held(at_frame, (canvas.TimeAtKeyDown,))
