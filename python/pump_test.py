@@ -20,11 +20,11 @@ class Host[State, Message, View, Caused]:
 
     def __init__(
         self,
-        program: tea.Machine[State, Message, View, Caused],
+        program: tea.Program[State, Message, View, Caused],
         perform: Callable[[Caused, Give], None],
     ):
-        self.running: Sequence[tea.Subscription[object]] = ()
-        self.reconciled: list[Sequence[tea.Subscription[object]]] = []
+        self.running: Sequence[tea.Each[Message]] = ()
+        self.reconciled: list[Sequence[tea.Each[Message]]] = []
         self.drawn: list[View] = []
         self.pump = tea.Pump(
             program,
@@ -34,7 +34,7 @@ class Host[State, Message, View, Caused]:
         )
         self.pump.drain()
 
-    def reconcile(self, subscriptions: Sequence[tea.Subscription[object]]) -> None:
+    def reconcile(self, subscriptions: Sequence[tea.Each[Message]]) -> None:
         self.running = subscriptions
         self.reconciled.append(subscriptions)
 
@@ -83,9 +83,7 @@ class FirstDoubled(tea.Machine[int | None, ask.Doubled, int | None, ask.Double])
         return message.doubled, ()
 
     @override
-    def subscriptions(
-        self, state: int | None
-    ) -> Sequence[tea.Subscription[ask.Doubled]]:
+    def subscriptions(self, state: int | None) -> Sequence[tea.Each[ask.Doubled]]:
         return (tea.Each(ask.Doubled),) if state is None else ()
 
     @override

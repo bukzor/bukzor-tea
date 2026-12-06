@@ -41,15 +41,17 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
                 return None
 
 
-def taken(subscription: Subscription[object]) -> tuple[Subscription[object], ...]:
+def taken(subscription: Subscription[object]) -> tuple[Each[object], ...]:
     """What `Sampling` holds for `subscription`: a `Sampled`'s source and the
-    class it is taken at, and any other as itself.
+    class it is taken at, and an `Each` as itself.
     """
     match subscription:
         case Sampled(source, at):
             return Each(source), Each(at)
+        case Each() as each:
+            return (each,)
         case _:
-            return (subscription,)
+            raise AssertionError(subscription)
 
 
 @dataclass(frozen=True)
@@ -157,9 +159,7 @@ class Sampling[State, Message, View, Caused = Never](
                 return state, sent
 
     @override
-    def subscriptions(
-        self, state: SamplingState[State]
-    ) -> Sequence[Subscription[object]]:
+    def subscriptions(self, state: SamplingState[State]) -> Sequence[Each[object]]:
         """The program's, each `Sampled` as its source and the class it is taken
         at, and the source of each event waiting; each once.
         """

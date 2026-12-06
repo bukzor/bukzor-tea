@@ -7,11 +7,12 @@ are the exception: `from tea import browser`. Inside `tea/`, in this order:
 
 - `tea/machine.py`: a machine, the one shape of a program and of its stateful
   parts, and what an event and a subscription are (a dataclass instance, and
-  one that matches events: `Each(Ask)`)
+  one that matches events: `Each(Ask)`); and a `Program`, a machine a host
+  runs as it is, which holds only `Each`
 - `tea/loop.py`: the loop's `step`
 - `tea/sampling.py`: `Sample`, a reading of a dense source taken at an event
   of another; `Sampled`, the subscription to them; and its meaning, the machine
-  `Sampling`
+  `Sampling`, a `Program` made of a machine that may hold `Sampled`
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`), and `replay`, which checks

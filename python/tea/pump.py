@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from typing import Never, final
 
 from .loop import UNSTARTED, Output, Unstarted, step
-from .machine import Machine, Subscription
+from .machine import Each, Program
 
 
 @final
@@ -23,16 +23,16 @@ class Pump[State, Message, View, Caused = Never]:
 
     def __init__(
         self,
-        program: Machine[State, Message, View, Caused],
+        program: Program[State, Message, View, Caused],
         interpret: Callable[[Caused], None],
-        reconcile_subscriptions: Callable[[Sequence[Subscription[object]]], None],
+        reconcile_subscriptions: Callable[[Sequence[Each[Message]]], None],
         reconcile_view: Callable[[View], None],
     ):
         self.program = program
         self.interpret = interpret
         self.reconcile_subscriptions = reconcile_subscriptions
         self.reconcile_view = reconcile_view
-        self.last_applied: Output[Caused, View] | None = None
+        self.last_applied: Output[Message, Caused, View] | None = None
         self.state: State | Unstarted = UNSTARTED
         self.queue: deque[object | None] = deque([None])  # None: the start
 
@@ -55,7 +55,7 @@ class Pump[State, Message, View, Caused = Never]:
             for caused in output.caused:
                 self.interpret(caused)
 
-    def reconcile(self, output: Output[Caused, View]) -> None:
+    def reconcile(self, output: Output[Message, Caused, View]) -> None:
         last = self.last_applied
         if last is None or tuple(last.subscriptions) != tuple(output.subscriptions):
             self.reconcile_subscriptions(output.subscriptions)

@@ -2,7 +2,9 @@
 `spec/README.md`, "A program". And what its events and subscriptions are.
 
 An event is a frozen dataclass instance. A subscription is a frozen dataclass
-that matches events: `Each(Ask)` matches each `Ask`.
+that matches events: `Each(Ask)` matches each `Ask`. A host serves `Each`; a
+machine may also hold a derived subscription (`Sampled`), which a machine
+around it serves.
 """
 
 from collections.abc import Sequence
@@ -64,3 +66,25 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     def view(self, state: State, /) -> View: ...
 
     def subscriptions(self, state: State, /) -> Sequence[Subscription[Message]]: ...
+
+
+# Not a base of `Machine`: a program written as a `Machine` would then hold, to
+# the checker, any subscription, whatever its own `subscriptions` says.
+class Holding[State, Message, View, Caused, Held: Subscription[object]](Protocol):
+    """A machine whose subscriptions are each a `Held`."""
+
+    def init(self) -> Next[State, Caused]: ...
+
+    def update(self, state: State, message: Message, /) -> Next[State, Caused]: ...
+
+    def view(self, state: State, /) -> View: ...
+
+    def subscriptions(self, state: State, /) -> Sequence[Held]: ...
+
+
+type Program[State, Message, View, Caused = Never] = Holding[
+    State, Message, View, Caused, Each[Message]
+]
+"""A machine a host runs as it is: each subscription it holds is an `Each`, which
+a host serves. One that holds a `Sampled` runs inside `Sampling`, which is one.
+"""

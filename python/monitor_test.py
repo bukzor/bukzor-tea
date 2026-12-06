@@ -6,7 +6,7 @@ from tea import browser, tea
 
 
 def records[State, Message, View, Caused](
-    program: tea.Machine[State, Message, View, Caused],
+    program: tea.Program[State, Message, View, Caused],
     events: Iterable[object],
     *names: str,
 ) -> list[tea.Record]:

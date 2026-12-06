@@ -65,7 +65,7 @@ class Asker(tea.Machine[int, Message, View, Caused]):
                 return total + doubled, ()
 
     @override
-    def subscriptions(self, total: int) -> Sequence[tea.Subscription[Message]]:
+    def subscriptions(self, total: int) -> Sequence[tea.Each[Message]]:
         return (tea.Each(Ask), tea.Each(Doubled))
 
     @override

@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
-from .machine import Machine, Subscription, held
+from .machine import Each, Program, held
 
 
 @final
@@ -20,17 +20,17 @@ UNSTARTED = Unstarted()
 
 
 @dataclass(frozen=True)
-class Output[Caused, View]:
+class Output[Message, Caused, View]:
     caused: Sequence[Caused]
-    subscriptions: Sequence[Subscription[object]]
+    subscriptions: Sequence[Each[Message]]
     view: View
 
 
 def step[State, Message, View, Caused = Never](
-    program: Machine[State, Message, View, Caused],
+    program: Program[State, Message, View, Caused],
     state: State | Unstarted,
     event: object | None,
-) -> tuple[State, Output[Caused, View]]:
+) -> tuple[State, Output[Message, Caused, View]]:
     """One call of the loop: an event in, or None to start the program; one
     output out. `state` is `UNSTARTED` before the first call, which starts the
     program.
