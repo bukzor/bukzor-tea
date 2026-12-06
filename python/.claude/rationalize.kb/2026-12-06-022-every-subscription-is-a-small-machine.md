@@ -44,6 +44,22 @@ is: a special case. Make it a general rule with no special case in it.
   021 tests is what joins them. The relation's test should now hold for any
   subscription the pump serves, stated once.
 
+The owner asked: "if part of a Machine is its subscriptions, and subscriptions
+are Machines... how do we avoid infinite regress there?" The coordinator's
+answer, [!DRAFT] 2026-12-06, to be made true in the types or refuted:
+
+- A small machine is not a `tea.Machine`. It is the bare thing the Lean kernel
+  calls a machine (a state, and a step from an input to a state and outputs),
+  with no view and no subscriptions of its own. Only a program has those.
+- What a small machine asks of its host is not a subscription but a
+  **source**: a class of events the host can give, a primitive, not a machine.
+  So a program holds subscriptions, a subscription names sources, and a
+  source names nothing. The types should make a regress unwritable, and the
+  word "machine" should not name both things where a program reads it.
+- `Each(Ask)` is then the identity over the source `Ask`, not a thing that
+  asks for itself. If unit 020's `Program` ("holds only `Each`") survives
+  unit 021, it is a candidate to be restated as "is handed sources".
+
 Questions the design must answer; settle each and record it under Decisions:
 
 1. **Where a small machine's state lives.** The reference must hold state for
