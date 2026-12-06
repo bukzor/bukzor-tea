@@ -91,6 +91,12 @@ Questions the design must answer; settle each and record it under Decisions:
    however many of its subscriptions give it (unit 020's rule). Say how that
    reads when each subscription gives independently.
 
+5. **`step` and the reference.** `tea.step` gives a program an event if a
+   subscription it holds matches; the generic reference does the same thing
+   through each subscription's mealy machine. If they are one rule, make them
+   one piece of code and say which name survives; if they are not, say what
+   differs.
+
 The goal is simpler, not smaller. The owner: "i don't know if 'smaller' is
 the right goal. often making things simpler means more, simpler pieces, which
 needs more lines". So judge the result by its pieces: each small machine
