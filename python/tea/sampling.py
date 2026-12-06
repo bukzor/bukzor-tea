@@ -127,15 +127,15 @@ class Sampling[State, Message, View, Caused = Never](
         return held
 
     def arrive(self, program_state: State, event: object) -> Sequence[object]:
-        """`event`, as itself for each subscription of the program's that matches
-        it, and as an event waiting for each `Sampled` taken at it.
+        """`event`, if a subscription of the program's matches it, and an event
+        waiting for each `Sampled` taken at it; each once, however many of the
+        program's subscriptions ask for it.
         """
         arrived: list[object] = []
         for s in self.program.subscriptions(program_state):
-            if s.match(event) is not None:
-                arrived.append(event)
-            elif (waiting := waiting_at(s, event)) is not None:
-                arrived.append(waiting)
+            arrival = event if s.match(event) is not None else waiting_at(s, event)
+            if arrival is not None and arrival not in arrived:
+                arrived.append(arrival)
         return arrived
 
     def give(

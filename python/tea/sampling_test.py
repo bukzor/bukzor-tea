@@ -54,6 +54,15 @@ class UntilPoked(Witness):
         return (tea.Each(Poke),) if Poke() in seen else super().subscriptions(seen)
 
 
+@dataclass(frozen=True)
+class Twice(Witness):
+    """A witness that holds each of its subscriptions twice."""
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[Message]]:
+        return (*super().subscriptions(seen), *super().subscriptions(seen))
+
+
 def time(ms: int) -> tea.Time:
     return tea.Time(tea.Instant(ms))
 
@@ -93,6 +102,16 @@ class DescribeSampling:
             tea.Sample(time(200), Tick(8)),
         )
         assert caused == (tea.Read(tea.Time), tea.Read(tea.Time))
+
+    def it_gives_an_event_once_however_many_of_its_subscriptions_match_it(self):
+        program = tea.Sampling(Twice())
+        state, caused = program.init()
+        for event in (Tick(7), Poke(), time(100), time(200)):
+            state, more = program.update(state, event)
+            caused = (*caused, *more)
+
+        assert program.view(state) == (tea.Sample(time(100), Tick(7)), Poke())
+        assert caused == (tea.Read(tea.Time),)
 
     def it_gives_an_event_only_if_the_program_holds_it_at_its_turn(self):
         program = tea.Sampling(UntilPoked())
