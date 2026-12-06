@@ -41,19 +41,6 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
                 return None
 
 
-def taken(subscription: Subscription[object]) -> tuple[Each[object], ...]:
-    """What `Sampling` holds for `subscription`: a `Sampled`'s source and the
-    class it is taken at, and an `Each` as itself.
-    """
-    match subscription:
-        case Sampled(source, at):
-            return Each(source), Each(at)
-        case Each() as each:
-            return (each,)
-        case _:
-            raise AssertionError(subscription)
-
-
 @dataclass(frozen=True)
 class Waiting:
     """An event, `at`, waiting for a reading of the dense source `source`."""
@@ -62,15 +49,41 @@ class Waiting:
     at: object
 
 
-def waiting_at(subscription: Subscription[object], event: object) -> Waiting | None:
-    """`event`, waiting for a reading, if `subscription` is a `Sampled` taken at
-    it.
+def arrivals(
+    subscriptions: Sequence[Subscription[object]], event: object
+) -> Sequence[object]:
+    """`event`, if one of `subscriptions` matches it, and an event waiting for a
+    reading for each `Sampled` among them taken at it; each once, however many
+    of them ask for it, in the order of the first that does.
     """
-    match subscription:
-        case Sampled(source, at) if isinstance(event, at):
-            return Waiting(source, event)
-        case _:
-            return None
+    arrived: list[object] = []
+    for s in subscriptions:
+        match s:
+            case _ if s.match(event) is not None:
+                arrival = event
+            case Sampled(source, at) if isinstance(event, at):
+                arrival = Waiting(source, event)
+            case _:
+                continue
+        if arrival not in arrived:
+            arrived.append(arrival)
+    return arrived
+
+
+def served(subscriptions: Sequence[Subscription[object]]) -> tuple[Each[object], ...]:
+    """What a host runs for `subscriptions`: each `Sampled` as its source and the
+    class it is taken at, and each `Each` as itself; each once.
+    """
+    each: list[Each[object]] = []
+    for s in subscriptions:
+        match s:
+            case Sampled(source, at):
+                each += (Each(source), Each(at))
+            case Each():
+                each.append(s)
+            case _:
+                raise AssertionError(s)
+    return tuple(dict.fromkeys(each))
 
 
 @dataclass(frozen=True)
@@ -112,7 +125,7 @@ class Sampling[State, Message, View, Caused = Never](
     def update(
         self, state: SamplingState[State], event: object
     ) -> Next[SamplingState[State], Caused | Read]:
-        arrived = self.arrive(state.program_state, event)
+        arrived = arrivals(self.program.subscriptions(state.program_state), event)
         held = (*self.take(state.held, event), *arrived)
         reads = [Read(a.source) for a in arrived if isinstance(a, Waiting)]
         return self.give(SamplingState(state.program_state, held), reads)
@@ -125,18 +138,6 @@ class Sampling[State, Message, View, Caused = Never](
             if isinstance(h, Waiting) and isinstance(reading, h.source):
                 return (*held[:i], Sample(reading, h.at), *held[i + 1 :])
         return held
-
-    def arrive(self, program_state: State, event: object) -> Sequence[object]:
-        """`event`, if a subscription of the program's matches it, and an event
-        waiting for each `Sampled` taken at it; each once, however many of the
-        program's subscriptions ask for it.
-        """
-        arrived: list[object] = []
-        for s in self.program.subscriptions(program_state):
-            arrival = event if s.match(event) is not None else waiting_at(s, event)
-            if arrival is not None and arrival not in arrived:
-                arrived.append(arrival)
-        return arrived
 
     def give(
         self, state: SamplingState[State], sent: Sequence[Caused | Read]
@@ -164,9 +165,8 @@ class Sampling[State, Message, View, Caused = Never](
         at, and the source of each event waiting; each once.
         """
         program_holds = self.program.subscriptions(state.program_state)
-        holds = (c for s in program_holds for c in taken(s))
         waited_on = (Each(h.source) for h in state.held if isinstance(h, Waiting))
-        return tuple(dict.fromkeys((*holds, *waited_on)))
+        return tuple(dict.fromkeys((*served(program_holds), *waited_on)))
 
     @override
     def view(self, state: SamplingState[State]) -> View:
