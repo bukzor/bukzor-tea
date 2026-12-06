@@ -14,6 +14,11 @@ from .loop import UNSTARTED as UNSTARTED
 from .loop import step as step
 from .machine import Machine as Machine
 from .machine import Next as Next
+from .monitor import Divergence as Divergence
+from .monitor import Monitor as Monitor
+from .monitor import Record as Record
+from .monitor import monitoring as monitoring
+from .monitor import replay as replay
 from .pump import Pump as Pump
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled
