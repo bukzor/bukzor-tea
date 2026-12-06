@@ -47,7 +47,10 @@ What `python/` must do. Code that none of these needs is deleted
 3. Hold the spec's two example programs, `ask.py` (commands and their
    outcomes) and `canvas.py` (parts with state, a level-input, subscriptions),
    each readable beside `spec/`.
-4. Replay every trace under `spec/*/traces/` and report the first divergence.
+4. Monitor any machine under a name, where machines are composed; write its
+   records as JSON lines and read them back; replay records against a
+   machine, naming each call it does not reproduce. (Unit 013's wording. The
+   traces under `spec/` wait for the formalization.)
 
 ## Done when
 
@@ -74,12 +77,15 @@ looked at the whole.
 - [x] [012](rationalize.kb/2026-12-06-012-a-command-only-causes.md): a command
       only causes; a result is an event of a subscription. The owner's
       proposal, endorsed by the coordinator; built before they said "go".
-- [ ] [013](rationalize.kb/2026-12-06-013-monitors.md): monitors, and the
+- [x] [013](rationalize.kb/2026-12-06-013-monitors.md): monitors, and the
       trace as a monitor's records.
 - [x] [014](rationalize.kb/2026-12-06-014-probe-an-event-is-its-own-class.md):
       a probe, in `trash/`: an event is an instance of its own class, and a
       subscription is the class.
-- [ ] 015: a review.
+- [ ] [015](rationalize.kb/2026-12-06-015-a-trace-names-no-module.md): a
+      trace names no module, and reading one imports nothing (013's reader
+      was `pickle` in all but name).
+- [ ] 016: a review.
 
 ## The owner's rulings, 2026-12-06
 
