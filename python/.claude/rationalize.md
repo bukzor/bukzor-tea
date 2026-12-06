@@ -152,6 +152,8 @@ Sensatim, except where quoted.
   formalizable) definition, yes. But only to that extent."
 - To "'every subscription is a small machine' makes `Each` and `Sampled` one
   kind in the formal layer": "yes, plan it."
+- "i don't know if 'smaller' is the right goal. often making things simpler
+  means more, simpler pieces, which needs more lines".
 
 ## For the owner
 

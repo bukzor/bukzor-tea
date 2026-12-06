@@ -71,10 +71,14 @@ Questions the design must answer; settle each and record it under Decisions:
    however many of its subscriptions give it (unit 020's rule). Say how that
    reads when each subscription gives independently.
 
-By the minimality rule the result should be smaller than what it replaces:
-`sampling.py` is the largest module in the library, for one program's clock.
-If the general form comes out larger than the special case, stop and report
-the two side by side; do not land it.
+The goal is simpler, not smaller. The owner: "i don't know if 'smaller' is
+the right goal. often making things simpler means more, simpler pieces, which
+needs more lines". So judge the result by its pieces: each small machine
+reads on its own, without the reference or the others; the reference reads
+without knowing any of them; and no piece holds a case for another's sake.
+Line count is not a criterion either way. Stop and report, without landing,
+only if the general form cannot be had without a special case left in the
+reference, or a piece cannot be understood alone.
 
 `ask.py` and `canvas.py` should not change, or should read better. Names are
 yours: settle them where programs and the reference's docstring read them.

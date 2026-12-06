@@ -88,6 +88,11 @@ needs is deleted, not kept for later. If you believe something unneeded today
 is clearly needed soon, do not keep it on your own warrant: name it in Open
 Questions as a proposed criterion.
 
+> [!@bukzor] 2026-12-06: "i don't know if 'smaller' is the right goal. often
+> making things simpler means more, simpler pieces, which needs more lines".
+> So minimality is about what each piece does, not the line count: nothing
+> useless, no special cases, each piece understood alone.
+
 ## Protocol
 
 1. Work from your handoff file and keep it current: **Steps** as checkboxes
