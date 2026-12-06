@@ -30,51 +30,75 @@ Final report says what the trace's JSON became.
 
 ## What the formalization needs to be told
 
-A sketch. Each line is a change in `python/` and what it touches.
+A sketch, rewritten 2026-12-06 to state the design as it stands after unit
+020, not the steps that led there. Each line is what the Python now says and
+what it touches. Units 021 to 024 of the plan are still to land; lines they
+will change say so.
 
-- [ ] A reply names the command it answers. No route, no `response_as`, no
-      message constructor carried as data. Touches: `Tea/Program.lean` (`Cmd.reply`,
-      `Route`, `onReply`), the ledger's REQ_RESP, ROUTE and DATA_PORTS, the
-      spec's "A program". (Units 002.)
-- [ ] An event names the subscription it came from. A subscription is typed by
-      the value its events carry; there are no message kinds, and no class is
-      written to a trace as a value. Touches: `Subs`/`Msg` in `Program`, the
-      ledger's SOURCES_NAMED, the spec's TODO on where messages come from.
-      (Unit 003.)
-- [ ] Every command is answered once, one with no outcome too. Touches: the
-      spec's rule that a reply to a command that wanted none is dropped, and
-      the laws and traces written for it.
-- [ ] No level-input. A machine is `init`, `update(state, message)`,
-      `view(state)`, `subscriptions(state)`. The tick with no message is only
-      the start. Touches: `Tea/Ports.lean` and `Program` (`Level`, `Option Msg`),
-      `Loop`, every law that carries `level`; the ledger's EDGE_LEVEL, SHAPE,
-      INIT_READS_WORLD, LEVEL_INPUT_ENCODING, D4_IS_LEVEL_INPUT, PART_NO_WORLD.
-      Level-outputs stay. (Unit 010; not yet ruled as final.)
-- [ ] A subscription is an object that says which events it matches (`Each`,
-      `Sampled`); an event is an instance of its own class, and what a program
-      causes is an event too. There is no command, reply or response.
+- [ ] There is one kind of thing a program meets: an event, an instance of
+      its own class. A program is given events and causes events. There is no
+      command, request, reply, response, route, tag or number, and no message
+      constructor carried as data. What a program causes only causes; if it
+      has a result, the result is one more event, given to the program only
+      if it holds a subscription that matches. Touches: `Tea/Program.lean`
+      (`Cmd.reply`, `Route`, `onReply`, `Subs`, `Msg`); the ledger's REQ_RESP,
+      ROUTE, DATA_PORTS, SOURCES_NAMED, NESTED_REPLY; the spec's "A program",
+      its rule for a reply nobody wanted, and the tag laws and traces written
+      for replies. (Units 002, 003, 012, 016.)
+- [ ] A program is given an event only if a subscription it holds matches it,
+      and is given it once however many match. The loop's state is the
+      program's state and nothing more: no record of what is unanswered.
+      Touches: `Tea/Loop.lean`, `LoopLaws.lean`. (Units 012, 016, 020.)
+- [ ] No level-input. A tea machine is `init`, `update(state, message)`,
+      `view(state)`, `subscriptions(state)`. Touches: `Tea/Ports.lean` and
+      `Program` (`Level`, `Option Msg`), `Loop`, every law that carries
+      `level`; the ledger's EDGE_LEVEL, SHAPE, INIT_READS_WORLD,
+      LEVEL_INPUT_ENCODING, D4_IS_LEVEL_INPUT, PART_NO_WORLD. Level-outputs
+      stay. A source too dense to be given event by event (the time) is
+      reached by a subscription, `Sampled`: a reading of it taken at an event
+      of another source. (Units 010, 011.) Unit 023 will change the start:
+      `init` gives only a state, and starting is an event.
+- [ ] A subscription is an object of the library's own, not a class and not a
+      name: `Each(Ask)`, each event of a class; `Sampled(Time, at=Frame)`,
+      which gives `Sample(reading, at)`. (Unit 019.) Unit 022 will state it
+      in the owner's terms: a subscription is a mealy machine over sources (a
+      source is a class of events a host can give, a primitive), and a
+      program is a tea machine, a mealy machine with a view and
+      subscriptions. A mealy machine holds no subscriptions, so there is no
+      regress.
 - [ ] Two layers and a relation between them, by the owner's ruling. The
-      formal layer: every subscription is a small machine (`Each` the trivial
-      one; `Sampled` as the Python's `Sampling` defines it), over a source
-      that may be dense. The fast layer: a host serves a subscription
+      formal layer: every subscription is a mealy machine (`Each` the
+      identity; `Sampled` as the Python's reference defines it), over a
+      source that may be dense. The fast layer: a host serves a subscription
       directly. Wanted: the equivalence, proven, of which the Python holds
       only a test (the program is given the same messages in the same order,
-      and shows the same views). A home in the kernel's term language
-      (`Mealy/Term.lean`, `Equiv.lean`, `Opt.lean`) is likely; the fit is
-      unverified.
+      and shows the same views), likely under a premise about the host (a
+      reading asked for is answered before any other event). A home in the
+      kernel's term language (`Mealy/Term.lean`, `Equiv.lean`, `Opt.lean`) is
+      likely; the fit is unverified. (Units 020 to 022, in flight.)
 - [ ] A monitor: a machine wrapped so that it also yields a record of each
-      call. Wants: the erasure law (a monitor changes nothing), and a
-      definition of a trace as a run's inputs paired with its outputs, valid
-      for a machine when replaying the inputs gives the outputs (the ledger's
-      CHECK_BY_REPLAY as a property). The spec's traces become the records of
-      the monitor on the program. Touches: `Tea/Trace.lean`, `TraceGen.lean`,
-      `TeaTrace.lean`, `Wire.lean`, `Data.lean`. (In flight.)
-- [ ] The trace's JSON, as each unit left it; every trace under
-      `spec/*/traces/` regenerated. Ten replay tests fail until then.
-- [ ] Small: the spec's `Reply(tag)` is the Python's `Response`; its pump rule 4
-      compares views by data equality where the Python uses `==`; the spec's
-      `level_out` key has no `level_in` beside it; module docstrings cite spec
-      sections still written in the `Dispatch` design.
+      call, `Record(monitor, function, arguments, result)`, and is otherwise
+      the machine it wraps. Wants: the erasure law (a monitor changes
+      nothing), and a definition of a trace as a run's inputs paired with its
+      outputs, valid for a machine when replaying the inputs gives the
+      outputs (the ledger's CHECK_BY_REPLAY as a property). The spec's traces
+      become the records of a monitor on the program. Touches:
+      `Tea/Trace.lean`, `TraceGen.lean`, `TeaTrace.lean`, `Wire.lean`,
+      `Data.lean`. (Units 013, 015.)
+- [ ] The trace's JSON. A dataclass instance is written under its class's
+      bare name; a class held as a value is written as that name; reading
+      builds only what the caller's vocabulary holds, and imports nothing by
+      name. A subscription: `{"Each": {"source": "Ask"}}`. Every trace under
+      `spec/*/traces/` is in the old format and is regenerated; the Python no
+      longer reads them, and its old replay tests are deleted, not failing.
+      (Units 013, 015, 019.)
+- [ ] The pump reconciles subscriptions before it performs what was caused,
+      so that the result of a cause finds its subscription held. The spec's
+      rule numbers are kept, their order swapped; whether the spec allows
+      either order is the agent's reading, unchecked. (Units 012, 018.)
+- [ ] Small: the spec's `level_out` key has no `level_in` beside it now; the
+      spec's prose and section names are still in the vocabulary this list
+      removes.
 - [ ] The TypeScript binding follows the same reference.
 
 ## Ideas
@@ -92,15 +116,16 @@ Not committed; for the formalization to take or leave.
 
 ## Open Questions
 
-Unruled in the Python, so not yet anything to formalize:
+Unsettled in the Python, so not yet anything to formalize:
 
-- Whether the host answers with the reply itself, so that tags, `Response` and
-  the loop's record of unanswered commands go (and the Lean's tag laws with them).
-- What starts a program, now that the only tick with no message is the first.
-- `step` passes on an event from a subscription no longer held, though it
-  drops a response nobody is owed.
+- What the fast pump and the reference became, and the premise their relation
+  needs (units 021, 022).
+- Whether a host module is one kind, given what was caused and giving events
+  (unit 024, unruled).
+- The plan's "For the owner" items, each vetoable.
 
 ## Success Criteria
 
 - [ ] The coordinator has this list and has turned it into units of its own.
-- [ ] The replay tests pass against regenerated traces.
+- [ ] The traces under `spec/*/traces/` are regenerated, and a replay of each
+      against the Python passes.
