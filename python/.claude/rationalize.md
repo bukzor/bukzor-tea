@@ -76,7 +76,7 @@ looked at the whole.
       proposal, endorsed by the coordinator; built before they said "go".
 - [ ] [013](rationalize.kb/2026-12-06-013-monitors.md): monitors, and the
       trace as a monitor's records.
-- [ ] [014](rationalize.kb/2026-12-06-014-probe-an-event-is-its-own-class.md):
+- [x] [014](rationalize.kb/2026-12-06-014-probe-an-event-is-its-own-class.md):
       a probe, in `trash/`: an event is an instance of its own class, and a
       subscription is the class.
 - [ ] 015: a review.
