@@ -1,7 +1,9 @@
 import ask
 from tea import tea
+from tea.monitor import Record, replay
 from tea.monitor_test import records
 from tea.pump_test import Give, Host
+from tea.wire import vocabulary
 
 
 def asks(caused: ask.Caused, give: Give) -> None:
@@ -17,7 +19,7 @@ def asks(caused: ask.Caused, give: Give) -> None:
 
 ASKS = (None, ask.Ask(5), ask.Doubled(5, 10))
 
-ASKER_KNOWN = tea.vocabulary(ask, tea)
+ASKER_KNOWN = vocabulary(ask, tea)
 """What a trace of the asker may hold: the dataclasses of these modules."""
 
 
@@ -46,7 +48,7 @@ class DescribeAsker:
 
     def it_reproduces_its_trace_read_back_from_json_lines(self):
         lines = [r.as_json() for r in records(ask.ASKER, ASKS, "asker")]
-        trace = [tea.Record.from_json(line, ASKER_KNOWN) for line in lines]
+        trace = [Record.from_json(line, ASKER_KNOWN) for line in lines]
 
         assert {r.function for r in trace} == {
             "init",
@@ -54,4 +56,4 @@ class DescribeAsker:
             "view",
             "subscriptions",
         }
-        assert list(tea.replay(ask.ASKER, trace)) == []
+        assert list(replay(ask.ASKER, trace)) == []

@@ -2,9 +2,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
-from tea import tea
-from tea.machine_test import Poke, Tick
-from tea.sampling_test import TimeAtTick, time
+from .host import Time
+from .loop import UNSTARTED, step
+from .machine import Each, Machine, Next, Subscription
+from .machine_test import Poke, Tick
+from .reference import Reference
+from .sampling import Sample, Sampled
+from .sampling_test import TimeAtTick, time
 
 type Message = TimeAtTick | Poke
 
@@ -18,22 +22,22 @@ type Seen = tuple[Message, ...]
 
 
 @dataclass(frozen=True)
-class Witness(tea.Machine[Seen, Message, Seen]):
+class Witness(Machine[Seen, Message, Seen]):
     """It sees the time at each tick, and each poke. Its view is every message
     it was given, in order.
     """
 
     @override
-    def init(self) -> tea.Next[Seen]:
+    def init(self) -> Next[Seen]:
         return (), ()
 
     @override
-    def update(self, seen: Seen, message: Message) -> tea.Next[Seen]:
+    def update(self, seen: Seen, message: Message) -> Next[Seen]:
         return (*seen, message), ()
 
     @override
-    def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[Message]]:
-        return (tea.Sampled(tea.Time, at=Tick), tea.Each(Poke))
+    def subscriptions(self, seen: Seen) -> Sequence[Subscription[Message]]:
+        return (Sampled(Time, at=Tick), Each(Poke))
 
     @override
     def view(self, seen: Seen) -> Seen:
@@ -45,8 +49,8 @@ class UntilPoked(Witness):
     """A witness that holds the time at each tick only until it is poked."""
 
     @override
-    def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[Message]]:
-        return (tea.Each(Poke),) if Poke() in seen else super().subscriptions(seen)
+    def subscriptions(self, seen: Seen) -> Sequence[Subscription[Message]]:
+        return (Each(Poke),) if Poke() in seen else super().subscriptions(seen)
 
 
 @dataclass(frozen=True)
@@ -56,30 +60,30 @@ class Twice(Witness):
     """
 
     @override
-    def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[Message]]:
+    def subscriptions(self, seen: Seen) -> Sequence[Subscription[Message]]:
         holds = super().subscriptions(seen)
-        return (*holds, *holds, tea.Sampled[tea.Time, Tick](tea.Time, at=Tock))
+        return (*holds, *holds, Sampled[Time, Tick](Time, at=Tock))
 
 
 class DescribeReference:
     def it_holds_each_source_its_subscriptions_name(self):
-        program = tea.Reference(Witness())
+        program = Reference(Witness())
         state, _ = program.init()
 
         assert program.subscriptions(state) == (
-            tea.Each(tea.Time),
-            tea.Each(Tick),
-            tea.Each(Poke),
+            Each(Time),
+            Each(Tick),
+            Each(Poke),
         )
 
     def it_gives_what_its_subscriptions_give_each_once_in_order(self):
-        program = tea.Reference(Twice())
-        state, _ = tea.step(program, tea.UNSTARTED, None)
+        program = Reference(Twice())
+        state, _ = step(program, UNSTARTED, None)
         for event in (time(100), Tick(7), Poke(), time(200), Tock(8)):
-            state, _ = tea.step(program, state, event)
+            state, _ = step(program, state, event)
 
         assert program.view(state) == (
-            tea.Sample(time(100), Tick(7)),
+            Sample(time(100), Tick(7)),
             Poke(),
-            tea.Sample(time(200), Tock(8)),
+            Sample(time(200), Tock(8)),
         )

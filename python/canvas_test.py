@@ -4,8 +4,10 @@ import pytest
 
 import canvas
 from tea import browser, tea
+from tea.monitor import Divergence, Record, replay
 from tea.monitor_test import records
 from tea.pump_test import Given, Script, as_written_and_reference, run
+from tea.wire import vocabulary
 
 
 def key(name: str) -> browser.KeyDown:
@@ -36,10 +38,10 @@ RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 
-CANVAS_KNOWN = tea.vocabulary(canvas, browser, tea)
+CANVAS_KNOWN = vocabulary(canvas, browser, tea)
 """What a trace of the canvas may hold: the dataclasses of these modules."""
 
-STEPPED = tea.Record(
+STEPPED = Record(
     "clock",
     "update",
     (
@@ -89,7 +91,7 @@ class DescribeCanvas:
 
     def it_reproduces_its_trace_read_back_from_json_lines(self):
         lines = [r.as_json() for r in records(canvas.CANVAS, RUN_THEN_STEP, "canvas")]
-        trace = [tea.Record.from_json(line, CANVAS_KNOWN) for line in lines]
+        trace = [Record.from_json(line, CANVAS_KNOWN) for line in lines]
 
         assert {r.function for r in trace} == {
             "init",
@@ -97,12 +99,12 @@ class DescribeCanvas:
             "view",
             "subscriptions",
         }
-        assert list(tea.replay(canvas.CANVAS, trace)) == []
+        assert list(replay(canvas.CANVAS, trace)) == []
 
     def it_monitors_its_clock_apart_and_the_clock_replays_alone(self):
         trace = records(canvas.CANVAS, RUN_THEN_STEP, "clock")
 
-        assert list(tea.replay(canvas.Clock(step_ms=canvas.Duration(16)), trace)) == []
-        assert list(tea.replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)) == [
-            tea.Divergence(STEPPED, (canvas.Paused(canvas.Duration(37)), ()))
+        assert list(replay(canvas.Clock(step_ms=canvas.Duration(16)), trace)) == []
+        assert list(replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)) == [
+            Divergence(STEPPED, (canvas.Paused(canvas.Duration(37)), ()))
         ]

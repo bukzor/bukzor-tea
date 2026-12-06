@@ -4,7 +4,9 @@ from types import ModuleType
 
 import pytest
 
-from tea import tea, wire
+from . import wire
+from .host import Time
+from .sampling import Sampled
 
 
 class DescribeSame:
@@ -20,7 +22,7 @@ class Point:
 
 class DescribeEncode:
     def it_writes_a_class_as_its_bare_name(self):
-        assert wire.encode(tea.Sampled(tea.Time, at=Point)) == {
+        assert wire.encode(Sampled(Time, at=Point)) == {
             "Sampled": {"source": "Time", "at": "Point"}
         }
 

@@ -1,29 +1,31 @@
-from tea import tea
-from tea.machine_test import Poke, Tick
+from .host import Instant, Time
+from .machine import Mealy
+from .machine_test import Poke, Tick
+from .sampling import Sample, Sampled
 
-type TimeAtTick = tea.Sample[tea.Time, Tick]
+type TimeAtTick = Sample[Time, Tick]
 
 
-def time(ms: int) -> tea.Time:
-    return tea.Time(tea.Instant(ms))
+def time(ms: int) -> Time:
+    return Time(Instant(ms))
 
 
 class DescribeSampled:
     def it_matches_a_sample_of_its_source_taken_at_its_class_only(self):
-        at_tick = tea.Sample(time(1), Tick(7))
+        at_tick = Sample(time(1), Tick(7))
 
-        assert tea.Sampled(tea.Time, at=Tick).match(at_tick) == at_tick
-        assert tea.Sampled(tea.Time, at=Poke).match(at_tick) is None
-        assert tea.Sampled(Poke, at=Tick).match(at_tick) is None
+        assert Sampled(Time, at=Tick).match(at_tick) == at_tick
+        assert Sampled(Time, at=Poke).match(at_tick) is None
+        assert Sampled(Poke, at=Tick).match(at_tick) is None
 
     def it_gives_the_latest_reading_at_each_event_it_is_taken_at(self):
-        machine: tea.Mealy[TimeAtTick] = tea.Sampled(tea.Time, at=Tick)
+        machine: Mealy[TimeAtTick] = Sampled(Time, at=Tick)
         given: list[TimeAtTick] = []
         for event in (Tick(6), time(100), time(150), Tick(7), Poke(), Tick(8)):
             machine, more = machine.step(event)
             given += more
 
         assert given == [
-            tea.Sample(time(150), Tick(7)),
-            tea.Sample(time(150), Tick(8)),
+            Sample(time(150), Tick(7)),
+            Sample(time(150), Tick(8)),
         ]

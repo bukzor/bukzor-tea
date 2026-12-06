@@ -4,10 +4,15 @@ from typing import final, override
 
 import pytest
 
-from tea import tea
-from tea.machine_test import Poke, Tick
-from tea.reference_test import Tock, Twice, UntilPoked, Witness
-from tea.sampling_test import time
+from .host import Instant, Read, Time
+from .machine import Each, Machine, Next, Source, Subscription
+from .machine_test import Poke, Tick
+from .monitor import Monitor, Record, monitoring
+from .pump import Pump
+from .reference import Reference
+from .reference_test import Tock, Twice, UntilPoked, Witness
+from .sampling import Sample, Sampled
+from .sampling_test import time
 
 type Give = Callable[[object], None]
 """A source gives an event: the pump is given it, if the program holds its class."""
@@ -27,15 +32,15 @@ class Host[State, Message, View, Caused]:
 
     def __init__(
         self,
-        program: tea.Machine[State, Message, View, Caused],
+        program: Machine[State, Message, View, Caused],
         perform: Callable[[Caused, Give], None],
     ):
-        self.now = tea.Instant(0)
+        self.now = Instant(0)
         self.perform = perform
-        self.running: Sequence[tea.Source] = ()
-        self.reconciled: list[Sequence[tea.Source]] = []
+        self.running: Sequence[Source] = ()
+        self.reconciled: list[Sequence[Source]] = []
         self.drawn: list[View] = []
-        self.pump = tea.Pump(
+        self.pump = Pump(
             program,
             interpret=self.interpret,
             reconcile_sources=self.reconcile,
@@ -43,20 +48,20 @@ class Host[State, Message, View, Caused]:
         )
         self.pump.drain()
 
-    def interpret(self, caused: Caused | tea.Read) -> None:
+    def interpret(self, caused: Caused | Read) -> None:
         match caused:
-            case tea.Read(source):
-                assert source is tea.Time, source
-                self.pump.append(tea.Time(self.now))
+            case Read(source):
+                assert source is Time, source
+                self.pump.append(Time(self.now))
             case _:
                 self.perform(caused, self.give)
 
-    def reconcile(self, sources: Sequence[tea.Source]) -> None:
+    def reconcile(self, sources: Sequence[Source]) -> None:
         self.running = sources
         self.reconciled.append(sources)
 
     def give(self, event: object) -> None:
-        self.pump.append(tea.Time(self.now))
+        self.pump.append(Time(self.now))
         if isinstance(event, tuple(self.running)):
             self.pump.append(event)
 
@@ -90,22 +95,22 @@ def doubles(caused: Double, give: Give) -> None:
 
 
 @dataclass(frozen=True)
-class Switch(tea.Machine[bool, Poke | Tick, bool]):
+class Switch(Machine[bool, Poke | Tick, bool]):
     """Each poke turns it on or off. It holds ticks only while it is on, and they
     change nothing. Its view is whether it is on.
     """
 
     @override
-    def init(self) -> tea.Next[bool]:
+    def init(self) -> Next[bool]:
         return False, ()
 
     @override
-    def update(self, on: bool, message: Poke | Tick) -> tea.Next[bool]:
+    def update(self, on: bool, message: Poke | Tick) -> Next[bool]:
         return (not on if isinstance(message, Poke) else on), ()
 
     @override
-    def subscriptions(self, on: bool) -> Sequence[tea.Each[Poke | Tick]]:
-        return (tea.Each(Poke), tea.Each(Tick)) if on else (tea.Each(Poke),)
+    def subscriptions(self, on: bool) -> Sequence[Each[Poke | Tick]]:
+        return (Each(Poke), Each(Tick)) if on else (Each(Poke),)
 
     @override
     def view(self, on: bool) -> bool:
@@ -113,7 +118,7 @@ class Switch(tea.Machine[bool, Poke | Tick, bool]):
 
 
 @dataclass(frozen=True)
-class FirstDoubled(tea.Machine[int | None, Doubled, int | None, Double]):
+class FirstDoubled(Machine[int | None, Doubled, int | None, Double]):
     """It causes each of `ns` to be doubled at the start, and keeps the first
     doubled. It holds `Doubled` only until then.
     """
@@ -121,50 +126,46 @@ class FirstDoubled(tea.Machine[int | None, Doubled, int | None, Double]):
     ns: tuple[int, ...]
 
     @override
-    def init(self) -> tea.Next[int | None, Double]:
+    def init(self) -> Next[int | None, Double]:
         return None, tuple(Double(n) for n in self.ns)
 
     @override
-    def update(
-        self, state: int | None, message: Doubled
-    ) -> tea.Next[int | None, Double]:
+    def update(self, state: int | None, message: Doubled) -> Next[int | None, Double]:
         return message.doubled, ()
 
     @override
-    def subscriptions(self, state: int | None) -> Sequence[tea.Each[Doubled]]:
-        return (tea.Each(Doubled),) if state is None else ()
+    def subscriptions(self, state: int | None) -> Sequence[Each[Doubled]]:
+        return (Each(Doubled),) if state is None else ()
 
     @override
     def view(self, state: int | None) -> int | None:
         return state
 
 
-type PokedMessage = tea.Sample[tea.Time, Tick] | tea.Sample[tea.Time, Poke] | Poke
+type PokedMessage = Sample[Time, Tick] | Sample[Time, Poke] | Poke
 type PokedSeen = tuple[PokedMessage, ...]
 
 
 @dataclass(frozen=True)
-class TimesPokesOnceTicked(tea.Machine[PokedSeen, PokedMessage, PokedSeen]):
+class TimesPokesOnceTicked(Machine[PokedSeen, PokedMessage, PokedSeen]):
     """It holds each poke, and the time at each tick; from its first message to
     its second poke, the time at each poke too. Its view is every message it
     was given.
     """
 
     @override
-    def init(self) -> tea.Next[PokedSeen]:
+    def init(self) -> Next[PokedSeen]:
         return (), ()
 
     @override
-    def update(self, seen: PokedSeen, message: PokedMessage) -> tea.Next[PokedSeen]:
+    def update(self, seen: PokedSeen, message: PokedMessage) -> Next[PokedSeen]:
         return (*seen, message), ()
 
     @override
-    def subscriptions(
-        self, seen: PokedSeen
-    ) -> Sequence[tea.Subscription[PokedMessage]]:
-        holds = (tea.Sampled(tea.Time, at=Tick), tea.Each(Poke))
+    def subscriptions(self, seen: PokedSeen) -> Sequence[Subscription[PokedMessage]]:
+        holds = (Sampled(Time, at=Tick), Each(Poke))
         if seen and seen.count(Poke()) < 2:
-            return (*holds, tea.Sampled(tea.Time, at=Poke))
+            return (*holds, Sampled(Time, at=Poke))
         else:
             return holds
 
@@ -173,26 +174,26 @@ class TimesPokesOnceTicked(tea.Machine[PokedSeen, PokedMessage, PokedSeen]):
         return seen
 
 
-type DoublingMessage = tea.Sample[tea.Time, Tick] | Poke | Doubled
+type DoublingMessage = Sample[Time, Tick] | Poke | Doubled
 type DoublingSeen = tuple[DoublingMessage, ...]
 
 
 @dataclass(frozen=True)
-class DoublesAtTick(tea.Machine[DoublingSeen, DoublingMessage, DoublingSeen, Double]):
+class DoublesAtTick(Machine[DoublingSeen, DoublingMessage, DoublingSeen, Double]):
     """At the time at each tick it causes the tick's number to be doubled; once
     poked, it holds each doubled. Its view is every message it was given.
     """
 
     @override
-    def init(self) -> tea.Next[DoublingSeen, Double]:
+    def init(self) -> Next[DoublingSeen, Double]:
         return (), ()
 
     @override
     def update(
         self, seen: DoublingSeen, message: DoublingMessage
-    ) -> tea.Next[DoublingSeen, Double]:
+    ) -> Next[DoublingSeen, Double]:
         match message:
-            case tea.Sample(_, Tick(n)):
+            case Sample(_, Tick(n)):
                 return (*seen, message), (Double(n),)
             case _:
                 return (*seen, message), ()
@@ -200,9 +201,9 @@ class DoublesAtTick(tea.Machine[DoublingSeen, DoublingMessage, DoublingSeen, Dou
     @override
     def subscriptions(
         self, seen: DoublingSeen
-    ) -> Sequence[tea.Subscription[DoublingMessage]]:
-        holds = (tea.Sampled(tea.Time, at=Tick), tea.Each(Poke))
-        return (*holds, tea.Each(Doubled)) if Poke() in seen else holds
+    ) -> Sequence[Subscription[DoublingMessage]]:
+        holds = (Sampled(Time, at=Tick), Each(Poke))
+        return (*holds, Each(Doubled)) if Poke() in seen else holds
 
     @override
     def view(self, seen: DoublingSeen) -> DoublingSeen:
@@ -214,23 +215,23 @@ type Script = Sequence[tuple[int, Sequence[object]]]
 
 
 def run[State, Message, View](
-    program: tea.Machine[State, Message, View, Double], script: Script
+    program: Machine[State, Message, View, Double], script: Script
 ) -> Host[State, Message, View, Double]:
     """A host that has run `program` through `script`, its clock reading each
     moment's time.
     """
     host = Host(program, perform=doubles)
     for at, events in script:
-        host.now = tea.Instant(at)
+        host.now = Instant(at)
         host.happen(*events)
     return host
 
 
-type Given = tuple[list[tea.Record], object]
+type Given = tuple[list[Record], object]
 
 
 def given[State, Message, View](
-    program: tea.Machine[State, Message, View, Double], script: Script
+    program: Machine[State, Message, View, Double], script: Script
 ) -> Given:
     """Each call of `update` of the machine monitored as "given", while `program`
     runs through `script`: the state it is given each message in, and what
@@ -239,20 +240,20 @@ def given[State, Message, View](
     Not every view drawn: the reference gives several messages at one event, and
     the host draws only the last of them.
     """
-    records: list[tea.Record] = []
-    with tea.monitoring("given", into=records.append):
+    records: list[Record] = []
+    with monitoring("given", into=records.append):
         host = run(program, script)
     return [r for r in records if r.function == "update"], host.drawn[-1]
 
 
 def as_written_and_reference[State, Message, View](
-    program: tea.Machine[State, Message, View, Double], script: Script
+    program: Machine[State, Message, View, Double], script: Script
 ) -> tuple[Given, Given]:
     """What `program` is given, run through `script` as it is written, and as
     its reference.
     """
-    monitored = tea.Monitor("given", program)
-    return given(monitored, script), given(tea.Reference(monitored), script)
+    monitored = Monitor("given", program)
+    return given(monitored, script), given(Reference(monitored), script)
 
 
 TICKS_AND_POKES_TOGETHER: Script = (
@@ -289,8 +290,8 @@ class DescribePump:
         # Each doubled is a later event, behind the second tick.
         assert host.drawn[-1] == (
             Poke(),
-            tea.Sample(time(0), Tick(7)),
-            tea.Sample(time(0), Tick(8)),
+            Sample(time(0), Tick(7)),
+            Sample(time(0), Tick(8)),
             Doubled(7, 14),
             Doubled(8, 16),
         )
