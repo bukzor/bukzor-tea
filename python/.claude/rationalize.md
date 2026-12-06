@@ -154,6 +154,9 @@ Sensatim, except where quoted.
   kind in the formal layer": "yes, plan it."
 - "i don't know if 'smaller' is the right goal. often making things simpler
   means more, simpler pieces, which needs more lines".
+- Terms: a "mealy machine" (a state and a step; what a subscription is) versus
+  a "tea machine" (that, with a view and subscriptions; what a program is):
+  "i'd term those 'mealy machine' versus 'tea machine'".
 
 ## For the owner
 
