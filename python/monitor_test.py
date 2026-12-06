@@ -6,7 +6,7 @@ from tea import browser, tea
 
 
 def records[State, Message, View, Caused](
-    program: tea.Program[State, Message, View, Caused],
+    program: tea.Machine[State, Message, View, Caused],
     events: Iterable[object],
     *names: str,
 ) -> list[tea.Record]:
@@ -23,12 +23,9 @@ ASKS = (None, ask.Ask(5), ask.Doubled(5, 10))
 
 RUN_THEN_STEP = (
     None,
-    browser.KeyDown(browser.Key("r")),
-    tea.Time(tea.Instant(5000)),
-    browser.Frame(),
-    tea.Time(tea.Instant(5016)),
-    browser.KeyDown(browser.Key(".")),
-    tea.Time(tea.Instant(5020)),
+    tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
+    tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame()),
+    tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 
 ASKER_KNOWN = tea.vocabulary(ask, tea)
@@ -88,7 +85,7 @@ class DescribeReplay:
             "view",
             "subscriptions",
         }
-        assert list(tea.replay(canvas.CANVAS.program, trace)) == []
+        assert list(tea.replay(canvas.CANVAS, trace)) == []
 
     def it_replays_the_clock_alone_and_names_the_one_call_it_does_not_reproduce(
         self,

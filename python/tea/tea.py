@@ -11,7 +11,6 @@ from .loop import step as step
 from .machine import Each as Each
 from .machine import Machine as Machine
 from .machine import Next as Next
-from .machine import Program as Program
 from .machine import Subscription as Subscription
 from .machine import held as held
 from .monitor import Divergence as Divergence

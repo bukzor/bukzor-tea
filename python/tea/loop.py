@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
-from .machine import Each, Program, held
+from .machine import Machine, Subscription, held
 
 
 @final
@@ -22,12 +22,12 @@ UNSTARTED = Unstarted()
 @dataclass(frozen=True)
 class Output[Message, Caused, View]:
     caused: Sequence[Caused]
-    subscriptions: Sequence[Each[Message]]
+    subscriptions: Sequence[Subscription[Message]]
     view: View
 
 
 def step[State, Message, View, Caused = Never](
-    program: Program[State, Message, View, Caused],
+    program: Machine[State, Message, View, Caused],
     state: State | Unstarted,
     event: object | None,
 ) -> tuple[State, Output[Message, Caused, View]]:

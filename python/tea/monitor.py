@@ -9,7 +9,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Literal, TypeIs, override
 
-from .machine import Holding, Machine, Next, Subscription
+from .machine import Machine, Next, Subscription
 from .wire import Vocabulary, decode, encode, is_mapping, is_sequence, same
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
@@ -85,16 +85,14 @@ def monitoring(*names: str, into: Sink) -> Generator[None]:
 
 
 @dataclass(frozen=True)
-class Monitor[State, Message, View, Caused, Held: Subscription[object]](
-    Holding[State, Message, View, Caused, Held]
-):
+class Monitor[State, Message, View, Caused](Machine[State, Message, View, Caused]):
     """`machine`, unchanged, under the name `name`. While `name` is monitored,
     each call of it is written to the sink as a record. That write is its one
     side effect: it changes no result.
     """
 
     name: str
-    machine: Holding[State, Message, View, Caused, Held]
+    machine: Machine[State, Message, View, Caused]
 
     @override
     def init(self) -> Next[State, Caused]:
@@ -111,7 +109,7 @@ class Monitor[State, Message, View, Caused, Held: Subscription[object]](
         return self.record("view", (state,), self.machine.view(state))
 
     @override
-    def subscriptions(self, state: State) -> Sequence[Held]:
+    def subscriptions(self, state: State) -> Sequence[Subscription[Message]]:
         return self.record("subscriptions", (state,), self.machine.subscriptions(state))
 
     def record[Result](

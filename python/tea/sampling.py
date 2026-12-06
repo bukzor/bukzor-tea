@@ -100,7 +100,8 @@ class Sampling[State, Message, View, Caused = Never](
     Machine[SamplingState[State], object, View, Caused | Read]
 ):
     """`program`, its `Sampled` subscriptions taken by a machine that needs no
-    help from its host: the meaning of `Sampled`.
+    help from its host: the meaning of `Sampled`. A program is run as it is
+    written; this is the reference the pump is held to.
 
     For each `Sampled(source, at)` the program holds, it holds each event of
     `source` and of `at`, and at each event of `at` it causes `Read(source)`. A
