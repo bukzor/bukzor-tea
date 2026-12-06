@@ -1,4 +1,5 @@
-"""The pausable shader canvas, edges only; a resume waits for the next frame.
+"""The pausable shader canvas. It reads the time at each key-down, and at each
+frame while it runs.
 
 Only the clock and the help hold state, so only they are machines. The keymap
 and the shader are a function and a record.
@@ -31,9 +32,12 @@ BINDINGS: Bindings = (
     Binding(browser.Key("?"), "help", "this help"),
 )
 
-type Frame = tea.Event[browser.Frames, tea.Instant]
-type Message = tea.Event[browser.KeyDowns, browser.Key] | Frame
-"""A key went down, or a frame came."""
+type TimeAt[Value] = tea.Event[
+    tea.Sampled[tea.Instant, Value], tea.Sample[tea.Instant, Value]
+]
+"""The time, read at an event that gave a `Value`."""
+type Message = TimeAt[browser.Key] | TimeAt[None]
+"""The time at a key-down, or at a frame."""
 
 
 # 1. The keymap: a raw key-down becomes an action, or nothing.
@@ -49,16 +53,20 @@ class Paused:
 
 @dataclass(frozen=True)
 class Running:
-    shows: Duration  # the time it reads
-    last_frame: tea.Instant | None  # None until the first frame since it ran
+    origin: tea.Instant  # the world's time at which it read zero
+    shows: Duration  # the time it read at the latest reading
 
 
 type ClockState = Paused | Running
 
 
 @dataclass(frozen=True)
-class Clock(tea.Machine[ClockState, Action | Frame, Duration]):
-    """Its messages are actions and frames; its view the time it reads."""
+class Clock(
+    tea.Machine[ClockState, tea.Sample[tea.Instant, Action] | TimeAt[None], Duration]
+):
+    """Its messages are the time at an action, and the time at a frame; its view
+    the time it reads.
+    """
 
     step_ms: Duration  # how far "step" moves it
 
@@ -68,19 +76,19 @@ class Clock(tea.Machine[ClockState, Action | Frame, Duration]):
 
     @override
     def update(
-        self, state: ClockState, message: Action | Frame
+        self, state: ClockState, message: tea.Sample[tea.Instant, Action] | TimeAt[None]
     ) -> tea.Next[ClockState]:
         match message, state:
-            case "toggle", Running(shows):
-                return Paused(shows), ()
-            case (("toggle" | "resume"), Paused(shows)):
-                return Running(shows, last_frame=None), ()
-            case "step", _:
-                return Paused(Duration(state.shows + self.step_ms)), ()
-            case tea.Event(browser.Frames(), now), Running(shows, None):
-                return Running(shows, last_frame=now), ()
-            case tea.Event(browser.Frames(), now), Running(shows, int(last)):
-                return Running(Duration(shows + now - last), last_frame=now), ()
+            case tea.Sample(now, "toggle"), Running(origin):
+                return Paused(Duration(now - origin)), ()
+            case tea.Sample(now, "toggle" | "resume"), Paused(shows):
+                return Running(tea.Instant(now - shows), shows), ()
+            case tea.Sample(now, "step"), Running(origin):
+                return Paused(Duration(now - origin + self.step_ms)), ()
+            case tea.Sample(_, "step"), Paused(shows):
+                return Paused(Duration(shows + self.step_ms)), ()
+            case tea.Event(_, tea.Sample(now)), Running(origin):  # a frame
+                return Running(origin, Duration(now - origin)), ()
             case _:
                 return state, ()
 
@@ -89,9 +97,14 @@ class Clock(tea.Machine[ClockState, Action | Frame, Duration]):
         return state.shows
 
     @override
-    def subscriptions(self, state: ClockState) -> Sequence[browser.Frames]:
-        """While it runs, a frame for each one drawn."""
-        return (browser.Frames(),) if isinstance(state, Running) else ()
+    def subscriptions(
+        self, state: ClockState
+    ) -> Sequence[tea.Sampled[tea.Instant, None]]:
+        """While it runs, the time at each frame."""
+        if isinstance(state, Running):
+            return (tea.Sampled(tea.Now(), at=browser.Frames()),)
+        else:
+            return ()
 
 
 # 3. The shader: it is given a time, and has never heard of pausing.
@@ -166,23 +179,28 @@ class Canvas(tea.Machine[State, Message, View]):
     @override
     def update(self, state: State, msg: Message) -> tea.Next[State]:
         match msg:
-            case tea.Event(browser.KeyDowns(), key):
-                action = keymap(self.help.bindings, key)
-            case tea.Event(browser.Frames()):
+            case tea.Event(tea.Sampled(tea.Now(), at=browser.Frames())):
                 clock, clock_out = self.clock.update(state.clock, msg)
                 return replace(state, clock=clock), clock_out
+            case tea.Event(
+                tea.Sampled(tea.Now(), at=browser.KeyDowns()),
+                tea.Sample(now, at=key),
+            ):
+                action = keymap(self.help.bindings, key)
+            case _:
+                raise AssertionError(msg)
         if action is None:
             return state, ()
         else:
-            clock, clock_out = self.clock.update(state.clock, action)
+            clock, clock_out = self.clock.update(state.clock, tea.Sample(now, action))
             help, help_out = self.help.update(state.help, action)
             return State(clock, help), (*clock_out, *help_out)
 
     @override
     def subscriptions(self, state: State) -> Sequence[tea.Subscription[object]]:
-        """Key-downs always, and whatever the clock and the help demand."""
+        """The time at each key-down, and whatever the clock and the help demand."""
         return (
-            browser.KeyDowns(),
+            tea.Sampled(tea.Now(), at=browser.KeyDowns()),
             *self.clock.subscriptions(state.clock),
             *self.help.subscriptions(state.help),
         )
@@ -196,4 +214,4 @@ class Canvas(tea.Machine[State, Message, View]):
 
 
 # 16 ms: a frame at 60 Hz
-CANVAS = Canvas(Clock(step_ms=Duration(16)), Help(BINDINGS))
+CANVAS = tea.Sampling(Canvas(Clock(step_ms=Duration(16)), Help(BINDINGS)))

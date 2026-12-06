@@ -53,12 +53,25 @@ HELP: tea.Data = [
     ".  one frame on, paused",
     "?  this help",
 ]
+NOW: tea.Data = "Now"
 CANVAS_TRACE = [
     line(None, [], [KEYS], canvas_view(0)),
-    line(event(KEYS, "r"), [], [KEYS, FRAMES], canvas_view(0)),
-    line(event(FRAMES, 5016), [], [KEYS, FRAMES], canvas_view(0)),
-    line(event(FRAMES, 5032), [], [KEYS, FRAMES], canvas_view(16)),
-    line(event(KEYS, "?"), [], [KEYS, FRAMES], canvas_view(16, HELP)),
+    line(event(KEYS, "r"), [{"number": 0, "command": NOW}], [KEYS], canvas_view(0)),
+    line(response(0, 5000), [], [KEYS, FRAMES], canvas_view(0)),
+    line(
+        event(FRAMES, None),
+        [{"number": 1, "command": NOW}],
+        [KEYS, FRAMES],
+        canvas_view(0),
+    ),
+    line(response(1, 5016), [], [KEYS, FRAMES], canvas_view(16)),
+    line(
+        event(KEYS, "?"),
+        [{"number": 2, "command": NOW}],
+        [KEYS, FRAMES],
+        canvas_view(16),
+    ),
+    line(response(2, 5020), [], [KEYS, FRAMES], canvas_view(16, HELP)),
 ]
 
 ASKS: tea.Data = "Asks"
@@ -109,10 +122,10 @@ class DescribeReplay:
 
     def it_reports_the_first_divergence(self):
         lines = list(CANVAS_TRACE)
-        lines[3] = lines[3].replace('"time": 16', '"time": 17')
+        lines[4] = lines[4].replace('"time": 16', '"time": 17')
 
         assert replay(canvas.CANVAS, lines) == Divergence(
-            line=4,
+            line=5,
             differed="view",
             ours={"shader": {"time": 16}, "help": None},
             trace={"shader": {"time": 17}, "help": None},

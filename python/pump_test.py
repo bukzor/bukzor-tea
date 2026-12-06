@@ -29,34 +29,42 @@ class DescribePump:
     def it_reconciles_only_what_changed(self):
         sources = Sources()
         drawn: list[canvas.View] = []
+        now = 5000  # the world's clock
+
+        def interpret(command: tea.Command[object], respond: tea.Respond):
+            match command:
+                case tea.Now():
+                    respond(now)
+                case _:
+                    raise AssertionError(command)
 
         pump = tea.Pump(
             canvas.CANVAS,
-            interpret=lambda command, respond: None,
+            interpret=interpret,
             reconcile_subscriptions=sources.reconcile,
             reconcile_view=drawn.append,
         )
 
-        def give(subscription: tea.Subscription[object], value: tea.Data) -> None:
+        def give(subscription: tea.Subscription[object], value: tea.Data, at: int):
+            nonlocal now
+            now = at
             for event in sources.give(subscription, value):
                 pump.append(event)
             pump.drain()
 
         keys, frames = browser.KeyDowns(), browser.Frames()
         pump.drain()
-        give(keys, "r")  # run
-        give(frames, 5016)
-        give(frames, 5032)
-        give(keys, " ")  # pause
-        give(frames, 5056)  # wait: the source is not running, so no event
-        give(frames, 8992)
-        give(keys, ".")  # step, paused
-        give(keys, "r")  # resume
-        give(frames, 9026)  # the first frame since: the time is not counted
-        give(frames, 9042)
+        give(keys, "r", at=5000)  # run
+        give(frames, None, at=5016)
+        give(frames, None, at=5032)
+        give(keys, " ", at=5040)  # pause
+        give(frames, None, at=5056)  # wait: the source is not running, so no event
+        give(keys, ".", at=9000)  # step, paused
+        give(keys, "r", at=9010)  # resume: it counts from here
+        give(frames, None, at=9026)
 
         assert sources.reconciled == [(keys,), (keys, frames), (keys,), (keys, frames)]
-        assert [view.shader.time for view in drawn] == [0, 16, 32, 48]
+        assert [view.shader.time for view in drawn] == [0, 16, 32, 40, 56, 72]
 
     def it_queues_a_response_behind_earlier_arrivals(self):
         sources = Sources()

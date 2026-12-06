@@ -16,5 +16,5 @@ class KeyDowns(host.Subscription[Key]):
 
 
 @dataclass(frozen=True)
-class Frames(host.Subscription[host.Instant]):
-    """Each animation frame, giving the instant it is drawn for."""
+class Frames(host.Subscription[None]):
+    """Each animation frame: it is time to draw. It gives nothing."""
