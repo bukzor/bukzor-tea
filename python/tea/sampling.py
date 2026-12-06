@@ -1,6 +1,5 @@
 """A reading of a dense source taken at an event of another, `Sample`; the
-subscription to such readings, `Sampled`; and its meaning, the machine
-`Sampling`.
+subscription to such readings, `Sampled`; and its mealy machine.
 """
 
 from collections.abc import Sequence
@@ -8,7 +7,7 @@ from dataclasses import dataclass
 from typing import Never, override
 
 from .host import Read
-from .machine import Each, Machine, Next, Subscription, held
+from .machine import Each, Machine, Mealy, Next, Source, Subscription, held
 
 
 @dataclass(frozen=True)
@@ -23,10 +22,19 @@ class Sample[Reading, At]:
 class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
     """A reading of the dense source `source`, taken at each event of the class
     `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
+
+    Its mealy machine is stepped at each reading and each event of `at`, and
+    at each event of `at` gives the latest reading, taken at it. At its first
+    state it has seen no reading, and gives nothing.
     """
 
     source: type[Reading]
     at: type[At]
+
+    @property
+    @override
+    def sources(self) -> Sequence[Source]:
+        return (self.source, self.at)
 
     @override
     def match(self, event: object) -> Sample[Reading, At] | None:
@@ -39,6 +47,36 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
                 return Sample(reading, at)
             case _:
                 return None
+
+    @override
+    def step(
+        self, event: object
+    ) -> tuple[Mealy[Sample[Reading, At]], Sequence[Sample[Reading, At]]]:
+        if isinstance(event, self.source):
+            return Latest(self, event), ()
+        else:
+            return self, ()
+
+
+@dataclass(frozen=True)
+class Latest[Reading, At](Mealy[Sample[Reading, At]]):
+    """The mealy machine of `sampled` once it has seen a reading: `reading`, the
+    latest.
+    """
+
+    sampled: Sampled[Reading, At]
+    reading: Reading
+
+    @override
+    def step(
+        self, event: object
+    ) -> tuple["Latest[Reading, At]", Sequence[Sample[Reading, At]]]:
+        if isinstance(event, self.sampled.source):
+            return Latest(self.sampled, event), ()
+        elif isinstance(event, self.sampled.at):
+            return self, (Sample(self.reading, event),)
+        else:
+            return self, ()
 
 
 @dataclass(frozen=True)

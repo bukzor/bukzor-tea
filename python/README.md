@@ -5,9 +5,10 @@ through its public interface, `tea/tea.py`, which re-exports and defines
 nothing: `from tea import tea`, then `tea.Machine`. A browser host's offerings
 are the exception: `from tea import browser`. Inside `tea/`, in this order:
 
-- `tea/machine.py`: a machine, the one shape of a program and of its stateful
-  parts, and what an event and a subscription are (a dataclass instance, and
-  one that matches events: `Each(Ask)`)
+- `tea/machine.py`: the two kinds of machine. A tea machine, `Machine`, the
+  one shape of a program and of its stateful parts; a mealy machine, `Mealy`,
+  which is what a subscription is (`Each(Ask)`, the identity over the source
+  `Ask`). And what an event is: a dataclass instance
 - `tea/loop.py`: the loop's `step`
 - `tea/sampling.py`: `Sample`, a reading of a dense source taken at an event
   of another; `Sampled`, the subscription to them; and its meaning, the machine

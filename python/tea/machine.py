@@ -1,8 +1,11 @@
-"""A machine, the one shape of a program and of its stateful parts:
-`spec/README.md`, "A program". And what its events and subscriptions are.
+"""The two kinds of machine, and what their events and subscriptions are.
 
-An event is a frozen dataclass instance. A subscription is a frozen dataclass
-that matches events: `Each(Ask)` matches each `Ask`.
+A tea machine, `Machine`, is the one shape of a program and of its stateful
+parts: `spec/README.md`, "A program". A mealy machine, `Mealy`, is what a
+subscription is: a state and a step, with no view and no subscriptions.
+
+An event is a frozen dataclass instance. A program holds subscriptions; a
+subscription names sources; a source names nothing.
 """
 
 from collections.abc import Sequence
@@ -12,24 +15,53 @@ from typing import Never, Protocol, override
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `init` and `update` give: the next state, and the events it causes."""
 
+type Source = type[object]
+"""A class of events a host can give."""
 
-class Subscription[Message](Protocol):
-    """Which events its holder is given, each as a `Message`."""
+
+class Mealy[Message](Protocol):
+    """A mealy machine over events, at one of its states. At each event it steps
+    to its next state, and gives its holder messages.
+    """
+
+    def step(self, event: object, /) -> "tuple[Mealy[Message], Sequence[Message]]":
+        """The machine at its next state, and what its holder is given."""
+        ...
+
+
+class Subscription[Message](Mealy[Message], Protocol):
+    """Which events its holder is given, each as a `Message`: a mealy machine,
+    at its first state, stepped at each event of the sources it names.
+    """
+
+    @property
+    def sources(self) -> Sequence[Source]:
+        """What it asks its host to give it."""
+        ...
 
     def match(self, event: object, /) -> Message | None:
-        """`event`, as a `Message`, if this matches it; else None."""
+        """`event`, as a `Message`, if it is one this gives; else None."""
         ...
 
 
 @dataclass(frozen=True)
 class Each[Message](Subscription[Message]):
-    """Each event of the class `source`."""
+    """Each event of the class `source`: the identity over that source."""
 
     source: type[Message]
+
+    @property
+    @override
+    def sources(self) -> Sequence[Source]:
+        return (self.source,)
 
     @override
     def match(self, event: object) -> Message | None:
         return event if isinstance(event, self.source) else None
+
+    @override
+    def step(self, event: object) -> tuple["Each[Message]", Sequence[Message]]:
+        return self, (event,) if isinstance(event, self.source) else ()
 
 
 def held[Message](
@@ -46,9 +78,10 @@ def held[Message](
 # outputs in a shorthand, but the runtime can use it as a standard Machine
 # without special casing. "No, not now, maybe never."
 class Machine[State, Message, View, Caused = Never](Protocol):
-    """A state, changed only by its messages, each an event: it happened once. At
-    each message it may cause events. Its view, for whoever reads it, and its
-    subscriptions, which match the events it holds, are functions of its state.
+    """A tea machine: a state, changed only by its messages, each an event: it
+    happened once. At each message it may cause events. Its view, for whoever
+    reads it, and its subscriptions, which give it the events it holds, are
+    functions of its state.
 
     Its functions are pure and total.
 
