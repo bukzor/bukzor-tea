@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -44,8 +44,30 @@ this file.
 
 ## Steps
 
+- [x] Library from the probe's copy: `tea/*.py` (levels, `Watch`, `Refresh`, `World` gone; `browser.Frames` added)
+- [x] `canvas.py` from `canvas_next_frame.py`; `ask.py`, `replay.py`, both tests follow
+- [x] `pump_test.py`: the probe's script (run, two frames, pause, wait, step, resume, two frames)
+- [x] One code commit `4fda71e`; this file in a second
+
 ## Decisions
+
+- The probe's renames came with it (`EdgeInput`/`EdgeOutput` to `Message`/`Command`, `Refresh` to `arrival: None`): they are the probe's library as inspected.
+- `tea.tea` no longer exports `Now`, as nothing outside `tea/` uses it. The class stays in `host.py`.
+- README needed no change: it never named levels.
+- The pump test has no `Now`; its sources give only while subscribed, so the wait is frames not delivered.
 
 ## Open Questions
 
+- `Now` (class in `host.py`) is now used nowhere. Delete it, or propose a criterion that needs it?
+- `pump.py` still says "a reconciler for each level-output", and the wire still calls `subscriptions`/`view` `level_out`; both are the spec's words.
+
 ## Final report
+
+Checks: pyright, ruff check, ruff format clean. pytest: 10 failed, 8 passed; the
+same ten replay tests (stale traces), now failing on the traces' `dispatch`
+lines and old shapes. Times in the pump test: 0, 16, 32, 48 (reconciled views).
+Deviation: none beyond the Decisions.
+Wire: a line loses `level_in`. `edge_in: null` now means only the start (first
+call). A frame is `{"event": {"subscription": "Frames", "value": <instant ms>}}`,
+and the subscriptions list holds `"Frames"` while the clock runs, not
+`{"Watch": "Now"}`. `spec/` owes all of it.
