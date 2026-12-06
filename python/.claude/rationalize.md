@@ -109,6 +109,10 @@ looked at the whole.
       every subscription is a small machine, so the reference is one general
       rule. Then a fourth review, and the handoff to the
       formalization.
+- [ ] [026](rationalize.kb/2026-12-06-026-like-with-like-and-tests-beside.md):
+      unlike code apart (`sampling.py`'s two halves); `tea.py` holds only what
+      a program is written with; each test beside what it tests. The owner's
+      two instructions, relayed. Runs next after 022.
 - [ ] 023, unbriefed: starting is an event. `init` gives only a state; a
       program that does something at the start subscribes to a `Started`
       event; `tea.UNSTARTED` goes. The owner agrees it differs from the
@@ -174,6 +178,11 @@ Sensatim, except where quoted.
   `start` rejected above: "I do agree, yes."
 - "let's update, retcon the spec. it will be useful for formalization
   handoff? and the old spec is in version control history."
+- Relayed by the session `bukzor-tea-git-63`, as verbatim: "My aim is to get
+  things to minimal." "let's separate groups of code with differernt
+  properties: the two halves of sampling.py are unlike each other." "remove
+  items from te4a.py that are only "exerntally" used by tests -- any such
+  tests should "move in" as sibling files, x.py tested by x_test.py"
 
 ## For the owner
 
