@@ -76,6 +76,13 @@ The owner's, verbatim (2026-12-05):
 > only exception: if we have upcoming work "soon" that will clearly need the
 > capability -- in that case add that capability as an acceptance criterion
 
+> [!@bukzor] 2026-12-06, clarifying: "yes we should remove anything that's not
+> useful now, and not clearly useful in slightly-more-generalized context"
+
+So two tests keep a thing: it is useful now, or it is clearly useful once the
+present case is generalized a little. Neither "it might be needed" nor "it was
+needed" passes.
+
 The acceptance criteria are in `../rationalize.md`. Code that none of them
 needs is deleted, not kept for later. If you believe something unneeded today
 is clearly needed soon, do not keep it on your own warrant: name it in Open
