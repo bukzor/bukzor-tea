@@ -105,14 +105,14 @@ looked at the whole.
 - [x] [021](rationalize.kb/2026-12-06-021-a-fast-pump-and-its-reference.md): the
       pump serves `Sampled` itself; `Sampling` stays as the reference; the two
       are tested equal.
-- [ ] [022](rationalize.kb/2026-12-06-022-every-subscription-is-a-small-machine.md):
+- [x] [022](rationalize.kb/2026-12-06-022-every-subscription-is-a-small-machine.md):
       every subscription is a small machine, so the reference is one general
       rule. Then a fourth review, and the handoff to the
       formalization.
 - [ ] [026](rationalize.kb/2026-12-06-026-like-with-like-and-tests-beside.md):
       unlike code apart (`sampling.py`'s two halves); `tea.py` holds only what
       a program is written with; each test beside what it tests. The owner's
-      two instructions, relayed. Runs next after 022.
+      two instructions, relayed.
 - [ ] 023, unbriefed: starting is an event. `init` gives only a state; a
       program that does something at the start subscribes to a `Started`
       event; `tea.UNSTARTED` goes. The owner agrees it differs from the

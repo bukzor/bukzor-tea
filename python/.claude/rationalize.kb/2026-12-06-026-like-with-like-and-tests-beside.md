@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - python/.claude/rationalize.kb/2026-12-06-022-every-subscription-is-a-small-machine.md
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings: tea.py as the public interface; "the program is the reader"
@@ -38,6 +37,16 @@ unit 022 left it, which rewrote `sampling.py`.
 - Names in `tea.py` with no user outside `*_test.py`, at unit 021: `Read`,
   `UNSTARTED`, `step`, `held`, `Divergence`, `Record`, `monitoring`,
   `replay`, `Pump`, `Sampling`, `vocabulary`.
+
+Since the relay, unit 022 landed. The reference is its own module,
+`tea/reference.py`, and `sampling.py` holds `Sample`, `Sampled` and its mealy
+machine, `Latest`. So the split the owner asked for has partly happened; check
+what remains. One thing does: a subscription now carries two things with
+different properties, `match` (what the pump and `step` use) and `step` with
+its successor states (its meaning, which only the reference runs), and 022
+left open that nothing checks the two agree. Say whether they come apart
+cleanly, and if not, what would have to change; a test that they agree, for
+`Each` and `Sampled`, is in scope.
 
 The coordinator's reading of (2), [!DRAFT] 2026-12-06, vetoable: take it
 literally. `tea.py` then holds what a program is written with, and nothing
