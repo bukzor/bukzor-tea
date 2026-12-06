@@ -2,7 +2,7 @@
 frame while it runs.
 
 Only the clock and the help hold state, so only they are machines. The keymap
-and the shader are a function and a record.
+and the shader are a function and a dataclass.
 """
 
 from collections.abc import Sequence
@@ -52,7 +52,7 @@ class Running:
 
 type ClockState = Paused | Running
 TimeAtFrame = tea.Sampled[tea.Time, browser.Frame]
-TimeAtAction = tea.Sampled[tea.Time, Action]
+type TimeAtAction = tea.Sampled[tea.Time, Action]
 type ClockMessage = TimeAtAction | TimeAtFrame
 
 

@@ -6,7 +6,7 @@ nothing: `from tea import tea`, then `tea.Machine`. A browser host's offerings
 are the exception: `from tea import browser`. Inside `tea/`, in this order:
 
 - `tea/machine.py`: a machine, the one shape of a program and of its stateful
-  parts
+  parts, and what an event and a subscription are (an instance, and its class)
 - `tea/loop.py`: the loop's `step`
 - `tea/sampling.py`: `Sampled`, a reading of a dense source taken at an event
   of another, and its meaning, the machine `Sampling`
@@ -16,9 +16,8 @@ are the exception: `from tea import browser`. Inside `tea/`, in this order:
   records against a machine; `tea/wire.py`: how a record's values are written
   as JSON, and read back
 - `tea/pump.py`: the pump, the impure caller of `step`
-- `tea/host.py`: what an event and a subscription are (an instance, and its
-  class), and the events every host offers; `tea/browser.py`: those a browser
-  host offers
+- `tea/host.py`: what every host offers, the world's time and `Read`, which
+  causes a reading of it; `tea/browser.py`: the events a browser host offers
 
 The checks:
 

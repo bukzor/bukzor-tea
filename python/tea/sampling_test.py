@@ -23,7 +23,7 @@ type Seen = tuple[Message, ...]
 
 
 @dataclass(frozen=True)
-class Recorder(tea.Machine[Seen, Message, Seen]):
+class Witness(tea.Machine[Seen, Message, Seen]):
     """It sees the time at each tick, and each poke. Its view is every message
     it was given, in order.
     """
@@ -46,8 +46,8 @@ class Recorder(tea.Machine[Seen, Message, Seen]):
 
 
 @dataclass(frozen=True)
-class UntilPoked(Recorder):
-    """A recorder that holds the time at each tick only until it is poked."""
+class UntilPoked(Witness):
+    """A witness that holds the time at each tick only until it is poked."""
 
     @override
     def subscriptions(self, seen: Seen) -> Sequence[type[Message]]:
@@ -60,7 +60,7 @@ def time(ms: int) -> tea.Time:
 
 class DescribeSampling:
     def it_holds_each_sampled_as_the_two_classes_it_names(self):
-        program = tea.Sampling(Recorder())
+        program = tea.Sampling(Witness())
         state, _ = program.init()
 
         assert program.subscriptions(state) == (tea.Time, Tick, Poke)
@@ -68,7 +68,7 @@ class DescribeSampling:
     def it_gives_readings_to_waiting_events_in_order_and_holds_what_comes_after(
         self,
     ):
-        program = tea.Sampling(Recorder())
+        program = tea.Sampling(Witness())
         state, caused = program.init()
         for event in (Tick(7), Poke(), Tick(8), time(100), time(200)):
             state, more = program.update(state, event)

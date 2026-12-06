@@ -6,8 +6,16 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, override
 
-from .host import Read, arguments_of, is_held, is_of, is_subscription, origin_of
-from .machine import Machine, Next
+from .host import Read
+from .machine import (
+    Machine,
+    Next,
+    arguments_of,
+    is_held,
+    is_of,
+    is_subscription,
+    origin_of,
+)
 
 
 @dataclass(frozen=True)

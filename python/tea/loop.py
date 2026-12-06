@@ -6,8 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
-from .host import is_held
-from .machine import Machine
+from .machine import Machine, is_held
 
 
 @final
@@ -38,7 +37,7 @@ def step[State, Message, View, Caused = Never](
 
     The program is given an event only while it holds the event's class.
 
-    Deterministic: it reads no clock, causes nothing and draws nothing.
+    Deterministic: it reads no clock, performs nothing and draws nothing.
     """
     if isinstance(state, Unstarted):
         assert event is None, event

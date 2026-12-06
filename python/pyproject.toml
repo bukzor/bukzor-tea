@@ -1,7 +1,7 @@
 [project]
 name = "bukzor-tea"
 version = "0.0.0"
-description = "The spec's TEA program, loop and pump, in Python, with a trace replay harness"
+description = "The spec's TEA loop and pump, in Python, with its example programs and monitors"
 requires-python = ">=3.13"
 dependencies = []
 

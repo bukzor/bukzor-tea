@@ -6,11 +6,11 @@ here: `from tea import browser`.
 from .host import Instant as Instant
 from .host import Read as Read
 from .host import Time as Time
-from .host import is_held as is_held
 from .loop import UNSTARTED as UNSTARTED
 from .loop import step as step
 from .machine import Machine as Machine
 from .machine import Next as Next
+from .machine import is_held as is_held
 from .monitor import Divergence as Divergence
 from .monitor import Monitor as Monitor
 from .monitor import Record as Record

@@ -1,5 +1,5 @@
 """The pump: the impure caller of `step`, as `spec/README.md`, "The pump", states
-it. Its numbered comments are that section's four rules.
+it. Its numbered comments are that section's four rules, by its numbers.
 """
 
 from collections import deque
@@ -47,11 +47,11 @@ class Pump[State, Message, View, Caused = Never]:
             event = self.queue.popleft()
             self.state, output = step(self.program, self.state, event)
 
-            # 3. Reconcile each level-output that changed, before what was
-            # caused: its result can be seen at a source just begun.
+            # 4. Reconcile each level-output that changed, before what was
+            # caused is performed: its result can be seen at a source just begun.
             self.reconcile(output)
 
-            # 4. Interpret what the call caused, in order, each once.
+            # 3. Perform what the call caused, in order, each once.
             for caused in output.caused:
                 self.interpret(caused)
 

@@ -33,7 +33,7 @@ RUN_THEN_STEP = (
 
 ASKER_KNOWN = tea.vocabulary(ask, tea)
 CANVAS_KNOWN = tea.vocabulary(canvas, browser, tea)
-"""What a trace of each program may hold: the records of these modules."""
+"""What a trace of each program may hold: the dataclasses of these modules."""
 
 STEPPED = tea.Record(
     "clock",

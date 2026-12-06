@@ -25,7 +25,7 @@ class DescribeEncode:
 
 
 class DescribeVocabulary:
-    def it_reads_a_record_of_a_known_class_by_its_bare_name(self):
+    def it_reads_an_instance_of_a_known_class_by_its_bare_name(self):
         known = wire.vocabulary(sys.modules[__name__])
 
         assert wire.encode(Point(1)) == {"Point": {"x": 1}}
