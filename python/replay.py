@@ -13,7 +13,7 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, fields, is_dataclass
 from pathlib import Path
-from typing import Literal, Never, TypeIs, override
+from typing import Literal, Never, TypeIs, get_type_hints, override
 
 import ask
 import canvas
@@ -21,14 +21,17 @@ from tea import tea
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
 get_field: Callable[[object, str], object] = getattr  # likewise
+field_types: Callable[[object], Mapping[str, object]] = get_type_hints  # likewise
 
 SPEC = Path(__file__).parent.parent / "spec"
 
 
 # The wire: how a trace writes a value as data, and how data is compared.
 
+type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
-def equal(a: tea.Data, b: tea.Data) -> bool:
+
+def equal(a: Data, b: Data) -> bool:
     """The spec's equality of data, which is not Python's `==`.
 
     `True == 1` in Python, and here they differ: two data are equal only when
@@ -55,7 +58,7 @@ def is_mapping(value: object) -> TypeIs[Mapping[str, object]]:
     return isinstance(value, dict)
 
 
-def encode(value: object) -> tea.Data:
+def encode(value: object) -> Data:
     """`value` as data. A record (a dataclass) is a dict of its fields, and a
     sequence is a list.
     """
@@ -69,7 +72,7 @@ def encode(value: object) -> tea.Data:
         raise AssertionError(value)
 
 
-def encode_tagged(value: object) -> tea.Data:
+def encode_tagged(value: object) -> Data:
     """A value whose class is the point, a command or a subscription, as data
     tagged with its class's name: the name alone if the class has no field, else a
     dict of it to its one field, tagged the same way. Any other value is as
@@ -87,7 +90,23 @@ def encode_tagged(value: object) -> tea.Data:
             raise AssertionError(value, many)
 
 
-def as_data(value: object) -> tea.Data:
+def is_record_type(form: object) -> TypeIs[Callable[..., object]]:
+    return isinstance(form, type) and is_dataclass(form)
+
+
+def decode(data: Data, form: object) -> object:
+    """`data` as a value of the type `form` names: a record from a dict of its
+    fields, each decoded by its own type; anything else is the data itself.
+    """
+    if is_record_type(form):
+        types = field_types(form)
+        assert is_mapping(data) and data.keys() == types.keys(), (data, form)
+        return form(**{name: decode(data[name], t) for name, t in types.items()})
+    else:
+        return data
+
+
+def as_data(value: object) -> Data:
     """`value`, a parsed JSON value, typed as data; a float is refused."""
     if value is None or isinstance(value, bool | int | str):
         return value
@@ -103,10 +122,10 @@ def as_data(value: object) -> tea.Data:
 
 
 def parse_edge_in(
-    data: tea.Data, subscriptions: Sequence[tea.Subscription[object]]
-) -> tea.Arrival | None:
-    """A line's `edge_in`, `data`, as the loop's arrival, None for the start. An
-    event names one of `subscriptions`, those the previous line kept running.
+    data: Data, subscriptions: Sequence[tea.Subscription[object]]
+) -> tea.Event | None:
+    """A line's `edge_in`, `data`, as an event, None for the start. An event names
+    one of `subscriptions`, those the previous line kept running.
     """
     match data:
         case None:
@@ -115,9 +134,7 @@ def parse_edge_in(
             (subscription,) = [
                 s for s in subscriptions if equal(encode_tagged(s), named)
             ]
-            return tea.Event(subscription, value)
-        case {"response": {"number": int(number), "outcome": outcome}}:
-            return tea.Response(tea.CommandNumber(number), outcome)
+            return tea.Event(subscription, decode(value, tea.value_type(subscription)))
         case _:
             raise AssertionError(data)
 
@@ -126,10 +143,10 @@ def parse_edge_in(
 class Record:
     """One line of a trace: what a call of `step` was given and returned."""
 
-    edge_in: tea.Data
-    edge_out: tea.Data
-    subscriptions: tea.Data
-    view: tea.Data
+    edge_in: Data
+    edge_out: Data
+    subscriptions: Data
+    view: Data
 
 
 type OutputName = Literal["edge_out", "subscriptions", "view"]
@@ -142,8 +159,8 @@ class Divergence:
 
     line: int
     differed: OutputName
-    ours: tea.Data
-    trace: tea.Data
+    ours: Data
+    trace: Data
 
     @override
     def __str__(self) -> str:
@@ -166,26 +183,21 @@ def parse_record(line: str) -> Record:
             raise AssertionError(record)
 
 
-def replay[State, Message, View, Command: tea.Command[object] = Never](
+def replay[State, Message, View, Command: tea.Command = Never](
     program: tea.Machine[State, Message, View, Command],
     lines: Sequence[str],
 ) -> Divergence | None:
     """The first divergence of `program` from the trace `lines`, or None if it
     replays them exactly. Nothing is supplied that the trace does not hold.
     """
-    loop_state = None
+    state = tea.UNSTARTED
     subscriptions: Sequence[tea.Subscription[object]] = ()
     for line_number, line in enumerate(lines, start=1):
         r = parse_record(line)
-        loop_state, out = tea.step(
-            program, loop_state, parse_edge_in(r.edge_in, subscriptions)
-        )
+        state, out = tea.step(program, state, parse_edge_in(r.edge_in, subscriptions))
         subscriptions = out.subscriptions
-        edge_out: tea.Data = [
-            {"number": sent.number, "command": encode_tagged(sent.command)}
-            for sent in out.sent
-        ]
-        outputs: list[tuple[OutputName, tea.Data, tea.Data]] = [
+        edge_out: Data = [encode_tagged(command) for command in out.commands]
+        outputs: list[tuple[OutputName, Data, Data]] = [
             ("edge_out", edge_out, r.edge_out),
             (
                 "subscriptions",

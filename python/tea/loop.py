@@ -1,110 +1,56 @@
-"""The loop's `step`, and what it takes and gives: `spec/README.md`, "The loop",
-in its order. The pump, its impure caller, is in `pump.py`.
+"""The loop's `step`, and what it gives: `spec/README.md`, "The loop". The loop's
+state is the program's. The pump, its impure caller, is in `pump.py`.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Never, NewType
+from typing import Never, final
 
 from . import host
-from .host import Data
 from .machine import Machine, is_message_by_assumption
 
-CommandNumber = NewType("CommandNumber", int)  # its place in the order sent, from 0
+
+@final
+class Unstarted:
+    """What the loop holds before its first call, which starts the program. Not
+    None, which may be a program's state.
+    """
+
+
+UNSTARTED = Unstarted()
 
 
 @dataclass(frozen=True)
-class Response:
-    """The outcome of the command sent with this number, as the host gave it."""
-
-    number: CommandNumber
-    outcome: Data
-
-
-type Arrival = host.Event[host.Subscription[object], Data] | Response
-"""What the host gives the loop: an event from a subscription's source, or a
-response.
-"""
-
-
-@dataclass(frozen=True)
-class Sent[Command: host.Command[object]]:
-    """One sending of a command: its number, and the command."""
-
-    number: CommandNumber
-    command: Command
-
-
-@dataclass(frozen=True)
-class Output[Command: host.Command[object], View]:
-    sent: Sequence[Sent[Command]]
+class Output[Command: host.Command, View]:
+    commands: Sequence[Command]
     subscriptions: Sequence[host.Subscription[object]]
     view: View
 
 
-@dataclass(frozen=True)
-class LoopState[State, Command: host.Command[object]]:
-    program_state: State
-    next_number: CommandNumber
-    unanswered: Mapping[CommandNumber, Command]
-
-
-def step[State, Message, View, Command: host.Command[object] = Never](
+def step[State, Message, View, Command: host.Command = Never](
     program: Machine[State, Message, View, Command],
-    loop_state: LoopState[State, Command] | None,
-    arrival: Arrival | None,
-) -> tuple[LoopState[State, Command], Output[Command, View]]:
-    """One call of the loop: an arrival in; one output out. `loop_state` is None
-    before the first call, which starts the program, and has no arrival.
+    state: State | Unstarted,
+    event: host.Event | None,
+) -> tuple[State, Output[Command, View]]:
+    """One call of the loop: an event in, or None to start the program; one
+    output out. `state` is `UNSTARTED` before the first call, which starts the
+    program.
 
-    A program is a machine whose messages are the events of its subscriptions
-    and the replies to its commands. Each message names the output it comes
-    from: an event its subscription, a reply its command.
+    A program is a machine whose messages are the events of its subscriptions. It
+    is given an event only while it holds the event's subscription.
 
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
-
-    # 0. Start. `init`'s commands leave ahead of that call's own.
-    if loop_state is None:
-        program_state, from_init = program.init()
-        loop_state = LoopState(program_state, CommandNumber(0), unanswered={})
+    if isinstance(state, Unstarted):
+        assert event is None, event
+        state, commands = program.init()
     else:
-        from_init = ()
-    unanswered = dict(loop_state.unanswered)
-
-    # 1. Resolve. The arrival becomes at most one message.
-    match arrival:
-        case None:
-            msg = None
-        case Response(number, outcome) if number in unanswered:
-            command = unanswered.pop(number)
-            assert host.gives(command, outcome), (command, outcome)
-            msg = host.Reply(command, outcome)
-        case Response():
-            msg = None  # dropped: no command still unanswered has this number
-        case host.Event(subscription, value):
-            assert host.gives(subscription, value), arrival
-            msg = arrival
-
-    # 2. Update.
-    if msg is None:
-        program_state, commands = loop_state.program_state, ()
-    else:
-        assert is_message_by_assumption(msg, program), msg
-        program_state, commands = program.update(loop_state.program_state, msg)
-
-    # 3. Send. Each command is numbered in the order sent, and is unanswered.
-    sent = [
-        Sent(CommandNumber(loop_state.next_number + i), command)
-        for i, command in enumerate([*from_init, *commands])
-    ]
-    unanswered.update({s.number: s.command for s in sent})
-
-    # 4. View.
-    output = Output(
-        sent,
-        subscriptions=program.subscriptions(program_state),
-        view=program.view(program_state),
-    )
-    next_number = CommandNumber(loop_state.next_number + len(sent))
-    return LoopState(program_state, next_number, unanswered), output
+        assert event is not None, state
+        subscription, value = event.subscription, event.value
+        assert host.is_of(value, host.value_type(subscription)), event
+        if subscription in program.subscriptions(state):
+            assert is_message_by_assumption(event, program), event
+            state, commands = program.update(state, event)
+        else:
+            commands = ()  # dropped: the program no longer holds its subscription
+    return state, Output(commands, program.subscriptions(state), program.view(state))

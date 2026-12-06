@@ -17,8 +17,9 @@ type Next[State, Command = Never] = tuple[State, Sequence[Command]]
 # without special casing. "No, not now, maybe never."
 class Machine[State, Message, View, Command = Never](Protocol):
     """A state, changed only by its messages, each an occurrence: it happened
-    once. It answers each message with commands. Its view, for whoever reads it,
-    and its subscriptions, its demand on its sources, are functions of its state.
+    once. At each message it may send commands, which only cause. Its view, for
+    whoever reads it, and its subscriptions, its demand on its sources, are
+    functions of its state.
 
     Its functions are pure and total.
 
@@ -40,7 +41,7 @@ def is_message_by_assumption[State, Message, View, Command](
     msg: object, _program: Machine[State, Message, View, Command]
 ) -> TypeIs[Message]:
     """`msg` is one of `program`'s messages, assumed, not checked. A program's
-    messages include the events of each subscription and the reply to each
-    command it names: a rule no type the checker reads can state.
+    messages include the events of each subscription it names: a rule no type
+    the checker reads can state.
     """
-    return isinstance(msg, host.Event | host.Reply)
+    return isinstance(msg, host.Event)

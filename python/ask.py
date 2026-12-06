@@ -1,5 +1,5 @@
-"""The asker, as `spec/ask/README.md` states it: it asks an interpreter to double
-each number it is given, and totals the answers. Its state is the total.
+"""The asker, as `spec/ask/README.md` states it: it asks its host to double each
+number it is given, and totals the doublings. Its state is the total.
 """
 
 from collections.abc import Sequence
@@ -15,27 +15,35 @@ class Asks(tea.Subscription[int]):
 
 
 @dataclass(frozen=True)
-class Hello(tea.Command[None]):
+class Doubling:
+    n: int
+    double: int
+
+
+@dataclass(frozen=True)
+class Doublings(tea.Subscription[Doubling]):
+    """Each doubling done, saying what was doubled."""
+
+
+@dataclass(frozen=True)
+class Hello(tea.Command):
     """A note sent once, at the start."""
 
 
 @dataclass(frozen=True)
-class Double(tea.Command[int]):
+class Double(tea.Command):
+    """Double `n`. The doubling is seen at `Doublings`."""
+
     n: int
 
 
 @dataclass(frozen=True)
-class Log(tea.Command[None]):
+class Log(tea.Command):
     n: int
 
 
 type Command = Hello | Double | Log
-type Message = (
-    tea.Event[Asks, int]
-    | tea.Reply[Hello, None]
-    | tea.Reply[Double, int]
-    | tea.Reply[Log, None]
-)
+type Message = tea.Event[Asks, int] | tea.Event[Doublings, Doubling]
 
 
 @dataclass(frozen=True)
@@ -54,14 +62,12 @@ class Asker(tea.Machine[int, Message, View, Command]):
         match msg:
             case tea.Event(Asks(), n):
                 return total, (Double(n), Log(n))
-            case tea.Reply(Double(), doubled):
-                return total + doubled, ()
-            case tea.Reply(Hello() | Log(), _):
-                return total, ()
+            case tea.Event(Doublings(), Doubling(_, double)):
+                return total + double, ()
 
     @override
-    def subscriptions(self, total: int) -> Sequence[Asks]:
-        return (Asks(),)
+    def subscriptions(self, total: int) -> Sequence[Asks | Doublings]:
+        return (Asks(), Doublings())
 
     @override
     def view(self, total: int) -> View:
