@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -91,8 +91,61 @@ each test went.
 
 ## Steps
 
+- [x] Tests into `tea/` (a move); test events down to `tea/machine_test.py`
+- [x] A program's tests beside it; `tea/`'s tests on programs of their own
+- [x] Tests import their module; `tea.py` holds what a program is written with
+- [x] Agreement of `match` and a subscription's machine, tested; the record
+
 ## Decisions
+
+- **Left `tea.py`:** `Pump`, `Read`, `step`, `UNSTARTED`, `Reference`, `Mealy`,
+  `Source`, `Record`, `monitoring`, `replay`, `Divergence`, `vocabulary`.
+  **Stayed:** what `ask.py` and `canvas.py` use (`Machine`, `Next`,
+  `Subscription`, `Each`, `Sampled`, `Sample`, `Time`, `Instant`, `Monitor`).
+  `Mealy` and `Source` matter only to someone writing a new kind of
+  subscription, and no program can do that today: the pump serves only `Each`
+  and `Sampled`.
+- **`sampling.py`'s halves don't come apart by a move.** `match` is for the
+  run path. `Sampled.step` and `Latest` are the meaning, and only `Reference`
+  runs it. A subscription *is* its machine (022), so `step` is a method. It
+  builds a `Latest`, and the `Latest` holds the `Sampled`. To split them,
+  `Latest` would hold `source` and `at` (all it reads of `sampled`) and
+  could move to a module of meanings, with `step` delegating to it. I didn't
+  do it: it's a redesign, and a meaning kept beside its `match` lets a reader
+  check that they agree. The agreement is now tested.
+- **Fixtures in the lowest test:** `Tick`, `Poke`, `Counter` and `given` are
+  in `machine_test.py`, so every test imports downward.
+- **One subject per test.** An example's version went beside the example. The
+  library got a twin on a small program: `Switch` for reconciling,
+  `DoublesAtTick` for the queue, `Counter` for the monitor and the loop.
+- **Where each test went.** To `ask_test`: replaying the asker, and "queues a
+  result" (twin in `tea/pump_test`). To `canvas_test`: replaying the canvas,
+  "the clock alone" (twin in `tea/monitor_test`), "reconciles only what
+  changed" (twin in `tea/pump_test`), and the two canvas relation cases. To
+  `tea/monitor_test`, rewritten on `Counter`: "records only the monitors
+  named" and the JSON pin. To `tea/pump_test`: the rest.
 
 ## Open Questions
 
+- `monitor.py` has two parts with different users: `Monitor` for programs,
+  and `replay` and `Divergence` for tools. Those two could move to `replay.py`
+  unchanged. `Record`'s JSON methods couldn't move, because they're methods.
+
 ## Final report
+
+Each of the seven commits passes the checks. At the end: pyright 0, ruff,
+format, and 31 tests (26 kept, some renamed; 3 twins and 2 agreement tests
+are new). Each new or rewritten test was seen red under a mutant, named in
+its commit. The wire and the library's code are unchanged, and so are
+`ask.py` and `canvas.py`.
+
+**A host needs, beyond a program:** `Pump`; `Read`, plus `Time` and `Instant`
+to answer it (`host.py`); `Source` (`machine.py`); its arena's events. That
+is the pump and little more, so I added no `tea_host.py`. **A trace tool
+needs:** `monitoring`, `Record`, `replay`, `Divergence` (`monitor.py`) and
+`vocabulary` (`wire.py`). To run a program without a pump, it also needs
+`step` and `UNSTARTED`.
+
+**Owed:** `rationalize.kb/CLAUDE.md` still says that code outside `tea/`
+names the library only through `tea.py`. Now that holds only for a program
+(see `README.md`). `rationalize.md`'s criterion 4 still names `Sampling`.
