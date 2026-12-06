@@ -115,6 +115,10 @@ looked at the whole.
 - [ ] 024, unbriefed: the host is the program's mirror image. A host module is
       one kind: given what was caused, it gives events. Unruled; the
       coordinator's suggestion.
+- [ ] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
+      rewritten to state the design the Python now holds, traces regenerated.
+      By the owner's word this session writes `spec/` for it. Waits for 022
+      and 023, which change what it would state.
 
 ## The owner's rulings, 2026-12-06
 
@@ -167,6 +171,8 @@ Sensatim, except where quoted.
 - On starting as an event (`init` gives only a state; a program subscribes to
   a `Started` event; no `tea.UNSTARTED`), asked whether it differs from the
   `start` rejected above: "I do agree, yes."
+- "let's update, retcon the spec. it will be useful for formalization
+  handoff? and the old spec is in version control history."
 
 ## For the owner
 
