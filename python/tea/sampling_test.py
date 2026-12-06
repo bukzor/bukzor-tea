@@ -18,30 +18,25 @@ class Pokes(tea.Subscription[None]):
 type Message = (
     tea.Event[tea.Sampled[tea.Instant, int], tea.Sample[tea.Instant, int]]
     | tea.Event[Pokes, None]
-    | tea.Reply[tea.Now, tea.Instant]
 )
 type Seen = tuple[Message, ...]
 
-TIME_AT_TICKS = tea.Sampled(tea.Now(), at=Ticks())
+TIME_AT_TICKS = tea.Sampled(tea.Time(), at=Ticks())
 
 
 @dataclass(frozen=True)
-class Recorder(tea.Machine[Seen, Message, Seen, tea.Now]):
-    """It sees the time at each tick, and each poke, and asks the time itself at
-    each poke. Its view is every message it was given, in order.
+class Recorder(tea.Machine[Seen, Message, Seen]):
+    """It sees the time at each tick, and each poke. Its view is every message
+    it was given, in order.
     """
 
     @override
-    def init(self) -> tea.Next[Seen, tea.Now]:
+    def init(self) -> tea.Next[Seen]:
         return (), ()
 
     @override
-    def update(self, seen: Seen, msg: Message) -> tea.Next[Seen, tea.Now]:
-        match msg:
-            case tea.Event(Pokes()):
-                return (*seen, msg), (tea.Now(),)
-            case _:
-                return (*seen, msg), ()
+    def update(self, seen: Seen, msg: Message) -> tea.Next[Seen]:
+        return (*seen, msg), ()
 
     @override
     def subscriptions(self, seen: Seen) -> Sequence[tea.Subscription[object]]:
@@ -52,57 +47,32 @@ class Recorder(tea.Machine[Seen, Message, Seen, tea.Now]):
         return seen
 
 
-def run(
-    messages: Sequence[
-        tea.Event[tea.Subscription[object], object]
-        | tea.Reply[tea.Command[object], object]
-    ],
-) -> tuple[Seen, Sequence[tea.Command[object]]]:
-    """What the recorder, sampled, has seen after `messages`, and every command
-    sent.
-    """
-    program = tea.Sampling(Recorder())
-    state, sent = program.init()
-    for message in messages:
-        state, commands = program.update(state, message)
-        sent = (*sent, *commands)
-    return program.view(state), sent
-
-
 class DescribeSampling:
-    def it_holds_each_sampled_as_what_it_is_read_at(self):
+    def it_holds_each_sampled_as_its_trigger_and_its_source(self):
         program = tea.Sampling(Recorder())
         state, _ = program.init()
 
-        assert program.subscriptions(state) == (Ticks(), Pokes())
+        assert program.subscriptions(state) == (Ticks(), tea.Time(), Pokes())
 
-    def it_gives_the_reading_and_the_events_value_and_holds_what_comes_after(self):
-        seen, sent = run(
-            [
-                tea.Event(Ticks(), 7),
-                tea.Event(Pokes(), None),
-                tea.Reply(tea.Now(), 5000),
-            ]
-        )
-
-        assert seen == (
-            tea.Event(TIME_AT_TICKS, tea.Sample(5000, 7)),
+    def it_gives_readings_to_waiting_events_in_order_and_holds_what_comes_after(
+        self,
+    ):
+        program = tea.Sampling(Recorder())
+        state, sent = program.init()
+        events: list[tea.Event] = [
+            tea.Event(Ticks(), 7),
             tea.Event(Pokes(), None),
-        )
-        assert sent == (tea.Now(), tea.Now())
+            tea.Event(Ticks(), 8),
+            tea.Event(tea.Time(), 100),
+            tea.Event(tea.Time(), 200),
+        ]
+        for event in events:
+            state, commands = program.update(state, event)
+            sent = (*sent, *commands)
 
-    def it_tells_its_own_replies_from_the_programs(self):
-        seen, _ = run(
-            [
-                tea.Event(Pokes(), None),
-                tea.Event(Ticks(), 7),
-                tea.Reply(tea.Now(), 100),  # the poke's
-                tea.Reply(tea.Now(), 200),  # the tick's
-            ]
-        )
-
-        assert seen == (
+        assert program.view(state) == (
+            tea.Event(TIME_AT_TICKS, tea.Sample(100, 7)),
             tea.Event(Pokes(), None),
-            tea.Event(TIME_AT_TICKS, tea.Sample(200, 7)),
-            tea.Reply(tea.Now(), 100),
+            tea.Event(TIME_AT_TICKS, tea.Sample(200, 8)),
         )
+        assert sent == (tea.Read(tea.Time()), tea.Read(tea.Time()))

@@ -102,7 +102,7 @@ class Clock(
     ) -> Sequence[tea.Sampled[tea.Instant, None]]:
         """While it runs, the time at each frame."""
         if isinstance(state, Running):
-            return (tea.Sampled(tea.Now(), at=browser.Frames()),)
+            return (tea.Sampled(tea.Time(), at=browser.Frames()),)
         else:
             return ()
 
@@ -179,11 +179,11 @@ class Canvas(tea.Machine[State, Message, View]):
     @override
     def update(self, state: State, msg: Message) -> tea.Next[State]:
         match msg:
-            case tea.Event(tea.Sampled(tea.Now(), at=browser.Frames())):
+            case tea.Event(tea.Sampled(tea.Time(), at=browser.Frames())):
                 clock, clock_out = self.clock.update(state.clock, msg)
                 return replace(state, clock=clock), clock_out
             case tea.Event(
-                tea.Sampled(tea.Now(), at=browser.KeyDowns()),
+                tea.Sampled(tea.Time(), at=browser.KeyDowns()),
                 tea.Sample(now, at=key),
             ):
                 action = keymap(self.help.bindings, key)
@@ -200,7 +200,7 @@ class Canvas(tea.Machine[State, Message, View]):
     def subscriptions(self, state: State) -> Sequence[tea.Subscription[object]]:
         """The time at each key-down, and whatever the clock and the help demand."""
         return (
-            tea.Sampled(tea.Now(), at=browser.KeyDowns()),
+            tea.Sampled(tea.Time(), at=browser.KeyDowns()),
             *self.clock.subscriptions(state.clock),
             *self.help.subscriptions(state.help),
         )
