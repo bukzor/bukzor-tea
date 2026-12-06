@@ -3,7 +3,7 @@
 """
 
 from collections.abc import Sequence
-from typing import Never, Protocol
+from typing import Never, Protocol, TypeIs
 
 from . import host
 
@@ -34,3 +34,13 @@ class Machine[State, Message, View, Command = Never](Protocol):
     def view(self, state: State, /) -> View: ...
 
     def subscriptions(self, state: State, /) -> Sequence[host.Subscription[object]]: ...
+
+
+def is_message_by_assumption[State, Message, View, Command](
+    msg: object, _program: Machine[State, Message, View, Command]
+) -> TypeIs[Message]:
+    """`msg` is one of `program`'s messages, assumed, not checked. A program's
+    messages include the events of each subscription and the reply to each
+    command it names: a rule no type the checker reads can state.
+    """
+    return isinstance(msg, host.Event | host.Reply)

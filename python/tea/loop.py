@@ -4,11 +4,11 @@ in its order. The pump, its impure caller, is in `pump.py`.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Never, NewType, TypeIs
+from typing import Never, NewType
 
 from . import host
 from .host import Data
-from .machine import Machine
+from .machine import Machine, is_message_by_assumption
 
 CommandNumber = NewType("CommandNumber", int)  # its place in the order sent, from 0
 
@@ -64,13 +64,6 @@ def step[State, Message, View, Command: host.Command[object] = Never](
     Deterministic: it reads no clock, performs no command and draws nothing.
     """
 
-    def is_message_by_assumption(msg: object) -> TypeIs[Message]:
-        """A program's messages include the events of each subscription and the
-        reply to each command it names: a rule no type the checker reads can
-        state, so here it is assumed, not checked.
-        """
-        return isinstance(msg, host.Event | host.Reply)
-
     # 0. Start. `init`'s commands leave ahead of that call's own.
     if loop_state is None:
         program_state, from_init = program.init()
@@ -97,7 +90,7 @@ def step[State, Message, View, Command: host.Command[object] = Never](
     if msg is None:
         program_state, commands = loop_state.program_state, ()
     else:
-        assert is_message_by_assumption(msg), msg
+        assert is_message_by_assumption(msg, program), msg
         program_state, commands = program.update(loop_state.program_state, msg)
 
     # 3. Send. Each command is numbered in the order sent, and is unanswered.

@@ -8,6 +8,8 @@ are the exception: `from tea import browser`. Inside `tea/`, in this order:
 - `tea/machine.py`: a machine, the one shape of a program and of its stateful
   parts
 - `tea/loop.py`: the loop's `step`
+- `tea/sampling.py`: `Sampled`, a subscription to a command's outcome read at
+  each event of another, and its meaning, the machine `Sampling`
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/pump.py`: the pump, the impure caller of `step`
 - `tea/host.py`: what a program names of its host, subscriptions and commands,
