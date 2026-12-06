@@ -95,7 +95,10 @@ looked at the whole.
 - [x] [017](rationalize.kb/2026-12-06-017-third-review.md): a third review,
       of the whole.
   It found the design sound, one fault in `Sampling`, and small things.
-- [ ] [018](rationalize.kb/2026-12-06-018-third-reviews-findings.md): those.
+- [x] [018](rationalize.kb/2026-12-06-018-third-reviews-findings.md): those.
+- [ ] [019](rationalize.kb/2026-12-06-019-a-subscription-is-an-object.md): a
+      subscription is an object of the library's own, not a class. The owner's
+      doubt, shared by the coordinator; built on "I suspect".
 
 ## The owner's rulings, 2026-12-06
 
@@ -128,6 +131,9 @@ Sensatim, except where quoted.
   those future improvements well enough." The future improvements, held
   "indefinitely": predicates as classes that implement `__instancecheck__`
   (`AttrGreater(y=2)`), and an encoding of classes to JSON for them.
+- Then, having seen it built: "is class-based subscriptions helping us more
+  than it's causing pain? I suspect we might should use our own objects rather
+  than types."
 
 ## For the owner
 
