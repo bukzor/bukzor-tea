@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -166,8 +166,61 @@ this file.
 
 ## Steps
 
+- [x] Every subscription is a mealy machine; `Sampled`'s is form C (1/3)
+- [x] `Reference` replaces `Sampling`; the relation is one test, 7 cases (2/3)
+- [x] The pump serves by its own rule; a host is handed sources (3/3)
+
 ## Decisions
+
+- **C, not B.** Not built both ways: B gives `Mealy.step` a second input (the
+  readings), so the reference, a tea machine run on a pump, needs a level
+  input from it. C keeps one kind of input, `Read` out of the definition, and
+  the subscription machines cause nothing. It costs the host premise (Q3). A
+  was never built.
+- **Q1.** The machine is its state. A subscription is its own machine at its
+  first state; `Sampled` steps to `Latest(sampled, reading)`. The reference
+  maps each subscription held to its machine (`had.get(s, s)`). No `Any`.
+- **Q2, dissolved.** A dropped subscription goes with its machine; held again
+  it starts fresh. A reading comes before every event, so it is never seen.
+- **Q3, dissolved.** No wait, so no queue and no law about order: arrival
+  order across events, subscription order within one. The premise is about
+  supply: the host gives each dense source's reading just before each event,
+  held or not. The test host's clock does that, and 021's probes pass.
+- **Q4.** Each machine gives on its own; the reference gives each message
+  once per event, in the order of the first that gives it. A tock (a kind of
+  tick) sampled twice tests it.
+- **Q5. One rule.** The reference gives each message by `step`, so it is
+  judged at its turn. `step` keeps its name; `held` moves into `loop.py`.
+- A host is handed `Source`s (`sources_of`, used by the pump and the
+  reference), not `Each`. `tea.held` and `tea.Sampling` go; `tea.Reference`,
+  `tea.Mealy` and `tea.Source` come in.
 
 ## Open Questions
 
+- The premise still needs "no `Each` of a dense source". A program given a
+  plain reading can start holding a `Sampled` at that reading; the fresh
+  machine misses it, but the pump reads. Typing dense sources apart from the
+  others would make such a program unwritable.
+- `match` and a machine both say what a subscription gives. Nothing checks
+  that every message a machine gives is one its subscription matches.
+- `Sample` is invariant (its fields), so a `Sampled` taken at a subclass has
+  to spell out its type arguments to be held (`reference_test.Twice`).
+- A pump taking its reading from the queue's front survives as a mutant: the
+  test host puts a same-moment reading before every event.
+
 ## Final report
+
+Checks pass on each commit: pyright 0, ruff, format, pytest 26 passed. Six
+mutants were run on the reference and the pump. Two of them showed gaps in
+the cases, and two cases were added. The trace format is unchanged.
+`ask.py` and `canvas.py` are unchanged. Deviation: every pump test's host
+now ticks. Owed by `spec/`: a host is handed sources; `Read` is only the
+pump's; the reference; `Time` as a stream that a host gives some readings of.
+
+A debounce, `Debounced(KeyDown, quiet)`, would have the sources `KeyDown` and
+`Time`. Its machine keeps the latest reading and the key-down still waiting,
+with the reading taken at it. At a reading a quiet time later, it gives that
+key-down. The reference does not change. But it gives at a reading, not at an
+event, so a host that reads only just before events makes it late. The pump
+would need hardware for it (a timer), and its relation a premise other than
+`Sampled`'s.
