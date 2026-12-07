@@ -5,23 +5,23 @@ start; and what it causes before every event, a read of the dense sources.
 Each arena's host gives its own events beside these (`browser.py`).
 """
 
-from collections.abc import Callable, Hashable, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import chain
 from typing import Never, Protocol, final
 
 from .changes import Hold, Show
-from .machine import Machine, Placed, refuse_unless_class_of_events
+from .machine import Event, Machine, Placed, refuse_unless_class_of_events
 from .par import Anywhere
 from .pump import Pump
 
-type Give = Callable[[Hashable], None]
+type Give = Callable[[Event], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
 
 type Performing = Callable[[object, Give], None]
 """A module performs what is of its class, in any place, and nothing else."""
 
-type Asking = Callable[[object], Sequence[Hashable]]
+type Asking = Callable[[object], Sequence[Event]]
 """A sync module returns what follows of what is of its class, and nothing of
 anything else.
 """
@@ -83,7 +83,7 @@ class Performer[Cause]:
         for performing in self.modules:
             performing(caused, give)
 
-    def ask(self, caused: object) -> list[Hashable]:
+    def ask(self, caused: object) -> list[Event]:
         """What each sync module of a class `caused` is of returns, in order."""
         return [event for asking in self.sync_modules for event in asking(caused)]
 
@@ -123,7 +123,7 @@ class PerformsAndReads[Cause](Performs[Cause], Protocol):
     never thinned, so a host could not leave it out.
     """
 
-    def ask(self, read: Read, /) -> Sequence[Hashable]: ...
+    def ask(self, read: Read, /) -> Sequence[Event]: ...
 
 
 @final
@@ -132,14 +132,12 @@ class SyncPerformer[Cause](Performer[Cause]):
     them, so it has given them before it returns.
     """
 
-    def __init__(
-        self, cause: type[Cause], gives: Callable[[Cause], Sequence[Hashable]]
-    ):
+    def __init__(self, cause: type[Cause], gives: Callable[[Cause], Sequence[Event]]):
         def performing(caused: Cause, give: Give) -> None:
             for event in gives(caused):
                 give(event)
 
-        def asking(caused: object) -> Sequence[Hashable]:
+        def asking(caused: object) -> Sequence[Event]:
             return gives(caused) if isinstance(caused, cause) else ()
 
         super().__init__(cause, performing)
@@ -190,7 +188,7 @@ class Host[State, Message, View, Caused]:
         """
         self.world.perform(change, self.give)
 
-    def give(self, *events: Hashable) -> None:
+    def give(self, *events: Event) -> None:
         """Give the pump `events`, in order, each just after the readings the
         world's sync modules of `Read` return, and have it drain: all of them,
         or none, if a reader raises or the pump refuses one. Once the pump has
@@ -203,7 +201,7 @@ class Host[State, Message, View, Caused]:
         self.pump.append(*chain.from_iterable(with_readings))
         self.pump.drain()
 
-    def read(self) -> Sequence[Hashable]:
+    def read(self) -> Sequence[Event]:
         """Ask the world's sync modules of `Read`: what they return, each a
         reading in no place.
         """

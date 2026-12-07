@@ -11,9 +11,9 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/machine.py`: the two kinds of machine. A tea machine, `Machine`, the
   one shape of a program and of its stateful parts; a mealy machine, `Mealy`,
   which is what a subscription is (`Each(Ask)`, the identity over the source
-  `Ask`). And what an event is: a value (`is_value`), of a frozen dataclass,
-  in no place or in a part's (`Placed`); and what a class named as a source or
-  a cause's class cannot be (`refuse_unless_class_of_events`)
+  `Ask`). And what an event is (`Event`): a value (`is_value`), of a frozen
+  dataclass, in no place or in a part's (`Placed`); and what a class named as a
+  source or a cause's class cannot be (`refuse_unless_class_of_events`)
 - `tea/loop.py`: the loop's `step`
 - `tea/clock.py`: the world's clock, a source like any other: its readings,
   `Time`, each at an `Instant`

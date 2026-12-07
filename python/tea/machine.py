@@ -9,9 +9,9 @@ An event is a value, of a frozen dataclass, in no place or in a part's
 source names nothing.
 """
 
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
-from typing import Never, Protocol, get_origin, override
+from collections.abc import Hashable, Iterable, Sequence
+from dataclasses import Field, dataclass
+from typing import ClassVar, Never, Protocol, get_origin, override
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `update` gives: the next state, and the events it causes."""
@@ -20,6 +20,16 @@ type Source = type[object]
 """A class of events a host can give (`refuse_unless_class_of_events`). An event
 of a source is an instance of it, in no place or in places at any depth.
 """
+
+
+class Event(Hashable, Protocol):
+    """What a host gives and a pump takes: an instance of a frozen dataclass.
+    The checker refuses a class given for its instance, `None`, a string, and
+    a dataclass not frozen; not one that holds what is no value, which the pump
+    asserts (`is_value`).
+    """
+
+    __dataclass_fields__: ClassVar[dict[str, Field[object]]]
 
 
 @dataclass(frozen=True)
