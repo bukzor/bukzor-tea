@@ -51,6 +51,12 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `traces.py`: the spec's traces, each a program, its performer and a script,
   written to `../spec/`
 
+To run a program, make it a host: `Host(program, performer, world)`, where
+`performer` performs what it causes and `world` its arena's `Hold` and `Show`
+(`tea/host.py`). A test does it through a script: `run(program, script,
+performer)` in `tea/testing.py`, as `ask_test.py` runs the asker with
+`ASKER_PERFORMER` from `traces.py`.
+
 The checks:
 
     uv run basedpyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q

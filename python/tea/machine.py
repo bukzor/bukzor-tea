@@ -92,10 +92,10 @@ def sources_of(subscriptions: Iterable[Subscription[object]]) -> tuple[Source, .
 # without special casing. "No, not now, maybe never."
 class Machine[State, Message, View, Caused = Never](Protocol):
     """A tea machine: a state, changed only by its messages, which are what it
-    is handed: a program, the events its subscriptions give it; a part, what
-    its parent hands it. It begins at its first state, having caused nothing;
+    is handed: a program, what its subscriptions give it; a part, what its
+    parent hands it. It begins at its first state, having caused nothing;
     at each message it may cause events. Its view, for whoever reads it, and
-    its subscriptions, which give it the events it holds, are functions of its
+    its subscriptions, which give it its messages, are functions of its
     state.
 
     Its functions are pure, and total on what each supports. A bound its types

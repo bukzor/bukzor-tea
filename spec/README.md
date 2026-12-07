@@ -16,9 +16,11 @@ part of it: a host and a pump take each event as `Hashable`, so the checker
 refuses an event of a class that is not, as a dataclass not frozen
 ([`tea/host_refused.py`][host-refused]). They cannot say what an event holds,
 and the pump asserts the rest of each event as it is appended
-([the pump](#the-pump), rule 1). A program is given events and causes events,
-and meets nothing else. A part of a program is handed what its parent hands it,
-which need not be events: the canvas's help is handed actions.
+([the pump](#the-pump), rule 1). A program is given messages, what its
+subscriptions give: events, or values made of them, as `Sampled` gives a
+`Sample` ([the canvas][canvas]). It causes events, and meets nothing else. A
+part of a program is handed what its parent hands it, which need not be events:
+the canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). An event of a source is an instance of it, in no
@@ -42,7 +44,7 @@ reading of each dense source, whoever holds what ([the host](#the-host)). So a
 `Sampled` of a dense source is given, at each event of its `at`, the reading
 read for that event, as an oscilloscope samples a voltage at each trigger. An
 `Each` of a dense source gives the program each reading its host gives: one for
-every event.
+every event that is not itself a reading.
 
 ## Mealy machines and subscriptions
 
@@ -129,8 +131,9 @@ name: it is told apart by its place, and what is in a place is a value placed,
 - `InPlace(place, s)`'s machine steps `s`'s at each event in `place`, as the
   value placed, and at each event in no place; it gives what that gives, placed.
 
-So an event in no place, as the world's are, is given to each part that holds
-it, once for each, in its place; and an event in a place only to the part there.
+So an event in no place, as every reading is, is given to each part that holds
+it, once for each, in its place; and an event in a place only to the part there,
+as the world addresses one part by giving `First(Tick(1))`.
 Places nest: in `Par(a, Par(b, c))`, `b` is given `m` where the whole is given
 `Second(First(m))`.
 
@@ -537,7 +540,8 @@ The Python tests these, and proves none:
    `InPlace`'s machine is a pure function, the lifted machine of the
    subscription placed, and a pure wrap, so a placed subscription is equivalent
    whenever the one inside is; its function hands an event in no place to the
-   inner machine as itself, an event in another place as none. What rests on
+   inner machine as itself, an event in its place as the value placed, and an
+   event in another place as none. What rests on
    performing commuting with placing, and not on the kernel: that each part is
    given nothing that follows the causes of a part beside it. Tested, with two
    askers and three nested, in [`python/ask_test.py`][ask-test].
