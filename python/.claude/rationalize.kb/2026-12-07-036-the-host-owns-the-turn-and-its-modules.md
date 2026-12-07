@@ -79,8 +79,8 @@ excepted); `spec/**`.
       it; `Read` asks each sync performer of it; `recorded` goes; the spec's
       stale statements.
 - [x] Commit 3 (3): rule 3's reason, stated and pinned.
-- [~] Commit 4 (4): the thinning reworded; the test over two dense sources.
-- [ ] The record.
+- [x] Commit 4 (4): the thinning reworded; the test over two dense sources.
+- [~] The record.
 
 ## Decisions
 

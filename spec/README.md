@@ -24,12 +24,12 @@ browser host's are in [`tea/browser.py`][browser]: `KeyDown(key)` and
 
 A dense source is one with more events than a program could be given: the
 clock, whose reading changes every instant. Its host gives some of its events,
-as of any source, and leaves out the rest: a reading of each dense source just
-before every event it gives, whoever holds what ([the host](#the-host)). So a
+as of any source, and leaves out the rest: just before every event it gives, a
+reading of each dense source, whoever holds what ([the host](#the-host)). So a
 `Sampled` of a dense source is given, at each event of its `at`, the reading
-taken just before that event, as an oscilloscope samples a voltage at each
-trigger. An `Each` of a dense source gives the program each reading its host
-gives: one before every event.
+read for that event, as an oscilloscope samples a voltage at each trigger. An
+`Each` of a dense source gives the program each reading its host gives: one for
+every event.
 
 ## Mealy machines and subscriptions
 
@@ -286,21 +286,21 @@ vocabulary of the program it records.
 
 The Python tests these, and proves none:
 
-1. Thinning, a statement about `Sampled`'s machine alone. Let a stream of
-   events be dense in a source `D`: a reading of `D` just before every event not
-   of `D`. Thin it for a class `X`: keep every event not of `D`, and of the
-   readings of `D` at least those just before an event of `X`. Then the machine
-   of `Sampled(D, at=X)`, started at its first state at the same place in each
-   (at the head, just after the same event not of `D`, or just after the same
-   reading kept in both), gives the same messages at the dense stream as at the
-   thinned one. A host with one dense source gives the pump a stream dense in
-   it. So a host that read it only just before the events a held `Sampled` is
-   taken at would give that `Sampled` the same, if it was held when each such
-   event was given: the thinning that licenses reading lazily, which no host
-   does. Tested by
-   `it_gives_the_same_at_a_dense_stream_as_at_each_thinning_of_it` in
-   [`tea/sampling_test.py`][sampling-test]: every stream of up to four events
-   of three classes, `X` each of four, every thinning and every start.
+1. Thinning, a statement about `Sampled`'s machine alone. Thin a stream of
+   events for a source `D` and a class `X`: keep every event not of `D`, and of
+   the readings of `D` at least the latest before each event of `X`. Then the
+   machine of `Sampled(D, at=X)`, started at its first state at the same place
+   in each (at the head, just after the same event not of `D`, or just after
+   the same reading kept in both), gives the same messages at the stream as at
+   its thinning. A host reads each dense source just before every event it
+   gives, so the latest reading of `D` before an event is the one read for it.
+   So a host that read `D` only for the events a held `Sampled` of it is taken
+   at would give that `Sampled` the same, if it was held when each such event
+   was given: the thinning that licenses reading lazily, which no host does.
+   Tested by `it_gives_the_same_at_a_stream_as_at_each_thinning_of_it` in
+   [`tea/sampling_test.py`][sampling-test]: every stream a host with two dense
+   sources gives of up to four events of three classes, `D` each source, `X`
+   each of six, every thinning and every start.
 2. A monitor changes nothing: for every function and arguments,
    `Monitor(name, machine)` gives what `machine` gives, monitored or not; and
    its records hold no state. `Monitor` is written so, and no test states it.

@@ -32,6 +32,13 @@ def time(ms: int) -> Time:
 
 
 @dataclass(frozen=True)
+class Position:
+    """A reading of a pointer, a second dense source: where it is."""
+
+    x: int
+
+
+@dataclass(frozen=True)
 class Counter(Machine[int, Tick, int]):
     """It counts ticks, `by` at a time. Its view is the count."""
 

@@ -6,7 +6,17 @@ from typing import override
 import pytest
 
 from .clock import Time
-from .fixtures import DOUBLER, Counter, Double, Doubled, Poke, Tick, doubles, time
+from .fixtures import (
+    DOUBLER,
+    Counter,
+    Double,
+    Doubled,
+    Poke,
+    Position,
+    Tick,
+    doubles,
+    time,
+)
 from .host import Give, Host, Performer, Read, SyncPerformer
 from .machine import Machine, Next, Subscription
 from .pump import Hold
@@ -17,13 +27,6 @@ from .testing import World, run
 @dataclass(frozen=True)
 class DoubleTwice(Double):
     """That `n` be doubled, asked twice."""
-
-
-@dataclass(frozen=True)
-class Position:
-    """A reading of a pointer: where it is."""
-
-    x: int
 
 
 type Seen = tuple[object, ...]
