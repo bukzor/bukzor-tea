@@ -131,7 +131,13 @@ the drain under way takes what was appended.
    The program is given what they give, in order, each once, each by `step`:
    each only if, at its turn, a subscription that gave it is still held.
 3. After each call, it causes `Hold` when the sources the subscriptions held
-   name change, as a set, and `Show` when the view changes.
+   name change, as a set, and `Show` when the view changes. It does so before
+   it performs what the call caused (rule 4), so that a cause acts on the world
+   the program's state describes: a cause that looks at what is shown sees the
+   view the call shows, and a cause that sets off a source the call holds finds
+   it running. Tested by
+   `it_brings_the_world_to_a_calls_levels_before_it_performs_what_it_caused` in
+   [`tea/pump_test.py`][pump-test].
 4. Then it performs what that call caused, in order, each once. A result is
    appended (rule 1), so it is given after every event already queued.
 5. Once the event's messages are given, each subscription the program no longer
@@ -323,6 +329,7 @@ The Python tests these, and proves none:
 [trace]: ../python/tea/trace.py
 [trace-test]: ../python/tea/trace_test.py
 [testing]: ../python/tea/testing.py
+[pump-test]: ../python/tea/pump_test.py
 [fixtures]: ../python/tea/fixtures.py
 [sampling-test]: ../python/tea/sampling_test.py
 [wire]: ../python/tea/wire.py

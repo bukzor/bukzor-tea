@@ -78,8 +78,8 @@ excepted); `spec/**`.
 - [x] Commit 2 (2, 6): every performer of a class the cause is of performs
       it; `Read` asks each sync performer of it; `recorded` goes; the spec's
       stale statements.
-- [~] Commit 3 (3): rule 3's reason, stated and pinned.
-- [ ] Commit 4 (4): the thinning reworded; the test over two dense sources.
+- [x] Commit 3 (3): rule 3's reason, stated and pinned.
+- [~] Commit 4 (4): the thinning reworded; the test over two dense sources.
 - [ ] The record.
 
 ## Decisions

@@ -95,7 +95,9 @@ class Pump[State, Message, View, Caused = Never]:
                 continue  # dropped: each subscription that gave it was dropped
             self.state, self.latest = step(self.program, self.state, message)
 
-            # 3. Cause `Hold` of the sources named, or `Show` of the view, if changed.
+            # 3. Cause `Hold` of the sources named, or `Show` of the view, if
+            # changed: before what the call caused is performed, so that a cause
+            # acts on the world the program's state describes.
             self.apply()
 
             # 4. Perform what the call caused, in order, each once.

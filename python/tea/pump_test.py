@@ -18,8 +18,9 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .host import Performer, Started
+from .host import Give, Performer, Started
 from .machine import Each, Machine, Next, Subscription
+from .pump import Hold, Show
 from .sampling import Sample, Sampled
 from .testing import Script, given, run
 
@@ -314,6 +315,84 @@ class DoublesAtPoke(Machine[Seen, EveryMessage, Seen, Double]):
         return seen
 
 
+@dataclass(frozen=True)
+class Look:
+    """That what is shown be looked at. Its result is a `Looked`."""
+
+
+@dataclass(frozen=True)
+class Looked:
+    """What was shown, when it was looked at."""
+
+    shown: object
+
+
+@dataclass(frozen=True)
+class Ring:
+    """That the bell be rung. Its source gives `Rang`, if it runs."""
+
+
+@dataclass(frozen=True)
+class Rang:
+    """The bell rang."""
+
+
+type LookingMessage = Poke | Looked | Rang
+
+
+@dataclass(frozen=True)
+class LooksAndRingsAtAPoke(Machine[Seen, LookingMessage, Seen, Look | Ring]):
+    """At a poke it causes a look and a ring; once poked, it holds the bell. Its
+    view is every message it was given.
+    """
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: LookingMessage) -> Next[Seen, Look | Ring]:
+        return (*seen, message), (Look(), Ring()) if isinstance(message, Poke) else ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Each[LookingMessage]]:
+        if Poke() in seen:
+            return (Each(Poke), Each(Looked), Each(Rang))
+        else:
+            return (Each(Poke), Each(Looked))
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
+@dataclass
+class Screen:
+    """A host module: a screen, which draws each view, and is looked at."""
+
+    shown: object = None
+
+    def show(self, show: Show[object], _give: Give) -> None:
+        self.shown = show.view
+
+    def look(self, _look: Look, give: Give) -> None:
+        give(Looked(self.shown))
+
+
+@dataclass
+class Bell:
+    """A host module: a bell, which rings only while its source runs."""
+
+    runs: bool = False
+
+    def hold(self, hold: Hold, _give: Give) -> None:
+        self.runs = Rang in hold.sources
+
+    def ring(self, _ring: Ring, give: Give) -> None:
+        if self.runs:
+            give(Rang())
+
+
 TICKS_AND_POKES_TOGETHER: Script = (
     (100, (Tick(7), Poke(), Tick(8))),
     (200, (Poke(), Tick(9), Poke(), Tock(10))),
@@ -357,6 +436,20 @@ class DescribePump:
             Doubled(7, 14),
             Doubled(8, 16),
         )
+
+    def it_brings_the_world_to_a_calls_levels_before_it_performs_what_it_caused(
+        self,
+    ):
+        screen, bell = Screen(), Bell()
+        modules = (
+            *(Performer(Show, screen.show), Performer(Look, screen.look)),
+            *(Performer(Hold, bell.hold), Performer(Ring, bell.ring)),
+        )
+
+        world = run(LooksAndRingsAtAPoke(), ((0, (Poke(),)),), *modules)
+
+        # The look sees what the poke's call shows; the ring, the bell it holds.
+        assert world.shown[-1] == (Poke(), Looked((Poke(),)), Rang())
 
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
         world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)
