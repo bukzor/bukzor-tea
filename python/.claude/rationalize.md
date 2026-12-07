@@ -309,9 +309,13 @@ Sensatim, except where quoted.
 
 Agent decisions and open points, each vetoable:
 
-1. No level-input (010), and edges only (031): a dense source is reached by
-   a subscription, `Sampled`, a mealy machine that remembers the latest
-   reading, and the host reads each dense source before every event (034).
+1. Ruled by the owner, 2026-12-07, to the coordinator (the ledger's
+   `LEVEL_DROPPED`, `docs/dev/claims.kb/generalized-mvc.md`): "yes, it seems
+   like we're dropping 'level' as a concept. we've generalized the same idea
+   in our Sampled subscriptions, which the core tea system need not know
+   about". The machine, loop, pump and host name no `Sampled`. Still the
+   agents' and vetoable: the host reads each dense source before every
+   event (034), which is the one thing in the core that exists for sampling.
 2. The pump brings the world to what a call shows and holds before it
    performs what the call caused (012; its reason stated and pinned in 036).
 3. A subscription is an object of the library's own (019), built on the
