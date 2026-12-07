@@ -327,9 +327,10 @@ draw. So each module is whole alone: a source is a module of the world's of
 `Hold`, which starts and stops it, and, if it is dense, a sync module of `Read`;
 two sources are two modules. A module of `Hold` is handed every source held,
 `Started` and the results of causes among them, as the pump knows no host's
-sources: a source looks for its own class among them. A module of both a cause
-and `Hold`, as a bell that rings only while its source runs (`Bell`, in
-[`tea/pump_test.py`][pump-test]), is handed to both performers: of the cause, to
+sources: a source looks among them for each class its events are of, its own or
+one above it, as `Each(Tick)` holds a source of `Tock`, a kind of tick. A module
+of both a cause and `Hold`, as a bell that rings only while its source runs
+(`Bell`, in [`tea/pump_test.py`][pump-test]), is handed to both performers: of the cause, to
 the program's; of `Hold`, to the world's. A program's cause never reaches the
 world's modules, so none of them takes it for the pump's (tested by
 `it_hands_the_world_only_what_the_pump_causes` in
@@ -390,8 +391,12 @@ machine's state:
 - `Showed(monitor, view)`: `view` gave `view`.
 - `Held(monitor, subscriptions)`: `subscriptions` gave `subscriptions`.
 
-That write is its one side effect. A record holds no state so that a machine
-that behaves the same, its state kept otherwise, is checked by the same records.
+That write is its one side effect; a sink that raises fails the call, as any
+function a drain calls does ([the pump](#the-pump)). A record holds no state so
+that a machine that behaves the same, its state kept otherwise, is checked by
+the same records. Within a run, a name is one monitor's: two monitors of one
+name, as in `Par(canvas, canvas)` each monitoring its clock as `clock`, write
+one stream, which replays against neither.
 
 A monitor may wrap any machine, a part as well as a whole: the canvas's traces
 monitor it as `canvas`, and it monitors its clock, inside it, as `clock`. A part's records
@@ -505,8 +510,9 @@ The Python tests these, and proves none:
    a place; the statement with places is derived by hand (the kernel session,
    [`tea-thinning.md`][tea-thinning]).
 2. A monitor changes nothing: for every function and arguments,
-   `Monitor(name, machine)` gives what `machine` gives, monitored or not; and
-   its records hold no state. `Monitor` is written so, and no test states it.
+   `Monitor(name, machine)` gives what `machine` gives, monitored or not, of a
+   sink that returns; and its records hold no state. `Monitor` is written so,
+   and no test states it.
 3. A trace replays: the records a monitor makes of a machine, run by a caller
    that calls each function on the latest state, replayed against that machine,
    give no divergence, and the same once written and read back. So do they

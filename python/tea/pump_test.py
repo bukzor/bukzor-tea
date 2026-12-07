@@ -254,7 +254,7 @@ class Bell:
     runs: bool = False
 
     def hold(self, hold: Hold, _give: Give) -> None:
-        self.runs = Rang in hold.sources
+        self.runs = any(issubclass(Rang, source) for source in hold.sources)
 
     def ring(self, _ring: Ring, give: Give) -> None:
         if self.runs:

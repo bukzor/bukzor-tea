@@ -37,11 +37,12 @@ def vocabulary(*modules: ModuleType) -> Vocabulary:
     """
     known: dict[str, Callable[..., object]] = {}
     for module in modules:
-        for name, form in contents(module).items():
+        for form in contents(module).values():
             if is_dataclass_type(form):
                 kind = form.__name__
-                if known.setdefault(kind, form) is not form:
-                    raise ValueError(f"two dataclasses are named {kind}: {name}")
+                if (seen := known.setdefault(kind, form)) is not form:
+                    where = f"in {seen.__module__} and in {form.__module__}"
+                    raise ValueError(f"two dataclasses are named {kind}: {where}")
     return known
 
 

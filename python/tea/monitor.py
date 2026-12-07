@@ -73,7 +73,8 @@ def monitoring(*names: str, into: Sink) -> Generator[None]:
 class Monitor[State, Message, View, Caused](Machine[State, Message, View, Caused]):
     """`machine`, unchanged, under the name `name`. While `name` is monitored,
     each call of it is written to the sink as a record. That write is its one
-    side effect: it changes no result.
+    side effect: it changes no result, if the sink returns. Within a run, a name
+    is one monitor's: two of one name write one stream, which neither replays.
     """
 
     name: str

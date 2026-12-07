@@ -15,8 +15,8 @@ from .machine import Source, sources_of
 class Hold:
     """That `sources` run, and no others: those the subscriptions the program
     holds name. They are every class held, whatever gives it, `Started` and the
-    results of causes among them; so a source's module looks for its own class
-    among them.
+    results of causes among them; so a source's module looks among them for
+    each class its events are of, its own or one above it.
     """
 
     sources: Sequence[Source]
