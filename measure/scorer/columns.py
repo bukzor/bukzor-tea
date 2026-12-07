@@ -45,11 +45,12 @@ def paths(component: Component) -> int:
 
     Branches in sequence that both continue multiply; an exit adds the paths
     that reach it; an `if`, `match` or `try` adds its arms (a missing `else`,
-    or no irrefutable case, is one arm that continues); a loop is its body
-    taken or not, where a `continue` or `break` adds like an exit and then
-    continues past the loop; an `IfExp` is two; a comprehension counts as the
-    loops it abbreviates, so a rewrite of one as the other keeps the count. A
-    nested function, lambda or class is one path: its body is its own.
+    or no irrefutable case, is one arm that continues); a loop is its body's
+    cases, where a `continue` or `break` adds like an exit and then continues
+    past the loop (whether the loop runs at all is no case a reader resolves);
+    an `IfExp` is two; a comprehension counts as the loops it abbreviates, so a
+    rewrite of one as the other keeps the count. A nested function, lambda or
+    class is one path: its body is its own.
     """
     flow = _block(component)
     return flow.going[0] + flow.exiting[0]
@@ -211,14 +212,14 @@ def _children(node: ast.AST) -> int:
 
 
 def _comprehension(node: _Comprehension) -> int:
-    """As its nested loops: per generator, its body taken or not; per filter,
-    its body or the element skipped."""
+    """As its nested loops: per generator, its body's cases; per filter, its
+    body or the element skipped."""
     elements = (node.key, node.value) if isinstance(node, ast.DictComp) else (node.elt,)
     count = _product(map(_expression, elements))
     for generator in reversed(node.generators):
         for condition in reversed(generator.ifs):
             count = _expression(condition) * (count + 1)
-        count = _expression(generator.iter) * (count + 1)
+        count = _expression(generator.iter) * count
     return count
 
 
@@ -248,7 +249,7 @@ def _arms(stmt: ast.stmt) -> _Flow:
         case ast.For() | ast.AsyncFor() | ast.While():
             body = _block(stmt.body)
             taken = _Flow(_plus(body.going, body.leaving), body.exiting)
-            return _then(_either(taken, _THROUGH), _block(stmt.orelse))
+            return _then(taken, _block(stmt.orelse))
         case ast.With() | ast.AsyncWith():
             return _block(stmt.body)
         case _:

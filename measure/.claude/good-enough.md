@@ -31,8 +31,10 @@ that fills it.
    sign, or record each disagreement as a defect or a question.
    - [x] [006 weights per path](good-enough.kb/2026-12-07-006-weights-per-path.md):
          what each path gives; loops' early exits
-   - [ ] [007 comprehensions](good-enough.kb/2026-12-07-007-comprehensions.md):
+   - [x] [007 comprehensions](good-enough.kb/2026-12-07-007-comprehensions.md):
          counted as the loops they abbreviate
+   - [x] The coordinator: a loop is its body's cases, not taken-or-not
+         (007's Open Question). `calibrate`: 4 of 5; 022 is a question.
 
 [brief]: ../../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md
 [model]: ../README.md

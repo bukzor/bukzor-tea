@@ -43,7 +43,8 @@ over the cases it tells apart, of what each case may give. The cases are the
 **paths** through the component, counted acyclically: sequential branches
 that both continue multiply (`if a … if b …` is four cases), a branch that
 exits adds the paths that reach it (a guard first in a part is one more
-case), arms add, a loop is its body taken or not. So:
+case), arms add, a loop is its body's cases (whether it runs at all tells
+nothing apart), and a comprehension counts as the loop it abbreviates. So:
 
 - A split along a cut that little crosses lowers the score: a product of
   cases becomes a sum, plus the composing part and the names the cut adds.

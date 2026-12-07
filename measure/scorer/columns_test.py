@@ -60,8 +60,11 @@ class DescribePaths:
         body = " try: x = g(a)\n except E: x = 1\n except F: return\n h(x)"
         assert _paths(body) == 3
 
-    def it_counts_a_loop_as_its_body_taken_or_not(self):
-        assert _paths(" for x in a:\n  if x: g(x)") == 3
+    def it_counts_a_loop_as_its_bodys_cases(self):
+        assert _paths(" for x in a:\n  if x: g(x)") == 2
+
+    def it_counts_a_search_as_found_or_not(self):
+        assert _paths(" for x in a:\n  if x: return x\n return None") == 2
 
     def it_counts_a_conditional_expression_as_two(self):
         assert _paths(" return 1 if a else 2") == 2
@@ -70,32 +73,32 @@ class DescribePaths:
         assert _paths(" if a: raise E\n return a, a") == 2
 
     def it_adds_a_continue_in_a_loop_like_an_exit(self):
-        assert _paths(" for x in a:\n  if x: continue\n  if b: g()") == 4
+        assert _paths(" for x in a:\n  if x: continue\n  if b: g()") == 3
 
     def it_adds_a_break_in_a_loop_like_an_exit(self):
-        assert _paths(" while a:\n  if b: break\n  if c: g()\n h(a)") == 4
+        assert _paths(" while a:\n  if b: break\n  if c: g()\n h(a)") == 3
 
     def it_continues_after_the_loop_a_continue_leaves(self):
-        assert _paths(" for x in a:\n  if x: continue\n if b: g(x)") == 6
+        assert _paths(" for x in a:\n  if x: continue\n if b: g(x)") == 4
 
     def it_keeps_an_inner_loops_continue_inside_it(self):
         body = " for x in a:\n  for y in x:\n   if y: continue\n  if b: g()"
-        assert _paths(body) == 1 + 3 * 2
+        assert _paths(body) == 2 * 2
 
     def it_counts_a_filtered_comprehension_as_the_loop_it_abbreviates(self):
         loop = " for x in a:\n  if x: g(x)"
-        assert _paths(" list(g(x) for x in a if x)") == _paths(loop) == 3
+        assert _paths(" list(g(x) for x in a if x)") == _paths(loop) == 2
 
     def it_counts_a_comprehensions_generators_as_nested_loops(self):
         loop = " for x in a:\n  for y in x: g(y)"
-        assert _paths(" [g(y) for x in a for y in x]") == _paths(loop) == 3
+        assert _paths(" [g(y) for x in a for y in x]") == _paths(loop) == 1
 
     def it_counts_a_comprehension_in_anothers_element_within_it(self):
         loop = " for x in a:\n  for y in x:\n   g(y if b else c)"
         assert _paths(" [[g(y if b else c) for y in x] for x in a]") == _paths(loop)
 
     def it_multiplies_by_the_comprehensions_a_statement_holds(self):
-        assert _paths(" g([x for x in a], {y for y in b})") == 2 * 2
+        assert _paths(" g([x for x in a if x], {y for y in b if y})") == 2 * 2
 
     def it_counts_no_comprehension_inside_a_lambda(self):
         assert _paths(" g(lambda: [x for x in a if x])") == 1
