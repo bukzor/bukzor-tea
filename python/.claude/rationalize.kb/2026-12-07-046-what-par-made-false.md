@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -76,8 +76,61 @@ excepted); `spec/**`; `trash/046/**` (untracked).
 
 ## Steps
 
+- [x] 1. An event of a source, through places; pinned in `tea/par_test.py`
+      (red under the old definition: `trash/046/par_test_old_definition.py`).
+- [x] 2. The run of a `Par`: the kernel's test lifted; owed item 6. Three
+      mutations fail it; how often it reaches the hard cases:
+      `trash/046/coverage.out`.
+- [x] 3. The gap, said with its condition. The checker cannot hold it
+      (`trash/046/parent.py`, `.out`).
+- [x] 4, 5, 6: the spec. 7, built (probe: `trash/046/split/`,
+      `hold_split.py`), with 8. 9. 10, below. Traces unchanged; record.
+
 ## Decisions
+
+- 1: "of a source" now means in places too, so where a sentence meant
+  `isinstance` (`Each`, `Sampled`) it says "of the class".
+- 2: parts from `fixtures` (`tea/` imports nothing above it); seeded random
+  lists, as the kernel's: exhaustive ones long enough to matter are too slow.
+- 3: no type relates a machine's messages to its causes, so "a parent's
+  causes all placed" cannot be checked at any price; the sentence carries it.
+- 7: two performers, the program's and the world's, each handed only its
+  own. Price: a parameter, a method, seven test call sites, +10 score.
+- 9: `traced(path, name, program)` monitors the program itself, rather than
+  the review's name beside a monitor of the same name; `ask.ASKER` and the
+  canvas's outer monitor go.
 
 ## Open Questions
 
+- The program's performer must have `ask`, never called. Left: all have one.
+
 ## Final report
+
+Checks: pyright 0, ruff, format, 61 passed. Traces byte-identical; wire
+unchanged. Score 426 -> 447: +18 is `TimesPokesOnceTicked` moved from a test
+into `fixtures`, +10 the host's second performer, -10 `Monitor`.
+
+Deviations: 7 built, not said: `Host(program, performer, world)` (the
+TypeScript host owes the same split). Not lifted: the kernel's gap test.
+
+The law and its conditions, as the spec states them:
+
+- `a ≈ a'`: equal first subscriptions and views, and equal `Output` at each
+  call over any messages, by `==`, sequences as sequences. Records may differ.
+- `a ≈ a'`, `b ≈ b'` => `Par(a, b) ≈ Par(a', b')` (inherited, `tea-par.md`);
+  `a ≈ a'` => equal runs (`runOf_congr`, `tea-run.md`).
+- `Par(a, b)`'s run is `a`'s and `b`'s side by side (owed 6; tested).
+- Each part is given what follows its own causes and no other part's; where
+  no parent above it causes events of its own, nothing else. Rests on
+  performing commuting with placing; a hand-written `Performs` must keep it.
+
+Criteria, as I would write them:
+
+2. Run a program: the loop's pure `step`; `Run`, a pure mealy machine over
+   events that steps the subscriptions' machines and calls `step`;
+   `Changes`; and the pump, which queues, performs `Hold` and `Show` before
+   what each call caused, and fails loudly. Starting is an event, `Started`.
+3. Hold the two example programs, each readable beside `spec/`: `ask.py`, a
+   cause whose result is an event it holds, two of them side by side by
+   `Par`; and `canvas.py`, a clock and a help by `Par` behind a hand-written
+   keymap, the time read with `Sampled`.
