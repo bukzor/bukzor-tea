@@ -289,6 +289,10 @@ Sensatim, except where quoted.
   handles assertionerror appropriately, it can treat the rest as 'total'.
   only non-assertionerror exceptions should count against totality. Pretty
   sure..."
+  The coordinator read it as: the pump fails loudly and takes nothing more
+  at any exception (not: drops the message and carries on); the spec states
+  an `AssertionError` as an outcome the model has, and promises nothing
+  after any other. The owner: "the first reading is right; you nailed it".
 
 ## For the owner
 
@@ -310,8 +314,10 @@ Agent decisions and open points, each vetoable:
    `Held` before each `Updated`.
 7. Every performer of a class a cause is of performs it (036), replacing "the
    first class in its method resolution order" (033). [!DRAFT] 2026-12-07.
-8. A pump whose drain raised takes nothing more and says so, and does nothing
-   else (038). [!DRAFT] 2026-12-07.
+8. A pump whose drain raised does nothing but fail: it does not stop the
+   sources, clear the queue, or give the program the failure (038). [!DRAFT]
+   2026-12-07. (That it fails loudly and takes nothing more is the owner's
+   ruling, above.)
 9. The acceptance criteria above are a draft.
 
 ## Owed elsewhere
