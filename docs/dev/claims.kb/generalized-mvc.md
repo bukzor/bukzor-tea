@@ -10,9 +10,24 @@
 Facts about published systems are held from memory, and marked `?+` until they
 are checked against sources. The facts about the sibling efforts (SIBLING_WORK)
 were read from their prose, decision and finding files in `docs/dev/`. Four
-checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
+checks were run on 2026-12-03, and all passed then: the kernel's `lake build` and
 `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
 `pnpm replay` in `typescript/`.
+
+> [!WARNING] 2026-12-07, the coordinator. This ledger states the design as it
+> stood on 2026-12-04. Since 2026-12-05 the owner has been reshaping the design
+> in the Python, with the session `python-rationalize`
+> (`/python/.claude/rationalize.md`), and `/spec/` was rewritten on 2026-12-06 to
+> follow it. The Python is the reference (PYTHON_REFERENCE), and it is not
+> settled, so no claim below is revised to follow it yet (LEDGER_FOLLOWS). A
+> claim the Python contradicts carries a note that begins `// re-evaluate`,
+> saying what the Python holds in its place and whether the owner has ruled:
+> `grep -n '// re-evaluate' docs/dev/claims.kb/generalized-mvc.md`. The owner's
+> rulings on the design since 2026-12-05 are quoted in that plan, under "The
+> owner's rulings"; those that change this ledger's goals are filed below, and
+> the rest are filed when the Python settles. What the Lean, the spec and this
+> ledger are then owed is one list:
+> `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
@@ -51,6 +66,20 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   - SPEC_FORM!: the owner cannot read Lean at present, and Python is what they
     truly understand. The spec is therefore prose plus replay-traces, with a
     readable Python implementation beside it.
+  - PYTHON_REFERENCE! <- SPEC_FORM: the design is worked out in the Python
+    first, and the formalization follows it. The owner, to the session
+    `python-rationalize` on 2026-12-06, of the Lean, the spec and this ledger:
+    "leave tht for later and get it done in python. The pyhthon will be
+    referrnces for the formalization process when making the policy/design
+    updates." The spec was rewritten to the Python that day, on their word:
+    "let's update, retcon the spec. it will be useful for formalization
+    handoff?"
+  - LEDGER_FOLLOWS+ <- PYTHON_REFERENCE: while the Python moves, a claim here
+    that it contradicts is marked `// re-evaluate` and stands unrevised. The
+    Python also holds choices of agents that the owner has not ruled on, which
+    its plan lists under "For the owner", so a contradiction is a question for
+    the owner and no ruling. The claims are revised in one pass, when the
+    Python's session hands over.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and
@@ -76,17 +105,36 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     embeds in firmware, a game engine or a C library with no framework around
     it, and a runtime that owns the program's entry point, as Elm's does, is one
     pump among others.
+  - HOST_GENERIC! <- PUMP: a goal for the part of a runtime that meets the
+    world, which the Python calls a host: "make the host entirely generic.
+    Eventually, before we're '1.0', the host should need no program-specific
+    code, or at most modular, reusable code. With the number of 'kinds' of
+    module minimized (ideally, zero)." Said to `python-rationalize` on
+    2026-12-06.
   - MACHINE_REGISTERED!: a part that holds no state is a function. What is
     registered with the runtime, by an explicit call, is a machine; an
     annotation is a later, optional layer.
-  - PART_MACHINE?! <- MACHINE_REGISTERED EDGE_LEVEL: a part that holds state and
-    is wired by hand inside a program is better represented by a machine: the
-    owner's answer, given with "but I could be wrong". The program that wires
-    it hands it an edge-input and a level-input, which mean for the part what
-    they mean for the program. The owner walking `python/canvas.py`'s clock and
-    help, written this way, closes it.
-  - PART_NO_WORLD! <- PART_MACHINE: a part has no subscriptions and no source of
-    level-input of its own. Only the registered program talks to the world.
+  - PART_MACHINE! <- MACHINE_REGISTERED: a part that holds state and is wired by
+    hand inside a program is a machine. The owner first answered "I think it's
+    *better represented* by a Machine, but I could be wrong", then walked
+    `python/canvas.py`'s clock and help, written that way, on 2026-12-04, and
+    ruled that they "look good". On the same walk the separate shape for a
+    program went: "the intent was to unify such that we could get down to 'one
+    thing'".
+  - PART_NO_WORLD! <- PART_MACHINE: every machine has subscriptions, its demand
+    on its inputs, and a part's go to whoever supplies its inputs, which is the
+    machine that holds it. Only the registered program's reach the world. The
+    owner, on the walk of 2026-12-04: "this makes Machines automatically
+    composable -- a larger machine's subscriptions must be a superset of its
+    components'."
+    - PART_DEMAND+ <- PART_NO_WORLD: "superset", made exact by the walk's agent:
+      a parent's subscriptions hold each child's, translated to the parent's
+      messages, except what the parent supplies itself. It is a candidate law
+      for the Lean.
+  - MACHINE_TERMS!: the owner's two terms. A "mealy machine" is a state and a
+    step. A "tea machine" is that with a view and subscriptions, and is what a
+    program is: "i'd term those 'mealy machine' versus 'tea machine'". Said to
+    `python-rationalize` on 2026-12-06.
   - PURE_STEP <- MACHINE: a Mealy machine's step is a function of state and
     input, so step-fn is total (defined for every input) and deterministic. It
     never reads a clock, entropy or I/O. Time arrives as input; randomness is a
@@ -102,15 +150,42 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     fixed-timestep game loops all share the Mealy shape. Only TEA, sans-IO and
     Lustre also keep effects as data: gen_server callbacks and typical game
     loops perform I/O inline.
+  - PRIOR_ART_HONOR! <- PRIOR_ART: of the principles that the prior art shares
+    and this design does not honor: "we should strongly consider honoring them,
+    especially where it move runtime indeterminism to type-checks." Said to the
+    session `python-formalized-for-tea` on 2026-12-07. Which principles those
+    are is that session's reading, checked against the tree alone:
+    `/python/.claude/postbox/from/python-formalized-for-tea/001-principles-of-the-prior-art.md`.
+  - HINDERING_PRINCIPLES! <- PRIOR_ART: of this design's own principles, where
+    one hinders it: "consider cost/benefit of dropping or pushing to a
+    deeper/higher level of abstraction. we can lean on prior art to find a range
+    of other options." Same session, same day.
+  - CONCERN_LEVEL!: "Bringing higher-level concerns into a lower-level system
+    that can already be addressed at a higher level is not an addition of
+    capability; it's a conflation of responsibility. You must distinguish 'no
+    story for' into two groups: 1) not built yet 2) missing support." Same
+    session, same day.
   - TLA_MAP?+: init-fn and step-fn correspond directly to TLA+'s Init and Next
 - IO+ <- MACHINE: every input and output port is either edge or level --
   ontology: edge, level, edge-input, level-input, edge-output, level-output,
   port, view-fn, correlation-tag
+  - // re-evaluate: the Python has no level-input. A tea machine is `init`,
+    `update(state, message)`, `view(state)` and `subscriptions(state)`, and a
+    source too dense to give event by event, such as the time, is read by a
+    subscription that samples it at another source's events (`Sampled`).
+    Level-outputs stay. The owner has not ruled on the whole (the Python plan's
+    "For the owner", 1), and said of it on 2026-12-06: "we deleted so many
+    things by getting rid of Level".
   - INIT_READS_WORLD! (todo): `init` should not have to guess: it should be
     able to ask for the world data it needs. It is given the level-input, as
     `update` and the views are, so it can start from what the world is.
+    - // re-evaluate: in the Python `init` takes nothing and gives only a state.
+      A program that acts at the start holds a `Started` event, which the owner
+      agreed differs from the `start` they rejected (2026-12-06).
   - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_READS_WORLD: the three functions' signatures,
     each fixed by the kinds of its ports:
+    - // re-evaluate: the Python's functions take no level-input, and
+      `subscriptions` is a fourth: IO's note.
     - init-fn : (level-input) → (state, [edge-output]). Entering the first
       state is a transition, and emits as any other may. It reads the world
       as step-fn does, so it never guesses (INIT_READS_WORLD).
@@ -124,6 +199,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     and in order. A level port carries a current value, where intermediate
     values may be skipped. Every input is an edge-input or a level-input; every
     output is an edge-output or a level-output.
+    - // re-evaluate: in the Python every input is an edge, and outputs keep
+      both kinds. The owner, 2026-12-06: "there are in general many events that
+      *can* send edges much more quickly than we care to process them, and so
+      sampling is not particular to time".
   - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit edge or level well?
     Nothing has tried a port that fits neither well, such as pointer movement
     or a stream with backpressure. Such a port written as a machine, with what
@@ -152,6 +231,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     adapter is wired that the program did not ask for, a key adapter included;
     a canvas whose `subscriptions` returns `[]` reads as one where no key can
     arrive.
+    - // re-evaluate: it holds in the Python in a new form: a program is given
+      an event only if a subscription it holds matches it. There is no reply
+      route, since what a cause results in is one more event.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
   - REQ_RESP <- PURE_STEP EDGE_LEVEL DATA_PORTS: step-fn cannot wait for an
@@ -159,6 +241,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     with the result arriving later as an edge-input. The tag is data, since no
     function crosses a port. gen_server's call and TEA's Cmd Msg tagger are
     sugar over this.
+    - // re-evaluate: in the Python a cause only causes. If it has a result, the
+      result is one more event, given only where a held subscription matches,
+      and nothing pairs it with its cause: there is no correlation-tag. The
+      owner's own proposal (2026-12-06, the Python plan's unit 012).
   - DATA_PORTS <- CHECK_BY_REPLAY EDGE_LEVEL SPEC_FUNCTIONS: every value on a
     port is first-order data, holding no function and no handle to one.
     Recording and replay need equality, hashing and serialization of every such
@@ -170,6 +256,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     declared route back to its sender (ROUTE), and a level-output that offers
     interactions (a DOM tree with click targets) names each resulting edge-input
     as data, where Elm's Html holds a function.
+    - // re-evaluate: in the Python an event is an instance of its own class,
+      written in a trace under the class's bare name. The cost named here, a
+      route for each reply, went with replies.
   - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL REQ_RESP SPEC_D4: a value the machine
     reads can reach it two ways. As a level-input it is sampled atomically with
     the step-fn call, so step-fn has it in the same call as the edge-input that
@@ -180,6 +269,8 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     it can fail, takes time, or changes what it reads (a file, an HTTP fetch, a
     draw of entropy). Both encodings are recorded for replay, so replay does not
     choose between them.
+    - // re-evaluate: the Python uses neither encoding for the time: a
+      subscription samples it (IO's note).
   - OFFERS+ <- DATA_PORTS EDGE_LEVEL: a machine may expose a level-output port
     named `offers`, listing the edge-inputs it accepts in its current state.
     step-fn stays total (PURE_STEP), and the runtime drops an edge-input that is
@@ -189,6 +280,15 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     as a DOM tree with click targets, is this port's domain-specific form.
 - COMPOSE+ <- IO: machines compose through two operators that nest -- ontology:
   lockstep, interleaved, group, member, mailbox, schedule, route
+  - COMPOSE_OPERATION!: "make composition of tea machines an operation with a
+    congruence law", and "the two-asker probe before any composition operator is
+    designed". Said to `python-formalized-for-tea` on 2026-12-07. The plan is
+    `/python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
+    - // re-evaluate: the Python composes by hand (`canvas.py`), and that plan
+      treats the operation as undesigned. This theory already states one for the
+      design as it stood: WIRING, CLOSURE and NEST, with SUBSTITUTION as its law
+      and ROUTE as how a result finds its part. None of them is built, and the
+      plan cites none.
   - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. Edge-outputs
     are wired to other members' edge-inputs by address, and supervision is the
     runtime's policy when step-fn fails. The group's state holds its members'
@@ -226,6 +326,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     strips it from the reply. A spike's recommended carrier is a message
     constructor the runtime makes; the type system sees a function and the
     runtime stores its data.
+    - // re-evaluate: the Python has no reply and no route. Two instances of one
+      part that cause the same thing cannot tell their results apart, which is
+      the first probe of COMPOSE_OPERATION's plan.
   - CYCLE_CHECK+ <- LOCKSTEP: Lustre detects cycles in lockstep wiring at
     compile time. Where the wiring language has a single feedback form that
     includes the delay, a cycle without delay cannot be written, and no check is
@@ -270,6 +373,8 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     same reason.
 - MAPPINGS <- IO COMPOSE: the four port kinds and two compositions applied to
   each intended domain
+  - // re-evaluate: each mapping below names level-inputs, and is re-read once
+    IO is.
   - DOMAIN_MODELING?+ <- EDGE_LEVEL LOCKSTEP INTERLEAVED: the modeling choices
     that the mappings below make, each tentative until a machine in its domain
     is built:
@@ -309,6 +414,8 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     Edge-outputs: sends, and the spawn of a one-shot task. Level-outputs: timer
     and pubsub interest, and a supervisor's child specs.
 - TEA_RELATION <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
+  - // re-evaluate: TEA_GAP, TEA_SUBSUMED and D4_IS_LEVEL_INPUT turn on
+    level-inputs, which the Python has dropped (IO's note).
   - TEA_VOCAB <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
     update function is step-fn, Model is state, Msg is edge-input, Cmd is
     edge-output, and view and subscriptions are level-outputs.
@@ -342,6 +449,11 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
   - CLOCK_LEVEL_INPUT! <- D4_IS_LEVEL_INPUT: the clock as a level-input is
     preferable to a tick message, to a read command with a reply, and to
     keeping the clock outside `update`.
+    - // re-evaluate: the ruling stands unrevoked, and the Python no longer
+      follows it: its clock is read by `Sampled(Time, at=Frame)`. On 2026-12-06
+      the owner rejected the time on every event "as a special casing
+      workaround" and asked for "a declarative edge configuration", which the
+      Python plan construed as a subscription.
 - CONTRACT+ <- IO COMPOSE RECONCILIATION CHECK_BY_REPLAY: the spec is a list of
   runtime and machine rules, and conformance is checked by replay -- ontology:
   replay-trace, conformance
@@ -359,14 +471,20 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       never during one; how often is each port's own matter (NAMED_PORTS). TEA's
       schedule, reconcile only once the queue is empty, is one lawful choice,
       and it can starve a level-output under a flood of edge-inputs.
+      - // re-evaluate: the Python has no replies. What it keeps of this rule is
+        unchecked.
     - ATOMIC_LEVEL_INPUT <- SHAPE CHECK_BY_REPLAY: each step-fn call sees one
       atomic level-input, since it is one argument of the call, and the
       replay-trace records it, since replay has to supply it again
+      - // re-evaluate: the Python has no level-input (IO's note).
     - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs execute in the
       order emitted, at most once. An edge-output carrying a correlation-tag
       gets its outcome back as an edge-input, failure included; a
       fire-and-forget edge-output reports nothing. A runtime restart can leave
       an in-flight edge-output's fate unknown, and NO_REPLAY governs that case.
+      - // re-evaluate: in the Python the pump puts subscriptions in place
+        before it performs what was caused, so that a result finds its
+        subscription held, and nothing carries a correlation-tag.
     - FAIL_POLICY+ <- SERIAL RESTART_SPLIT SPEC_D3: a step-fn that throws is a
       defect, and the runtime's response is fail-stop. The machine stops at its
       last good state, its level-outputs are withdrawn, its queued edge-inputs
@@ -378,6 +496,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       effect that fails expectedly, such as a rejected request, is an edge-input
       the interpreter makes. The TEA spec's spikes recommend fail-stop for the
       unexpected throw; it is the only candidate they built in both languages.
+      - // re-evaluate: neither the Python nor the spec says what a pump does
+        when a function stated to be total raises. The owner, 2026-12-07, of
+        settling it: "probably highest priority?" (`/python/.claude/todo.md`).
+        The TypeScript pump fail-stops, as this claim says (read 2026-12-04).
     - LATE_REPLY+ <- EDGE_OUTPUT_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
       drops a reply that has no live recipient: a second reply to one
       correlation-tag, a reply to a machine that has stopped, and a reply
@@ -385,6 +507,8 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       through init-fn, so no correlation-tag survives it, and the runtime tells
       incarnations apart so that an old reply cannot match a new tag. Every loop
       the TEA spikes built needed such drops, in both languages.
+      - // re-evaluate: the Python has no replies. A result is given only where
+        a subscription that matches it is held at its turn.
     - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: two questions about an in-flight
       edge-output of a live machine. May the machine cancel it? The TEA spec's
       open decision recommends cancel functions, against a library that runs
@@ -422,6 +546,10 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
       step-fn. A level-output is recorded as its value, or as its hash where
       size demands. DATA_PORTS makes every one of these values hashable and
       serializable.
+      - // re-evaluate: in the Python a trace is the records of a monitor on a
+        machine, `Record(monitor, function, arguments, result)` as JSON lines,
+        and a monitor writes no state. The owner asked for monitors on
+        2026-12-06: "explicit Monitors inserted just where we want".
     - TRACE_EQUIV <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: equivalence of machines
       is the kernel's relation, read on ports: two machines are equivalent if
       they produce the same edge-outputs and level-outputs on every input
@@ -554,6 +682,12 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     and the kernel replays those too. -- certified(lake test, Lean 4.36.0;
     `uv run python replay.py`; `pnpm replay`; 2026-12-03: all ten traces ok, the
     eight generated ones regenerated the same)
+    - // re-evaluate: no longer certified. Since 2026-12-06 the three traces
+      under `spec/*/traces/` are written by the Python (`python/traces.py`),
+      `python/replay.py` is gone, and the TypeScript replay fails four cases
+      (run 2026-12-06). `lake test` is reported failing by the Python's session,
+      unrun. By PYTHON_REFERENCE the Lean follows the Python. Whether the kernel
+      then generates the traces again is unruled.
   - FINITE_CODEGEN? <- EDGE_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
     kernel-term compile mechanically to C_BINDING's shape? The normal form is
     one register around one pure function over finite types, so state is an
@@ -706,6 +840,9 @@ checks were run on 2026-12-03, and all pass: the kernel's `lake build` and
     `../subagent-handoffs.kb/kernel-to-tea-bridge.md`, so it has TypeScript
     where V0_PLAN has C, and a pausable canvas beside V0_PLAN's Elm counter,
     which ACCEPTANCE still owes.
+    - // re-evaluate: stale since 2026-12-06: `spec/trace.schema.json` is
+      deleted, the suite is three traces written by the Python, and the
+      TypeScript binding fails them (KERNEL_ORACLE's note).
     - For SPECCED: built. `spec/README.md` and `spec/trace.schema.json`.
     - For PORTABLE: a Python and a TypeScript binding, each with a pump, replay
       one suite of ten traces. Unbuilt: a C pump, and a group of either kind.
