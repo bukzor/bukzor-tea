@@ -58,8 +58,8 @@ What `python/` must do. Code that none of these needs is deleted
    subscription that gave it is held. Two programs side by side are one
    (`Par`), each part given its own. A host is a pump and two performers,
    the program's and the world's, and knows no program; the checker refuses
-   a host that leaves a cause unperformed where its types can see it, the
-   run refuses it always, naming the cause, and a performer of a class that
+   a host that leaves a cause unperformed where its types can see it, a
+   `Performer` refuses it always, as it is caused, naming the cause, and a performer of a class that
    is not a class of events is refused as it is made. The host reads each dense source
    before every event, by the world's sync performers of `Read`, and drains
    the pump whenever it is given an event.
@@ -260,14 +260,19 @@ looked at the whole.
 - [x] [055](rationalize.kb/2026-12-07-055-a-cause-nobody-performs-is-an-error.md):
       that. The run refuses an unperformed cause, always; the type refuses
       what it can.
-- [ ] [056](rationalize.kb/2026-12-07-056-fourteenth-review.md): a
+- [x] [056](rationalize.kb/2026-12-07-056-fourteenth-review.md): a
       fourteenth review, cold: a user's work first (a program and a host of
       its own, composed, traced, misused), then the reading.
-- [ ] Composition is an operation
+  "Done": no finding worth a unit; three small things, fixed by the
+  coordinator. The plan's "done when" is met a second time, after `Run`,
+  `Par` and the sweep.
+- [x] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
-      built (044). Left of that task: counter-plus-HTTP written with it (the
-      coordinator's criterion, vetoable). Then the handoff to the
-      formalization.
+      built (044), mended (046 to 055) and used by two cold reviewers on
+      programs of their own (054, 056). Left of that task, not this plan's:
+      counter-plus-HTTP in `python/` (the coordinator's criterion, vetoable;
+      054's probe is `trash/054/counter.py`).
+- [ ] The handoff of the formalization list to the coordinator.
 
 ## The owner's rulings, 2026-12-06
 
