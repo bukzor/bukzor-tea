@@ -171,6 +171,16 @@ writer except where said. A formalizer reads it with this list.
       (`SyncPerformer`) is a performer with a stronger promise, not a second
       kind of module.
 
+- [ ] Since unit 036: the host owns draining (`give` drains; a drain asked
+      for while one runs does nothing more), so a result given late is taken.
+      Every performer of a class a cause is of performs it. A new pump has
+      caused nothing until its first drain causes `Hold` and `Show`. The
+      pump's order (bring the world to what a call shows and holds, then
+      perform what it caused) has its reason stated and a test. The thinning
+      statement now reads "at least the latest reading before each event it
+      is taken at", holds for several dense sources, and needs no premise of
+      density.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

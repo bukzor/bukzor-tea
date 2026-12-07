@@ -55,8 +55,10 @@ What `python/` must do. Code that none of these needs is deleted
    gave it is held.
    Each subscription is a mealy machine, and the pump runs a program by
    stepping the machines of the subscriptions it holds. A host is made of
-   performers, one kind of module, and knows no program. It reads each
-   dense source before every event, by a performer that returns its events.
+   performers, one kind of module, and knows no program. Every performer
+   of a cause performs it. The host reads each dense source before every
+   event, by each performer of `Read` that returns its events, and it drains
+   the pump whenever it is given an event.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
@@ -171,10 +173,12 @@ looked at the whole.
       cold, and a search for folds.
   It rated every candidate fold "leave", and found five faults where a host
   meets its arena.
-- [ ] [036](rationalize.kb/2026-12-07-036-the-host-owns-the-turn-and-its-modules.md):
+- [x] [036](rationalize.kb/2026-12-07-036-the-host-owns-the-turn-and-its-modules.md):
       those: the host drains; every performer of a cause performs it; rule
       3's reason stated and pinned; the thinning reworded for several dense
       sources.
+- [ ] [037](rationalize.kb/2026-12-07-037-seventh-review.md): a seventh
+      review: is it done?
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
