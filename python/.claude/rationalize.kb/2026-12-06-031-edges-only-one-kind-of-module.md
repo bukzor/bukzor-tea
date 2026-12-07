@@ -103,12 +103,12 @@ excepted); `spec/**`.
 
 - [x] Read all; checks green at the start (39); the amendment of 22:45 read.
 - [x] `Time` and `Instant` to `tea/clock.py`, a move only.
-- [ ] Edges only: the pump runs the machines; `reference.py`, the host's
-      clock and `read` go; spec's "The reference" and obligation 1 go.
+- [x] Edges only: the pump runs the machines; `reference.py`, the host's
+      clock and `read` go; spec's "The reference" and obligation 1 go, and
+      the thinning lemma, tested on `Sampled`'s machine, is owed instead.
 - [ ] One kind of module: the pump causes `Hold(subscriptions)` and
       `Show(view)`; the arena implements the settings; the clock, started,
       gives its reading.
-- [ ] The thinning lemma, tested on `Sampled`'s machine; spec's obligation.
 - [ ] The record.
 
 ## Decisions

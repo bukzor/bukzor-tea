@@ -1,33 +1,27 @@
-"""What a test is written with: a test's world, its clock and what its host is
-handed; the doubler, a host module, and a performer recorded; a program run on
-the host through a script, and what the program is given there, as written and
-as its reference; what monitors record of a program stepped by hand; and what a
-subscription's mealy machine gives.
+"""What a test is written with: a test's world, and what its host is handed;
+the doubler, a host module, and a performer recorded; a program run on the host
+through a script, and what the program is given there; what monitors record of
+a program stepped by hand; and what a subscription's mealy machine gives.
 """
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from .clock import Instant
+from .clock import Instant, Time
 from .host import Give, Host, Performer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
-from .reference import Reference
 
 
 @dataclass
 class World[View]:
-    """A test's world: its clock, which reads `now`; and what its host was
-    handed, each sources held and each view drawn.
+    """A test's world: what its host was handed, each sources held and each view
+    drawn.
     """
 
-    now: Instant = Instant(0)
     reconciled: list[Sequence[Source]] = field(default_factory=list[Sequence[Source]])
     drawn: list[View] = field(default_factory=list[View])
-
-    def clock(self) -> Instant:
-        return self.now
 
 
 @dataclass(frozen=True)
@@ -64,7 +58,9 @@ def recorded(performer: Performer, into: list[object]) -> Performer:
 
 
 type Script = Sequence[tuple[int, Sequence[object]]]
-"""Moments: the world's time, in ms, and the events that happen then, together."""
+"""Moments: the world's time, in ms, and the events that happen then, together.
+Its clock gives a reading of that time just before each.
+"""
 
 
 def run[State, Message, View, Caused](
@@ -73,15 +69,13 @@ def run[State, Message, View, Caused](
     *performers: Performer,
 ) -> World[View]:
     """The world of a host whose performers are `performers`, having run
-    `program` through `script`, its clock reading each moment's time.
+    `program` through `script`.
     """
     world = World[View]()
-    host = Host(
-        program, performers, world.reconciled.append, world.drawn.append, world.clock
-    )
+    host = Host(program, performers, world.reconciled.append, world.drawn.append)
     for at, events in script:
-        world.now = Instant(at)
-        host.happen(*events)
+        reading = Time(Instant(at))
+        host.happen(*(e for event in events for e in (reading, event)))
     return world
 
 
@@ -92,28 +86,14 @@ def given[State, Message, View](
     program: Machine[State, Message, View, Double],
     script: Script,
 ) -> Given:
-    """Each call of `update` of the machine monitored as "given", while `program`
-    runs through `script`: each message it is given, and what that caused. And
+    """Each call of `update` of `program`, while it runs through `script` on a
+    host with the doubler: each message it is given, and what that caused. And
     the view the host draws last.
-
-    Not every view drawn: the reference gives several messages at one event, and
-    the host draws only the last of them.
     """
     records: list[Record] = []
     with monitoring("given", into=records.append):
-        world = run(program, script, DOUBLER)
+        world = run(Monitor("given", program), script, DOUBLER)
     return [r for r in records if isinstance(r, Updated)], world.drawn[-1]
-
-
-def as_written_and_reference[State, Message, View](
-    program: Machine[State, Message, View, Double],
-    script: Script,
-) -> tuple[Given, Given]:
-    """What `program` is given, run through `script` as it is written, and as
-    its reference, each on a host with the doubler.
-    """
-    monitored = Monitor("given", program)
-    return given(monitored, script), given(Reference(monitored), script)
 
 
 def records[State, Message, View, Caused](

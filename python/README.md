@@ -13,28 +13,25 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   which is what a subscription is (`Each(Ask)`, the identity over the source
   `Ask`). And what an event is: a dataclass instance
 - `tea/loop.py`: the loop's `step`
-- `tea/clock.py`: the world's clock: its readings, `Time`, each at an `Instant`
-- `tea/sampling.py`: `Sample`, a reading of a dense source taken at an event
+- `tea/clock.py`: the world's clock, a source like any other: its readings,
+  `Time`, each at an `Instant`
+- `tea/sampling.py`: `Sample`, the latest event of a source taken at an event
   of another; and `Sampled`, the subscription to them, and its mealy machine
-- `tea/reference.py`: `Reference`, a program run as the mealy machines of its
-  subscriptions define: what a subscription means, and what the pump is held
-  to
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`)
 - `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
   back, and `replay`, which checks records against a machine; `tea/wire.py`:
   how a record's values are written as JSON, and read back
-- `tea/pump.py`: the pump, the impure caller of `step`, which serves `Each`
-  and `Sampled` itself
+- `tea/pump.py`: the pump, the impure caller of `step`, which runs the mealy
+  machine of each subscription the program holds: what a subscription means
 - `tea/host.py`: the host, which knows no program: a pump, and modules (a
-  `Performer` of each class of cause, a reconciler of each level-output, the
-  world's clock). And what every host gives: `Started`, once, before all else
-  but readings. `tea/browser.py`: the events a browser host gives
+  `Performer` of each class of cause, a reconciler of each level-output). And
+  what every host gives: `Started`, once, before all else. `tea/browser.py`:
+  the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the doubler
-  (a performer), a program run on a host through a script, as written and as
-  its reference; `tea/fixtures.py`: the events and machines several tests
-  share
+  (a performer), a program run on a host through a script;
+  `tea/fixtures.py`: the events and machines several tests share
 - `traces.py`: the spec's traces, each a program, its performers and a script,
   written to `../spec/`
 

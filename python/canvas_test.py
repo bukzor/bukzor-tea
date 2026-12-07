@@ -5,7 +5,7 @@ import pytest
 import canvas
 from tea import browser, tea
 from tea.monitor import Showed
-from tea.testing import Given, as_written_and_reference, records, run
+from tea.testing import Given, given, records, run
 from tea.trace import Divergence, replay
 from traces import KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP
 
@@ -33,27 +33,24 @@ class DescribeCanvas:
         assert [view.shader.time for view in world.drawn] == [0, 16, 32, 40, 56, 72]
 
     @pytest.mark.parametrize(
-        ("both", "messages"),
+        ("given", "messages"),
         [
             pytest.param(
-                lambda: as_written_and_reference(canvas.CANVAS, RUN_PAUSE_STEP),
+                lambda: given(canvas.CANVAS, RUN_PAUSE_STEP),
                 7,
                 id="run, paused and stepped",
             ),
             pytest.param(
-                lambda: as_written_and_reference(canvas.CANVAS, KEY_AND_FRAME_TOGETHER),
+                lambda: given(canvas.CANVAS, KEY_AND_FRAME_TOGETHER),
                 5,
                 id="a key and a frame together",
             ),
         ],
     )
-    def it_is_given_what_its_reference_is_given(
-        self, both: Callable[[], tuple[Given, Given]], messages: int
+    def it_is_given_each_message_its_subscriptions_give(
+        self, given: Callable[[], Given], messages: int
     ):
-        as_written, reference = both()
-
-        assert len(as_written[0]) == messages
-        assert as_written == reference
+        assert len(given()[0]) == messages
 
     def it_monitors_its_clock_apart_and_the_clock_replays_alone(self):
         trace = records(canvas.CANVAS, RUN_THEN_STEP, "clock")

@@ -24,7 +24,7 @@ from .testing import (
     Doubled,
     Given,
     Script,
-    as_written_and_reference,
+    given,
     recorded,
     run,
 )
@@ -307,73 +307,63 @@ class DescribePump:
         assert world.drawn == [None, 2]
 
     @pytest.mark.parametrize(
-        ("both", "messages"),
+        ("given", "messages"),
         [
             pytest.param(
-                lambda: as_written_and_reference(Witness(), TICKS_AND_POKES_TOGETHER),
+                lambda: given(Witness(), TICKS_AND_POKES_TOGETHER),
                 7,
                 id="ticks and pokes together",
             ),
             pytest.param(
-                lambda: as_written_and_reference(
-                    UntilPoked(), TICKS_AND_POKES_TOGETHER
-                ),
+                lambda: given(UntilPoked(), TICKS_AND_POKES_TOGETHER),
                 4,
                 id="a sample dropped at its turn",
             ),
             pytest.param(
-                lambda: as_written_and_reference(Twice(), TICKS_AND_POKES_TOGETHER),
+                lambda: given(Twice(), TICKS_AND_POKES_TOGETHER),
                 7,
                 id="each subscription held twice",
             ),
             pytest.param(
-                lambda: as_written_and_reference(
+                lambda: given(
                     TimesPokesOnceTicked(), ((100, (Tick(1), Poke(), Poke())),)
                 ),
                 4,
                 id="a sample held or dropped by the message before",
             ),
             pytest.param(
-                lambda: as_written_and_reference(
-                    DoublesAtTick(), ((100, (Tick(1), Poke())),)
-                ),
+                lambda: given(DoublesAtTick(), ((100, (Tick(1), Poke())),)),
                 3,
                 id="a result given before it is held, held at its turn",
             ),
             pytest.param(
-                lambda: as_written_and_reference(FirstDoubled(ns=(1, 2)), ()),
+                lambda: given(FirstDoubled(ns=(1, 2)), ()),
                 2,
                 id="a cause at the start",
             ),
             pytest.param(
-                lambda: as_written_and_reference(
-                    TimeAtEveryEvent(), TICKS_AND_POKES_TOGETHER
-                ),
-                8,
-                id="a sample taken at every event, readings among them",
+                lambda: given(TimeAtEveryEvent(), TICKS_AND_POKES_TOGETHER),
+                7,
+                id="a sample taken at every event but the start, readings among them",
             ),
             pytest.param(
-                lambda: as_written_and_reference(
-                    CausesThenHolds(), ((100, (Tick(1),)),)
-                ),
+                lambda: given(CausesThenHolds(), ((100, (Tick(1),)),)),
                 3,
                 id="a result held from a later message of the event that caused it",
             ),
         ],
     )
-    def it_gives_the_program_what_its_reference_gives_it(
-        self, both: Callable[[], tuple[Given, Given]], messages: int
+    def it_gives_the_program_each_message_its_subscriptions_give(
+        self, given: Callable[[], Given], messages: int
     ):
-        as_written, reference = both()
+        assert len(given()[0]) == messages
 
-        assert len(as_written[0]) == messages
-        assert as_written == reference
+    def it_starts_a_sampled_taken_up_at_a_reading_having_seen_none(self):
+        messages, _ = given(TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER)
 
-    def it_gives_the_program_otherwise_with_the_premise_of_the_relation_broken(
-        self,
-    ):
-        as_written, reference = as_written_and_reference(
-            TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER
-        )
-
-        assert as_written != reference
+        # It takes up the time at each tick at the reading just before the tick,
+        # so that sample's machine starts after the reading, and gives nothing.
+        assert [type(u.message) for u in messages] == [
+            *(Time, Time, Poke, Time),
+            *(Time, Poke, Time, Time, Poke, Time),
+        ]

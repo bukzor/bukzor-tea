@@ -1,10 +1,37 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import override
+
 from . import fixtures
 from .fixtures import Counter, Tick
+from .machine import Each, Machine, Next
 from .monitor import Monitor, Showed, Updated
-from .reference import Reference
 from .testing import records
 from .trace import Divergence, as_json, from_json, replay
 from .wire import vocabulary
+
+
+@dataclass(frozen=True)
+class Tally(Machine[tuple[Tick, ...], Tick, int]):
+    """It counts ticks one at a time, as `Counter(by=1)` does, but keeps each
+    tick. Its view is the count.
+    """
+
+    @override
+    def init(self) -> tuple[Tick, ...]:
+        return ()
+
+    @override
+    def update(self, ticks: tuple[Tick, ...], tick: Tick) -> Next[tuple[Tick, ...]]:
+        return (*ticks, tick), ()
+
+    @override
+    def subscriptions(self, ticks: tuple[Tick, ...]) -> Sequence[Each[Tick]]:
+        return (Each(Tick),)
+
+    @override
+    def view(self, ticks: tuple[Tick, ...]) -> int:
+        return len(ticks)
 
 
 class DescribeTrace:
@@ -31,4 +58,4 @@ class DescribeReplay:
     def it_replays_against_a_machine_that_keeps_its_state_otherwise(self):
         trace = records(Monitor("counter", Counter(by=1)), (Tick(1),), "counter")
 
-        assert list(replay(Reference(Counter(by=1)), trace)) == []
+        assert list(replay(Tally(), trace)) == []
