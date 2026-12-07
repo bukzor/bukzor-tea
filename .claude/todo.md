@@ -9,8 +9,10 @@ list says what is owed; the detail is at each site it points to.
 - [~] The design, reshaped in the Python by the owner with the session
       `python-rationalize`: `python/.claude/todo.md`. It is settled there first
       (the ledger's PYTHON_REFERENCE).
-- [ ] A scorer for what a reader must resolve, per part: a sprint the owner
-      runs with the session `design-scorer`, in `/measure/`.
+- [~] A scorer for what a reader must resolve, per part: good enough to use
+      since 2026-12-07, in `/measure/` (its `README.md` says how to run it),
+      by the session `design-scorer`. Its next increments, and two questions
+      for the owner, are on its entry.
       <https:todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md>
 - [ ] How to layer Python: a sprint the owner runs with the session
       `python-layering`, in `/layering/`, then brought back to `/python/` as
