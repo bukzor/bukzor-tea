@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md # the Lean rules there do not apply to this unit
@@ -114,8 +114,67 @@ Commit this file alone, by path.
 
 ## Steps
 
+- [x] Setup, forms A, B, C (branches from `base`), B's second question, D.
+
 ## Decisions
+
+- P4's count is read from monitor records ("counts 1": one `Updated`,
+  `Increment()`). A reads only 2-tuples as places. P3 under B and C keeps what
+  `Par.view` returns.
 
 ## Open Questions
 
+- Not run: form C's walker on a view dataclass with an `init=False` field.
+
 ## Final report
+
+Where: `trash/bridge-021/python/`, branches `form-a` (5e5ca88), `form-b`
+(0890bef), `form-c` (52d36b7), `form-b-vocab` (513eb71), from `base` (10277c1),
+repo HEAD `53d086c`; D in `trash/bridge-021/d/` (33f6095). Per branch:
+`basedpyright` 0 errors, `ruff` clean, `pytest` passes (A 92 + 2 xfail, B 94, C
+94, B-vocab 100).
+
+P1 to P4, shown (wanted: `(1,0)`; only middle; only first; one `Increment`):
+
+- Baseline: `(1,1)`; `(1,1,1)`; `(1,1)`; P4 counts 1.
+- A: P1, P2 as wanted; P3 `(1,1)`; P4 counts 0 (`Second(Increment())` dropped).
+- B, C, D: all four as wanted. D with `to=()` gives P1 `(0,0)`, with `to=None`
+  `(1,1)`.
+
+Outside tests (`git diff --numstat base`), and existing tests changed:
+
+- A: none.
+- B: `tea/par.py` +6 -3, `canvas.py` +1 -1 (`.value`); `counter.py`, `ask.py`
+  unchanged. Tests `ask_test` (2), `book_test`, `tea/host_test`, `tea/par_test`
+  (6 cases) compare or unpack a `Par` view, now a placed pair.
+- C: `tea/par.py` +32 -3, `tea/input.py` +16, `counter.py` +6 -2, `tea/tea.py`
+  +1; `ask.py`, `canvas.py` unchanged. Test `counter_test`: the `Button` holds
+  an `Input`.
+
+`python traces.py` writes differently (`canvas/` and A: none):
+
+- B `ask/traces/two-side-by-side.jsonl`, 11 of 33 lines:
+  `"view": [{"View": {"total": 0}}, ...]` to
+  `"view": [{"First": {"value": {"View": {"total": 0}}}}, {"Second": ...}]`.
+- B `counter-and-book/traces/clicked-up-up-down.jsonl`, 6 of 18:
+  `"view": [[Button, 0, Button], "Loading..."]` to
+  `"view": [{"First": {"value": [Button, 0, Button]}}, {"Second": ...}]`.
+- C the same file, 6 of 18: `"clicked": {"Increment": {}}` to
+  `"clicked": {"Input": {"event": {"First": {"value": {"Increment": {}}}}}}`.
+
+The drawer's author, unchecked. A wrong drawer (bare event, places in the wrong
+order, the `Input` itself, a parent that unwraps) counts `(1,1,1)`, `(0,0,0)`,
+`(0,0,0)`, `(1,1)` with no error; `Give` takes any `Event`, so no type refuses.
+
+- A: which 2-tuples a `Par` made; nothing marks them (wrong in P3, P4).
+- B: wrap in each place passed, outermost last; a parent must keep the wrapper.
+- C: give `Input.event`, no place; a button not made an `Input` is unplaced.
+
+B, second question (`places_vocabulary_test.py`; `alpha.py`, `beta.py` each with
+`Msg`, `View`, `Pulse`, a subscription): `vocabulary(alpha, beta, ...)` refuses.
+Read by place, all 9 records read back `same`; `Updated.message` and
+`Showed.view` are `==` too; `Held` is not (a class reads as a name,
+`Each(source="Msg")`). Under no place: an `InPlace`'s `subscription`, beside its
+`place` field (`Pulse`, the source name `Msg`); a decoder not told that fails on
+`Held`. Not done: a nested `Par` (the decoder switches vocabulary at any
+`First`/`Second`). D's other tests not followed up (18 fail).
