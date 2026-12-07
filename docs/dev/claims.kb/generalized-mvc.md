@@ -312,6 +312,17 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     congruence law", and "the two-asker probe before any composition operator is
     designed". Said to `python-formalized-for-tea` on 2026-12-07. The plan is
     `/python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
+    - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
+      composition by position, as the Python probed it (`Par(a, b)`: messages
+      and causes placed `First` or `Second`, states and views paired), is the
+      kernel's `par` between two pure functions, under EDGE_AS_OPTION. Its
+      congruence is therefore inherited: if a ≈ a' and b ≈ b' then Par(a, b) ≈
+      Par(a', b'), with the view and the subscriptions inside ≈, and with no
+      premise about the host. That each part is given its own results does rest
+      on the host: performing commutes with placing. The owner has not ruled for
+      `Par`. -- certified by the kernel session
+      (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed `lake env
+      lean` on Lean 4.36.0, 2026-12-07)
     - // re-evaluate: the Python composes by hand (`canvas.py`), and that plan
       treats the operation as undesigned. This theory already states one for the
       design as it stood: WIRING, CLOSURE and NEST, with SUBSTITUTION as its law

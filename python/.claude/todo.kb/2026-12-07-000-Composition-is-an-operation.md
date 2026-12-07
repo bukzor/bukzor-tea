@@ -63,7 +63,7 @@ the step after the probe:
       its own class, with no mapper": kept, dropped, or moved to another level
       (the owner, 2026-12-07: "consider cost/benefit of dropping or pushing to
       a deeper/higher level of abstraction").
-- [ ] Before the design is built on, set the surviving option beside the
+- [x] Before the design is built on, set the surviving option beside the
       kernel's operations (`docs/dev/mealy-kernel/Mealy/Machine.lean`: `seq`,
       `par`, `loopD`, each with its congruence proved). An operation that is
       one of the kernel's has its law by inheritance, so the congruence is a
@@ -72,19 +72,34 @@ the step after the probe:
       `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md`.
       (The coordinator, 2026-12-07, on `python-formalized-for-tea`'s
       suggestion; vetoable.)
+  Done, for `Par` by position: yes. It is the kernel's `par` between two pure
+  functions, so its congruence is inherited and needs no premise about the
+  host: `/docs/dev/mealy-kernel/docs/tea-par.md`, checked by Lean. It asks two
+  things of the design. The spec states the host's rule, that performing
+  commutes with placing, since "each part is given its own" rests on it. And
+  the law reaches through a hand-written parent only if the parent passes a
+  part's state to that part's four functions and never inspects it, which
+  `Canvas` reading `self.help.bindings` breaks today.
 - [ ] Design the operation, from the ruling. It is given tea machines and
       gives a tea machine.
 - [ ] Rewrite `Canvas` with it; the traces of the canvas do not change.
 - [ ] State the congruence for the formalization: a composite of parts each
       equivalent to another's, with equal first subscriptions and view, is
       equivalent to that other composite. Add it to
-      `2026-12-06-000-The-formalization-follows-the-Python.md`.
+      `2026-12-06-000-The-formalization-follows-the-Python.md`. The kernel's
+      note defines the equivalence with the first view and subscriptions
+      inside it, which drops that premise.
 
 ## Open Questions
 
 - Whether one operation is enough, or the kernel's three each have a tea
   form.
-- Whether composing by hand stays allowed beside the operation.
+- Whether composing by hand stays allowed beside the operation. The kernel
+  session recommends yes, under the rule above for hand-written parents.
+- Whether the canvas's traces may change. The step above says they do not; the
+  probe found that 12 lines do, each frame message becoming `First(...)`. The
+  kernel session recommends letting them change, and against an equivalence
+  that erases placement.
 
 ## Success Criteria
 

@@ -85,9 +85,9 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       agents in differing roles (below).
 - [x] Ahead of that handover: [the ledger drops "level"][w8l], on the owner's
       ruling of 2026-12-07 (LEVEL_DROPPED). Done.
-- [ ] Also ahead of it, reading only: [is the Python's `Par` the kernel's
+- [x] Also ahead of it, reading only: [is the Python's `Par` the kernel's
       `par`][w8k], asked of the kernel session before the composition
-      operation is built on.
+      operation is built on. Answered: yes, and its congruence is inherited.
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
