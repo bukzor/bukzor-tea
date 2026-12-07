@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: done
 ---
 
 # Report the pyright inference gap upstream
@@ -62,22 +62,51 @@ is always refused.
 
 ## Implementation Steps
 
-- [ ] Confirm on the latest pyright, in a scratch directory outside any
+- [x] Confirm on the latest pyright, in a scratch directory outside any
       project's configuration, and on the pyright playground if it helps.
       Reduce further if it reduces.
-- [ ] Search the upstream tracker (`microsoft/pyright`) for an existing
+- [x] Search the upstream tracker (`microsoft/pyright`) for an existing
       report, open or closed, and for a maintainer's statement that this is
       intended.
-- [ ] Draft the report as the skill directs. It names no person, project or
+- [x] Draft the report as the skill directs. It names no person, project or
       repository of the owner's: the case above stands alone.
-- [ ] Send it by the skill's rule for sending, and record the issue's
-      address here.
-- [ ] Tell `python-rationalize` by a pointer to this file. Its test
+- [x] Send it by the skill's rule for sending, and record the issue's
+      address here: https://github.com/microsoft/pyright/issues/12118
+- [x] ~~Tell `python-rationalize` by a pointer to this file. Its test
       `it_fails_naming_a_cause_no_module_performs` (`python/tea/host_test.py`)
       fails the checks when pyright closes the gap, which is the signal to
-      delete the run-time assertion in `python/tea/host.py`.
+      delete the run-time assertion in `python/tea/host.py`.~~ Moot (from
+      `python-rationalize`, verified): commit 4cabfcc makes the host take a
+      protocol and deletes both; nothing in `python/` waits on the report.
 
 ## Success Criteria
 
-- [ ] The gap is reported upstream, or shown to be known or intended, with
+- [x] The gap is reported upstream, or shown to be known or intended, with
       the address recorded here.
+
+## Progress (2026-12-07, session `pyright-gap-report`)
+
+- Confirmed on pyright 1.1.414 (latest) and basedpyright 1.40.2, default and
+  strict config, in a scratch directory. Reduced to one parameter:
+  `def f[C](x: In[C | S])` with contravariant `In`, called with `In[A | B]`,
+  is accepted (C solved as `A | B`). The same shape is refused through
+  `Callable[[C | S], None]`, with `In[A]`, and as a plain assignment.
+  mypy 2.4.1 refuses all four. Repro: `/trash/pyright-gap-report/repro.py`.
+- No duplicate in microsoft/pyright, open or closed. Nearest, all distinct:
+  #11846 and #10703 (contravariant/union false *positives*), #11374 (Protocol
+  bound with Self), #3844 and #5768 (closed, fixed).
+- Sending is the owner's: pyright's AI_POLICY.md accepts no agent-filed
+  issues. Its AI-assisted form needs the reporter's own words ("Your
+  description and goal", and an explanation after the AI disclosure) and
+  their review checkbox. Draft: `/trash/pyright-gap-report/issue.md`;
+  prefilled form link: `/trash/pyright-gap-report/url.txt` (5 KB, checked
+  under GitHub's length limit). The owner has no push permission on
+  microsoft/pyright, so `gh issue create` would drop the `ai-assisted` label:
+  the form link is the route.
+- From `python-rationalize`, unconfirmed by it or here: pyright may infer a
+  frozen dataclass's type parameters invariant from Python 3.13 on, counting
+  `__replace__` (covariant at `--pythonversion 3.12`). A candidate second
+  report; see `python/.claude/rationalize.kb/2026-12-07-044-par.md` line 116.
+- Filed by the owner 2026-12-07 through the AI-assisted form:
+  https://github.com/microsoft/pyright/issues/12118 (label `ai-assisted`,
+  read back intact). Enrolled in `upstream-replies`.
