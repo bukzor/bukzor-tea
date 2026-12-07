@@ -22,19 +22,20 @@ list says what is owed; the detail is at each site it points to.
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
     - [~] The formal account, `docs/dev/formalization.md`: two accounts
           written blind (units 018, 019), then reconciled.
-    - [ ] Whether an event's place is held beside it (the ledger's
-          PLACE_BESIDE), decided from that account before anything is ported.
+    - [~] How an event reaches its part, a view's inputs included (the
+          ledger's PLACE_BESIDE, VIEW_INPUTS_MEND): probed by
+          `python-rationalize`, asked of the kernel (unit 021), chosen and
+          landed in the Python before anything is ported.
     - [ ] The ledger: each `// re-evaluate` note resolved, and the owner's
           rulings in the Python plan filed.
     - [ ] The Lean, by the kernel session. `lake test` is reported failing
           since the traces changed.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
           since the traces changed.
-- [ ] Build counter-plus-HTTP, with the size comparison against Elm's
-      (TEA_ALT_PROOF). The owner asked for it beside the canvas. The session
-      `python-rationalize` builds it with the composition operation, as that
-      plan's acceptance test:
-      `python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
+- [x] Build counter-plus-HTTP, with the size comparison against Elm's
+      (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
+      `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
+      TypeScript's is owed with its port.
 - [ ] The owner's verdict on the canvas, as the Python and the spec now have
       it: `docs/dev/unruled.kb/01-read-the-spec.md`.
 

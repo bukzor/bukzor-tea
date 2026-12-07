@@ -389,6 +389,28 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
           heaviest part no lighter. Held by the kernel session, for when the
           Python next settles and before the other bindings are ported. The
           choice is the Python's session's (CHOICES_REPORTED).
+      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: an input a part's view
+        names is not placed. `Par` places messages, causes and subscriptions.
+        A view names the event its button gives, as data, in no place, and an
+        event in no place reaches every part that holds it. So in
+        `Par(Counter(), Counter())` one click of the first's "+" shows
+        `(1, 1)` (`/trash/057/probe.py`, rerun by the coordinator). Found by
+        counter-plus-HTTP, whose pair escapes it only because one part holds
+        `Increment` (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
+        PARENT_CAUSES covers what follows a part's causes, and not what
+        follows its view. Elm's answer is `Html.map`.
+        - VIEW_INPUTS_MEND? <- VIEW_INPUTS_UNPLACED PLACE_BESIDE: how an input
+          a view names reaches its part only. The Python's session probes
+          what each form costs an author, and the kernel session is asked
+          what each holds by construction (the bridge plan's unit 021),
+          each blind to the other. It is one choice with PLACE_BESIDE, the
+          Python's session's, made before the other bindings are ported:
+          the traces fix the wire for every binding.
+      - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts written apart
+        cannot share a trace where each defines a class of one bare name:
+        `vocabulary(ask, canvas)` raises, both defining `View` (the same
+        probe). Unmended. A mend changes the wire, so it is chosen with
+        VIEW_INPUTS_MEND.
     - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
       `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
       machine over events that holds the program's state and its subscriptions'
@@ -956,6 +978,14 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     names its edge-inputs as data (DATA_PORTS), where Elm's Html holds
     functions. The size comparison counts it. Replay is as plain as TEA's,
     since every input is a message in both (TRACE_SIZE).
+    - TEA_ALT_SIZED <- TEA_ALT_PROOF: shown in the Python on 2026-12-07
+      (`8eab863`). In lines of code, by that unit's count and not recounted:
+      the counter is 31 to Elm's 24, and the HTTP example 43 to Elm's 45,
+      with DATA_PORTS's cost counted (four lines for `Button`). The pair is
+      `tea.Par(counter.Counter(), book.Book())`, where Elm's needs a parent
+      with `Cmd.map` and `Html.map`, and its trace replays with no
+      divergence. VIEW_INPUTS_UNPLACED bounds it. The TypeScript's is owed
+      with its port.
   - FORMAL_PROOF?+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES
     V0_PLAN: the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS

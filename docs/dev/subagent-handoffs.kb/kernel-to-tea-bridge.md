@@ -106,13 +106,18 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       differing roles (below), at once and blind to each other:
       [from the code][w9c] and [from the intent][w9i]. Then a third
       [reconciles them][w9r] into `../formalization.md`.
-- [ ] Then, each from that account: whether an event's place is held beside
-      it (the ledger's PLACE_BESIDE), decided before anything is ported; the
+- [ ] Then, each from that account: how an event reaches its part, a view's
+      inputs included (the ledger's PLACE_BESIDE, VIEW_INPUTS_MEND), chosen
+      by the Python's session and landed there before anything is ported; the
       ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
       TypeScript binding and its page.
-- [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
-      against Elm's (the ledger's ACCEPTANCE). The Python's session runs it,
-      as a unit of its own plan.
+- [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
+      Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's
+      session as a unit of its own plan, 2026-12-07. It found that an input a
+      part's view names is not placed (VIEW_INPUTS_UNPLACED).
+- [ ] Reading only: [is an input a view names given to its part][w9v],
+      asked of the kernel session while the Python's session probes the same
+      forms for what they cost an author.
 
 What is owed, in order, is `/.claude/todo.md`.
 
@@ -170,3 +175,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9c]: kernel-to-tea-bridge.kb/2026-12-07-018-the-python-formalized-from-its-code.md
 [w9i]: kernel-to-tea-bridge.kb/2026-12-07-019-the-design-formalized-from-its-intent.md
 [w9r]: kernel-to-tea-bridge.kb/2026-12-07-020-the-two-accounts-reconciled.md
+[w9v]: kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md

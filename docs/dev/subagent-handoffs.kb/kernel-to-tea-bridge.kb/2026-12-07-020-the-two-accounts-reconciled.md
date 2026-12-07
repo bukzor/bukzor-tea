@@ -16,7 +16,8 @@ required-reading:
   - python/.claude/rationalize.md # "The owner's rulings, 2026-12-06" and "Vetoable, not waiting"
   - docs/dev/mealy-kernel/Mealy/ # Machine.lean, Equiv.lean, MachineLaws.lean first
   - docs/dev/mealy-kernel/docs/ # tea-par.md, tea-run.md, tea-thinning.md, tea-places.md: what the kernel session proved of the Python, which neither account opened
-  - docs/dev/claims.kb/generalized-mvc.md # CARES, COMPOSE_OPERATION and what is under it, PYTHON_PRICE, PLACE_BESIDE
+  - docs/dev/claims.kb/generalized-mvc.md # CARES, COMPOSE_OPERATION and what is under it, PYTHON_PRICE, PLACE_BESIDE, VIEW_INPUTS_UNPLACED
+  - python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md # Open Questions: what Elm's counter and HTTP example found, built while the two accounts were written
 ---
 
 # The two accounts reconciled into one
@@ -63,11 +64,13 @@ Then write the one account, as a claim ledger (`Skill(llm-claims)`, with
 4. What is not simple, most costly first: each statement made by cases,
    conditions or exceptions, with the simpler statement there would be and
    what it would cost the Python.
-5. What the place held beside the event would change (the ledger's
-   PLACE_BESIDE; the kernel's `tea-places.md`): which claims of 1 to 4 it
-   removes, changes or adds. The coordinator decides it from this section
-   before anything is ported, so state it as evidence and give your
-   recommendation as your own.
+5. How an event reaches its part. Two things are open: whether an event's
+   place is held beside it (the ledger's PLACE_BESIDE; the kernel's
+   `tea-places.md`), and that an input a part's view names is not placed at
+   all (VIEW_INPUTS_UNPLACED). Say which claims of 1 to 4 each bears on, and
+   what law would cover a view's inputs. The Python's session chooses from
+   this section before anything is ported, so state it as evidence and give
+   your recommendation as your own.
 
 Write the mathematics in plain text, not in Lean and not in Python. The owner
 reads Python fluently and does not read Lean. At most 400 lines.
