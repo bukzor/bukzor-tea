@@ -44,13 +44,12 @@ machines are equivalent, so are their placings (`Machine.seq_congr`).
 third case; it is corrected.
 
 **"Performing commutes with placing" is still the premise of "each part is given
-its own".** Stated of each performer, it now holds by construction for every
-`Performer` and every sum of them (`Performer.__init__`, `__add__`, in
-`host.py`). A host is handed a `Performs`, though, which is a protocol: an
-object written by hand that satisfies it is accepted by the checker and need not
-commute. So the premise is an obligation on anyone who writes a `Performs`
-without `Performer`, and nothing checks it. Least change: say so where
-`Performs` is defined.
+its own".** Stated of each performer, it holds for a `Performer` whose modules
+give what follows each cause through the `give` handed with that cause;
+`Performer.__init__` in `host.py` then places it. A module that keeps a `give`
+breaks it (`tea-thinning.md`, answer 3). A host is handed a `Performs`, a
+protocol, so an object written by hand that satisfies it need not commute
+either. Nothing checks either obligation.
 
 **A gap: a result reaches every part beneath the place of its cause.** Follow an
 event through nested placings and the exact rule is this: an event placed at a

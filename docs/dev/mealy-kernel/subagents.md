@@ -20,8 +20,8 @@ coordinator's brief.
 - For bridge unit 016
   (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md`),
   in parallel:
-  - [ ] [prove the skipping lemma in scratch Lean](subagents.kb/2026-12-07-004-skipping-lemma-proved.md)
-  - [ ] [test three suspected faults](subagents.kb/2026-12-07-005-three-faults-tested.md)
+  - [x] [prove the skipping lemma in scratch Lean](subagents.kb/2026-12-07-004-skipping-lemma-proved.md)
+  - [x] [test three suspected faults](subagents.kb/2026-12-07-005-three-faults-tested.md)
 
 ## Success criteria
 
