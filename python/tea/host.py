@@ -55,13 +55,16 @@ class Host[State, Message, View, Caused]:
             p.cause: p for p in performers
         }
         self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
-        self.happen(Started())
+        self.give(Started())
 
     def perform(self, caused: object, give: Give) -> None:
-        """Perform `caused` by the performer of its class."""
-        self.performers[type(caused)].perform(caused, give)
+        """Perform `caused` by the performer of the first class it is of, in its
+        class's method resolution order, that has one.
+        """
+        cause = next(c for c in type(caused).__mro__ if c in self.performers)
+        self.performers[cause].perform(caused, give)
 
-    def happen(self, *events: object) -> None:
+    def give(self, *events: object) -> None:
         """The world gives `events`, together; then the pump drains."""
         for event in events:
             self.pump.append(event)

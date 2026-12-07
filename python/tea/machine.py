@@ -31,12 +31,16 @@ class Mealy[Message](Protocol):
 
 class Subscription[Message](Mealy[Message], Protocol):
     """What its holder is given, each a `Message`: what its mealy machine gives,
-    from its first state, stepped at each event of the sources it names.
+    from its first state, stepped at every event the pump takes while it is
+    held.
     """
 
     @property
     def sources(self) -> Sequence[Source]:
-        """What it asks its host to give it."""
+        """What it asks its host to give it: read by the host's performer of
+        `Hold`, which runs them. At an event of none of them, its machine gives
+        nothing and keeps its state.
+        """
         ...
 
 

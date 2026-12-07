@@ -89,7 +89,7 @@ RUN_PAUSE_STEP: Script = (
     (5016, (browser.Frame(),)),
     (5032, (browser.Frame(),)),
     (5040, (key(" "),)),  # pause
-    (5056, (browser.Frame(),)),  # wait: the source is not running, so no event
+    (5056, (browser.Frame(),)),  # wait: no subscription held gives a frame, so dropped
     (9000, (key("."),)),  # step, paused
     (9010, (key("r"),)),  # resume: it counts from here
     (9026, (browser.Frame(),)),

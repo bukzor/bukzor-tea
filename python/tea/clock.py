@@ -8,6 +8,6 @@ Instant = NewType("Instant", int)  # a point in time, in whole ms
 
 @dataclass(frozen=True)
 class Time:
-    """A reading of the world's clock: `now`, the instant it changed to."""
+    """A reading of the world's clock: `now`, the instant it reads."""
 
     now: Instant

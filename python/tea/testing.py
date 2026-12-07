@@ -104,7 +104,7 @@ def run[State, Message, View, Caused](
     host = Host(program, (*performers, *arena))
     for at, events in script:
         world.now = Instant(at)
-        host.happen(*(e for event in events for e in world.happening(event)))
+        host.give(*(e for event in events for e in world.happening(event)))
     return world
 
 

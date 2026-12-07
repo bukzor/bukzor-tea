@@ -302,7 +302,7 @@ ON_THEN_OFF: Script = (
     (100, (Poke(),)),  # on
     (200, (Tick(1), Tick(2))),
     (300, (Poke(),)),  # off
-    (400, (Tick(3),)),  # the source is not running, so no event
+    (400, (Tick(3),)),  # no subscription held gives a tick, so dropped
 )
 
 

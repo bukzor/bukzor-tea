@@ -47,8 +47,11 @@ messages it gives its holder. It has no view and holds no subscriptions.
 
 A subscription (`Subscription`, in the same file) says what its holder is
 given: what its machine gives. It is a mealy machine at its first state, with
-one more thing, `sources`: the sources it asks its host to give it. Its machine
-is stepped at each of their events.
+one more thing, `sources`: the sources it asks its host to give it, which the
+host's performer of `Hold` reads, and runs. The pump steps its machine at every
+event it takes while the subscription is held; at an event of none of its
+sources, the machine gives nothing and keeps its state. So stepping it at its
+sources' events alone would give the same.
 
 There are two:
 
@@ -155,7 +158,8 @@ A host (`Host`, in [`tea/host.py`][host]) is a pump and modules, and knows no
 program. Every test and every trace runs on it. Its modules are of one kind: a
 performer (`Performer(cause, perform)`) performs each cause of the class
 `cause`, once, and gives what follows as events. The host performs each cause by
-the performer of its class: the program's (the asker's are `ASKER_PERFORMERS`,
+the performer of the first class it is of, in its method resolution order, that
+has one: the program's (the asker's are `ASKER_PERFORMERS`,
 in [`python/traces.py`][traces]) and the pump's, `Hold` and `Show`. The
 performer of `Hold` runs the sources, and so samples the dense ones as the
 `Sampled` held say; the performer of `Show` draws.

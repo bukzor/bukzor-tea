@@ -1,5 +1,6 @@
-"""The latest event of a source and the event it was taken at, `Sample`; the
-subscription to such samples, `Sampled`; and its mealy machine.
+"""A reading and what it was taken at, `Sample`; the subscription to the
+latest event of a source taken at each event of another, `Sampled`; and its
+mealy machine.
 """
 
 from collections.abc import Sequence
@@ -11,7 +12,9 @@ from .machine import Mealy, Source, Subscription
 
 @dataclass(frozen=True)
 class Sample[Reading, At]:
-    """The latest event of a source, its reading; and the event it was taken at."""
+    """`reading`, taken at `at`. `Sampled` gives the latest event of its source,
+    taken at an event; a part may be handed a reading taken at anything.
+    """
 
     reading: Reading
     at: At
@@ -22,10 +25,10 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
     """A subscription to the latest event of `source`, read at each event of the
     class `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
 
-    Its mealy machine is stepped at each reading and each event of `at`. A
-    reading it keeps, as the latest; at any other event of `at` it gives the
-    latest reading, taken at that event. At its first state it has seen no
-    reading, and gives nothing.
+    Its mealy machine keeps each reading, as the latest; at any other event of
+    `at` it gives the latest reading, taken at that event; any other event
+    changes nothing. At its first state it has seen no reading, and gives
+    nothing.
     """
 
     source: type[Reading]

@@ -15,8 +15,9 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
 - `tea/loop.py`: the loop's `step`
 - `tea/clock.py`: the world's clock, a source like any other: its readings,
   `Time`, each at an `Instant`
-- `tea/sampling.py`: `Sample`, the latest event of a source taken at an event
-  of another; and `Sampled`, the subscription to them, and its mealy machine
+- `tea/sampling.py`: `Sample`, a reading and what it was taken at; and
+  `Sampled`, the subscription to the latest event of a source taken at each
+  event of another, and its mealy machine
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`)
