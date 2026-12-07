@@ -1,0 +1,26 @@
+# The kernel session's sub-agent units
+
+> [!@bukzor] 2026-12-07, sensatim: use sub-agent handoffs for subtasks that do
+> not need the coordinator's model.
+
+> [!DRAFT] the list below is agent-authored 2026-12-07, vetoable.
+
+Work the kernel session hands to sub-agents, each a handoff file in
+`subagents.kb/`. Two kinds: upkeep of the kernel as built, under the license in
+`/CLAUDE.md` ("Licenses on initiative"); and checks that serve a unit the
+coordinator gave. The port of the reshaped Python is not here: it waits for the
+coordinator's brief.
+
+- [x] [fix the random seed of the law tests](subagents.kb/2026-12-07-001-fixed-test-seed.md)
+- For bridge unit 015
+  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md`),
+  in parallel:
+  - [ ] [prove the run's congruence in scratch Lean](subagents.kb/2026-12-07-002-run-congruence-proved.md)
+  - [ ] [test the run of a `Par` against its parts' runs](subagents.kb/2026-12-07-003-run-of-par-tested.md)
+
+## Success criteria
+
+- `lake build` passes, and every law of `lake test` agrees, on the pinned
+  toolchain.
+- `CLAUDE.md`, `claims.md` and `docs/laws.md` say what was run.
+- `prettier --prose-wrap always --check` passes on every `.md` touched.

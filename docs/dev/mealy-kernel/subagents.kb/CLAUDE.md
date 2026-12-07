@@ -1,9 +1,9 @@
-# Sub-agent handoffs for the kernel's upkeep
+# Sub-agent handoffs of the kernel session
 
 > [!DRAFT] agent-authored 2026-12-07, vetoable.
 
 Each file here is one sub-agent's unit of work toward the parent plan,
-`../upkeep.md`. It carries both directions of the handoff: the coordinator's
+`../subagents.md`. It carries both directions of the handoff: the coordinator's
 brief, then the agent's own record and report. A handoff file holds only what
 has no other home; it links to design, code and findings, never copies them.
 
