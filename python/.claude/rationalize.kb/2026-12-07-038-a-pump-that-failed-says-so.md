@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -137,21 +137,63 @@ excepted); `spec/**`.
 
 ## Steps
 
-- [x] Read cold: the brief's required reading; checks at the start: 43 passed.
-- [x] Probe in `trash/038/` (`probe.py`, `.out`): how else a drain ends
-      early; what a monitor has recorded at a failure; whether a failed
-      run's trace replays to it.
-- [x] The failure rule, with the amendment's totality: `pump.py`,
-      `machine.py`'s docstring, two tests, the spec. Commit 1.
-- [~] `Read` asked, not performed: spec, criterion-free wording in the code.
-- [ ] `Host.perform`'s `give` goes; dispatch tested through `run`.
-- [ ] README's "inside `tea/`"; the spec's "a test's host has the doubler";
-      `Log`'s docstring.
-- [ ] The canvas's untested rows.
-- [ ] The record; commit.
+- [x] Read cold; checks at the start: 43 passed.
+- [x] Probe, `trash/038/probe.py` (`.out` beside; from `python/`, `PYTHONPATH=.`).
+- [x] Commit 1, the rule: `pump.py`, two tests, the spec (with 10:55's totality).
+- [x] 2: `Read` asked, not performed; a test's host. 3: `Host.perform`'s `give`.
+- [x] 4: the canvas's untested rows. 5: README's list; `Log`'s docstring.
+- [x] 6: a mealy machine's step stated total. 7: the spec speaks of kind 1 only (11:05).
+- [x] The record.
 
 ## Decisions
 
+- No other way for a drain to end early: sync code returns or raises. A
+  nested drain returns at once and does not end the outer one.
+- `Failed`, the pump's own exception, so a host's owner tells "failed before"
+  from the first error; `__cause__` is that error. Catches `BaseException`: a
+  `KeyboardInterrupt` mid-drain leaves half a turn as surely.
+- One test for the rule: every kind reaches the same clause. A second, as it
+  differs: a reader raising at a give outside any drain fails nothing.
+- The canvas's rows by a test, not a trace: a new trace binds the TypeScript
+  and the Lean, their writers' cost. Each assertion seen red under a mutant.
+- Deviation: 10:55 came before commit 1, so it is in commit 1, not after it.
+
 ## Open Questions
 
+- A failed run's trace replays clean, not to the failure (probe): reproducing
+  it needs a record of the raising call. Not built.
+- A reader raising at an outside give leaves earlier readers' readings queued
+  without their event (probe: `Time(now=0)`); an `Each` of a dense source is
+  later given one extra. Gathering a give's readings before appending fixes it.
+- The guard is not thread-safe: a give from another thread after the drain's
+  last look at the queue waits for a later give.
+
 ## Final report
+
+Checks: pyright 0, ruff, format, 46 passed. Wire and traces unchanged.
+
+**The rule:** a drain that raises fails the pump: the error goes to whoever
+had it drain, the pump does nothing else, and every later drain raises
+`Failed` from it. **The formalization is told:** a function's domain is a
+bound its types cannot carry (kind 1); the pump's step is partial, and a run
+handed a message outside `update`'s domain, or a performer's failure, ends
+failed and absorbs every later event; kind 3 is outside the model. The
+functions stay total on their domains.
+
+**Asserts and raises** outside tests (kind 1 unless said):
+- `host.py:45,62`, performers' `isinstance`: kind 2, never fails (the host
+  filters first). Carried by `Performer[Cause]` doing the `isinstance` as
+  control flow behind a non-generic protocol; ~10 lines, the asserts go.
+- `host.py:102`, a cause nobody performs: kind 2 only by redesign. Python's
+  types cannot check a tuple of modules covers `Caused | Hold | Show`; one
+  exhaustive `match` per host could, at the cost of modular, program-free
+  hosts. I'd treat it as kind 1.
+- `trace.py:72`, `update`'s result in `replay`: kind 2. Carried by typing
+  the state as `State` and narrowing each message by a guard supplied with
+  the machine; a guard per program.
+- `trace.py:32,34`, `wire.py:81,84`, `wire.py:80` (`ValueError`), and the
+  implicit unpacking, `KeyError` and `TypeError` of reading: a file's content.
+- `wire.py:44` (`ValueError`): bare names unique across modules.
+- `wire.py:65`, `encode` of a non-wire value: a bound could reach the top
+  level, not a dataclass's fields.
+- `pump.py:87,97`: the rule itself.
