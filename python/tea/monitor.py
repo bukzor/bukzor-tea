@@ -9,7 +9,7 @@ from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import override
+from typing import TypeVar, override
 
 from .machine import Machine, Next, Subscription
 
@@ -69,8 +69,18 @@ def monitoring(*names: str, into: Sink) -> Generator[None]:
         SINKS.reset(token)
 
 
+State = TypeVar("State")
+Message = TypeVar("Message", contravariant=True)
+View = TypeVar("View", covariant=True)
+Caused = TypeVar("Caused", covariant=True)
+"""A monitor's parameters vary as its machine's. Declared, not inferred: pyright
+infers a dataclass's own parameters invariant from Python 3.13 on, counting
+`__replace__`'s.
+"""
+
+
 @dataclass(frozen=True)
-class Monitor[State, Message, View, Caused](Machine[State, Message, View, Caused]):
+class Monitor(Machine[State, Message, View, Caused]):
     """`machine`, unchanged, under the name `name`. While `name` is monitored,
     each call of it is written to the sink as a record. That write is its one
     side effect: it changes no result.

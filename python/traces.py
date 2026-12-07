@@ -10,9 +10,10 @@ from pathlib import Path
 
 import ask
 import canvas
-from tea import browser, tea
+from tea import browser, par, tea
 from tea.host import NOBODY, Give, Performer
 from tea.monitor import Monitor, Record, monitoring
+from tea.par import Anywhere
 from tea.testing import Script, run
 from tea.trace import Divergence, as_json, replay
 from tea.wire import Vocabulary, vocabulary
@@ -35,12 +36,12 @@ class Trace:
         return "".join(f"{as_json(record)}\n" for record in self.records())
 
 
-def traced[State, Message, View, Caused](
+def traced[State, Message, View, Performed](
     path: str,
-    program: Monitor[State, Message, View, Caused],
+    program: Monitor[State, Message, View, Anywhere[Performed]],
     script: Script,
     known: Vocabulary,
-    performer: Performer[Caused] = NOBODY,
+    performer: Performer[Performed] = NOBODY,
 ) -> Trace:
     """The trace at `path` under `spec/`: the records of the monitor `program`,
     while a host with `performer` runs it through `script`.
@@ -75,7 +76,7 @@ ASKER_PERFORMER = (
 ASKED_TWICE: Script = ((0, (ask.Ask(5), ask.Ask(7))),)
 """Two asks, together, once the asker has started."""
 
-ASKER_KNOWN = vocabulary(ask, tea)
+ASKER_KNOWN = vocabulary(ask, tea, par)
 """What a trace of the asker may hold: the dataclasses of these modules."""
 
 
@@ -100,7 +101,7 @@ KEY_AND_FRAME_TOGETHER: Script = (
     (5032, (key("r"), key("."), browser.Frame())),
 )
 
-CANVAS_KNOWN = vocabulary(canvas, browser, tea)
+CANVAS_KNOWN = vocabulary(canvas, browser, tea, par)
 """What a trace of the canvas may hold: the dataclasses of these modules."""
 
 
@@ -108,6 +109,13 @@ TRACES = (
     traced(
         "ask/traces/asked-twice.jsonl",
         ask.ASKER,
+        ASKED_TWICE,
+        ASKER_KNOWN,
+        ASKER_PERFORMER,
+    ),
+    traced(
+        "ask/traces/two-side-by-side.jsonl",
+        tea.Monitor("askers", tea.Par(ask.Asker(), ask.Asker())),
         ASKED_TWICE,
         ASKER_KNOWN,
         ASKER_PERFORMER,

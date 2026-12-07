@@ -7,7 +7,7 @@ from traces import RUN_PAUSE_STEP, key
 
 RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
-    tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame()),
+    tea.First(tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame())),
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 

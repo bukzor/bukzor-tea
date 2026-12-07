@@ -6,7 +6,7 @@ and the shader are a function and a dataclass.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Literal, Never, NewType, override
 
 from tea import browser, tea
@@ -142,15 +142,11 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
             return None
 
 
-# The wiring, by hand: this is the whole outer program.
+# The wiring: the clock and the help side by side, the keymap before them.
 type TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]
-type Message = TimeAtKeyDown | ClockMessage
-
-
-@dataclass(frozen=True)
-class State:
-    clock: ClockState
-    help: HelpState
+type State = tuple[ClockState, HelpState]
+type Message = TimeAtKeyDown | tea.First[ClockMessage] | tea.Second[Action]
+type Caused = tea.First[Never] | tea.Second[Never]
 
 
 @dataclass(frozen=True)
@@ -160,48 +156,55 @@ class View:
 
 
 @dataclass(frozen=True)
-class Canvas(tea.Machine[State, Message, View]):
+class Canvas(tea.Machine[State, Message, View, Caused]):
+    """Its clock and its help, side by side; and the bindings its keymap looks
+    each key up in.
+    """
+
     clock: tea.Machine[ClockState, ClockMessage, Duration]
     help: Help
+    bindings: Bindings
+
+    @property
+    def parts(self):
+        return tea.Par(self.clock, self.help)
 
     @override
     def init(self) -> State:
-        return State(self.clock.init(), self.help.init())
+        return self.parts.init()
 
     @override
-    def update(self, state: State, message: Message) -> tea.Next[State]:
+    def update(self, state: State, message: Message) -> tea.Next[State, Caused]:
         match message:
             case tea.Sample(tea.Time() as time, browser.KeyDown(key)):
-                action = keymap(self.help.bindings, key)
+                action = keymap(self.bindings, key)
             case _:
-                clock, clock_out = self.clock.update(state.clock, message)
-                return replace(state, clock=clock), clock_out
+                return self.parts.update(state, message)
         if action is None:
             return state, ()
         else:
-            clock, clock_out = self.clock.update(state.clock, tea.Sample(time, action))
-            help, help_out = self.help.update(state.help, action)
-            return State(clock, help), (*clock_out, *help_out)
+            state, clock_out = self.parts.update(
+                state, tea.First(tea.Sample(time, action))
+            )
+            state, help_out = self.parts.update(state, tea.Second(action))
+            return state, (*clock_out, *help_out)
 
     @override
     def subscriptions(self, state: State) -> Sequence[tea.Subscription[Message]]:
-        """The time at each key-down, and whatever the clock and the help hold."""
+        """The time at each key-down, and whatever its parts hold."""
         return (
             tea.Sampled(tea.Time, at=browser.KeyDown),
-            *self.clock.subscriptions(state.clock),
-            *self.help.subscriptions(state.help),
+            *self.parts.subscriptions(state),
         )
 
     @override
     def view(self, state: State) -> View:
-        return View(
-            ShaderUniforms(self.clock.view(state.clock)),
-            self.help.view(state.help),
-        )
+        clock, help = self.parts.view(state)
+        return View(ShaderUniforms(clock), help)
 
 
 # 16 ms: a frame at 60 Hz
 CANVAS = tea.Monitor(
     "canvas",
-    Canvas(tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS)),
+    Canvas(tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS), BINDINGS),
 )
