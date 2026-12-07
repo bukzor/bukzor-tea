@@ -174,8 +174,9 @@ the pump, which runs them.
   differs from the last output's. At the first output, both.
 - A pump (`Pump`, in [`tea/pump.py`][pump]) holds a run; a first-in-first-out
   queue of events; the outputs the run gave that it has yet to perform;
-  `Changes`; and its host's performer, of what the program causes and of
-  `Hold` and `Show`. What follows, its host appends.
+  `Changes`; and its host's two performers: the program's, of what the
+  program causes, and the world's, of `Hold` and `Show`. What follows, its
+  host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
 appends what they give, then calls `drain`. Made, a pump holds the run that
@@ -265,30 +266,41 @@ performer (`Performer(cause, perform)`) performs each cause of the class
 performer (`SyncPerformer(cause, gives)`) is a performer whose events follow at
 once: performing a cause, `gives` returns them, so they are given before it
 returns. Performers add: `p + q` is the modules of both, in order, a performer
-of what either performs. The host performs each cause by each module of a class
-it is of, in order: the program's (the asker's are `ASKER_PERFORMER`, in
-[`python/traces.py`][traces]); and the pump's, `Hold` and `Show`. The modules
-of `Hold` run the sources; those of `Show` draw. So each module is whole alone:
-a source is a performer of `Hold`, which starts and stops it, and, if it is
-dense, a sync performer of `Read`; two sources are two modules.
+of what either performs.
+
+A host is handed two performers, and hands each only its own: the program's,
+of what the program causes (the asker's are `ASKER_PERFORMER`, in
+[`python/traces.py`][traces]); and the world's, of what the pump causes, `Hold`
+and `Show`. Each performs a cause by each of its modules of a class the cause
+is of, in order. The world's modules of `Hold` run the sources; those of `Show`
+draw. So each module is whole alone: a source is a module of the world's of
+`Hold`, which starts and stops it, and, if it is dense, a sync module of
+`Read`; two sources are two modules. A program's cause never reaches the
+world's modules, so none of them takes it for the pump's (tested by
+`it_hands_the_world_only_what_the_pump_causes` in
+[`tea/host_test.py`][host-test]).
 
 A performer's type names what it performs, in any place
-([composition](#composition)). A host is handed `Performs[...]`, a protocol of
-`perform` and `ask`, which a performer meets by its structure; so the type
-checker refuses a host whose performer does not perform each class of cause its
-program causes, and `Hold` and `Show`
-(`it_is_refused_by_the_checker_a_cause_nobody_performs` in
-[`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A cause
-no module performs is not looked for when it is caused.
+([composition](#composition)). A host is handed each as `Performs[...]`, a
+protocol of `perform` and `ask`, which a performer meets by its structure; so
+the type checker refuses a host whose program's performer does not perform each
+class of cause its program causes, or whose world's does not perform `Hold` and
+`Show`; and so a program that causes `Hold` or `Show` with no module of its own
+of it (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
+[`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A
+`Performs` written otherwise than as a `Performer` must keep what a performer
+keeps by construction, that performing commutes with placing; nothing checks
+that it does. A cause no module performs is not looked for when it is caused.
 
 Every event but a reading passes the host's `give`: the world's, each
 module's, whenever it gives, and `Started`, which it gives first. Just before
 each, it causes `Read()`, that each dense source be read. That cause alone it
-does not perform but asks: of each sync module of it, only, as the event the
-readings are taken for waits on them, and it gives the readings each returns, in
-order. A plain module of `Read`, or of a class above it, is never handed one;
-a host with no dense source has no reading. Then the host has the pump drain, so what a performer gives after
-the drain that performed it has ended is taken at once. The host gives all of
+does not perform but asks: of each of the world's sync modules of it, only, as
+the event the readings are taken for waits on them, and it gives the readings
+each returns, in order. A plain module of `Read`, or of a class above it, is
+never handed one; a host with no dense source has no reading. Then the host has
+the pump drain, so what a performer gives after the drain that performed it has
+ended is taken at once. The host gives all of
 it: it drops nothing at arrival, as the pump judges each event at its turn. It
 names no source but `Started`, and knows no kind of subscription. A sync
 performer of `Read` that raises at a give made outside any drain fails nothing,
@@ -297,8 +309,8 @@ turn was under way. The error goes to the caller of `give`.
 
 A test's host has its world's modules ([`tea/testing.py`][testing]): of `Hold`
 and `Show`, which record what they are handed, and a sync module of `Read`,
-which returns a reading of its clock, the script's time. Before them, it has
-what the test hands it: `given` hands it the doubler, `DOUBLER`
+which returns a reading of its clock, the script's time. The program's
+performer is what the test hands it: `given` hands it the doubler, `DOUBLER`
 ([`tea/fixtures.py`][fixtures]).
 
 ## Monitors

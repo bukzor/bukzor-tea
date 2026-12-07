@@ -21,8 +21,8 @@ class Failed(Exception):
 class Pump[State, Message, View, Caused = Never]:
     """A program's run; a first-in-first-out queue of events; the outputs the
     run gave whose changes and causes are not yet performed; `Changes`, which
-    gives those changes; and a performer, of what the program causes and of
-    `Hold` and `Show`.
+    gives those changes; and what performs what the program causes, and what
+    performs `Hold` and `Show`.
 
     A pump wires no source of events itself: a `Hold` starts and stops the
     sources the program's subscriptions name, and its host appends what they
@@ -37,9 +37,11 @@ class Pump[State, Message, View, Caused = Never]:
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        perform: Callable[[Caused | Hold | Show[View]], None],
+        perform: Callable[[Caused], None],
+        change: Callable[[Hold | Show[View]], None],
     ):
         self.perform = perform
+        self.change = change
         self.queue: deque[object] = deque()
         self.draining = False
         self.failure: BaseException | None = None
@@ -92,8 +94,8 @@ class Pump[State, Message, View, Caused = Never]:
             # caused is performed, so that a cause acts on the world the call's
             # output describes.
             self.changes, changed = self.changes.step(output)
-            for caused in changed:
-                self.perform(caused)
+            for change in changed:
+                self.change(change)
 
             # 4. Perform what the call caused, in order, each once.
             for caused in output.caused:

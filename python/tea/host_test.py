@@ -20,7 +20,7 @@ from .fixtures import (
     doubles,
     time,
 )
-from .host import Give, Host, Performer, Read, Started, SyncPerformer
+from .host import NOBODY, Give, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 from .testing import World, run
@@ -62,19 +62,19 @@ class WhereAndWhenPoked(Machine[Seen, WhereAndWhen, Seen]):
 
 
 @dataclass(frozen=True)
-class CausesAtTheStart(Machine[Seen, Started | Doubled, Seen, Double]):
+class CausesAtTheStart[Cause](Machine[Seen, Started | Doubled, Seen, Cause]):
     """At the start it causes each of `causes`, and it holds each doubled. Its
     view is every doubled it was given.
     """
 
-    causes: tuple[Double, ...]
+    causes: tuple[Cause, ...]
 
     @override
     def init(self) -> Seen:
         return ()
 
     @override
-    def update(self, seen: Seen, message: Started | Doubled) -> Next[Seen, Double]:
+    def update(self, seen: Seen, message: Started | Doubled) -> Next[Seen, Cause]:
         match message:
             case Started():
                 return seen, self.causes
@@ -153,10 +153,24 @@ class DescribeHost:
         assert refused == calls, checked.stdout
         assert checked.stdout.count(" - error: ") == len(calls), checked.stdout
 
+    def it_hands_the_world_only_what_the_pump_causes(self):
+        world, mine = World[Seen](), list[object]()
+
+        _ = Host(
+            CausesAtTheStart((Hold(()),)),
+            Performer(Hold, lambda hold, _: mine.append(hold)),
+            world.performer,
+        )
+
+        assert mine == [Hold(())]
+        assert world.held == [(Started, Doubled)]
+
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))
+        world = World[Seen](now=Instant(100))
+        host = Host(WhereAndWhenPoked(), NOBODY, world.performer + pointer)
 
-        world = run(WhereAndWhenPoked(), ((100, (Poke(),)),), pointer)
+        host.give(Poke())
 
         assert world.shown[-1] == (
             Sample(time(100), Poke()),
@@ -166,7 +180,9 @@ class DescribeHost:
     def it_takes_what_a_source_gives_as_it_is_started(self):
         world = World[int]()
 
-        _ = Host(Counter(by=1), world.performer + Performer(Hold, ticks_once_started))
+        _ = Host(
+            Counter(by=1), NOBODY, world.performer + Performer(Hold, ticks_once_started)
+        )
 
         assert world.shown == [0, 1]
 
@@ -175,6 +191,7 @@ class DescribeHost:
         started: list[Give] = []
         _ = Host(
             Counter(by=1),
+            NOBODY,
             world.performer + Performer(Hold, lambda _, give: started.append(give)),
         )
         (give,) = started
@@ -186,7 +203,7 @@ class DescribeHost:
     def it_fails_and_queues_nothing_when_a_reader_raises_outside_any_drain(self):
         world, pointer = World[Seen](), Pointer()
         host = Host(
-            TimesAndTicks(), world.performer + SyncPerformer(Read, pointer.read)
+            TimesAndTicks(), NOBODY, world.performer + SyncPerformer(Read, pointer.read)
         )
 
         pointer.unplugged = True

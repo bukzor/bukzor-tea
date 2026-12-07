@@ -63,7 +63,7 @@ def run[State, Message, View, Performed](
     performs, in any place.
     """
     world = World[View]()
-    host = Host(program, performer + world.performer)
+    host = Host(program, performer, world.performer)
     for at, events in script:
         world.now = Instant(at)
         host.give(*events)

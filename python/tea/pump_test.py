@@ -16,7 +16,7 @@ from .fixtures import (
     Tick,
     time,
 )
-from .host import Give, Host, Performer, Started
+from .host import NOBODY, Give, Host, Performer, Started
 from .machine import Each, Machine, Next, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Failed
@@ -272,15 +272,16 @@ class DescribePump:
         )
 
     def it_holds_and_shows_as_a_call_does_before_it_performs_what_it_caused(self):
-        screen, bell = Screen(), Bell()
-        modules = (
-            Performer[Show[Seen]](Show, screen.show)
-            + Performer(Look, screen.look)
-            + Performer(Hold, bell.hold)
-            + Performer(Ring, bell.ring)
+        world, screen, bell = World[Seen](), Screen(), Bell()
+        host = Host(
+            LooksAndRingsAtAPoke(),
+            Performer(Look, screen.look) + Performer(Ring, bell.ring),
+            world.performer
+            + Performer[Show[Seen]](Show, screen.show)
+            + Performer(Hold, bell.hold),
         )
 
-        world = run(LooksAndRingsAtAPoke(), ((0, (Poke(),)),), modules)
+        host.give(Poke())
 
         # The look sees what the poke's call shows; the ring, the bell it holds.
         assert world.shown[-1] == (Poke(), Looked((Poke(),)), Rang())
@@ -288,7 +289,7 @@ class DescribePump:
     def it_takes_nothing_once_a_drain_has_raised_and_says_so(self):
         world = World[int]()
         screen = Performer[Show[int]](Show, FlakyScreen().show)
-        host = Host(Counter(by=1), world.performer + screen)
+        host = Host(Counter(by=1), NOBODY, world.performer + screen)
 
         with pytest.raises(RuntimeError, match="the screen failed once") as first:
             host.give(Tick(1))
@@ -333,7 +334,7 @@ class DescribePump:
         records: list[Record] = []
         with monitoring("p", into=records.append):
             program = Monitor("p", DoublesTicks(samples))
-            host = Host(program, Performer(Double, double) + World[int]().performer)
+            host = Host(program, Performer(Double, double), World[int]().performer)
             with pytest.raises(error):
                 host.give(Tick(1))
 

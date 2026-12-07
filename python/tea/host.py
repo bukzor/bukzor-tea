@@ -1,6 +1,6 @@
-"""A host, generic: a pump, the world's events, and a performer, of modules.
-And what every host gives, the program's start; and what it causes before
-every event, a read of the dense sources.
+"""A host, generic: a pump, the world's events, and two performers, of modules:
+the program's, and the world's. And what every host gives, the program's
+start; and what it causes before every event, a read of the dense sources.
 
 Each arena's host gives its own events beside these (`browser.py`).
 """
@@ -100,8 +100,11 @@ NOBODY: Performer[Never] = _performer((), ())
 
 
 class Performs[Cause](Protocol):
-    """What a host is handed: it performs each `Cause`, and it is asked of
+    """What a host is handed, twice: it performs each `Cause`, and it is asked of
     `Read`. A `Performer` is one, of its causes in any place.
+
+    One written otherwise must keep what a `Performer` keeps by construction:
+    performing commutes with placing. Nothing checks that it does.
     """
 
     def perform(self, caused: Cause, give: Give, /) -> None: ...
@@ -129,12 +132,16 @@ class SyncPerformer[Cause](Performer[Cause]):
 
 @final
 class Host[State, Message, View, Caused]:
-    """A pump, and a performer: of what the program causes, and of what the pump
-    causes, `Hold` and `Show`. It asks its sync modules of `Read` before every
-    event. It knows no program.
+    """A pump, and two performers: the program's, `performer`, of what the
+    program causes; and the world's, `world`, of what the pump causes, `Hold`
+    and `Show`. Each is handed only its own, so the world's never takes a
+    program's cause for the pump's. It asks the world's sync modules of `Read`
+    before every event. It knows no program.
 
-    The checker refuses a host whose performer does not perform each class its
-    program causes, and `Hold` and `Show`.
+    The checker refuses a host whose program's performer does not perform each
+    class its program causes, or whose world's does not perform `Hold` and
+    `Show`. So it refuses a program that causes `Hold` or `Show` but has no
+    module of its own of it.
 
     It gives the pump `Started` first, and whatever the world and its modules
     give, all of it: the pump judges each at its turn.
@@ -143,26 +150,35 @@ class Host[State, Message, View, Caused]:
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        performer: Performs[Caused | Hold | Show[View]],
+        performer: Performs[Caused],
+        world: Performs[Hold | Show[View]],
     ):
-        self.performer = performer
-        self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
+        self.performer, self.world = performer, world
+        self.pump: Pump[State, Message, View, Caused] = Pump(
+            program, self.perform, self.change
+        )
         self.give(Started())
 
-    def perform(self, caused: Caused | Hold | Show[View]) -> None:
-        """Perform `caused` by each module of a class it is of, in order. Each
-        gives what follows to the host.
+    def perform(self, caused: Caused) -> None:
+        """Perform what the program caused by each of the program's modules of a
+        class it is of, in order. Each gives what follows to the host.
         """
         self.performer.perform(caused, self.give)
 
+    def change(self, change: Hold | Show[View]) -> None:
+        """Perform what the pump caused by each of the world's modules of a class
+        it is of, in order. Each gives what follows to the host.
+        """
+        self.world.perform(change, self.give)
+
     def give(self, *events: object) -> None:
-        """Give the pump `events`, in order, each just after the readings its sync
-        modules of `Read` return, and have it drain. Every event but a reading
-        passes here: the world's, each module's, whenever it gives, and
-        `Started`.
+        """Give the pump `events`, in order, each just after the readings the
+        world's sync modules of `Read` return, and have it drain. Every event
+        but a reading passes here: the world's, each module's, whenever it
+        gives, and `Started`.
         """
         for event in events:
-            for reading in self.performer.ask(Read()):
+            for reading in self.world.ask(Read()):
                 self.pump.append(reading)
             self.pump.append(event)
         self.pump.drain()
