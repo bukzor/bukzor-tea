@@ -354,6 +354,31 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         Par(a, b))`, which the kernel session and the coordinator recommended,
         was declined: no type relates a machine's messages to its causes, so the
         rule would be a premise nothing checks.
+      - PYTHON_PRICE <- PAR_LANDED: composition in the Python rests on nine
+        things nothing checks, where the kernel has each by construction (the
+        table in `/docs/dev/mealy-kernel/docs/tea-places.md`). Four stay
+        premises in every form the kernel session found: a module gives what
+        follows a cause through the `give` handed with it, better read as a
+        definition; the two rules on a parent written by hand, unless every
+        parent is an operator, which for one canvas is a worse trade than two
+        sentences; `==`, since Python has no equality both strict and
+        structural; and that functions are pure and total and events are values.
+        - PLACE_NOT_TYPE?+ <- PYTHON_PRICE: a place as a type, as in the kernel,
+          is not affordable in the Python: it needs a type per cause for its
+          result, which the Python's plan removed early. Held by the kernel
+          session, unsketched; a form an author would rather write would refute
+          it.
+        - PLACE_BESIDE?+ <- PYTHON_PRICE PARENT_CAUSES: the least form found in
+          which more holds by construction: whom an event is for is held beside
+          it, and no event is wrapped. Then a parent's results are its own, so
+          PARENT_CAUSES loses its condition; no reading can be in a place; and
+          "at any depth" goes. Sketched with the authors' files and the traces
+          unchanged (`/docs/dev/mealy-kernel/docs/tea-places.sketch.patch`; the
+          coordinator reran it: pyright clean, 72 tests). It costs 34 lines net,
+          `run.py` learns of places, and the scorer reads 318 to 334 with the
+          heaviest part no lighter. Held by the kernel session, for when the
+          Python next settles and before the other bindings are ported. The
+          choice is the Python's session's (CHOICES_REPORTED).
     - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
       `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
       machine over events that holds the program's state and its subscriptions'
