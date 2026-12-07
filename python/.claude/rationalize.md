@@ -58,7 +58,8 @@ What `python/` must do. Code that none of these needs is deleted
    subscription that gave it is held. Two programs side by side are one
    (`Par`), each part given its own. A host is a pump and two performers,
    the program's and the world's, and knows no program; the checker refuses
-   a host that leaves a cause unperformed. The host reads each dense source
+   a host that leaves a cause unperformed, and a performer of a class that
+   is not a class of events is refused as it is made. The host reads each dense source
    before every event, by the world's sync performers of `Read`, and drains
    the pump whenever it is given an event.
 5. Monitor any machine under a name, where machines are composed; write its
@@ -240,14 +241,16 @@ looked at the whole.
 - [x] [051](rationalize.kb/2026-12-07-051-twelfth-review.md): a twelfth
       review, cold. "Not done", by one small unit: a place class or a
       subscripted generic named where a class of events is wanted.
-- [ ] [052](rationalize.kb/2026-12-07-052-a-class-named-is-a-class-of-events.md):
-      that, and the kernel session's six lines (a machine is stepped only at
-      its sources' events).
+- [x] [052](rationalize.kb/2026-12-07-052-a-class-named-is-a-class-of-events.md):
+      that. The kernel session's six lines (a machine is stepped only at its
+      sources' events) are not landed: as events are wrapped today they need
+      the run to look through places, which is why the note's first step was
+      declined. The patch is kept, `trash/052/second-step.patch`.
 - [ ] [053](rationalize.kb/2026-12-07-053-what-the-types-admit-swept.md): one
       agent with one question, what the types admit that the code cannot
       take, swept over the whole surface an author touches (the owner: "it
-      may be cost-saving to create an agent with that sole focus"). Pass 1
-      finds, beside 052; pass 2 mends, after it.
+      may be cost-saving to create an agent with that sole focus"). It
+      finds, then mends, in one run.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the

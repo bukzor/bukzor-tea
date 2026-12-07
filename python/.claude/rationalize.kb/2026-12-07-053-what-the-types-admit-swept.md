@@ -13,7 +13,8 @@ required-reading:
   - python/.claude/rationalize.kb/2026-12-07-047-tenth-review.md # finding 1: the form of a find
   - python/.claude/rationalize.kb/2026-12-07-049-eleventh-review.md # finding 1
   - python/.claude/rationalize.kb/2026-12-07-051-twelfth-review.md # its unit
-  - python/.claude/rationalize.kb/2026-12-07-052-a-class-named-is-a-class-of-events.md # running beside you: what it is already mending
+  - python/.claude/rationalize.kb/2026-12-07-052-a-class-named-is-a-class-of-events.md # landed: what it mended, and its remark that a trace read back holds a class as its name, a string
+  - measure/README.md # read only
 ---
 
 # What the types admit that the code cannot take, swept
@@ -40,9 +41,9 @@ outcome the model has); one they could carry (a defect of typing); any
 other exception from a function stated to be total, or a silent wrong
 answer (a breach).
 
-**Pass 1, find. Change nothing but this file.** Unit 052 is editing
-`python/` and `spec/` beside you, so copy the tree at `HEAD` into
-`trash/053/base/` and work there.
+**Pass 1, find.** Unit 052 has landed, so you work on the real tree, and
+you are the sole writer of `python/` and `spec/` while you run. In this pass
+change nothing but this file; probes go in `trash/053/`.
 
 Go by the surface an author touches, exhaustively, not by suspicion:
 
@@ -72,11 +73,28 @@ whether 052 already mends it. Then the rows you tried that are fine, as a
 count by parameter, so the sweep's coverage is on the record. Each find has
 its probe and output under `trash/053/`.
 
-Then stop: commit this file, `status: open` still, and reply. You will be
-resumed for pass 2, to make the mends on the real tree once 052 has landed.
+Commit this file with the table (`status: open` still). Then go on, without
+waiting, to pass 2.
 
-**Scope, pass 1 (only these files):** this file; `trash/053/**`
-(untracked).
+**Pass 2, mend**, worst first, by the owner's order of preference: a type
+where a type can say it at a price an author would pay; else one assertion
+where the value enters, with a message that names what the author wrote and
+what to write instead; else a sentence. One commit per mend or per group of
+like mends, each passing the checks, each with a test seen failing first
+(a refusal in `tea/host_refused.py`'s style for a type; a test of the
+assertion's message otherwise). Where two mends want the same assertion,
+make it one. Do not mend what is fine, and do not add a check for a value
+no author would plausibly write: say so in the table instead. The traces
+under `spec/` should not change; the spec's sentences follow the code in
+the same commit. Score `python/tea` before and after (`measure/README.md`),
+and for each point added say what it refuses.
+
+In the Final report: the table again with a last column, what was done; the
+count of the fine rows; and one sentence on whether any surface is left
+unswept, and why. The record last, `status: done`. Do not push.
+
+**Scope (only these files):** `python/**` except `.claude/` (this file
+excepted); `spec/**`; `trash/053/**` (untracked).
 
 ## Steps
 
