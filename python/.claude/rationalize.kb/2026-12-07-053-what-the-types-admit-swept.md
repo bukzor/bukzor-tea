@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -98,51 +98,60 @@ excepted); `spec/**`; `trash/053/**` (untracked).
 
 ## Steps
 
-- [x] Read: the brief's required reading; checks pass (72); score before,
-      `trash/053/score-before.out` (336).
-- [x] Pass 1, find: probes and outputs in `trash/053/` (`admits.py`,
-      `event_type.py` by the checker; `runtime.py`, `tools.py`, `fine.py` run
-      from `python/` with `PYTHONPATH=.`; `.out` beside each).
-- [x] Commit the table.
-- [ ] Pass 2, mend, worst first; score after.
-- [ ] Final report; `status: done`.
+- [x] Read; checks (72); score before, `trash/053/score-before.out`.
+- [x] Pass 1, find: probes in `trash/053/` (`admits.py`, `event_type.py` by the
+      checker; `runtime.py`, `tools.py`, `fine.py`, `two_monitors.py` run from
+      `python/` with `PYTHONPATH=.`; `.out` beside each). Table committed.
+- [x] Pass 2, mend, worst first: six commits, each passing the checks, each
+      test seen failing first. Score after, `score-after.out`.
+- [x] Final report; `status: done`.
 
 ## Decisions
 
 - Kinds as briefed: 1 an assertion of a bound types cannot carry; 2 one they
   could carry; 3 any other exception from a total function, or a silent
-  wrong answer. "Done" is filled in pass 2.
-- The table sits here once, and gains its last column in pass 2.
+  wrong answer. The table sits here once, with its last column.
+- Row 5 corrected in pass 2: `tools.py` replayed one monitor's records
+  against the wrong machine (the documented unchecked case);
+  `two_monitors.out` is the real find, false divergences.
+- `refuse_unless_class_of_events` is typed `type[object] | str`, what it is
+  handed: `is_protocol` needs a class, and a trace read back names a class by
+  a string.
 
 ## Open Questions
 
+None.
+
 ## Final report
 
-Worst first. `.out` names the probe's output in `trash/053/`.
+Checks: pyright 0, ruff, format, 78 passed. Traces and the wire unchanged.
 
 | # | Where | An author writes | What happens | Kind | Mend | 052? | Done |
 |---|---|---|---|---|---|---|---|
-| 1 | `host.py:202,377`, `pump.py:119`, `testing.py:330` (`Hashable`) | `host.give(Frame)` for `Frame()`; `give(None)` from an `Optional`; `give("frame")` | dropped, silently: no subscription holds a class, `None` or `str` (`runtime.out`) | 3 | a type, `Event`: hashable, with dataclass fields; it refuses all three (`event_type.out`). An author writes nothing new; `give(*events: Event)` reads truer | no | |
-| 2 | `host.py:247` | `Performer(Read, reads)`, a dense source as a plain performer | never handed `Read`: the source is never read, silently (`tools.out`) | 3 | an assertion as it is made, naming `SyncPerformer(Read, ...)`; a type needs an overload per constructor, which 052 judged too dear | no | |
-| 3 | `machine.py:53` | `Each(HasN)`, `Performer(HasN, f)`, `HasN` a protocol | `TypeError` from `Each.step`, a total function, at the first event (`runtime.out`) | 3 | the assertion 052 made refuses a protocol too | in part | |
-| 4 | `loop.py:13`, `run.py:35,67` | a subscription of their own, a plain class, or a dataclass not frozen | the plain class's machine starts again at every call: `(1, 1, 1)` for a count; the other, `TypeError` at `begin` (`runtime.out`) | 3 | an assertion where an output is made, that each subscription is a value compared by `==`. Typing `Subscription` hashable refuses nothing: an author subclasses it (`event_type.out`) | no | |
-| 5 | `trace.py:65` | `replay(CANVAS, records(CANVAS, ..., "canvas", "clock"))`: two monitors' records in one list | `TypeError` (unpack `None`) from the machine's `update` (`tools.out`) | 3 | an assertion: every record is of one monitor | no | |
-| 6 | `machine.py:110`, `sampling.py:43` | `Each(object)` where placed events arrive at its level | given the placed value: the spec's "placed ones ... it gives nothing" is false of it (`runtime.out`) | 3 | a sentence: plausible only as a catch-all, at a parent by hand | no | |
-| 7 | `wire.py:66` | an event holding an `Enum` or a `frozenset`, written | `AssertionError(Colour.RED)`: names the value, not what the wire writes (`tools.out`) | 1 | the message says what the wire writes | no | |
-| 8 | `wire.py:83` | an event with a `field(init=False)`, read back | `TypeError` from `decode` (`tools.out`) | 3 | a sentence: no event here has one | no | |
-| 9 | `trace.py:32,34` | `from_json` of a line `as_json` never writes | `ValueError` or `KeyError` naming the kind (`tools.out`) | 3 | none: only a hand-made trace; the `KeyError` names it | no | |
-| 10 | `run.py:39` | a subscription of their own that gives a list | `TypeError`, unhashable | 3 | none: the spec says each message it gives is a value; rarer than 4 | no | |
+| 1 | `host.py`, `pump.py`, `testing.py` (`Hashable`) | `host.give(Frame)` for `Frame()`; `give(None)` from an `Optional`; `give("frame")` | dropped, silently (`runtime.out`) | 3 | a type, `Event`: hashable, with dataclass fields (`event_type.out`); an author writes nothing new | no | `Event` in `machine.py`; two refusals in `host_refused.py` |
+| 2 | `host.py` `Performer` | `Performer(Read, reads)` | never handed `Read`: never read, silently (`tools.out`) | 3 | an assertion as it is made; a type needs an overload per constructor | no | asserted, naming `SyncPerformer(Read, read)` |
+| 3 | `machine.py` `refuse_unless_class_of_events` | `Each(HasN)`, `Performer(HasN, f)`, a protocol | `TypeError` from `Each.step` at the first event (`runtime.out`) | 3 | the 052 assertion, widened | in part | refused, as it is named |
+| 4 | `loop.py` `Output`, `run.py` | a subscription of their own: a plain class; a dataclass not frozen | its machine starts again every call, `(1, 1, 1)`; `TypeError` at `begin` (`runtime.out`) | 3 | an assertion where an output is made; a hashable `Subscription` refuses nothing, as authors subclass it | no | asserted, in `Output.__post_init__` |
+| 5 | `trace.py` `replay` | two monitors' records in one list (`monitoring("a", "b", ...)`) | a false divergence at each `Showed` (`two_monitors.out`) | 3 | an assertion: one monitor | no | asserted, naming the monitors |
+| 6 | `machine.py` `Each`, `sampling.py` | `Each(object)` where placed events arrive | gives the placed value; the spec said otherwise (`runtime.out`) | 3 | a sentence: only beside parts held by hand | no | spec sentence |
+| 7 | `wire.py` `encode` | an event holding an `Enum` or `frozenset`, written | `AssertionError(Colour.RED)` (`tools.out`) | 1 | the message says what the wire writes | no | message; a test |
+| 8 | `wire.py` `decode` | a `field(init=False)`, read back | `TypeError` (`tools.out`) | 3 | a sentence: no event here has one | no | docstring and spec |
+| 9 | `trace.py` `from_json` | a line `as_json` never writes | `ValueError`/`KeyError` naming the kind | 3 | none: a hand-made trace only | no | none |
+| 10 | `run.py` `Run.step` | a subscription of their own giving a list | `TypeError`, unhashable | 3 | none: stated, rarer than 4 | no | none |
 
-Fine, tried, by parameter (each `.out` or the checker): `Each.source` 6
-(subclass, abstract class; a NewType, a union, a type alias refused by the
-checker; a generic or place class asserted, 052); `Sampled.source`/`at` the
-same, and 2 more (`at` the source or below it, which it never takes at, as
-stated); `Performer.cause` 3 (a union refused by the checker; `object`, given
-each cause unplaced; place and generic, 052); `give` 4 (nothing; a placed
-event to no `Par`, dropped as stated; a dataclass not frozen, refused; a
-frozen one holding a list, asserted, 048); `SyncPerformer.gives` 3 (`()`; a
-placed reading, asserted; an unhashable, refused); `Machine.view` 1 (a view
-not equal to itself: a redundant `Show`, harmless); `Machine.subscriptions` 1
-(one twice); `Par` 1 (`Par(a, a)`); `monitoring` 1 (no name); `replay` 1 (a
-generator). 23 in all. Known and not this unit's: a source no module runs
-(049), a subscription naming its sources wrongly (052, Open Questions 1).
+Fine, 23, by parameter: `Each.source` 6 (subclass, abstract class; NewType,
+union, alias refused by the checker; generic, place class asserted);
+`Sampled` 2 more (`at` the source or below it, stated); `Performer.cause` 3;
+`give` 4; `SyncPerformer.gives` 3; `Machine.view` 1 (not equal to itself: a
+redundant `Show`); `Machine.subscriptions` 1; `Par` 1; `monitoring` 1;
+`replay` 1. Known, not this unit's: a source no module runs (049); a
+subscription naming its sources wrongly (052, Open Questions 1).
+
+Score 336 to 349 (`score-compare.out`): +8 the name `Event` at eight parts
+(refuses a class, `None` or a string as an event); +3 `Output.__post_init__`
+(a subscription that is no value); +2 `Performer.__init__` (a plain
+performer of `Read`). Rows 3, 5, 7 score nothing.
+
+Unswept: `testing.py`'s and `fixtures.py`'s own parameters, as test support;
+and `Pump` used without a host, whose `append` after a failure queues but
+takes nothing, as stated. Every listed module's surface was swept.
