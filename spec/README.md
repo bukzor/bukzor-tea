@@ -80,7 +80,12 @@ There are two:
   at a reading of `source`. Until it has seen a reading it gives nothing.
 
 A subscription is a value, and so is each message its machine gives: two equal
-subscriptions are one subscription.
+subscriptions are one subscription. A subscription of an author's own class
+that is no value, as a plain class compared by identity, or a dataclass not
+frozen, is refused as a call gives it (`Output`, in [`tea/loop.py`][loop];
+`it_refuses_a_subscription_that_is_no_value` in [`tea/run_test.py`][run-test]):
+the run keys each machine by its subscription, so one compared by identity
+would start again at every call.
 
 ## A program
 

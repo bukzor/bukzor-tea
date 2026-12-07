@@ -19,7 +19,7 @@ from .fixtures import (
     time,
 )
 from .host import Started
-from .machine import Each, Machine, Next, Subscription
+from .machine import Each, Machine, Next, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .run import begin
 from .sampling import Sample, Sampled
@@ -131,6 +131,49 @@ class TimeAtTickFromAReading(Machine[Seen, ReadingMessage, Seen]):
         return seen
 
 
+class HeldByHand(Subscription[Tick]):
+    """A subscription of its own, a plain class: it compares by identity, so
+    no two are equal. It gives nothing.
+    """
+
+    @property
+    @override
+    def sources(self) -> Sequence[Source]:
+        return (Tick,)
+
+    @override
+    def step(self, event: object) -> tuple[HeldByHand, Sequence[Tick]]:
+        return self, ()
+
+
+@dataclass
+class HeldUnfrozen(HeldByHand):
+    """The same, a dataclass not frozen: it is not hashable."""
+
+
+@dataclass(frozen=True)
+class Holds(Machine[None, Tick, None]):
+    """It holds `subscription`, and nothing else."""
+
+    subscription: Subscription[Tick]
+
+    @override
+    def init(self) -> None:
+        return None
+
+    @override
+    def update(self, state: None, message: Tick) -> Next[None]:
+        return None, ()
+
+    @override
+    def subscriptions(self, state: None) -> Sequence[Subscription[Tick]]:
+        return (self.subscription,)
+
+    @override
+    def view(self, state: None) -> None:
+        return None
+
+
 TICKS_AND_POKES_TOGETHER = (
     *(time(100), Tick(7), Poke(), Tick(8)),
     *(time(200), Poke(), Tick(9), Poke(), Tock(10)),
@@ -222,3 +265,14 @@ class DescribeRun:
             *(time(100), time(200), Poke(), time(200), time(200), Poke()),
             time(200),
         ]
+
+    @pytest.mark.parametrize(
+        "subscription",
+        [HeldByHand(), HeldUnfrozen()],
+        ids=["by identity", "not hashable"],
+    )
+    def it_refuses_a_subscription_that_is_no_value(
+        self, subscription: Subscription[Tick]
+    ):
+        with pytest.raises(AssertionError, match="is no value"):
+            _ = begin(Holds(subscription))
