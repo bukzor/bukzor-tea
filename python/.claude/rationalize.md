@@ -203,6 +203,10 @@ looked at the whole.
       review and a search for folds both find nothing worth a unit. Met,
       2026-12-07: the sixth review's folds were all "leave" (035), and the
       eighth review found nothing worth a unit (041).
+- [ ] [042](rationalize.kb/2026-12-07-042-the-pump-cut-along-purity-probed.md):
+      the pump cut along purity, a pure turn and a shell, probed in `trash/`
+      for the owner's ruling (`gmvc-layers`' suggestion; the coordinator
+      recommends it before `Par` is built).
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): waits for
       the owner's ruling on `Par` by position (040's report). The handoff to
@@ -348,7 +352,16 @@ Agent decisions and open points, each vetoable:
 9. Performers are joined by `p + q`, a performer of what either performs,
    in place of a tuple of modules (039): what it took for the checker to see
    a missing performer. [!DRAFT] 2026-12-07.
-10. The acceptance criteria above are a draft.
+10. Unruled, the coordinator's (`postbox/from/generalized-mvc-boss/`): cut
+    the pump along purity before `Par` is built into `tea/`. Probed by 042.
+11. The acceptance criteria above are a draft.
+
+Since 2026-12-07 this session's license on initiative is in the
+repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on
+its own judgment; the coordinator is asked before a cold review or a blind
+run, a change to another agent's path, or an instruction to another agent.
+Two sprints read `python/` and never write it: `design-scorer` (`measure/`)
+and `python-layering` (`layering/`); their notes arrive in `postbox/`.
 
 ## Owed elsewhere
 
