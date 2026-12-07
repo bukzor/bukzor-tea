@@ -12,6 +12,7 @@ import ask
 import canvas
 from tea import browser, par, tea
 from tea.host import NOBODY, Give, Performer
+from tea.machine import Machine
 from tea.monitor import Monitor, Record, monitoring
 from tea.par import Anywhere
 from tea.testing import Script, run
@@ -38,22 +39,24 @@ class Trace:
 
 def traced[State, Message, View, Performed](
     path: str,
-    program: Monitor[State, Message, View, Anywhere[Performed]],
+    name: str,
+    program: Machine[State, Message, View, Anywhere[Performed]],
     script: Script,
     known: Vocabulary,
     performer: Performer[Performed] = NOBODY,
 ) -> Trace:
-    """The trace at `path` under `spec/`: the records of the monitor `program`,
-    while a host with `performer` runs it through `script`.
+    """The trace at `path` under `spec/`: the records of `program`, monitored as
+    `name`, while a host with `performer` runs it through `script`.
     """
+    monitored = Monitor(name, program)
 
     def records() -> list[Record]:
         records: list[Record] = []
-        with monitoring(program.name, into=records.append):
-            _ = run(program, script, performer)
+        with monitoring(name, into=records.append):
+            _ = run(monitored, script, performer)
         return records
 
-    return Trace(SPEC / path, records, known, lambda trace: replay(program, trace))
+    return Trace(SPEC / path, records, known, lambda trace: replay(monitored, trace))
 
 
 def doubles(caused: ask.Double, give: Give) -> None:
@@ -108,26 +111,30 @@ CANVAS_KNOWN = vocabulary(canvas, browser, tea, par)
 TRACES = (
     traced(
         "ask/traces/asked-twice.jsonl",
-        ask.ASKER,
+        "asker",
+        ask.Asker(),
         ASKED_TWICE,
         ASKER_KNOWN,
         ASKER_PERFORMER,
     ),
     traced(
         "ask/traces/two-side-by-side.jsonl",
-        tea.Monitor("askers", tea.Par(ask.Asker(), ask.Asker())),
+        "askers",
+        tea.Par(ask.Asker(), ask.Asker()),
         ASKED_TWICE,
         ASKER_KNOWN,
         ASKER_PERFORMER,
     ),
     traced(
         "canvas/traces/run-pause-step.jsonl",
+        "canvas",
         canvas.CANVAS,
         RUN_PAUSE_STEP,
         CANVAS_KNOWN,
     ),
     traced(
         "canvas/traces/key-and-frame-together.jsonl",
+        "canvas",
         canvas.CANVAS,
         KEY_AND_FRAME_TOGETHER,
         CANVAS_KNOWN,

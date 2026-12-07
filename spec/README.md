@@ -343,8 +343,8 @@ machine's state:
 That write is its one side effect. A record holds no state so that a machine
 that behaves the same, its state kept otherwise, is checked by the same records.
 
-A monitor may wrap any machine, a part as well as a whole: the canvas is
-monitored as `canvas`, and its clock, inside it, as `clock`. A part's records
+A monitor may wrap any machine, a part as well as a whole: the canvas's traces
+monitor it as `canvas`, and it monitors its clock, inside it, as `clock`. A part's records
 are its run as its parent ran it: each message its parent handed it, and what it
 caused, showed and held.
 

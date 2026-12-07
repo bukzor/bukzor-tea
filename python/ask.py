@@ -75,6 +75,3 @@ class Asker(tea.Machine[int, Message, View, Caused]):
     @override
     def view(self, total: int) -> View:
         return View(total)
-
-
-ASKER = tea.Monitor("asker", Asker())

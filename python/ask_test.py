@@ -18,7 +18,7 @@ class DescribeAsker:
             + Performer(ask.Log, record)
         )
 
-        world = run(ask.ASKER, ASKED_TWICE, ASKER_PERFORMER + records)
+        world = run(ask.Asker(), ASKED_TWICE, ASKER_PERFORMER + records)
 
         assert performed == [
             ask.Hello(),

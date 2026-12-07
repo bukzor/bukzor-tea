@@ -204,7 +204,6 @@ class Canvas(tea.Machine[State, Message, View, Caused]):
 
 
 # 16 ms: a frame at 60 Hz
-CANVAS = tea.Monitor(
-    "canvas",
-    Canvas(tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS), BINDINGS),
+CANVAS = Canvas(
+    tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS), BINDINGS
 )

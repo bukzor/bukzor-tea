@@ -61,8 +61,8 @@ theirs, `(clock, help)`, and `init` is theirs. It holds
   `First(Sample(time, Frame()))`, it hands it to its parts.
 
 Its view is `View(ShaderUniforms(time), help)`: the time its clock reads, and
-the help's lines. `CANVAS` is the canvas monitored as `canvas`, of a clock
-monitored as `clock` with `step_ms` 16, a help of `BINDINGS`, and `BINDINGS`.
+the help's lines. `CANVAS` is the canvas of a clock monitored as `clock` with
+`step_ms` 16, a help of `BINDINGS`, and `BINDINGS`.
 
 ## Its traces
 
