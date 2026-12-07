@@ -265,6 +265,7 @@ Sensatim, except where quoted.
 - Then: "tell me: how come a reader isn't a 'performer of a read' ?" The
   coordinator withdrew its recommendation of a second kind: a reader is a
   performer that gives before it returns (unit 034, amended; vetoable).
+  And: "So it's more like Performer versus SyncPerformer?"
 
 ## For the owner
 

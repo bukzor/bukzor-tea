@@ -78,6 +78,26 @@ performers and readers":
   only if something beyond that one clause separates them. If so, say
   exactly what, under Decisions, with the case that shows it.
 
+**Amended again, 23:30.** The owner, to the above: "So it's more like
+Performer versus SyncPerformer?" Yes: one kind with a refinement. Every sync
+performer is a performer with a stronger promise, and the host needs the
+stronger promise for the read alone. Prefer to make the promise structural,
+so the checker holds it and the host asserts nothing:
+
+- a sync performer is handed a cause and returns the events it gives;
+  giving before returning is then true by construction;
+- a performer is handed a cause and `give`, as now;
+- a sync performer becomes a performer in one line, so the host's table of
+  performers stays of one type, and where the host reads a dense source it
+  asks for the sync form by type.
+
+Names are yours (`SyncPerformer` is the owner's word for the idea, not a
+ruling on the name). If returning events reads worse than a checked clause
+of contract, keep the clause and say why. Either way, say in the Final
+report whether this is the type the owner's deferred fast path (a cause
+whose result is awaited within the turn) would start from, without building
+any of it.
+
 Do not build lazy reading. In your Final report, say in a few lines what it
 would take and where the complication is, in two grades: reading only the
 dense sources a held subscription names (the thinning the lemma licenses),
@@ -99,6 +119,14 @@ world's scan goes.
 excepted); `spec/**`.
 
 ## Steps
+
+- [x] Read the brief's reading, and the amendment. Checks clean at the start:
+      36 passed.
+- [~] Commit 1: the host causes `Read(source)` of each dense source before
+      every event it gives; `Started` and results pass it; the test world's
+      scan and start reading go; the spec's three statements. Red first.
+- [ ] Commit 2: `Hold` carries the sources named, not the subscriptions.
+- [ ] The record, committed.
 
 ## Decisions
 
