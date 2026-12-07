@@ -117,10 +117,12 @@ the sources the program's subscriptions name run, and no others; and
 `Show(view)`, that the view be shown. What follows, its host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
-appends what they give. Made, a pump
-holds the program's first state, each subscription's machine at its first
-state, and has caused `Hold` and `Show` of it, so its host knows what the
-program holds before it gives any event. Its host calls `drain`.
+appends what they give, then calls `drain`. Made, a pump holds the program's
+first state and each subscription's machine at its first state, and has caused
+nothing. Its first drain causes `Hold` and `Show` of the first state (rule 3)
+before it takes any event, so its host knows what the program holds before the
+program is given anything. Asked to drain while it drains, it does nothing more:
+the drain under way takes what was appended.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
    result of something caused. Appending never calls `step`.
@@ -157,12 +159,14 @@ and `Show`; and its own, `Read`. The performer of `Hold` runs the sources; that
 of `Show` draws.
 
 Every event but a reading passes the host's `give`: the world's, each
-performer's, and `Started`, which it gives first. Just before each, it causes
-`Read()`, that each dense source be read, and gives the readings its performer
-returns. That performer is a sync performer, as the host asks for it by that
-type: the event the readings are taken for waits on them. The host gives all of
-it: it drops nothing at arrival, as the pump judges each event at its turn. It
-names no source but `Started`, and knows no kind of subscription.
+performer's, whenever it gives, and `Started`, which it gives first. Just before
+each, it causes `Read()`, that each dense source be read, and gives the readings
+its performer returns. That performer is a sync performer, as the host asks for
+it by that type: the event the readings are taken for waits on them. Then the
+host has the pump drain, so what a performer gives after the drain that
+performed it has ended is taken at once. The host gives all of it: it drops
+nothing at arrival, as the pump judges each event at its turn. It names no
+source but `Started`, and knows no kind of subscription.
 
 A test's host has test modules ([`tea/testing.py`][testing]): the doubler,
 `DOUBLER`; its world's performers of `Hold` and `Show`, which record what they

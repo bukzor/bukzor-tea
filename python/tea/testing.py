@@ -36,6 +36,17 @@ class World[View]:
     def read(self, _read: Read) -> tuple[Time]:
         return (Time(self.now),)
 
+    @property
+    def performers(self) -> tuple[Performer, ...]:
+        """The modules its host is handed: performers of `Hold` and `Show`, and
+        a sync performer of `Read`.
+        """
+        return (
+            Performer(Hold, self.hold),
+            Performer(Show, self.show),
+            SyncPerformer(Read, self.read),
+        )
+
 
 def recorded(performer: Performer, into: list[object]) -> Performer:
     """`performer`, appending `into` each cause before it performs it."""
@@ -60,16 +71,10 @@ def run[State, Message, View, Caused](
     `program` through `script`.
     """
     world = World[View]()
-    arena = (
-        Performer(Hold, world.hold),
-        Performer(Show, world.show),
-        SyncPerformer(Read, world.read),
-    )
-    host = Host(program, (*performers, *arena))
+    host = Host(program, (*performers, *world.performers))
     for at, events in script:
         world.now = Instant(at)
         host.give(*events)
-        host.pump.drain()
     return world
 
 

@@ -71,6 +71,17 @@ excepted); `spec/**`.
 
 ## Steps
 
+- [x] Read the brief's reading and the 035 probes. Checks clean at the
+      start: 38 passed.
+- [x] Commit 1 (findings 1, 5): `give` drains; a drain within a drain does
+      nothing more; the first `Hold` and `Show` at the first drain. Red first.
+- [~] Commit 2 (2, 6): every performer of a class the cause is of performs
+      it; `Read` asks each sync performer of it; `recorded` goes; the spec's
+      stale statements.
+- [ ] Commit 3 (3): rule 3's reason, stated and pinned.
+- [ ] Commit 4 (4): the thinning reworded; the test over two dense sources.
+- [ ] The record.
+
 ## Decisions
 
 ## Open Questions

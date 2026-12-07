@@ -94,7 +94,6 @@ class Host[State, Message, View, Caused]:
             program, lambda caused: self.perform(caused, self.give)
         )
         self.give(Started())
-        self.pump.drain()
 
     def perform(self, caused: object, give: Give) -> None:
         """Perform `caused` by the performer of the first class it is of, in its
@@ -106,10 +105,11 @@ class Host[State, Message, View, Caused]:
 
     def give(self, *events: object) -> None:
         """Give the pump `events`, in order, each just after the readings its
-        `Read` returns. Every event but a reading passes here: the world's,
-        each performer's, and `Started`.
+        `Read` returns, and have it drain. Every event but a reading passes
+        here: the world's, each performer's, whenever it gives, and `Started`.
         """
         for event in events:
             for reading in self.sync_performers[Read].gives(Read()):
                 self.pump.append(reading)
             self.pump.append(event)
+        self.pump.drain()
