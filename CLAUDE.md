@@ -8,7 +8,7 @@ A generalization of MVC that applies to any subsystem, with a TEA-style library
 as its first use. The design is one claim ledger,
 `docs/dev/claims.kb/generalized-mvc.md`; its `!` claims are the owner's goals.
 
-## Who writes where
+## Licenses on initiative
 
 > [!@bukzor] 2026-12-02, sensatim: the session `generalized-mvc-boss` is
 > appointed boss of the other agents. It coordinates and instructs them, spawns
@@ -17,26 +17,46 @@ as its first use. The design is one claim ledger,
 > [!@bukzor] 2026-12-03, sensatim: the ledger's writer may amend a `!` claim to
 > match what the owner now means (a retcon), keeping the owner's sense.
 
+> [!@bukzor] 2026-12-07, sensatim: the coordinator determines each agent's
+> license on initiative, the changes it may make on its own, and tells the
+> agent. For anything outside its license an agent asks the coordinator what to
+> do. Only the coordinator changes an agent's license.
+
 The coordinator directs them as the owner would, by
-`docs/dev/subagent-handoffs.kb/owner-modus-operandi.md`.
+`docs/dev/subagent-handoffs.kb/owner-modus-operandi.md`. The licenses below are
+its own. ([!DRAFT] agent-authored 2026-12-07 by the coordinator, vetoable.)
 
-Several agents work this tree at once. Each path has one writer, and everyone
-else only reads it.
+Several agents work this tree at once. Each of them may, without asking:
 
-| Path                                                                                                    | Writer                                                                                                               |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `docs/dev/mealy-kernel/`                                                                                | the kernel session, `mealy-kernel`                                                                                   |
-| `docs/dev/claims.kb/generalized-mvc.md`, `docs/dev/subagent-handoffs.kb/`, this file, `.gitignore`      | the coordinator                                                                                                      |
-| `docs/dev/unruled.kb/`                                                                                  | the coordinator, and the owner, who answers in place                                                                 |
-| `python/`, `spec/`                                                                                      | the session `python-rationalize`, by the owner's instruction, while its plan `python/.claude/rationalize.md` is open |
-| `typescript/`                                                                                           | the agent whose open handoff file lists the path                                                                     |
-| `docs/dev/SPEC.md`, the rest of `docs/dev/claims.kb/`, `docs/dev/design-space-exploration.*`, `spikes/` | nobody: the earlier TEA-spec effort, frozen as evidence                                                              |
+- Do what the owner tells it. Where that goes beyond its license, it sends the
+  coordinator a pointer afterwards.
+- Read anything, and name the commit it read.
+- Change its own paths (the table below) on its own judgment.
+- Write scratch in `/trash/`, and notes for the Python's session in
+  `/python/.claude/postbox/from/<its name>/`.
+- Commit and push what it wrote. The index is shared, so every `git add` and
+  every commit names its paths (`git commit-files PATHS -- -m MSG`).
+- Point another agent at a commit or a file.
 
-A handoff file is the one exception: the coordinator writes its brief, and the
-agent it is assigned to writes the record beneath.
+For anything else it sends the coordinator what it would do and why: a message
+to `generalized-mvc-boss`, with a file for anything long. That covers a change
+to another agent's path, an instruction to another agent, a cold review or a
+blind run (a first look is spent once), and work that a todo list
+(`/.claude/todo.md`, `/python/.claude/todo.md`) gives to someone else or does
+not hold. When the owner rules on something beyond its paths, it quotes them in
+its own record and points the coordinator there, and the coordinator files the
+ruling in the ledger.
 
-The index is shared, so every `git add` and every commit names its paths
-(`git commit-files PATHS -- -m MSG`).
+| Agent                | Its paths                                                                                                                                                                         | Its work                                                                                                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| the coordinator      | `docs/dev/claims.kb/generalized-mvc.md`, `docs/dev/subagent-handoffs.kb/`, `/.claude/`, this file, `.gitignore`; `docs/dev/unruled.kb/`, where the owner answers in place          | The plans, the ledger, and where anything unowned goes                                                                                                                                                                                           |
+| `python-rationalize` | `python/`, `spec/`                                                                                                                                                                | The design, with the owner, while its plan `python/.claude/rationalize.md` is open. What a change costs the ledger, the Lean or the TypeScript goes on `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`, unasked |
+| `mealy-kernel`       | `docs/dev/mealy-kernel/`                                                                                                                                                          | Upkeep of the kernel as built. The port of the reshaped Python waits for the coordinator's brief                                                                                                                                                 |
+| `design-scorer`      | `measure/`, and its todo entry                                                                                                                                                    | The scorer sprint, with the owner: `/.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md`                                                                                                                         |
+| `python-layering`    | `layering/`, and its todo entry                                                                                                                                                   | The layering sprint, with the owner: `/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`                                                                                                                                                    |
+| a sub-agent          | the file list of its handoff file, and that file's record beneath the brief                                                                                                       | Its brief, and no more than its parent may                                                                                                                                                                                                       |
+| any other session    | none                                                                                                                                                                              | Notes                                                                                                                                                                                                                                            |
+| nobody               | `typescript/`, until a handoff file lists it; `docs/dev/SPEC.md`, the rest of `docs/dev/claims.kb/`, `docs/dev/design-space-exploration.*`, `spikes/`, frozen as evidence          | The earlier TEA-spec effort                                                                                                                                                                                                                      |
 
 ## Current work
 

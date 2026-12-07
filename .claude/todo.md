@@ -9,6 +9,12 @@ list says what is owed; the detail is at each site it points to.
 - [~] The design, reshaped in the Python by the owner with the session
       `python-rationalize`: `python/.claude/todo.md`. It is settled there first
       (the ledger's PYTHON_REFERENCE).
+- [ ] A scorer for what a reader must resolve, per part: a sprint the owner
+      runs with the session `design-scorer`, in `/measure/`.
+      <https:todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md>
+- [ ] How to layer Python: a sprint the owner runs with the session
+      `python-layering`, in `/layering/`, then brought back to `/python/` as
+      one unit. <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
 - [ ] The formalization follows the Python, once that session hands over:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
       The coordinator turns it into units.

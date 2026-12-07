@@ -1,0 +1,131 @@
+---
+managed-by: Skill(llm-subtask)
+status: not-started
+---
+
+# Brief: a scorer for what a reader must resolve, per part
+
+> [!DRAFT] agent-authored 2026-12-07 by the session `gmvc-layers`, for a sprint
+> the owner runs interactively. Vetoable throughout. The prototype,
+> [`score.py`][score], is in a directory ignored by git: the sprint's first
+> step moves it to the sprint's home. That is `/measure/`, unless the owner
+> names another (the coordinator, 2026-12-07).
+
+## What is measured
+
+The owner's criterion for a design, in place of "smaller" (2026-12-07: "More,
+simpler parts is often overall simpler. Especially since it makes
+extraneous/optional parts easier to remove/optionalize"), from their strawman
+"a sum of a measure `f(input entropy, output entropy)` across all components".
+
+The target, which no tool computes exactly:
+
+- **Per part**: how many behaviours its type permits, as a logarithm. Roughly,
+  what it can tell apart of what it is handed, times the entropy of what it
+  may give, with its state on both sides. A part generic in `T` cannot
+  inspect `T`, so `T` costs it nothing; a part handed `object` can tell
+  everything apart.
+- **Wiring**: which parts may name which. A tangle has simple parts and a
+  complex graph, so a sum over parts alone misses it.
+
+Two properties any approximation must keep, since they are why the criterion
+was chosen:
+
+- Splitting a part across a cut that little crosses lowers the score.
+  Merging two parts that share nothing never lowers it.
+- Moving a concern from one part to another, unchanged, does not lower it.
+
+## The prototype
+
+[`score.py`][score]: per top-level definition of a package, from the syntax
+alone, four counts (the definitions it names, transitively; its branch
+points; its mentions of `object`; the attributes it assigns on `self`) and a
+composite of them with arbitrary weights.
+
+    cd python && uv run python ../trash/measure/score.py tea --rows
+
+Run on `python/tea` over ten commits, it rates `Pump` the heaviest part at
+each, falling at three units the owner approved as simplifications (012, 031,
+033). That is all the validation it has.
+
+Its defects, each a reason it is not yet usable:
+
+- Names are matched flat. A parameter named like a top-level definition
+  counts as naming it: `SyncPerformer` scores 54 for its parameter `gives`.
+- The total sums transitive closures, so it grows with the number of parts,
+  and breaks the first property above. Only the per-part maximum is
+  trustworthy.
+- A class is one part, however many methods it has.
+- It has no wiring term, no tests, and no way to compare two trees.
+
+## Good enough to use
+
+1. One command scores a package directory: a row per part, each column
+   shown, and a summary.
+2. One command compares two trees (two directories, or a revision against
+   the working tree): each part's change, and a flag where score moved
+   between parts while the heaviest part did not get lighter.
+3. No false naming on `python/tea`: names resolve by scope.
+4. The two properties above hold, as tests over small made-up packages: a
+   merge of two unrelated parts, a split of a part that tells apart a
+   product, a concern moved whole.
+5. It agrees in sign with the labelled pairs below.
+6. Seconds to run, deterministic, the standard library only. A rung that
+   needs the type checker is optional and says so.
+
+## Ready to improve by increments
+
+- Each column is one function of a part, whose docstring names the quantity
+  it stands in for. A better approximation replaces one column and touches
+  nothing else.
+- Labelled pairs live in a file: two revisions and which the owner judged
+  simpler, with their words. A `calibrate` command reports how many pairs
+  each column, and the composite, ranks rightly.
+- A change to the scorer is kept if that count does not fall. A pair the
+  scorer ranks wrongly is either a defect of the scorer or a question for
+  the owner; the file records which.
+- The tests are the properties, never a snapshot of scores.
+
+The rungs, each standing closer to the target than the one before:
+
+1. Names by scope; a part is a function or method.
+2. Width of each parameter and result from its annotation: a type parameter
+   nothing, a `Literal` the logarithm of its cases, a union the sum, a
+   dataclass the product of its fields, `object` the maximum.
+3. The same from the type checker's inferred types.
+4. Cost of deletion, by experiment: remove a part, count the type errors
+   outside it.
+5. For a small finite part, its behaviours counted exactly.
+
+## Labelled pairs to start from
+
+From this repository's `python/`, by the plan's record of the owner's words
+([`rationalize.md`][plan], "The owner's rulings"). Find each unit's commits
+with `git log --oneline -E --grep '\b0NN\b' -- python`.
+
+| Unit | The owner | Expect |
+| --- | --- | --- |
+| 012, a command only causes | their own proposal | falls |
+| 031, edges only | "Sounds good. Let's go." | falls |
+| 033, held is one rule | built on the fifth review; unruled | falls |
+| 016, an event is its own class | reversed by 019: "is class-based subscriptions helping us more than it's causing pain?" | 019 below 016 |
+| 021, a fast pump and its reference | removed by 031 | 031 below 021 |
+
+Five pairs from one repository are few and of one hand. A second body of
+code with judgments on record is wanted before any weight is trusted.
+
+## Open, for the sprint
+
+- What a part is: a function, a class, a module, or each at its own level.
+- Whether the output is one number at all, or the columns and the heaviest
+  parts, read by a person.
+- The wiring term: edges counted, edges against a declared layering, or the
+  cost of deletion (rung 4), which measures the same thing by experiment.
+  What a declared layering is comes from [the layering sprint][layering],
+  which runs beside this one.
+- Whether tests are scored. A rule that can be tested only through three
+  other parts is evidence about those parts.
+
+[score]: ../../trash/measure/score.py
+[layering]: 2026-12-07-001-How-to-layer-Python.md
+[plan]: ../../python/.claude/rationalize.md
