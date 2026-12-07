@@ -17,8 +17,8 @@ from .fixtures import (
     doubles,
     time,
 )
-from .host import Give, Host, Performer, Read, SyncPerformer
-from .machine import Machine, Next, Subscription
+from .host import Give, Host, Performer, Read, Started, SyncPerformer
+from .machine import Each, Machine, Next, Subscription
 from .pump import Hold
 from .sampling import Sample, Sampled
 from .testing import World, run
@@ -56,6 +56,35 @@ class WhereAndWhenPoked(Machine[Seen, WhereAndWhen, Seen]):
         return seen
 
 
+@dataclass(frozen=True)
+class CausesAtTheStart(Machine[Seen, Started | Doubled, Seen, Double]):
+    """At the start it causes each of `causes`, and it holds each doubled. Its
+    view is every doubled it was given.
+    """
+
+    causes: tuple[Double, ...]
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: Started | Doubled) -> Next[Seen, Double]:
+        match message:
+            case Started():
+                return seen, self.causes
+            case Doubled():
+                return (*seen, message), ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Each[Started | Doubled]]:
+        return (Each(Started), Each(Doubled))
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
 def ticks_once_started(_hold: Hold, give: Give) -> None:
     """A source that gives a tick as it is started."""
     give(Tick(1))
@@ -76,19 +105,15 @@ class Pointer:
 class DescribeHost:
     def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):
         twice = Performer(DoubleTwice, doubles)
-        host = Host(Counter(by=1), (DOUBLER, twice, *World[int]().performers))
-        given: list[object] = []
+        program = CausesAtTheStart((DoubleTwice(3), Double(4)))
 
-        host.perform(DoubleTwice(3), given.append)
-        host.perform(Double(4), given.append)
+        world = run(program, (), DOUBLER, twice)
 
-        assert given == [Doubled(3, 6), Doubled(3, 6), Doubled(4, 8)]
+        assert world.shown[-1] == (Doubled(3, 6), Doubled(3, 6), Doubled(4, 8))
 
     def it_fails_naming_a_cause_nobody_performs(self):
-        host = Host(Counter(by=1), World[int]().performers)
-
         with pytest.raises(AssertionError, match=re.escape(repr(Double(4)))):
-            host.perform(Double(4), lambda _: None)
+            _ = run(CausesAtTheStart((Double(4),)), ())
 
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))

@@ -91,19 +91,17 @@ class Host[State, Message, View, Caused]:
             for p in self.performers
             if isinstance(p, SyncPerformer) and issubclass(Read, p.cause)
         )
-        self.pump: Pump[State, Message, View, Caused] = Pump(
-            program, lambda caused: self.perform(caused, self.give)
-        )
+        self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
         self.give(Started())
 
-    def perform(self, caused: object, give: Give) -> None:
+    def perform(self, caused: object) -> None:
         """Perform `caused` by each performer of a class it is of, in the order
-        they were handed: at least one. Each gives what follows by `give`.
+        they were handed: at least one. Each gives what follows to the host.
         """
         performers = [p for p in self.performers if isinstance(caused, p.cause)]
         assert performers, caused
         for performer in performers:
-            performer.perform(caused, give)
+            performer.perform(caused, self.give)
 
     def give(self, *events: object) -> None:
         """Give the pump `events`, in order, each just after the readings each
