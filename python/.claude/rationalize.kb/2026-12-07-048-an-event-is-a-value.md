@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -86,8 +86,61 @@ excepted); `spec/**`; `trash/048/**` (untracked).
 
 ## Steps
 
+- [x] Read; checks pass (61); scored before (`trash/048/score-before.out`).
+- [x] Review 1: an event is a value, asserted as the pump appends it.
+- [x] Review 2: a give is whole.
+- [x] Review 3: the program's performer typed by `perform` alone.
+- [x] The kernel's five sentences and tests; three by hand; the host's three.
+- [x] Scored after (`trash/048/compare.out`); this record.
+
 ## Decisions
+
+- Review 1, the first mend: a list in an event can change after it is given,
+  so it was never a value. `is_value` hashes (a walk of the event, once per
+  event); `Pump.append` asserts it, so it fails outside any turn, naming the
+  event. It refuses lists, dicts, sets, unfrozen dataclasses at any depth;
+  it passes an object that hashes by identity.
+- Review 2: `append(*events)` takes all or none, so a refused value is whole
+  too. One event per give was not taken: it would drain between a moment's
+  events and reorder every trace.
+- Of the world, only its readings are asked to be in no place, and asserted
+  (`Host.read`): that is all a lazy reader needs. Its other events may be
+  placed, as an arena addresses a part by `host.give(First(...))`.
+- The three a host's author meets: each a sentence (`Hold`, `Host`, spec),
+  none a change. A `Hold` per source would make the host know sources; a
+  `start()` beside the constructor is a second step the owner refused.
+- A place class as a source: a sentence; asserting it needs `par` in `machine`.
 
 ## Open Questions
 
+- Thinning's property test draws host streams, where a placed reading is never
+  the latest; with placed events (`trash/048/`) it took 10 s and did not tell
+  the wordings apart. The two lifted cases pin it.
+
 ## Final report
+
+Checks: basedpyright 0, ruff clean, 68 tests pass. Traces and wire unchanged.
+Score 310 to 318: `Host.read` +4 and `Pump.append` +1 (the two assertions),
+`is_value` +2, the world's protocol +2, `give` -1.
+
+Sentences about a law, old / new (`spec/README.md`):
+
+- Source: "a class of events that a host can give" / that, and never a place
+  class: no event is of one, and `Each(First)` gives at events of no source.
+- Thinning: "keep every event not of `D`, and of the readings of `D` at least
+  the latest before each event of `X`" / "keep every event that is not a
+  reading of `D` in no place, and of the readings of `D` in no place at least
+  the latest before each event of `X`", of `Sampled` alone or in places.
+- Each part: "no other part's" / "no part's beside it"; owed 5, "another
+  part's causes" / "the causes of a part beside it".
+- Placing: "each performer module's rule ... by construction" / asked of the
+  program's performer, kept by a `Performer` of modules that give through
+  the `give` handed with their cause, unchecked; the world's readings in no
+  place, asserted.
+- `≈`: "which is the kernel's" / "the kernel's with `==` taken for equality
+  of outputs"; a parent must not tell apart what `==` holds equal.
+- Events: "a frozen dataclass instance" / "a value, of a frozen dataclass".
+
+Owed to the formalization list, its item on `Sampled`'s thinning: "keep
+every event that is not a reading of `D` in no place; of the readings of `D`
+in no place, at least the latest before each event of `X`, `X` at any depth".
