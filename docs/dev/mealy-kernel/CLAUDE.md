@@ -26,7 +26,7 @@ A small kernel for building and optimizing finite-state machines with outputs
 The project deliberately has one focus: Lean 4 plus property-based testing.
 Other tools are deferred (see `docs/tooling.md`).
 
-## Current state (2026-12-06)
+## Current state (2026-12-07)
 
 If the list below no longer matches the repository, update this section first.
 
@@ -57,16 +57,17 @@ If the list below no longer matches the repository, update this section first.
     under `/spec/*/traces/` from the loop.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
-  - Status: `lake test` fails since 2026-12-06 (run that day, Lean 4.36.0). The
-    law tests still pass: each of the 19 laws agrees on 200 random cases of 4
-    inputs each. The trace check fails: `/spec/` and its traces were rewritten
-    to follow `python/` (commits `a577375..2f2aaa3`), so the eight files
-    `TeaTrace` generates are gone and the three there now are in a format it
-    does not read. The `Tea` library still formalizes the spec as it stood
+  - Status: `lake test` fails (run 2026-12-07, Lean 4.36.0). The law tests pass:
+    each of the 19 laws agrees on 200 random cases of 4 inputs each. `checkLaw`
+    seeds the generator with 0 before drawing, and seeded `Gen.run` draws repeat
+    across processes (checked 2026-12-07, Lean 4.36.0), so a failing law
+    reproduces on rerun. The trace check fails: `/spec/` and its traces were
+    rewritten to follow `python/` (commits `a577375..2f2aaa3`), so the eight
+    files `TeaTrace` generates are gone and the three there now are in a format
+    it does not read. The `Tea` library still formalizes the spec as it stood
     before `a577375`. The spec is still moving
     (`/python/.claude/postbox/from/python-rationalize/000-spec-and-traces-changed-under-you.md`);
-    following it waits for a brief. The random seed is not fixed, so a failing
-    law may not reproduce on rerun.
+    following it waits for a brief.
 
 ## Where to look
 
@@ -145,9 +146,8 @@ The modules under `Mealy/` are the source of truth for names and signatures.
    check (`docs/decisions.md` D-017).
 2. Make passes cost-aware: `dropDeadReg` can raise `CostModel.size` on a small
    register (D-016).
-3. Fix the random seed of `lake test`, so a failure reproduces.
-4. Add an example that is not a bit-level circuit, to exercise sums.
-5. Agree the trace encoding of `Mealy/Export.lean` with the generalized-MVC
+3. Add an example that is not a bit-level circuit, to exercise sums.
+4. Agree the trace encoding of `Mealy/Export.lean` with the generalized-MVC
    replay-trace schema, once that exists.
 
 ## Commands

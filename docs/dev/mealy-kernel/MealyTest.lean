@@ -78,9 +78,11 @@ structure LawCase where
 
 /-- Test a law: on each of `trials` random cases, run both sides on `inputs`
     random input lists of length up to 12. Throws on the first disagreement,
-    which fails the build of an `#eval`. -/
+    which fails the build of an `#eval`. Every run draws the same cases: the
+    generator is seeded with `seed` first, so a failure reproduces on rerun. -/
 def checkLaw (name : String) (gen : Gen LawCase) (trials : Nat := 200)
-    (inputs : Nat := 4) : IO Unit := do
+    (inputs : Nat := 4) (seed : Nat := 0) : IO Unit := do
+  IO.setRandSeed seed
   for trial in [0:trials] do
     let c ← Gen.run gen 0
     for _ in [0:inputs] do

@@ -111,9 +111,9 @@ so a claim that goes stale here misleads its readers there.
   in bits
 - KERNEL_TESTED: `MealyTest.lean`: each `≈` law of `Mealy/Laws.lean` agrees on
   200 random cases of 4 input lists each (`registered_delayed`, a `Delayed` law,
-  is proved and untested); the seed is not fixed -- certified(lake test, Lean
-  4.36.0, 2026-12-06: every law agrees; the run as a whole fails on
-  TEA_PROGRAM's trace check)
+  is proved and untested); the seed is fixed at 0 by `checkLaw`, so the cases
+  repeat on every run -- certified(lake test, Lean 4.36.0, 2026-12-07: every law
+  agrees; the run as a whole fails on TEA_PROGRAM's trace check)
 - TEA_PROGRAM: `docs/tea.md` and `Tea/`: a typed TEA program (`Tea.Program`:
   `init`, `update`, `subscriptions`, `view`, each reading a level-input, and
   `onReply`) is a ports machine (`Tea.Ports`), which is a
