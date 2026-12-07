@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -144,43 +144,60 @@ excepted); `spec/**`; `trash/024/**` (untracked).
 
 ## Steps
 
-- [x] Read the brief, its amendment, the reading, the peer's probes (both
-      reproduce). Checks clean at the start (40 passed).
-- [x] Step 1, the kinds, on paper (Decisions).
-- [x] Step 2, minimized, on paper (Decisions).
-- [~] Shapes in `trash/024/`.
+- [x] Read all; peer probes reproduce; checks clean (40). Steps 1, 2 on paper.
+- [x] Shapes `trash/024/a` (host reads), `b` (pump reads): 38 passed each.
+- [x] The host (commit 1); the spec (commit 2); the record.
 
 ## Decisions
 
-- **Step 1.** A host's duties, from what a machine is and what the reference
-  needs (handed / gives back / when / keeps):
-  run a source: whether its class is held / events, unprompted / when that
-  changes, and whenever the world gives / a listener. Perform a cause: the
-  cause / events, now or later / once, after its turn / its own. Draw: the
-  view / nothing / when it changes / the surface. Read a dense source:
-  nothing / a reading, at once / at a turn / the present value. Start, queue,
-  drain, judge what is held: generic, no module. Judging is at the turn
-  (`step`), so gating at arrival is no host's duty: it loses what the
-  program holds at its turn (the peer's section 1). A source runs while
-  held only to spare the world, never to filter. Natural kinds, by the
-  property that separates them: performer (handed an edge, each once),
-  source and drawer (handed a level, anew when it changes), dense reader
-  (pulled; a value back, no `give`). Four.
-- **Step 2.** Source and drawer fold: each is handed one level-output anew
-  when it changes, and brings the world to match; that one may give events
-  and one not is no difference (a performer may give nothing, `Log`). A
-  reconciler, handed its own level only, carries nothing it does not use.
-  Performer and reconciler do not fold: performing is once per cause,
-  reconciling is idempotent to a level; folding means minting `Start`,
-  `Stop` or `Draw` causes. Dense reader and performer were folded, as
-  `Read`, and finding 3 shows that a call in disguise. Dense reader and
-  reconciler: pulled at a turn versus pushed on change. So three:
-  performer, reconciler, dense reader. Zero needs a host that is one fixed
-  thing, so every cause the library's and one arena: not while a program
-  names its own causes (`ask.Double`). What a host runs for a kind of
-  subscription (hypothesis 2) is the library's, not a host module: no
-  program or arena supplies it; it stays the pump's until a third kind.
+- **Step 1.** Duties (handed / gives back / when / keeps). Run a source:
+  whether it is held / events, unprompted / on change, and as the world
+  gives / a listener. Perform: a cause / events, now or later / once, after
+  its turn / its own. Draw: the view / nothing / on change / the surface.
+  Read a dense source: nothing / a reading, at once / at a turn / the present
+  value. Start, queue, drain, judge what is held: generic, no module. Four
+  kinds: performer (an edge), source and drawer (a level), dense reader
+  (pulled, a value back).
+- **Step 2.** Source and drawer fold into a reconciler: each is handed one
+  level-output when it changes, and carries nothing it does not use. Giving
+  nothing does not separate them (`Log`'s performer gives nothing). The other
+  pairs would fold only by minting causes (`Start`, `Draw`), and `Read` was
+  such a fold, a call in disguise (finding 3). So three: performer,
+  reconciler, dense reader. Zero would need a fixed host whose causes are
+  all the library's, which fails as soon as a program names its own
+  (`ask.Double`). Serving a kind of subscription (hypothesis 2) belongs to
+  the library, not a host module.
+- **Section 1.** Judging is at the turn, so the host gives every event; the
+  probe is a relation case (`CausesThenHolds`). Performing per event is not
+  needed once nothing is gated. A result given before it is held is now held
+  at its turn (one case, 2 to 3 messages, in both runs).
+- **A, not B.** Both pass alike. A is today's semantics, `Read` a function,
+  and decides nothing new. B changes the pump: a fold for the owner.
+- **Settled.** 1: `Host.give` gives a reading before each event, read once
+  per `happen`, and `Host.read` gives the same. 2: `Host.__init__` gives
+  `Started` by `give`. 3: perform, reconcile sources and view, read. 4: one
+  premise (the third); both runs share the world's events.
 
 ## Open Questions
 
+- Fold B (`trash/024/b`): the pump reads each named dense source once per
+  turn and gives the reading its own turn. This drops the host's dense code
+  and "the same until drained", at the cost of the pump knowing "dense".
+- Premise 3 stays. What removes it (`trash/024/c`): the reference starts a
+  newly held machine stepped at its take-up event. Then the premise's case is
+  equal and the other 37 tests pass. No knowledge of density is needed, but
+  this changes the formal definition.
+- A terminal host for `ask.py`: `Host` with `ASKER_PERFORMERS`, a source that
+  parses stdin lines into `Ask(n)`, a monotonic clock, and a view reconciler
+  that prints. Only the performers and the parser know the asker; they are
+  modular, one per class. Unbuilt: a source module kind (the reconciler only
+  records), and a result given after a drain needs `happen`, not `give`.
+- "Dense" regresses with two dense sources: say "every event not a reading".
+
 ## Final report
+
+Two commits, each passing the checks (pytest 40 before, 38 after): "python
+024, commit 1: the host knows no program" and "spec, 024: the host
+restated...". Deviations: the test of reconciling before performing went (it
+guards nothing without a gate), and so did the broken-premise hosts (their
+premises are now code). The wire and the traces did not change.
