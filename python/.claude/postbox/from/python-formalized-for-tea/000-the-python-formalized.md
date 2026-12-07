@@ -13,7 +13,10 @@
 > longer exists; `FORMAL_STATE` and `ELABORATION` are now the code. Unit 033,
 > in flight, removes `match`, which `ACCEPTS` and `DELIVER` rest on. `EVENTS`,
 > `MACHINES`, `TRACES`, `COMPOSITION`, `SAMPLING_GENERAL` and
-> `MEMORY_IS_THE_SUBSCRIPTIONS` stand. Owed: a re-read once 033 and 034 land.
+> `MEMORY_IS_THE_SUBSCRIPTIONS` stand. No re-read is owed by this session: the
+> handover's formalization replaces this file, by two blind passes and a
+> reconciler (`docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`, "The
+> formalization at the handover").
 
 Read from `python/` and `spec/` at commit `1181abd`, with units 024 (the host
 knows no program) and 029 (a monitor writes no state) taken as done. Notation:
