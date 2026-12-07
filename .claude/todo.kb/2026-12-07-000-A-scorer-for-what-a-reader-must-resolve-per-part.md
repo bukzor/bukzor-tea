@@ -20,6 +20,9 @@ status: in-progress
 >       other way; its words judge the formalism. Simpler, or not a pair?
 > - [ ] For the owner: test support inside the package (`tea/testing.py`,
 >       `tea/fixtures.py`) is scored as parts. Excluded, or scored apart?
+> - [ ] A defect: a nested function's cases count nowhere (a closure with a
+>       three-way branch adds 0), so a part can hide cases in one. Score each
+>       nested function's paths into its enclosing part, by the properties.
 > - [ ] A second body of code with judgments on record: five pairs of one
 >       hand are few.
 > - [ ] The wiring term against a declared layering, once the layering
