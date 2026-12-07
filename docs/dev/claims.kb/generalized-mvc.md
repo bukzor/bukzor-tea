@@ -18,15 +18,16 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
 > stood on 2026-12-04. Since 2026-12-05 the owner has been reshaping the design
 > in the Python, with the session `python-rationalize`
 > (`/python/.claude/rationalize.md`), and `/spec/` was rewritten on 2026-12-06 to
-> follow it. The Python is the reference (PYTHON_REFERENCE), and it is not
-> settled, so a claim below is revised to follow it only where the owner has
+> follow it. The Python is the reference (PYTHON_REFERENCE), and it settled
+> on 2026-12-07 (PYTHON_SETTLED). Until the one pass that follows it
+> (LEDGER_FOLLOWS), a claim below is revised only where the owner has
 > ruled: so far, that a machine's inputs are events (LEVEL_DROPPED). A
 > claim the Python contradicts carries a note that begins `// re-evaluate`,
 > saying what the Python holds in its place and whether the owner has ruled:
 > `grep -n '// re-evaluate' docs/dev/claims.kb/generalized-mvc.md`. The owner's
 > rulings on the design since 2026-12-05 are quoted in that plan, under "The
 > owner's rulings"; those that change this ledger's goals are filed below, and
-> the rest are filed when the Python settles. What the Lean, the spec and this
+> the rest are filed in that pass. What the Lean, the spec and this
 > ledger are then owed is one list:
 > `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
 
@@ -82,6 +83,15 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     the owner and no ruling. A claim the owner's ruling settles is revised at
     once; the rest are revised in one pass, when the Python's session hands
     over.
+    - PYTHON_SETTLED <- PYTHON_REFERENCE: the Python settled on 2026-12-07, at
+      `22d1c79`. Its plan's "done when" is met: a fourteenth review, cold,
+      found nothing worth a unit
+      (`/python/.claude/rationalize.kb/2026-12-07-056-fourteenth-review.md`),
+      and the checks of `/python/README.md` pass there. Its session handed
+      its list to the coordinator that day. The one pass is made from
+      `/docs/dev/formalization.md`, which reconciles two accounts of the
+      design written blind, one from the code and one from the owner's
+      words, the spec and the kernel.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and

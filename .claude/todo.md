@@ -6,9 +6,9 @@ status: open
 Work here is briefed by the coordinator (`docs/dev/subagent-handoffs.kb/`). This
 list says what is owed; the detail is at each site it points to.
 
-- [~] The design, reshaped in the Python by the owner with the session
-      `python-rationalize`: `python/.claude/todo.md`. It is settled there first
-      (the ledger's PYTHON_REFERENCE).
+- [x] The design, reshaped in the Python by the owner with the session
+      `python-rationalize`: settled 2026-12-07 at `22d1c79` (the ledger's
+      PYTHON_SETTLED).
 - [~] A scorer for what a reader must resolve, per part: good enough to use
       since 2026-12-07, in `/measure/` (its `README.md` says how to run it),
       by the session `design-scorer`. Its next increments, and two questions
@@ -17,9 +17,13 @@ list says what is owed; the detail is at each site it points to.
 - [ ] How to layer Python: a sprint the owner runs with the session
       `python-layering`, in `/layering/`, then brought back to `/python/` as
       one unit. <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
-- [ ] The formalization follows the Python, once that session hands over:
-      `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
-      The coordinator turns it into units.
+- [~] The formalization follows the Python:
+      `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
+      as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
+    - [~] The formal account, `docs/dev/formalization.md`: two accounts
+          written blind (units 018, 019), then reconciled.
+    - [ ] Whether an event's place is held beside it (the ledger's
+          PLACE_BESIDE), decided from that account before anything is ported.
     - [ ] The ledger: each `// re-evaluate` note resolved, and the owner's
           rulings in the Python plan filed.
     - [ ] The Lean, by the kernel session. `lake test` is reported failing
@@ -27,8 +31,9 @@ list says what is owed; the detail is at each site it points to.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
           since the traces changed.
 - [ ] Build counter-plus-HTTP, with the size comparison against Elm's
-      (TEA_ALT_PROOF). The owner asked for it beside the canvas. It is built
-      with the composition operation, as that plan's acceptance test:
+      (TEA_ALT_PROOF). The owner asked for it beside the canvas. The session
+      `python-rationalize` builds it with the composition operation, as that
+      plan's acceptance test:
       `python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
 - [ ] The owner's verdict on the canvas, as the Python and the spec now have
       it: `docs/dev/unruled.kb/01-read-the-spec.md`.
