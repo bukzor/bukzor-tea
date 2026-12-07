@@ -11,8 +11,11 @@ have results, and [the pausable canvas][canvas], which reads the time.
 An event is a value, of a frozen dataclass: something that happened, once. A
 value is immutable all through, compared by `==`, and hashable (`is_value`, in
 [`tea/machine.py`][machine]), so that a run counts it once and a record of it
-stays true: a frozen dataclass that holds a list is not one. The types cannot
-say so, and the pump asserts it of each event as it is appended
+stays true: a frozen dataclass that holds a list is not one. The types say
+part of it: a host and a pump take each event as `Hashable`, so the checker
+refuses an event of a class that is not, as a dataclass not frozen
+([`tea/host_refused.py`][host-refused]). They cannot say what an event holds,
+and the pump asserts the rest of each event as it is appended
 ([the pump](#the-pump), rule 1). A program is given events and causes events,
 and meets nothing else. A part of a program is handed what its parent hands it,
 which need not be events: the canvas's help is handed actions.
@@ -221,8 +224,9 @@ more: the drain under way takes what was appended. A pump is given events from
 one thread: that guard is not a lock.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
-   result of something caused. Appending never steps the run. It asserts that
-   the event is a value: tested by
+   result of something caused. Appending never steps the run. An event is
+   typed `Hashable`, and appending asserts the rest of its being a value, what
+   it holds: tested by
    `it_refuses_an_event_that_is_not_a_value_as_it_is_appended` in
    [`tea/pump_test.py`][pump-test].
 2. `drain` takes events from the head of the queue, one at a time, until it is
@@ -555,6 +559,7 @@ The Python tests these, and proves none:
 [machine]: ../python/tea/machine.py
 [machine-test]: ../python/tea/machine_test.py
 [host]: ../python/tea/host.py
+[host-refused]: ../python/tea/host_refused.py
 [host-test]: ../python/tea/host_test.py
 [clock]: ../python/tea/clock.py
 [browser]: ../python/tea/browser.py

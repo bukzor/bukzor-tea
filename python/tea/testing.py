@@ -4,7 +4,7 @@ what monitors record of a program stepped by hand; and what a subscription's
 mealy machine gives.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
 
 from .changes import Hold, Show
@@ -49,7 +49,7 @@ class World[View]:
         )
 
 
-type Script = Sequence[tuple[int, Sequence[object]]]
+type Script = Sequence[tuple[int, Sequence[Hashable]]]
 """Moments: the world's time, in ms, and the events that happen then, together."""
 
 

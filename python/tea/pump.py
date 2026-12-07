@@ -3,7 +3,7 @@ it. Its numbered comments are that section's rules, by their numbers.
 """
 
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 from typing import Never, final
 
 from .changes import Changes, Hold, Show
@@ -42,17 +42,21 @@ class Pump[State, Message, View, Caused = Never]:
     ):
         self.perform = perform
         self.change = change
-        self.queue: deque[object] = deque()
+        self.queue: deque[Hashable] = deque()
         self.draining = False
         self.failure: BaseException | None = None
         self.run, first = begin(program)
         self.unperformed = deque((first,))
         self.changes = Changes[View]()
 
-    def append(self, *events: object) -> None:
+    def append(self, *events: Hashable) -> None:
         """1. Whatever happens is appended to the queue, each event a value
         (`is_value`): all of `events`, in order, or none. This never steps the
         run.
+
+        The checker refuses an event whose class is not hashable, as a dataclass
+        not frozen; it passes one that holds what is not, as a frozen dataclass
+        holding a list. The assertion is for that: what an event holds.
         """
         for event in events:
             assert is_value(event), event
@@ -82,7 +86,7 @@ class Pump[State, Message, View, Caused = Never]:
             raise
         self.draining = False
 
-    def take(self, event: object) -> None:
+    def take(self, event: Hashable) -> None:
         """Step the run at `event` (rules 2 and 5, in `run.py`), and perform
         the output of each call it made.
         """
