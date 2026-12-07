@@ -203,10 +203,13 @@ looked at the whole.
       review and a search for folds both find nothing worth a unit. Met,
       2026-12-07: the sixth review's folds were all "leave" (035), and the
       eighth review found nothing worth a unit (041).
-- [ ] [042](rationalize.kb/2026-12-07-042-the-pump-cut-along-purity-probed.md):
+- [x] [042](rationalize.kb/2026-12-07-042-the-pump-cut-along-purity-probed.md):
       the pump cut along purity, a pure turn and a shell, probed in `trash/`
       for the owner's ruling (`gmvc-layers`' suggestion; the coordinator
       recommends it before `Par` is built).
+  Neither form refuted. It recommends B: `Run`, a mealy machine over events,
+  and `Changes`, which makes `Hold` and `Show`; the failure rule's state then
+  stands at a whole event. With the owner.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): waits for
       the owner's ruling on `Par` by position (040's report). The handoff to
