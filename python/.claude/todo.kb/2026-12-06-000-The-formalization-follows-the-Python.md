@@ -181,6 +181,16 @@ writer except where said. A formalizer reads it with this list.
       is taken at", holds for several dense sources, and needs no premise of
       density.
 
+- [ ] Since unit 038, by the owner's ruling: a function stated to be total
+      (`update`, `view`, `subscriptions`, a machine's `step`) is total on the
+      bounds it supports and asserts outside them, where the bound is one
+      Python's types cannot carry. So a function has a domain, the pump's
+      step is partial, and a run handed a message outside `update`'s domain,
+      or a performer's failure, ends failed and absorbs every later event.
+      Any other exception is outside the model. A failed run's trace replays
+      without divergence but not to the failure: no record says which call
+      raised.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

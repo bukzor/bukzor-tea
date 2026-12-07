@@ -180,13 +180,16 @@ looked at the whole.
 - [x] [037](rationalize.kb/2026-12-07-037-seventh-review.md): a seventh
       review: is it done?
   "Not done, by one small unit"; the rest is wording.
-- [ ] [038](rationalize.kb/2026-12-07-038-a-pump-that-failed-says-so.md): a
+- [x] [038](rationalize.kb/2026-12-07-038-a-pump-that-failed-says-so.md): a
       pump whose drain raised takes nothing more and says so (the owner's
       "probably highest priority?"), and the review's small ones.
-- [ ] 039, to brief from 038's list: each assertion that the types could
-      carry, typed, and the assertion gone (the owner: "a poor-typing
-      defect"). With it, `todo.md`'s item: a host is checked by the type
-      checker to have a performer for each class of cause its program causes.
+- [ ] [039](rationalize.kb/2026-12-07-039-what-the-types-can-carry.md): each
+      assertion the types could carry, typed, and the assertion gone (the
+      owner: "a poor-typing defect"), the host's missing performer among
+      them.
+- [ ] [040](rationalize.kb/2026-12-07-040-two-askers-probed.md): the
+      two-asker probe, for the owner's ruling on composition. It changes
+      nothing, so it runs beside 039.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
