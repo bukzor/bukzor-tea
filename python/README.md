@@ -24,6 +24,9 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   apart by its place, `First` or `Second`; `InPlace`, a subscription in a
   place, and its mealy machine; `Anywhere`, a cause in places at any depth
 - `canvas.py`, `ask.py`: the two example programs
+- `counter.py`, `book.py`: the Elm guide's counter and HTTP example, side by
+  side in a trace; `web.py`: what the book causes, `Get`, what follows it, and
+  two host modules of it, one over `urllib` and one that answers from a table
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`)
 - `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
