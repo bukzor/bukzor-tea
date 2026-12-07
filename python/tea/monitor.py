@@ -1,30 +1,55 @@
 """A monitor: a machine's calls, written as records while it is monitored.
 Writing records down and replaying them is `trace.py`'s.
+
+A record holds what a call was handed and gave, but never the machine's state:
+so a machine that behaves the same, its state kept otherwise, replays the same.
 """
 
 from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Literal, override
+from typing import override
 
 from .machine import Machine, Next, Subscription
 
-type Function = Literal["init", "update", "view", "subscriptions"]
-"""A machine's function, by name."""
+
+@dataclass(frozen=True)
+class Began:
+    """The machine monitored as `monitor` began: `init` was called."""
+
+    monitor: str
 
 
 @dataclass(frozen=True)
-class Record:
-    """One call of a machine, seen by the monitor named `monitor`: the function
-    called, its arguments, and its result.
+class Updated:
+    """The machine monitored as `monitor` was given `message`, and caused
+    `caused`.
     """
 
     monitor: str
-    function: Function
-    arguments: tuple[object, ...]
-    result: object
+    message: object
+    caused: Sequence[object]
 
+
+@dataclass(frozen=True)
+class Showed:
+    """The machine monitored as `monitor` showed `view`."""
+
+    monitor: str
+    view: object
+
+
+@dataclass(frozen=True)
+class Held:
+    """The machine monitored as `monitor` held `subscriptions`."""
+
+    monitor: str
+    subscriptions: Sequence[object]
+
+
+type Record = Began | Updated | Showed | Held
+"""One call of a machine: of `init`, `update`, `view` or `subscriptions`."""
 
 type Sink = Callable[[Record], None]
 
@@ -56,27 +81,30 @@ class Monitor[State, Message, View, Caused](Machine[State, Message, View, Caused
 
     @override
     def init(self) -> State:
-        return self.record("init", (), self.machine.init())
+        state = self.machine.init()
+        self.write(Began(self.name))
+        return state
 
     @override
     def update(self, state: State, message: Message) -> Next[State, Caused]:
-        return self.record(
-            "update", (state, message), self.machine.update(state, message)
-        )
+        state, caused = self.machine.update(state, message)
+        self.write(Updated(self.name, message, caused))
+        return state, caused
 
     @override
     def view(self, state: State) -> View:
-        return self.record("view", (state,), self.machine.view(state))
+        view = self.machine.view(state)
+        self.write(Showed(self.name, view))
+        return view
 
     @override
     def subscriptions(self, state: State) -> Sequence[Subscription[Message]]:
-        return self.record("subscriptions", (state,), self.machine.subscriptions(state))
+        subscriptions = self.machine.subscriptions(state)
+        self.write(Held(self.name, subscriptions))
+        return subscriptions
 
-    def record[Result](
-        self, function: Function, arguments: tuple[object, ...], result: Result
-    ) -> Result:
-        """`result`, once its call is written to the sink, if `name` is monitored."""
+    def write(self, record: Record) -> None:
+        """Write `record` to the sink, if `name` is monitored."""
         sink = SINKS.get({}).get(self.name)
         if sink is not None:
-            sink(Record(self.name, function, arguments, result))
-        return result
+            sink(record)

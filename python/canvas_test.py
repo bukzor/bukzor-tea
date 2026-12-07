@@ -4,7 +4,7 @@ import pytest
 
 import canvas
 from tea import browser, tea
-from tea.monitor import Record
+from tea.monitor import Showed
 from tea.testing import Given, as_written_and_reference, records, run
 from tea.trace import Divergence, replay
 from traces import KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP
@@ -15,16 +15,8 @@ RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 
-STEPPED = Record(
-    "clock",
-    "update",
-    (
-        canvas.Running(tea.Instant(5000), canvas.Duration(16)),
-        tea.Sample(tea.Time(tea.Instant(5020)), "step"),
-    ),
-    (canvas.Paused(canvas.Duration(36)), ()),
-)
-"""The clock, running, paused one frame on at 5020."""
+STEPPED = Showed("clock", canvas.Duration(36))
+"""The clock, paused one frame on at 5020, having run from 5000 to 5016."""
 
 
 class DescribeCanvas:
@@ -68,5 +60,5 @@ class DescribeCanvas:
 
         assert list(replay(canvas.Clock(step_ms=canvas.Duration(16)), trace)) == []
         assert list(replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)) == [
-            Divergence(STEPPED, (canvas.Paused(canvas.Duration(37)), ()))
+            Divergence(STEPPED, canvas.Duration(37))
         ]

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from .host import Give, Host, Instant, Performer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
-from .monitor import Monitor, Record, monitoring
+from .monitor import Monitor, Record, Updated, monitoring
 from .reference import Reference
 
 
@@ -84,7 +84,7 @@ def run[State, Message, View, Caused](
     return world
 
 
-type Given = tuple[list[Record], object]
+type Given = tuple[list[Updated], object]
 
 
 def given[State, Message, View](
@@ -92,8 +92,8 @@ def given[State, Message, View](
     script: Script,
 ) -> Given:
     """Each call of `update` of the machine monitored as "given", while `program`
-    runs through `script`: the state it is given each message in, and what
-    follows. And the view the host draws last.
+    runs through `script`: each message it is given, and what that caused. And
+    the view the host draws last.
 
     Not every view drawn: the reference gives several messages at one event, and
     the host draws only the last of them.
@@ -101,7 +101,7 @@ def given[State, Message, View](
     records: list[Record] = []
     with monitoring("given", into=records.append):
         world = run(program, script, DOUBLER)
-    return [r for r in records if r.function == "update"], world.drawn[-1]
+    return [r for r in records if isinstance(r, Updated)], world.drawn[-1]
 
 
 def as_written_and_reference[State, Message, View](

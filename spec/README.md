@@ -197,13 +197,23 @@ no premise: it is the one host's code.
 
 A monitor (`Monitor(name, machine)`, in [`tea/monitor.py`][monitor]) is
 `machine`, unchanged, under a name. While its name is monitored
-(`monitoring(*names, into=sink)`), each call of `init`, `update`, `view` or
-`subscriptions` is written to the sink as a record,
-`Record(monitor, function, arguments, result)`. That write is its one side
-effect.
+(`monitoring(*names, into=sink)`), each call is written to the sink as a record
+of the monitor's name and what the call was handed and gave, but never the
+machine's state:
+
+- `Began(monitor)`: `init` was called.
+- `Updated(monitor, message, caused)`: `update` was given `message`, and caused
+  `caused`.
+- `Showed(monitor, view)`: `view` gave `view`.
+- `Held(monitor, subscriptions)`: `subscriptions` gave `subscriptions`.
+
+That write is its one side effect. A record holds no state so that a machine
+that behaves the same, its state kept otherwise, is checked by the same records.
 
 A monitor may wrap any machine, a part as well as a whole: the canvas is
-monitored as `canvas`, and its clock, inside it, as `clock`.
+monitored as `canvas`, and its clock, inside it, as `clock`. A part's records
+are its run as its parent ran it: each message its parent handed it, and what it
+caused, showed and held.
 
 ## The wire
 
@@ -215,7 +225,9 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
   sequence as a list; a class as its bare name; and a dataclass instance as a
   dict of its class's name to a dict of its fields. It writes nothing else: a
   float, a dict or a function is an error. So a machine whose records are
-  written is given and gives only values made of these, its state included.
+  written is given, causes, shows and holds only values made of these. Its
+  state is never written, and may be anything: `Reference(program)`, whose state
+  holds a mapping, may be monitored and its records written.
 - `decode` reads that back, building an instance only of a class in the
   vocabulary it is given (`vocabulary(*modules)`: the dataclasses of those
   modules, by bare name). A list is read as a tuple. A class is read as its
@@ -227,19 +239,13 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
 > traces and conformance. Whether an end-user's program may carry a fraction is
 > undetermined.
 
-A record is written as one JSON object (`as_json(record)`, in
-[`tea/trace.py`][trace]), with four keys:
+A record is a dataclass instance, and is written as any other
+(`as_json(record)`, in [`tea/trace.py`][trace]), as one JSON object:
 
-| Key         | Value                                                  |
-| ----------- | ------------------------------------------------------ |
-| `monitor`   | the monitor's name                                     |
-| `function`  | `"init"`, `"update"`, `"view"` or `"subscriptions"`    |
-| `arguments` | the list of the call's arguments, each written as data |
-| `result`    | what the call gave, written as data                    |
+    {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}]}}
 
 So a trace names the classes and fields of what it holds by the Python's own
-names: a subscription is `{"Each": {"source": "Ask"}}`, and an `update`'s result
-is the list of the next state and the list of what it caused.
+names: a subscription is `{"Each": {"source": "Ask"}}`.
 
 ## Traces
 
@@ -253,22 +259,37 @@ through a script. [`python/traces.py`][traces] writes them; from `python/`:
 and [`python/traces_test.py`][traces-test] checks that those on disk are what it
 writes, and that each replays read back from disk.
 
+A trace is a claim about a run, not about calls one by one: it holds only of a
+caller that calls each function on the state the latest `update` gave (or
+`init`, before any). The pump is such a caller, and so is the canvas of its
+clock.
+
 A program's trace, made by a pump, records its calls in this order. Once, as the
-pump is made: `init`, then `subscriptions` and `view` of the first state. Then
-for each call of `step`: `subscriptions` of the state the message is given in;
-`update`, unless no subscription the program holds matches it (it is dropped);
-then `subscriptions` and `view` of the next state. An event at which no
-subscription gives anything makes no call. Replay needs none of this order, as
-each record stands alone; a binding that writes conforming traces does.
+pump is made: `Began`, then `Held` and `Showed` at the first state. Then for each
+call of `step`: `Held` at the state the message is given in; `Updated`, unless
+no subscription the program holds matches it (it is dropped); then `Held` and
+`Showed` at the next state. An event at which no subscription gives anything
+makes no call. Replay needs only the order of `Began` and `Updated`, and where
+each other record falls among them; a binding that writes conforming traces
+needs all of it.
 
 ## Replaying a trace
 
-`replay(machine, records)`, in [`tea/trace.py`][trace], checks each record
-alone: the record's function of `machine`, given the record's arguments, gives
-the record's result, by `same`. It yields a `Divergence`, the record and the
-result given instead, for each that does not. A record holds the state among its
-arguments, so no record depends on another, and `replay` goes on past a
-divergence.
+`replay(machine, records)`, in [`tea/trace.py`][trace], runs `machine` through
+the records, with a state of its own: begun at each `Began`, and given each
+`Updated`'s message at the state it has reached. At that state it checks each
+record, by `same`: an `Updated`'s `caused`, a `Showed`'s view, a `Held`'s
+subscriptions. It yields a `Divergence`, the record and the result given
+instead, for each that does not match.
+
+A divergence changes no state, so `replay` checks every record. Past the first
+divergence, though, the records may hold what this machine would not have been
+given (the result of a cause it did not cause), so later divergences may follow
+from the first.
+
+Replayed alone, a part is checked as a function of what its parent handed it:
+the clock, given the canvas's messages, shows and holds what it did. Whether the
+parent handed it the right messages is the parent's trace to check.
 
 A trace is read back by `from_json(line, known)`, where `known` is the
 vocabulary of the program it records.
@@ -286,12 +307,15 @@ The Python tests these, and proves none:
    beside the first. Observed, not proven: the relation holds of a program that
    holds an `Each` of a dense source but takes up no `Sampled` at its readings.
 2. A monitor changes nothing: for every function and arguments,
-   `Monitor(name, machine)` gives what `machine` gives, monitored or not.
-   `Monitor` is written so, and no test states it.
-3. A trace replays: the records a monitor makes of a machine, replayed against
-   that machine, give no divergence, and the same once written and read back.
-   Tested in [`tea/trace_test.py`][trace-test],
-   [`python/canvas_test.py`][canvas-test] and
+   `Monitor(name, machine)` gives what `machine` gives, monitored or not; and
+   its records hold no state. `Monitor` is written so, and no test states it.
+3. A trace replays: the records a monitor makes of a machine, run by a caller
+   that calls each function on the latest state, replayed against that machine,
+   give no divergence, and the same once written and read back. So do they
+   against any machine that, from its first state, given the same messages,
+   causes, shows and holds the same, however it keeps its state. Tested in
+   [`tea/trace_test.py`][trace-test] (the second against `Reference` of the
+   machine recorded), [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
 4. A subscription's machine gives only what its `match` matches: so `step` finds
    held what the reference's machines give, while their subscriptions are held.
