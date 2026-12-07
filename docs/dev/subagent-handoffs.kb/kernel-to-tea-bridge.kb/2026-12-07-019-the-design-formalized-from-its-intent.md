@@ -39,7 +39,7 @@ the required reading names them, and nothing else.** Open nothing else under
 `/python/`: no `.py` file, no test, no handoff file. Open nothing under
 `docs/dev/mealy-kernel/` but `Mealy/`: its `Tea/` states the design of
 2026-12-04, and its `docs/` are notes written from the code. Open nothing
-under `/trash/` (but your own directory), `/measure/`, `/layering/`,
+under `/trash/` (but `trash/bridge-019/`, your own), `/measure/`, `/layering/`,
 `/typescript/` or `/spikes/`, no other handoff file, and no git history. The
 other agent works from the code, and your account is worth having because it
 owes nothing to it. The spec cites code, tests and notes for what it says is
@@ -81,10 +81,11 @@ citing its source as above. Write the mathematics in plain text
 
 **Checks:** every claim cites its source. Every kernel name you cite exists
 (`grep -n` it). `lake build` is untouched, since you change nothing under
-`docs/dev/mealy-kernel/`. Scratch, if any, is under `trash/019/`.
+`docs/dev/mealy-kernel/`. Scratch, if any, is under `trash/bridge-019/`. (`trash/019/` is another
+plan's, from 2026-12-06, and holds old code: it is not yours to open.)
 
 **Scope (only these files):** `docs/dev/formalization.kb/from-the-intent.md`;
-`trash/019/**` (untracked); this file's sections below.
+`trash/bridge-019/**` (untracked); this file's sections below.
 
 ## Steps
 

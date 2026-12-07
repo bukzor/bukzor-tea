@@ -43,7 +43,7 @@ either:
   the design needs, or the code holds an accident. Say which, and why.
 - Only the intent's account makes it. Either the code falls short, or the
   spec says more than the owner asked. Show a shortfall by a script under
-  `trash/020/` that prints the difference.
+  `trash/bridge-020/` that prints the difference.
 
 Neither account opened the kernel session's four notes, which hold what is
 proved of the Python and by which scratch Lean file. Check each account's
@@ -80,11 +80,11 @@ the ledger this contradicts).
 
 **Checks:** every claim of either account is accounted for, and the Final
 report gives the count of each kind. Every fault claimed of the code has a
-script under `trash/020/` that shows it. From `python/`,
+script under `trash/bridge-020/` that shows it. From `python/`,
 `uv run basedpyright && uv run pytest -q` pass as you found them, and nothing
 under `docs/dev/mealy-kernel/` is changed.
 
-**Scope (only these files):** `docs/dev/formalization.md`; `trash/020/**`
+**Scope (only these files):** `docs/dev/formalization.md`; `trash/bridge-020/**`
 (untracked); this file's sections below. The two accounts are frozen.
 
 ## Steps
