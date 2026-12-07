@@ -144,7 +144,42 @@ excepted); `spec/**`; `trash/024/**` (untracked).
 
 ## Steps
 
+- [x] Read the brief, its amendment, the reading, the peer's probes (both
+      reproduce). Checks clean at the start (40 passed).
+- [x] Step 1, the kinds, on paper (Decisions).
+- [x] Step 2, minimized, on paper (Decisions).
+- [~] Shapes in `trash/024/`.
+
 ## Decisions
+
+- **Step 1.** A host's duties, from what a machine is and what the reference
+  needs (handed / gives back / when / keeps):
+  run a source: whether its class is held / events, unprompted / when that
+  changes, and whenever the world gives / a listener. Perform a cause: the
+  cause / events, now or later / once, after its turn / its own. Draw: the
+  view / nothing / when it changes / the surface. Read a dense source:
+  nothing / a reading, at once / at a turn / the present value. Start, queue,
+  drain, judge what is held: generic, no module. Judging is at the turn
+  (`step`), so gating at arrival is no host's duty: it loses what the
+  program holds at its turn (the peer's section 1). A source runs while
+  held only to spare the world, never to filter. Natural kinds, by the
+  property that separates them: performer (handed an edge, each once),
+  source and drawer (handed a level, anew when it changes), dense reader
+  (pulled; a value back, no `give`). Four.
+- **Step 2.** Source and drawer fold: each is handed one level-output anew
+  when it changes, and brings the world to match; that one may give events
+  and one not is no difference (a performer may give nothing, `Log`). A
+  reconciler, handed its own level only, carries nothing it does not use.
+  Performer and reconciler do not fold: performing is once per cause,
+  reconciling is idempotent to a level; folding means minting `Start`,
+  `Stop` or `Draw` causes. Dense reader and performer were folded, as
+  `Read`, and finding 3 shows that a call in disguise. Dense reader and
+  reconciler: pulled at a turn versus pushed on change. So three:
+  performer, reconciler, dense reader. Zero needs a host that is one fixed
+  thing, so every cause the library's and one arena: not while a program
+  names its own causes (`ask.Double`). What a host runs for a kind of
+  subscription (hypothesis 2) is the library's, not a host module: no
+  program or arena supplies it; it stays the pump's until a third kind.
 
 ## Open Questions
 
