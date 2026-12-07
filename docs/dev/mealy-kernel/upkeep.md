@@ -10,7 +10,7 @@ license in `/CLAUDE.md` ("Licenses on initiative"). The port of the reshaped
 Python is not here: it waits for the coordinator's brief. Each unit is a handoff
 file in `upkeep.kb/`, run by a sub-agent; units run one at a time.
 
-- [ ] [fix the random seed of the law tests](upkeep.kb/2026-12-07-001-fixed-test-seed.md)
+- [x] [fix the random seed of the law tests](upkeep.kb/2026-12-07-001-fixed-test-seed.md)
 
 ## Success criteria
 
