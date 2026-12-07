@@ -15,18 +15,29 @@ canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). Every host gives `Started`
-([`tea/host.py`][host]), once, before every other event. The world's clock is a
-source like any other: its events are its readings, `Time(now)`
+([`tea/host.py`][host]), once, before every other event but what is given as
+the program's first subscriptions are held. The world's clock is a source like
+any other: its events are its readings, `Time(now)`
 ([`tea/clock.py`][clock]), where `now` is an `Instant` in whole milliseconds. A
 browser host's are in [`tea/browser.py`][browser]: `KeyDown(key)` and
 `Frame()`. A program may name its own: the asker's `Ask` and `Doubled`.
 
 A dense source is one with more events than a program could be given: the
 clock, whose reading changes every instant. Nothing else about it is special.
-Its host gives some of its events, as of any source, and leaves out the rest;
-which it gives is the arena's. A test's world gives a reading of the clock just
-before each event of its script. An `Each` of a dense source gives the program
-whatever its host gives of it.
+Its host gives some of its events, as of any source, and leaves out the rest.
+Which it gives, the subscriptions held say, as an oscilloscope's settings say
+what it samples of a voltage: the pump hands the host the subscriptions the
+program holds (`Hold`, [the pump](#the-pump) rule 3), and the host's module that
+runs the sources gives a reading of a dense source just before each event that
+a held `Sampled` of it is taken at. A test's world also gives the clock's
+reading as the clock starts. No other source's module does anything for a dense
+source's sake. An `Each` of a dense source gives the program whatever its host
+gives of it.
+
+The settings are those in force when an event is given, not at its turn. So a
+`Sampled` taken up after an event of its `at` was given has no reading just
+before that event: there it gives the latest reading it has seen since it was
+taken up, or nothing.
 
 ## Mealy machines and subscriptions
 
@@ -71,9 +82,9 @@ four functions, each pure and total:
   messages.
 
 The view and the subscriptions are the program's two level-outputs, each a
-function of its state. Its host is handed the view anew when it changes, and the
-sources the subscriptions name anew when those change ([the pump](#the-pump),
-rule 3).
+function of its state. The pump causes `Show(view)` when the view changes, and
+`Hold(subscriptions)` when the subscriptions do ([the pump](#the-pump), rule
+3).
 
 What a program causes only causes. If it has a result, the result is one more
 event, which a host gives as any other; the program is given it only if it holds
@@ -109,16 +120,17 @@ and the subscriptions and view at the next state.
 
 A pump (`Pump`, in [`tea/pump.py`][pump]) is the impure caller of `step`. It
 holds the program's state, and the mealy machine of each subscription the
-program holds; a first-in-first-out queue of events; a performer of what the
-program causes; and a reconciler for each level-output (one for the sources the
-subscriptions name, one for the view). The performer and the reconcilers are its
-host's.
+program holds; a first-in-first-out queue of events; and its host's performer,
+of what the program causes and of what the pump causes: `Hold(subscriptions)`,
+that the sources they name run, as they configure them, and no others; and
+`Show(view)`, that the view be shown. It hands the performer its queue, where
+what follows is given.
 
-A pump wires no source itself. The sources reconciler starts and stops the
-sources that the program's subscriptions name, and a source appends what it
-gives. Made, a pump holds the program's first state, each subscription's machine
-at its first state, and has reconciled both of its level-outputs, so its host
-knows what the program holds before it gives any event. Its host calls `drain`.
+A pump wires no source itself. A `Hold` starts and stops the sources that the
+program's subscriptions name, and a source appends what it gives. Made, a pump
+holds the program's first state, each subscription's machine at its first
+state, and has caused `Hold` and `Show` of it, so its host knows what the
+program holds before it gives any event. Its host calls `drain`.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
    result of something caused. Appending never calls `step`.
@@ -126,8 +138,9 @@ knows what the program holds before it gives any event. Its host calls `drain`.
    empty. At each, the machine of each subscription the program holds steps.
    The program is given what they give, in order, each once, each by `step`: so
    each only if, at its turn, a subscription the program holds matches it.
-3. After each call, it reconciles each level-output that changed. So a source
-   the call took up runs by the time what it caused is performed.
+3. After each call, it causes `Hold` or `Show` of each level-output that
+   changed: `Hold` when the subscriptions held change, as a set. So a source the
+   call took up runs by the time what it caused is performed.
 4. Then it performs what that call caused, in order, each once. A result is
    appended (rule 1), so it is given after every event already queued.
 5. Once the event's messages are given, each subscription the program no longer
@@ -143,23 +156,23 @@ that reading.
 ## The host
 
 A host (`Host`, in [`tea/host.py`][host]) is a pump and modules, and knows no
-program. Every test and every trace runs on it. Its modules are of two kinds:
-
-- A performer (`Performer(cause, perform)`) performs each cause of the class
-  `cause`, once, and gives what follows as events. The host performs each cause
-  by the performer of its class; the asker's are `ASKER_PERFORMERS`, in
-  [`python/traces.py`][traces].
-- A reconciler is handed one level-output anew when it changes: one for the
-  sources the program holds, which a source may run by, and one for the view,
-  which it draws.
+program. Every test and every trace runs on it. Its modules are of one kind: a
+performer (`Performer(cause, perform)`) performs each cause of the class
+`cause`, once, and gives what follows as events. The host performs each cause by
+the performer of its class: the program's (the asker's are `ASKER_PERFORMERS`,
+in [`python/traces.py`][traces]) and the pump's, `Hold` and `Show`. The
+performer of `Hold` runs the sources, and so samples the dense ones as the
+`Sampled` held say; the performer of `Show` draws.
 
 It gives the pump `Started` first, then whatever the world and its performers
 give, all of it: it drops nothing at arrival, as the pump judges each event at
 its turn. It names no source but `Started`.
 
-A test's host has test modules ([`tea/testing.py`][testing]): reconcilers that
-record what they are handed, and performers such as the doubler, `DOUBLER`. Its
-world gives a reading of the clock just before each event of the script.
+A test's host has test modules ([`tea/testing.py`][testing]): the doubler,
+`DOUBLER`, and its world's performers of `Hold` and `Show`, which record what
+they are handed. The world's clock, as it starts, gives its reading, and gives
+one just before each event of the script that a held `Sampled` of it is taken
+at.
 
 ## Monitors
 
@@ -271,9 +284,11 @@ The Python tests these, and proves none:
    readings of `D` at least those just before an event of `X`. Then the machine
    of `Sampled(D, at=X)`, started at its first state at the same place in each
    (at the head, or just after the same event not of `D`), gives the same
-   messages at the dense stream as at the thinned one. So a host that gives a
-   dense source's readings only just before the events a held `Sampled` is taken
-   at gives that `Sampled` what every reading would. Tested by
+   messages at the dense stream as at the thinned one. So the host implements
+   the settings, as an oscilloscope does: giving a dense source's readings only
+   just before the events a held `Sampled` is taken at, it gives that `Sampled`
+   what every reading would, if it was held when each such event was given.
+   Tested by
    `it_gives_the_same_with_only_the_readings_just_before_its_events` in
    [`tea/sampling_test.py`][sampling-test].
 2. A monitor changes nothing: for every function and arguments,

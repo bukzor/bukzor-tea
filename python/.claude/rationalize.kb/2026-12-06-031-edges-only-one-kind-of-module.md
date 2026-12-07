@@ -106,10 +106,10 @@ excepted); `spec/**`.
 - [x] Edges only: the pump runs the machines; `reference.py`, the host's
       clock and `read` go; spec's "The reference" and obligation 1 go, and
       the thinning lemma, tested on `Sampled`'s machine, is owed instead.
-- [ ] One kind of module: the pump causes `Hold(subscriptions)` and
+- [x] One kind of module: the pump causes `Hold(subscriptions)` and
       `Show(view)`; the arena implements the settings; the clock, started,
       gives its reading.
-- [ ] The record.
+- [~] The record.
 
 ## Decisions
 

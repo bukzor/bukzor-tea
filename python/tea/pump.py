@@ -1,41 +1,58 @@
 """The pump: the impure caller of `step`, as `spec/README.md`, "The pump", states
-it. Its numbered comments are that section's rules, by their numbers.
+it. Its numbered comments are that section's rules, by their numbers. And what
+the pump causes: `Hold` and `Show`.
 """
 
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Never, final
 
 from .loop import Output, step
-from .machine import Machine, Mealy, Source, Subscription, sources_of
+from .machine import Machine, Mealy, Subscription
+
+type Give = Callable[[object], None]
+"""A module gives an event: the pump is given it, behind what is queued."""
+
+
+@dataclass(frozen=True)
+class Hold:
+    """That the program be given what `subscriptions` give: that the sources
+    they name run, as they configure them, and no others.
+    """
+
+    subscriptions: Sequence[Subscription[object]]
+
+
+@dataclass(frozen=True)
+class Show[View]:
+    """That `view` be shown."""
+
+    view: View
 
 
 @final
 class Pump[State, Message, View, Caused = Never]:
     """The program's state, and the mealy machine of each subscription it
-    holds; a first-in-first-out queue of events; a performer of what the
-    program causes; and a reconciler for each level-output.
+    holds; a first-in-first-out queue of events; and a performer, of what the
+    program causes and of what the pump causes: `Hold` and `Show`, each when
+    the level-output it names changes.
 
-    A pump wires no source of events itself: the sources reconciler starts and
-    stops the sources the program's subscriptions name, and a source appends
-    what it gives. The host calls `drain`.
+    A pump wires no source of events itself: a `Hold` starts and stops the
+    sources the program's subscriptions name, and a source appends what it
+    gives. The host calls `drain`.
 
-    Made, it holds the program's first state, and has reconciled each of its
-    level-outputs: so its host knows what the program holds before it gives
-    any event.
+    Made, it holds the program's first state, and has caused `Hold` and `Show`
+    of it: so its host knows what the program holds before it gives any event.
     """
 
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        perform: Callable[[Caused], None],
-        reconcile_sources: Callable[[Sequence[Source]], None],
-        reconcile_view: Callable[[View], None],
+        perform: Callable[[Caused | Hold | Show[View], Give], None],
     ):
         self.program = program
         self.perform = perform
-        self.reconcile_sources = reconcile_sources
-        self.reconcile_view = reconcile_view
         self.queue: deque[object] = deque()
         self.state = program.init()
         self.last_applied = Output[Message, View, Caused](
@@ -44,8 +61,8 @@ class Pump[State, Message, View, Caused = Never]:
         self.machines: Mapping[Subscription[Message], Mealy[Message]] = {
             s: s for s in self.last_applied.subscriptions
         }
-        reconcile_sources(sources_of(self.last_applied.subscriptions))
-        reconcile_view(self.last_applied.view)
+        perform(Hold(tuple(dict.fromkeys(self.machines))), self.append)
+        perform(Show(self.last_applied.view), self.append)
 
     def append(self, event: object) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
@@ -65,24 +82,23 @@ class Pump[State, Message, View, Caused = Never]:
         for message in dict.fromkeys(given):
             self.state, output = step(self.program, self.state, message)
 
-            # 3. Reconcile each level-output that changed, before what was
-            # caused is performed: so a source it took up runs by then.
-            self.reconcile(output)
+            # 3. Cause `Hold` or `Show` of each level-output that changed, before
+            # what the call caused: so a source it took up runs by then.
+            self.apply(output)
 
             # 4. Perform what the call caused, in order, each once.
             for caused in output.caused:
-                self.perform(caused)
+                self.perform(caused, self.append)
 
         # 5. Keep the machine of each subscription still held; start the
         # machine of each newly held at its first state.
         had = {s: machine for s, (machine, _) in stepped.items()}
         self.machines = {s: had.get(s, s) for s in self.last_applied.subscriptions}
 
-    def reconcile(self, output: Output[Message, View, Caused]) -> None:
+    def apply(self, output: Output[Message, View, Caused]) -> None:
         last = self.last_applied
-        sources = sources_of(output.subscriptions)
-        if sources_of(last.subscriptions) != sources:
-            self.reconcile_sources(sources)
+        if set(last.subscriptions) != set(output.subscriptions):
+            self.perform(Hold(tuple(dict.fromkeys(output.subscriptions))), self.append)
         if last.view != output.view:
-            self.reconcile_view(output.view)
+            self.perform(Show(output.view), self.append)
         self.last_applied = output

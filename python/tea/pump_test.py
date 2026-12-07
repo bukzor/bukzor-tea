@@ -279,11 +279,12 @@ ON_THEN_OFF: Script = (
 
 
 class DescribePump:
-    def it_reconciles_only_what_changed(self):
+    def it_causes_hold_and_show_only_when_what_they_name_changes(self):
         world = run(Switch(), ON_THEN_OFF)
 
-        assert world.reconciled == [(Poke,), (Poke, Tick), (Poke,)]
-        assert world.drawn == [False, True, False]
+        pokes, ticks = Each(Poke), Each(Tick)
+        assert world.held == [(pokes,), (pokes, ticks), (pokes,)]
+        assert world.shown == [False, True, False]
 
     def it_queues_a_result_behind_earlier_events(self):
         performed: list[object] = []
@@ -293,7 +294,7 @@ class DescribePump:
 
         assert performed == [Double(7), Double(8)]
         # Each doubled is a later event, behind the second tick.
-        assert world.drawn[-1] == (
+        assert world.shown[-1] == (
             Poke(),
             Sample(time(0), Tick(7)),
             Sample(time(0), Tick(8)),
@@ -304,7 +305,7 @@ class DescribePump:
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
         world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)
 
-        assert world.drawn == [None, 2]
+        assert world.shown == [None, 2]
 
     @pytest.mark.parametrize(
         ("given", "messages"),
@@ -326,10 +327,17 @@ class DescribePump:
             ),
             pytest.param(
                 lambda: given(
-                    TimesPokesOnceTicked(), ((100, (Tick(1), Poke(), Poke())),)
+                    TimesPokesOnceTicked(), ((100, (Tick(1),)), (200, (Poke(), Poke())))
                 ),
                 4,
                 id="a sample held or dropped by the message before",
+            ),
+            pytest.param(
+                lambda: given(
+                    TimesPokesOnceTicked(), ((100, (Tick(1), Poke(), Poke())),)
+                ),
+                3,
+                id="a sample held after its event was given, so given no reading",
             ),
             pytest.param(
                 lambda: given(DoublesAtTick(), ((100, (Tick(1), Poke())),)),
@@ -343,8 +351,8 @@ class DescribePump:
             ),
             pytest.param(
                 lambda: given(TimeAtEveryEvent(), TICKS_AND_POKES_TOGETHER),
-                7,
-                id="a sample taken at every event but the start, readings among them",
+                8,
+                id="a sample taken at every event, readings among them",
             ),
             pytest.param(
                 lambda: given(CausesThenHolds(), ((100, (Tick(1),)),)),
@@ -361,9 +369,10 @@ class DescribePump:
     def it_starts_a_sampled_taken_up_at_a_reading_having_seen_none(self):
         messages, _ = given(TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER)
 
-        # It takes up the time at each tick at the reading just before the tick,
-        # so that sample's machine starts after the reading, and gives nothing.
+        # It holds the time at a tick only from a reading to its next message.
+        # Taken up at the clock's first reading, it sees the next: a sample.
+        # Taken up at the reading just before a tick, it gives nothing there.
         assert [type(u.message) for u in messages] == [
-            *(Time, Time, Poke, Time),
-            *(Time, Poke, Time, Time, Poke, Time),
+            *(Time, Time, Sample, Poke, Time),
+            *(Poke, Time, Poke, Time),
         ]

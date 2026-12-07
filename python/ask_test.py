@@ -18,4 +18,4 @@ class DescribeAsker:
             ask.Log(7),
         ]
         # Each doubled is a later event, behind the second ask.
-        assert world.drawn == [ask.View(0), ask.View(10), ask.View(24)]
+        assert world.shown == [ask.View(0), ask.View(10), ask.View(24)]

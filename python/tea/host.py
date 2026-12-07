@@ -1,24 +1,22 @@
-"""A host, generic: a pump, the world's events, and modules. And what every host
-gives: the program's start.
+"""A host, generic: a pump, the world's events, and modules, each a performer.
+And what every host gives: the program's start.
 
 Each arena's host gives its own events beside these (`browser.py`).
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import final
 
-from .machine import Machine, Source
-from .pump import Pump
+from .machine import Machine
+from .pump import Give, Pump
 
 
 @dataclass(frozen=True)
 class Started:
-    """The program started. Its host gives it once, before every other event."""
-
-
-type Give = Callable[[object], None]
-"""A module gives an event: the pump is given it, behind what is queued."""
+    """The program started. Its host gives it once, before every other event but
+    what is given as the program's first subscriptions are held.
+    """
 
 
 @final
@@ -40,9 +38,9 @@ class Performer:
 
 @final
 class Host[State, Message, View, Caused]:
-    """A pump, and the modules a program's host needs: a performer of each class
-    of cause the program causes; and a reconciler of each level-output, the
-    sources the program holds and its view. It knows no program.
+    """A pump, and a performer of each class of cause: of what the program
+    causes, and of what the pump causes, `Hold` and `Show`. It knows no
+    program.
 
     It gives the pump `Started` first, and whatever the world and its
     performers give, all of it: the pump judges each at its turn.
@@ -52,26 +50,19 @@ class Host[State, Message, View, Caused]:
         self,
         program: Machine[State, Message, View, Caused],
         performers: Iterable[Performer],
-        reconcile_sources: Callable[[Sequence[Source]], None],
-        reconcile_view: Callable[[View], None],
     ):
         self.performers: dict[type[object], Performer] = {
             p.cause: p for p in performers
         }
-        self.pump: Pump[State, Message, View, Caused] = Pump(
-            program, self.perform, reconcile_sources, reconcile_view
-        )
+        self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
         self.happen(Started())
 
-    def perform(self, caused: Caused) -> None:
+    def perform(self, caused: object, give: Give) -> None:
         """Perform `caused` by the performer of its class."""
-        self.performers[type(caused)].perform(caused, self.give)
-
-    def give(self, event: object) -> None:
-        self.pump.append(event)
+        self.performers[type(caused)].perform(caused, give)
 
     def happen(self, *events: object) -> None:
         """The world gives `events`, together; then the pump drains."""
         for event in events:
-            self.give(event)
+            self.pump.append(event)
         self.pump.drain()

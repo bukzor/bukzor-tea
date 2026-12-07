@@ -1,5 +1,5 @@
-"""What a test is written with: a test's world, and what its host is handed;
-the doubler, a host module, and a performer recorded; a program run on the host
+"""What a test is written with: a test's world, the arena its host runs in; the
+doubler, a host module, and a performer recorded; a program run on the host
 through a script, and what the program is given there; what monitors record of
 a program stepped by hand; and what a subscription's mealy machine gives.
 """
@@ -8,20 +8,50 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from .clock import Instant, Time
-from .host import Give, Host, Performer
+from .host import Host, Performer
 from .loop import step
-from .machine import Machine, Mealy, Source, Subscription
+from .machine import Machine, Mealy, Subscription, sources_of
 from .monitor import Monitor, Record, Updated, monitoring
+from .pump import Give, Hold, Show
+from .sampling import Sampled
 
 
 @dataclass
 class World[View]:
-    """A test's world: what its host was handed, each sources held and each view
-    drawn.
+    """A test's world, the arena its host runs in: its clock, which reads `now`;
+    and what its host handed it, each set of subscriptions held and each view
+    shown.
+
+    It does what the subscriptions held say. Its clock, a dense source, gives a
+    reading as it starts, and one just before each event a held `Sampled` of it
+    is taken at.
     """
 
-    reconciled: list[Sequence[Source]] = field(default_factory=list[Sequence[Source]])
-    drawn: list[View] = field(default_factory=list[View])
+    now: Instant = Instant(0)
+    held: list[Sequence[Subscription[object]]] = field(
+        default_factory=list[Sequence[Subscription[object]]]
+    )
+    shown: list[View] = field(default_factory=list[View])
+
+    def hold(self, hold: Hold, give: Give) -> None:
+        """Hold `hold.subscriptions`. If they newly name the clock, it starts,
+        and gives its reading.
+        """
+        running = sources_of(self.held[-1]) if self.held else ()
+        self.held.append(hold.subscriptions)
+        if Time in sources_of(hold.subscriptions) and Time not in running:
+            give(Time(self.now))
+
+    def show(self, show: Show[View], _give: Give) -> None:
+        self.shown.append(show.view)
+
+    def happening(self, event: object) -> Sequence[object]:
+        """`event`, just after a reading of the clock if a held `Sampled` of the
+        clock is taken at it.
+        """
+        held = self.held[-1]
+        taken = any(Sampled(Time, at=c) in held for c in type(event).__mro__)
+        return (Time(self.now), event) if taken else (event,)
 
 
 @dataclass(frozen=True)
@@ -58,9 +88,7 @@ def recorded(performer: Performer, into: list[object]) -> Performer:
 
 
 type Script = Sequence[tuple[int, Sequence[object]]]
-"""Moments: the world's time, in ms, and the events that happen then, together.
-Its clock gives a reading of that time just before each.
-"""
+"""Moments: the world's time, in ms, and the events that happen then, together."""
 
 
 def run[State, Message, View, Caused](
@@ -72,10 +100,11 @@ def run[State, Message, View, Caused](
     `program` through `script`.
     """
     world = World[View]()
-    host = Host(program, performers, world.reconciled.append, world.drawn.append)
+    arena = (Performer(Hold, world.hold), Performer(Show, world.show))
+    host = Host(program, (*performers, *arena))
     for at, events in script:
-        reading = Time(Instant(at))
-        host.happen(*(e for event in events for e in (reading, event)))
+        world.now = Instant(at)
+        host.happen(*(e for event in events for e in world.happening(event)))
     return world
 
 
@@ -88,12 +117,12 @@ def given[State, Message, View](
 ) -> Given:
     """Each call of `update` of `program`, while it runs through `script` on a
     host with the doubler: each message it is given, and what that caused. And
-    the view the host draws last.
+    the view the host shows last.
     """
     records: list[Record] = []
     with monitoring("given", into=records.append):
         world = run(Monitor("given", program), script, DOUBLER)
-    return [r for r in records if isinstance(r, Updated)], world.drawn[-1]
+    return [r for r in records if isinstance(r, Updated)], world.shown[-1]
 
 
 def records[State, Message, View, Caused](

@@ -24,13 +24,15 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   back, and `replay`, which checks records against a machine; `tea/wire.py`:
   how a record's values are written as JSON, and read back
 - `tea/pump.py`: the pump, the impure caller of `step`, which runs the mealy
-  machine of each subscription the program holds: what a subscription means
-- `tea/host.py`: the host, which knows no program: a pump, and modules (a
-  `Performer` of each class of cause, a reconciler of each level-output). And
-  what every host gives: `Started`, once, before all else. `tea/browser.py`:
-  the events a browser host gives
-- `tea/testing.py`: what a test is written with: a test's world, the doubler
-  (a performer), a program run on a host through a script;
+  machine of each subscription the program holds: what a subscription means.
+  And what it causes when a level-output changes: `Hold(subscriptions)` and
+  `Show(view)`
+- `tea/host.py`: the host, which knows no program: a pump, and modules, each a
+  `Performer` of a class of cause. And what every host gives: `Started`, once,
+  before all else. `tea/browser.py`: the events a browser host gives
+- `tea/testing.py`: what a test is written with: a test's world, the arena that
+  holds and shows, and whose clock gives readings as the `Sampled` held say;
+  the doubler (a performer); a program run on a host through a script;
   `tea/fixtures.py`: the events and machines several tests share
 - `traces.py`: the spec's traces, each a program, its performers and a script,
   written to `../spec/`
