@@ -251,9 +251,14 @@ looked at the whole.
       take, swept over the whole surface an author touches (the owner: "it
       may be cost-saving to create an agent with that sole focus"). It
       found seven and mended them, with 23 cases tried and fine.
-- [ ] [054](rationalize.kb/2026-12-07-054-thirteenth-review.md): a
+- [x] [054](rationalize.kb/2026-12-07-054-thirteenth-review.md): a
       thirteenth review, cold: simple as a whole, usable by a newcomer,
-      rigorous against the kernel's notes.
+      rigorous against the kernel's notes. "Not done", by one unit: a host
+      with its performer written inline passes the checker with a cause
+      unperformed, silently.
+- [ ] [055](rationalize.kb/2026-12-07-055-a-cause-nobody-performs-is-an-error.md):
+      that. The run refuses an unperformed cause, always; the type refuses
+      what it can.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
@@ -453,7 +458,12 @@ items 'waiting for you'").
     today only `par.py` and `Performer` know them, and the scorer reads the
     sketch 318 to 334 with `Run.step` heavier. On the formalization list as
     the form to weigh before the other bindings are ported.
-19. The acceptance criteria above are a draft.
+19. A cause no module performs is an error at run time, and that assertion
+    stays whatever the checker says (055). [!DRAFT] 2026-12-07. The checker's
+    refusal has been found false three times (041, 047, 054), and twice the
+    assertion had been deleted on its word (044, and 039 before the
+    coordinator put it back).
+20. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on
