@@ -18,10 +18,10 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .host import Started
+from .host import Performer, Started
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
-from .testing import Script, given, recorded, run
+from .testing import Script, given, run
 
 
 @dataclass(frozen=True)
@@ -345,7 +345,8 @@ class DescribePump:
         performed: list[object] = []
 
         script = ((0, (Poke(), Tick(7), Tick(8))),)
-        world = run(DoublesAtTick(), script, recorded(DOUBLER, performed))
+        records = Performer(Double, lambda caused, _: performed.append(caused))
+        world = run(DoublesAtTick(), script, DOUBLER, records)
 
         assert performed == [Double(7), Double(8)]
         # Each doubled is a later event, behind the second tick.

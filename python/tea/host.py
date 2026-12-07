@@ -25,9 +25,9 @@ class Started:
 
 @dataclass(frozen=True)
 class Read:
-    """That each dense source be read: its performer, a `SyncPerformer`, returns
-    the present reading of each, an event of that source. The event they are
-    read for waits on them.
+    """That each dense source be read: each sync performer of it returns the
+    present reading of its sources, each an event of its source. The event they
+    are read for waits on them. A host with no dense source has none.
     """
 
 
@@ -70,9 +70,9 @@ class SyncPerformer(Performer):
 
 @final
 class Host[State, Message, View, Caused]:
-    """A pump, and a performer of each class of cause: of what the program
-    causes; of what the pump causes, `Hold` and `Show`; and of `Read`, which
-    it causes before every event, a sync performer. It knows no program.
+    """A pump, and performers: of what the program causes; of what the pump
+    causes, `Hold` and `Show`; and of `Read`, which it causes before every
+    event, sync performers. It knows no program.
 
     It gives the pump `Started` first, and whatever the world and its
     performers give, all of it: the pump judges each at its turn.
@@ -83,33 +83,35 @@ class Host[State, Message, View, Caused]:
         program: Machine[State, Message, View, Caused],
         performers: Iterable[Performer],
     ):
-        performers = tuple(performers)
-        self.performers: dict[type[object], Performer] = {
-            p.cause: p for p in performers
-        }
-        self.sync_performers: dict[type[object], SyncPerformer] = {
-            p.cause: p for p in performers if isinstance(p, SyncPerformer)
-        }
+        self.performers: Sequence[Performer] = tuple(performers)
+        self.performers_of_read: Sequence[SyncPerformer] = tuple(
+            p
+            for p in self.performers
+            if isinstance(p, SyncPerformer) and issubclass(Read, p.cause)
+        )
         self.pump: Pump[State, Message, View, Caused] = Pump(
             program, lambda caused: self.perform(caused, self.give)
         )
         self.give(Started())
 
     def perform(self, caused: object, give: Give) -> None:
-        """Perform `caused` by the performer of the first class it is of, in its
-        class's method resolution order, that has one. It gives what follows by
-        `give`.
+        """Perform `caused` by each performer of a class it is of, in the order
+        they were handed: at least one. Each gives what follows by `give`.
         """
-        cause = next(c for c in type(caused).__mro__ if c in self.performers)
-        self.performers[cause].perform(caused, give)
+        performers = [p for p in self.performers if isinstance(caused, p.cause)]
+        assert performers, caused
+        for performer in performers:
+            performer.perform(caused, give)
 
     def give(self, *events: object) -> None:
-        """Give the pump `events`, in order, each just after the readings its
-        `Read` returns, and have it drain. Every event but a reading passes
-        here: the world's, each performer's, whenever it gives, and `Started`.
+        """Give the pump `events`, in order, each just after the readings each
+        sync performer of `Read` returns, and have it drain. Every event but a
+        reading passes here: the world's, each performer's, whenever it gives,
+        and `Started`.
         """
         for event in events:
-            for reading in self.sync_performers[Read].gives(Read()):
-                self.pump.append(reading)
+            for performer in self.performers_of_read:
+                for reading in performer.gives(Read()):
+                    self.pump.append(reading)
             self.pump.append(event)
         self.pump.drain()

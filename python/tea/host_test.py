@@ -1,9 +1,17 @@
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import override
 
-from .fixtures import DOUBLER, Counter, Double, Doubled, Tick
+import pytest
+
+from .clock import Time
+from .fixtures import DOUBLER, Counter, Double, Doubled, Poke, Tick, doubles, time
 from .host import Give, Host, Performer, Read, SyncPerformer
-from .pump import Hold, Show
-from .testing import World
+from .machine import Machine, Next, Subscription
+from .pump import Hold
+from .sampling import Sample, Sampled
+from .testing import World, run
 
 
 @dataclass(frozen=True)
@@ -11,12 +19,38 @@ class DoubleTwice(Double):
     """That `n` be doubled, asked twice."""
 
 
-def ignores(_caused: object, _give: object) -> None:
-    pass
+@dataclass(frozen=True)
+class Position:
+    """A reading of a pointer: where it is."""
+
+    x: int
 
 
-def reads_nothing(_read: Read) -> tuple[()]:
-    return ()
+type Seen = tuple[object, ...]
+type WhereAndWhen = Sample[Time, Poke] | Sample[Position, Poke]
+
+
+@dataclass(frozen=True)
+class WhereAndWhenPoked(Machine[Seen, WhereAndWhen, Seen]):
+    """It holds the time and the pointer's position at each poke. Its view is
+    every message it was given.
+    """
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: WhereAndWhen) -> Next[Seen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Subscription[WhereAndWhen]]:
+        return (Sampled(Time, at=Poke), Sampled(Position, at=Poke))
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
 
 
 def ticks_once_started(_hold: Hold, give: Give) -> None:
@@ -25,18 +59,31 @@ def ticks_once_started(_hold: Hold, give: Give) -> None:
 
 
 class DescribeHost:
-    def it_performs_a_cause_by_the_performer_of_a_class_it_is_of(self):
-        arena = (
-            Performer(Hold, ignores),
-            Performer(Show, ignores),
-            SyncPerformer(Read, reads_nothing),
-        )
-        host = Host(Counter(by=1), (DOUBLER, *arena))
+    def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):
+        twice = Performer(DoubleTwice, doubles)
+        host = Host(Counter(by=1), (DOUBLER, twice, *World[int]().performers))
         given: list[object] = []
 
         host.perform(DoubleTwice(3), given.append)
+        host.perform(Double(4), given.append)
 
-        assert given == [Doubled(3, 6)]
+        assert given == [Doubled(3, 6), Doubled(3, 6), Doubled(4, 8)]
+
+    def it_fails_naming_a_cause_nobody_performs(self):
+        host = Host(Counter(by=1), World[int]().performers)
+
+        with pytest.raises(AssertionError, match=re.escape(repr(Double(4)))):
+            host.perform(Double(4), lambda _: None)
+
+    def it_reads_each_dense_source_a_module_of_its_own(self):
+        pointer = SyncPerformer(Read, lambda _: (Position(3),))
+
+        world = run(WhereAndWhenPoked(), ((100, (Poke(),)),), pointer)
+
+        assert world.shown[-1] == (
+            Sample(time(100), Poke()),
+            Sample(Position(3), Poke()),
+        )
 
     def it_takes_what_a_source_gives_as_it_is_started(self):
         world = World[int]()

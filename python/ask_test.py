@@ -1,14 +1,18 @@
 import ask
-from tea.testing import recorded, run
+from tea.host import Performer
+from tea.testing import run
 from traces import ASKED_TWICE, ASKER_PERFORMERS
 
 
 class DescribeAsker:
     def it_totals_each_doubling_once_it_comes_back_behind_later_asks(self):
         performed: list[object] = []
-        performers = (recorded(p, performed) for p in ASKER_PERFORMERS)
+        records = (
+            Performer(p.cause, lambda caused, _: performed.append(caused))
+            for p in ASKER_PERFORMERS
+        )
 
-        world = run(ask.ASKER, ASKED_TWICE, *performers)
+        world = run(ask.ASKER, ASKED_TWICE, *ASKER_PERFORMERS, *records)
 
         assert performed == [
             ask.Hello(),

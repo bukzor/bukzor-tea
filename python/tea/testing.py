@@ -1,7 +1,7 @@
 """What a test is written with: a test's world, the arena its host runs in; a
-performer recorded; a program run on the host through a script, and what the
-program is given there; what monitors record of a program stepped by hand; and
-what a subscription's mealy machine gives.
+program run on the host through a script, and what the program is given there;
+what monitors record of a program stepped by hand; and what a subscription's
+mealy machine gives.
 """
 
 from collections.abc import Iterable, Sequence
@@ -46,16 +46,6 @@ class World[View]:
             Performer(Show, self.show),
             SyncPerformer(Read, self.read),
         )
-
-
-def recorded(performer: Performer, into: list[object]) -> Performer:
-    """`performer`, appending `into` each cause before it performs it."""
-
-    def perform(caused: object, give: Give) -> None:
-        into.append(caused)
-        performer.perform(caused, give)
-
-    return Performer(performer.cause, perform)
 
 
 type Script = Sequence[tuple[int, Sequence[object]]]
