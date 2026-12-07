@@ -241,6 +241,22 @@ writer except where said. A formalizer reads it with this list.
       class in no place or nested in places. A host takes two performers,
       the program's and the world's; the TypeScript host owes the same.
 
+- [ ] Since unit 048, by the kernel session's reading
+      (`docs/dev/mealy-kernel/docs/tea-thinning.md`) and the tenth review.
+      An event is a value, of a frozen dataclass: immutable all through and
+      hashable; the pump asserts it. A source is never a place class. The
+      thinning statement, which replaces every earlier wording on this
+      list: keep every event that is not a reading of `D` in no place; of
+      the readings of `D` in no place, at least the latest before each event
+      of `X`, `X` at any depth. Each part is given what follows its own
+      causes and "no part's beside it". Commuting with placing is asked of
+      the program's performer, kept by a `Performer` whose modules give
+      through the `give` handed with their cause, and unchecked; of the
+      world's, only that its readings are in no place, which is asserted.
+      `≈` is the kernel's with `==` taken for equality of outputs, and a
+      parent must not tell apart what `==` holds equal. A give of several
+      events is whole: all are read for and appended, or none.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

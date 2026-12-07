@@ -231,7 +231,9 @@ looked at the whole.
       `ask`. Beside it the kernel session's reading of 046
       (`docs/dev/mealy-kernel/docs/tea-thinning.md`): thinning proved, five
       sentences to mend.
-- [ ] [048](rationalize.kb/2026-12-07-048-an-event-is-a-value.md): those.
+- [x] [048](rationalize.kb/2026-12-07-048-an-event-is-a-value.md): those.
+- [ ] [049](rationalize.kb/2026-12-07-049-eleventh-review.md): an eleventh
+      review, cold.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
@@ -413,7 +415,14 @@ items 'waiting for you'").
 15. "Each part is given its own" is stated with its condition (no parent
     above it causes events of its own), not as a rule on parents: the ninth
     review's remedy, taken over the kernel session's and the coordinator's.
-16. The acceptance criteria above are a draft.
+16. An event is a value: immutable all through, hashable, compared by `==`.
+    The pump asserts it of each event it is appended, naming the event
+    (048). Chosen over making the run need only equality.
+17. Of the world's performer, only its readings must be in no place
+    (asserted); an arena may give a placed event to address a part (048).
+    The kernel session's note asked more: that nothing the world gives is
+    placed.
+18. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on
