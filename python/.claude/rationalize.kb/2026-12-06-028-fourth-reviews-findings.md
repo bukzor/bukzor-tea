@@ -1,0 +1,77 @@
+---
+managed-by: Skill(llm-subtask)
+status: open
+blocked-by: []
+required-reading:
+  - python/.claude/rationalize.kb/CLAUDE.md
+  - python/.claude/rationalize.md
+  - python/.claude/rationalize.kb/2026-12-06-027-fourth-review.md # the findings, by number
+  - trash/027/premises.py # and premises.out: the probes behind findings 1 to 3
+  - python/ # every .py file
+  - spec/ # all of it
+---
+
+# The fourth review's findings
+
+**Parent:** [the plan](../rationalize.md) (twenty-eighth)
+
+## Problem Statement
+
+The fourth review found the design sound and eleven things wrong. Fix them as
+ruled here, by the review's numbers. The spec and the Python change together
+wherever a statement is in both.
+
+**Commit 1, the relation (finding 1, with 2 and 3).** It is the one theorem
+handed to the formalizer, so its premises must be true, needed and tested.
+
+- Add the missing premise: no `Sampled` is taken at a dense source, or at a
+  class above one. First ask whether it can be made unwritable or refused
+  when the subscription is made, simply; if so, that beats a premise.
+- Premise 3 ("no `Each` of a dense source"): the review could not make it
+  fail in five tries, and unit 022 said it was needed. Find the case that
+  needs it or drop it; if you drop it, say in the docstring's place for such
+  things, and in the spec's "owed" section, that its needlessness is
+  observed, not proven.
+- A test for each premise's need: with the premise broken, the two runs
+  differ. The review's probes are the cases.
+- Finding 2: "`Started`, given once, first" is false as stated. Say what is
+  true (first among the events that are not readings of a dense source),
+  wherever it is said.
+- Finding 3: a program can cause `Read` and be given the reading. For now,
+  state it where the premises are stated: a program does not cause `Read`.
+  Whether `Read` should exist at all (a host that offers a reading as a
+  function, not as a cause answered at once) belongs to the host's unit, 024;
+  note under Open Questions what you see, and do not build it.
+
+**Commit 2, unlike things apart (findings 4, 5).**
+
+- Finding 5: split `monitor.py` as the review says, the trace tool's code to
+  `tea/trace.py`, its test beside it. `sampling.py` stays as it is.
+- Finding 4: the test host and the fixtures that several tests share move to
+  a module named for what they are, so that no non-test imports a test and no
+  test imports a sibling test for its fixtures. A move, not the generic host:
+  that is 024's.
+
+**Commit 3, words (findings 6, 7, 8, 9).** Each as the review says. For 7,
+renumber the spec's pump rules into the order the pump runs them. For 8, the
+spec states the order of calls a conforming trace records. For 9, each name;
+`Output`'s parameters take `Machine`'s order.
+
+**Commit 4, tests and settings (findings 10, 11).** Delete the two twin tests
+the review names, after a mutant shows `traces_test.py` catches what they
+caught (if it does not, keep them and say so). One run loop. One Python
+version across `pyproject.toml`, the interpreter's.
+
+Each commit passes the checks on its own; regenerate `spec/`'s traces in the
+commit that changes them. The record last.
+
+**Scope (only these files):** `python/**` except `.claude/` (this file
+excepted); `spec/**`.
+
+## Steps
+
+## Decisions
+
+## Open Questions
+
+## Final report

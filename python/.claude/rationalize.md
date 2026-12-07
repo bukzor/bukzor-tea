@@ -125,8 +125,11 @@ looked at the whole.
 - [x] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
       rewritten to state the design the Python now holds, traces regenerated.
       By the owner's word this session writes `spec/` for it.
-- [ ] [027](rationalize.kb/2026-12-06-027-fourth-review.md): a fourth review,
+- [x] [027](rationalize.kb/2026-12-06-027-fourth-review.md): a fourth review,
       cold, of the Python and the spec.
+  It found the design sound, the relation's premises wrong by one each way,
+  two false statements in the spec, and smaller things.
+- [ ] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
 
 ## The owner's rulings, 2026-12-06
 
