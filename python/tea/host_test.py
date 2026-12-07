@@ -173,13 +173,12 @@ class DescribeHost:
         assert world.shown[-1] == (Doubled(3, 6), Doubled(3, 6), Doubled(4, 8))
 
     def it_fails_naming_a_cause_no_module_performs(self):
-        world = World[Seen]()
+        # The checker passes it: a `type[Double]` admits a class below it.
+        twice_only = Performer[Double](DoubleTwice, doubles)
 
         with pytest.raises(AssertionError, match=re.escape("Double(n=4)")):
             _ = Host(
-                CausesAtTheStart((Double(4),)),
-                Performer(Doubled, lambda _doubled, _give: None),
-                world.performer,
+                CausesAtTheStart((Double(4),)), twice_only, World[Seen]().performer
             )
 
     def it_is_refused_by_the_checker_a_cause_nobody_performs(self, tmp_path: Path):

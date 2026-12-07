@@ -63,7 +63,16 @@ class Performer[Cause]:
     `perform`.
     """
 
-    def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
+    def __init__[Exact](
+        self: Performer[Exact],
+        cause: type[Exact],
+        perform: Callable[[Exact, Give], None],
+    ):
+        """Its type is taken from `cause` and `perform` alone. Typed by the
+        class's own parameter, one made inline would be widened to what its
+        host expects, causes its module does not perform among them, as
+        `type[...]` admits it.
+        """
         refuse_unless_class_of_events(cause)
         assert isinstance(self, SyncPerformer) or Read not in cause.__mro__, (
             f"a plain performer of {cause!r} is never handed `Read()`, which is "
@@ -155,15 +164,23 @@ class SyncPerformer[Cause](Performer[Cause]):
     them, so it has given them before it returns.
     """
 
-    def __init__(self, cause: type[Cause], gives: Callable[[Cause], Sequence[Event]]):
-        def performing(caused: Cause, give: Give) -> None:
+    def __init__[Exact](
+        self: SyncPerformer[Exact],
+        cause: type[Exact],
+        gives: Callable[[Exact], Sequence[Event]],
+    ):
+        """Its type is taken from its arguments alone, as a `Performer`'s."""
+
+        def performing(caused: Exact, give: Give) -> None:
             for event in gives(caused):
                 give(event)
 
         def asking(caused: object) -> Sequence[Event]:
             return gives(caused) if isinstance(caused, cause) else ()
 
-        super().__init__(cause, performing)
+        # Not `super()`, which is typed by the class's own parameter.
+        base: type[Performer[Exact]] = Performer
+        base.__init__(self, cause, performing)
         self.sync_modules = (asking,)
 
 

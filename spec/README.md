@@ -353,10 +353,11 @@ A performer's type names what it performs, in any place
 ([composition](#composition)). A host is handed each typed by what it uses of
 it: the program's as `Performs[...]`, a protocol of `perform` alone, and the
 world's as `PerformsAndReads[...]`, which is also asked of `Read`. A performer
-meets both by its structure; so the type checker refuses a host whose program's
+meets both by its structure, and its type is taken from its own arguments, not
+from where it is made; so the type checker refuses a host whose program's
 performer does not perform each class of cause its program causes, or whose
-world's does not perform `Hold` and `Show`; and so a program that causes `Hold`
-or `Show` with no module of its own of it
+world's does not perform `Hold` and `Show`, the performer made inline too; and
+so a program that causes `Hold` or `Show` with no module of its own of it
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
 [`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A
 `Performs` written otherwise than as a `Performer` must keep what is asked of a
