@@ -282,14 +282,15 @@ The Python tests these, and proves none:
    of `D`. Thin it for a class `X`: keep every event not of `D`, and of the
    readings of `D` at least those just before an event of `X`. Then the machine
    of `Sampled(D, at=X)`, started at its first state at the same place in each
-   (at the head, or just after the same event not of `D`), gives the same
-   messages at the dense stream as at the thinned one. So the host implements
-   the settings, as an oscilloscope does: giving a dense source's readings only
-   just before the events a held `Sampled` is taken at, it gives that `Sampled`
-   what every reading would, if it was held when each such event was given.
-   Tested by
-   `it_gives_the_same_with_only_the_readings_just_before_its_events` in
-   [`tea/sampling_test.py`][sampling-test].
+   (at the head, just after the same event not of `D`, or just after the same
+   reading kept in both), gives the same messages at the dense stream as at the
+   thinned one. So the host implements the settings, as an oscilloscope does:
+   giving a dense source's readings only just before the events a held
+   `Sampled` is taken at, it gives that `Sampled` what every reading would, if
+   it was held when each such event was given. Tested by
+   `it_gives_the_same_at_a_dense_stream_as_at_each_thinning_of_it` in
+   [`tea/sampling_test.py`][sampling-test]: every stream of up to four events
+   of three classes, `X` each of four, every thinning and every start.
 2. A monitor changes nothing: for every function and arguments,
    `Monitor(name, machine)` gives what `machine` gives, monitored or not; and
    its records hold no state. `Monitor` is written so, and no test states it.

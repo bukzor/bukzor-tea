@@ -32,9 +32,9 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   `Performer` of a class of cause. And what every host gives: `Started`, once,
   before all else. `tea/browser.py`: the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the arena that
-  holds and shows, and whose clock gives readings as the `Sampled` held say;
-  the doubler (a performer); a program run on a host through a script;
-  `tea/fixtures.py`: the events and machines several tests share
+  holds and shows, and whose clock gives readings as the `Sampled` held say; a
+  program run on a host through a script; `tea/fixtures.py`: the events,
+  machines and host module (the doubler) several tests share
 - `traces.py`: the spec's traces, each a program, its performers and a script,
   written to `../spec/`
 

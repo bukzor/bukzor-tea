@@ -1,13 +1,14 @@
-"""What a test is written with: a test's world, the arena its host runs in; the
-doubler, a host module, and a performer recorded; a program run on the host
-through a script, and what the program is given there; what monitors record of
-a program stepped by hand; and what a subscription's mealy machine gives.
+"""What a test is written with: a test's world, the arena its host runs in; a
+performer recorded; a program run on the host through a script, and what the
+program is given there; what monitors record of a program stepped by hand; and
+what a subscription's mealy machine gives.
 """
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from .clock import Instant, Time
+from .fixtures import DOUBLER, Double
 from .host import Host, Performer
 from .loop import step
 from .machine import Machine, Mealy, Subscription, sources_of
@@ -54,29 +55,6 @@ class World[View]:
         return (Time(self.now), event) if taken else (event,)
 
 
-@dataclass(frozen=True)
-class Double:
-    """That `n` be doubled. Its result is a `Doubled`."""
-
-    n: int
-
-
-@dataclass(frozen=True)
-class Doubled:
-    """`n` was doubled, giving `doubled`."""
-
-    n: int
-    doubled: int
-
-
-def doubles(caused: Double, give: Give) -> None:
-    give(Doubled(caused.n, 2 * caused.n))
-
-
-DOUBLER = Performer(Double, doubles)
-"""The host module that doubles."""
-
-
 def recorded(performer: Performer, into: list[object]) -> Performer:
     """`performer`, appending `into` each cause before it performs it."""
 
@@ -108,21 +86,17 @@ def run[State, Message, View, Caused](
     return world
 
 
-type Given = tuple[list[Updated], object]
-
-
 def given[State, Message, View](
     program: Machine[State, Message, View, Double],
     script: Script,
-) -> Given:
-    """Each call of `update` of `program`, while it runs through `script` on a
-    host with the doubler: each message it is given, and what that caused. And
-    the view the host shows last.
+) -> list[object]:
+    """Each message `program` is given, in order, while it runs through
+    `script` on a host with the doubler.
     """
     records: list[Record] = []
     with monitoring("given", into=records.append):
-        world = run(Monitor("given", program), script, DOUBLER)
-    return [r for r in records if isinstance(r, Updated)], world.shown[-1]
+        _ = run(Monitor("given", program), script, DOUBLER)
+    return [r.message for r in records if isinstance(r, Updated)]
 
 
 def records[State, Message, View, Caused](

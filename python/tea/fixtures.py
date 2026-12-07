@@ -1,11 +1,13 @@
-"""Events and machines that several tests share."""
+"""Events, machines and a host module that several tests share."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
 from .clock import Instant, Time
+from .host import Performer
 from .machine import Each, Machine, Next, Subscription
+from .pump import Give
 from .sampling import Sample, Sampled
 
 
@@ -91,3 +93,26 @@ class Twice(Witness):
     def subscriptions(self, seen: Witnessed) -> Sequence[Subscription[WitnessMessage]]:
         holds = super().subscriptions(seen)
         return (*holds, *holds, Sampled[Time, Tick](Time, at=Tock))
+
+
+@dataclass(frozen=True)
+class Double:
+    """That `n` be doubled. Its result is a `Doubled`."""
+
+    n: int
+
+
+@dataclass(frozen=True)
+class Doubled:
+    """`n` was doubled, giving `doubled`."""
+
+    n: int
+    doubled: int
+
+
+def doubles(caused: Double, give: Give) -> None:
+    give(Doubled(caused.n, 2 * caused.n))
+
+
+DOUBLER = Performer(Double, doubles)
+"""The host module that doubles."""

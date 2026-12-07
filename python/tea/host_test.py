@@ -1,9 +1,8 @@
 from dataclasses import dataclass
 
-from .fixtures import Counter
+from .fixtures import DOUBLER, Counter, Double, Doubled
 from .host import Host, Performer
 from .pump import Hold, Show
-from .testing import DOUBLER, Double, Doubled
 
 
 @dataclass(frozen=True)

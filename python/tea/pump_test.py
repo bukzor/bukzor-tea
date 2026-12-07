@@ -6,6 +6,9 @@ import pytest
 
 from .clock import Time
 from .fixtures import (
+    DOUBLER,
+    Double,
+    Doubled,
     Poke,
     Tick,
     Tock,
@@ -18,16 +21,7 @@ from .fixtures import (
 from .host import Started
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
-from .testing import (
-    DOUBLER,
-    Double,
-    Doubled,
-    Given,
-    Script,
-    given,
-    recorded,
-    run,
-)
+from .testing import Script, given, recorded, run
 
 
 @dataclass(frozen=True)
@@ -330,13 +324,6 @@ class DescribePump:
             Doubled(8, 16),
         )
 
-    def it_gives_a_message_only_while_the_subscription_that_gave_it_is_held(self):
-        world = run(TimeAtEveryEventOnceTicked(), ((100, (Tick(1),)),))
-
-        # The tick's sample was given by the time at each tick, dropped at the
-        # tick; the time at every event, taken up then, did not give it.
-        assert world.shown[-1] == (Tick(1),)
-
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
         world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)
 
@@ -347,67 +334,85 @@ class DescribePump:
         [
             pytest.param(
                 lambda: given(Witness(), TICKS_AND_POKES_TOGETHER),
-                7,
+                [
+                    *(Sample(time(100), Tick(7)), Poke(), Sample(time(100), Tick(8))),
+                    *(Poke(), Sample(time(200), Tick(9)), Poke()),
+                    Sample(time(200), Tock(10)),
+                ],
                 id="ticks and pokes together",
             ),
             pytest.param(
                 lambda: given(UntilPoked(), TICKS_AND_POKES_TOGETHER),
-                4,
+                [Sample(time(100), Tick(7)), Poke(), Poke(), Poke()],
                 id="a sample dropped at its turn",
             ),
             pytest.param(
+                lambda: given(TimeAtEveryEventOnceTicked(), ((100, (Tick(1),)),)),
+                [Tick(1)],
+                id="a sample dropped at its turn, though one taken up then gives it",
+            ),
+            pytest.param(
                 lambda: given(Twice(), TICKS_AND_POKES_TOGETHER),
-                7,
+                [
+                    *(Sample(time(100), Tick(7)), Poke(), Sample(time(100), Tick(8))),
+                    *(Poke(), Sample(time(200), Tick(9)), Poke()),
+                    Sample(time(200), Tock(10)),
+                ],
                 id="each subscription held twice",
             ),
             pytest.param(
                 lambda: given(
                     TimesPokesOnceTicked(), ((100, (Tick(1),)), (200, (Poke(), Poke())))
                 ),
-                4,
+                [Sample(time(100), Tick(1)), Poke(), Sample(time(200), Poke()), Poke()],
                 id="a sample held or dropped by the message before",
             ),
             pytest.param(
                 lambda: given(
                     TimesPokesOnceTicked(), ((100, (Tick(1), Poke(), Poke())),)
                 ),
-                3,
+                [Sample(time(100), Tick(1)), Poke(), Poke()],
                 id="a sample held after its event was given, so given no reading",
             ),
             pytest.param(
                 lambda: given(DoublesAtTick(), ((100, (Tick(1), Poke())),)),
-                3,
+                [Sample(time(100), Tick(1)), Poke(), Doubled(1, 2)],
                 id="a result given before it is held, held at its turn",
             ),
             pytest.param(
                 lambda: given(FirstDoubled(ns=(1, 2)), ()),
-                2,
+                [Started(), Doubled(1, 2)],
                 id="a cause at the start",
             ),
             pytest.param(
                 lambda: given(TimeAtEveryEvent(), TICKS_AND_POKES_TOGETHER),
-                8,
+                [
+                    Sample(time(0), Started()),
+                    *(Sample(time(100), e) for e in (Tick(7), Poke(), Tick(8))),
+                    *(Sample(time(200), e) for e in (Poke(), Tick(9), Poke())),
+                    Sample(time(200), Tock(10)),
+                ],
                 id="a sample taken at every event, readings among them",
             ),
             pytest.param(
                 lambda: given(CausesThenHolds(), ((100, (Tick(1),)),)),
-                3,
+                [Tick(1), Sample(time(100), Tick(1)), Doubled(1, 2)],
                 id="a result held from a later message of the event that caused it",
             ),
         ],
     )
     def it_gives_the_program_each_message_its_subscriptions_give(
-        self, given: Callable[[], Given], messages: int
+        self, given: Callable[[], list[object]], messages: list[object]
     ):
-        assert len(given()[0]) == messages
+        assert given() == messages
 
     def it_starts_a_sampled_taken_up_at_a_reading_having_seen_none(self):
-        messages, _ = given(TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER)
+        messages = given(TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER)
 
         # It holds the time at a tick only from a reading to its next message.
         # Taken up at the clock's first reading, it sees the next: a sample.
         # Taken up at the reading just before a tick, it gives nothing there.
-        assert [type(u.message) for u in messages] == [
-            *(Time, Time, Sample, Poke, Time),
-            *(Poke, Time, Poke, Time),
+        assert messages == [
+            *(time(0), time(100), Sample(time(100), Tick(7)), Poke(), time(100)),
+            *(Poke(), time(200), Poke(), time(200)),
         ]
