@@ -61,6 +61,7 @@ in their own homes, and a handoff file links to them and never copies them.
 - Finish with the checks your brief names, clean, on the files you touched.
 - Run builds and checks in the foreground. Never end your turn waiting on a
   background job, except a live session waiting on its postbox.
-- Scratch goes in `/trash/`.
+- Scratch goes in `/trash/bridge-NNN/`, by your unit's number. `/trash/NNN/` is
+  the Python plan's.
 - The brief (frontmatter inputs, Problem Statement) is the coordinator's; edit
   only your own sections, in place, in 60 lines or fewer.
