@@ -19,7 +19,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
 > in the Python, with the session `python-rationalize`
 > (`/python/.claude/rationalize.md`), and `/spec/` was rewritten on 2026-12-06 to
 > follow it. The Python is the reference (PYTHON_REFERENCE), and it is not
-> settled, so no claim below is revised to follow it yet (LEDGER_FOLLOWS). A
+> settled, so a claim below is revised to follow it only where the owner has
+> ruled: so far, that a machine's inputs are events (LEVEL_DROPPED). A
 > claim the Python contradicts carries a note that begins `// re-evaluate`,
 > saying what the Python holds in its place and whether the owner has ruled:
 > `grep -n '// re-evaluate' docs/dev/claims.kb/generalized-mvc.md`. The owner's
@@ -34,11 +35,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     systems, CLI, networking (think: Erlang's BEAM), and shaders if they prove
     feasible and wise
   - SHADERS?+ <- DOMAINS MAP_SHADER V0_EXISTENCE: shaders are in scope; both of
-    DOMAINS's conditions are met. Feasible: they are the level-only case
-    (MAP_SHADER). Wise: no claim here exists for their sake, so they cost the
-    design nothing, and V0_EXISTENCE asks for proof per attribute, not per
-    domain. Whether it is wise is the owner's to rule, and that ruling closes
-    this.
+    DOMAINS's conditions are met. Feasible: a shader is a machine stepped once
+    per frame (MAP_SHADER), a mapping tentative until one is built. Wise: no
+    claim here exists for their sake, so they cost the design nothing, and
+    V0_EXISTENCE asks for proof per attribute, not per domain. Whether it is
+    wise is the owner's to rule, and that ruling closes this.
   - V0_EXISTENCE!: at version zero, the attributes below need only proof of
     existence, not actual existence
   - FORMAL!: highly amenable to formal methods, and to informal reasoning
@@ -78,8 +79,9 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     that it contradicts is marked `// re-evaluate` and stands unrevised. The
     Python also holds choices of agents that the owner has not ruled on, which
     its plan lists under "For the owner", so a contradiction is a question for
-    the owner and no ruling. The claims are revised in one pass, when the
-    Python's session hands over.
+    the owner and no ruling. A claim the owner's ruling settles is revised at
+    once; the rest are revised in one pass, when the Python's session hands
+    over.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and
@@ -166,9 +168,9 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     story for' into two groups: 1) not built yet 2) missing support." Same
     session, same day.
   - TLA_MAP?+: init-fn and step-fn correspond directly to TLA+'s Init and Next
-- IO+ <- MACHINE: every input and output port is either edge or level --
-  ontology: edge, level, edge-input, level-input, edge-output, level-output,
-  port, view-fn, correlation-tag
+- IO+ <- MACHINE: every input port is an edge, and every output port is an edge
+  or a level -- ontology: edge, level, edge-input, edge-output, level-output,
+  port, view-fn, reading, correlation-tag
   - LEVEL_DROPPED!: "yes, it seems like we're dropping 'level' as a concept.
     we've generalized the same idea in our Sampled subscriptions, which the core
     tea system need not know about". The owner, to the coordinator on
@@ -179,46 +181,69 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       host hold no mention of it. -- certified(`grep -n -E 'Sampled|sampling'
       python/tea/machine.py python/tea/loop.py python/tea/pump.py
       python/tea/host.py`: no match, 2026-12-07)
+      - // one part of the core exists for sampling all the same: the host
+        reads each dense source (one with more readings than a program could
+        take) just before every event it gives (`Read`, `spec/README.md`, "The
+        host"). That is the agents' choice, unruled: the Python's plan lists it
+        for the owner (`python/.claude/rationalize.md`, "For the owner", 1).
     - LEVEL_OUTPUT_NAME? <- LEVEL_DROPPED: does the word go for outputs too? The
       ruling answered a question about level-inputs, and its words are wider:
       "'level' as a concept". A view and the subscriptions are still current
       values, functions of state, which this ledger calls level-outputs, and
       RECONCILIATION is written in that word. The owner saying whether they keep
       the name closes it.
-  - INIT_READS_WORLD! (todo): `init` should not have to guess: it should be
-    able to ask for the world data it needs. It is given the level-input, as
-    `update` and the views are, so it can start from what the world is.
-    - // re-evaluate: in the Python `init` takes nothing and gives only a state.
-      A program that acts at the start holds a `Started` event, which the owner
-      agreed differs from the `start` they rejected (2026-12-06).
-  - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_READS_WORLD: the three functions' signatures,
-    each fixed by the kinds of its ports:
-    - // re-evaluate: the Python's functions take no level-input, and
-      `subscriptions` is a fourth: IO's note.
-    - init-fn : (level-input) → (state, [edge-output]). Entering the first
-      state is a transition, and emits as any other may. It reads the world
-      as step-fn does, so it never guesses (INIT_READS_WORLD).
-    - step-fn : (state, edge-input, level-input) → (state, [edge-output]). Each
-      edge-input matters, in order, so each gets one call. An edge-output is an
+    - READINGS+ <- LEVEL_DROPPED PURE_STEP SPEC_D4: a value that is always
+      current (the time, a viewport's size, a gamepad's axes) reaches a machine
+      as events, its readings, given by a subscription the machine holds. A
+      subscription that samples hands a reading over in one message with the
+      event it was taken at, so `update` has the key-down and the time at it in
+      one call. A read that is an act (it can fail, takes time, or changes what
+      it reads: a file, an HTTP fetch, a draw of entropy) is a cause instead,
+      and its result is one more event. Sampling is a kind of subscription and
+      no kind of input, because it is not particular to time or to any source.
+      The owner, to `python-formalized-for-tea` on 2026-12-06: "there are in
+      general many events that *can* send edges much more quickly than we care
+      to process them, and so sampling is not particular to time". The
+      mechanism is the spec's: `spec/README.md`, "Events and sources" and
+      "Mealy machines and subscriptions".
+      - This answers the TEA spec's D4 (SPEC_D4) with the "something lighter"
+        than a read command: a sampled reading reaches `update` with its event,
+        where a read command's reply reaches it one message later.
+  - INIT_READS_WORLD!: `init` should not have to guess: it should be able to
+    ask for the world data it needs.
+    - INIT_AT_STARTED+ <- INIT_READS_WORLD READINGS: how `init` asks. It gives
+      only a first state, which reads nothing and causes nothing, and starting
+      is an event, `Started`. A program that needs the world to start holds a
+      subscription that gives it readings at that event, and starts from them
+      in `update`: `Sampled(Time, at=Started)` gives the time at the start
+      (`spec/README.md`, "A program"; no test holds it yet). The owner agreed
+      on 2026-12-06 that starting as an event differs from the `start` beside
+      `step` that they rejected.
+  - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_AT_STARTED
+    VIEW_IS_LEVEL_OUTPUT: a machine's functions' signatures, each fixed by the
+    kinds of its ports:
+    - init-fn : () → state. The first state reads nothing and emits nothing;
+      what a machine does at the start, it does at the started event
+      (INIT_AT_STARTED).
+    - step-fn : (state, edge-input) → (state, [edge-output]). Each edge-input
+      matters, in order, so each gets one call. An edge-output is an
       occurrence, so it belongs to the transition that emits it.
-    - view-fn : (state, level-input) → level-output, one view-fn per
-      level-output port. A level-output is a current value, so it is a function
-      of the current state and level-input, computable at any moment.
-  - EDGE_LEVEL+: an edge port carries occurrences that each matter, exactly once
-    and in order. A level port carries a current value, where intermediate
-    values may be skipped. Every input is an edge-input or a level-input; every
-    output is an edge-output or a level-output.
-    - // re-evaluate: in the Python every input is an edge, and outputs keep
-      both kinds. The owner, 2026-12-06: "there are in general many events that
-      *can* send edges much more quickly than we care to process them, and so
-      sampling is not particular to time".
-  - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit edge or level well?
-    Nothing has tried a port that fits neither well, such as pointer movement
-    or a stream with backpressure. Such a port written as a machine, with what
-    each encoding costs, would answer.
-  - SOURCE_PORTS <- EDGE_LEVEL: edge or level is a property of a port, not of a
-    physical source. One keyboard can feed an edge-input port (key-downs) and a
-    level-input port (which keys are held).
+    - view-fn : state → level-output, one view-fn per level-output port, the
+      subscriptions among them (VIEW_IS_LEVEL_OUTPUT). A level-output is a
+      current value, so it is a function of the current state, computable at
+      any moment.
+  - EDGE_LEVEL+ <- READINGS: an edge port carries occurrences that each matter,
+    exactly once and in order. A level port carries a current value, where
+    intermediate values may be skipped. Every input is an edge-input, a value
+    that is always current included (READINGS); every output is an edge-output
+    or a level-output.
+  - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit its kind well? Nothing
+    has tried one that fits poorly, such as pointer movement, a source denser
+    than a machine can take, or a stream with backpressure. Such a port written
+    as a machine, with what each encoding costs, would answer.
+  - SOURCE_PORTS <- READINGS: how a machine takes a source is its
+    subscription's choice, not the source's. One keyboard can be held both
+    ways: each of its key-downs, and which keys are held, read at each frame.
   - MVC_SPLIT+ <- DECODE_IN_PROGRAM: classical MVC's controller splits in two.
     Turning a device's raw input into an event any program could use (a
     key-down carrying its key) is an adapter's. Turning that event into the
@@ -268,18 +293,12 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     - // re-evaluate: in the Python an event is an instance of its own class,
       written in a trace under the class's bare name. The cost named here, a
       route for each reply, went with replies.
-  - LEVEL_INPUT_ENCODING+ <- EDGE_LEVEL REQ_RESP SPEC_D4: a value the machine
-    reads can reach it two ways. As a level-input it is sampled atomically with
-    the step-fn call, so step-fn has it in the same call as the edge-input that
-    needs it. As an edge round trip (REQ_RESP) it arrives one edge-input later,
-    and the machine holds state while it waits. Use a level-input where a
-    current value always exists and is cheap to sample (current time, dt,
-    gamepad axes, viewport size). Use the round trip where the read is an act:
-    it can fail, takes time, or changes what it reads (a file, an HTTP fetch, a
-    draw of entropy). Both encodings are recorded for replay, so replay does not
-    choose between them.
-    - // re-evaluate: the Python uses neither encoding for the time: a
-      subscription samples it (IO's note).
+  - ~~LEVEL_INPUT_ENCODING~~ <- REQ_RESP SPEC_D4: replaced by READINGS under
+    LEVEL_DROPPED, 2026-12-07. It held a current value as a level-input,
+    sampled atomically with each step-fn call, beside the edge round trip for a
+    read that is an act. A sampled reading keeps what the level-input gave,
+    the value in the same call as the event that needs it, and puts the
+    sampling in a subscription, where its settings are the program's to state.
   - OFFERS+ <- DATA_PORTS EDGE_LEVEL: a machine may expose a level-output port
     named `offers`, listing the edge-inputs it accepts in its current state.
     step-fn stays total (PURE_STEP), and the runtime drops an edge-input that is
@@ -307,10 +326,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     another member is appended to that member's mailbox; any other leaves the
     group tagged with its route.
   - LOCKSTEP+: a group of machines advances together on a shared tick.
-    Level-output-to-level-input wiring takes effect within the same tick, along
-    a graph with no cycles; any cycle passes through state and is delayed one
-    tick (Lustre's pre). The wiring is fixed when the group is built; things
-    that come and go, such as a game's entities, are data in state.
+    Wiring one member's output to another's input takes effect within the same
+    tick, along a graph with no cycles; any cycle passes through state and is
+    delayed one tick (Lustre's pre). The wiring is fixed when the group is
+    built; things that come and go, such as a game's entities, are data in
+    state.
   - CLOSURE <- INTERLEAVED LOCKSTEP SCHEDULE: a group is a machine, under either
     operator, which is what lets the design apply to any subsystem. A lockstep
     group is one whose state is its members' states and whose step-fn runs each
@@ -380,59 +400,66 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     process's init/1 re-creates its monitors, timers and registrations, and no
     message is resent. Kubernetes chose level-triggered reconciliation for the
     same reason.
-- MAPPINGS <- IO COMPOSE: the four port kinds and two compositions applied to
-  each intended domain
-  - // re-evaluate: each mapping below names level-inputs, and is re-read once
-    IO is.
-  - DOMAIN_MODELING?+ <- EDGE_LEVEL LOCKSTEP INTERLEAVED: the modeling choices
-    that the mappings below make, each tentative until a machine in its domain
-    is built:
+- MAPPINGS <- IO COMPOSE: the three port kinds, readings, and the two
+  compositions applied to each intended domain
+  - DOMAIN_MODELING?+ <- EDGE_LEVEL READINGS LOCKSTEP INTERLEAVED: the modeling
+    choices that the mappings below make, each tentative until a machine in its
+    domain is built:
     - A fixed-timestep simulation tick is an edge-input, since each tick
-      matters, in order. dt and the render time are level-inputs.
+      matters, in order. dt is a reading taken at each tick, and the render
+      time one taken at each frame, so rendering between ticks is a step at
+      each frame.
     - 3D programming maps as games do.
     - A CLI's argv is one occurrence of an edge-input. Its environment variables
-      and tty size are level-inputs.
-    - A BEAM process's reads of ETS and persistent_term are level-inputs.
+      and tty size are readings.
+    - A BEAM process's reads of ETS and persistent_term are readings, taken at
+      the message that needs them.
+    - A shader's frame is its one edge-input, and its uniforms are readings
+      taken at each frame and kept in state.
     - Lockstep fits games, embedded systems and shaders. Interleaved fits UI and
       networking.
-  - MAP_UI <- EDGE_LEVEL: edge-inputs: clicks, keys, HTTP replies. Level-inputs:
-    viewport size, current time. Edge-outputs: HTTP requests, navigation.
-    Level-outputs: DOM, timer subscriptions.
+  - MAP_UI <- EDGE_LEVEL READINGS: edge-inputs: clicks, keys, HTTP replies.
+    Readings: viewport size, current time. Edge-outputs: HTTP requests,
+    navigation. Level-outputs: DOM, timer subscriptions.
   - MAP_GAME <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: key presses, packets,
-    ticks. Level-inputs: gamepad axes, dt. Edge-outputs: one-shot sounds,
-    network sends, saves. Level-outputs: draw list or scene graph and audio mix,
-    interpolated at α (the fraction of the way between ticks). 3D programming
-    takes the same mapping.
-  - MAP_SHADER <- EDGE_LEVEL SHAPE: shaders are the level-only special case. A
-    fragment shader is a pure view-fn over uniforms and varyings; a
-    compute-shader ping-pong is a step-fn with no edge-inputs.
-  - SHADER_PARALLEL <- MAP_SHADER: having no edge ports removes ordering
-    constraints at the shader's I/O boundary. The parallelism itself comes from
-    a level-output computed independently per element.
-  - MAP_EMBEDDED <- EDGE_LEVEL: edge-inputs: interrupts, UART receive.
-    Level-inputs: GPIO and ADC readings. Edge-outputs: UART transmit, flash
+    ticks, frames. Readings: gamepad axes, dt, the render time. Edge-outputs:
+    one-shot sounds, network sends, saves. Level-outputs: draw list or scene
+    graph and audio mix, interpolated at α (the fraction of the way between
+    ticks, kept in state from the render time). 3D programming takes the same
+    mapping.
+  - MAP_SHADER <- EDGE_LEVEL SHAPE DOMAIN_MODELING: a shader is a machine
+    stepped once per frame. A fragment shader is a pure view-fn over a state
+    that holds its uniforms, and its varyings name the element of the view
+    being computed; a compute-shader ping-pong is a step-fn at each frame.
+  - SHADER_PARALLEL <- MAP_SHADER: a shader's one edge-input, the frame, orders
+    frames and nothing within one, so no ordering constraint reaches its
+    elements. The parallelism itself comes from a level-output computed
+    independently per element.
+  - MAP_EMBEDDED <- EDGE_LEVEL READINGS: edge-inputs: interrupts, UART receive.
+    Readings: GPIO pins and ADC values, taken at the events that need them, as
+    an oscilloscope samples at its trigger. Edge-outputs: UART transmit, flash
     writes. Level-outputs: pin levels, PWM duty cycle.
   - MAP_CLI <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: argv (one occurrence),
-    stdin lines, signals. Level-inputs: environment variables, tty size.
+    stdin lines, signals. Readings: environment variables, tty size.
     Edge-outputs: stdout lines, file writes, exit code. Level-outputs: TUI
     screen, progress bar. Plain stdout is an edge-output; a TUI screen is a
     level-output.
   - MAP_BEAM <- EDGE_LEVEL MEMBERSHIP DOMAIN_MODELING: edge-inputs: messages,
-    timeouts, DOWN notices. Level-inputs: reads of ETS and persistent_term, made
-    inline inside callbacks, so a trace of messages cannot replay them.
-    Edge-outputs: sends, and the spawn of a one-shot task. Level-outputs: timer
-    and pubsub interest, and a supervisor's child specs.
+    timeouts, DOWN notices. Readings: ETS and persistent_term, which BEAM reads
+    inline inside callbacks, so a trace of messages cannot replay them; here
+    each is an event, which a trace records. Edge-outputs: sends, and the spawn
+    of a one-shot task. Level-outputs: timer and pubsub interest, and a
+    supervisor's child specs.
 - TEA_RELATION <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
-  - // re-evaluate: TEA_GAP, TEA_SUBSUMED and D4_IS_LEVEL_INPUT turn on
-    level-inputs, which the Python has dropped (IO's note).
   - TEA_VOCAB <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
     update function is step-fn, Model is state, Msg is edge-input, Cmd is
     edge-output, and view and subscriptions are level-outputs.
-  - TEA_GAP?+: TEA has no level-inputs. Values like window size and current time
-    arrive as messages, from subscriptions or tasks.
-  - TEA_SUBSUMED <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_GAP: TEA is the
-    edge-input-only special case of this design: one machine whose view and
-    subscriptions are level-outputs.
+  - TEA_INPUTS?+: every value a TEA program reads arrives as a message, from a
+    subscription or a task: window size and current time among them.
+  - TEA_SUBSUMED <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_INPUTS READINGS: TEA is the
+    one-machine special case of this design: a machine whose inputs are
+    messages, as every machine's are here, and whose view and subscriptions
+    are level-outputs.
   - TEA_TREE <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
     map and batch over commands and subscriptions, is composition inside one
     machine: the parent's step-fn calls the child's, and there is one queue. It
@@ -448,13 +475,9 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     to an author and no rule of the design. It is worth recording, and this
     claim is its record: it outlives any example that shows it. A guide for
     authors, when there is one, takes it from here.
-  - D4_IS_LEVEL_INPUT <- TEA_GAP LEVEL_INPUT_ENCODING SPEC_D4: the TEA spec's
-    open question D4 (is a synchronous read like the clock a command with a
-    reply, or something lighter) is this design's choice between a level-input
-    and an edge round trip. Its spikes recommend the read command, the edge
-    round trip, on evidence they call thin, and record its cost: the value
-    reaches `update` one message later. A level-input is the "something
-    lighter", and under LEVEL_INPUT_ENCODING the clock is one.
+  - ~~D4_IS_LEVEL_INPUT~~ <- SPEC_D4: replaced by READINGS, 2026-12-07, which
+    answers the TEA spec's D4 with a sampled reading where this claim had a
+    level-input.
   - ~~CLOCK_LEVEL_INPUT~~ <- D4_IS_LEVEL_INPUT: reversed by LEVEL_DROPPED on
     2026-12-07: the clock is read by a `Sampled` subscription. The owner's
     ruling of 2026-12-04 held the clock as a level-input preferable to a tick
@@ -479,10 +502,6 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       and it can starve a level-output under a flood of edge-inputs.
       - // re-evaluate: the Python has no replies. What it keeps of this rule is
         unchecked.
-    - ATOMIC_LEVEL_INPUT <- SHAPE CHECK_BY_REPLAY: each step-fn call sees one
-      atomic level-input, since it is one argument of the call, and the
-      replay-trace records it, since replay has to supply it again
-      - // re-evaluate: the Python has no level-input (IO's note).
     - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs execute in the
       order emitted, at most once. An edge-output carrying a correlation-tag
       gets its outcome back as an edge-input, failure included; a
@@ -523,19 +542,20 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       nothing new, or by a runtime guarantee that every tagged edge-output gets
       an outcome, which EDGE_OUTPUT_ORDER states and no interpreter that hangs
       can honor?
-    - CONVERGE <- EDGE_LEVEL SHAPE RECONCILE LEVEL_IDENTITY: level-outputs
-      converge to view-fn applied to the current state and level-input, and
-      intermediate values may be skipped. A level-output can change with the
-      level-input alone, as time-interpolated rendering does. Convergence is
+    - CONVERGE <- EDGE_LEVEL SHAPE RECONCILE LEVEL_IDENTITY READINGS:
+      level-outputs converge to view-fn applied to the current state, and
+      intermediate values may be skipped. A level-output changes only with
+      state, so one that moves with time, as time-interpolated rendering does,
+      holds the time in state, a reading taken at each frame. Convergence is
       judged by LEVEL_IDENTITY.
     - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
     - RULE_HOMES?+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump,
       or by a machine that wraps the machines it serves. The pump keeps SERIAL,
-      NESTED_REPLY, FAIL_POLICY, the sampling of ATOMIC_LEVEL_INPUT and the
-      at-most-once of EDGE_OUTPUT_ORDER. A wrapping machine keeps its rules
-      inside its own step-fn, where MACHINE_CONF checks them by exact replay and
-      a proof can cover every machine it wraps:
+      NESTED_REPLY, FAIL_POLICY and the at-most-once of EDGE_OUTPUT_ORDER. A
+      wrapping machine keeps its rules inside its own step-fn, where
+      MACHINE_CONF checks them by exact replay and a proof can cover every
+      machine it wraps:
       - The loop of `spec/README.md` wraps one program. It keeps
         correlation-tags, the order of EDGE_OUTPUT_ORDER and LATE_REPLY's drop
         of a reply nobody is owed, each proved for every program (TEA_PROGRAM).
@@ -547,11 +567,10 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
   - CONFORMANCE+ <- CONTRACT: how an implementation is checked against the rules
     -- ontology: reference-machine, trace-suite
     - REPLAY_TRACE+ <- DATA_PORTS CHECK_BY_REPLAY: a replay-trace is a
-      language-neutral JSON sequence of (edge-input, level-input, [edge-output],
-      level-output) records, one per tick; a tick with no edge-input calls no
-      step-fn. A level-output is recorded as its value, or as its hash where
-      size demands. DATA_PORTS makes every one of these values hashable and
-      serializable.
+      language-neutral JSON sequence of (edge-input, [edge-output],
+      level-output) records, one per edge-input. A level-output is recorded as
+      its value, or as its hash where size demands. DATA_PORTS makes every one
+      of these values hashable and serializable.
       - // re-evaluate: in the Python a trace is the records of a monitor on a
         machine, `Record(monitor, function, arguments, result)` as JSON lines,
         and a monitor writes no state. The owner asked for monitors on
@@ -567,8 +586,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
-      SERIAL, NESTED_REPLY, ATOMIC_LEVEL_INPUT, EDGE_OUTPUT_ORDER, FAIL_POLICY,
-      LATE_REPLY, CONVERGE and NO_REPLAY
+      SERIAL, NESTED_REPLY, EDGE_OUTPUT_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE
+      and NO_REPLAY
     - FLOAT_REPLAY <- MACHINE_CONF: floating point that differs across platforms
       breaks bit-exact replay, and exact comparison admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
@@ -577,18 +596,22 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       side, meaning replay-traces and conformance.
     - PROGRAM_FRACTIONS? <- WHOLE_NUMBERS: may an end-user's program carry a
       fraction? The owner left it undetermined; their ruling closes it.
-    - TRACE_SIZE+: high-rate level-inputs bloat replay-traces. Record a
-      level-input only when step-fn or view-fn reads it, which requires an
-      instrumented accessor for level-inputs.
+    - TRACE_SIZE <- REPLAY_TRACE READINGS: a replay-trace records the
+      edge-inputs a machine is given, and a reading reaches a machine only as
+      one, so a source with more readings than a machine could take costs a
+      trace only the readings the machine's subscriptions hand it: one per
+      key-down, for the time at each key-down. Replay needs no accessor that
+      watches what a function reads.
   - PORTING <- CONTRACT: what a conforming runtime needs from a host language
     - C_BINDING+: in C, state is a struct and step-fn takes a pointer to it.
       Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
       and edge-outputs are tagged unions. The tagged unions are the type-safety
       loss PORTABLE allows.
-    - CHECKED_MEMBERS! <- PORTABLE: routes as strings and the level-input as a
-      raw dict are good enough for the spec. An end-user wants members a type
-      checker can check: a binding gives a program's author a checked type per
-      kind of message, and the route as a string exists only on the wire.
+    - CHECKED_MEMBERS! <- PORTABLE: routes as strings are good enough for the
+      spec. An end-user wants members a type checker can check: a binding gives
+      a program's author a checked type per kind of message, and the route as a
+      string exists only on the wire. (The level-input as a raw dict, which
+      this ruling also allowed, went with LEVEL_DROPPED.)
     - LINEAR: a step-fn that mutates state in place is still a function from old
       state to new, provided nothing keeps a reference to the old one
     - BOUNDED_OUTPUT <- C_BINDING: a cap on edge-outputs per step-fn call means
@@ -615,12 +638,14 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
     delayed one tick" hold by construction.
   - EDGE_AS_OPTION <- LOCKSTEP EDGE_LEVEL KERNEL_TYPES KERNEL_ABSENT: in
-    lockstep every port has a value on every tick, so an edge port is a sum
-    type, absent or present on each tick, and a level port is a plain value.
-    Machines are then terms over sums and products, with no new kernel
-    constructor. The kernel's background already builds zero-or-many outputs
-    this way. One occurrence per tick is what a sum carries; several need a list
-    type, which the finite kernel lacks (FINITE_GAP).
+    lockstep every port has a value on every tick, so an edge port, every input
+    among them, is a sum type, absent or present on each tick, and a
+    level-output is a plain value. Machines are then terms over sums and
+    products, with no new kernel constructor. The kernel's background already
+    builds zero-or-many outputs this way. One occurrence per tick is what a sum
+    carries; several need a list type, which the finite kernel lacks
+    (FINITE_GAP). Sampling adds no port: a subscription that samples is itself
+    a mealy machine (`python/tea/sampling.py`).
   - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
     unbounded state (pending requests, strings, maps) get what the kernel gives
     a finite one? The record carries any state type, and trace equivalence, the
@@ -820,11 +845,10 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
     demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
     Elm's version in size and in replay fidelity. TEA_SUBSUMED alone does not
-    demonstrate it, because this design pays two costs TEA does not:
-    level-inputs need TRACE_SIZE's instrumented accessor, where TEA's
-    all-messages rule makes replay trivial, and the view names its edge-inputs
-    as data (DATA_PORTS), where Elm's Html holds functions. The size comparison
-    counts both.
+    demonstrate it, because this design pays a cost TEA does not: the view
+    names its edge-inputs as data (DATA_PORTS), where Elm's Html holds
+    functions. The size comparison counts it. Replay is as plain as TEA's,
+    since every input is a message in both (TRACE_SIZE).
   - FORMAL_PROOF?+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES
     V0_PLAN: the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
