@@ -85,7 +85,7 @@ def decode(data: object, known: Vocabulary) -> object:
         if name not in known:
             raise ValueError(
                 f"a trace holds {name}, which is not a known class: "
-                "add the module that defines it to the vocabulary"
+                + "add the module that defines it to the vocabulary"
             )
         assert is_mapping(values), data
         return known[name](**{f: decode(v, known) for f, v in values.items()})
