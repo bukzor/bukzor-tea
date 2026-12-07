@@ -6,7 +6,7 @@ what a program is written with and defines nothing: `from tea import tea`, then
 `tea.Machine`. A browser host's events are the exception:
 `from tea import browser`. A host, a test or a tool imports what only it uses
 from that thing's own module: `from tea.pump import Pump`. Each module's test is
-beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
+beside it: `x_test.py` for `x.py`. The modules, in this order:
 
 - `tea/machine.py`: the two kinds of machine. A tea machine, `Machine`, the
   one shape of a program and of its stateful parts; a mealy machine, `Mealy`,

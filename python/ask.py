@@ -38,6 +38,8 @@ class Double:
 
 @dataclass(frozen=True)
 class Log:
+    """A note of `n`, caused at each ask."""
+
     n: int
 
 
