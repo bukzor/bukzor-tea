@@ -3,11 +3,30 @@ managed-by: Skill(llm-subtask)
 status: in-progress
 ---
 
-> In progress, by the session `design-scorer`: the plan is
-> [`measure/.claude/good-enough.md`][plan-scorer], the model
-> [`measure/README.md`][model].
+> **Good enough to use**, 2026-12-07, by the session `design-scorer`
+> (`measure/`, the model in [`measure/README.md`][model]; the plan's record is
+> `git log -- measure/.claude/`). Items 1-6 below hold: `score`, `compare` with
+> its flag, names by scope, the properties as tests, 4 of 5 labelled pairs
+> ranked rightly, 0.7 s for all of `calibrate`, standard library only.
+>
+> What the sprint settled, as drafts in the README: a part is a function or
+> method; a component (statements sharing no data) scores its paths, each
+> weighted by what it gives; a part adds what it names directly, never
+> transitively. The output is the rows, heaviest first, and a total.
+>
+> Next, by increments, each kept if `calibrate` does not fall:
+>
+> - [ ] For the owner: pair 022 (`measure/scorer/pairs.tsv`) is ranked the
+>       other way; its words judge the formalism. Simpler, or not a pair?
+> - [ ] For the owner: test support inside the package (`tea/testing.py`,
+>       `tea/fixtures.py`) is scored as parts. Excluded, or scored apart?
+> - [ ] A second body of code with judgments on record: five pairs of one
+>       hand are few.
+> - [ ] The wiring term against a declared layering, once the layering
+>       sprint says what one is. Meanwhile `names` counts direct edges.
+> - [ ] Rung 2: widths from annotations. A part's interface cost would then
+>       be what it names, weighed by width.
 
-[plan-scorer]: ../../measure/.claude/good-enough.md
 [model]: ../../measure/README.md
 
 # Brief: a scorer for what a reader must resolve, per part

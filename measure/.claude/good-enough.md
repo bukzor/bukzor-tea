@@ -1,9 +1,12 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 ---
 
 # Plan: the scorer, good enough to use
+
+**Closed** 2026-12-07: commits 9c3ee44 to the close commit, `git log -- measure/`.
+The handoff files are in that history (`git log -- measure/.claude/good-enough.kb/`).
 
 > [!DRAFT] agent-authored 2026-12-07 by the session `design-scorer`, which
 > runs it; vetoable. The owner, 2026-12-07: "the acceptance criteria are
