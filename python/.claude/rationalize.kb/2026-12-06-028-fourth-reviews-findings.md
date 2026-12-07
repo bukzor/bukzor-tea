@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -99,7 +99,7 @@ excepted); `spec/**`.
       fixtures to a module of their own.
 - [x] Commit 3: words (findings 6 to 9).
 - [x] Commit 4: twin tests (mutant first), one run loop, one Python version.
-- [ ] The record, `status: done`.
+- [x] The record, `status: done`.
 
 ## Decisions
 
@@ -125,7 +125,6 @@ excepted); `spec/**`.
 - The premise tests need test hosts of other kinds, so `Host` is no longer
   `@final`, and `HostClass`, a generic callable protocol, types a class of
   host for both runs.
-
 - Finding 4: two modules, not one: `tea/testing.py` (the test host, running
   a script on it both ways, `records`, and a subscription's `gives`) and
   `tea/fixtures.py` (shared events and machines). `UntilPoked`, used only by
@@ -133,10 +132,8 @@ excepted); `spec/**`.
   their scripts, host modules and vocabularies; those moved into
   `traces.py`, which the tests now import. The mealy `given` became `gives`
   here, as it now shares a module with the other `given` (finding 9).
-
 - Finding 9's `held` (a message, in `loop.py`) became `matched`; the pump's
   `held` (subscriptions) kept its name.
-
 - Finding 10: eight mutants (`trash/028/mutants/run.sh`) of the trace
   writer, reader, monitor, wire and the asker; every one the twins caught,
   `traces_test.py` caught. So both twins are gone. `run` takes a `perform`,
@@ -155,3 +152,13 @@ excepted); `spec/**`.
   round-trip, its assertion, and a program's reach to it.
 
 ## Final report
+
+Four commits, each passing the checks (pyright 0, ruff clean, pytest: 38
+passed before, 42 after commit 1, 40 after commit 4). Deviations: finding 1
+fixed in the pump, not by a premise or a refusal; finding 3 not made a
+premise (not needed), the spec saying instead that a program may cause
+`Read`; finding 4 as two modules, and `traces.py` given the scripts it took
+from tests; the mealy `given` renamed early. The wire did not change; the
+traces regenerated identical in every commit. For the formalizer, the
+relation now has three premises, each with a test that the runs differ
+without it.
