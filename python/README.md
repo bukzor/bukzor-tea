@@ -63,6 +63,11 @@ of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
     host = Host(ask.Asker(), ASKER_PERFORMER, world)
     host.give(ask.Ask(5))
 
+A program that samples a dense source, as the canvas samples `tea.Time`, is
+given a reading only if the world reads that source: add a sync module of
+`Read` that returns its present reading, `+ SyncPerformer(Read, read)`.
+Without one the host passes the checker and the program is given no sample.
+
 Events reach it by `host.give(*events)`: the world's, given by whoever owns the
 host, and each module's, through the `give` it is handed with its cause. A test
 does it through a script: `run(program, script, performer)` in
