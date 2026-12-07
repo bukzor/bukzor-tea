@@ -1,4 +1,5 @@
-"""What every host offers: the world's time, and reading it.
+"""What every host offers: the program's start, the world's time, and reading
+it.
 
 Each arena's host offers its own events beside these (`browser.py`).
 """
@@ -9,6 +10,13 @@ from typing import NewType
 from .machine import Source
 
 Instant = NewType("Instant", int)  # a point in time, in whole ms
+
+
+@dataclass(frozen=True)
+class Started:
+    """The program started. Its host gives it once, first, if the program holds
+    it.
+    """
 
 
 @dataclass(frozen=True)

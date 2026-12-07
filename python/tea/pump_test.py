@@ -1,10 +1,10 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import final, override
+from typing import Literal, final, override
 
 import pytest
 
-from .host import Instant, Read, Time
+from .host import Instant, Read, Started, Time
 from .machine import Each, Machine, Next, Source, Subscription
 from .machine_test import Poke, Tick
 from .monitor import Monitor, Record, monitoring
@@ -23,7 +23,7 @@ class Host[State, Message, View, Caused]:
     """A test host, made of modules, and knowing no program. Its sources run only
     while the program holds their classes, as a page's keyboard listener would.
     A module is caused to do something, and gives what follows as events of its
-    own classes.
+    own classes. It begins by giving `Started`, as a source gives any event.
 
     Its clock, the world's, is a dense source: it gives its reading just before
     each event any source gives, whether or not the program holds either, and
@@ -47,6 +47,7 @@ class Host[State, Message, View, Caused]:
             reconcile_view=self.drawn.append,
         )
         self.pump.drain()
+        self.happen(Started())
 
     def interpret(self, caused: Caused | Read) -> None:
         match caused:
@@ -117,29 +118,46 @@ class Switch(Machine[bool, Poke | Tick, bool]):
         return on
 
 
+type Doubling = Literal["unstarted", "started"] | int
+"""Not yet started; started, and waiting; or the first doubled."""
+
+
 @dataclass(frozen=True)
-class FirstDoubled(Machine[int | None, Doubled, int | None, Double]):
-    """It causes each of `ns` to be doubled at the start, and keeps the first
-    doubled. It holds `Doubled` only until then.
+class FirstDoubled(Machine[Doubling, Started | Doubled, int | None, Double]):
+    """At the start it causes each of `ns` to be doubled, and keeps the first
+    doubled. It holds the start until then, and `Doubled` from then until it
+    has one. Its view is the first doubled, once it has one.
     """
 
     ns: tuple[int, ...]
 
     @override
-    def init(self) -> Next[int | None, Double]:
-        return None, tuple(Double(n) for n in self.ns)
+    def init(self) -> Next[Doubling, Double]:
+        return "unstarted", ()
 
     @override
-    def update(self, state: int | None, message: Doubled) -> Next[int | None, Double]:
-        return message.doubled, ()
+    def update(
+        self, state: Doubling, message: Started | Doubled
+    ) -> Next[Doubling, Double]:
+        match message:
+            case Started():
+                return "started", tuple(Double(n) for n in self.ns)
+            case Doubled(_, doubled):
+                return doubled, ()
 
     @override
-    def subscriptions(self, state: int | None) -> Sequence[Each[Doubled]]:
-        return (Each(Doubled),) if state is None else ()
+    def subscriptions(self, state: Doubling) -> Sequence[Each[Started | Doubled]]:
+        match state:
+            case "unstarted":
+                return (Each(Started),)
+            case "started":
+                return (Each(Doubled),)
+            case _:
+                return ()
 
     @override
-    def view(self, state: int | None) -> int | None:
-        return state
+    def view(self, state: Doubling) -> int | None:
+        return None if isinstance(state, str) else state
 
 
 type PokedMessage = Sample[Time, Tick] | Sample[Time, Poke] | Poke

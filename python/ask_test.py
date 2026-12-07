@@ -17,7 +17,7 @@ def asks(caused: ask.Caused, give: Give) -> None:
             pass
 
 
-ASKS = (None, ask.Ask(5), ask.Doubled(5, 10))
+ASKS = (None, tea.Started(), ask.Ask(5), ask.Doubled(5, 10))
 
 ASKER_KNOWN = vocabulary(ask, tea)
 """What a trace of the asker may hold: the dataclasses of these modules."""

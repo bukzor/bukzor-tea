@@ -41,7 +41,7 @@ class Log:
     n: int
 
 
-type Message = Ask | Doubled
+type Message = tea.Started | Ask | Doubled
 type Caused = Hello | Double | Log
 
 
@@ -54,11 +54,13 @@ class View:
 class Asker(tea.Machine[int, Message, View, Caused]):
     @override
     def init(self) -> tea.Next[int, Caused]:
-        return 0, (Hello(),)
+        return 0, ()
 
     @override
     def update(self, total: int, message: Message) -> tea.Next[int, Caused]:
         match message:
+            case tea.Started():
+                return total, (Hello(),)
             case Ask(n):
                 return total, (Double(n), Log(n))
             case Doubled(_, doubled):
@@ -66,7 +68,7 @@ class Asker(tea.Machine[int, Message, View, Caused]):
 
     @override
     def subscriptions(self, total: int) -> Sequence[tea.Each[Message]]:
-        return (tea.Each(Ask), tea.Each(Doubled))
+        return (tea.Each(tea.Started), tea.Each(Ask), tea.Each(Doubled))
 
     @override
     def view(self, total: int) -> View:
