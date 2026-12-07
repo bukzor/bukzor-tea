@@ -105,7 +105,7 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 - [ ] The formal account of the Python as it stands, by two agents in
       differing roles (below), at once and blind to each other:
       [from the code][w9c] and [from the intent][w9i]. Then a third
-      reconciles them into `../formalization.md`.
+      [reconciles them][w9r] into `../formalization.md`.
 - [ ] Then, each from that account: whether an event's place is held beside
       it (the ledger's PLACE_BESIDE), decided before anything is ported; the
       ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
@@ -169,3 +169,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w8p]: kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md
 [w9c]: kernel-to-tea-bridge.kb/2026-12-07-018-the-python-formalized-from-its-code.md
 [w9i]: kernel-to-tea-bridge.kb/2026-12-07-019-the-design-formalized-from-its-intent.md
+[w9r]: kernel-to-tea-bridge.kb/2026-12-07-020-the-two-accounts-reconciled.md
