@@ -9,7 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import ask
+import book
 import canvas
+import counter
+import web
 from tea import browser, par, tea
 from tea.host import NOBODY, Give, Performer
 from tea.machine import Machine
@@ -108,6 +111,21 @@ CANVAS_KNOWN = vocabulary(canvas, browser, tea, par)
 """What a trace of the canvas may hold: the dataclasses of these modules."""
 
 
+BOOK_PERFORMER = Performer(
+    web.Get, web.answering({book.URL: "Public Opinion, by Walter Lippmann."})
+)
+"""The book's host module: a table that holds its text."""
+
+CLICKED_UP_UP_DOWN: Script = (
+    (0, (counter.Increment(), counter.Increment())),
+    (100, (counter.Decrement(),)),
+)
+"""Two clicks of "+", together, then one of "-"."""
+
+COUNTER_AND_BOOK_KNOWN = vocabulary(counter, book, web, tea, par)
+"""What a trace of the counter beside the book may hold."""
+
+
 TRACES = (
     traced(
         "ask/traces/asked-twice.jsonl",
@@ -138,6 +156,14 @@ TRACES = (
         canvas.CANVAS,
         KEY_AND_FRAME_TOGETHER,
         CANVAS_KNOWN,
+    ),
+    traced(
+        "counter-and-book/traces/clicked-up-up-down.jsonl",
+        "counter-and-book",
+        tea.Par(counter.Counter(), book.Book()),
+        CLICKED_UP_UP_DOWN,
+        COUNTER_AND_BOOK_KNOWN,
+        BOOK_PERFORMER,
     ),
 )
 

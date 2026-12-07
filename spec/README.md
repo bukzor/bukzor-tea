@@ -5,6 +5,7 @@ order a reader needs its terms, and names the file that holds each. A
 formalization or another binding starts here and checks against the Python. Two
 programs are carried the whole way: [the asker][ask], which causes events that
 have results, and [the pausable canvas][canvas], which reads the time.
+Elm's counter and HTTP example, side by side, have one trace: `counter-and-book/traces/`.
 
 ## Events and sources
 
