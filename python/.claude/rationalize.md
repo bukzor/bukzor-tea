@@ -262,6 +262,9 @@ Sensatim, except where quoted.
   module: "yes." Reading before every event: "Sure. I wonder how much work it
   would take to get these to be lazily evaluated, called upon need. But if
   it's going to cause complication and churn, save it for later."
+- Then: "tell me: how come a reader isn't a 'performer of a read' ?" The
+  coordinator withdrew its recommendation of a second kind: a reader is a
+  performer that gives before it returns (unit 034, amended; vetoable).
 
 ## For the owner
 

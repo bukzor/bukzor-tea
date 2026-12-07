@@ -50,6 +50,34 @@ has a reader for, whoever holds what. The host knows nothing of any kind of
 subscription. Say in the reader's docstring and the spec why it is a kind of
 its own: its answer is needed at once, and no performer's is.
 
+**Amended 2026-12-06 23:20, while you run.** The owner, after ruling "yes"
+to a reader: "tell me: how come a reader isn't a 'performer of a read' ?" The
+coordinator's answer: it can be, and the recommendation the owner ruled on
+was wrong. The claim "a reader cannot fold" was true when the pump needed a
+reading within an event's turn and popped it back off the queue's tail. Here
+the host needs it at give time, before the event is appended, and a
+performer that gives before it returns puts the reading in the queue ahead
+of the event, as an event that takes its own turn. The owner earlier, of the
+same idea: "What's wrong with 'a call disguised as a cause'? The intent is
+to cause a call."
+
+So, in place of the paragraph above that begins "So: a host is made of
+performers and readers":
+
+- Prefer: one kind of module. Before every event that passes `give`, the
+  host causes a reading of each dense source, and that source's module is a
+  performer of that cause. What separates it from other performers is one
+  clause of contract, not a kind: it gives its reading before it returns.
+  State the clause in the cause's docstring and the spec, and have the host
+  check it where it performs the cause (a reading was given), popping
+  nothing.
+- How the host knows which sources to read is yours to settle, without the
+  host naming any source or knowing any kind of subscription: say what you
+  chose and what it costs an arena's author.
+- Fall back to a reader as a kind of its own (the owner's "yes" covers it)
+  only if something beyond that one clause separates them. If so, say
+  exactly what, under Decisions, with the case that shows it.
+
 Do not build lazy reading. In your Final report, say in a few lines what it
 would take and where the complication is, in two grades: reading only the
 dense sources a held subscription names (the thinning the lemma licenses),
