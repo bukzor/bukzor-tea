@@ -163,8 +163,8 @@ looked at the whole.
 - [ ] [033](rationalize.kb/2026-12-06-033-held-is-one-rule.md): "held" is one
       rule (`match` goes), and the review's smaller findings.
 - [ ] [034](rationalize.kb/2026-12-06-034-the-host-does-the-sampling.md): the
-      host does the sampling. Held for the owner: it brings back a reader as
-      a second kind of module.
+      host does the sampling, with a reader as a second kind of module (the
+      owner: "yes"). After 033.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
@@ -257,6 +257,10 @@ Sensatim, except where quoted.
   problems to try to put it in now, so let's just save it as a future
   improvement." And of unit 031, edges only with one kind of module: "Sounds
   good. Let's go."
+- Of the fifth review's fix for sampling. A reader as a second kind of
+  module: "yes." Reading before every event: "Sure. I wonder how much work it
+  would take to get these to be lazily evaluated, called upon need. But if
+  it's going to cause complication and churn, save it for later."
 
 ## For the owner
 

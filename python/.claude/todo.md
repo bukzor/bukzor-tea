@@ -19,3 +19,7 @@ Please read and consider slotting them.
       wrong the first time, as `Read`:
       `rationalize.kb/2026-12-06-030-two-endpoints-probed.md`, "`Read` before
       024".
+- [ ] Dense sources read lazily, "called upon need" (the owner, 2026-12-06;
+      "if it's going to cause complication and churn, save it for later").
+      Unit 034's Final report says what each grade of it would take; the
+      full form looks like the item above.

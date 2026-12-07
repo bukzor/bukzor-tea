@@ -3,7 +3,6 @@ managed-by: Skill(llm-subtask)
 status: open
 blocked-by:
   - python/.claude/rationalize.kb/2026-12-06-033-held-is-one-rule.md # same files
-  - the owner's ruling: a second kind of module, and gated or ungated
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings, the last block especially
@@ -36,10 +35,32 @@ one `give`. The review's probe (`trash/032/sampler/`) puts the sampling
 there, with each dense source handed to the host as a function that reads
 it.
 
-TO BE COMPLETED from the owner's ruling before launch: whether a reader is
-accepted as a second kind of module beside the performer; and whether the
-host reads each dense source before every event, or only while a held
-subscription names it.
+The owner's rulings, 2026-12-06:
+
+- A reader as a second kind of module beside the performer: "yes."
+- The host reads each dense source before every event: "Sure. I wonder how
+  much work it would take to get these to be lazily evaluated, called upon
+  need. But if it's going to cause complication and churn, save it for
+  later."
+
+So: a host is made of performers and readers. A reader is a dense source's
+module: asked, it gives that source's present reading at once. Before every
+event that passes `give`, the host gives a reading of each dense source it
+has a reader for, whoever holds what. The host knows nothing of any kind of
+subscription. Say in the reader's docstring and the spec why it is a kind of
+its own: its answer is needed at once, and no performer's is.
+
+Do not build lazy reading. In your Final report, say in a few lines what it
+would take and where the complication is, in two grades: reading only the
+dense sources a held subscription names (the thinning the lemma licenses),
+and reading only when a machine needs the value (which looks like the cause
+awaited within the turn that the owner has already put off). If the first
+grade is a few lines with no new knowledge in the host, say so, and still do
+not build it: the owner decides from your account.
+
+What `Hold` carries (the subscriptions, since 031, so that settings reach
+the host) may now have no reader. Give it what its performers use and no
+more.
 
 Then: `Started` passes `give` like any event, so its exception and the
 clock's start reading go, and pump rule 3's order is either tested or no
