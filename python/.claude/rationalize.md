@@ -187,9 +187,10 @@ looked at the whole.
       assertion the types could carry, typed, and the assertion gone (the
       owner: "a poor-typing defect"), the host's missing performer among
       them.
-- [ ] [040](rationalize.kb/2026-12-07-040-two-askers-probed.md): the
+- [x] [040](rationalize.kb/2026-12-07-040-two-askers-probed.md): the
       two-asker probe, for the owner's ruling on composition. It changes
       nothing, so it runs beside 039.
+  It recommends `Par`, composition by position. With the owner.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a

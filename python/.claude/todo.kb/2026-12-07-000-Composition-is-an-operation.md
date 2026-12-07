@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: in-progress
 ---
 
 # Composition is an operation
@@ -52,11 +52,13 @@ the step after the probe:
 
 ## Implementation Steps
 
-- [ ] The two-asker probe, in `trash/`: a parent that holds two `Asker`s, run
+- [x] The two-asker probe, in `trash/`: a parent that holds two `Asker`s, run
       on the host with the doubler. Say what each is given, and what the least
       change is that lets each be given only its own results.
-  - [ ] The same for two parts that hold the same subscription and cause
+  - [x] The same for two parts that hold the same subscription and cause
         nothing (two clocks), where by-value giving may be all that is wanted.
+  Done: `../rationalize.kb/2026-12-07-040-two-askers-probed.md`, its Final
+  report; the trees are in the repository's `trash/040/`.
 - [ ] Take the probe to the owner with the cost and benefit of "an event is
       its own class, with no mapper": kept, dropped, or moved to another level
       (the owner, 2026-12-07: "consider cost/benefit of dropping or pushing to
