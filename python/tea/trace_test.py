@@ -2,6 +2,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
+import pytest
+
 from . import fixtures
 from .fixtures import Counter, Tick
 from .machine import Each, Machine, Next
@@ -59,3 +61,10 @@ class DescribeReplay:
         trace = records(Monitor("counter", Counter(by=1)), (Tick(1),), "counter")
 
         assert list(replay(Tally(), trace)) == []
+
+    def it_refuses_records_of_two_monitors(self):
+        both = Monitor("outer", Monitor("inner", Counter(by=1)))
+        trace = records(both, (Tick(1),), "outer", "inner")
+
+        with pytest.raises(AssertionError, match="'inner', 'outer'"):
+            _ = list(replay(Counter(by=1), trace))

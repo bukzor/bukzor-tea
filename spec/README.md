@@ -479,7 +479,10 @@ the records, with a state of its own: begun at each `Began`, and given each
 `Updated`'s message at the state it has reached. At that state it checks each
 record, by `same`: an `Updated`'s `caused`, a `Showed`'s view, a `Held`'s
 subscriptions. It yields a `Divergence`, the record and the result given
-instead, for each that does not match.
+instead, for each that does not match. The records are of one monitor: those of
+several, as one sink takes them (`monitoring("outer", "inner", into=...)`),
+interleave no one machine's calls, and are refused
+(`it_refuses_records_of_two_monitors` in [`tea/trace_test.py`][trace-test]).
 
 A divergence changes no state, so `replay` checks every record. Past the first
 divergence, though, the records may hold what this machine would not have been

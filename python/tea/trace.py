@@ -58,11 +58,18 @@ def replay[State, Message, View, Caused](
     the first.
 
     A trace's messages are not typed as `machine`'s, so `update` is handed
-    them unchecked.
+    them unchecked. The records are of one monitor, as asserted: a sink may
+    take several monitors' (`monitoring`), and their calls interleaved are no
+    one machine's run.
     """
     update: Callable[..., Next[State, Caused]] = machine.update
     state = machine.init()
+    monitors: set[str] = set()
     for record in records:
+        monitors.add(record.monitor)
+        assert len(monitors) == 1, (
+            f"records of the monitors {sorted(monitors)}: replay each one's apart"
+        )
         match record:
             case Began():
                 state = machine.init()
