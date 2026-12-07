@@ -6,12 +6,11 @@ import json
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 
-from .machine import Machine
+from .machine import Machine, Next
 from .monitor import Began, Held, Record, Showed, Updated
-from .wire import Vocabulary, decode, encode, is_mapping, is_sequence, same
+from .wire import Vocabulary, decode, encode, is_mapping, same
 
 load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
-method: Callable[[object, str], Callable[..., object]] = getattr  # likewise
 
 RECORDS: Mapping[str, Callable[..., Record]] = {
     kind.__name__: kind for kind in (Began, Updated, Showed, Held)
@@ -58,22 +57,21 @@ def replay[State, Message, View, Caused](
     result of a cause it did not cause), so later divergences may follow from
     the first.
 
-    The values a trace holds are not typed as `machine`'s, so it is called
-    untyped.
+    A trace's messages are not typed as `machine`'s, so `update` is handed
+    them unchecked.
     """
-    state: object = machine.init()
+    update: Callable[..., Next[State, Caused]] = machine.update
+    state = machine.init()
     for record in records:
         match record:
             case Began():
                 state = machine.init()
                 continue
             case Updated(_, message, recorded):
-                next_state = method(machine, "update")(state, message)
-                assert is_sequence(next_state), next_state
-                state, result = next_state
+                state, result = update(state, message)
             case Showed(_, recorded):
-                result = method(machine, "view")(state)
+                result = machine.view(state)
             case Held(_, recorded):
-                result = method(machine, "subscriptions")(state)
+                result = machine.subscriptions(state)
         if not same(result, recorded):
             yield Divergence(record, result)
