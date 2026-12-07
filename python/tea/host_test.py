@@ -131,6 +131,13 @@ class Pointer:
         return (Position(0),)
 
 
+class DoublesByHand:
+    """A program's performer written by hand, of `perform` alone."""
+
+    def perform(self, caused: Double, give: Give, /) -> None:
+        doubles(caused, give)
+
+
 class DescribeHost:
     def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):
         twice = Performer(DoubleTwice, doubles)
@@ -155,6 +162,13 @@ class DescribeHost:
         refused = [n for n, _ in lines if f"host_refused.py:{n}:" in checked.stdout]
         assert refused == calls, checked.stdout
         assert checked.stdout.count(" - error: ") == len(calls), checked.stdout
+
+    def it_is_handed_a_program_performer_that_only_performs(self):
+        world = World[Seen]()
+
+        _ = Host(CausesAtTheStart((Double(4),)), DoublesByHand(), world.performer)
+
+        assert world.shown[-1] == (Doubled(4, 8),)
 
     def it_hands_the_world_only_what_the_pump_causes(self):
         world, mine = World[Seen](), list[object]()

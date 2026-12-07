@@ -302,12 +302,14 @@ world's modules, so none of them takes it for the pump's (tested by
 [`tea/host_test.py`][host-test]).
 
 A performer's type names what it performs, in any place
-([composition](#composition)). A host is handed each as `Performs[...]`, a
-protocol of `perform` and `ask`, which a performer meets by its structure; so
-the type checker refuses a host whose program's performer does not perform each
-class of cause its program causes, or whose world's does not perform `Hold` and
-`Show`; and so a program that causes `Hold` or `Show` with no module of its own
-of it (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
+([composition](#composition)). A host is handed each typed by what it uses of
+it: the program's as `Performs[...]`, a protocol of `perform` alone, and the
+world's as `PerformsAndReads[...]`, which is also asked of `Read`. A performer
+meets both by its structure; so the type checker refuses a host whose program's
+performer does not perform each class of cause its program causes, or whose
+world's does not perform `Hold` and `Show`; and so a program that causes `Hold`
+or `Show` with no module of its own of it
+(`it_is_refused_by_the_checker_a_cause_nobody_performs` in
 [`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A
 `Performs` written otherwise than as a `Performer` must keep what a performer
 keeps by construction, that performing commutes with placing; nothing checks

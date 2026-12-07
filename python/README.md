@@ -37,13 +37,13 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   steps the run at each, and performs what each call gives: what `Changes`
   gives at its output, then what it caused. And what it raises once a drain has
   raised, `Failed`
-- `tea/host.py`: the host, which knows no program: a pump, and two performers
-  (`Performs`), each handed only its own: the program's, of what it causes,
-  and the world's, of `Hold` and `Show`. A `Performer` is the sum of modules,
-  each of a class of cause in any place, and each a `SyncPerformer` if it
-  returns what it gives. And
-  what every host gives, `Started`, once; and what it causes just
-  before every event, `Read`. `tea/browser.py`: the events a browser host gives
+- `tea/host.py`: the host, which knows no program: a pump, and two performers,
+  each handed only its own: the program's (`Performs`), of what it causes, and
+  the world's (`PerformsAndReads`), of `Hold` and `Show`, which it also asks of
+  `Read`. A `Performer` is the sum of modules, each of a class of cause in any
+  place, and each a `SyncPerformer` if it returns what it gives. And what every
+  host gives, `Started`, once; and what it causes just before every event,
+  `Read`. `tea/browser.py`: the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the arena that
   holds, shows and reads its clock; a program run on a host through a script;
   `tea/fixtures.py`: the events, machines and host module (the doubler) several

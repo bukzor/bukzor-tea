@@ -101,8 +101,8 @@ NOBODY: Performer[Never] = _performer((), ())
 
 
 class Performs[Cause](Protocol):
-    """What a host is handed, twice: it performs each `Cause`, and it is asked of
-    `Read`. A `Performer` is one, of its causes in any place.
+    """What performs each `Cause`: what a host is handed as the program's
+    performer. A `Performer` is one, of its causes in any place.
 
     One written otherwise must keep what a `Performer` keeps by construction:
     performing commutes with placing. Nothing checks that it does.
@@ -110,7 +110,13 @@ class Performs[Cause](Protocol):
 
     def perform(self, caused: Cause, give: Give, /) -> None: ...
 
-    def ask(self, caused: object, /) -> Sequence[object]: ...
+
+class PerformsAndReads[Cause](Performs[Cause], Protocol):
+    """What performs each `Cause`, and asked of `Read`, returns the readings:
+    what a host is handed as the world's performer. A `Performer` is one.
+    """
+
+    def ask(self, read: Read, /) -> Sequence[object]: ...
 
 
 @final
@@ -152,7 +158,7 @@ class Host[State, Message, View, Caused]:
         self,
         program: Machine[State, Message, View, Caused],
         performer: Performs[Caused],
-        world: Performs[Hold | Show[View]],
+        world: PerformsAndReads[Hold | Show[View]],
     ):
         self.performer, self.world = performer, world
         self.pump: Pump[State, Message, View, Caused] = Pump(
