@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -62,8 +62,75 @@ most 90 lines.
 
 ## Steps
 
+- [x] A stopwatch with laps and a host of my own modules
+      (`trash/056/stopwatch.py`, `host_stopwatch.py`), from the three files
+- [x] Beside itself and the asker by `Par` (`par_stopwatch.py`); monitored,
+      traced, read back, replayed (`trace_stopwatch.py`)
+- [x] Five misuses (`misuse.py`, checker's verdict in `misuse.pyright`)
+- [x] `tea/` and `spec/` read; reading test, spec against Python, criteria,
+      laws against `tea-run.md`, `tea-thinning.md`, `tea-places.md`
+- [x] Findings, verdict. Checks: pyright 0, ruff, format, 80 passed.
+
 ## Decisions
+
+- Read `rationalize.md` and 041 only after the user's work: the plan
+  describes internals a newcomer would not have.
+- Probes run from `trash/056/` (`./check.sh`; `PYTHONPATH=../../python`).
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+**The user's work.** Opened beyond the three: `tea/tea.py`, `tea/host.py`
+(`Host`, `Performer`, `SyncPerformer`, `Read`, `Give`; `Event` lives in
+`tea/machine.py`), and for tracing `tea/monitor.py`, `tea/trace.py`,
+`tea/wire.py` (`vocabulary`). `Hold`/`Show` from `tea.changes` I guessed from
+the README. The stopwatch ran right first time: laps 1000, 1500, 400 (taken
+stopped), 500, results heard later through a deferred store. Every checker
+error was mine and its message led to the fix (an invariant `Show[View]`,
+an `object` script). One run-time error, "a trace holds Sampled, which is not
+a known class", left me to guess the module (`vocabulary(stopwatch, tea)`
+works; a monitored `Par` also needs `tea.par`). `Par` of two watches and of
+watch-and-asker: right; `Started` reached the asker in its place; an event in
+no place reached both watches and showed twice, one per call (spec:156 and
+rule 3 say so). Traced inside the `Par`, read back, replayed: no divergence;
+a watch whose laps are 1 ms longer gave exactly its two `Updated`s.
+
+**Misuses.** (1) Performer of the result, not the cause: checker refused;
+at run time "no module performs SaveLap(...): add one of its class". (2) No
+reader of the clock in the world: nothing caught it; the watch never starts,
+silently (spec:80, "until it has seen a reading it gives nothing"). (3) A
+plain module giving its result inside `perform`: works, queued. (4) An event
+class not frozen: checker refused (its message names `__hash__`, not
+frozen); at run time a clear "is no value". (5) An instance for a class,
+`Each(LapSaved(0, 0))`: checker refused; at run time a bare `TypeError` from
+`isinstance`, at the first event, as the owner's rule allows (the type
+carries it). And a subscription outside `Message`: checker refused.
+
+**Standing parts.** Spec against Python, statement by statement through
+"The host", "Monitors", "Traces", the two program pages: none false. The
+owed laws match the kernel's notes: thinning in its surviving form (1),
+"no part's beside it" (5), the kept-`give` caveat, a source never a place
+class, `runOf_congr` (4), the side-by-side law stated and tested (6).
+Criteria 1 to 5 met but for a word in 4 (below).
+
+**Worth a unit:** none.
+
+**By hand:**
+
+1. `python/README.md:56-63`: "To run a program" names only `Hold` and
+   `Show`. A host of a program that holds a `Sampled` of the clock (the
+   canvas, beside it) needs `+ SyncPerformer(Read, read)`, and without it the
+   program is given nothing, silently (misuse 2). One sentence and the
+   example's third module, as `tea/testing.py:45-49`.
+2. `.claude/rationalize.md:61-62`, criterion 4: "the run refuses it always".
+   A `Performer` refuses it (`tea/host.py:101-111`); the run does not, and a
+   hand-written `Performs` does not (spec:370-376 says so). Read "a
+   `Performer` refuses it always".
+3. `tea/wire.py:86`: say the remedy, "add the module that defines it to the
+   vocabulary".
+
+**Verdict:** done: no finding is worth a unit, the checks pass, and three
+sentences want fixing by hand.
