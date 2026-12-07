@@ -272,7 +272,8 @@ looked at the whole.
       programs of their own (054, 056). Left of that task, not this plan's:
       counter-plus-HTTP in `python/` (the coordinator's criterion, vetoable;
       054's probe is `trash/054/counter.py`).
-- [ ] The handoff of the formalization list to the coordinator.
+- [x] The handoff of the formalization list to the coordinator: pointed
+      at it 2026-12-07, current through unit 056.
 
 ## The owner's rulings, 2026-12-06
 

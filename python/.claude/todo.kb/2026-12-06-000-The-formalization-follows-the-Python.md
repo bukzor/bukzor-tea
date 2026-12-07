@@ -282,6 +282,13 @@ writer except where said. A formalizer reads it with this list.
       records of two monitors in one list. None of this changes a law; it
       narrows what the laws' "any" ranges over.
 
+- [ ] Since unit 055: a cause no module of a `Performer` performs is an
+      error that names the cause, as it is caused, whatever the checker
+      passes (a `type[...]` admits a class below the one it names). A
+      performer's type is taken from its own arguments, not from where it
+      is made. A subscription's message that is not a value is refused in
+      `Run.step`, naming the subscription. No law changes.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
