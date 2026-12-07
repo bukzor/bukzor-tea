@@ -1,5 +1,12 @@
 # The TypeScript binding of `/spec/`
 
+> [!WARNING] 2026-12-07: stale. This binding states the spec of 2026-12-04.
+> `/spec/` was rewritten on 2026-12-06 to follow the Python and its traces were
+> replaced, so `pnpm test` fails four cases, and `src/data.ts` and
+> `src/replay.ts` cite a schema and a validator that are deleted. It is
+> rewritten from the Python once that settles:
+> `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
+
 One file per section of [the spec][spec], read beside it:
 
 | Spec section      | File                          |

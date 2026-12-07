@@ -6,31 +6,30 @@ status: open
 Work here is briefed by the coordinator (`docs/dev/subagent-handoffs.kb/`). This
 list says what is owed; the detail is at each site it points to.
 
-- [ ] Burn down the owner's TODOs of 2026-12-04. Each is a `[!TODO]` callout in
-      the spec or a `# TODO` comment in the Python, and says what is wanted:
-      `git grep -n -e '\[!TODO\]' -e '# TODO' -- spec python`
-    - [ ] The canvas everywhere follows `python/canvas.py`: the canvas page of
-          the spec, its hand-written trace, the Lean program (which regenerates
-          the other four traces), the TypeScript program and its page. Until
-          then seven tests in `python/replay_test.py` fail.
-    - [ ] Every source of messages is named by an output of the program; what
-          `"frames"`, `"keydown"` and a tick ask for; parameters.
-    - [ ] `init` takes the level-input.
-    - [ ] A route is the name of a kind of message; a checked type per kind.
-    - [ ] In the Python: `Program` as an interface a frozen dataclass
-          implements, each part's functions grouped the same way, and a typing
-          pass over bare `str` and `dict`.
-    - [ ] Wording: `None` is a sample, not an arrival; whole numbers bind traces
-          and conformance only.
+- [~] The design, reshaped in the Python by the owner with the session
+      `python-rationalize`: `python/.claude/todo.md`. It is settled there first
+      (the ledger's PYTHON_REFERENCE).
+- [ ] The formalization follows the Python, once that session hands over:
+      `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
+      The coordinator turns it into units.
+    - [ ] The ledger: each `// re-evaluate` note resolved, and the owner's
+          rulings in the Python plan filed.
+    - [ ] The Lean, by the kernel session. `lake test` is reported failing
+          since the traces changed.
+    - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
+          since the traces changed.
 - [ ] Build counter-plus-HTTP, with the size comparison against Elm's
       (TEA_ALT_PROOF). The owner asked for it beside the canvas.
-- [ ] The owner's review of the spec, `docs/dev/unruled.kb/01-read-the-spec.md`,
-      has the pump and the trace format still to walk.
+- [ ] The owner's verdict on the canvas, as the Python and the spec now have
+      it: `docs/dev/unruled.kb/01-read-the-spec.md`.
 
 ## Later
 
 We haven't (yet) decided where to place these in the task queue.
 Please read and consider slotting them.
 
-- What stands between the built slice and a generalized MVC: the open claims
-  listed in `docs/dev/unruled.kb/01-read-the-spec.md`.
+- [ ] What stands between the built slice and a generalized MVC: the open
+      claims the ledger's GAPS_LATER lists.
+- [ ] What the remaining domains need built, thirty items sorted by how far
+      each reaches into the core:
+      <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>

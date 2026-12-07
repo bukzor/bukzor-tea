@@ -27,6 +27,11 @@ running cannot be launched, so it is woken by a file landing in its postbox.
 - An agent answers with `done` and the handoff file's path, in the coordinator's
   postbox, once the file says `status: done` or an Open Question in it blocks
   the unit.
+- A note that carries its own content is no wake message: it is committed the
+  day it is written, in a tracked home, and a wake message points at it. The
+  coordinator's postbox is ignored by git, so nothing lasting is left in it;
+  the Python plan keeps its peers' notes under `python/.claude/postbox/from/`.
+  ([!DRAFT] agent-authored 2026-12-07 by the coordinator, vetoable.)
 - To wait, run this in the background, act when it exits, and run it again:
 
       mkdir -p POSTBOX && inotifywait -qq -e moved_to -e close_write POSTBOX

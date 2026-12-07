@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -162,6 +162,16 @@ the replay tests on stale traces.
   single-sourced in the python." The Final report points at the Python.
 - Ruled: `World` stays, though it has one field: "I like World.now:Instant.
   Instant, on its own, seems less intelligible."
+- Ruled: "I like the unification on Command." What a program asks of its host
+  is one `sources.Command[Outcome]`, sent once in a `Request` (an edge) or held
+  (a level), by `LEVEL_INPUT_ENCODING+` and `SOURCE_PORTS`. The clock's watch
+  is `Watch(Now)`, `Now` a `Command[Instant]`: "there are many instants which
+  are not now". This sits on reviewer 1's level-input design, applied but
+  unruled (below).
+- Ruled: "everything defined directly in tea.py should move out to
+  better-factored modules, leaving tea.py with the sole duty of re-exporting
+  the public interface". `tea/machine.py` holds `Machine`, `Next`, `Request`;
+  `tea/loop.py` holds `step` and its types; `tea.py` also re-exports `Pump`.
 
 ## Open Questions
 
@@ -171,7 +181,7 @@ the replay tests on stale traces.
   program's reaches the world". The composition law (translated superset,
   less what the parent meets) is a candidate claim and a Lean law for rung 3.
 - For the coordinator: `docs/dev/unruled.kb/01-read-the-spec.md` links
-  `python/tea.py`, which is now `python/tea/tea.py`.
+  `python/tea.py`, which is now `python/tea/machine.py` and `python/tea/loop.py`.
 
 - Unruled, for a unit of its own: how a program's level-input is read. The
   owner: `sample_level` "belongs as a method on Machine, except that it's
@@ -197,5 +207,11 @@ the replay tests on stale traces.
     vetoable: reviewer 2 at about 60%; reviewer 1 is the smaller, explicit step.
 
 ## Final report
+
+None was written. The walk ended on 2026-12-04 with its second step under way,
+and on 2026-12-05 the owner gave the Python to the session `python-rationalize`,
+whose first commit (`72323b1`) is the walk's work as it stood. The rulings are
+the Decisions above, and the commits are `691057f..8525224`. (The coordinator,
+2026-12-07.)
 
 [plan]: ../kernel-to-tea-bridge.md
