@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -81,8 +81,68 @@ excepted); `spec/**`; `trash/055/**` (untracked).
 
 ## Steps
 
+- [x] Read; checks (78); score before, `trash/055/score-before.out` (349).
+- [x] 1. The run refuses an unperformed cause.
+- [x] 2. Probe the widening (`trash/055/forms.py`, `real.py`), mend it, sweep
+      inference at a use (`sweep.py`, before and after).
+- [x] 3. A subscription that gives what is no value.
+- [x] 4, 5. The sentences.
+- [x] Score after, `trash/055/score-compare.out` (349 to 360); the record.
+
 ## Decisions
+
+- 1: the assertion is `Performer.perform`'s (each module says whether it
+  performed), so it holds of the program's performer and the world's; a
+  `Performs` written by hand is unchecked, as the spec already says.
+- 2: `__init__[Exact](self: Performer[Exact], cause: type[Exact], ...)`
+  (`forms.py`: of five forms, only a self-typed generic `__init__` stops the
+  widening; `__new__` and a factory widen too). `SyncPerformer` needs the same,
+  and then cannot call `super()` (typed by the class's own parameter): it calls
+  `Performer.__init__` through a `type[Performer[Exact]]` variable.
+- 1's test began as `widened.py`'s form; once 2 made that a type error it moved
+  to `host_refused.py`, and the run-time test took the form no type refuses:
+  a subclass named as its base, `Performer[Double](DoubleTwice, doubles)`.
+- 3: an assertion in `Run.step`, no type: a `Hashable` bound on messages would
+  bound ~20 generic declarations and every part's messages, and still pass a
+  frozen dataclass holding a list.
+- 5: folding `__eq__` into `is_value` also refuses an event or message compared
+  by identity; the checker already refuses such events (`Event`).
 
 ## Open Questions
 
+- Owed by the coordinator: criterion 4 in `../rationalize.md` ("the checker
+  refuses a host that leaves a cause unperformed") wants "and the run".
+
 ## Final report
+
+Checks: pyright 0, ruff, format, 80 passed. Traces and the wire unchanged.
+Score 349 to 360: +3 `_unplaced` (the message names the class to add), +2 the
+two `Exact`s, +1 each assertion, +4 `host_refused` (not mine to judge).
+
+Spec sentence, old: "A cause no module performs is not looked for when it is
+caused." New: "Whatever the checker passes, a cause no module of a `Performer`
+performs, the program's or the world's, is an error that names the cause, as
+it is caused [...]: a bound the types carry only in part, as a `type[...]`
+admits a class below the one it names." And the checker's sentence gains "its
+type is taken from its own arguments, not from where it is made".
+
+Sweep, inference at a use (`sweep.py`; before is commit 1's tree):
+
+| # | Made inline | Before | After |
+|---|---|---|---|
+| 1 | program's `Performer(Fetched, lambda)` | passes, silent | refused |
+| 2 | world's `Performer(Hold, lambda)` | passes, silent | refused |
+| 3 | `SyncPerformer` of the wrong class, either side | passes, silent | refused |
+| 4 | `Performer(...)` as `run`'s performer | passes, silent | refused |
+| 5 | a sum of inline performers | refused | refused |
+| 6 | `Each`/`Sampled` of a wrong class in a returned list | refused | refused |
+| 7 | `Par`, `Monitor` as the program | refused | refused |
+| 8 | `Each(Fetched)` where `Each[Message]` expected | passes, sound | passes |
+| 9 | `Performer[Fetch](Special, f)`, a subclass | passes | passes; run refuses |
+
+"Silent" in the before column is before commit 1; at commit 1 each is a
+run-time error. Row 9 is why the assertion stays.
+
+The silent `[0]`: a cheap aid that changes no meaning exists: a world module of
+`Hold` that records the sources held could flag an event given of none of them
+(a debugging module, opt-in). Not built.
