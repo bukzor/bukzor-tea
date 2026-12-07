@@ -119,12 +119,9 @@ looked at the whole.
       program that does something at the start subscribes to a `Started`
       event; `tea.UNSTARTED` goes. The owner agrees it differs from the
       `start` they rejected.
-- [ ] 024, unbriefed: the host is the program's mirror image. A host module is
-      one kind: given what was caused, it gives events. Unruled; the
-      coordinator's suggestion. To be briefed from the peer's note
-      (`postbox/from/tea-trajectory-review/022-costs-...md`, point 3: what a
-      host runs for a kind of subscription is what a host module supplies),
-      and from the fourth review's finding 3 (whether `Read` should exist).
+- [ ] [024](rationalize.kb/2026-12-06-024-a-host-is-made-of-modules-of-one-kind.md):
+      a host is made of modules of one kind, and knows no program. The owner's
+      sub-goal; the design is the coordinator's, unruled. Waits for 028.
 - [x] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
       rewritten to state the design the Python now holds, traces regenerated.
       By the owner's word this session writes `spec/` for it.
