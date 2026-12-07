@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -45,8 +45,26 @@ but this file.
 
 ## Steps
 
+- [x] Lemma on `List.foldl (give _)` over related states
+- [x] `runOf_congr` by `Bisim.sound`
+- [x] Compile clean; `#print axioms runOf_congr`
+
 ## Decisions
+
+- The one-message step is its own lemma, `give_rel`, and the fold lemma
+  `foldl_give_rel` inducts on the offers using it. Both take the bisimulation
+  `Rel` and its step property as arguments, so they hold for any relation that
+  is a bisimulation between the two lifts.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+- The route of the brief closed as written. The statement and every definition
+  are unchanged; the added lemmas are `give_rel` and `foldl_give_rel`, both in
+  `/trash/015/RunCheck.lean`.
+- `lake env lean ../../../trash/015/RunCheck.lean`, run from
+  `docs/dev/mealy-kernel/` on Lean 4.36.0, 2026-12-07: no error, no warning. Its
+  last line prints `'runOf_congr' depends on axioms: [propext]`; no `sorryAx`.
