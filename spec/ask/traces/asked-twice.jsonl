@@ -1,0 +1,23 @@
+{"monitor": "asker", "function": "init", "arguments": [], "result": 0}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "view", "arguments": [0], "result": {"View": {"total": 0}}}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "update", "arguments": [0, {"Started": {}}], "result": [0, [{"Hello": {}}]]}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "view", "arguments": [0], "result": {"View": {"total": 0}}}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "update", "arguments": [0, {"Ask": {"n": 5}}], "result": [0, [{"Double": {"n": 5}}, {"Log": {"n": 5}}]]}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "view", "arguments": [0], "result": {"View": {"total": 0}}}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "update", "arguments": [0, {"Ask": {"n": 7}}], "result": [0, [{"Double": {"n": 7}}, {"Log": {"n": 7}}]]}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "view", "arguments": [0], "result": {"View": {"total": 0}}}
+{"monitor": "asker", "function": "subscriptions", "arguments": [0], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "update", "arguments": [0, {"Doubled": {"n": 5, "doubled": 10}}], "result": [10, []]}
+{"monitor": "asker", "function": "subscriptions", "arguments": [10], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "view", "arguments": [10], "result": {"View": {"total": 10}}}
+{"monitor": "asker", "function": "subscriptions", "arguments": [10], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "update", "arguments": [10, {"Doubled": {"n": 7, "doubled": 14}}], "result": [24, []]}
+{"monitor": "asker", "function": "subscriptions", "arguments": [24], "result": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}
+{"monitor": "asker", "function": "view", "arguments": [24], "result": {"View": {"total": 24}}}

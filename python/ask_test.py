@@ -2,7 +2,7 @@ import ask
 from tea import tea
 from tea.monitor import Record, replay
 from tea.monitor_test import records
-from tea.pump_test import Give, Host
+from tea.pump_test import Give, Host, Script
 from tea.wire import vocabulary
 
 
@@ -19,6 +19,9 @@ def asks(caused: ask.Caused, give: Give) -> None:
 
 ASKS = (tea.Started(), ask.Ask(5), ask.Doubled(5, 10))
 
+ASKED_TWICE: Script = ((0, (ask.Ask(5), ask.Ask(7))),)
+"""Two asks, together, once the asker has started."""
+
 ASKER_KNOWN = vocabulary(ask, tea)
 """What a trace of the asker may hold: the dataclasses of these modules."""
 
@@ -32,9 +35,8 @@ class DescribeAsker:
             asks(caused, give)
 
         host = Host(ask.ASKER, perform)
-        host.pump.append(ask.Ask(5))
-        host.pump.append(ask.Ask(7))
-        host.pump.drain()
+        for _, events in ASKED_TWICE:
+            host.happen(*events)
 
         assert performed == [
             ask.Hello(),
