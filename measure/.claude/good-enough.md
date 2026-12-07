@@ -29,8 +29,10 @@ that fills it.
    - [x] [005 commands](good-enough.kb/2026-12-07-005-commands.md): `score`, `compare`, `calibrate`; the prototype retired
 3. The coordinator: calibrate, and amend the model until the pairs agree in
    sign, or record each disagreement as a defect or a question.
-   - [ ] [006 weights per path](good-enough.kb/2026-12-07-006-weights-per-path.md):
+   - [x] [006 weights per path](good-enough.kb/2026-12-07-006-weights-per-path.md):
          what each path gives; loops' early exits
+   - [ ] [007 comprehensions](good-enough.kb/2026-12-07-007-comprehensions.md):
+         counted as the loops they abbreviate
 
 [brief]: ../../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md
 [model]: ../README.md
