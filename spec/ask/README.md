@@ -18,14 +18,14 @@ Its state is its total, an integer, and `init` is `0`. It holds `Each(Started)`,
 
 ## Its host
 
-Its test host's modules (`asks`, in [`python/traces.py`][traces]) are caused
-`Double(n)` and give `Doubled(n, 2 * n)`; caused `Hello()` or `Log(n)`, they do
-nothing.
+Its host has a performer for each class of cause the asker causes
+(`ASKER_PERFORMERS`, in [`python/traces.py`][traces]): `Double(n)`'s gives
+`Doubled(n, 2 * n)`; `Hello()`'s and `Log(n)`'s do nothing.
 
 ## Its trace
 
 [`traces/asked-twice.jsonl`][trace] is the records of the monitor `asker` while
-the test host starts it, then gives two asks together, `Ask(5)` and `Ask(7)`
+its host starts it, then gives two asks together, `Ask(5)` and `Ask(7)`
 (`ASKED_TWICE`, in [`python/traces.py`][traces]). Each `Doubled` is appended
 behind the second ask, so the views drawn are `View(0)`, `View(10)` and
 `View(24)`.
