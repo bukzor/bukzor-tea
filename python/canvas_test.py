@@ -4,41 +4,16 @@ import pytest
 
 import canvas
 from tea import browser, tea
-from tea.monitor import Divergence, Record, replay
-from tea.monitor_test import records
-from tea.pump_test import Given, Script, as_written_and_reference, run
-from tea.wire import vocabulary
-
-
-def key(name: str) -> browser.KeyDown:
-    return browser.KeyDown(browser.Key(name))
-
-
-RUN_PAUSE_STEP: Script = (
-    (5000, (key("r"),)),  # run
-    (5016, (browser.Frame(),)),
-    (5032, (browser.Frame(),)),
-    (5040, (key(" "),)),  # pause
-    (5056, (browser.Frame(),)),  # wait: the source is not running, so no event
-    (9000, (key("."),)),  # step, paused
-    (9010, (key("r"),)),  # resume: it counts from here
-    (9026, (browser.Frame(),)),
-)
-
-KEY_AND_FRAME_TOGETHER: Script = (
-    (5000, (key("r"),)),
-    (5016, (browser.Frame(), key(" "), browser.Frame())),  # one frame, then paused
-    (5032, (key("r"), key("."), browser.Frame())),
-)
+from tea.monitor import Record
+from tea.testing import Given, as_written_and_reference, records, run
+from tea.trace import Divergence, as_json, from_json, replay
+from traces import CANVAS_KNOWN, KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP
 
 RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
     tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame()),
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
-
-CANVAS_KNOWN = vocabulary(canvas, browser, tea)
-"""What a trace of the canvas may hold: the dataclasses of these modules."""
 
 STEPPED = Record(
     "clock",
@@ -89,8 +64,8 @@ class DescribeCanvas:
         assert as_written == reference
 
     def it_reproduces_its_trace_read_back_from_json_lines(self):
-        lines = [r.as_json() for r in records(canvas.CANVAS, RUN_THEN_STEP, "canvas")]
-        trace = [Record.from_json(line, CANVAS_KNOWN) for line in lines]
+        lines = [as_json(r) for r in records(canvas.CANVAS, RUN_THEN_STEP, "canvas")]
+        trace = [from_json(line, CANVAS_KNOWN) for line in lines]
 
         assert {r.function for r in trace} == {
             "init",

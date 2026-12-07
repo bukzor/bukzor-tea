@@ -1,6 +1,6 @@
 import pytest
 
-from tea.monitor import Record
+from tea.trace import from_json
 from traces import SPEC, TRACES, Trace
 
 each_trace = pytest.mark.parametrize(
@@ -16,7 +16,7 @@ class DescribeTraces:
     @each_trace
     def it_replays_read_back_from_disk(self, trace: Trace):
         lines = trace.path.read_text(encoding="utf-8").splitlines()
-        read = [Record.from_json(line, trace.known) for line in lines]
+        read = [from_json(line, trace.known) for line in lines]
 
         assert read
         assert list(trace.divergences(read)) == []

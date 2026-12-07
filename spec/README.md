@@ -142,7 +142,7 @@ more event, given as any other.
 
 A host gives events to a pump and performs what the pump's interpreter is
 handed. The Python's one host is the test host, `Host` in
-[`tea/pump_test.py`][pump-test]. Its modules are each caused to do something,
+[`tea/testing.py`][testing]. Its modules are each caused to do something,
 and give what follows as events. Its sources run only while the program holds
 their classes. It gives `Started` before any event but a reading. Its clock
 gives a reading just before each event any source gives, and at once when it is
@@ -216,7 +216,8 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
 > traces and conformance. Whether an end-user's program may carry a fraction is
 > undetermined.
 
-A record is written as one JSON object (`Record.as_json`), with four keys:
+A record is written as one JSON object (`as_json(record)`, in
+[`tea/trace.py`][trace]), with four keys:
 
 | Key         | Value                                                  |
 | ----------- | ------------------------------------------------------ |
@@ -243,14 +244,14 @@ writes, and that each replays read back from disk.
 
 ## Replaying a trace
 
-`replay(machine, records)`, in [`tea/monitor.py`][monitor], checks each record
+`replay(machine, records)`, in [`tea/trace.py`][trace], checks each record
 alone: the record's function of `machine`, given the record's arguments, gives
 the record's result, by `same`. It yields a `Divergence`, the record and the
 result given instead, for each that does not. A record holds the state among its
 arguments, so no record depends on another, and `replay` goes on past a
 divergence.
 
-A trace is read back by `Record.from_json(line, known)`, where `known` is the
+A trace is read back by `from_json(line, known)`, where `known` is the
 vocabulary of the program it records.
 
 ## What the formalization is owed
@@ -271,7 +272,7 @@ The Python tests these, and proves none:
    `Monitor` is written so, and no test states it.
 3. A trace replays: the records a monitor makes of a machine, replayed against
    that machine, give no divergence, and the same once written and read back.
-   Tested in [`tea/monitor_test.py`][monitor-test],
+   Tested in [`tea/trace_test.py`][trace-test],
    [`python/ask_test.py`][ask-test], [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
 4. A subscription's machine gives only what its `match` matches: so `step` finds
@@ -293,7 +294,9 @@ The Python tests these, and proves none:
 [pump-test]: ../python/tea/pump_test.py
 [reference]: ../python/tea/reference.py
 [monitor]: ../python/tea/monitor.py
-[monitor-test]: ../python/tea/monitor_test.py
+[trace]: ../python/tea/trace.py
+[trace-test]: ../python/tea/trace_test.py
+[testing]: ../python/tea/testing.py
 [machine-test]: ../python/tea/machine_test.py
 [sampling-test]: ../python/tea/sampling_test.py
 [wire]: ../python/tea/wire.py

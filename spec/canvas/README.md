@@ -63,7 +63,7 @@ monitored as `clock` with `step_ms` 16, and a help of `BINDINGS`.
 ## Its traces
 
 Each is the records of the monitor `canvas` while the test host runs it through
-a script of [`python/canvas_test.py`][test]:
+a script of [`python/traces.py`][traces]:
 
 - [`traces/run-pause-step.jsonl`][run-pause-step], `RUN_PAUSE_STEP`: it runs,
   pauses, steps one frame on while paused, and runs again. The shader's times
@@ -73,6 +73,6 @@ a script of [`python/canvas_test.py`][test]:
 
 [program]: ../README.md#a-program
 [py]: ../../python/canvas.py
-[test]: ../../python/canvas_test.py
+[traces]: ../../python/traces.py
 [run-pause-step]: traces/run-pause-step.jsonl
 [together]: traces/key-and-frame-together.jsonl

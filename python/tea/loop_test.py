@@ -1,5 +1,5 @@
+from .fixtures import Counter, Poke
 from .loop import step
-from .machine_test import Counter, Poke
 
 
 class DescribeStep:

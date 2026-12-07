@@ -20,15 +20,21 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   to
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
-  while its name is monitored (`monitoring`), and `replay`, which checks
-  records against a machine; `tea/wire.py`: how a record's values are written
-  as JSON, and read back
+  while its name is monitored (`monitoring`)
+- `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
+  back, and `replay`, which checks records against a machine; `tea/wire.py`:
+  how a record's values are written as JSON, and read back
 - `tea/pump.py`: the pump, the impure caller of `step`, which serves `Each`
   and `Sampled` itself
 - `tea/host.py`: what every host offers: `Started`, given once, before all
   else but readings, to a program that holds it; the world's time, a dense
   source; and `Read`, which causes a reading of it. `tea/browser.py`: the
   events a browser host offers
+- `tea/testing.py`: what a test is written with: the test host, a program run
+  on it through a script, as written and as its reference; `tea/fixtures.py`:
+  the events and machines several tests share
+- `traces.py`: the spec's traces, each a program, its host's modules and a
+  script, written to `../spec/`
 
 The checks:
 

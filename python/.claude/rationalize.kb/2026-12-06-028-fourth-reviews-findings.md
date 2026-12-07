@@ -95,9 +95,9 @@ excepted); `spec/**`.
 - [x] Read the brief, the review, the peer's note, `python/`, `spec/`.
       Checks clean at the start (38 passed).
 - [x] Commit 1: the relation. Probes in `trash/028/probes.py`.
-- [~] Commit 2: `trace.py` out of `monitor.py`; the test host and shared
+- [x] Commit 2: `trace.py` out of `monitor.py`; the test host and shared
       fixtures to a module of their own.
-- [ ] Commit 3: words (findings 6 to 9).
+- [~] Commit 3: words (findings 6 to 9).
 - [ ] Commit 4: twin tests (mutant first), one run loop, one Python version.
 - [ ] The record, `status: done`.
 
@@ -125,6 +125,14 @@ excepted); `spec/**`.
 - The premise tests need test hosts of other kinds, so `Host` is no longer
   `@final`, and `HostClass`, a generic callable protocol, types a class of
   host for both runs.
+
+- Finding 4: two modules, not one: `tea/testing.py` (the test host, running
+  a script on it both ways, `records`, and a subscription's `gives`) and
+  `tea/fixtures.py` (shared events and machines). `UntilPoked`, used only by
+  `pump_test`, moved there. `traces.py` imported the two programs' tests for
+  their scripts, host modules and vocabularies; those moved into
+  `traces.py`, which the tests now import. The mealy `given` became `gives`
+  here, as it now shares a module with the other `given` (finding 9).
 
 ## Open Questions
 

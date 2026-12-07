@@ -1,29 +1,10 @@
 import ask
 from tea import tea
-from tea.monitor import Record, replay
-from tea.monitor_test import records
-from tea.pump_test import Give, Host, Script
-from tea.wire import vocabulary
-
-
-def asks(caused: ask.Caused, give: Give) -> None:
-    """The asker's host modules: doubling, whose result is a `Doubled`, and
-    notes, which do nothing.
-    """
-    match caused:
-        case ask.Double(n):
-            give(ask.Doubled(n, 2 * n))
-        case ask.Hello() | ask.Log():
-            pass
-
+from tea.testing import Give, Host, records
+from tea.trace import as_json, from_json, replay
+from traces import ASKED_TWICE, ASKER_KNOWN, asks
 
 ASKS = (tea.Started(), ask.Ask(5), ask.Doubled(5, 10))
-
-ASKED_TWICE: Script = ((0, (ask.Ask(5), ask.Ask(7))),)
-"""Two asks, together, once the asker has started."""
-
-ASKER_KNOWN = vocabulary(ask, tea)
-"""What a trace of the asker may hold: the dataclasses of these modules."""
 
 
 class DescribeAsker:
@@ -49,8 +30,8 @@ class DescribeAsker:
         assert host.drawn == [ask.View(0), ask.View(10), ask.View(24)]
 
     def it_reproduces_its_trace_read_back_from_json_lines(self):
-        lines = [r.as_json() for r in records(ask.ASKER, ASKS, "asker")]
-        trace = [Record.from_json(line, ASKER_KNOWN) for line in lines]
+        lines = [as_json(r) for r in records(ask.ASKER, ASKS, "asker")]
+        trace = [from_json(line, ASKER_KNOWN) for line in lines]
 
         assert {r.function for r in trace} == {
             "init",

@@ -1,26 +1,17 @@
-"""A monitor: a machine's calls, written as records while it is monitored. A
-trace is a monitor's records; replaying one checks each against a machine.
+"""A monitor: a machine's calls, written as records while it is monitored.
+Writing records down and replaying them is `trace.py`'s.
 """
 
-import json
-from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Literal, TypeIs, override
+from typing import Literal, override
 
 from .machine import Machine, Next, Subscription
-from .wire import Vocabulary, decode, encode, is_mapping, is_sequence, same
-
-load_json: Callable[[str], object] = json.loads  # typed `object`, not `Any`
-method: Callable[[object, str], Callable[..., object]] = getattr  # likewise
 
 type Function = Literal["init", "update", "view", "subscriptions"]
 """A machine's function, by name."""
-
-
-def is_function(name: object) -> TypeIs[Function]:
-    return name in ("init", "update", "view", "subscriptions")
 
 
 @dataclass(frozen=True)
@@ -33,37 +24,6 @@ class Record:
     function: Function
     arguments: tuple[object, ...]
     result: object
-
-    def as_json(self) -> str:
-        return json.dumps(
-            {
-                "monitor": self.monitor,
-                "function": self.function,
-                "arguments": encode(self.arguments),
-                "result": encode(self.result),
-            }
-        )
-
-    @staticmethod
-    def from_json(line: str, known: Vocabulary) -> "Record":
-        """The record `line` writes; its values are built of `known` classes only."""
-        data = load_json(line)
-        assert is_mapping(data), data
-        match data:
-            case {
-                "monitor": str(monitor),
-                "function": function,
-                "arguments": arguments,
-                "result": result,
-            } if is_function(function) and is_sequence(arguments):
-                return Record(
-                    monitor,
-                    function,
-                    tuple(decode(a, known) for a in arguments),
-                    decode(result, known),
-                )
-            case _:
-                raise AssertionError(data)
 
 
 type Sink = Callable[[Record], None]
@@ -120,23 +80,3 @@ class Monitor[State, Message, View, Caused](Machine[State, Message, View, Caused
         if sink is not None:
             sink(Record(self.name, function, arguments, result))
         return result
-
-
-@dataclass(frozen=True)
-class Divergence:
-    """A record a machine does not reproduce, and the result it gave instead."""
-
-    record: Record
-    result: object
-
-
-def replay[State, Message, View, Caused](
-    machine: Machine[State, Message, View, Caused], records: Iterable[Record]
-) -> Iterator[Divergence]:
-    """Each of `records` that `machine` does not reproduce. Each is checked
-    alone: the function, given the recorded arguments, gives the recorded result.
-    """
-    for record in records:
-        result = method(machine, record.function)(*record.arguments)
-        if not same(result, record.result):
-            yield Divergence(record, result)

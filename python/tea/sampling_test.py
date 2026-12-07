@@ -1,13 +1,7 @@
-from .host import Instant, Time
-from .machine_test import Poke, Tick, given
+from .fixtures import Poke, Tick, time
+from .host import Time
 from .sampling import Sample, Sampled
-
-type TimeAtTick = Sample[Time, Tick]
-
-
-def time(ms: int) -> Time:
-    return Time(Instant(ms))
-
+from .testing import gives
 
 TICKS_AND_READINGS = (Tick(6), time(100), time(150), Tick(7), Poke(), Tick(8))
 
@@ -21,14 +15,14 @@ class DescribeSampled:
         assert Sampled(Poke, at=Tick).match(at_tick) is None
 
     def it_gives_the_latest_reading_at_each_event_it_is_taken_at(self):
-        assert given(Sampled(Time, at=Tick), TICKS_AND_READINGS) == [
+        assert gives(Sampled(Time, at=Tick), TICKS_AND_READINGS) == [
             Sample(time(150), Tick(7)),
             Sample(time(150), Tick(8)),
         ]
 
     def it_matches_each_sample_its_machine_gives(self):
         sampled = Sampled(Time, at=Tick)
-        samples = given(sampled, TICKS_AND_READINGS)
+        samples = gives(sampled, TICKS_AND_READINGS)
 
         assert samples
         assert [sampled.match(s) for s in samples] == samples
