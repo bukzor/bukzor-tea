@@ -11,7 +11,7 @@ source names nothing.
 
 from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import Field, dataclass
-from typing import ClassVar, Never, Protocol, get_origin, override
+from typing import ClassVar, Never, Protocol, get_origin, is_protocol, override
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `update` gives: the next state, and the events it causes."""
@@ -39,17 +39,19 @@ class Placed:
     value: object
 
 
-def refuse_unless_class_of_events(form: object) -> None:
+def refuse_unless_class_of_events(form: type[object] | str) -> None:
     """Assert what the type `type[...]` cannot say of a class named as a source
     or as a cause's class: that the run can test an event for it. So it is no
-    subscripted generic, which `isinstance` refuses; and no place class, as
-    places are looked through and no event is of one.
+    subscripted generic, and no protocol, which `isinstance` refuses or tests
+    by structure alone; and no place class, as places are looked through and no
+    event is of one. A trace read back names a class by a string (`wire.py`).
     """
     assert get_origin(form) is None and not (
-        isinstance(form, type) and issubclass(form, Placed)
+        isinstance(form, type) and (issubclass(form, Placed) or is_protocol(form))
     ), (
         f"{form!r} is no class of events: name the class itself (`Result`, not "
-        "`Result[int]`), and never a place class (`First`): name what is placed"
+        "`Result[int]`), never a protocol, and never a place class (`First`): "
+        "name what is placed"
     )
 
 

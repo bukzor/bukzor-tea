@@ -29,9 +29,9 @@ A source is a class of events that a host can give (`Source`, in
 place or in places at any depth ([composition](#composition)):
 `First(Doubled(5, 10))` is an event of `Doubled`. So no event is of a place
 class. Where a class of events is named, as a source or as a performer's
-class, a place class is refused as it is named, and so is a subscripted
-generic (`Result[int]`), which `isinstance` refuses: the type `type[...]` says
-neither (`refuse_unless_class_of_events`, tested by
+class, a place class is refused as it is named, and so are a subscripted
+generic (`Result[int]`) and a protocol, which `isinstance` refuses or tests by
+structure alone: the type `type[...]` says none of these (`refuse_unless_class_of_events`, tested by
 `it_refuses_a_class_of_no_events_naming_it` in
 [`tea/machine_test.py`][machine-test]). Every host gives `Started`
 ([`tea/host.py`][host]) once, before any other event but the readings it gives
