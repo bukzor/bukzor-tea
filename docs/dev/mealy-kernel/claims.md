@@ -112,7 +112,8 @@ so a claim that goes stale here misleads its readers there.
 - KERNEL_TESTED: `MealyTest.lean`: each `≈` law of `Mealy/Laws.lean` agrees on
   200 random cases of 4 input lists each (`registered_delayed`, a `Delayed` law,
   is proved and untested); the seed is not fixed -- certified(lake test, Lean
-  4.36.0, 2026-12-02: passes)
+  4.36.0, 2026-12-06: every law agrees; the run as a whole fails on
+  TEA_PROGRAM's trace check)
 - TEA_PROGRAM: `docs/tea.md` and `Tea/`: a typed TEA program (`Tea.Program`:
   `init`, `update`, `subscriptions`, `view`, each reading a level-input, and
   `onReply`) is a ports machine (`Tea.Ports`), which is a
@@ -156,3 +157,10 @@ so a claim that goes stale here misleads its readers there.
   `Tea/LoopLaws.lean`'s, `Tea/Data.lean`'s theorems and both wires at most
   `propext`, `Classical.choice`, `Quot.sound`; `python/replay.py` and
   `pnpm replay`, 2026-12-02: every trace ok)
+  - refuted in part, 2026-12-06: `/spec/` and its traces were rewritten to
+    follow `python/` (commits `a577375..2f2aaa3`). `Tea/` formalizes the spec as
+    it stood before `a577375`, the files `TeaTrace` generates are no longer
+    under `/spec/*/traces/`, and the three there now are in a format it does not
+    read -- certified(lake test, Lean 4.36.0, 2026-12-06: the 19 laws agree; the
+    trace check fails, eight generated files missing). What is proved of the
+    loop is untouched; what it is a formalization of has moved

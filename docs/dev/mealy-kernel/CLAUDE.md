@@ -26,7 +26,7 @@ A small kernel for building and optimizing finite-state machines with outputs
 The project deliberately has one focus: Lean 4 plus property-based testing.
 Other tools are deferred (see `docs/tooling.md`).
 
-## Current state (2026-12-02)
+## Current state (2026-12-06)
 
 If the list below no longer matches the repository, update this section first.
 
@@ -57,9 +57,16 @@ If the list below no longer matches the repository, update this section first.
     under `/spec/*/traces/` from the loop.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
-  - Status: `lake test` passes on Lean 4.36.0. Each of the 19 laws agrees on 200
-    random cases of 4 inputs each. The random seed is not fixed, so a failure
-    may not reproduce on rerun.
+  - Status: `lake test` fails since 2026-12-06 (run that day, Lean 4.36.0). The
+    law tests still pass: each of the 19 laws agrees on 200 random cases of 4
+    inputs each. The trace check fails: `/spec/` and its traces were rewritten
+    to follow `python/` (commits `a577375..2f2aaa3`), so the eight files
+    `TeaTrace` generates are gone and the three there now are in a format it
+    does not read. The `Tea` library still formalizes the spec as it stood
+    before `a577375`. The spec is still moving
+    (`/python/.claude/postbox/from/python-rationalize/000-spec-and-traces-changed-under-you.md`);
+    following it waits for a brief. The random seed is not fixed, so a failing
+    law may not reproduce on rerun.
 
 ## Where to look
 
@@ -147,5 +154,6 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 - `lake test`: checks every law on random machines and inputs, then replays
   every trace under `/spec/*/traces/` and checks that the generated ones are
-  what the loop generates now. Fails when any disagrees. Verified on Lean
-  4.36.0, 2026-12-02. `docs/tea.md` says how to regenerate.
+  what the loop generates now. Fails when any disagrees. Last passed on Lean
+  4.36.0, 2026-12-04; fails since 2026-12-06 ("Current state"). `docs/tea.md`
+  says how to regenerate.
