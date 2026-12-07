@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: in-progress
 ---
 
 # How to layer Python
@@ -35,6 +35,30 @@ Layering is also what the project is for. The lower layers are the
 generalized MVC and TEA is one arrangement on top of them, and today no line
 in the Python says where one ends.
 
+> [!@bukzor] 2026-12-07, verbatim, on which package is the second case: "x y
+> problem. let's focus on Y, instead. nevermind agent suggestions on
+> methodology, except where they're helpful. IMO it's a mistake to focus on any
+> existing software. Instead let's consider, discuss the generic problem." So
+> the method below, "forced by cases", is superseded: the sprint starts from
+> the generic problem.
+>
+> [!@bukzor] 2026-12-07, sensatim, in the same discussion:
+>
+> - A policy's friction must buy more than it costs; the test is "what goes
+>   wrong if we go with a lower-friction policy?"
+> - The policy should map across languages (Rust, Lean 4, TypeScript, Python,
+>   more): a spec that sits apart from any language, lowered to each.
+> - The generalized MVC may be watched to keep the sprint on course, but not
+>   used as motivation in its reasoning.
+> - Their mental image, "a gesture at", not a proposal: each layer a package,
+>   reaching another layer only through a single-purpose submodule for that
+>   layer; how much such a submodule must hide of the other's types is open.
+> - Use cases offered: defining the OSI layers; for contrast, XSS in web
+>   scripting (html-in-js, css-in-js, html-in-css-in-js). The agent is to offer
+  better cases, from criteria found apart from any offered example.
+- The initial use is two cases, each "seven-year-old compatible": in a domain
+  children are conversant with.
+
 ## Current Situation
 
 By reading at `1a870c7`, unmeasured:
@@ -66,8 +90,10 @@ What it brings back:
 
 ## Implementation Steps
 
+- [x] The case studies chosen: school and home, and kids' finance
+      (`/layering/case-studies.md`, with the cases left for future work).
 - [ ] The sprint, on the two cases: what a universe is, and how access is
-      restricted.
+      restricted. The policy so far: `/layering/policy.md`.
 - [ ] The scorer sprint reaches "good enough to use".
 - [ ] How a cut is found, from the scorer's evidence.
 - [ ] Its method applied to `python/tea` as it then stands, as a probe in
@@ -75,7 +101,6 @@ What it brings back:
 
 ## Open Questions
 
-- Which unrelated package of the owner's is the second case.
 - Whether the layers are found per project or are a fixed few (a kernel of
   machines, a program's vocabulary, a run, an arena, observation).
 - Whether Python's checkers can state "may carry, may not inspect" for
