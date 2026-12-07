@@ -225,8 +225,13 @@ looked at the whole.
 - [x] [046](rationalize.kb/2026-12-07-046-what-par-made-false.md): those.
   To make a program that causes `Hold` a type error, a host now takes two
   performers, the program's and the world's.
-- [ ] [047](rationalize.kb/2026-12-07-047-tenth-review.md): a tenth review,
-      cold.
+- [x] [047](rationalize.kb/2026-12-07-047-tenth-review.md): a tenth review,
+      cold. "Not done": an unhashable event crashes the run; a give of
+      several events is not whole; the program's performer carries an unused
+      `ask`. Beside it the kernel session's reading of 046
+      (`docs/dev/mealy-kernel/docs/tea-thinning.md`): thinning proved, five
+      sentences to mend.
+- [ ] [048](rationalize.kb/2026-12-07-048-an-event-is-a-value.md): those.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
