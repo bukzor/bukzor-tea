@@ -234,6 +234,34 @@ class TimeAtEveryEvent(Machine[Seen, Sample[Time, object], Seen]):
         return seen
 
 
+@dataclass(frozen=True)
+class TimeAtEveryEventOnceTicked(Machine[Seen, Tick | Sample[Time, object], Seen]):
+    """It holds each tick and the time at each tick; once ticked, the time at
+    every event instead. Its view is every message it was given.
+    """
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: Tick | Sample[Time, object]) -> Next[Seen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(
+        self, seen: Seen
+    ) -> Sequence[Subscription[Tick | Sample[Time, object]]]:
+        if seen:
+            return (Sampled(Time, at=object),)
+        else:
+            return (Each(Tick), Sampled[Time, object](Time, at=Tick))
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
 type ReadingMessage = Time | Poke | Sample[Time, Tick]
 
 
@@ -301,6 +329,13 @@ class DescribePump:
             Doubled(7, 14),
             Doubled(8, 16),
         )
+
+    def it_gives_a_message_only_while_the_subscription_that_gave_it_is_held(self):
+        world = run(TimeAtEveryEventOnceTicked(), ((100, (Tick(1),)),))
+
+        # The tick's sample was given by the time at each tick, dropped at the
+        # tick; the time at every event, taken up then, did not give it.
+        assert world.shown[-1] == (Tick(1),)
 
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
         world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)

@@ -1,31 +1,24 @@
 {"Began": {"monitor": "canvas"}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 0}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 5000}}, "at": {"KeyDown": {"key": "r"}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 0}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 5016}}, "at": {"Frame": {}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 5032}}, "at": {"Frame": {}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 32}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 5040}}, "at": {"KeyDown": {"key": " "}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 40}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 9000}}, "at": {"KeyDown": {"key": "."}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 56}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 9010}}, "at": {"KeyDown": {"key": "r"}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 56}}, "help": null}}}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Sample": {"reading": {"Time": {"now": 9026}}, "at": {"Frame": {}}}}, "caused": []}}
 {"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"Sampled": {"source": "Time", "at": "Frame"}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 72}}, "help": null}}}}

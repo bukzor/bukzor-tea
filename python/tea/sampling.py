@@ -37,18 +37,6 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
         return (self.source, self.at)
 
     @override
-    def match(self, event: object) -> Sample[Reading, At] | None:
-        match event:
-            # `object() as`: each field typed `object`, not unknown, so that
-            # `isinstance` narrows it
-            case Sample(object() as reading, object() as at) if isinstance(
-                reading, self.source
-            ) and isinstance(at, self.at):
-                return Sample(reading, at)
-            case _:
-                return None
-
-    @override
     def step(
         self, event: object
     ) -> tuple[Mealy[Sample[Reading, At]], Sequence[Sample[Reading, At]]]:

@@ -45,13 +45,10 @@ A mealy machine (`Mealy`, in [`tea/machine.py`][machine]) is a state and a step.
 At each event, `step(event)` gives the machine at its next state, and the
 messages it gives its holder. It has no view and holds no subscriptions.
 
-A subscription (`Subscription`, in the same file) says which events its holder
-is given. It is a mealy machine at its first state, with two more things:
-
-- `sources`: the sources it asks its host to give it. Its machine is stepped at
-  each of their events.
-- `match(event)`: `event` as a message, if it is one this subscription gives;
-  otherwise `None`.
+A subscription (`Subscription`, in the same file) says what its holder is
+given: what its machine gives. It is a mealy machine at its first state, with
+one more thing, `sources`: the sources it asks its host to give it. Its machine
+is stepped at each of their events.
 
 There are two:
 
@@ -63,8 +60,7 @@ There are two:
   `Sample(reading, event)`. Its sources are `source` and `at`. Its machine keeps
   each reading as the latest; at any other event of `at` it gives the latest
   reading, taken at that event. So it is never taken at a reading of `source`.
-  Until it has seen a reading it gives nothing. Its `match` takes a `Sample`
-  whose reading is of `source` and whose event is of `at`.
+  Until it has seen a reading it gives nothing.
 
 A subscription is a value: two equal subscriptions are one subscription.
 
@@ -87,15 +83,16 @@ function of its state. The pump causes `Show(view)` when the view changes, and
 3).
 
 What a program causes only causes. If it has a result, the result is one more
-event, which a host gives as any other; the program is given it only if it holds
-a subscription that matches it. The asker causes `Double(n)`, and its host gives
+event, which a host gives as any other; the program is given it only if a
+subscription it holds gives it. The asker causes `Double(n)`, and its host gives
 `Doubled(n, 2 * n)`, which the asker holds `Each(Doubled)` for.
 
 Starting is an event. A program that does something at the start holds
 `Each(Started)`, and does it when given `Started`.
 
-Every message a program is given comes from a subscription it holds: a program
-is given an event only if a subscription it holds matches it.
+Every message a program is given, a subscription it holds gave: the pump gives
+it a message only while a subscription that gave it is held
+([the pump](#the-pump), rule 2).
 
 Machines compose by hand. A part with state is a tea machine of its own, held by
 its parent: the parent's subscriptions contain the part's, and the parent hands
@@ -107,14 +104,13 @@ library only through it: `from tea import tea`, then `tea.Machine`.
 
 ## The loop
 
-The loop is one deterministic function, `step(program, state, event)`, in
+The loop is one deterministic function, `step(program, state, message)`, in
 [`tea/loop.py`][loop]. Its state is the program's state. It reads no clock,
 performs nothing and draws nothing.
 
-If a subscription the program holds in `state` matches `event`, the program is
-given the first such match, by `update`. Otherwise the event is dropped, and
-nothing is caused. `step` gives the next state and an `Output`: what was caused,
-and the subscriptions and view at the next state.
+It gives the program `message`, by `update`, and gives the next state and an
+`Output`: what was caused, and the subscriptions and view at the next state.
+Which messages the program is given is the pump's to say, not the loop's.
 
 ## The pump
 
@@ -136,8 +132,8 @@ program holds before it gives any event. Its host calls `drain`.
    result of something caused. Appending never calls `step`.
 2. `drain` takes events from the head of the queue, one at a time, until it is
    empty. At each, the machine of each subscription the program holds steps.
-   The program is given what they give, in order, each once, each by `step`: so
-   each only if, at its turn, a subscription the program holds matches it.
+   The program is given what they give, in order, each once, each by `step`:
+   each only if, at its turn, a subscription that gave it is still held.
 3. After each call, it causes `Hold` or `Show` of each level-output that
    changed: `Hold` when the subscriptions held change, as a set. So a source the
    call took up runs by the time what it caused is performed.
@@ -246,12 +242,11 @@ clock.
 
 A program's trace, made by a pump, records its calls in this order. Once, as the
 pump is made: `Began`, then `Held` and `Showed` at the first state. Then for each
-call of `step`: `Held` at the state the message is given in; `Updated`, unless
-no subscription the program holds matches it (it is dropped); then `Held` and
-`Showed` at the next state. An event at which no subscription gives anything
-makes no call. Replay needs only the order of `Began` and `Updated`, and where
-each other record falls among them; a binding that writes conforming traces
-needs all of it.
+message given, a call of `step`: `Updated`, then `Held` and `Showed` at the next
+state. So the latest `Held` before an `Updated` is what the program held when
+given its message. A message dropped makes no call. Replay needs only the order
+of `Began` and `Updated`, and where each other record falls among them; a
+binding that writes conforming traces needs all of it.
 
 ## Replaying a trace
 
@@ -303,11 +298,6 @@ The Python tests these, and proves none:
    each tick where the machine recorded keeps a count),
    [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
-4. A subscription's machine gives only what its `match` matches: so `step` finds
-   held what the pump's machines give, while their subscriptions are held.
-   Tested for `Each` in [`tea/machine_test.py`][machine-test], which also tests
-   that it gives all of it, and for `Sampled` in
-   [`tea/sampling_test.py`][sampling-test].
 
 [python]: ../python/README.md
 [ask]: ask/README.md
@@ -324,7 +314,6 @@ The Python tests these, and proves none:
 [trace]: ../python/tea/trace.py
 [trace-test]: ../python/tea/trace_test.py
 [testing]: ../python/tea/testing.py
-[machine-test]: ../python/tea/machine_test.py
 [sampling-test]: ../python/tea/sampling_test.py
 [wire]: ../python/tea/wire.py
 [traces]: ../python/traces.py

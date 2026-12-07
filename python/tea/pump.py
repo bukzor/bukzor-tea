@@ -74,12 +74,18 @@ class Pump[State, Message, View, Caused = Never]:
             self.take(self.queue.popleft())
 
     def take(self, event: object) -> None:
-        """2. Step the machine of each subscription the program holds at `event`,
-        and give the program what they give, each once, in order.
+        """2. Step the machine of each subscription the program holds at `event`.
+        Give the program what they give, each once, in order: each only while a
+        subscription that gave it is still held.
         """
         stepped = {s: m.step(event) for s, m in self.machines.items()}
-        given = (m for _, messages in stepped.values() for m in messages)
-        for message in dict.fromkeys(given):
+        given_by: dict[Message, set[Subscription[Message]]] = {}
+        for subscription, (_, messages) in stepped.items():
+            for message in messages:
+                given_by.setdefault(message, set()).add(subscription)
+        for message, givers in given_by.items():
+            if givers.isdisjoint(self.last_applied.subscriptions):
+                continue  # dropped: each subscription that gave it was dropped
             self.state, output = step(self.program, self.state, message)
 
             # 3. Cause `Hold` or `Show` of each level-output that changed, before
@@ -92,8 +98,10 @@ class Pump[State, Message, View, Caused = Never]:
 
         # 5. Keep the machine of each subscription still held; start the
         # machine of each newly held at its first state.
-        had = {s: machine for s, (machine, _) in stepped.items()}
-        self.machines = {s: had.get(s, s) for s in self.last_applied.subscriptions}
+        next_machine = {s: machine for s, (machine, _) in stepped.items()}
+        self.machines = {
+            s: next_machine.get(s, s) for s in self.last_applied.subscriptions
+        }
 
     def apply(self, output: Output[Message, View, Caused]) -> None:
         last = self.last_applied

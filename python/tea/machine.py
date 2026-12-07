@@ -30,17 +30,13 @@ class Mealy[Message](Protocol):
 
 
 class Subscription[Message](Mealy[Message], Protocol):
-    """Which events its holder is given, each as a `Message`: a mealy machine,
-    at its first state, stepped at each event of the sources it names.
+    """What its holder is given, each a `Message`: what its mealy machine gives,
+    from its first state, stepped at each event of the sources it names.
     """
 
     @property
     def sources(self) -> Sequence[Source]:
         """What it asks its host to give it."""
-        ...
-
-    def match(self, event: object, /) -> Message | None:
-        """`event`, as a `Message`, if it is one this gives; else None."""
         ...
 
 
@@ -54,10 +50,6 @@ class Each[Message](Subscription[Message]):
     @override
     def sources(self) -> Sequence[Source]:
         return (self.source,)
-
-    @override
-    def match(self, event: object) -> Message | None:
-        return event if isinstance(event, self.source) else None
 
     @override
     def step(self, event: object) -> tuple[Each[Message], Sequence[Message]]:

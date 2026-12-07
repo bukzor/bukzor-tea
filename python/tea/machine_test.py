@@ -8,6 +8,3 @@ class DescribeEach:
         each, events = Each(Tick), (Tick(1), Poke(), Tick(2))
 
         assert gives(each, events) == [Tick(1), Tick(2)]
-        assert gives(each, events) == [
-            m for e in events if (m := each.match(e)) is not None
-        ]

@@ -127,17 +127,17 @@ def given[State, Message, View](
 
 def records[State, Message, View, Caused](
     program: Machine[State, Message, View, Caused],
-    events: Iterable[object],
+    messages: Iterable[Message],
     *names: str,
 ) -> list[Record]:
     """What the monitors named `names` record while `program` begins, and is
-    given `events`.
+    given `messages`.
     """
     records: list[Record] = []
     with monitoring(*names, into=records.append):
         state = program.init()
-        for event in events:
-            state, _ = step(program, state, event)
+        for message in messages:
+            state, _ = step(program, state, message)
     return records
 
 
