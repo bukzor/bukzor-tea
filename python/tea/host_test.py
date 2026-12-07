@@ -158,6 +158,10 @@ class DescribePerformer:
         with pytest.raises(AssertionError, match="First"):
             _ = Performer[First[Double]](First, lambda _caused, _give: None)
 
+    def it_refuses_to_be_a_plain_performer_of_read_which_is_asked(self):
+        with pytest.raises(AssertionError, match=re.escape("SyncPerformer(Read")):
+            _ = Performer(Read, lambda _read, _give: None)
+
 
 class DescribeHost:
     def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):

@@ -357,8 +357,11 @@ whenever it gives, and `Started`, which it gives first. Just before each, it
 causes `Read()`, that each dense source be read. That cause alone it does not
 perform but asks: of each of the world's sync modules of it, only, as the event
 the readings are taken for waits on them, and it gives the readings each
-returns, in order. A plain module of `Read`, or of a class above it, is never
-handed one; a host with no dense source has no reading. Then the host has the
+returns, in order. A plain module of `Read` is refused as it is made, as no
+host would hand it one
+(`it_refuses_to_be_a_plain_performer_of_read_which_is_asked` in
+[`tea/host_test.py`][host-test]); one of a class above it is never handed one.
+A host with no dense source has no reading. Then the host has the
 pump drain, so what a performer gives after the drain that performed it has
 ended is taken at once. The host gives all of it: it drops nothing at arrival,
 as the pump judges each event at its turn. It names no source but `Started`, and

@@ -53,7 +53,8 @@ class Performer[Cause]:
     the same place. A module that gives through a `give` handed with another
     cause gives in that cause's place; nothing checks that none does.
 
-    `Performer(cause, perform)` is one module, of the class `cause`. `p + q` is
+    `Performer(cause, perform)` is one module, of the class `cause`, which is
+    not `Read`: that is asked, of a `SyncPerformer`, never performed. `p + q` is
     the modules of both, in order: a performer of what either performs. `NOBODY`
     is no module, a performer of nothing. Of a generic class, name the type
     (`Performer[Show[int]](Show, show)`): pyright does not take it from
@@ -62,6 +63,11 @@ class Performer[Cause]:
 
     def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
         refuse_unless_class_of_events(cause)
+        assert isinstance(self, SyncPerformer) or Read not in cause.__mro__, (
+            f"a plain performer of {cause!r} is never handed `Read()`, which is "
+            "asked: a dense source is `SyncPerformer(Read, read)`, which returns "
+            "its readings"
+        )
 
         def performing(caused: object, give: Give) -> None:
             if isinstance(caused, Placed):
