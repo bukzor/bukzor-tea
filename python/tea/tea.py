@@ -14,5 +14,8 @@ from .machine import Machine as Machine
 from .machine import Next as Next
 from .machine import Subscription as Subscription
 from .monitor import Monitor as Monitor
+from .par import First as First
+from .par import Par as Par
+from .par import Second as Second
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled

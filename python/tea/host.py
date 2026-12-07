@@ -11,13 +11,14 @@ from typing import Never, Protocol, final
 
 from .changes import Hold, Show
 from .machine import Machine
+from .par import Anywhere, Placed
 from .pump import Pump
 
 type Give = Callable[[object], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
 
 type Performing = Callable[[object, Give], None]
-"""A module performs what is of its class, and nothing else."""
+"""A module performs what is of its class, in any place, and nothing else."""
 
 type Asking = Callable[[object], Sequence[object]]
 """A sync module returns what follows of what is of its class, and nothing of
@@ -45,7 +46,9 @@ class Read:
 class Performer[Cause]:
     """Host modules: of each cause of the class `Cause`, a performer. Each module
     performs what is of its class, and gives what follows as events, whenever it
-    follows.
+    follows. Performing commutes with placing: a cause in a part's place
+    (`par.py`) is performed as the cause it places, and what follows is given
+    in the same place.
 
     `Performer(cause, perform)` is one module, of the class `cause`. `p + q` is
     the modules of both, in order: a performer of what either performs. `NOBODY`
@@ -56,7 +59,10 @@ class Performer[Cause]:
 
     def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
         def performing(caused: object, give: Give) -> None:
-            if isinstance(caused, cause):
+            if isinstance(caused, Placed):
+                place = type(caused)
+                performing(caused.value, lambda event: give(place(event)))
+            elif isinstance(caused, cause):
                 perform(caused, give)
 
         self.modules: Sequence[Performing] = (performing,)
@@ -67,7 +73,7 @@ class Performer[Cause]:
             (*self.modules, *other.modules), (*self.sync_modules, *other.sync_modules)
         )
 
-    def perform(self, caused: Cause, give: Give) -> None:
+    def perform(self, caused: Anywhere[Cause], give: Give) -> None:
         """Perform `caused` by each module of a class it is of, in order."""
         for performing in self.modules:
             performing(caused, give)
@@ -95,7 +101,7 @@ NOBODY: Performer[Never] = _performer((), ())
 
 class Performs[Cause](Protocol):
     """What a host is handed: it performs each `Cause`, and it is asked of
-    `Read`. A `Performer` is one.
+    `Read`. A `Performer` is one, of its causes in any place.
     """
 
     def perform(self, caused: Cause, give: Give, /) -> None: ...

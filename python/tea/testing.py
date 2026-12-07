@@ -14,6 +14,7 @@ from .host import NOBODY, Give, Host, Performer, Read, SyncPerformer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
+from .par import Anywhere
 
 
 @dataclass
@@ -52,13 +53,14 @@ type Script = Sequence[tuple[int, Sequence[object]]]
 """Moments: the world's time, in ms, and the events that happen then, together."""
 
 
-def run[State, Message, View, Caused](
-    program: Machine[State, Message, View, Caused],
+def run[State, Message, View, Performed](
+    program: Machine[State, Message, View, Anywhere[Performed]],
     script: Script,
-    performer: Performer[Caused] = NOBODY,
+    performer: Performer[Performed] = NOBODY,
 ) -> World[View]:
     """The world of a host with `performer` and the world's, having run
-    `program` through `script`.
+    `program` through `script`. The program may cause what `performer`
+    performs, in any place.
     """
     world = World[View]()
     host = Host(program, performer + world.performer)

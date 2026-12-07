@@ -1,4 +1,5 @@
 import ask
+from tea import tea
 from tea.host import Give, Performer
 from tea.testing import run
 from traces import ASKED_TWICE, ASKER_PERFORMER
@@ -28,3 +29,19 @@ class DescribeAsker:
         ]
         # Each doubled is a later event, behind the second ask.
         assert world.shown == [ask.View(0), ask.View(10), ask.View(24)]
+
+
+class DescribeAskersSideBySide:
+    def it_gives_each_only_the_doublings_it_caused(self):
+        two = tea.Par(ask.Asker(), ask.Asker())
+
+        world = run(two, ASKED_TWICE, ASKER_PERFORMER)
+
+        assert world.shown[-1] == (ask.View(24), ask.View(24))
+
+    def it_nests(self):
+        three = tea.Par(ask.Asker(), tea.Par(ask.Asker(), ask.Asker()))
+
+        world = run(three, ASKED_TWICE, ASKER_PERFORMER)
+
+        assert world.shown[-1] == (ask.View(24), (ask.View(24), ask.View(24)))

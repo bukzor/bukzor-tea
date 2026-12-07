@@ -82,9 +82,10 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     cannot carry, a function asserts: handed anything else, it raises
     `AssertionError`.
 
-    Machines compose: a machine wired by hand inside another hands its parent
-    its subscriptions, and the parent's own contain each of them. It is given
-    whatever its parent hands it, which may be more than it holds.
+    Machines compose. `Par` puts two side by side, as one (`par.py`). A
+    machine wired by hand inside another hands its parent its subscriptions,
+    and the parent's own contain each of them; it is given whatever its parent
+    hands it, which may be more than it holds.
     """
 
     def init(self) -> State: ...
