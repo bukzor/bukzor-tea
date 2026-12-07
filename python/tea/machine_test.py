@@ -24,8 +24,8 @@ class Counter(Machine[int, Tick, int]):
     by: int
 
     @override
-    def init(self) -> Next[int]:
-        return 0, ()
+    def init(self) -> int:
+        return 0
 
     @override
     def update(self, count: int, tick: Tick) -> Next[int]:

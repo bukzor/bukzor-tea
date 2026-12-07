@@ -44,9 +44,9 @@ class Reference[State, Message, View, Caused = Never](
     program: Machine[State, Message, View, Caused]
 
     @override
-    def init(self) -> Next[ReferenceState[State, Message], Caused]:
-        program_state, caused = self.program.init()
-        return ReferenceState(program_state, self.machines(program_state, {})), caused
+    def init(self) -> ReferenceState[State, Message]:
+        program_state = self.program.init()
+        return ReferenceState(program_state, self.machines(program_state, {}))
 
     @override
     def update(

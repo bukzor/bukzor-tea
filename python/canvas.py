@@ -63,8 +63,8 @@ class Clock(tea.Machine[ClockState, ClockMessage, Duration]):
     step_ms: Duration  # how far "step" moves it
 
     @override
-    def init(self) -> tea.Next[ClockState]:
-        return Paused(Duration(0)), ()
+    def init(self) -> ClockState:
+        return Paused(Duration(0))
 
     @override
     def update(self, state: ClockState, message: ClockMessage) -> tea.Next[ClockState]:
@@ -114,8 +114,8 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
     bindings: Bindings
 
     @override
-    def init(self) -> tea.Next[HelpState]:
-        return "closed", ()
+    def init(self) -> HelpState:
+        return "closed"
 
     @override
     def update(self, state: HelpState, action: Action) -> tea.Next[HelpState]:
@@ -165,10 +165,8 @@ class Canvas(tea.Machine[State, Message, View]):
     help: Help
 
     @override
-    def init(self) -> tea.Next[State]:
-        clock, clock_out = self.clock.init()
-        help, help_out = self.help.init()
-        return State(clock, help), (*clock_out, *help_out)
+    def init(self) -> State:
+        return State(self.clock.init(), self.help.init())
 
     @override
     def update(self, state: State, message: Message) -> tea.Next[State]:

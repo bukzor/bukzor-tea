@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 
 from . import machine_test
-from .loop import UNSTARTED, step
+from .loop import step
 from .machine import Machine
 from .machine_test import Counter, Tick
 from .monitor import Divergence, Monitor, Record, monitoring, replay
@@ -13,10 +13,12 @@ def records[State, Message, View, Caused](
     events: Iterable[object],
     *names: str,
 ) -> list[Record]:
-    """What the monitors named `names` record while `program` is given `events`."""
+    """What the monitors named `names` record while `program` begins, and is
+    given `events`.
+    """
     records: list[Record] = []
     with monitoring(*names, into=records.append):
-        state = UNSTARTED
+        state = program.init()
         for event in events:
             state, _ = step(program, state, event)
     return records
@@ -48,7 +50,7 @@ class DescribeMonitor:
 class DescribeReplay:
     def it_names_each_call_the_machine_does_not_reproduce(self):
         program = Monitor("counter", Counter(by=1))
-        trace = records(program, (None, Tick(1)), "counter")
+        trace = records(program, (Tick(1),), "counter")
 
         assert list(replay(Counter(by=1), trace)) == []
         assert list(replay(Counter(by=2), trace)) == [Divergence(COUNTED, (2, ()))]

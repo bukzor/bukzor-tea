@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import override
 
 from .host import Time
-from .loop import UNSTARTED, step
+from .loop import step
 from .machine import Each, Machine, Next, Subscription
 from .machine_test import Poke, Tick
 from .reference import Reference
@@ -28,8 +28,8 @@ class Witness(Machine[Seen, Message, Seen]):
     """
 
     @override
-    def init(self) -> Next[Seen]:
-        return (), ()
+    def init(self) -> Seen:
+        return ()
 
     @override
     def update(self, seen: Seen, message: Message) -> Next[Seen]:
@@ -68,7 +68,7 @@ class Twice(Witness):
 class DescribeReference:
     def it_holds_each_source_its_subscriptions_name(self):
         program = Reference(Witness())
-        state, _ = program.init()
+        state = program.init()
 
         assert program.subscriptions(state) == (
             Each(Time),
@@ -78,7 +78,7 @@ class DescribeReference:
 
     def it_gives_what_its_subscriptions_give_each_once_in_order(self):
         program = Reference(Twice())
-        state, _ = step(program, UNSTARTED, None)
+        state = program.init()
         for event in (time(100), Tick(7), Poke(), time(200), Tock(8)):
             state, _ = step(program, state, event)
 

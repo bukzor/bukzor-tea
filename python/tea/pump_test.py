@@ -46,7 +46,6 @@ class Host[State, Message, View, Caused]:
             reconcile_sources=self.reconcile,
             reconcile_view=self.drawn.append,
         )
-        self.pump.drain()
         self.happen(Started())
 
     def interpret(self, caused: Caused | Read) -> None:
@@ -102,8 +101,8 @@ class Switch(Machine[bool, Poke | Tick, bool]):
     """
 
     @override
-    def init(self) -> Next[bool]:
-        return False, ()
+    def init(self) -> bool:
+        return False
 
     @override
     def update(self, on: bool, message: Poke | Tick) -> Next[bool]:
@@ -132,8 +131,8 @@ class FirstDoubled(Machine[Doubling, Started | Doubled, int | None, Double]):
     ns: tuple[int, ...]
 
     @override
-    def init(self) -> Next[Doubling, Double]:
-        return "unstarted", ()
+    def init(self) -> Doubling:
+        return "unstarted"
 
     @override
     def update(
@@ -172,8 +171,8 @@ class TimesPokesOnceTicked(Machine[PokedSeen, PokedMessage, PokedSeen]):
     """
 
     @override
-    def init(self) -> Next[PokedSeen]:
-        return (), ()
+    def init(self) -> PokedSeen:
+        return ()
 
     @override
     def update(self, seen: PokedSeen, message: PokedMessage) -> Next[PokedSeen]:
@@ -203,8 +202,8 @@ class DoublesAtTick(Machine[DoublingSeen, DoublingMessage, DoublingSeen, Double]
     """
 
     @override
-    def init(self) -> Next[DoublingSeen, Double]:
-        return (), ()
+    def init(self) -> DoublingSeen:
+        return ()
 
     @override
     def update(

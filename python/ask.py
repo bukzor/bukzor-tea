@@ -53,8 +53,8 @@ class View:
 @dataclass(frozen=True)
 class Asker(tea.Machine[int, Message, View, Caused]):
     @override
-    def init(self) -> tea.Next[int, Caused]:
-        return 0, ()
+    def init(self) -> int:
+        return 0
 
     @override
     def update(self, total: int, message: Message) -> tea.Next[int, Caused]:

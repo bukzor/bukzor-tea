@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Never, Protocol, override
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
-"""What `init` and `update` give: the next state, and the events it causes."""
+"""What `update` gives: the next state, and the events it causes."""
 
 type Source = type[object]
 """A class of events a host can give."""
@@ -75,9 +75,10 @@ def sources_of(subscriptions: Iterable[Subscription[object]]) -> tuple[Source, .
 # without special casing. "No, not now, maybe never."
 class Machine[State, Message, View, Caused = Never](Protocol):
     """A tea machine: a state, changed only by its messages, each an event: it
-    happened once. At each message it may cause events. Its view, for whoever
-    reads it, and its subscriptions, which give it the events it holds, are
-    functions of its state.
+    happened once. It begins at its first state, having caused nothing; at each
+    message it may cause events. Its view, for whoever reads it, and its
+    subscriptions, which give it the events it holds, are functions of its
+    state.
 
     Its functions are pure and total.
 
@@ -86,7 +87,7 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     whatever its parent hands it, which may be more than it holds.
     """
 
-    def init(self) -> Next[State, Caused]: ...
+    def init(self) -> State: ...
 
     def update(self, state: State, message: Message, /) -> Next[State, Caused]: ...
 

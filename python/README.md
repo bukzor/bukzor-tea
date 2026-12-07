@@ -25,8 +25,9 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   as JSON, and read back
 - `tea/pump.py`: the pump, the impure caller of `step`, which serves `Each`
   and `Sampled` itself
-- `tea/host.py`: what every host offers, the world's time and `Read`, which
-  causes a reading of it; `tea/browser.py`: the events a browser host offers
+- `tea/host.py`: what every host offers: `Started`, given once, first, to a
+  program that holds it; the world's time; and `Read`, which causes a reading
+  of it. `tea/browser.py`: the events a browser host offers
 
 The checks:
 

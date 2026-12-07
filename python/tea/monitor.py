@@ -95,7 +95,7 @@ class Monitor[State, Message, View, Caused](Machine[State, Message, View, Caused
     machine: Machine[State, Message, View, Caused]
 
     @override
-    def init(self) -> Next[State, Caused]:
+    def init(self) -> State:
         return self.record("init", (), self.machine.init())
 
     @override

@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from typing import Never, final
 
 from .host import Read
-from .loop import UNSTARTED, Output, Unstarted, step
+from .loop import Output, step
 from .machine import Each, Machine, Source, Subscription, sources_of
 from .sampling import Sample, Sampled
 
@@ -21,6 +21,10 @@ class Pump[State, Message, View, Caused = Never]:
     A pump wires no source of events itself: the sources reconciler starts and
     stops the sources the program's subscriptions name, and a source appends
     what it gives. The host calls `drain`.
+
+    Made, it holds the program's first state, and has reconciled each of its
+    level-outputs: so its host knows what the program holds before it gives
+    any event, `Started` the first.
 
     It serves `Each` and `Sampled` itself, and no other subscription. At an
     event a held `Sampled(source, at)` is taken at, it causes `Read(source)`,
@@ -41,9 +45,13 @@ class Pump[State, Message, View, Caused = Never]:
         self.interpret = interpret
         self.reconcile_sources = reconcile_sources
         self.reconcile_view = reconcile_view
-        self.last_applied: Output[Message, Caused, View] | None = None
-        self.state: State | Unstarted = UNSTARTED
-        self.queue: deque[object | None] = deque([None])  # None: the start
+        self.queue: deque[object] = deque()
+        self.state = program.init()
+        self.last_applied = Output[Message, Caused, View](
+            (), program.subscriptions(self.state), program.view(self.state)
+        )
+        reconcile_sources(sources_of(self.last_applied.subscriptions))
+        reconcile_view(self.last_applied.view)
 
     def append(self, event: object) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
@@ -65,16 +73,12 @@ class Pump[State, Message, View, Caused = Never]:
                 for caused in output.caused:
                     self.interpret(caused)
 
-    def to_give(self, event: object | None) -> Sequence[object | None]:
+    def to_give(self, event: object) -> Sequence[object]:
         """What the program is to be given for `event`, each at its turn: what
         each subscription it holds gives at it, each once, in order.
         """
-        if self.last_applied is None:
-            assert event is None, event
-            return (None,)
-        else:
-            held = self.last_applied.subscriptions
-            return tuple(dict.fromkeys(m for s in held for m in self.serve(s, event)))
+        held = self.last_applied.subscriptions
+        return tuple(dict.fromkeys(m for s in held for m in self.serve(s, event)))
 
     def serve(
         self, subscription: Subscription[object], event: object
@@ -106,8 +110,8 @@ class Pump[State, Message, View, Caused = Never]:
     def reconcile(self, output: Output[Message, Caused, View]) -> None:
         last = self.last_applied
         sources = sources_of(output.subscriptions)
-        if last is None or sources_of(last.subscriptions) != sources:
+        if sources_of(last.subscriptions) != sources:
             self.reconcile_sources(sources)
-        if last is None or last.view != output.view:
+        if last.view != output.view:
             self.reconcile_view(output.view)
         self.last_applied = output
