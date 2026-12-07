@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -84,8 +84,57 @@ excepted); `spec/**`; `trash/043/**` (untracked).
 
 ## Steps
 
+- [x] Read the brief, its required reading; `python/`, `spec/` equal 042's base.
+- [x] Measure before (`34c6fe3:python/tea`), into `trash/043/`.
+- [x] "Changes, one mealy machine over outputs, gives Hold and Show": `Changes`
+      one class; "level" leaves `tea/` and the spec. 47 pass; traces equal.
+- [x] "the pump cut along purity: a pure Run, ...": `run.py`; the grain test,
+      red on the old pump in both cases; tests split; spec; README. 48 pass.
+- [x] Measured after; this record.
+
 ## Decisions
+
+- `Changes` holds the last output's `Hold` and `Show`, not the output: `Output`
+  is invariant (3.13 dataclasses get `__replace__`), and they are all it reads.
+  It is not a `Mealy`: that steps at any event, and it at outputs only.
+- `Run` holds the program, its state and the machines; what it holds is the
+  machines' keys, so the probe's `latest` goes whole, `caused` with it. `begin`
+  gives the first output beside the run (tea-par's `≈` sees it too). The pump
+  keeps the outputs it has yet to perform, the first among them: no first-drain
+  case, and no re-stepping `Changes` at every drain as the probe did.
+- The grain test has its own program, `DoublesTicks`; one raising performer
+  serves both cases. The probe's dropped case stays dropped (its reasons).
 
 ## Open Questions
 
+1. The scorer counts `fixtures.FirstDoubled` (+21), shared test support moved
+   out of a test file. Not a cost of the design.
+
 ## Final report
+
+Checks pass at each commit (47, then 48: the grain test in, the probe's
+duplicate case out). Traces byte-equal; the wire is unchanged. No deviation.
+
+Scorer, `34c6fe3` to now: total 347 to 370, 349 less `FirstDoubled`; heaviest
+`Pump.__init__`, 30 to 25. Moved: `apply` 14 goes; `take` 14 to 6; new
+`Changes.step` 11 (`apply` was 14), `Run.step` 9, `perform_unperformed` 5,
+`begin` 4. The probe's B scored 382. What rose buys a turn and a `Changes`
+each tested alone: 8 run cases with no host, 2 changes cases with no program.
+
+Simpler to state? Yes. Before, the turn existed only inside `Pump.take`:
+
+> The pump holds state, latest, applied, machines, queue, failure. At each
+> event: step the machines; per message still held, `step`, `apply` (Hold/Show
+> if changed), perform its causes; then keep or start the machines.
+
+After, the formal part stands alone and pure:
+
+> `Run(p)`: state (s, machines). At e: step each machine; give each message
+> once while a giver is held, by `step`, giving each `Output`; keep or start
+> the machines. `begin(p)` = (run, first output). `Changes`: gives `Hold`,
+> `Show` of what differs from the last. A pump performs, per output in order,
+> `Changes` then its causes.
+
+Worse for an author? A program's: nothing (`tea.py`, `ask.py`, `canvas.py`
+unchanged). A host's: `Hold`, `Show` now come from `tea.changes`; and when a
+program raises, its event's earlier causes go unperformed (all or nothing).
