@@ -195,13 +195,18 @@ looked at the whole.
       two-asker probe, for the owner's ruling on composition. It changes
       nothing, so it runs beside 039.
   It recommends `Par`, composition by position. With the owner.
-- [ ] [041](rationalize.kb/2026-12-07-041-eighth-review.md): an eighth
+- [x] [041](rationalize.kb/2026-12-07-041-eighth-review.md): an eighth
       review, of 038 and 039 especially.
-- [ ] After 024: the same iterations on the design that results. Ask what
-      folds are available (as before 022 and 023), take each to the owner,
-      build the ones agreed, then review cold; repeat until a review and a
-      search for folds both find nothing worth a unit. Only then the handoff
-      to the formalization.
+  "Done": no finding worth a unit; three small things, fixed by the
+  coordinator.
+- [x] After 024: the same iterations on the design that results, until a
+      review and a search for folds both find nothing worth a unit. Met,
+      2026-12-07: the sixth review's folds were all "leave" (035), and the
+      eighth review found nothing worth a unit (041).
+- [ ] Composition is an operation
+      (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): waits for
+      the owner's ruling on `Par` by position (040's report). The handoff to
+      the formalization comes after it, by that plan's priority line.
 
 ## The owner's rulings, 2026-12-06
 
