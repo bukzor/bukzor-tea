@@ -26,9 +26,11 @@ that fills it.
    - [x] [004 properties](good-enough.kb/2026-12-07-004-properties.md): the two
          properties as tests, written from the brief alone
 2. Once wave 1 is accepted:
-   - [ ] [005 commands](good-enough.kb/2026-12-07-005-commands.md): `score`, `compare`, `calibrate`; the prototype retired
+   - [x] [005 commands](good-enough.kb/2026-12-07-005-commands.md): `score`, `compare`, `calibrate`; the prototype retired
 3. The coordinator: calibrate, and amend the model until the pairs agree in
    sign, or record each disagreement as a defect or a question.
+   - [ ] [006 weights per path](good-enough.kb/2026-12-07-006-weights-per-path.md):
+         what each path gives; loops' early exits
 
 [brief]: ../../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md
 [model]: ../README.md
