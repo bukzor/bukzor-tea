@@ -295,12 +295,21 @@ looked at the whole.
   `Html.map`), and names on the wire are qualified only on collision. The
   choice is not made: it waits for the kernel session's blind answer and
   the reconciled account.
-- [ ] [059](rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md):
+- [x] [059](rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md):
       the two blind accounts disagree (058: map marked inputs; the kernel,
       `docs/dev/mealy-kernel/docs/tea-view-inputs.md`: show each view in
       its place). The form the kernel names and neither built, the arena's
       walk kept once in `tea/` and the vocabulary read by place, built in
       `trash/` and set against 058's on one set of hard cases.
+  Built (`trash/059/P/`), and right or refused by the checker on every
+  hard case where 058's form is right, and on two where it is silently
+  wrong (the canvas's on-screen key; an unmarked input). It is silently
+  wrong where an arena unwraps a place by `.value` and not by `within`.
+- [ ] To land, on the coordinator's word that the two formal accounts are
+      reconciled: views in their places (vetoable item 20), from
+      `trash/059/P/`; with it, whether an arena can be kept from `.value`,
+      qualifying on collision for a parent that unwraps two `View`s, and
+      `host_refused.py` renamed as test support.
 - [x] The handoff of the formalization list to the coordinator: pointed
       at it 2026-12-07, current through unit 056.
 
@@ -502,7 +511,17 @@ items 'waiting for you'").
     refusal has been found false three times (041, 047, 054), and twice the
     assertion had been deleted on its word (044, and 039 before the
     coordinator put it back).
-20. The acceptance criteria above are a draft.
+20. Chosen, not yet landed: `Par` shows each part's view in its place, and
+    one method, `Placed.within(give)`, is the placing rule for a view and
+    for a cause alike; a trace's names are read by place. [!DRAFT]
+    2026-12-07. Against marking each input for `Par.view` to map (058's
+    choice): an author marks nothing, the types stay exact, a parent that
+    drops a place is refused by the checker, and two parts that each define
+    `View` share a trace. The kernel session reached the same form blind
+    (`docs/dev/mealy-kernel/docs/tea-view-inputs.md`). Its limit: an arena
+    that unwraps by `.value` gives to everyone, silently. The place beside
+    the event (item 18) stays declined: it places nothing a view names.
+21. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on
