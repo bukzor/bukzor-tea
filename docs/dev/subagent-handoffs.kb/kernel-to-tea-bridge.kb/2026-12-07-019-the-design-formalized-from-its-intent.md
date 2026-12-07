@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -89,10 +89,59 @@ plan's, from 2026-12-06, and holds old code: it is not yours to open.)
 
 ## Steps
 
+- [x] Read the evidence at `9c4afd1`, and pinned every line again at `9aadcc0`.
+- [x] Checked my reading: a model from the spec alone writes four traces.
+- [x] Wrote the ledger, cut it from 464 lines to 300, and ran the checks.
+
 ## Decisions
+
+- Lines are as of `9aadcc0`: the evidence moved twice under me, and
+  `rationalize.md` has moved again since (the spec and the `L:` lines have not).
+- A model (`trash/bridge-019/model.py`, `check.py`, `kernel.py`) stands behind
+  each `M:`, since a reading that nothing runs is unchecked. Its scripts are
+  rebuilt from the traces and the two pages; `python/traces.py` stayed unopened.
+- RUN_TERM states the run as a kernel term, against S:560-568. It is `?+`:
+  checked by the model alone, and it names the two combinators it needs.
+- Read out of bounds, by accident, and no claim rests on it. (a) About 20 lines
+  of `rationalize.md`'s "State" section, while finding the rulings: 057 built
+  `counter.py`, `book.py` and `web.py` and reported three gaps (a view's input
+  is not placed; classes of one bare name cannot share a vocabulary; `init`
+  causes nothing), and 058 was briefed. I dropped the one claim that overlapped
+  (events held in views); ROUND_TRIP's distinct bare names I had derived
+  before, from S:448-450. (b) `git show 9aadcc0:` of the six evidence files, to
+  check the pins, and no other history. (c) Nothing in `trash/019/`, ever.
+- Cut for the cap: the rulings as `!` claims of their own where a claim already
+  quotes them (the host generic, totality, monitors, composition, superset);
+  the refusals one by one; `Par`'s laws but congruence; four smaller
+  undetermined points.
 
 ## Open Questions
 
+For the owner; each is a `?+` under DIFFERENCES.
+
+- ONE_LAYER: is a dense source, formally, the stream of all its events, and the
+  host's readings an implementation that THINNING licenses? The spec defines it
+  by the readings.
+- KINDS_DIFFER: does "one kind, and a sync property" answer "determine the
+  natural number of module-kinds from first principles"?
+- WITNESS: must a run and a host be checkable against the spec without Python,
+  as a program is by replay?
+
 ## Final report
+
+- Checks: 71 claims, labels distinct, arrows resolve, no ring. Each claim cites
+  a line, a kernel name or its premises; two theory heads cite nothing. All 16
+  `K:` names are defined in `Machine.lean` or `MachineLaws.lean`. All 39
+  quotations are verbatim in their files, and each cited range was printed at
+  `9aadcc0`. Nothing under `docs/dev/mealy-kernel/` changed (`lake build` not
+  run). Scratch is under `trash/bridge-019/` alone.
+- Deviations: the reads above. The fifth trace (`counter-and-book`) is read and
+  not reproduced, as no page states its program.
+- Results: `docs/dev/formalization.kb/from-the-intent.md`. Each `M:` re-runs by
+  `python3 -I trash/bridge-019/check.py`, then `kernel.py`; `draft.md` there is
+  the ledger a claim a line, which `build.py` wraps and renumbers.
+- What I would read first: BASIS, FIRST_OUTPUT, EQUALITIES, ONE_LAYER, WITNESS.
+- I would now remove PLACES (it changes nothing) and U_ABOVE (thin), and prove
+  OBS and RUN_TERM in Lean before anything rests on them.
 
 [plan]: ../kernel-to-tea-bridge.md
