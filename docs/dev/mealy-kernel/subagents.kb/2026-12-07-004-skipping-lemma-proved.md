@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -33,8 +33,23 @@ below. `../claims.md` is not in scope, and nothing is committed but this file.
 
 ## Steps
 
+- [x] Generalize to `runFrom` at any state (a `suffices` inside the proof).
+- [x] Induction on the list, splitting on `P x`; `simp` closes both cases.
+- [x] Add `#print axioms run_filter` and run the check.
+
 ## Decisions
+
+- The `runFrom` generalization is inline, not a separate lemma: it has no other
+  use yet.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+- `lake env lean ../../../trash/016/SkipCheck.lean`, Lean 4.36.0, 2026-12-07: no
+  error, no warning. Its one output line:
+  `'run_filter' depends on axioms: [propext]`.
+- The statement is unchanged; no `sorry`, no added axiom.
+- Proof lives in `/trash/016/SkipCheck.lean` (repo root, untracked).
