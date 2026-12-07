@@ -97,6 +97,9 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       sentences the Python fixed after that review say what is true.
       Answered: thinning holds and is proved; three sentences are false as
       written, each shown by a test, and each mended by a sentence.
+- [ ] Reading only: [which of composition's premises would hold by
+      construction if a place were a type][w8p]. Three rounds mended
+      sentences about `Par`, and what its laws rest on grew.
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
@@ -149,3 +152,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w8k]: kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md
 [w8m]: kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md
 [w8n]: kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md
+[w8p]: kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md
