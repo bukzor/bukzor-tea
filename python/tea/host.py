@@ -35,15 +35,16 @@ class Read:
 
 class Performer:
     """A host module: it performs each cause of the class `cause`, and gives
-    what follows as events, whenever it follows.
+    what follows as events, whenever it follows. Handed anything else, it does
+    nothing.
     """
 
     def __init__[Cause](
         self, cause: type[Cause], perform: Callable[[Cause, Give], None]
     ):
         def performing(caused: object, give: Give) -> None:
-            assert isinstance(caused, cause), (cause, caused)
-            perform(caused, give)
+            if isinstance(caused, cause):
+                perform(caused, give)
 
         self.cause: type[object] = cause
         self.perform: Callable[[object, Give], None] = performing
@@ -52,15 +53,15 @@ class Performer:
 @final
 class SyncPerformer(Performer):
     """A performer whose events follow at once: performing a cause, it returns
-    them, so it has given them before it returns.
+    them, so it has given them before it returns. Asked of anything else, it
+    returns none.
     """
 
     def __init__[Cause](
         self, cause: type[Cause], gives: Callable[[Cause], Sequence[object]]
     ):
         def giving(caused: object) -> Sequence[object]:
-            assert isinstance(caused, cause), (cause, caused)
-            return gives(caused)
+            return gives(caused) if isinstance(caused, cause) else ()
 
         def performing(caused: Cause, give: Give) -> None:
             for event in gives(caused):
@@ -86,10 +87,8 @@ class Host[State, Message, View, Caused]:
         performers: Iterable[Performer],
     ):
         self.performers: Sequence[Performer] = tuple(performers)
-        self.performers_of_read: Sequence[SyncPerformer] = tuple(
-            p
-            for p in self.performers
-            if isinstance(p, SyncPerformer) and issubclass(Read, p.cause)
+        self.sync_performers: Sequence[SyncPerformer] = tuple(
+            p for p in self.performers if isinstance(p, SyncPerformer)
         )
         self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
         self.give(Started())
@@ -110,7 +109,7 @@ class Host[State, Message, View, Caused]:
         and `Started`.
         """
         for event in events:
-            readings = [r for p in self.performers_of_read for r in p.gives(Read())]
+            readings = [r for p in self.sync_performers for r in p.gives(Read())]
             for reading in readings:
                 self.pump.append(reading)
             self.pump.append(event)
