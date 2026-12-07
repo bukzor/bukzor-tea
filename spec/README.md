@@ -1,316 +1,288 @@
-# The spec: a TEA program, its loop, and its traces
+# The spec: a tea machine, its pump, and its traces
 
-Three implementations are built from this page: one in Lean, on the `Machine`
-record of [the kernel][machine], one in Python and one in TypeScript. They agree
-when each [replays](#replaying-a-trace) the same trace files. [The pausable
-canvas][canvas] is one program carried the whole way.
+The design is the Python under [`python/`][python]; this page states it, in the
+order a reader needs its terms, and names the file that holds each. A
+formalization or another binding starts here and checks against the Python. Two
+programs are carried the whole way: [the asker][ask], which causes events that
+have results, and [the pausable canvas][canvas], which reads the time.
 
-The vocabulary is [the ledger's][ledger]: an edge port carries occurrences that
-each matter, exactly once and in order, and a level port carries a current
-value, whose intermediate values may be skipped. The signatures are Python, for
-reading, and each class is a frozen dataclass. An implementation's own names are
-its own; the keys of a trace are fixed.
+## Events and sources
 
-## Data
+An event is a frozen dataclass instance: something that happened, once. A
+program is given events and causes events, and meets nothing else.
 
-Every value that crosses a port is data, and so is every value in a trace:
+A source is a class of events that a host can give (`Source`, in
+[`tea/machine.py`][machine]). A host's own are in [`tea/host.py`][host]:
+`Started`, which a host gives once, first, to a program that holds it; and
+`Time(now)`, a reading of the world's clock, where `now` is an `Instant` in
+whole milliseconds. A browser host's are in [`tea/browser.py`][browser]:
+`KeyDown(key)` and `Frame()`. A program may name its own: the asker's `Ask` and
+`Doubled`.
 
-```python
-type Data = None | bool | int | str | list[Data] | dict[str, Data]
-```
+A dense source has a reading at every moment, and a host gives only some of
+them. `Time` is one.
 
-- Data holds no function, no handle and no float. An `int` lies between
-  `-(2**53 - 1)` and `2**53 - 1`, so it is exact as a Lean `Int`, a Python `int`
-  and a TypeScript `number`. A program that needs a fraction carries a scaled
-  integer: milliseconds, not seconds.
-- Two data are equal when they are the same kind of JSON value and:
-  - `null`, booleans, integers: they are the same value. `true` is not `1`.
-  - strings: the same sequence of Unicode code points, with no normalization.
-  - lists: the same length, and equal item by item, in order.
-  - dicts: the same keys, and equal values at each key, in any key order.
-- A program's state is not data. It is any value the host language can hold; it
-  never crosses a port and never appears in a trace.
+## Mealy machines and subscriptions
 
-> [!TODO] The owner's ruling of 2026-12-04, sensatim: whole numbers only binds
-> traces and conformance. Whether an end-user's program may carry a fraction is
-> undetermined. Narrow "Data holds no float" to say so.
+A mealy machine (`Mealy`, in [`tea/machine.py`][machine]) is a state and a step.
+At each event, `step(event)` gives the machine at its next state, and the
+messages it gives its holder. It has no view and holds no subscriptions.
+
+A subscription (`Subscription`, in the same file) says which events its holder
+is given. It is a mealy machine at its first state, with two more things:
+
+- `sources`: the sources it asks its host to give it. Its machine is stepped at
+  each of their events.
+- `match(event)`: `event` as a message, if it is one this subscription gives;
+  otherwise `None`.
+
+There are two:
+
+- `Each(source)` (in [`tea/machine.py`][machine]): each event of the class
+  `source`. Its machine is the identity: at each event of `source` it gives that
+  event, and at any other it gives nothing.
+- `Sampled(source, at)` (in [`tea/sampling.py`][sampling]): a reading of the
+  dense source `source`, taken at each event of the class `at`, given as
+  `Sample(reading, event)`. Its sources are `source` and `at`. Its machine
+  remembers the latest reading; at each event of `at` it gives that reading,
+  taken at the event. Until it has seen a reading it gives nothing. Its `match`
+  takes a `Sample` whose reading is of `source` and whose event is of `at`.
+
+A subscription is a value: two equal subscriptions are one subscription.
 
 ## A program
 
-```python
-class Msg:  # an edge-input
-    route: str  # where it enters the program: "/key"
-    value: Data
+A program is a tea machine: `Machine`, in [`tea/machine.py`][machine], a mealy
+machine with a view and subscriptions. It is a frozen dataclass that implements
+four functions, each pure and total:
 
-class Cmd:  # an edge-output
-    request: Data
-    reply: str | None  # the route its outcome returns on; None: no outcome wanted
+- `init()`: its first state. It causes nothing.
+- `update(state, message)`: a `Next`, which is the next state and the events it
+  causes, in order.
+- `view(state)`: what it shows, to whoever reads it.
+- `subscriptions(state)`: the subscriptions it holds, which give it its
+  messages.
 
-class Program[State]:
-    init: tuple[State, list[Cmd]]
-    update: Callable[[State, Msg, Data], tuple[State, list[Cmd]]]  # the step-fn
-    subscriptions: Callable[[State, Data], Data]  # a level-output
-    view: Callable[[State, Data], Data]  # a level-output
-```
+The view and the subscriptions are the program's two level-outputs, each a
+function of its state: its host is handed each anew when it changes
+([the pump](#the-pump), rule 4).
 
-These are the four parts of The Elm Architecture (TEA), under its names; its
-Model is `State`.
+What a program causes only causes. If it has a result, the result is one more
+event, which a host gives as any other; the program is given it only if it holds
+a subscription that matches it. The asker causes `Double(n)`, and its host gives
+`Doubled(n, 2 * n)`, which the asker holds `Each(Doubled)` for.
 
-- The last argument of all three functions is the level-input, which TEA lacks:
-  one value that always exists and is cheap to read, such as the current time,
-  sampled once for each call. In TEA the time reaches `update` as a message, one
-  message after the program asks. Here `update` has it in the same call as the
-  message that needs it.
-- The three functions are pure and total: they read no clock, no entropy and no
-  I/O. A program states which messages and level-inputs it accepts, and a trace
-  of it holds no others. Given any other message, `update` returns its state and
-  no commands. What a program does with a level-input it does not accept, or
-  with accepted inputs that carry a result past the bound on an integer, is
-  outside this spec, and no trace shows either. An implementation may type them
-  more narrowly than `Data`.
-- A route is a string path: one or more segments, each a `/` followed by one or
-  more of the characters `A-Z a-z 0-9 _ . -`. A binding may dress a route as a
-  constructor, `Key("toggle")` for `Msg("/key", "toggle")`; a trace shows the
-  string.
-- `subscriptions` is the level-output whose audience is the runtime: what the
-  program wants kept running. `view` is the one whose audience is the world. The
-  loop treats them alike, as data it does not look inside.
-- A `Cmd` asks an interpreter outside the program to act on `request`. Given a
-  `reply` route, the outcome comes back later as `Msg(reply, outcome)`, a
-  failure included. Request and response is nothing more than this pair. An
-  interpreter is trusted, as an adapter is, to answer with a value the reply
-  route accepts.
+Starting is an event. A program that does something at the start holds
+`Each(Started)`, and does it when given `Started`.
 
-> [!TODO] The owner's ruling of 2026-12-04, sensatim: `init` does not guess. It
-> is given the level-input, as `update` and the views are, so it can start from
-> what the world is. `start` and the first `step` change with it.
+Every message a program is given comes from a subscription it holds: a program
+is given an event only if a subscription it holds matches it.
 
-> [!TODO] The owner's ruling of 2026-12-04, sensatim: a route is, today, the
-> name of a kind of message, and nothing more. No program, trace or test has a
-> route of two segments, so the segment grammar goes until machines are nested
-> by declaration. A binding gives a program's author a checked type per kind of
-> message, and the name as a string exists only on the wire. When nesting is
-> built, a path is a sequence of such names, one per level, added by the wiring
-> and not written by the author: a sequence, not one string with slashes.
+Machines compose by hand. A part with state is a tea machine of its own, held by
+its parent: the parent's subscriptions contain the part's, and the parent hands
+the part messages, which may be more than the part holds. The canvas is built
+so, of a clock and a help overlay.
 
-> [!TODO] The owner's reading of 2026-12-04, sensatim: `subscriptions` defines
-> where a program's messages come from. State the rule: every source of
-> messages is named by an output of the program, a subscription for an outside
-> source and a command's `reply` for an outcome. No adapter is wired that the
-> program did not ask for, a key adapter included. Say what a subscription that
-> re-reads the views asks for (`"frames"`), beside one whose source sends
-> messages (`"keydown"`, or a tick every 20 ms on a named route), and that a
-> subscription may carry parameters.
-
-> [!TODO] The owner's rulings of 2026-12-04, sensatim, on the Python beside
-> this spec: a program is a frozen dataclass that implements an interface a
-> type checker checks; a part of a program that has state groups its functions
-> the same way; and no bare `str` or `dict` stands where a checked type could.
+A program is written with what [`tea/tea.py`][tea] re-exports, and names the
+library only through it: `from tea import tea`, then `tea.Machine`.
 
 ## The loop
 
-The loop is one deterministic function, `step`. It holds the program's state and
-decides which arrival becomes which call of `update`. It reads no clock,
-performs no command and draws nothing; [the pump](#the-pump) does those.
+The loop is one deterministic function, `step(program, state, event)`, in
+[`tea/loop.py`][loop]. Its state is the program's state. It reads no clock,
+performs nothing and draws nothing.
 
-```python
-class Dispatch:  # a message from outside: a key adapter, a subscription's source
-    msg: Msg
+If a subscription the program holds in `state` matches `event`, the program is
+given the first such match, by `update`. Otherwise the event is dropped, and
+nothing is caused. `step` gives the next state and an `Output`: what was caused,
+and the subscriptions and view at the next state.
 
-class Reply:  # the outcome of the command that left with this tag
-    tag: int
-    value: Data
+## The pump
 
-type Arrival = Dispatch | Reply | None  # None: only the level-input is new
+A pump (`Pump`, in [`tea/pump.py`][pump]) is the impure caller of `step`. It
+holds the program's state, a first-in-first-out queue of events, an interpreter
+of what the program causes and of `Read`, and a reconciler for each
+level-output: one for the sources the subscriptions name, one for the view.
 
-class Sent:  # a command as it leaves the loop
-    tag: int
-    reply: str | None
-    request: Data
+A pump wires no source itself. The sources reconciler starts and stops the
+sources that the program's subscriptions name, and a source appends what it
+gives. Made, a pump holds the program's first state and has reconciled both of
+its level-outputs, so its host knows what the program holds before it gives any
+event, `Started` the first. Its host calls `drain`.
 
-class Output:
-    edge_out: list[Sent]
-    subscriptions: Data
-    view: Data
+1. Whatever happens is appended to the queue: an event a source gives, and the
+   result of something caused. Appending never calls `step`.
+2. `drain` takes events from the head of the queue, one at a time, until it is
+   empty. For each, it calls `step` once for each message the program is to be
+   given (below).
+3. After each call, once rule 4 has reconciled, it performs what that call
+   caused, in order, each once, by its interpreter. A result is appended (rule
+   1), so it is given after every event already queued.
+4. After each call, and before rule 3, it reconciles each level-output that
+   changed. So a result finds held any subscription the call took up.
 
-class Loop[State]:
-    state: State
-    unsent: list[Cmd]  # init's commands, until the first step sends them
-    next_tag: int  # how many commands have been sent
-    pending: dict[int, str]  # tag -> reply route, per command still owed an outcome
+A pump serves `Each` and `Sampled` itself, and no other subscription. For an
+event, the program is to be given what each subscription it holds gives at that
+event, each once, in order, and each by `step`, so only if a subscription the
+program holds at its turn matches it:
 
-def start(program: Program[State]) -> Loop[State]: ...
-def step(program, loop, arrival: Arrival, level: Data) -> tuple[Loop[State], Output]: ...
-```
+- `Each(source)` gives the event, if it is of `source`.
+- `Sampled(source, at)`, at an event of `at`, gives `Sample(reading, event)`.
+  The pump takes the reading there and then: it causes `Read(source)` (in
+  [`tea/host.py`][host]), its host appends one reading of `source` at once, and
+  the pump takes it back from the queue.
 
-`start(program)` is `Loop(state, unsent, next_tag=0, pending={})`, where
-`state, unsent = program.init`. It calls nothing.
+Only a pump causes `Read`; a program never does.
 
-`step(program, loop, arrival, level)` does four things, in this order:
+## The host
 
-1. Resolve. The arrival becomes at most one message.
-   - `None`: no message.
-   - `Dispatch(msg)`: `msg`.
-   - `Reply(tag, value)` where `tag` is a key of `pending`: the message
-     `Msg(pending[tag], value)`, and `tag` is removed from `pending`.
-   - `Reply(tag, value)` for any other `tag`: no message. The reply is dropped.
-2. Update. Given a message, `state, cmds` is
-   `program.update(loop.state, msg, level)`. Given none, `update` is not called:
-   `state` is `loop.state` and `cmds` is empty.
-3. Send. Each command of `loop.unsent + cmds`, in that order, takes the tag
-   `next_tag`, and `next_tag` goes up by one. If its `reply` is not `None`,
-   `pending[tag] = reply`. `edge_out` is these commands with their tags, in the
-   same order. `unsent` becomes empty.
-4. View. `subscriptions` is `program.subscriptions(state, level)` and `view` is
-   `program.view(state, level)`, from step 2's `state` and this call's `level`.
+A host gives events to a pump and performs what the pump's interpreter is
+handed. The Python's one host is the test host, `Host` in
+[`tea/pump_test.py`][pump-test]. Its modules are each caused to do something,
+and give what follows as events. Its sources run only while the program holds
+their classes. It gives `Started` first. Its clock gives a reading just before
+each event any source gives, and at once when it is caused `Read(Time)`.
 
-> [!TODO] The owner's ruling of 2026-12-04, sensatim: "we should remove any
-> types that can be removed, just generally, where it doesn't sacrifice
-> clarity, typesafety." So `Dispatch` goes: a message from outside is the
-> message itself. The loop's names and the trace's keys were renamed on the
-> owner's walk of the same day. The single source is the Python:
-> `python/tea/tea.py` for the shapes, `python/replay_test.py` for worked lines.
+## The reference
 
-> [!TODO] Agent-authored 2026-12-04, vetoable: `None` is not an arrival, since
-> nothing arrived. It is a sample: a reader of the level-outputs asking for
-> them at the current level-input. Rename it here and in the pump.
+`Reference(program)`, in [`tea/reference.py`][reference], runs `program` as the
+mealy machines of its subscriptions define. It is what a subscription means, and
+what a pump is held to.
 
-It returns the new `Loop` and the `Output`. What follows from the order:
+It is a tea machine. Its state is the program's state, and for each subscription
+the program holds, that subscription's machine at the state it has got to. It
+holds `Each(source)` for each source those subscriptions name, and nothing else.
+At each event, the machine of each subscription the program holds steps. The
+program is given what they give, in order, each once, by `step`: so each only
+if, at its turn, a subscription the program holds matches it. Then the machine
+of each subscription the program no longer holds is dropped, and each
+subscription it newly holds starts its machine at its first state. Its view is
+the program's.
 
-- Tags count every command sent, from 0, whether or not it wants a reply. A tag,
-  in a reply as in a sent command, is an integer from 0 to `2**53 - 1`.
-- A reply matches only a command that an earlier call sent. A second reply to
-  one tag is dropped, and so is a reply to a command that wanted none.
+A pump serves `Sampled` with no machine: it reads at the event. A pump and the
+reference are related, as the docstring of `Reference` states:
 
-### The loop as a `Machine`
+- Run a program on one pump as it is written, and `Reference(program)` on
+  another, their hosts giving the same events.
+- Premise: each host gives a reading of each dense source just before each other
+  event, and answers each `Read` at once.
+- Premise: a dense source reads the same throughout a drain.
+- Premise: the program holds no `Each` of a dense source.
+- Then the program is given the same messages, in the same order, in the same
+  states, and shows the same view once its host has drained.
 
-The kernel's `Machine I O` is a state type, an initial state, and
-`step : I → State → O × State`: one output per input, and no view. The loop is
-the machine whose `I` is the pair of an arrival and a level-input, whose `O` is
-`Output`, whose `State` is `Loop`, and whose initial state is `start(program)`.
+## Monitors
 
-- A program's edge-outputs are the `edge_out` list of the tick that sent them; a
-  tick that sends none has the empty list.
-- A program's level-outputs are fields of every tick's output, computed from the
-  state after that tick and that tick's level-input. To read them without
-  changing the state, run a tick whose arrival is `None`. A tick computes every
-  level-output; how often each is reconciled is the pump's matter.
-- `Machine` has no output before its first input, so `init`'s commands leave on
-  the first tick, ahead of that tick's own.
-- The edge-input is a sum (nothing, or one arrival) and the level-input a plain
-  value, as in the ledger's EDGE_AS_OPTION.
+A monitor (`Monitor(name, machine)`, in [`tea/monitor.py`][monitor]) is
+`machine`, unchanged, under a name. While its name is monitored
+(`monitoring(*names, into=sink)`), each call of `init`, `update`, `view` or
+`subscriptions` is written to the sink as a record,
+`Record(monitor, function, arguments, result)`. That write is its one side
+effect.
 
-The same four steps, read at three depths:
+A monitor may wrap any machine, a part as well as a whole: the canvas is
+monitored as `canvas`, and its clock, inside it, as `clock`.
 
-- Ports, the ledger's SHAPE, with any number of named view functions: the four
-  steps without `Reply` and without tags. An arrival is a message or nothing,
-  `edge_out` is the commands themselves, the state is `(state, unsent)`, and the
-  output holds one level-output per view function.
-- A TEA program: the ports machine whose step function is `update` and whose
-  view functions are exactly `subscriptions` and `view`.
-- The loop: that machine with step 1 in front, step 3's tags behind, and
-  `next_tag` and `pending` added to the state.
+## The wire
 
-### The pump
+How a value is written as data, and read back, is [`tea/wire.py`][wire]:
 
-A pump is the impure caller of `step`. It owns one `Loop` value, a
-first-in-first-out queue of arrivals, an interpreter for requests, and a
-reconciler for each level-output. It begins by appending one `None`, which sends
-`init`'s commands and puts the first level-outputs in place.
+    type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
-1. Whatever happens is appended to the queue: a `Dispatch` by an adapter, a
-   `Reply` by an interpreter, a `None` by whatever wants the level-outputs
-   recomputed, such as a frame callback. Appending never calls `step`.
-2. The pump takes arrivals from the head of the queue, one at a time. For each
-   it samples the level-input once, calls `step`, and keeps the new `Loop`.
-3. It then performs that call's `edge_out`, in order, each at most once. An
-   interpreter receives the `request` and a function that appends
-   `Reply(tag, outcome)`. An interpreter that answers at once has still only
-   appended.
-4. Between calls of `step`, never during one, it reconciles each level-output:
-   it compares the latest value with what is in place, by the equality above,
-   and applies the difference. It may skip values. Once the queue is empty, the
-   latest value of each is in place.
+- `encode` writes `None`, a boolean, an integer and a string as themselves; a
+  sequence as a list; a class as its bare name; and a dataclass instance as a
+  dict of its class's name to a dict of its fields. It writes nothing else: a
+  float, a dict or a function is an error. So a machine whose records are
+  written is given and gives only values made of these, its state included.
+- `decode` reads that back, building an instance only of a class in the
+  vocabulary it is given (`vocabulary(*modules)`: the dataclasses of those
+  modules, by bare name). A list is read as a tuple. A class is read as its
+  name, a string.
+- Two values are the same (`same`) when they are written the same. So `True` is
+  not `1`, and a tuple is a list.
 
-Rules 3 and 4 both follow a call, in either order. The queue is the pump's and
-is not part of `Loop`: `step` is called in queue order, so the order of a
-trace's lines is the queue.
+> [!TODO] The owner's ruling of 2026-12-04, sensatim: whole numbers only binds
+> traces and conformance. Whether an end-user's program may carry a fraction is
+> undetermined.
 
-### The ledger's runtime rules
+A record is written as one JSON object (`Record.as_json`), with four keys:
 
-- `step` keeps ATOMIC_LEVEL_INPUT (a call has one `level`, which `update` and
-  both views see and the trace records), the order of EDGE_OUTPUT_ORDER (step
-  3), CONVERGE (step 4), and LATE_REPLY in the one case that exists without a
-  stop or a restart (step 1's drop).
-- The pump keeps SERIAL (rule 2), NESTED_REPLY (rules 1 and 3: a reply made
-  during a call is an arrival at the tail, and a later line of the trace), the
-  "at most once" of EDGE_OUTPUT_ORDER (rule 3), and CONVERGE's licence to skip
-  (rule 4).
-- Absent, because this spec has no stop, restart or cancellation: NO_REPLAY,
-  CANCEL_FATE, LATE_REPLY's other cases, and FAIL_POLICY. A program's functions
-  are total, and the spec says nothing of one that throws.
-- [The canvas][canvas] sends no command, so its traces never exercise
-  EDGE_OUTPUT_ORDER, NESTED_REPLY or LATE_REPLY: every `edge_out` is empty and
-  no arrival is a `Reply`. [The asker][ask] exists to exercise them.
+| Key         | Value                                                  |
+| ----------- | ------------------------------------------------------ |
+| `monitor`   | the monitor's name                                     |
+| `function`  | `"init"`, `"update"`, `"view"` or `"subscriptions"`    |
+| `arguments` | the list of the call's arguments, each written as data |
+| `result`    | what the call gave, written as data                    |
 
-## The trace format
+So a trace names the classes and fields of what it holds by the Python's own
+names: a subscription is `{"Each": {"source": "Ask"}}`, and an `update`'s result
+is the list of the next state and the list of what it caused.
 
-A trace is a UTF-8 text file of JSON lines, at `spec/<program>/traces/*.jsonl`.
-Each line is one JSON object, the record of one call of `step`, in call order,
-and each line ends with a newline. There are no blank lines, and there is at
-least one line.
+## Traces
 
-| Key         | Value                                                                           |
-| ----------- | ------------------------------------------------------------------------------- |
-| `edge_in`   | `null`, or `{"dispatch": {"route", "value"}}`, or `{"reply": {"tag", "value"}}` |
-| `level_in`  | the level-input                                                                 |
-| `edge_out`  | a list of `{"tag", "reply", "request"}`                                         |
-| `level_out` | `{"subscriptions", "view"}`                                                     |
+A trace is a monitor's records, one per line, in call order, as a UTF-8 file of
+JSON lines. Those of this spec are at `spec/<program>/traces/*.jsonl`: each the
+records of a program's monitor while the test host runs the program through a
+script, by a pump. [`python/traces.py`][traces] writes them; from `python/`:
 
-- `edge_in` and `level_in` are what the call was given; `edge_out` and
-  `level_out` are what it returned. A level-output is recorded as its value, not
-  as a hash.
-- A trace begins at `start(program)` and records no state.
-- A number is written as an optional `-` and digits, with no fraction and no
-  exponent. JSON Schema's `integer` would admit `1.0`; a trace does not.
+    uv run python traces.py
 
-[`trace.schema.json`][schema] describes one line. To check the form of trace
-files against it and against the rules above:
-
-    uv run spec/validate-trace.py spec/*/traces/*.jsonl
+and [`python/traces_test.py`][traces-test] checks that those on disk are what it
+writes, and that each replays read back from disk.
 
 ## Replaying a trace
 
-An implementation replays a trace exactly when this procedure passes:
+`replay(machine, records)`, in [`tea/monitor.py`][monitor], checks each record
+alone: the record's function of `machine`, given the record's arguments, gives
+the record's result, by `same`. It yields a `Divergence`, the record and the
+result given instead, for each that does not. A record holds the state among its
+arguments, so no record depends on another, and `replay` goes on past a
+divergence.
 
-1. `loop = start(program)`, for the program the trace's directory names.
-2. For each line, in order, numbered from 1: parse it into a record `r`, and
-   call `loop, out = step(program, loop, r.edge_in, r.level_in)`. Then compare,
-   by the equality of [Data](#data), in this order: `out.edge_out`, each `Sent`
-   as its `{"tag", "reply", "request"}`, with `r.edge_out`, `out.subscriptions`
-   with `r.level_out.subscriptions`, and `out.view` with `r.level_out.view`.
-3. At the first pair that is not equal, fail. Report the line number, which of
-   the three differed, and both values. Go no further: after a divergence the
-   `Loop` means nothing.
-4. Pass when every line has been compared.
+A trace is read back by `Record.from_json(line, known)`, where `known` is the
+vocabulary of the program it records.
 
-What a harness holds to:
+## What the formalization is owed
 
-- The `step` under test is the one the binding's pump calls, with the binding's
-  own program, and not a copy written for the harness.
-- The harness supplies nothing the trace does not. It has no clock, no
-  interpreter and no reconciler; a command in `edge_out` is compared and never
-  performed.
-- Equality is the one defined under Data, which is not the host's. In Python
-  `True == 1` and `1 == 1.0`; in TypeScript `===` on two objects asks whether
-  they are one object.
+The Python tests these, and proves none:
 
-An implementation conforms when it replays every trace under `spec/*/traces/`
-exactly. The first failing line is where it diverges: the kernel proves that a
-machine's first `k` outputs depend only on its first `k` inputs (`run_causal`).
+1. The relation, under its premises ([The reference](#the-reference)). Tested by
+   `it_gives_the_program_what_its_reference_gives_it` in
+   [`tea/pump_test.py`][pump-test], and
+   `it_is_given_what_its_reference_is_given` in
+   [`python/canvas_test.py`][canvas-test].
+2. A monitor changes nothing: for every function and arguments,
+   `Monitor(name, machine)` gives what `machine` gives, monitored or not.
+   `Monitor` is written so, and no test states it.
+3. A trace replays: the records a monitor makes of a machine, replayed against
+   that machine, give no divergence, and the same once written and read back.
+   Tested in [`tea/monitor_test.py`][monitor-test],
+   [`python/ask_test.py`][ask-test], [`python/canvas_test.py`][canvas-test] and
+   [`python/traces_test.py`][traces-test].
+4. A subscription's machine gives only what its `match` matches: so `step` finds
+   held what the reference's machines give, while their subscriptions are held.
+   Tested for `Each` in [`tea/machine_test.py`][machine-test], which also tests
+   that it gives all of it, and for `Sampled` in
+   [`tea/sampling_test.py`][sampling-test].
 
-[machine]: ../docs/dev/mealy-kernel/Mealy/Machine.lean
-[ledger]: ../docs/dev/claims.kb/generalized-mvc.md
-[canvas]: canvas/README.md
+[python]: ../python/README.md
 [ask]: ask/README.md
-[schema]: trace.schema.json
+[canvas]: canvas/README.md
+[machine]: ../python/tea/machine.py
+[host]: ../python/tea/host.py
+[browser]: ../python/tea/browser.py
+[sampling]: ../python/tea/sampling.py
+[tea]: ../python/tea/tea.py
+[loop]: ../python/tea/loop.py
+[pump]: ../python/tea/pump.py
+[pump-test]: ../python/tea/pump_test.py
+[reference]: ../python/tea/reference.py
+[monitor]: ../python/tea/monitor.py
+[monitor-test]: ../python/tea/monitor_test.py
+[machine-test]: ../python/tea/machine_test.py
+[sampling-test]: ../python/tea/sampling_test.py
+[wire]: ../python/tea/wire.py
+[traces]: ../python/traces.py
+[traces-test]: ../python/traces_test.py
+[ask-test]: ../python/ask_test.py
+[canvas-test]: ../python/canvas_test.py
