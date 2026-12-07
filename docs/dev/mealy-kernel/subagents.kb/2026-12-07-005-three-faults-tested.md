@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md # the Lean rules there do not apply to this unit
@@ -66,8 +66,56 @@ below. Nothing is committed but this file.
 
 ## Steps
 
+- [x] Copy `python/` at HEAD `0874f35` to `/trash/016/python/`
+- [x] Test fault 1, thinning with places
+- [x] Test fault 2, a source that is a place class
+- [x] Test fault 3, a module keeping its first `give`
+- [x] Run pytest, check `git status --short python/`
+
 ## Decisions
+
+- The doubler of fault 3 keeps the first `give` in a list local to the test, so
+  each run starts fresh.
+- The run with the library's doubler is in the same test, to show 10 and 14
+  beside the doubler's 24 and 0.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+All three suspicions confirmed, on HEAD `0874f35`, Python 3.14.6. Tests are in
+`/trash/016/python/tea/faults_test.py`; `pytest tea/faults_test.py` gives 4
+passed. Each test asserts what was observed, so each passes by showing the
+fault. A test that passed on first run was not seen failing; the observed values
+are the assertions.
+
+- Fault 1, confirmed.
+  - `DescribeThinningWithPlaces.it_loses_the_sample_when_a_placed_reading_is_thinned_for`:
+    `Sampled(Time, at=Tick)` gives `[Sample(time(3), Tick(1))]` at
+    `time(3), First(time(9)), Tick(1)` and `[]` at `First(time(9)), Tick(1)`.
+  - `it_loses_the_sample_in_a_place_too`:
+    `InPlace(Second, Sampled(Time, at=Tick))` gives
+    `[Second(Sample(time(3), Tick(1)))]` at
+    `Second(time(3)), First(time(9)), Tick(1)` and `[]` at
+    `First(time(9)), Tick(1)`.
+  - Cause: a placed reading of the source is not an event of the class for
+    `Sampled`'s own machine, so it neither replaces the latest nor is kept.
+    Thinning by "latest reading before each event of `X`, places at any depth"
+    therefore changes the output.
+- Fault 2, confirmed.
+  `DescribeSourceThatIsAPlaceClass.it_gives_at_an_event_that_is_of_no_source`:
+  `Each(First)` gives `[First(Tick(1))]` at `First(Tick(1))`, while
+  `of_a_source(First(Tick(1)), [First])` is `False` (it strips the places, then
+  tests `Tick` against `First`).
+- Fault 3, confirmed.
+  `DescribeModuleKeepingItsFirstGive.it_gives_each_result_in_the_first_causes_place`:
+  with the keeping doubler, `Par(Asker(), Asker())` given `First(Ask(5))` then
+  `Second(Ask(7))` ends showing `(View(24), View(0))`: the second ask's result
+  came back in the first's place. The library's doubler gives
+  `(View(10), View(14))`.
+
+Deviations: none. `git status --short python/` shows only
+`python/.claude/rationalize.kb/2026-12-07-047-tenth-review.md`, modified before
+this unit began and not touched by it.
