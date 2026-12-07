@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: in-progress
+status: open
 ---
 
 # How to layer Python
@@ -55,9 +55,9 @@ in the Python says where one ends.
 >   layer; how much such a submodule must hide of the other's types is open.
 > - Use cases offered: defining the OSI layers; for contrast, XSS in web
 >   scripting (html-in-js, css-in-js, html-in-css-in-js). The agent is to offer
-  better cases, from criteria found apart from any offered example.
-- The initial use is two cases, each "seven-year-old compatible": in a domain
-  children are conversant with.
+>   better cases, from criteria found apart from any offered example.
+> - The initial use is two cases, each "seven-year-old compatible": in a domain
+>   children are conversant with.
 
 ## Current Situation
 
