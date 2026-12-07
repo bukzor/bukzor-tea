@@ -283,6 +283,12 @@ Sensatim, except where quoted.
   coordinator withdrew its recommendation of a second kind: a reader is a
   performer that gives before it returns (unit 034, amended; vetoable).
   And: "So it's more like Performer versus SyncPerformer?"
+- 2026-12-07, of a pump that fails: "in python, we model 'total functions'
+  as functions that raise AssertionError when out of supported bounds.
+  ideally our types mean that we don't need such assertions, but if the pump
+  handles assertionerror appropriately, it can treat the rest as 'total'.
+  only non-assertionerror exceptions should count against totality. Pretty
+  sure..."
 
 ## For the owner
 

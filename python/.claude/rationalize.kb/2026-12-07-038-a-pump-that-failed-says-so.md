@@ -49,6 +49,41 @@ host's owner can do for itself):
   run replays to the same failure; if the least true statement needs a
   record, say so under Open Questions and do not build one.
 
+**Amended 2026-12-07 10:55, while you run.** The owner, on reading the rule
+above:
+
+> [!@bukzor] 2026-12-07: "in python, we model 'total functions' as functions
+> that raise AssertionError when out of supported bounds. ideally our types
+> mean that we don't need such assertions, but if the pump handles
+> assertionerror appropriately, it can treat the rest as 'total'. only
+> non-assertionerror exceptions should count against totality. Pretty
+> sure..."
+
+The coordinator's reading ([!DRAFT], vetoable): this changes what the spec
+says, not what the pump does.
+
+- A function "stated to be total" (`update`, `view`, `subscriptions`, a
+  machine's `step`, and whatever else the spec so states) is total on the
+  bounds it supports, and outside them it asserts. An `AssertionError` is
+  therefore an outcome the model has: the function was handed what it does
+  not support. The spec states the pump's rule for it, the rule above: the
+  pump has failed, takes nothing more, and says so. This is what the
+  formalization is told (a function with a domain; a run that leaves it
+  ends, failed), so that everywhere else it may take the functions as total.
+- Any other exception is a breach of the stated totality: a defect in the
+  function, outside the model. The spec promises nothing of the program
+  then, and says so in a sentence. The pump still must not go silent, so in
+  the Python it does the same thing: fails, and says so. Do not catch one
+  kind and let the other differ in behaviour unless your probe shows a
+  reason; if it does, say what under Decisions.
+- A performer is not stated to be total (it acts on the world). Say which
+  side of this line its exceptions fall on, and why.
+- Where the library itself asserts (`host.py`, a cause nobody performs; the
+  performers' `isinstance` checks), say whether each is of this kind: a
+  bound the types could not carry. If one is a bound the types could carry,
+  name it in the Final report (the owner: "ideally our types mean that we
+  don't need such assertions"); do not fix it here.
+
 State it in the spec where the pump's rules are (a sixth statement, or a
 sentence: yours to judge), in `drain`'s docstring, and in a test for each
 kind of thing that can raise if they differ in any way, one if they do not.
@@ -79,6 +114,17 @@ Lean a total function cannot raise).
 excepted); `spec/**`.
 
 ## Steps
+
+- [x] Read cold: the brief's required reading; checks at the start: 43 passed.
+- [~] Probe in `trash/038/`: how else a drain ends early; what a monitor has
+      recorded at a failure; whether a failed run's trace replays to it.
+- [ ] The failure rule: `pump.py`, its test, the spec. One commit.
+- [ ] `Read` asked, not performed: spec, criterion-free wording in the code.
+- [ ] `Host.perform`'s `give` goes; dispatch tested through `run`.
+- [ ] README's "inside `tea/`"; the spec's "a test's host has the doubler";
+      `Log`'s docstring.
+- [ ] The canvas's untested rows.
+- [ ] The record; commit.
 
 ## Decisions
 
