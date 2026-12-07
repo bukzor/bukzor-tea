@@ -235,8 +235,10 @@ looked at the whole.
 - [x] [049](rationalize.kb/2026-12-07-049-eleventh-review.md): an eleventh
       review, cold, briefed to attack. "Not done", by one small unit: events
       are typed `object`, and a failed pump's host still reads and queues.
-- [ ] [050](rationalize.kb/2026-12-07-050-an-event-is-hashable-by-type.md):
+- [x] [050](rationalize.kb/2026-12-07-050-an-event-is-hashable-by-type.md):
       those.
+- [ ] [051](rationalize.kb/2026-12-07-051-twelfth-review.md): a twelfth
+      review, cold.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
