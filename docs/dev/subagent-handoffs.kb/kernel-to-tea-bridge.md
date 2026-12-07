@@ -80,9 +80,17 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       is that session's list,
       `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       turned into units here when it hands over: the ledger, the Lean (the
-      kernel session), and the TypeScript binding with its page.
+      kernel session), and the TypeScript binding with its page. The first of
+      those units is a formalization of the Python as it then stands, made
+      twice by agents blind to each other and then reconciled. It replaces the
+      stale one on file
+      (`/python/.claude/postbox/from/python-formalized-for-tea/000-the-python-formalized.md`),
+      and the ledger's design theories and `Tea/` are rewritten from it.
 - [ ] Ahead of that handover: [the ledger drops "level"][w8l], on the owner's
       ruling of 2026-12-07 (LEVEL_DROPPED).
+- [ ] Also ahead of it, reading only: [is the Python's `Par` the kernel's
+      `par`][w8k], asked of the kernel session before the composition
+      operation is built on.
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
@@ -109,3 +117,4 @@ What is owed, in order, is `/.claude/todo.md`.
 [w4l]: kernel-to-tea-bridge.kb/2026-12-04-011-ledger-takes-the-owners-answers.md
 [w4w]: kernel-to-tea-bridge.kb/2026-12-04-012-the-owner-walks-the-python.md
 [w8l]: kernel-to-tea-bridge.kb/2026-12-07-013-the-ledger-drops-level.md
+[w8k]: kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md

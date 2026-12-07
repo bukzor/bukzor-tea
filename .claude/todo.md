@@ -19,7 +19,9 @@ list says what is owed; the detail is at each site it points to.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
           since the traces changed.
 - [ ] Build counter-plus-HTTP, with the size comparison against Elm's
-      (TEA_ALT_PROOF). The owner asked for it beside the canvas.
+      (TEA_ALT_PROOF). The owner asked for it beside the canvas. It is built
+      with the composition operation, as that plan's acceptance test:
+      `python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
 - [ ] The owner's verdict on the canvas, as the Python and the spec now have
       it: `docs/dev/unruled.kb/01-read-the-spec.md`.
 

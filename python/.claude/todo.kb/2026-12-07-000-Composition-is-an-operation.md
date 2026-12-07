@@ -63,6 +63,15 @@ the step after the probe:
       its own class, with no mapper": kept, dropped, or moved to another level
       (the owner, 2026-12-07: "consider cost/benefit of dropping or pushing to
       a deeper/higher level of abstraction").
+- [ ] Before the design is built on, set the surviving option beside the
+      kernel's operations (`docs/dev/mealy-kernel/Mealy/Machine.lean`: `seq`,
+      `par`, `loopD`, each with its congruence proved). An operation that is
+      one of the kernel's has its law by inheritance, so the congruence is a
+      criterion of the design and not its last step. The kernel session
+      answers this, reading only:
+      `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md`.
+      (The coordinator, 2026-12-07, on `python-formalized-for-tea`'s
+      suggestion; vetoable.)
 - [ ] Design the operation, from the ruling. It is given tea machines and
       gives a tea machine.
 - [ ] Rewrite `Canvas` with it; the traces of the canvas do not change.
@@ -82,5 +91,9 @@ the step after the probe:
 - [ ] A part can be replaced by an equivalent part with no change to its
       parent's code or traces, and the spec says so as a law.
 - [ ] Two instances of one part run in one parent, each given its own.
+- [ ] Counter-plus-HTTP, which the owner asked for beside the canvas, is
+      written with the operation. Its causes have results, so it meets in a
+      program what the two askers probe as a toy. (The coordinator,
+      2026-12-07, on the same suggestion; vetoable.)
 
 ## Notes
