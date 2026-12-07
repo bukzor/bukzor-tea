@@ -81,13 +81,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       turned into units here when it hands over: the ledger, the Lean (the
       kernel session), and the TypeScript binding with its page. The first of
-      those units is a formalization of the Python as it then stands, made
-      twice by agents blind to each other and then reconciled. It replaces the
-      stale one on file
-      (`/python/.claude/postbox/from/python-formalized-for-tea/000-the-python-formalized.md`),
-      and the ledger's design theories and `Tea/` are rewritten from it.
-- [ ] Ahead of that handover: [the ledger drops "level"][w8l], on the owner's
-      ruling of 2026-12-07 (LEVEL_DROPPED).
+      those units is a formalization of the Python as it then stands, by two
+      agents in differing roles (below).
+- [x] Ahead of that handover: [the ledger drops "level"][w8l], on the owner's
+      ruling of 2026-12-07 (LEVEL_DROPPED). Done.
 - [ ] Also ahead of it, reading only: [is the Python's `Par` the kernel's
       `par`][w8k], asked of the kernel session before the composition
       operation is built on.
@@ -95,6 +92,29 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       against Elm's (the ledger's ACCEPTANCE).
 
 What is owed, in order, is `/.claude/todo.md`.
+
+### The formalization at the handover
+
+> [!@bukzor] 2026-12-07, of running that pass twice, blind: "to avoid
+> self-agreement, give them two usefully-differing roles, such that agreement
+> is more likely to be due to truth than bias"
+
+The roles are the coordinator's choice. One agent reads only `/python/`, its
+code and tests, and states what the program does. The other reads only the
+owner's rulings, `/spec/` and the kernel's `Mealy/`, and states what must
+hold. Neither sees the other's account or its sources. Each errs its own way:
+the first takes an accident of the code for design, and the second states an
+intent the code does not meet. So a claim both make stands on two kinds of
+evidence, and a claim only one makes is already sorted. From the code alone:
+the spec is silent, or the code holds an accident. From the intent alone: the
+code falls short, or the spec overreaches. The spec was written from the
+Python, so the second agent's independent source is the owner's words, and
+where the spec and a ruling differ it follows the ruling.
+
+A third agent reconciles the two. The result replaces the stale formalization
+on file
+(`/python/.claude/postbox/from/python-formalized-for-tea/000-the-python-formalized.md`),
+and the ledger's design theories and `Tea/` are rewritten from it.
 
 ## Success criteria
 

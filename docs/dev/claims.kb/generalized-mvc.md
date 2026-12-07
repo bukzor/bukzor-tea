@@ -612,6 +612,9 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       a program's author a checked type per kind of message, and the route as a
       string exists only on the wire. (The level-input as a raw dict, which
       this ruling also allowed, went with LEVEL_DROPPED.)
+      - // re-evaluate: the Python has no routes. An event is an instance of its
+        own class, written on the wire under the class's bare name (DATA_PORTS's
+        note), so the checked type per kind of message is the class itself.
     - LINEAR: a step-fn that mutates state in place is still a function from old
       state to new, provided nothing keeps a reference to the old one
     - BOUNDED_OUTPUT <- C_BINDING: a cap on edge-outputs per step-fn call means

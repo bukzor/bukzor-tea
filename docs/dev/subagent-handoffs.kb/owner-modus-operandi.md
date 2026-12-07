@@ -61,6 +61,12 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
     parallel when they do not touch, and send a follow-on message to an agent
     that still holds the context when that is cheaper than a new unit. (K 12:50,
     12:51, 12:56; M 12:37, 14:42.)
+12. **Two passes over one thing get differing roles.** A second agent that
+    reads the same sources the same way agrees with the first out of shared
+    bias. The owner, to the coordinator on 2026-12-07, of a formalization run
+    twice, blind: "to avoid self-agreement, give them two usefully-differing
+    roles, such that agreement is more likely to be due to truth than bias".
+    (The coordinator's reading, 2026-12-07.)
 
 ## How this is gathered
 
