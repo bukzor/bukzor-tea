@@ -14,7 +14,9 @@ program is handed what its parent hands it, which need not be events: the
 canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
-[`tea/machine.py`][machine]). Every host gives `Started`
+[`tea/machine.py`][machine]). An event of a source is an instance of it, in no
+place or in places at any depth ([composition](#composition)):
+`First(Doubled(5, 10))` is an event of `Doubled`. Every host gives `Started`
 ([`tea/host.py`][host]) once, before any other event but the readings it gives
 just before it, as before every event. The world's clock is a source like
 any other: its events are its readings, `Time(now)`
@@ -44,19 +46,21 @@ one more thing, `sources`: the sources it asks its host to give it, which the
 pump names to the host in `Hold`. A program's run steps its machine at every
 event the pump takes while the subscription is held; at an event of none of its
 sources, the machine gives nothing and keeps its state. So stepping it at its
-sources' events alone would give the same.
+sources' events alone would give the same: tested of a subscription in places
+by `it_gives_the_same_at_its_sources_events_alone` in
+[`tea/par_test.py`][par-test].
 
 There are two:
 
 - `Each(source)` (in [`tea/machine.py`][machine]): each event of the class
-  `source`. Its machine is the identity: at each event of `source` it gives that
-  event, and at any other it gives nothing.
+  `source`. Its machine is the identity: at each event of the class it gives
+  that event, and at any other, placed ones among them, it gives nothing.
 - `Sampled(source, at)` (in [`tea/sampling.py`][sampling]): the latest event
-  of `source`, its reading, read at each event of the class `at`, given as
-  `Sample(reading, event)`. Its sources are `source` and `at`. Its machine keeps
-  each reading as the latest; at any other event of `at` it gives the latest
-  reading, taken at that event. So it is never taken at a reading of `source`.
-  Until it has seen a reading it gives nothing.
+  of the class `source`, its reading, read at each event of the class `at`,
+  given as `Sample(reading, event)`. Its sources are `source` and `at`. Its
+  machine keeps each reading as the latest; at any other event of the class
+  `at` it gives the latest reading, taken at that event. So it is never taken
+  at a reading of `source`. Until it has seen a reading it gives nothing.
 
 A subscription is a value: two equal subscriptions are one subscription.
 
@@ -470,6 +474,7 @@ The Python tests these, and proves none:
 [tea]: ../python/tea/tea.py
 [loop]: ../python/tea/loop.py
 [par]: ../python/tea/par.py
+[par-test]: ../python/tea/par_test.py
 [ask-test]: ../python/ask_test.py
 [pump]: ../python/tea/pump.py
 [run]: ../python/tea/run.py

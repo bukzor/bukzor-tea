@@ -22,12 +22,13 @@ class Sample[Reading, At]:
 
 @dataclass(frozen=True)
 class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
-    """A subscription to the latest event of `source`, read at each event of the
-    class `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
+    """A subscription to the latest event of the class `source`, read at each
+    event of the class `at`: `Sampled(Time, at=KeyDown)`, the time at each
+    key-down.
 
     Its mealy machine keeps each reading, as the latest; at any other event of
-    `at` it gives the latest reading, taken at that event; any other event
-    changes nothing. At its first state it has seen no reading, and gives
+    the class `at` it gives the latest reading, taken at that event; any other
+    event changes nothing. At its first state it has seen no reading, and gives
     nothing.
     """
 
