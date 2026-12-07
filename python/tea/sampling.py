@@ -22,9 +22,10 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
     """A reading of the dense source `source`, taken at each event of the class
     `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
 
-    Its mealy machine is stepped at each reading and each event of `at`, and
-    at each event of `at` gives the latest reading, taken at it. At its first
-    state it has seen no reading, and gives nothing.
+    Its mealy machine is stepped at each reading and each event of `at`. A
+    reading it keeps, as the latest; at any other event of `at` it gives the
+    latest reading, taken at that event. At its first state it has seen no
+    reading, and gives nothing.
     """
 
     source: type[Reading]

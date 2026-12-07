@@ -24,7 +24,7 @@ class Pump[State, Message, View, Caused = Never]:
 
     Made, it holds the program's first state, and has reconciled each of its
     level-outputs: so its host knows what the program holds before it gives
-    any event, `Started` the first.
+    any event.
 
     It serves `Each` and `Sampled` itself, and no other subscription. At an
     event a held `Sampled(source, at)` is taken at, it causes `Read(source)`,
@@ -85,14 +85,14 @@ class Pump[State, Message, View, Caused = Never]:
     ) -> Sequence[object]:
         """What `subscription` gives at `event`: an `Each` the event, if of its
         source; a `Sampled` the sample of its source read now, if taken at it.
+        A `Sampled` is not taken at a reading of its own source.
         """
         match subscription:
             case Each(source):
                 return (event,) if isinstance(event, source) else ()
             case Sampled(source, at):
-                return (
-                    (Sample(self.read(source), event),) if isinstance(event, at) else ()
-                )
+                taken = isinstance(event, at) and not isinstance(event, source)
+                return (Sample(self.read(source), event),) if taken else ()
             case _:
                 raise AssertionError(subscription)
 

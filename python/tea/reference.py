@@ -34,11 +34,16 @@ class Reference[State, Message, View, Caused = Never](
 
     The relation. Run a program on one pump as it is written, and
     `Reference(program)` on another, their hosts giving the same events. Let
-    each host give a reading of each dense source just before each other event,
-    and answer each `Read` at once; let a dense source read the same throughout
-    a drain; and let the program hold no `Each` of a dense source. Then the
-    program is given the same messages, in the same order, in the same states,
-    and shows the same view once the host has drained.
+    each host leave out no reading of a dense source (`Time` says what one is)
+    but those whose leaving-out changes nothing the machine of a subscription
+    the program holds gives, and answer each `Read` as `Read` says. Let the
+    program take up no `Sampled` of a dense source at a turn it is given one
+    of that source's readings. Then the program is given the same messages, in
+    the same order, in the same states, and shows the same view once the host
+    has drained.
+
+    Observed, not proven: the relation holds of a program that holds an `Each`
+    of a dense source otherwise, or that causes `Read` itself.
     """
 
     program: Machine[State, Message, View, Caused]

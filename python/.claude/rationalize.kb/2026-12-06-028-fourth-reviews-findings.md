@@ -92,8 +92,48 @@ excepted); `spec/**`.
 
 ## Steps
 
+- [x] Read the brief, the review, the peer's note, `python/`, `spec/`.
+      Checks clean at the start (38 passed).
+- [x] Commit 1: the relation. Probes in `trash/028/probes.py`.
+- [~] Commit 2: `trace.py` out of `monitor.py`; the test host and shared
+      fixtures to a module of their own.
+- [ ] Commit 3: words (findings 6 to 9).
+- [ ] Commit 4: twin tests (mutant first), one run loop, one Python version.
+- [ ] The record, `status: done`.
+
 ## Decisions
 
+- Finding 1: neither a premise nor a refusal. The pump read at a reading of a
+  `Sampled`'s own source, where its machine (checking the reading first)
+  gives nothing; the pump now does as the machine. `at=object` stays
+  writable: the time at every event but a reading. It follows from "dense":
+  no reading is just before a reading.
+- Premise 3 is needed, narrowed: a `Sampled` taken up at a reading of its
+  source (via `Each`) starts its machine after that reading, and the pump
+  reads it at the next `at` event. The broad form's other cases are observed
+  only (the review's five probes), as the docstring and the spec now say.
+- Finding 3 is not a premise: a program causing `Read` gave equal runs in
+  three probes (the reading is one more event). Deviating from the brief,
+  the spec now says what is true, that a program may cause it.
+- The peer's two points: "dense" is defined once, on `Time`; the relation's
+  first premise is the peer's leave-out sentence, of which the old "a
+  reading just before each event" is the instance. The old "reads the same
+  throughout a drain" became `Read`'s definition (the reading just before
+  the turn), which the test host meets because its clock moves only between
+  drains. Finding 2 follows from the definition: a reading is just before
+  `Started` too.
+- The premise tests need test hosts of other kinds, so `Host` is no longer
+  `@final`, and `HostClass`, a generic callable protocol, types a class of
+  host for both runs.
+
 ## Open Questions
+
+- Premise 3 does not fit the peer's leave-out sentence: nothing is left
+  out; the pump's sample uses a reading from before the subscription was
+  held. Arguably the pump is right and the reference's start is too late.
+- For 024 (finding 3): `Read` is a function call in disguise. The pump
+  causes it, the host appends the answer, the pump pops it back: a host that
+  offered `read(source) -> reading` would remove `Read`, the queue
+  round-trip, its assertion, and a program's reach to it.
 
 ## Final report

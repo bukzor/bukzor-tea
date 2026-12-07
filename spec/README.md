@@ -13,14 +13,15 @@ program is given events and causes events, and meets nothing else.
 
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). A host's own are in [`tea/host.py`][host]:
-`Started`, which a host gives once, first, to a program that holds it; and
-`Time(now)`, a reading of the world's clock, where `now` is an `Instant` in
-whole milliseconds. A browser host's are in [`tea/browser.py`][browser]:
+`Started`, which a host gives once, to a program that holds it, before every
+other event but a dense source's readings; and `Time(now)`, a reading of the
+world's clock, where `now` is an `Instant` in whole milliseconds. A browser host's are in [`tea/browser.py`][browser]:
 `KeyDown(key)` and `Frame()`. A program may name its own: the asker's `Ask` and
 `Doubled`.
 
-A dense source has a reading at every moment, and a host gives only some of
-them. `Time` is one.
+A dense source has a reading just before every other event's turn; a host gives
+some of its readings, and may leave out the rest. `Time` is one, so a reading of
+the time comes before even `Started`.
 
 ## Mealy machines and subscriptions
 
@@ -44,9 +45,10 @@ There are two:
 - `Sampled(source, at)` (in [`tea/sampling.py`][sampling]): a reading of the
   dense source `source`, taken at each event of the class `at`, given as
   `Sample(reading, event)`. Its sources are `source` and `at`. Its machine
-  remembers the latest reading; at each event of `at` it gives that reading,
-  taken at the event. Until it has seen a reading it gives nothing. Its `match`
-  takes a `Sample` whose reading is of `source` and whose event is of `at`.
+  keeps each reading as the latest; at any other event of `at` it gives the
+  latest reading, taken at that event. So it is never taken at a reading of
+  `source`. Until it has seen a reading it gives nothing. Its `match` takes a
+  `Sample` whose reading is of `source` and whose event is of `at`.
 
 A subscription is a value: two equal subscriptions are one subscription.
 
@@ -108,7 +110,7 @@ A pump wires no source itself. The sources reconciler starts and stops the
 sources that the program's subscriptions name, and a source appends what it
 gives. Made, a pump holds the program's first state and has reconciled both of
 its level-outputs, so its host knows what the program holds before it gives any
-event, `Started` the first. Its host calls `drain`.
+event. Its host calls `drain`.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
    result of something caused. Appending never calls `step`.
@@ -127,12 +129,14 @@ event, each once, in order, and each by `step`, so only if a subscription the
 program holds at its turn matches it:
 
 - `Each(source)` gives the event, if it is of `source`.
-- `Sampled(source, at)`, at an event of `at`, gives `Sample(reading, event)`.
-  The pump takes the reading there and then: it causes `Read(source)` (in
-  [`tea/host.py`][host]), its host appends one reading of `source` at once, and
-  the pump takes it back from the queue.
+- `Sampled(source, at)`, at an event of `at` that is not a reading of `source`,
+  gives `Sample(reading, event)`. The pump takes the reading there and then: it
+  causes `Read(source)` (in [`tea/host.py`][host]), its host appends at once
+  the reading of `source` just before this turn, and the pump takes it back
+  from the queue.
 
-Only a pump causes `Read`; a program never does.
+A program may cause `Read` too. Nothing stops it, and the reading is then one
+more event, given as any other.
 
 ## The host
 
@@ -140,8 +144,10 @@ A host gives events to a pump and performs what the pump's interpreter is
 handed. The Python's one host is the test host, `Host` in
 [`tea/pump_test.py`][pump-test]. Its modules are each caused to do something,
 and give what follows as events. Its sources run only while the program holds
-their classes. It gives `Started` first. Its clock gives a reading just before
-each event any source gives, and at once when it is caused `Read(Time)`.
+their classes. It gives `Started` before any event but a reading. Its clock
+gives a reading just before each event any source gives, and at once when it is
+caused `Read(Time)`. Its clock reads the same throughout a drain, so a `Read` is
+answered with the reading just before its turn.
 
 ## The reference
 
@@ -164,12 +170,17 @@ reference are related, as the docstring of `Reference` states:
 
 - Run a program on one pump as it is written, and `Reference(program)` on
   another, their hosts giving the same events.
-- Premise: each host gives a reading of each dense source just before each other
-  event, and answers each `Read` at once.
-- Premise: a dense source reads the same throughout a drain.
-- Premise: the program holds no `Each` of a dense source.
+- Premise: each host leaves out no reading of a dense source but those whose
+  leaving-out changes nothing the machine of a subscription the program holds
+  gives. The test host leaves out none.
+- Premise: each host answers `Read` at once, with the reading just before the
+  turn it is caused at.
+- Premise: the program takes up no `Sampled` of a dense source at a turn it is
+  given one of that source's readings.
 - Then the program is given the same messages, in the same order, in the same
   states, and shows the same view once its host has drained.
+
+Each premise is needed: with it broken, the two runs differ.
 
 ## Monitors
 
@@ -250,7 +261,11 @@ The Python tests these, and proves none:
    `it_gives_the_program_what_its_reference_gives_it` in
    [`tea/pump_test.py`][pump-test], and
    `it_is_given_what_its_reference_is_given` in
-   [`python/canvas_test.py`][canvas-test].
+   [`python/canvas_test.py`][canvas-test]; each premise's need by
+   `it_gives_the_program_otherwise_with_a_premise_of_the_relation_broken`,
+   beside the first. Observed, not proven: the relation holds of a program that
+   holds an `Each` of a dense source but takes up no `Sampled` at its readings,
+   and of one that causes `Read` itself.
 2. A monitor changes nothing: for every function and arguments,
    `Monitor(name, machine)` gives what `machine` gives, monitored or not.
    `Monitor` is written so, and no test states it.

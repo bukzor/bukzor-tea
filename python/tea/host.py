@@ -14,15 +14,17 @@ Instant = NewType("Instant", int)  # a point in time, in whole ms
 
 @dataclass(frozen=True)
 class Started:
-    """The program started. Its host gives it once, first, if the program holds
-    it.
+    """The program started. Its host gives it once, if the program holds it,
+    before every other event but a dense source's readings.
     """
 
 
 @dataclass(frozen=True)
 class Time:
-    """A reading of the world's clock, a dense source: it has a reading at every
-    moment, and a host gives some of them, as when it is caused `Read(Time)`.
+    """A reading of the world's clock, which is a dense source.
+
+    A dense source has a reading just before every other event's turn. A host
+    gives some of its readings, and may leave out the rest.
     """
 
     now: Instant
@@ -30,6 +32,8 @@ class Time:
 
 @dataclass(frozen=True)
 class Read:
-    """Cause one reading of the dense source whose readings are `source`'s."""
+    """Cause the reading of the dense source `source` just before this turn,
+    which its host gives at once.
+    """
 
     source: Source

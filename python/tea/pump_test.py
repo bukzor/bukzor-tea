@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal, final, override
+from typing import Literal, Protocol, final, override
 
 import pytest
 
@@ -18,7 +18,6 @@ type Give = Callable[[object], None]
 """A source gives an event: the pump is given it, if the program holds its class."""
 
 
-@final
 class Host[State, Message, View, Caused]:
     """A test host, made of modules, and knowing no program. Its sources run only
     while the program holds their classes, as a page's keyboard listener would.
@@ -27,7 +26,7 @@ class Host[State, Message, View, Caused]:
 
     Its clock, the world's, is a dense source: it gives its reading just before
     each event any source gives, whether or not the program holds either, and
-    at once when it is read.
+    at once when it is read. It moves only between drains.
     """
 
     def __init__(
@@ -35,12 +34,12 @@ class Host[State, Message, View, Caused]:
         program: Machine[State, Message, View, Caused],
         perform: Callable[[Caused, Give], None],
     ):
-        self.now = Instant(0)
-        self.perform = perform
+        self.now: Instant = Instant(0)
+        self.perform: Callable[[Caused, Give], None] = perform
         self.running: Sequence[Source] = ()
         self.reconciled: list[Sequence[Source]] = []
         self.drawn: list[View] = []
-        self.pump = Pump(
+        self.pump: Pump[State, Message, View, Caused] = Pump(
             program,
             interpret=self.interpret,
             reconcile_sources=self.reconcile,
@@ -227,17 +226,107 @@ class DoublesAtTick(Machine[DoublingSeen, DoublingMessage, DoublingSeen, Double]
         return seen
 
 
+type Seen = tuple[object, ...]
+
+
+@dataclass(frozen=True)
+class TimeAtEveryEvent(Machine[Seen, Sample[Time, object], Seen]):
+    """It holds the time at every event. Its view is every message it was given."""
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: Sample[Time, object]) -> Next[Seen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Sampled[Time, object]]:
+        return (Sampled(Time, at=object),)
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
+type ReadingMessage = Time | Poke | Sample[Time, Tick]
+
+
+@dataclass(frozen=True)
+class TimeAtTickFromAReading(Machine[Seen, ReadingMessage, Seen]):
+    """It holds each reading of the time and each poke; and the time at each
+    tick while the last message it was given is a reading. Its view is every
+    message it was given.
+    """
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: ReadingMessage) -> Next[Seen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Subscription[ReadingMessage]]:
+        holds = (Each(Time), Each(Poke))
+        if seen and isinstance(seen[-1], Time):
+            return (*holds, Sampled(Time, at=Tick))
+        else:
+            return holds
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
+@final
+class NoReadingBefore[State, Message, View, Caused](Host[State, Message, View, Caused]):
+    """A test host whose clock gives no reading before an event."""
+
+    @override
+    def give(self, event: object) -> None:
+        if isinstance(event, tuple(self.running)):
+            self.pump.append(event)
+
+
+@final
+class ClockMovesAtRead[State, Message, View, Caused](
+    Host[State, Message, View, Caused]
+):
+    """A test host whose clock moves on a millisecond each time it is read."""
+
+    @override
+    def interpret(self, caused: Caused | Read) -> None:
+        if isinstance(caused, Read):
+            self.now = Instant(self.now + 1)
+        super().interpret(caused)
+
+
+class HostClass(Protocol):
+    """A class of test host, whose modules double."""
+
+    def __call__[State, Message, View](
+        self,
+        program: Machine[State, Message, View, Double],
+        perform: Callable[[Double, Give], None],
+    ) -> Host[State, Message, View, Double]: ...
+
+
 type Script = Sequence[tuple[int, Sequence[object]]]
 """Moments: the world's time, in ms, and the events that happen then, together."""
 
 
 def run[State, Message, View](
-    program: Machine[State, Message, View, Double], script: Script
+    program: Machine[State, Message, View, Double],
+    script: Script,
+    host_class: HostClass = Host,
 ) -> Host[State, Message, View, Double]:
     """A host that has run `program` through `script`, its clock reading each
     moment's time.
     """
-    host = Host(program, perform=doubles)
+    host = host_class(program, perform=doubles)
     for at, events in script:
         host.now = Instant(at)
         host.happen(*events)
@@ -248,7 +337,9 @@ type Given = tuple[list[Record], object]
 
 
 def given[State, Message, View](
-    program: Machine[State, Message, View, Double], script: Script
+    program: Machine[State, Message, View, Double],
+    script: Script,
+    host_class: HostClass = Host,
 ) -> Given:
     """Each call of `update` of the machine monitored as "given", while `program`
     runs through `script`: the state it is given each message in, and what
@@ -259,18 +350,23 @@ def given[State, Message, View](
     """
     records: list[Record] = []
     with monitoring("given", into=records.append):
-        host = run(program, script)
+        host = run(program, script, host_class)
     return [r for r in records if r.function == "update"], host.drawn[-1]
 
 
 def as_written_and_reference[State, Message, View](
-    program: Machine[State, Message, View, Double], script: Script
+    program: Machine[State, Message, View, Double],
+    script: Script,
+    host_class: HostClass = Host,
 ) -> tuple[Given, Given]:
     """What `program` is given, run through `script` as it is written, and as
-    its reference.
+    its reference, each on a host of `host_class`.
     """
     monitored = Monitor("given", program)
-    return given(monitored, script), given(Reference(monitored), script)
+    return (
+        given(monitored, script, host_class),
+        given(Reference(monitored), script, host_class),
+    )
 
 
 TICKS_AND_POKES_TOGETHER: Script = (
@@ -362,6 +458,13 @@ class DescribePump:
                 2,
                 id="a cause at the start",
             ),
+            pytest.param(
+                lambda: as_written_and_reference(
+                    TimeAtEveryEvent(), TICKS_AND_POKES_TOGETHER
+                ),
+                8,
+                id="a sample taken at every event, readings among them",
+            ),
         ],
     )
     def it_gives_the_program_what_its_reference_gives_it(
@@ -371,3 +474,33 @@ class DescribePump:
 
         assert len(as_written[0]) == messages
         assert as_written == reference
+
+    @pytest.mark.parametrize(
+        "both",
+        [
+            pytest.param(
+                lambda: as_written_and_reference(
+                    Witness(), TICKS_AND_POKES_TOGETHER, NoReadingBefore
+                ),
+                id="no reading just before an event",
+            ),
+            pytest.param(
+                lambda: as_written_and_reference(
+                    Witness(), TICKS_AND_POKES_TOGETHER, ClockMovesAtRead
+                ),
+                id="a read answered with a later reading",
+            ),
+            pytest.param(
+                lambda: as_written_and_reference(
+                    TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER
+                ),
+                id="a sample taken up at a reading of its source",
+            ),
+        ],
+    )
+    def it_gives_the_program_otherwise_with_a_premise_of_the_relation_broken(
+        self, both: Callable[[], tuple[Given, Given]]
+    ):
+        as_written, reference = both()
+
+        assert as_written != reference
