@@ -51,7 +51,9 @@ What `python/` must do. Code that none of these needs is deleted
    `Sampled`), each readable beside `spec/`.
 4. A subscription is an object that says which events it matches (`Each`,
    `Sampled`); a program is given only events a subscription it holds matches.
-   `Sampled` has a meaning, `Sampling`, that needs no help from the host.
+   Each subscription has a meaning, its mealy machine, and the reference
+   (`tea/reference.py`) runs a program by those alone; the pump is tested
+   equal to it.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
@@ -109,11 +111,11 @@ looked at the whole.
       every subscription is a small machine, so the reference is one general
       rule. Then a fourth review, and the handoff to the
       formalization.
-- [ ] [026](rationalize.kb/2026-12-06-026-like-with-like-and-tests-beside.md):
+- [x] [026](rationalize.kb/2026-12-06-026-like-with-like-and-tests-beside.md):
       unlike code apart (`sampling.py`'s two halves); `tea.py` holds only what
       a program is written with; each test beside what it tests. The owner's
       two instructions, relayed.
-- [ ] 023, unbriefed: starting is an event. `init` gives only a state; a
+- [ ] [023](rationalize.kb/2026-12-06-023-starting-is-an-event.md): starting is an event. `init` gives only a state; a
       program that does something at the start subscribes to a `Started`
       event; `tea.UNSTARTED` goes. The owner agrees it differs from the
       `start` they rejected.
@@ -122,8 +124,8 @@ looked at the whole.
       coordinator's suggestion.
 - [ ] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
       rewritten to state the design the Python now holds, traces regenerated.
-      By the owner's word this session writes `spec/` for it. Waits for 022
-      and 023, which change what it would state.
+      By the owner's word this session writes `spec/` for it. Waits for 023,
+      which changes what it would state.
 
 ## The owner's rulings, 2026-12-06
 
