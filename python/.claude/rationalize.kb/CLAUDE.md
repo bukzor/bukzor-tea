@@ -64,8 +64,12 @@ know more, without it.
 > [!@bukzor] 2026-12-06: "It matters how the user code reads, and
 > module/interface naming/structure is part of that."
 
-So `tea/tea.py` is the package's public interface, whole: code outside `tea/`
-names the library only through it (`from tea import tea`; `tea.Machine`).
+So `tea/tea.py` is what a program is written with, whole: a program names the
+library only through it (`from tea import tea`; `tea.Machine`). A host, a test
+or a tool imports what else it needs from the module that defines it
+(`from tea.pump import Pump`); the owner, 2026-12-06: "remove items from
+te4a.py that are only "exerntally" used by tests". A test is the sibling of
+what it tests (`x.py`, `x_test.py`), and `tea/` imports nothing above it.
 
 ## Minimality
 
