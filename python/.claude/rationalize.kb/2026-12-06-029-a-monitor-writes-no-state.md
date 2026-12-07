@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -58,8 +58,62 @@ excepted); `spec/**`.
 
 ## Steps
 
+- [x] A test, red first: a trace of `Counter` replays against
+      `Reference(Counter)`, which behaves the same and keeps its state
+      otherwise. Red as the ruling predicts: replay handed the reference the
+      recorded int, and could not even compare its mapping.
+- [x] Records hold no state: `Began`, `Updated(message, caused)`,
+      `Showed(view)`, `Held(subscriptions)`, each a dataclass.
+- [x] `replay` threads its own state; `testing.given` compares messages and
+      what they caused.
+- [x] The spec's "Monitors", "The wire", "Traces", "Replaying a trace",
+      obligations 2 and 3; the three traces regenerated. One commit with the
+      code: "python 029: a monitor writes no state; replay threads its own".
+- [x] This record.
+
 ## Decisions
+
+- One class per function, not one `Record` with its state cut out: "every
+  record has arguments, the call's arguments but the state" fails the reading
+  test; `Updated(monitor, message, caused)` reads true. `Function` and
+  `is_function` go.
+- A record is written by the wire as any dataclass, so the four-key table
+  goes. `from_json` reads the outer name from the record classes and the values
+  from `known`, so a program's own class named `Held` cannot collide.
+- `replay` checks every record, past the first divergence too: a divergence
+  changes no state, and the messages are the trace's, so each later check is
+  still "this machine, given these messages". Later ones may follow from the
+  first, since the trace may hold results of causes this machine did not
+  cause. Stopping at the first would hide a second, independent fault.
+- `replay` calls the machine untyped (`method`, as before): the trace's
+  message is `object`, and no check can narrow it to the machine's `Message`.
+- `Began` resets the state; records before any `Began` are checked from the
+  first state. No assertion that a trace starts with one.
+- The relation's "in the same states" stays: `given` now compares messages
+  and what they caused, and the states follow, the functions being pure.
+- What can now be monitored and written that could not: any machine whose
+  state is not wire values, `Reference(program)` among them (checked by hand:
+  its records write, and replay against the bare program with no divergence).
+- A part alone: the clock's records are each message the canvas handed it,
+  and what it caused, showed and held; replayed alone it is checked as a
+  function of those. The canvas calls it on its latest state, so the claim
+  holds. Whether the canvas handed the right messages is the canvas's trace.
 
 ## Open Questions
 
+- Obligation 2's "records hold no state" is true by construction, with no
+  test. A Lean statement would be on the record type, not a test.
+
 ## Final report
+
+Checks: pyright 0 errors, ruff clean, 39 passed (one new test). No deviation
+from the brief.
+
+The wire: a record is `{"<Kind>": {fields}}` as for any dataclass:
+`{"Began": {"monitor": "asker"}}`,
+`{"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [...]}}`,
+`{"Showed": {"monitor": "asker", "view": {"View": {"total": 0}}}}`,
+`{"Held": {"monitor": "asker", "subscriptions": [{"Each": {"source": "Ask"}}]}}`.
+The traces keep their line counts (23, 31, 23); no state appears in them.
+Owed elsewhere: the Lean's trace reader and its canvas conformance, which can
+now replay these traces against its own state.
