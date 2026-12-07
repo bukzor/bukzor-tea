@@ -1,45 +1,36 @@
 # The asker
 
-A [program](../README.md#a-program) that exists to exercise what
-[the canvas](../canvas/README.md) does not: commands, tags and replies. It asks
-an interpreter to double each number it is given, and totals the answers.
+A [program][program], [`python/ask.py`][py], that causes events with results. It
+asks its host to double each number it is given, and totals the doublings.
 
-## Ports
+## Events
 
-| Port            | Kind         | Values                                           |
-| --------------- | ------------ | ------------------------------------------------ |
-| `/ask`          | edge-input   | an integer `n`                                   |
-| `/answer`       | edge-input   | an integer: the route the doubling replies on    |
-| none            | level-input  | `null`                                           |
-| a doubling      | edge-output  | `Cmd({"double": n}, "/answer")`                  |
-| a note          | edge-output  | `Cmd({"log": n}, None)` and `Cmd("hello", None)` |
-| `subscriptions` | level-output | `[]`                                             |
-| `view`          | level-output | `{"total": total}`                               |
+| Event               | Whose     | What the asker does                           |
+| ------------------- | --------- | --------------------------------------------- |
+| `Started()`         | the host  | it holds it, and causes `Hello()`             |
+| `Ask(n)`            | the asker | it holds it, and causes `Double(n)`, `Log(n)` |
+| `Doubled(n, d)`     | the asker | it holds it, and adds `d` to its total        |
+| `Hello()`, `Log(n)` | the asker | causes them; neither has a result             |
+| `Double(n)`         | the asker | causes it; its result is a `Doubled`          |
 
-The state is one integer, `total`. `init` is `(0, [Cmd("hello", None)])`.
+Its state is its total, an integer, and `init` is `0`. It holds `Each(Started)`,
+`Each(Ask)` and `Each(Doubled)` in every state. Its view is `View(total)`.
 
-## `update`
+## Its host
 
-| Message             | State               | Commands, in order                                       |
-| ------------------- | ------------------- | -------------------------------------------------------- |
-| `Msg("/ask", n)`    | unchanged           | `Cmd({"double": n}, "/answer")`, `Cmd({"log": n}, None)` |
-| `Msg("/answer", m)` | `total = total + m` | none                                                     |
+Its test's host modules (`asks`, in [`python/ask_test.py`][test]) are caused
+`Double(n)` and give `Doubled(n, 2 * n)`; caused `Hello()` or `Log(n)`, they do
+nothing.
 
-## A trace, worked by hand
+## Its trace
 
-[`traces/hand-written.jsonl`][trace] was written by hand from the tables above,
-not exported from the Lean loop. `level_in` is `null` and `subscriptions` is
-`[]` on every line. A cell of the sent column reads tag, reply route, request.
+[`traces/asked-twice.jsonl`][trace] is the records of the monitor `asker` while
+the test host starts it, then gives two asks together, `Ask(5)` and `Ask(7)`
+(`ASKED_TWICE`, in [`python/ask_test.py`][test]). Each `Doubled` is appended
+behind the second ask, so the views drawn are `View(0)`, `View(10)` and
+`View(24)`.
 
-| Line | Arrival                    | Sent                                                                     | Pending after | `total` | Why                                         |
-| ---- | -------------------------- | ------------------------------------------------------------------------ | ------------- | ------- | ------------------------------------------- |
-| 1    | `Dispatch(Msg("/ask", 5))` | 0, none, `"hello"`; 1, `/answer`, `{"double": 5}`; 2, none, `{"log": 5}` | 1             | 0       | `init`'s command leaves first               |
-| 2    | `Dispatch(Msg("/ask", 7))` | 3, `/answer`, `{"double": 7}`; 4, none, `{"log": 7}`                     | 1, 3          | 0       | tags go on counting                         |
-| 3    | `Reply(3, 14)`             | nothing                                                                  | 1             | 14      | replies arrive in any order                 |
-| 4    | `Reply(1, 10)`             | nothing                                                                  | none          | 24      | delivered as `Msg("/answer", 10)`           |
-| 5    | `Reply(3, 99)`             | nothing                                                                  | none          | 24      | dropped: a second reply to tag 3            |
-| 6    | `Reply(2, 1)`              | nothing                                                                  | none          | 24      | dropped: the command with tag 2 wanted none |
-| 7    | `Reply(9, 1)`              | nothing                                                                  | none          | 24      | dropped: no command has tag 9               |
-| 8    | `None`                     | nothing                                                                  | none          | 24      | nothing arrived                             |
-
-[trace]: traces/hand-written.jsonl
+[program]: ../README.md#a-program
+[py]: ../../python/ask.py
+[test]: ../../python/ask_test.py
+[trace]: traces/asked-twice.jsonl

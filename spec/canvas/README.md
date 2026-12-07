@@ -1,110 +1,78 @@
 # The pausable shader canvas
 
-A [program](../README.md#a-program) for a page that draws a fragment shader and
-takes four commands from the keyboard. They are the commands that `keys.ts` of
-`my-own-shadertoy` already turns a key-down into, before it stops at a
-`run(command)` with no body.
+A [program][program], [`python/canvas.py`][py], for a page that draws a fragment
+shader and takes four actions from the keyboard. It reads the time at each
+key-down, and at each frame while it runs. All of its times are whole
+milliseconds.
 
-> [!TODO] The owner's ruling of 2026-12-04, sensatim: restate this page as
-> [`python/canvas.py`][py] now has it. The keymap is inside the program, which
-> takes a raw key-down and makes the command itself. Pausing is confined to a
-> clock part, and the part that feeds the shader is handed a time. The help
-> lines come out of `view`, computed from the keybinds as data. The traces, the
-> Lean and the TypeScript follow.
+Only the clock and the help hold state, so only they are machines. The keymap is
+a function and the shader's uniforms a dataclass. The canvas wires them by hand.
 
-## Ports
+## The keymap
 
-| Port            | Kind         | Values                                                  |
-| --------------- | ------------ | ------------------------------------------------------- |
-| `/key`          | edge-input   | `"toggle"`, `"resume"`, `"step"`, `"help"`              |
-| the clock       | level-input  | `{"now": n}`: `n` is whole milliseconds on any clock    |
-| `subscriptions` | level-output | `["frames"]` while running, `[]` while paused           |
-| `view`          | level-output | `{"time": t, "help": h}`: the uniforms the shader draws |
+`keymap(bindings, key)` gives the action of the first binding for `key`, or
+nothing. The canvas's bindings, `BINDINGS`:
 
-The program accepts `Msg("/key", command)` for those four commands and
-`{"now": n}` for any integer `n`, and nothing else. It has no edge-output: every
-`update` returns the empty list of commands. `time` is the shader's time in
-whole milliseconds, so no float is in the program or in a trace.
+| Key   | Action     | Description            |
+| ----- | ---------- | ---------------------- |
+| `" "` | `"toggle"` | `pause or run`         |
+| `"r"` | `"resume"` | `run`                  |
+| `"."` | `"step"`   | `one frame on, paused` |
+| `"?"` | `"help"`   | `this help`            |
 
-## State
+## The clock
 
-| Field    | Type          | Meaning                                                               |
-| -------- | ------------- | --------------------------------------------------------------------- |
-| `origin` | `int`         | the clock reading at which the shader's time is zero                  |
-| `frozen` | `int \| None` | `None` while running; while paused, the clock reading the frame shows |
-| `help`   | `bool`        | whether the help overlay is open                                      |
+`Clock(step_ms)` is the only part that knows about pausing. Its state is
+`Paused(shows)` or `Running(origin, shows)`: `shows` is the time it reads, and
+`origin` the world's time at which it read zero. `init` is `Paused(0)`. Its view
+is `shows`. It holds `Sampled(Time, at=Frame)` while it runs, and nothing while
+paused.
 
-`init` is `(State(origin=0, frozen=0, help=False), [])`: paused, at time zero.
-`init` cannot read the clock, so the first `resume` or `toggle` sets `origin`.
+Its messages are a `Sample` of the time taken at an action or at a frame. Each
+cell is the next state; any other message changes nothing.
 
-## `update`
+| Message                       | `Running(origin, shows)`         | `Paused(shows)`               |
+| ----------------------------- | -------------------------------- | ----------------------------- |
+| `Sample(Time(now), "toggle")` | `Paused(now - origin)`           | `Running(now - shows, shows)` |
+| `Sample(Time(now), "resume")` | unchanged                        | `Running(now - shows, shows)` |
+| `Sample(Time(now), "step")`   | `Paused(now - origin + step_ms)` | `Paused(shows + step_ms)`     |
+| `Sample(Time(now), Frame())`  | `Running(origin, now - origin)`  | unchanged                     |
 
-`now` is `level["now"]`, and `STEP_MS` is 16, one frame at about 60 Hz. Each
-cell gives the fields that change; the rest keep their values.
+## The help
 
-| Command    | Running (`frozen is None`) | Paused                                                 |
-| ---------- | -------------------------- | ------------------------------------------------------ |
-| `"toggle"` | `frozen = now`             | `origin = origin + now - frozen`, then `frozen = None` |
-| `"resume"` | nothing                    | `origin = origin + now - frozen`, then `frozen = None` |
-| `"step"`   | `frozen = now + STEP_MS`   | `frozen = frozen + STEP_MS`                            |
-| `"help"`   | `help = not help`          | `help = not help`                                      |
+`Help(bindings)` is `"closed"` or `"open"`, and `init` is `"closed"`. The action
+`"help"` opens it if closed and closes it if open; any other action changes
+nothing. It holds nothing. Its view, while open, is one line per binding, the
+key (`Space` for `" "`) and its description; while closed, `None`.
 
-Resuming moves `origin` forward by the length of the pause, so the shader's time
-continues from where it stopped. `step` leaves the canvas paused, one frame on.
-`update` reads `now` in the same call as the key, because the clock is a
-level-input and not a request.
+## The canvas
 
-## The views
+`Canvas(clock, help)`'s state is `State(clock, help)`, the two parts' states,
+and `init` is theirs. It holds `Sampled(Time, at=KeyDown)`, then what the clock
+holds, then what the help holds.
 
-| View                          | Running                                | Paused                                    |
-| ----------------------------- | -------------------------------------- | ----------------------------------------- |
-| `subscriptions(state, level)` | `["frames"]`                           | `[]`                                      |
-| `view(state, level)`          | `{"time": now - origin, "help": help}` | `{"time": frozen - origin, "help": help}` |
+- Given the time at a key-down, it looks the key up in the help's bindings. A
+  key with no action changes nothing. An action goes, with the time, to the
+  clock as `Sample(time, action)`, and alone to the help.
+- Given any other message, the time at a frame, it hands it to the clock.
 
-## The pump for this program
+Its view is `View(ShaderUniforms(time), help)`: the time its clock reads, and
+the help's lines. `CANVAS` is the canvas monitored as `canvas`, of a clock
+monitored as `clock` with `step_ms` 16, and a help of `BINDINGS`.
 
-On a page, [the pump](../README.md#the-pump) has four parts:
+## Its traces
 
-- The key adapter is `keys.ts` with `run(command)` filled in: it appends
-  `Dispatch(Msg("/key", command))`. It still drops `noop` itself.
-- The level-input is `{"now": floor(performance.now())}`, rounded here, before
-  the value enters the program.
-- The reconciler for `subscriptions` starts a `requestAnimationFrame` loop when
-  `"frames"` appears and cancels it when `"frames"` goes. Each frame callback
-  appends `None`.
-- The reconciler for `view` acts when the value differs from the one last drawn:
-  it writes the uniforms, with `time / 1000` as the shader's seconds, and draws
-  one frame. That division is the only float, and it comes after everything a
-  trace records.
+Each is the records of the monitor `canvas` while the test host runs it through
+a script of [`python/canvas_test.py`][test]:
 
-So a key-down reaches a drawn frame in one pass: the adapter appends, the pump
-calls `step`, `update` runs with the clock's reading, and the two reconcilers
-receive the new level-outputs. While running, each frame is a `None` arrival
-whose `view` has a later `time`. While paused, no frame callback runs, and a
-`step` or `help` key still draws exactly one frame, because it changed `view`.
+- [`traces/run-pause-step.jsonl`][run-pause-step], `RUN_PAUSE_STEP`: it runs,
+  pauses, steps one frame on while paused, and runs again. The shader's times
+  drawn are 0, 16, 32, 40, 56 and 72.
+- [`traces/key-and-frame-together.jsonl`][together], `KEY_AND_FRAME_TOGETHER`:
+  key-downs and frames given together, at each of its moments.
 
-## A trace, worked by hand
-
-[`traces/hand-written.jsonl`][trace] was written by hand from the tables above,
-not exported from the Lean loop. Every line has `edge_out` `[]`. The state
-columns show the state after the line's `update`, `S` is `subscriptions`, and
-`view.help` equals the `help` column.
-
-| Line | Arrival  | `now` | `origin` | `frozen` | `help` | `S`          | `view.time` | Why                               |
-| ---- | -------- | ----- | -------- | -------- | ------ | ------------ | ----------- | --------------------------------- |
-| 1    | `None`   | 5000  | 0        | 0        | False  | `[]`         | 0           | the initial state: 0 - 0          |
-| 2    | `resume` | 5000  | 5000     | None     | False  | `["frames"]` | 0           | origin = 0 + 5000 - 0             |
-| 3    | `None`   | 5016  | 5000     | None     | False  | `["frames"]` | 16          | a frame: 5016 - 5000              |
-| 4    | `None`   | 5033  | 5000     | None     | False  | `["frames"]` | 33          | a frame: 5033 - 5000              |
-| 5    | `toggle` | 5040  | 5000     | 5040     | False  | `[]`         | 40          | paused: 5040 - 5000               |
-| 6    | `None`   | 9000  | 5000     | 5040     | False  | `[]`         | 40          | the clock moved, the time did not |
-| 7    | `step`   | 9100  | 5000     | 5056     | False  | `[]`         | 56          | frozen = 5040 + 16                |
-| 8    | `help`   | 9200  | 5000     | 5056     | True   | `[]`         | 56          | help opens while paused           |
-| 9    | `toggle` | 10000 | 9944     | None     | True   | `["frames"]` | 56          | origin = 5000 + 10000 - 5056      |
-| 10   | `None`   | 10016 | 9944     | None     | True   | `["frames"]` | 72          | a frame: 10016 - 9944             |
-| 11   | `resume` | 10020 | 9944     | None     | True   | `["frames"]` | 76          | already running: nothing changes  |
-| 12   | `step`   | 10030 | 9944     | 10046    | True   | `[]`         | 102         | frozen = 10030 + 16, less 9944    |
-| 13   | `help`   | 10040 | 9944     | 10046    | False  | `[]`         | 102         | help closes                       |
-
+[program]: ../README.md#a-program
 [py]: ../../python/canvas.py
-[trace]: traces/hand-written.jsonl
+[test]: ../../python/canvas_test.py
+[run-pause-step]: traces/run-pause-step.jsonl
+[together]: traces/key-and-frame-together.jsonl
