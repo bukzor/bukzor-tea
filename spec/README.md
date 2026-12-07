@@ -571,7 +571,9 @@ The Python tests these, and proves none:
    queue, re-entry and failure. The congruence is proved, not owed: with `≈`
    as in [composition](#composition), if `a ≈ a'` then `begin` gives equal
    first outputs of both, and their runs equal outputs at every list of
-   events, as a run touches a program only through its four functions. The
+   events, as a run touches a program only through its four functions, if
+   nothing tells apart what `==` holds equal, a subscription's machine
+   included, as 5 needs of a parent. The
    kernel session proves it directly, not from its combinators (`runOf_congr`
    in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
    build). [`tea/run_test.py`][run-test] pins the run's step.

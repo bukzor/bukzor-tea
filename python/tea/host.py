@@ -236,7 +236,8 @@ class Host[State, Message, View, Caused]:
         or none, if a reader raises or the pump refuses one. Once the pump has
         failed, it does nothing but raise `Failed`: it reads nothing. Every
         event but a reading passes here: the world's, each module's, whenever
-        it gives, and `Started`.
+        it gives, and `Started`. From one thread only: the pump's guard against
+        a drain within a drain is not a lock.
         """
         self.pump.refuse_if_failed()
         with_readings = [(*self.read(), event) for event in events]
@@ -248,5 +249,9 @@ class Host[State, Message, View, Caused]:
         reading in no place.
         """
         readings = self.world.ask(Read())
-        assert not any(isinstance(r, Placed) for r in readings), readings
+        assert not any(isinstance(r, Placed) for r in readings), (
+            f"a reading in a place, among {readings!r}: a reader returns what it "
+            "reads in no place, as a reading in a place is never thinned, so "
+            "its host could not leave it out"
+        )
         return readings

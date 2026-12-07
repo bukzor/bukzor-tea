@@ -56,19 +56,19 @@ def refuse_unless_class_of_events(form: type[object] | str) -> None:
 
 
 def is_value(value: object) -> bool:
-    """Whether `value` is a value, as far as hashing it can tell. A value is
-    immutable all through, compared by `==`, and hashable: so a run counts it
-    once, and a record of it stays true. An event is one, and so are a
-    subscription and what it gives. Hashing refuses a list, a dict, a set or a
-    dataclass not frozen, at any depth, and walks the whole value to do so; it
-    passes an object that hashes by identity.
+    """Whether `value` is a value, as far as hashing and its `==` can tell. A
+    value is immutable all through, compared by `==`, and hashable: so a run
+    counts it once, and a record of it stays true. An event is one, and so are
+    a subscription and what it gives. Hashing refuses a list, a dict, a set or
+    a dataclass not frozen, at any depth, and walks the whole value to do so;
+    an object compared by identity is refused at the top only.
     """
     try:
         _ = hash(value)
     except TypeError:
         return False
     else:
-        return True
+        return type(value).__eq__ is not object.__eq__
 
 
 class Mealy[Message](Protocol):
@@ -139,9 +139,10 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     `AssertionError`.
 
     Machines compose. `Par` puts two side by side, as one (`par.py`). A
-    machine wired by hand inside another hands its parent its subscriptions,
-    and the parent's own contain each of them; it is given whatever its parent
-    hands it, which may be more than it holds.
+    parent that holds a part by hand has two duties, which nothing checks: its
+    own subscriptions contain each of the part's, and it hands the part what
+    they give. A part is given whatever its parent hands it, which may be more
+    than it holds.
     """
 
     def init(self) -> State: ...
@@ -150,4 +151,9 @@ class Machine[State, Message, View, Caused = Never](Protocol):
 
     def view(self, state: State, /) -> View: ...
 
-    def subscriptions(self, state: State, /) -> Sequence[Subscription[Message]]: ...
+    def subscriptions(self, state: State, /) -> Sequence[Subscription[Message]]:
+        """What it holds at `state`. It is given an event only while it holds a
+        subscription that gives it: the result of what it caused too, which is
+        dropped, silently, if no subscription it holds gives it.
+        """
+        ...

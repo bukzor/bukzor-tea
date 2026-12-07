@@ -53,13 +53,25 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `traces.py`: the spec's traces, each a program, its performer and a script,
   written to `../spec/`
 
-To run a program, make it a host: `Host(program, performer, world)`, where
-`performer` performs what it causes and `world` its arena's `Hold` and `Show`
-(`tea/host.py`). Events reach it by `host.give(*events)`: the world's, given
-by whoever owns the host, and each module's, through the `give` it is handed
-with its cause. A test does it through a script: `run(program, script,
-performer)` in `tea/testing.py`, as `ask_test.py` runs the asker with
-`ASKER_PERFORMER` from `traces.py`.
+To run a program, make it a host, of the program, the performer of what it
+causes, and the world's performer of `Hold` and `Show` (`tea/host.py`). Each
+performer is a sum of modules, `Performer(cause, perform)`, one for each class
+of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
+`(Show[ask.View], Give)`:
+
+    world = Performer(Hold, hold) + Performer[Show[ask.View]](Show, show)
+    host = Host(ask.Asker(), ASKER_PERFORMER, world)
+    host.give(ask.Ask(5))
+
+Events reach it by `host.give(*events)`: the world's, given by whoever owns the
+host, and each module's, through the `give` it is handed with its cause. A test
+does it through a script: `run(program, script, performer)` in
+`tea/testing.py`, as `ask_test.py` runs the asker with `ASKER_PERFORMER` from
+`traces.py`.
+
+A program is given an event, the result of what it caused too, only while it
+holds a subscription that gives it (`Each(Doubled)`): one it does not hold is
+dropped, silently.
 
 The checks:
 

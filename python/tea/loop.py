@@ -25,9 +25,7 @@ class Output[Message, View, Caused]:
 
     def __post_init__(self) -> None:
         for subscription in self.subscriptions:
-            assert is_value(subscription) and (
-                type(subscription).__eq__ is not object.__eq__
-            ), (
+            assert is_value(subscription), (
                 f"{subscription!r} is no value: a subscription is compared by "
                 "`==` and hashed, as a frozen dataclass is"
             )

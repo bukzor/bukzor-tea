@@ -59,7 +59,11 @@ class Pump[State, Message, View, Caused = Never]:
         holding a list. The assertion is for that: what an event holds.
         """
         for event in events:
-            assert is_value(event), event
+            assert is_value(event), (
+                f"{event!r} is no value: an event is counted once by `==` and "
+                "hashing, and recorded, so it holds only values, as a frozen "
+                "dataclass of frozen dataclasses does"
+            )
         self.queue.extend(events)
 
     def drain(self) -> None:
