@@ -47,9 +47,11 @@ class Read:
 class Performer[Cause]:
     """Host modules: of each cause of the class `Cause`, a performer. Each module
     performs what is of its class, and gives what follows as events, whenever it
-    follows. Performing commutes with placing: a cause in a part's place
-    (`par.py`) is performed as the cause it places, and what follows is given
-    in the same place.
+    follows, through the `give` it was handed with that cause. Performing
+    commutes with placing: a cause in a part's place (`par.py`) is performed as
+    the cause it places, and what a module gives through its `give` is given in
+    the same place. A module that gives through a `give` handed with another
+    cause gives in that cause's place; nothing checks that none does.
 
     `Performer(cause, perform)` is one module, of the class `cause`. `p + q` is
     the modules of both, in order: a performer of what either performs. `NOBODY`
@@ -104,8 +106,9 @@ class Performs[Cause](Protocol):
     """What performs each `Cause`: what a host is handed as the program's
     performer. A `Performer` is one, of its causes in any place.
 
-    One written otherwise must keep what a `Performer` keeps by construction:
-    performing commutes with placing. Nothing checks that it does.
+    Asked of it: performing commutes with placing, as a `Performer`'s does of
+    modules that each give through the `give` handed with their cause. Nothing
+    checks that it does.
     """
 
     def perform(self, caused: Cause, give: Give, /) -> None: ...
@@ -113,7 +116,9 @@ class Performs[Cause](Protocol):
 
 class PerformsAndReads[Cause](Performs[Cause], Protocol):
     """What performs each `Cause`, and asked of `Read`, returns the readings:
-    what a host is handed as the world's performer. A `Performer` is one.
+    what a host is handed as the world's performer. A `Performer` is one. Its
+    readings are in no place, as its host asserts: a reading in a place is
+    never thinned, so a host could not leave it out.
     """
 
     def ask(self, read: Read, /) -> Sequence[object]: ...
@@ -148,10 +153,13 @@ class Host[State, Message, View, Caused]:
     The checker refuses a host whose program's performer does not perform each
     class its program causes, or whose world's does not perform `Hold` and
     `Show`. So it refuses a program that causes `Hold` or `Show` but has no
-    module of its own of it.
+    module of its own of it. A module of both a cause and `Hold` is handed to
+    both: of the cause, to the program's; of `Hold`, to the world's.
 
-    It gives the pump `Started` first, and whatever the world and its modules
-    give, all of it: the pump judges each at its turn.
+    Made, it gives the pump `Started` and has it drain: the world's modules are
+    handed the first `Hold` and `Show`, and what the program causes at the start
+    is performed, before it returns. Then it gives the pump whatever the world
+    and its modules give, all of it: the pump judges each at its turn.
     """
 
     def __init__(
@@ -185,6 +193,14 @@ class Host[State, Message, View, Caused]:
         reading passes here: the world's, each module's, whenever it gives, and
         `Started`.
         """
-        with_readings = [(*self.world.ask(Read()), event) for event in events]
+        with_readings = [(*self.read(), event) for event in events]
         self.pump.append(*chain.from_iterable(with_readings))
         self.pump.drain()
+
+    def read(self) -> Sequence[object]:
+        """Ask the world's sync modules of `Read`: what they return, each a
+        reading in no place.
+        """
+        readings = self.world.ask(Read())
+        assert not any(isinstance(r, Placed) for r in readings), readings
+        return readings

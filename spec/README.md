@@ -20,7 +20,11 @@ which need not be events: the canvas's help is handed actions.
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). An event of a source is an instance of it, in no
 place or in places at any depth ([composition](#composition)):
-`First(Doubled(5, 10))` is an event of `Doubled`. Every host gives `Started`
+`First(Doubled(5, 10))` is an event of `Doubled`. So no event is of a place
+class, and a source is never one: `Each(First)` gives at `First(Doubled(5, 10))`,
+an event of none of its sources
+(`it_is_never_a_place_class_as_each_of_one_gives_at_an_event_of_none` in
+[`tea/machine_test.py`][machine-test]). Every host gives `Started`
 ([`tea/host.py`][host]) once, before any other event but the readings it gives
 just before it, as before every event. The world's clock is a source like
 any other: its events are its readings, `Time(now)`
@@ -132,19 +136,30 @@ any place, as the cause placed, and gives what follows in the same place:
 following `First(Double(5))`, the doubler gives `First(Doubled(5, 10))`. So what
 follows a cause reaches each part beneath the cause's place that holds its
 class. A part's own causes are in its own place, so each part is given what
-follows its own causes and no other part's; and, where no parent above it
+follows its own causes and no part's beside it; and, where no parent above it
 causes events of its own, nothing that follows any cause but its own. A parent
 written by hand that holds a `Par` and causes events itself causes them at its
 own level, so each part beneath it that holds their class is given what follows
 them (found by the kernel session, [`tea-run.md`][tea-run]). A parent whose
 results are its own alone is itself a part: `Par(own, Par(a, b))`.
 
-That performing commutes with placing is each performer module's rule
-(`Performer`, in [`tea/host.py`][host]), so a host's author writes nothing for
-places, and the type of a performer says it: a `Performer[C]` performs
-`Anywhere[C]`, `C` in places at any depth. The checker compares that with what
-a program causes ([the host](#the-host)), so it refuses a host that leaves a
-part's cause unperformed. Another binding's host keeps the same rule.
+That performing commutes with placing is asked of the program's performer. A
+`Performer` (in [`tea/host.py`][host]) keeps it of modules that each give what
+follows a cause through the `give` handed with that cause: it performs a placed
+cause as the cause it places, and places what is given through that `give`. A
+module that keeps one `give` and gives a later cause's results through it gives
+them in the first cause's place
+(`it_places_what_a_module_gives_by_the_give_it_gives_through` in
+[`tea/host_test.py`][host-test]); a sync module cannot. Nothing checks it. So a
+host's author writes nothing for places, and the type of a performer says what
+it performs: a `Performer[C]` performs `Anywhere[C]`, `C` in places at any
+depth. The checker compares that with what a program causes
+([the host](#the-host)), so it refuses a host that leaves a part's cause
+unperformed. Another binding's host keeps the same rule. Of the world's
+performer something else is asked: its readings are in no place, as reading
+lazily needs ([what the formalization is owed](#what-the-formalization-is-owed),
+1). The host asserts it of each reading (`it_refuses_a_reading_in_a_place` in
+[`tea/host_test.py`][host-test]).
 
 Two tea machines of the same message, view and cause types are equivalent, `≈`,
 when at their first states they hold equal subscriptions and show equal views,
@@ -192,9 +207,9 @@ the pump, which runs them.
   differs from the last output's. At the first output, both.
 - A pump (`Pump`, in [`tea/pump.py`][pump]) holds a run; a first-in-first-out
   queue of events; the outputs the run gave that it has yet to perform;
-  `Changes`; and its host's two performers: the program's, of what the
-  program causes, and the world's, of `Hold` and `Show`. What follows, its
-  host appends.
+  `Changes`; and two functions of its host's: `perform`, of what the program
+  causes, and `change`, of `Hold` and `Show`, which hand each to its
+  performer. What follows, its host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
 appends what they give, then calls `drain`. Made, a pump holds the run that
@@ -281,22 +296,27 @@ the failure.
 ## The host
 
 A host (`Host`, in [`tea/host.py`][host]) is a pump and modules, and knows no
-program. Every test and every trace runs on it. Its modules are of one kind: a
-performer (`Performer(cause, perform)`) performs each cause of the class
-`cause`, once, and gives what follows as events, whenever it follows. A sync
-performer (`SyncPerformer(cause, gives)`) is a performer whose events follow at
-once: performing a cause, `gives` returns them, so they are given before it
-returns. Performers add: `p + q` is the modules of both, in order, a performer
-of what either performs.
+program. Every trace runs on it. Its modules are of one kind: a performer
+(`Performer(cause, perform)`) performs each cause of the class `cause`, once,
+and gives what follows as events, whenever it follows. A sync performer
+(`SyncPerformer(cause, gives)`) is a performer whose events follow at once:
+performing a cause, `gives` returns them, so they are given before it returns.
+Performers add: `p + q` is the modules of both, in order, a performer of what
+either performs.
 
-A host is handed two performers, and hands each only its own: the program's,
-of what the program causes (the asker's are `ASKER_PERFORMER`, in
+A host is handed two performers, and hands each only its own: the program's, of
+what the program causes (the asker's are `ASKER_PERFORMER`, in
 [`python/traces.py`][traces]); and the world's, of what the pump causes, `Hold`
-and `Show`. Each performs a cause by each of its modules of a class the cause
-is of, in order. The world's modules of `Hold` run the sources; those of `Show`
+and `Show`. Each performs a cause by each of its modules of a class the cause is
+of, in order. The world's modules of `Hold` run the sources; those of `Show`
 draw. So each module is whole alone: a source is a module of the world's of
-`Hold`, which starts and stops it, and, if it is dense, a sync module of
-`Read`; two sources are two modules. A program's cause never reaches the
+`Hold`, which starts and stops it, and, if it is dense, a sync module of `Read`;
+two sources are two modules. A module of `Hold` is handed every source held,
+`Started` and the results of causes among them, as the pump knows no host's
+sources: a source looks for its own class among them. A module of both a cause
+and `Hold`, as a bell that rings only while its source runs (`Bell`, in
+[`tea/pump_test.py`][pump-test]), is handed to both performers: of the cause, to
+the program's; of `Hold`, to the world's. A program's cause never reaches the
 world's modules, so none of them takes it for the pump's (tested by
 `it_hands_the_world_only_what_the_pump_causes` in
 [`tea/host_test.py`][host-test]).
@@ -311,26 +331,28 @@ world's does not perform `Hold` and `Show`; and so a program that causes `Hold`
 or `Show` with no module of its own of it
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
 [`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A
-`Performs` written otherwise than as a `Performer` must keep what a performer
-keeps by construction, that performing commutes with placing; nothing checks
-that it does. A cause no module performs is not looked for when it is caused.
+`Performs` written otherwise than as a `Performer` must keep what is asked of a
+performer, that performing commutes with placing; nothing checks that it does. A
+cause no module performs is not looked for when it is caused.
 
-Every event but a reading passes the host's `give`: the world's, each
-module's, whenever it gives, and `Started`, which it gives first. Just before
-each, it causes `Read()`, that each dense source be read. That cause alone it
-does not perform but asks: of each of the world's sync modules of it, only, as
-the event the readings are taken for waits on them, and it gives the readings
-each returns, in order. A plain module of `Read`, or of a class above it, is
-never handed one; a host with no dense source has no reading. Then the host has
-the pump drain, so what a performer gives after the drain that performed it has
-ended is taken at once. The host gives all of
-it: it drops nothing at arrival, as the pump judges each event at its turn. It
-names no source but `Started`, and knows no kind of subscription. A give is
+Every event but a reading passes the host's `give`: the world's, each module's,
+whenever it gives, and `Started`, which it gives first. Just before each, it
+causes `Read()`, that each dense source be read. That cause alone it does not
+perform but asks: of each of the world's sync modules of it, only, as the event
+the readings are taken for waits on them, and it gives the readings each
+returns, in order. A plain module of `Read`, or of a class above it, is never
+handed one; a host with no dense source has no reading. Then the host has the
+pump drain, so what a performer gives after the drain that performed it has
+ended is taken at once. The host gives all of it: it drops nothing at arrival,
+as the pump judges each event at its turn. It names no source but `Started`, and
+knows no kind of subscription. Its first give is of `Started`, as it is made: so
+the world's modules are handed the first `Hold` and `Show`, and what the program
+causes at the start is performed, before the constructor returns. A give is
 whole: it reads for each of its events before it appends any. So a sync
 performer of `Read` that raises at a give made outside any drain fails nothing,
-and gives nothing of that give, not even the events and readings before the
-one it raised at: no turn was under way. The error goes to the caller of
-`give`. So too an event the pump refuses (rule 1). Tested by
+and gives nothing of that give, not even the events and readings before the one
+it raised at: no turn was under way. The error goes to the caller of `give`. So
+too an event the pump refuses (rule 1). Tested by
 `it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain` in
 [`tea/host_test.py`][host-test].
 
@@ -446,21 +468,28 @@ vocabulary of the program it records.
 
 The Python tests these, and proves none:
 
-1. Thinning, a statement about `Sampled`'s machine alone. Thin a stream of
-   events for a source `D` and a class `X`: keep every event not of `D`, and of
-   the readings of `D` at least the latest before each event of `X`. Then the
-   machine of `Sampled(D, at=X)`, started at its first state at the same place
-   in each (at the head, just after the same event not of `D`, or just after
-   the same reading kept in both), gives the same messages at the stream as at
-   its thinning. A host reads each dense source just before every event it
-   gives, so the latest reading of `D` before an event is the one read for it.
-   So a host that read `D` only for the events a held `Sampled` of it is taken
-   at would give that `Sampled` the same, if it was held when each such event
-   was given: the thinning that licenses reading lazily, which no host does.
+1. Thinning, a statement about `Sampled`'s machine alone, or in places at any
+   depth. Thin a stream of events for a source `D` and a class `X`: keep every
+   event that is not a reading of `D` in no place, and of the readings of `D` in
+   no place at least the latest before each event of `X`. Then the machine of
+   `Sampled(D, at=X)`, or of it in places, started at its first state at the
+   same place in each (at the head, or just after the same event kept in both),
+   gives the same messages at the stream as at its thinning. A reading in a
+   place counts for nothing in the thinning: none is dropped, as a placed
+   `Sampled` may take one for the latest; and none stands for the latest in no
+   place, as a `Sampled` in no place does not see it
+   (`it_gives_otherwise_if_a_reading_in_a_place_counts_for_the_thinning`). A
+   host reads each dense source just before every event it gives, in no place,
+   so the latest reading of `D` before an event is the one read for it. So a
+   host that read `D` only for the events a held `Sampled` of it is taken at
+   would give that `Sampled` the same, if it was held when each such event was
+   given: the thinning that licenses reading lazily, which no host does.
    Tested by `it_gives_the_same_at_a_stream_as_at_each_thinning_of_it` in
    [`tea/sampling_test.py`][sampling-test]: every stream a host with two dense
    sources gives of up to four events of three classes, `D` each source, `X`
-   each of six, every thinning and every start.
+   each of six, every thinning and every start. Those streams hold no event in
+   a place; the statement with places is derived by hand (the kernel session,
+   [`tea-thinning.md`][tea-thinning]).
 2. A monitor changes nothing: for every function and arguments,
    `Monitor(name, machine)` gives what `machine` gives, monitored or not; and
    its records hold no state. `Monitor` is written so, and no test states it.
@@ -492,18 +521,20 @@ The Python tests these, and proves none:
    kernel session proves it directly, not from its combinators (`runOf_congr`
    in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
    build). [`tea/run_test.py`][run-test] pins the run's step.
-5. `Par`'s law ([composition](#composition)) is inherited, not owed: with `≈`
-   as defined there, which is the kernel's, [`tea-par.md`][tea-par] shows
-   `Par`, given one more input that changes nothing, equal to the kernel's
-   `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`, and the law follows from
-   `par_congr` and `seq_congr`, checked by Lean on a scratch file outside the
-   build. `InPlace`'s machine is a pure function, the lifted machine of the
+5. `Par`'s law ([composition](#composition)) is inherited, not owed: with `≈` as
+   defined there, the kernel's with `==` taken for equality of outputs,
+   [`tea-par.md`][tea-par] shows `Par`, given one more input that changes
+   nothing, equal to the kernel's `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`,
+   and the law follows from `par_congr` and `seq_congr`, checked by Lean on a
+   scratch file outside the build. A parent must not tell apart what `==` holds
+   equal, as one written by hand that tells `True` from `1` breaks the law.
+   `InPlace`'s machine is a pure function, the lifted machine of the
    subscription placed, and a pure wrap, so a placed subscription is equivalent
    whenever the one inside is; its function hands an event in no place to the
    inner machine as itself, an event in another place as none. What rests on
    performing commuting with placing, and not on the kernel: that each part is
-   given nothing that follows another part's causes. Tested, with two askers
-   and three nested, in [`python/ask_test.py`][ask-test].
+   given nothing that follows the causes of a part beside it. Tested, with two
+   askers and three nested, in [`python/ask_test.py`][ask-test].
 6. The run of a `Par` is its parts' runs side by side. At each event, the run
    of `Par(a, b)` gives the outputs of `a`'s run stepped at its share of the
    event, then those of `b`'s: a part's share of an event in no place is the
@@ -522,6 +553,7 @@ The Python tests these, and proves none:
 [ask]: ask/README.md
 [canvas]: canvas/README.md
 [machine]: ../python/tea/machine.py
+[machine-test]: ../python/tea/machine_test.py
 [host]: ../python/tea/host.py
 [host-test]: ../python/tea/host_test.py
 [clock]: ../python/tea/clock.py
@@ -550,3 +582,4 @@ The Python tests these, and proves none:
 [canvas-test]: ../python/canvas_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
 [tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md
+[tea-thinning]: ../docs/dev/mealy-kernel/docs/tea-thinning.md

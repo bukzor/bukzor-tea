@@ -5,9 +5,9 @@ shader and takes four actions from the keyboard. It reads the time at each
 key-down, and at each frame while it runs. All of its times are whole
 milliseconds.
 
-Only the clock and the help hold state, so only they are machines. The keymap is
-a function and the shader's uniforms a dataclass. The canvas puts the clock and
-the help side by side, a [`Par`][composition], behind its keymap.
+Only the clock and the help hold state, so of its parts only they are machines.
+The keymap is a function and the shader's uniforms a dataclass. The canvas puts
+the clock and the help side by side, a [`Par`][composition], behind its keymap.
 
 ## The keymap
 

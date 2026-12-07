@@ -1,8 +1,8 @@
 """The pausable shader canvas. It reads the time at each key-down, and at each
 frame while it runs.
 
-Only the clock and the help hold state, so only they are machines. The keymap
-and the shader are a function and a dataclass.
+Only the clock and the help hold state, so of its parts only they are
+machines. The keymap and the shader are a function and a dataclass.
 """
 
 from collections.abc import Sequence

@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 from collections.abc import Sequence
@@ -22,6 +23,7 @@ from .fixtures import (
 )
 from .host import NOBODY, Give, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Machine, Next, Subscription
+from .par import First, Par
 from .sampling import Sample, Sampled
 from .testing import World, run
 
@@ -138,6 +140,21 @@ class DoublesByHand:
         doubles(caused, give)
 
 
+class DescribePerformer:
+    def it_places_what_a_module_gives_by_the_give_it_gives_through(self):
+        gives: list[Give] = []
+
+        def double_through_the_first_give(caused: Double, give: Give) -> None:
+            gives.append(give)
+            doubles(caused, gives[0])
+
+        program = Par(CausesAtTheStart((Double(5),)), CausesAtTheStart((Double(7),)))
+        world = run(program, (), Performer(Double, double_through_the_first_give))
+
+        # Each doubled is given in the first cause's place.
+        assert world.shown[-1] == ((Doubled(5, 10), Doubled(7, 14)), ())
+
+
 class DescribeHost:
     def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):
         twice = Performer(DoubleTwice, doubles)
@@ -216,6 +233,12 @@ class DescribeHost:
         give(Tick(1))
 
         assert world.shown == [0, 1]
+
+    def it_refuses_a_reading_in_a_place(self):
+        placed = SyncPerformer(Read, lambda _: (First(Position(3)),))
+
+        with pytest.raises(AssertionError, match=re.escape(repr(Position(3)))):
+            _ = Host(TimesAndTicks(), NOBODY, World[Seen]().performer + placed)
 
     def it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain(
         self,

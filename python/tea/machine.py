@@ -16,8 +16,10 @@ type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `update` gives: the next state, and the events it causes."""
 
 type Source = type[object]
-"""A class of events a host can give. An event of a source is an instance of
-it, in no place or in places at any depth (`par.py`).
+"""A class of events a host can give, never a place class. An event of a source
+is an instance of it, in no place or in places at any depth (`par.py`): so no
+event is of a place class, and `Each(First)`, which gives at `First(Tick(1))`,
+would give at an event of none of its sources.
 """
 
 

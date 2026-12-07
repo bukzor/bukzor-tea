@@ -1,8 +1,12 @@
 from collections.abc import Callable, Iterator, Sequence
 from itertools import chain, combinations, product
 
+import pytest
+
 from .clock import Time
 from .fixtures import Poke, Position, Tick, Tock, time
+from .machine import Subscription
+from .par import First, InPlace, Second
 from .sampling import Sample, Sampled
 from .testing import gives
 
@@ -81,3 +85,33 @@ class DescribeSampled:
                         assert gives(sampled, stream[start:]) == gives(
                             sampled, thinned[sum(in_thinned[:start]) :]
                         ), (source, at, stream, kept, start)
+
+    @pytest.mark.parametrize(
+        ("subscription", "stream", "given"),
+        [
+            pytest.param(
+                Sampled(Time, at=Tick),
+                (time(3), First(time(9)), Tick(1)),
+                [Sample(time(3), Tick(1))],
+                id="alone",
+            ),
+            pytest.param(
+                InPlace[Sample[Time, Tick], Second[Sample[Time, Tick]]](
+                    Second, Sampled(Time, at=Tick)
+                ),
+                (Second(time(3)), First(time(9)), Tick(1)),
+                [Second(Sample(time(3), Tick(1)))],
+                id="in a place",
+            ),
+        ],
+    )
+    def it_gives_otherwise_if_a_reading_in_a_place_counts_for_the_thinning(
+        self,
+        subscription: Subscription[object],
+        stream: Sequence[object],
+        given: list[object],
+    ):
+        # Counted, the placed reading is the latest before the tick, and the one
+        # before it may be dropped.
+        assert gives(subscription, stream) == given
+        assert gives(subscription, stream[1:]) == []
