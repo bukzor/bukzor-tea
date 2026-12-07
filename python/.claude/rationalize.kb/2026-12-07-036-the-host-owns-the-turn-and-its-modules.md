@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -80,10 +80,64 @@ excepted); `spec/**`.
       stale statements.
 - [x] Commit 3 (3): rule 3's reason, stated and pinned.
 - [x] Commit 4 (4): the thinning reworded; the test over two dense sources.
-- [~] The record.
+- [x] The record.
 
 ## Decisions
 
+- The pump keeps the guard (`draining`), as `drain` is its own; the host
+  calls `drain` at the end of every `give`. A raising step leaves it set:
+  the error surfaces, and the pump is done.
+- The first `Hold` and `Show`: `applied`, the levels last brought to the
+  world, starts `None`, and every drain first applies the latest. After the
+  first drain that is a no-op, so no first-drain case.
+- Findings 1 and 5 are tested with a source (a `Hold` performer) that gives
+  later or at once: the same `give` a late result takes.
+- Sync performers of `Read` are those of a class `Read` is of, as dispatch
+  is. A plain performer (of `object`, say) is never asked to read; the spec
+  says only a sync one is.
+- `recorded` deleted, not fixed: with every performer of a cause performing
+  it, recording is one more performer beside the one that works.
+- `assert performers, caused`, by house style: the message is the cause.
+- `World.performers`: the test world hands out its own modules.
+- The thinning test runs two-source streams only; with `D` the position,
+  read just before each event, it is the one-source case. 0.4s.
+
 ## Open Questions
 
+- Broadcast dispatch is the coordinator's [!DRAFT] ruling; the owner may
+  veto it.
+- A fold not taken: readings given by a `give` that only appends would let
+  any performer of `Read` read, and `SyncPerformer` go. 035 kept it for the
+  fast path; I did not reopen that.
+- Every host must still perform `Hold` and `Show`, if only by ignoring them.
+
 ## Final report
+
+Checks: pyright 0, ruff, format, 43 passed (38; four host tests, one pump
+test). The traces are unchanged, and so is the wire. Commits: the host
+drains at every `give`; every performer of a cause performs it; rule 3's
+reason, stated and pinned; the thinning, for several dense sources.
+Deviations: `recorded` deleted rather than fixed; `Position` moves to the
+fixtures.
+
+**What a second arena's author writes for the asker**, in full:
+
+1. A performer of each cause the asker causes: `Double`, which gives
+   `Doubled` by `give` whenever the doubling ends, even after its drain;
+   `Hello` and `Log`.
+2. A performer of `Show`, which draws.
+3. A performer of `Hold` for each source it runs: one for `Ask`'s input,
+   which gives each `Ask` by `host.give`. No performer of `Read`, because
+   the asker holds no dense source.
+4. `Host(ask.ASKER, modules)`.
+
+Is any of it the library's to own? No: (1) is the asker's own causes, and
+(2) and (3) are the arena's screen and inputs. Per-arena modules, such as a
+browser's clock, keys and frames, could go in `tea/browser.py` once a
+browser arena exists. That is reusable code the owner allows, and nothing
+needs it now.
+
+Owed elsewhere: the plan's criterion 4 ("by a performer that returns its
+events") is now "by each sync performer of `Read`", and the first-in-MRO
+rule is gone. The formalization todo should get the reworded thinning,
+broadcast dispatch, and the drain inside `give`.
