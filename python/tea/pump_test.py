@@ -4,6 +4,7 @@ from typing import Literal, override
 
 import pytest
 
+from .changes import Hold, Show
 from .clock import Time
 from .fixtures import (
     DOUBLER,
@@ -21,33 +22,9 @@ from .fixtures import (
 )
 from .host import Give, Host, Performer, Started
 from .machine import Each, Machine, Next, Subscription
-from .pump import Failed, Hold, Show
+from .pump import Failed
 from .sampling import Sample, Sampled
 from .testing import Script, World, given, run
-
-
-@dataclass(frozen=True)
-class Switch(Machine[bool, Poke | Tick, bool]):
-    """Each poke turns it on or off. It holds ticks only while it is on, and they
-    change nothing. Its view is whether it is on.
-    """
-
-    @override
-    def init(self) -> bool:
-        return False
-
-    @override
-    def update(self, on: bool, message: Poke | Tick) -> Next[bool]:
-        return (not on if isinstance(message, Poke) else on), ()
-
-    @override
-    def subscriptions(self, on: bool) -> Sequence[Each[Poke | Tick]]:
-        return (Each(Poke), Each(Tick)) if on else (Each(Poke),)
-
-    @override
-    def view(self, on: bool) -> bool:
-        return on
-
 
 type Doubling = Literal["unstarted", "started"] | int
 """Not yet started; started, and waiting; or the first doubled."""
@@ -413,28 +390,8 @@ TICKS_AND_POKES_TOGETHER: Script = (
     (200, (Poke(), Tick(9), Poke(), Tock(10))),
 )
 
-ON_THEN_OFF: Script = (
-    (100, (Poke(),)),  # on
-    (200, (Tick(1), Tick(2))),
-    (300, (Poke(),)),  # off
-    (400, (Tick(3),)),  # no subscription held gives a tick, so dropped
-)
-
 
 class DescribePump:
-    def it_causes_hold_and_show_only_when_what_they_name_changes(self):
-        world = run(Switch(), ON_THEN_OFF)
-
-        assert world.held == [(Poke,), (Poke, Tick), (Poke,)]
-        assert world.shown == [False, True, False]
-
-    def it_causes_no_hold_when_the_subscriptions_change_but_not_their_sources(self):
-        world = run(
-            TimesPokesOnceTicked(), ((100, (Tick(1),)), (200, (Poke(), Poke())))
-        )
-
-        assert world.held == [(Time, Tick, Poke)]
-
     def it_queues_a_result_behind_earlier_events(self):
         performed: list[object] = []
 
@@ -452,9 +409,7 @@ class DescribePump:
             Doubled(8, 16),
         )
 
-    def it_brings_the_world_to_a_calls_levels_before_it_performs_what_it_caused(
-        self,
-    ):
+    def it_holds_and_shows_as_a_call_does_before_it_performs_what_it_caused(self):
         screen, bell = Screen(), Bell()
         modules = (
             Performer[Show[Seen]](Show, screen.show)

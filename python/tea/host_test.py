@@ -8,6 +8,7 @@ from typing import override
 
 import pytest
 
+from .changes import Hold, Show
 from .clock import Instant, Time
 from .fixtures import (
     DOUBLER,
@@ -22,7 +23,6 @@ from .fixtures import (
 )
 from .host import Give, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Machine, Next, Subscription
-from .pump import Hold, Show
 from .sampling import Sample, Sampled
 from .testing import World, run
 

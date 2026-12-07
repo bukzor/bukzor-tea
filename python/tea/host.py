@@ -9,8 +9,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Never, final
 
+from .changes import Hold, Show
 from .machine import Machine
-from .pump import Hold, Pump, Show
+from .pump import Pump
 
 type Give = Callable[[object], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""

@@ -78,10 +78,9 @@ it asserts: handed anything else, it raises `AssertionError`, and
 [the pump](#the-pump) says what follows. A bound its types could carry is a
 defect of its typing, not an assertion to make.
 
-The view and the subscriptions are the program's two level-outputs, each a
-function of its state. The pump causes `Show(view)` when the view changes, and
-`Hold(sources)` when the sources the subscriptions name do
-([the pump](#the-pump), rule 3).
+What a program holds and what it shows are functions of its state. The pump
+causes `Show(view)` when the view changes, and `Hold(sources)` when the sources
+the subscriptions name do ([the pump](#the-pump), rule 3).
 
 What a program causes only causes. If it has a result, the result is one more
 event, which a host gives as any other; the program is given it only if a
@@ -120,7 +119,8 @@ holds the program's state, and the mealy machine of each subscription the
 program holds; a first-in-first-out queue of events; and its host's performer,
 of what the program causes and of what the pump causes: `Hold(sources)`, that
 the sources the program's subscriptions name run, and no others; and
-`Show(view)`, that the view be shown. What follows, its host appends.
+`Show(view)`, that the view be shown (both in [`tea/changes.py`][changes]).
+What follows, its host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
 appends what they give, then calls `drain`. Made, a pump holds the program's
@@ -138,12 +138,14 @@ thread: that guard is not a lock.
    The program is given what they give, in order, each once, each by `step`:
    each only if, at its turn, a subscription that gave it is still held.
 3. After each call, it causes `Hold` when the sources the subscriptions held
-   name change, as a set, and `Show` when the view changes. It does so before
+   name change, as a set, and `Show` when the view changes: what `Changes` gives
+   at the call's output, a mealy machine over outputs, as a subscription's is
+   over events ([`tea/changes.py`][changes]). It does so before
    it performs what the call caused (rule 4), so that a cause acts on the world
    the program's state describes: a cause that looks at what is shown sees the
    view the call shows, and a cause that sets off a source the call holds finds
    it running. Tested by
-   `it_brings_the_world_to_a_calls_levels_before_it_performs_what_it_caused` in
+   `it_holds_and_shows_as_a_call_does_before_it_performs_what_it_caused` in
    [`tea/pump_test.py`][pump-test].
 4. Then it performs what that call caused, in order, each once. A result is
    appended (rule 1), so it is given after every event already queued.
@@ -374,6 +376,7 @@ The Python tests these, and proves none:
 [tea]: ../python/tea/tea.py
 [loop]: ../python/tea/loop.py
 [pump]: ../python/tea/pump.py
+[changes]: ../python/tea/changes.py
 [monitor]: ../python/tea/monitor.py
 [trace]: ../python/tea/trace.py
 [trace-test]: ../python/tea/trace_test.py

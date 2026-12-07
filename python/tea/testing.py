@@ -7,13 +7,13 @@ mealy machine gives.
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
+from .changes import Hold, Show
 from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
 from .host import NOBODY, Give, Host, Performer, Read, SyncPerformer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
-from .pump import Hold, Show
 
 
 @dataclass

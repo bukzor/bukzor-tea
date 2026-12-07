@@ -24,11 +24,12 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
   back, and `replay`, which checks records against a machine; `tea/wire.py`:
   how a record's values are written as JSON, and read back
+- `tea/changes.py`: what a host is asked to do when what a program holds or
+  shows changes, `Hold(sources)` and `Show(view)`; and `Changes`, the mealy
+  machine over a program's outputs that gives them
 - `tea/pump.py`: the pump, the impure caller of `step`, which runs the mealy
   machine of each subscription the program holds: what a subscription means.
-  And what it causes when a level-output changes: `Hold(sources)`, of the
-  sources the subscriptions name, and `Show(view)`; and what it raises once a
-  drain has raised, `Failed`
+  And what it raises once a drain has raised, `Failed`
 - `tea/host.py`: the host, which knows no program: a pump, and a `Performer`
   of what its program causes, `Hold` and `Show`, the sum of modules, each of a
   class of cause, and each a `SyncPerformer` if it returns what it gives. And

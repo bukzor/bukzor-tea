@@ -1,31 +1,14 @@
 """The pump: the impure caller of `step`, as `spec/README.md`, "The pump", states
-it. Its numbered comments are that section's rules, by their numbers. And what
-the pump causes: `Hold` and `Show`.
+it. Its numbered comments are that section's rules, by their numbers.
 """
 
 from collections import deque
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
 from typing import Never, final
 
+from .changes import Changes, Hold, Show
 from .loop import Output, step
-from .machine import Machine, Mealy, Source, Subscription, sources_of
-
-
-@dataclass(frozen=True)
-class Hold:
-    """That `sources` run, and no others: those the subscriptions the program
-    holds name.
-    """
-
-    sources: Sequence[Source]
-
-
-@dataclass(frozen=True)
-class Show[View]:
-    """That `view` be shown."""
-
-    view: View
+from .machine import Machine, Mealy, Subscription
 
 
 class Failed(Exception):
@@ -65,7 +48,7 @@ class Pump[State, Message, View, Caused = Never]:
         self.latest = Output[Message, View, Caused](
             (), program.subscriptions(self.state), program.view(self.state)
         )
-        self.applied: Output[Message, View, Caused] | None = None
+        self.changes = Changes[View]()
         self.machines: Mapping[Subscription[Message], Mealy[Message]] = {
             s: s for s in self.latest.subscriptions
         }
@@ -75,9 +58,10 @@ class Pump[State, Message, View, Caused = Never]:
         self.queue.append(event)
 
     def drain(self) -> None:
-        """Bring the world to the program's levels (rule 3), then take everything
-        in the queue, in order, until it is empty. Asked while it drains, it does
-        nothing more: the drain under way takes what was appended.
+        """Cause what has changed of what the program holds and shows (rule 3),
+        then take everything in the queue, in order, until it is empty. Asked
+        while it drains, it does nothing more: the drain under way takes what
+        was appended.
 
         A drain that raises fails the pump, and does nothing else: the error is
         raised, and every later drain raises `Failed` from it, taking nothing.
@@ -89,7 +73,7 @@ class Pump[State, Message, View, Caused = Never]:
             return
         self.draining = True
         try:
-            self.apply()
+            self.change(self.latest)
             while self.queue:
                 self.take(self.queue.popleft())
         except BaseException as error:
@@ -112,30 +96,26 @@ class Pump[State, Message, View, Caused = Never]:
                 continue  # dropped: each subscription that gave it was dropped
             self.state, self.latest = step(self.program, self.state, message)
 
-            # 3. Cause `Hold` of the sources named, or `Show` of the view, if
-            # changed: before what the call caused is performed, so that a cause
-            # acts on the world the program's state describes.
-            self.apply()
+            # 3. Cause `Hold` or `Show` of what changed: before what the call
+            # caused is performed, so that a cause acts on the world the call's
+            # output describes.
+            self.change(self.latest)
 
             # 4. Perform what the call caused, in order, each once.
-            for caused in self.latest.caused:
-                self.perform(caused)
+            self.perform_all(self.latest.caused)
 
         # 5. Keep the machine of each subscription still held; start the
         # machine of each newly held at its first state.
         next_machine = {s: machine for s, (machine, _) in stepped.items()}
         self.machines = {s: next_machine.get(s, s) for s in self.latest.subscriptions}
 
-    def apply(self) -> None:
-        """Bring the world to the latest call's levels: cause `Hold` of the
-        sources its subscriptions name, if they differ, as a set, from those of
-        the levels last applied, and `Show` of its view, if it differs; both,
-        if none were.
+    def change(self, output: Output[Message, View, Caused]) -> None:
+        """Cause what has changed of what the program holds and shows, at
+        `output`.
         """
-        applied, latest = self.applied, self.latest
-        sources = sources_of(latest.subscriptions)
-        if applied is None or set(sources_of(applied.subscriptions)) != set(sources):
-            self.perform(Hold(sources))
-        if applied is None or applied.view != latest.view:
-            self.perform(Show(latest.view))
-        self.applied = latest
+        self.changes, changed = self.changes.step(output)
+        self.perform_all(changed)
+
+    def perform_all(self, causes: Iterable[Caused | Hold | Show[View]]) -> None:
+        for caused in causes:
+            self.perform(caused)
