@@ -232,8 +232,11 @@ looked at the whole.
       (`docs/dev/mealy-kernel/docs/tea-thinning.md`): thinning proved, five
       sentences to mend.
 - [x] [048](rationalize.kb/2026-12-07-048-an-event-is-a-value.md): those.
-- [ ] [049](rationalize.kb/2026-12-07-049-eleventh-review.md): an eleventh
-      review, cold.
+- [x] [049](rationalize.kb/2026-12-07-049-eleventh-review.md): an eleventh
+      review, cold, briefed to attack. "Not done", by one small unit: events
+      are typed `object`, and a failed pump's host still reads and queues.
+- [ ] [050](rationalize.kb/2026-12-07-050-an-event-is-hashable-by-type.md):
+      those.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
