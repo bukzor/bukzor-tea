@@ -18,7 +18,7 @@ that fills it.
 ## Waves
 
 1. Units that need only the stubs, in parallel:
-   - [ ] [001 parts](good-enough.kb/2026-12-07-001-parts.md): names by scope
+   - [x] [001 parts](good-enough.kb/2026-12-07-001-parts.md): names by scope
    - [ ] [002 columns](good-enough.kb/2026-12-07-002-columns.md): components,
          columns, the composite
    - [x] [003 pairs](good-enough.kb/2026-12-07-003-pairs.md): the labelled

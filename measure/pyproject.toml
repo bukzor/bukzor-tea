@@ -15,6 +15,8 @@ dev = [
 [tool.pytest.ini_options]
 python_files = ["*_test.py"]
 pythonpath = ["."]
+addopts = ["--import-mode=importlib"]
+consider_namespace_packages = true
 norecursedirs = [".venv"]
 python_classes = ["Describe*", "When*"]
 python_functions = ["it_*"]
