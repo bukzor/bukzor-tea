@@ -110,8 +110,8 @@ class Host[State, Message, View, Caused]:
         and `Started`.
         """
         for event in events:
-            for performer in self.performers_of_read:
-                for reading in performer.gives(Read()):
-                    self.pump.append(reading)
+            readings = [r for p in self.performers_of_read for r in p.gives(Read())]
+            for reading in readings:
+                self.pump.append(reading)
             self.pump.append(event)
         self.pump.drain()

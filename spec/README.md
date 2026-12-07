@@ -128,7 +128,8 @@ first state and each subscription's machine at its first state, and has caused
 nothing. Its first drain causes `Hold` and `Show` of the first state (rule 3)
 before it takes any event, so its host knows what the program holds before the
 program is given anything. Asked to drain while it drains, it does nothing more:
-the drain under way takes what was appended.
+the drain under way takes what was appended. A pump is given events from one
+thread: that guard is not a lock.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
    result of something caused. Appending never calls `step`.
@@ -210,8 +211,9 @@ a host with no dense source has no reading. Then the host has the pump drain, so
 the drain that performed it has ended is taken at once. The host gives all of
 it: it drops nothing at arrival, as the pump judges each event at its turn. It
 names no source but `Started`, and knows no kind of subscription. A sync
-performer of `Read` that raises at a give made outside any drain fails nothing:
-no turn was under way. The error goes to the caller of `give`.
+performer of `Read` that raises at a give made outside any drain fails nothing,
+and gives nothing of that give, not even the readings returned before it: no
+turn was under way. The error goes to the caller of `give`.
 
 A test's host has its world's modules ([`tea/testing.py`][testing]): performers
 of `Hold` and `Show`, which record what they are handed, and a sync performer of

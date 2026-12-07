@@ -5,7 +5,7 @@ from typing import override
 
 import pytest
 
-from .clock import Time
+from .clock import Instant, Time
 from .fixtures import (
     DOUBLER,
     Counter,
@@ -85,6 +85,27 @@ class CausesAtTheStart(Machine[Seen, Started | Doubled, Seen, Double]):
         return seen
 
 
+@dataclass(frozen=True)
+class TimesAndTicks(Machine[Seen, Time | Tick, Seen]):
+    """It holds each time and each tick. Its view is every one it was given."""
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: Time | Tick) -> Next[Seen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Each[Time | Tick]]:
+        return (Each(Time), Each(Tick))
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
 def ticks_once_started(_hold: Hold, give: Give) -> None:
     """A source that gives a tick as it is started."""
     give(Tick(1))
@@ -147,16 +168,18 @@ class DescribeHost:
 
         assert world.shown == [0, 1]
 
-    def it_fails_nothing_when_a_reader_raises_outside_any_drain(self):
-        world, pointer = World[int](), Pointer()
+    def it_fails_and_queues_nothing_when_a_reader_raises_outside_any_drain(self):
+        world, pointer = World[Seen](), Pointer()
         host = Host(
-            Counter(by=1), (*world.performers, SyncPerformer(Read, pointer.read))
+            TimesAndTicks(), (*world.performers, SyncPerformer(Read, pointer.read))
         )
 
         pointer.unplugged = True
         with pytest.raises(RuntimeError, match="the pointer is unplugged"):
             host.give(Tick(1))
         pointer.unplugged = False
+        world.now = Instant(5)
         host.give(Tick(2))
 
-        assert world.shown == [0, 1]
+        # The clock's reading at the failed give was not kept.
+        assert world.shown[-1] == (time(0), time(5), Tick(2))
