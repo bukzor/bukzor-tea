@@ -18,8 +18,10 @@ from .pump import Pump
 type Give = Callable[[Event], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
 
-type Performing = Callable[[object, Give], None]
-"""A module performs what is of its class, in any place, and nothing else."""
+type Performing = Callable[[object, Give], bool]
+"""A module performs what is of its class, in any place, and nothing else: and
+says whether it did.
+"""
 
 type Asking = Callable[[object], Sequence[Event]]
 """A sync module returns what follows of what is of its class, and nothing of
@@ -69,12 +71,15 @@ class Performer[Cause]:
             "its readings"
         )
 
-        def performing(caused: object, give: Give) -> None:
+        def performing(caused: object, give: Give) -> bool:
             if isinstance(caused, Placed):
                 place = type(caused)
-                performing(caused.value, lambda event: give(place(event)))
+                return performing(caused.value, lambda event: give(place(event)))
             elif isinstance(caused, cause):
                 perform(caused, give)
+                return True
+            else:
+                return False
 
         self.modules: Sequence[Performing] = (performing,)
         self.sync_modules: Sequence[Asking] = ()
@@ -85,9 +90,16 @@ class Performer[Cause]:
         )
 
     def perform(self, caused: Anywhere[Cause], give: Give) -> None:
-        """Perform `caused` by each module of a class it is of, in order."""
-        for performing in self.modules:
-            performing(caused, give)
+        """Perform `caused` by each module of a class it is of, in order. There
+        is one, or it is an error that names `caused`, whatever the checker
+        passed: a `type[Cause]` admits a class below `Cause`, whose module
+        performs only some of it.
+        """
+        performed = [performing(caused, give) for performing in self.modules]
+        assert any(performed), (
+            f"no module performs {caused!r}: add one of its class, "
+            f"`+ Performer({_unplaced(caused).__name__}, perform)`"
+        )
 
     def ask(self, caused: object) -> list[Event]:
         """What each sync module of a class `caused` is of returns, in order."""
@@ -104,6 +116,11 @@ def _performer[Cause](
     performer = kind.__new__(kind)
     performer.modules, performer.sync_modules = modules, sync_modules
     return performer
+
+
+def _unplaced(caused: object) -> type[object]:
+    """The class of what `caused` places, at any depth."""
+    return _unplaced(caused.value) if isinstance(caused, Placed) else type(caused)
 
 
 NOBODY: Performer[Never] = _performer((), ())
@@ -161,8 +178,10 @@ class Host[State, Message, View, Caused]:
     The checker refuses a host whose program's performer does not perform each
     class its program causes, or whose world's does not perform `Hold` and
     `Show`. So it refuses a program that causes `Hold` or `Show` but has no
-    module of its own of it. A module of both a cause and `Hold` is handed to
-    both: of the cause, to the program's; of `Hold`, to the world's.
+    module of its own of it. Whatever it passes, a cause no module of a
+    `Performer` performs is an error that names it, as it is caused. A module
+    of both a cause and `Hold` is handed to both: of the cause, to the
+    program's; of `Hold`, to the world's.
 
     Made, it gives the pump `Started` and has it drain: the world's modules are
     handed the first `Hold` and `Show`, and what the program causes at the start

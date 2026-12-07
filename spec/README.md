@@ -360,8 +360,13 @@ or `Show` with no module of its own of it
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
 [`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A
 `Performs` written otherwise than as a `Performer` must keep what is asked of a
-performer, that performing commutes with placing; nothing checks that it does. A
-cause no module performs is not looked for when it is caused.
+performer, that performing commutes with placing; nothing checks that it does.
+
+Whatever the checker passes, a cause no module of a `Performer` performs, the
+program's or the world's, is an error that names the cause, as it is caused
+(`it_fails_naming_a_cause_no_module_performs` in [`tea/host_test.py`][host-test]):
+a bound the types carry only in part, as a `type[...]` admits a class below the
+one it names, whose module performs only some of it.
 
 Every event but a reading passes the host's `give`: the world's, each module's,
 whenever it gives, and `Started`, which it gives first. Just before each, it
