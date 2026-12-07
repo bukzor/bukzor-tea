@@ -295,6 +295,12 @@ looked at the whole.
   `Html.map`), and names on the wire are qualified only on collision. The
   choice is not made: it waits for the kernel session's blind answer and
   the reconciled account.
+- [ ] [059](rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md):
+      the two blind accounts disagree (058: map marked inputs; the kernel,
+      `docs/dev/mealy-kernel/docs/tea-view-inputs.md`: show each view in
+      its place). The form the kernel names and neither built, the arena's
+      walk kept once in `tea/` and the vocabulary read by place, built in
+      `trash/` and set against 058's on one set of hard cases.
 - [x] The handoff of the formalization list to the coordinator: pointed
       at it 2026-12-07, current through unit 056.
 
