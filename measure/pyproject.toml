@@ -1,0 +1,32 @@
+[project]
+name = "scorer"
+version = "0.0.0"
+description = "What a reader must resolve, per part of a Python package: a scorer of designs"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.2",
+    "pytest>=8.4.2",
+    "ruff>=0.12",
+]
+
+[tool.pytest.ini_options]
+python_files = ["*_test.py"]
+norecursedirs = [".venv"]
+python_classes = ["Describe*", "When*"]
+python_functions = ["it_*"]
+
+[tool.pyright]
+typeCheckingMode = "all"
+pythonVersion = "3.14"
+reportUnnecessaryTypeIgnoreComment = "error"
+exclude = [".venv", "__pycache__", "prototype.py"]
+
+[tool.ruff]
+target-version = "py314"
+extend-exclude = ["prototype.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -1,7 +1,14 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: in-progress
 ---
+
+> In progress, by the session `design-scorer`: the plan is
+> [`measure/.claude/good-enough.md`][plan-scorer], the model
+> [`measure/README.md`][model].
+
+[plan-scorer]: ../../measure/.claude/good-enough.md
+[model]: ../../measure/README.md
 
 # Brief: a scorer for what a reader must resolve, per part
 
