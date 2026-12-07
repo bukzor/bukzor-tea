@@ -171,6 +171,14 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
 - IO+ <- MACHINE: every input port is an edge, and every output port is an edge
   or a level -- ontology: edge, level, edge-input, edge-output, level-output,
   port, view-fn, reading, correlation-tag
+  - CARES!: "What I care about: formalism is rigorous and simple, implementation
+    is useful and usable." The owner, to `python-rationalize` on 2026-12-07,
+    when it listed four choices about composition as rulings it waited for:
+    "None of these are things i care about directly."
+    - CHOICES_REPORTED+ <- CARES: a design choice is made by the agent whose
+      path it is, judged by those two sentences, and reported. It stands unless
+      the owner vetoes it, and it does not wait for them: "vetos are not, by
+      default, items 'waiting for you'" (the owner, the same day).
   - LEVEL_DROPPED!: "yes, it seems like we're dropping 'level' as a concept.
     we've generalized the same idea in our Sampled subscriptions, which the core
     tea system need not know about". The owner, to the coordinator on

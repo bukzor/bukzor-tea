@@ -88,6 +88,9 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 - [x] Also ahead of it, reading only: [is the Python's `Par` the kernel's
       `par`][w8k], asked of the kernel session before the composition
       operation is built on. Answered: yes, and its congruence is inherited.
+- [ ] Reading only: [are `Par` and `Run`, as they then landed, still the
+      kernel's][w8m]. A cold review in the Python's plan asks the same from
+      the Python's side.
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
@@ -138,3 +141,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w4w]: kernel-to-tea-bridge.kb/2026-12-04-012-the-owner-walks-the-python.md
 [w8l]: kernel-to-tea-bridge.kb/2026-12-07-013-the-ledger-drops-level.md
 [w8k]: kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md
+[w8m]: kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md

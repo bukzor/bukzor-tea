@@ -24,6 +24,9 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
 2. **An agent's recommendation stands.** It holds on its merit until vetoed, and
    is not parked as something the owner must rule. The owner is asked only where
    a choice blocks work or is costly to undo. (M 14:31, 14:32; K 15:22.)
+   The owner, to `python-rationalize` on 2026-12-07: "vetos are not, by
+   default, items 'waiting for you'." A choice is reported, and nothing is
+   queued for the owner but what they want or meant.
 3. **The owner rules goals and meanings, and little else.** Rulings today were
    about what the owner wants, what the owner's own words meant, and thresholds
    of policy. Design choices were left to agents. (K 12:25; M 13:20, 13:49,
