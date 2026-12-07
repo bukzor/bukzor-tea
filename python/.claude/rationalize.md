@@ -155,7 +155,7 @@ looked at the whole.
       calls. The owner rules from it.
   It recommends edges only, with one kind of module (`trash/030/E1`).
 - [ ] [031](rationalize.kb/2026-12-06-031-edges-only-one-kind-of-module.md):
-      that, landed. Held for the owner's ruling between the endpoints.
+      that, landed. The owner: "Let's go."
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
@@ -242,6 +242,12 @@ Sensatim, except where quoted.
   looking at incremental cost over incremental gain. Deleting code isn't
   much of a cost. And deleting code is a savings in terms of maintenance
   costs."
+- Of the probe's finding that `Read`'s fault was an answer needed within the
+  turn: "I do want to *eventually* support a fast-path for events that can be
+  caused then "awaited inline", as it were. But it seems to be causing
+  problems to try to put it in now, so let's just save it as a future
+  improvement." And of unit 031, edges only with one kind of module: "Sounds
+  good. Let's go."
 
 ## For the owner
 

@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - the owner's ruling between the endpoints of unit 030
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings, the last block especially
@@ -51,6 +50,13 @@ Settle the probe's two open questions; the coordinator's answers, [!DRAFT]:
    performer of `Run` that gives its reading when it is started. If that
    restores "a reading before `Started`", keep it; otherwise say what
    `Sampled(Time, at=Started)` gives and that it is defined.
+
+The owner ruled for this endpoint, 2026-12-06: "Sounds good. Let's go." And
+held one thing for later, so do not build it: "I do want to *eventually*
+support a fast-path for events that can be caused then "awaited inline", as it
+were. But it seems to be causing problems to try to put it in now". Leave no
+hook for it; if something you write would make it harder later, say so under
+Open Questions.
 
 Not to do: 024/c's repair. The case it repairs (a `Sampled` taken up at a
 reading of its own source) is defined behaviour now; the spec states it.
