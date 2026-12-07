@@ -83,6 +83,9 @@ If the list below no longer matches the repository, update this section first.
 - `docs/project-factorization.md`: how the code is split into files and
   libraries, and why.
 - `docs/tea.md`: what each part of the `Tea` library is, in the spec's terms.
+- `docs/tea-par.md`: why the Python's `Par` is the kernel's `par`, and the
+  congruence a composite of tea machines inherits. An answer, checked on a
+  scratch file; nothing of it is in the library.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 
