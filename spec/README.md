@@ -94,13 +94,51 @@ Every message a program is given, a subscription it holds gave: its run gives
 it a message only while a subscription that gave it is held
 ([the pump](#the-pump), rule 2).
 
-Machines compose by hand. A part with state is a tea machine of its own, held by
-its parent: the parent's subscriptions contain the part's, and the parent hands
-the part messages, which may be more than the part holds. The canvas is built
-so, of a clock and a help overlay.
-
 A program is written with what [`tea/tea.py`][tea] re-exports, and names the
 library only through it: `from tea import tea`, then `tea.Machine`.
+
+## Composition
+
+A part with state is a tea machine of its own. `Par(first, second)`, in
+[`tea/par.py`][par], is two side by side, as one tea machine. A part has no
+name: it is told apart by its place, and what is in a place is a value placed,
+`First(value)` or `Second(value)`. Whole:
+
+- Its state is `(s1, s2)`, the parts'; `init()` is the pair of theirs.
+- `update((s1, s2), First(m))` is `first.update(s1, m)`, each cause `First(c)`;
+  `Second(m)` likewise.
+- `view((s1, s2))` is `(first.view(s1), second.view(s2))`.
+- It holds each of the first's subscriptions `s` as `InPlace(First, s)`, then
+  each of the second's as `InPlace(Second, s)`.
+- `InPlace(place, s)`'s machine steps `s`'s at each event in `place`, as the
+  value placed, and at each event in no place; it gives what that gives, placed.
+
+So an event in no place, as the world's are, is given to each part that holds
+it, once for each, in its place; and an event in a place only to the part there.
+Places nest: in `Par(a, Par(b, c))`, `b` is given `Second(First(m))`.
+
+Performing commutes with placing. A performer of a class of cause performs it in
+any place, as the cause placed, and gives what follows in the same place:
+following `First(Double(5))`, the doubler gives `First(Doubled(5, 10))`. So each
+part is given what follows its own causes, and not another's. The rule is each
+performer module's (`Performer`, in [`tea/host.py`][host]), so a host's author
+writes nothing for places, and the type of a performer says it: a `Performer[C]`
+performs `Anywhere[C]`, `C` in places at any depth. The checker compares that
+with what a program causes ([the host](#the-host)), so it refuses a host that
+leaves a part's cause unperformed. Another binding's host keeps the same rule.
+
+Two tea machines of the same message, view and cause types are equivalent, `≈`,
+when at their first states they hold equal subscriptions and show equal views,
+and, given any list of messages from their first states, each call of `step`
+gives an equal `Output`. Their states may differ. The law: if `a ≈ a'` and
+`b ≈ b'`, then `Par(a, b) ≈ Par(a', b')`. A part may be replaced by an
+equivalent one with no change to its parent's code or the parent's records.
+
+A parent may also hold parts by hand, as the canvas holds its `Par` behind its
+keymap. The law reaches through it only if the parent hands a part's state to
+that part's four functions alone and reads nothing else of the part: the canvas
+looks a key up in bindings of its own, not its help's. Such a parent must hold
+what its parts hold, and hand each what that gives; nothing checks that it does.
 
 ## The loop
 
@@ -197,8 +235,6 @@ Of each kind of error:
 - Whatever a performer raises. A performer is not stated to be total, as it
   acts on the world, so its failing is an outcome the model has. A failure its
   program should hear of, it gives as an event instead.
-- The host's own assertion that some module performs a cause is neither: it
-  is of a bound the type checker should carry, and goes when it does (below).
 
 A failed run stands at a whole event: the run is where its last step that
 returned left it, and the event under way is not taken again.
@@ -232,13 +268,14 @@ of `Hold` run the sources; those of `Show` draw. So each module is whole alone:
 a source is a performer of `Hold`, which starts and stops it, and, if it is
 dense, a sync performer of `Read`; two sources are two modules.
 
-A performer's type names what it performs, and the type checker refuses a host
-whose performer does not perform each class of cause its program causes
+A performer's type names what it performs, in any place
+([composition](#composition)). A host is handed `Performs[...]`, a protocol of
+`perform` and `ask`, which a performer meets by its structure; so the type
+checker refuses a host whose performer does not perform each class of cause its
+program causes, and `Hold` and `Show`
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
-[`tea/host_test.py`][host-test]). Pyright lets a host pass that performs those
-but not `Hold` or `Show`, where it infers the host's types: a fault of its
-inference. So a cause no module performs is still an error when it is caused,
-and names the cause: an assertion that goes when the checker can be relied on.
+[`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A cause
+no module performs is not looked for when it is caused.
 
 Every event but a reading passes the host's `give`: the world's, each
 module's, whenever it gives, and `Started`, which it gives first. Just before
@@ -311,7 +348,10 @@ A record is a dataclass instance, and is written as any other
     {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}]}}
 
 So a trace names the classes and fields of what it holds by the Python's own
-names: a subscription is `{"Each": {"source": "Ask"}}`.
+names: a subscription is `{"Each": {"source": "Ask"}}`. A placed value is
+`{"First": {"value": {"Ask": {"n": 5}}}}`, and a placed subscription names its
+place as a class: `{"InPlace": {"place": "First", "subscription": {"Each":
+{"source": "Ask"}}}}`.
 
 ## Traces
 
@@ -404,6 +444,19 @@ The Python tests these, and proves none:
    of both, and their runs equal outputs at every list of events, as a run
    touches a program only through its four functions. No test states it;
    [`tea/run_test.py`][run-test] pins the run's step.
+5. `Par`'s law ([composition](#composition)) is inherited, not owed: with `≈`
+   as defined there, which is the kernel's, [`tea-par.md`][tea-par] shows
+   `Par`, given one more input that changes nothing, equal to the kernel's
+   `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`, and the law follows from
+   `par_congr` and `seq_congr`, checked by Lean on a scratch file outside the
+   build. `InPlace`'s machine is a pure function, the lifted machine of the
+   subscription placed, and a pure wrap, so a placed subscription is equivalent
+   whenever the one inside is; its function hands an event in no place to the
+   inner machine as itself, an event in another place as none. What rests on
+   performing commuting with placing, and not on the kernel: that each part is
+   given what its own subscriptions give, of the events in no place and those
+   in its place, and nothing that follows another part's causes. Tested, with
+   two askers and three nested, in [`python/ask_test.py`][ask-test].
 
 [python]: ../python/README.md
 [ask]: ask/README.md
@@ -416,6 +469,8 @@ The Python tests these, and proves none:
 [sampling]: ../python/tea/sampling.py
 [tea]: ../python/tea/tea.py
 [loop]: ../python/tea/loop.py
+[par]: ../python/tea/par.py
+[ask-test]: ../python/ask_test.py
 [pump]: ../python/tea/pump.py
 [run]: ../python/tea/run.py
 [run-test]: ../python/tea/run_test.py

@@ -6,7 +6,8 @@ key-down, and at each frame while it runs. All of its times are whole
 milliseconds.
 
 Only the clock and the help hold state, so only they are machines. The keymap is
-a function and the shader's uniforms a dataclass. The canvas wires them by hand.
+a function and the shader's uniforms a dataclass. The canvas puts the clock and
+the help side by side, a [`Par`][composition], behind its keymap.
 
 ## The keymap
 
@@ -47,18 +48,21 @@ key (`Space` for `" "`) and its description; while closed, `None`.
 
 ## The canvas
 
-`Canvas(clock, help)`'s state is `State(clock, help)`, the two parts' states,
-and `init` is theirs. It holds `Sampled(Time, at=KeyDown)`, then what the clock
-holds, then what the help holds.
+`Canvas(clock, help, bindings)`'s parts are `Par(clock, help)`: its state is
+theirs, `(clock, help)`, and `init` is theirs. It holds
+`Sampled(Time, at=KeyDown)`, then what its parts hold: while the clock runs,
+`InPlace(First, Sampled(Time, at=Frame))`.
 
-- Given the time at a key-down, it looks the key up in the help's bindings. A
+- Given the time at a key-down, it looks the key up in its own `bindings`. A
   key with no action changes nothing. An action goes, with the time, to the
-  clock as `Sample(time, action)`, and alone to the help.
-- Given any other message, the time at a frame, it hands it to the clock.
+  clock as `First(Sample(time, action))`, and alone to the help as
+  `Second(action)`.
+- Given any other message, the time at a frame in the clock's place,
+  `First(Sample(time, Frame()))`, it hands it to its parts.
 
 Its view is `View(ShaderUniforms(time), help)`: the time its clock reads, and
 the help's lines. `CANVAS` is the canvas monitored as `canvas`, of a clock
-monitored as `clock` with `step_ms` 16, and a help of `BINDINGS`.
+monitored as `clock` with `step_ms` 16, a help of `BINDINGS`, and `BINDINGS`.
 
 ## Its traces
 
@@ -72,6 +76,7 @@ its test world's runs it through a script of [`python/traces.py`][traces]:
   key-downs and frames given together, at each of its moments.
 
 [program]: ../README.md#a-program
+[composition]: ../README.md#composition
 [py]: ../../python/canvas.py
 [traces]: ../../python/traces.py
 [run-pause-step]: traces/run-pause-step.jsonl

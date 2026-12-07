@@ -18,6 +18,9 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/sampling.py`: `Sample`, a reading and what it was taken at; and
   `Sampled`, the subscription to the latest event of a source taken at each
   event of another, and its mealy machine
+- `tea/par.py`: `Par`, two tea machines side by side as one, each part told
+  apart by its place, `First` or `Second`; `InPlace`, a subscription in a
+  place, and its mealy machine; `Anywhere`, a cause in places at any depth
 - `canvas.py`, `ask.py`: the two example programs
 - `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
   while its name is monitored (`monitoring`)
@@ -34,9 +37,10 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   steps the run at each, and performs what each call gives: what `Changes`
   gives at its output, then what it caused. And what it raises once a drain has
   raised, `Failed`
-- `tea/host.py`: the host, which knows no program: a pump, and a `Performer`
-  of what its program causes, `Hold` and `Show`, the sum of modules, each of a
-  class of cause, and each a `SyncPerformer` if it returns what it gives. And
+- `tea/host.py`: the host, which knows no program: a pump, and what performs
+  what its program causes, `Hold` and `Show` (`Performs`): a `Performer`, the
+  sum of modules, each of a class of cause in any place, and each a
+  `SyncPerformer` if it returns what it gives. And
   what every host gives, `Started`, once; and what it causes just
   before every event, `Read`. `tea/browser.py`: the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the arena that
