@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -67,8 +67,63 @@ excepted); `spec/**`; `trash/052/**` (untracked).
 
 ## Steps
 
+- [x] The review's unit, with a probe for a type (`trash/052/by_type.*`).
+- [x] The kernel's step: built and scored, not landed (Open Questions 1).
+- [x] The review's five, by hand; scores (`trash/052/score-*.out`); record.
+
 ## Decisions
+
+- No type: a deprecated overload refuses a place class (basedpyright reports
+  it), at an overloaded constructor on each of `Each`, `Sampled` (two
+  fields), `Performer`; nothing refuses `Result[int]`, which pyright reads as
+  `type[Result[int]]`. The assertion is needed for the generic anyway and
+  covers both, so the overloads are not a fair price.
+- `Placed` lives in `machine.py`, beside `Source`, whose docstring already
+  defined an event of a source through places: no cycle, and `par.py` keeps
+  `First` and `Second`.
+- The assertion refuses only what `type[...]` cannot say (a subscripted
+  generic, a place class), not "is a class": a trace read back holds a
+  class as its name, a string (`wire.py`), and asserting "a class" broke
+  replay of all four traces.
+- The unit's spec sentences went with its commit, so each commit is true.
 
 ## Open Questions
 
+1. **The second step needs the run to look through places.** The kernel's
+   six lines hold after its first step, where no event is wrapped. Today a
+   part's events are `First(...)`, so "step only at an event of a source"
+   must unwrap: `is_of(event, sources)` in `machine.py` (7 lines), and
+   `run.py` calls it. `run.py`'s text names no place, but its rule then
+   reads through places, which is what the brief says to stop at. Built:
+   72 pass, no test changed, traces identical, score +6 (`Run.step` 9 to
+   12, `is_of` 3). No arrangement avoids it short of the first step (a
+   per-subscription predicate moves the premise, not retires it). Land it
+   with `git apply trash/052/second-step.patch`, plus a sentence in the
+   spec's rule 2, if the coordinator reads it as not teaching the run.
+2. Criterion 4 (`rationalize.md`, the coordinator's): "the checker refuses
+   a host that leaves a cause unperformed" is now true with "or its
+   performer is refused as it is made" (a place class).
+
 ## Final report
+
+Checks: pyright 0, ruff, format, 72 passed. Traces and wire unchanged.
+Score 325 to 336 (+11, the four assertion sites). The review's probes now
+raise `AssertionError` naming the class. Deviation: the kernel's step is not
+landed (Open Questions 1).
+
+Sentences about a law or a premise, old, then new:
+
+- Spec, events and sources: "a source is never one: `Each(First)` gives at
+  `First(Doubled(5, 10))`, an event of none of its sources" / "a place
+  class is refused as it is named, and so is a subscripted generic
+  (`Result[int]`) ... the type `type[...]` says neither". `Source`'s
+  docstring likewise.
+- Spec, composition: "so it refuses a host that leaves a part's cause
+  unperformed." / the same, then "; a performer of a place class ... is
+  refused as it is made".
+- Owed 2: "gives what `machine` gives, monitored or not;" / "..., monitored
+  or not, of a sink that returns;".
+- Monitors (new): a raising sink fails the call; within a run a name is one
+  monitor's.
+- `Hold`, spec host: "a source looks for its own class among them" / "for
+  each class its events are of, its own or one above it".
