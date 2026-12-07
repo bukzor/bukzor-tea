@@ -17,6 +17,11 @@ coordinator's brief.
   in parallel:
   - [x] [prove the run's congruence in scratch Lean](subagents.kb/2026-12-07-002-run-congruence-proved.md)
   - [x] [test the run of a `Par` against its parts' runs](subagents.kb/2026-12-07-003-run-of-par-tested.md)
+- For bridge unit 016
+  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md`),
+  in parallel:
+  - [ ] [prove the skipping lemma in scratch Lean](subagents.kb/2026-12-07-004-skipping-lemma-proved.md)
+  - [ ] [test three suspected faults](subagents.kb/2026-12-07-005-three-faults-tested.md)
 
 ## Success criteria
 
