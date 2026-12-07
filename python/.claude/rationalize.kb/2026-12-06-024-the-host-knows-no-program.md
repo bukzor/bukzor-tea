@@ -85,6 +85,31 @@ Hypotheses to test in step 2, none of them a ruling:
   `Read` goes, a program can no longer cause it, and that premise of the
   relation goes too.
 
+**Amended 2026-12-06 21:15, while you run.** A peer session,
+`lean-vs-python`, read the Lean beside the Python and left
+`../postbox/from/lean-vs-python/024-the-relation-and-what-a-monitor-writes.md`.
+Read its sections 1 and 2; the coordinator ran both probes and they show what
+it says. (Its section 3, a ruling on monitors, is unit 029's, after you: do
+not act on it.)
+
+- Section 1: the relation fails with no stated premise broken. One event
+  gives the program two messages; the first causes something, the second
+  takes up the subscription that holds its result. The pump performs between
+  the two messages and the host drops the result; the reference performs
+  after both. "Their hosts giving the same events" hid it. Two repairs are
+  offered: the host does not gate what it gives (the pump already drops what
+  is not held at its turn), or the pump performs what an event's messages
+  caused once all of them are stepped. This is squarely yours: which of
+  gating and performing is a host's duty and which the pump's falls out of
+  step 1. Whichever you choose, the probe becomes a test, and the relation is
+  stated so that it does not lean on "the same events" where what a host
+  gives depends on the run.
+- Section 2: the third premise goes if the latest reading of a dense source
+  is kept in one place, not by each `Sampled`. That bears on the hypothesis
+  that a dense source offers its reading when asked. If your design makes
+  the premise unnecessary, remove it with a test; if not, leave it and say
+  what would.
+
 **Also settle, and record under Decisions:**
 
 1. What "dense" obliges, done once: a reading just before each other event's

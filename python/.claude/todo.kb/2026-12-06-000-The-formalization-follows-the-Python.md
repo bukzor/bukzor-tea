@@ -77,9 +77,10 @@ not built.
       directly. Wanted: the equivalence, proven, of which the Python holds
       only a test (the program is given the same messages in the same order,
       and shows the same views), likely under a premise about the host (a
-      reading asked for is answered before any other event). A home in the
-      kernel's term language (`Mealy/Term.lean`, `Equiv.lean`, `Opt.lean`) is
-      likely; the fit is unverified. The premises as the Python states them are in `tea/reference.py`'s
+      reading asked for is answered before any other event). It has no home in
+      the kernel's term language, by the session `lean-vs-python`'s reading:
+      a `Term` is over finite types only, and the relation is not an
+      instance of the kernel's `≈`. The Lean owes a new relation. The premises as the Python states them are in `tea/reference.py`'s
       docstring. (Units 020 to 022.)
 - [ ] A monitor: a machine wrapped so that it also yields a record of each
       call, `Record(monitor, function, arguments, result)`, and is otherwise
@@ -110,6 +111,30 @@ not built.
       traces under `spec/`, 4 of its tests fail (`pnpm test`, by that unit's
       report; not rerun here); `data.ts` and `replay.ts` cite the deleted
       `trace.schema.json` and `validate-trace.py`.
+
+## From reading the Lean beside the Python
+
+The session `lean-vs-python` read `docs/dev/mealy-kernel/` whole beside
+`python/` and `spec/`, at the owner's request. Its lines for this list are in
+`../postbox/from/lean-vs-python/000-what-the-lean-needs-told.md`, and are not
+copied here: that file is their home. Its claims, unverified by this list's
+writer except where said. A formalizer reads it with this list.
+
+- [ ] What it covers: why the relation is a new relation and not a theorem
+      about `≈`; that the Lean must now hold a pump, its queue and a host to
+      state it; a subscription as a code with decidable equality and a
+      function to its machine; a universe for events, with a subclass order;
+      first outputs before any event; what gets simpler in `Tea/Loop.lean`
+      and `LoopLaws.lean`; that `Tea/Ports.lean`'s level-input is the natural
+      statement of the fast layer.
+- [ ] The Lean's own tests are broken now, as the TypeScript's are: `lake
+      test` replays every trace under `spec/*/traces/` in the old format and
+      requires eight generated files, and unit 025 replaced them all (read
+      from `TeaTrace.lean` by that session; not run). The kernel session has
+      not been told. The traces change once more in unit 029.
+- [ ] A monitor writes no state (the owner's ruling, unit 029): a trace
+      becomes a run's inputs and outputs in order, which is the kernel's
+      `run`. The lines "A monitor" and "The trace's JSON" above predate it.
 
 ## Ideas
 

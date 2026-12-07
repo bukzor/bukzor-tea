@@ -133,6 +133,9 @@ looked at the whole.
   It found the design sound, the relation's premises wrong by one each way,
   two false statements in the spec, and smaller things.
 - [x] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
+- [ ] [029](rationalize.kb/2026-12-06-029-a-monitor-writes-no-state.md): a
+      monitor writes no state; replay threads its own. The owner's ruling,
+      relayed by `lean-vs-python`. After 024.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
@@ -203,6 +206,11 @@ Sensatim, except where quoted.
   number is zero, although i can't imagine how that could happen."
 - Of the host unit: "then we'll do the same folding/unificagtion/
   simplification iterations on the resulting design".
+- Relayed by the session `lean-vs-python`: "just define trace equality, for
+  that particular purpose, as not including internal state and/or modify that
+  particular monitor to not write out state in fact, perhaps monitors should
+  never write out state." And to "monitors never write state", with its
+  consequences: "agreed."
 
 ## For the owner
 
