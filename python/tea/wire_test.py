@@ -5,7 +5,7 @@ from types import ModuleType
 import pytest
 
 from . import wire
-from .host import Time
+from .clock import Time
 from .sampling import Sampled
 
 

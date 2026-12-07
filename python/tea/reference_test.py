@@ -1,5 +1,5 @@
+from .clock import Time
 from .fixtures import Poke, Tick, Tock, Twice, Witness, time
-from .host import Time
 from .loop import step
 from .machine import Each
 from .reference import Reference

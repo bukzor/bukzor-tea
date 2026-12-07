@@ -4,6 +4,7 @@ from typing import Literal, override
 
 import pytest
 
+from .clock import Time
 from .fixtures import (
     Poke,
     Tick,
@@ -14,7 +15,7 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .host import Started, Time
+from .host import Started
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 from .testing import (

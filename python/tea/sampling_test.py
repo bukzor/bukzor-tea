@@ -1,5 +1,5 @@
+from .clock import Time
 from .fixtures import Poke, Tick, time
-from .host import Time
 from .sampling import Sample, Sampled
 from .testing import gives
 

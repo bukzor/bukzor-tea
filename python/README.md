@@ -13,6 +13,7 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   which is what a subscription is (`Each(Ask)`, the identity over the source
   `Ask`). And what an event is: a dataclass instance
 - `tea/loop.py`: the loop's `step`
+- `tea/clock.py`: the world's clock: its readings, `Time`, each at an `Instant`
 - `tea/sampling.py`: `Sample`, a reading of a dense source taken at an event
   of another; and `Sampled`, the subscription to them, and its mealy machine
 - `tea/reference.py`: `Reference`, a program run as the mealy machines of its
@@ -29,8 +30,7 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
 - `tea/host.py`: the host, which knows no program: a pump, and modules (a
   `Performer` of each class of cause, a reconciler of each level-output, the
   world's clock). And what every host gives: `Started`, once, before all else
-  but readings; and the world's time, a dense source. `tea/browser.py`: the
-  events a browser host gives
+  but readings. `tea/browser.py`: the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the doubler
   (a performer), a program run on a host through a script, as written and as
   its reference; `tea/fixtures.py`: the events and machines several tests

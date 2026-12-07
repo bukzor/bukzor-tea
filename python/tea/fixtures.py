@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
-from .host import Instant, Time
+from .clock import Instant, Time
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 

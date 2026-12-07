@@ -14,11 +14,11 @@ program is handed what its parent hands it, which need not be events: the
 canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
-[`tea/machine.py`][machine]). A host's own are in [`tea/host.py`][host]:
-`Started`, which a host gives once, before every other event but a dense
-source's readings; and `Time(now)`, a reading of the world's clock, where `now`
-is an `Instant` in whole milliseconds. A browser host's are in
-[`tea/browser.py`][browser]: `KeyDown(key)` and `Frame()`. A program may name
+[`tea/machine.py`][machine]). Every host gives `Started`
+([`tea/host.py`][host]), once, before every other event but a dense source's
+readings; and `Time(now)` ([`tea/clock.py`][clock]), a reading of the world's
+clock, where `now` is an `Instant` in whole milliseconds. A browser host's are
+in [`tea/browser.py`][browser]: `KeyDown(key)` and `Frame()`. A program may name
 its own: the asker's `Ask` and `Doubled`.
 
 A dense source has a reading just before every other event's turn; a host gives
@@ -328,6 +328,7 @@ The Python tests these, and proves none:
 [canvas]: canvas/README.md
 [machine]: ../python/tea/machine.py
 [host]: ../python/tea/host.py
+[clock]: ../python/tea/clock.py
 [browser]: ../python/tea/browser.py
 [sampling]: ../python/tea/sampling.py
 [tea]: ../python/tea/tea.py

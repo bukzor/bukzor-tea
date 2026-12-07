@@ -6,9 +6,9 @@ host, a test or a tool uses, which each imports from its own module
 (`from tea.pump import Pump`).
 """
 
-from .host import Instant as Instant
+from .clock import Instant as Instant
+from .clock import Time as Time
 from .host import Started as Started
-from .host import Time as Time
 from .machine import Each as Each
 from .machine import Machine as Machine
 from .machine import Next as Next

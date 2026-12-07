@@ -8,7 +8,8 @@ subscription's mealy machine gives.
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from .host import Give, Host, Instant, Performer
+from .clock import Instant
+from .host import Give, Host, Performer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring

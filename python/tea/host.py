@@ -6,12 +6,11 @@ Each arena's host gives its own events beside these (`browser.py`).
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from typing import NewType, final
+from typing import final
 
+from .clock import Instant, Time
 from .machine import Machine, Source
 from .pump import Pump
-
-Instant = NewType("Instant", int)  # a point in time, in whole ms
 
 
 @dataclass(frozen=True)
@@ -19,16 +18,6 @@ class Started:
     """The program started. Its host gives it once, before every other event but
     a dense source's readings.
     """
-
-
-@dataclass(frozen=True)
-class Time:
-    """A reading of the world's clock, which is a dense source: one with a
-    reading just before every other event's turn. Its host gives that one, and
-    leaves out the rest.
-    """
-
-    now: Instant
 
 
 type Give = Callable[[object], None]
