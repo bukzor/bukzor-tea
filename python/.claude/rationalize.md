@@ -210,9 +210,11 @@ looked at the whole.
   Neither form refuted. It recommends B: `Run`, a mealy machine over events,
   and `Changes`, which makes `Hold` and `Show`; the failure rule's state then
   stands at a whole event. With the owner.
-- [ ] [043](rationalize.kb/2026-12-07-043-the-pump-cut-along-purity.md): the
+- [x] [043](rationalize.kb/2026-12-07-043-the-pump-cut-along-purity.md): the
       pump cut along purity, built: `Run`, `Changes`, and a pump that
       queues, fails and performs.
+- [ ] [044](rationalize.kb/2026-12-07-044-par.md): `Par`, built; the canvas
+      on it.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): waits for
       043; then built as `Par` by position (040's report), unit 044. The handoff to

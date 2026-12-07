@@ -191,6 +191,22 @@ writer except where said. A formalizer reads it with this list.
       without divergence but not to the failure: no record says which call
       raised.
 
+- [ ] Since unit 043, the pump is cut along purity, and the formal part
+      stands alone (`python/tea/run.py`, `python/tea/changes.py`). `Run(p)`
+      is a mealy machine over events: its state is the program's with the
+      machine of each subscription held; at an event it steps each machine,
+      gives the program each message once while a subscription that gave it
+      is held, and gives the `Output` of each call; then keeps or starts the
+      machines. In the kernel's terms this is delayed feedback, since the
+      set of machines changes. `Changes` is a mealy machine over outputs
+      that gives `Hold` and `Show` of what differs from the last. The pump
+      queues, fails and performs. The congruence "if a ≈ a' then Run(a) ≈
+      Run(a')" is stated and unproven. The word "level" is gone from the
+      Python and the spec. A failed run now stands at a whole event (it
+      stood at the last message): if the program raises, nothing of that
+      event is performed; if a performer raises, the program has been given
+      every message of that event.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
