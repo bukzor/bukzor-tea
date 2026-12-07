@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - python/.claude/rationalize.kb/2026-12-06-028-fourth-reviews-findings.md # it moves the test host out of a test, and restates the relation
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings: the generic host; "the program is the reader"; simpler, not smaller
@@ -10,6 +9,9 @@ required-reading:
   - python/.claude/rationalize.kb/2026-12-06-027-fourth-review.md # findings 3 and 4
   - python/.claude/postbox/from/tea-trajectory-review/022-costs-of-the-latest-of-a-dense-stream.md # points 2 and 3
   - python/tea/pump.py
+  - python/tea/testing.py # the test host, since 028
+  - python/tea/fixtures.py
+  - python/traces.py
   - python/tea/host.py
   - python/tea/browser.py
   - python/tea/reference.py

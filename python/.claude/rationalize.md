@@ -46,6 +46,7 @@ What `python/` must do. Code that none of these needs is deleted
    interface the type checker checks.
 2. Run a program: the loop's pure `step`, and the pump that calls it, which
    puts subscriptions in place before it performs what the program causes.
+   Starting is an event, `Started`, that a program holds or does not.
 3. Hold the two example programs: `ask.py` (a cause whose result is an event
    it holds) and `canvas.py` (parts composed by hand, the time read with
    `Sampled`), each readable beside `spec/`.
@@ -58,6 +59,8 @@ What `python/` must do. Code that none of these needs is deleted
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
    and reading one builds only classes in the caller's vocabulary.
+   The traces under `spec/` are written by the Python and checked against
+   it.
 
 ## Done when
 
@@ -121,7 +124,7 @@ looked at the whole.
       `start` they rejected.
 - [ ] [024](rationalize.kb/2026-12-06-024-the-host-knows-no-program.md): the
       host knows no program. The owner's sub-goal: the natural kinds of host
-      module found from first principles, then minimized. Waits for 028.
+      module found from first principles, then minimized.
 - [x] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
       rewritten to state the design the Python now holds, traces regenerated.
       By the owner's word this session writes `spec/` for it.
@@ -129,7 +132,7 @@ looked at the whole.
       cold, of the Python and the spec.
   It found the design sound, the relation's premises wrong by one each way,
   two false statements in the spec, and smaller things.
-- [ ] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
+- [x] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
