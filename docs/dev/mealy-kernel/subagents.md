@@ -27,7 +27,7 @@ coordinator's brief.
   - [x] [sketch the place beside the event](subagents.kb/2026-12-07-006-place-beside-the-event-sketched.md)
 - For bridge unit 021
   (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md`):
-  - [ ] [sketch four ways to place an input a view names](subagents.kb/2026-12-07-007-view-inputs-placed-four-ways.md)
+  - [x] [sketch four ways to place an input a view names](subagents.kb/2026-12-07-007-view-inputs-placed-four-ways.md)
 
 ## Success criteria
 

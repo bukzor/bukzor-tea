@@ -96,6 +96,9 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tea-places.md`: what composition in the Python rests on that nothing
   checks, and a sketch that holds the place beside the event. Its diff is the
   patch beside it.
+- `docs/tea-view-inputs.md`: why an input a part's view names reaches every
+  part, the law that is missing, and four mends sketched. Its Lean check is the
+  file beside it, outside the build.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 
