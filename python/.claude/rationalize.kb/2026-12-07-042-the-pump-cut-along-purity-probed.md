@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -88,8 +88,107 @@ be "leave it"; what you could not settle. At most 100 lines.
 
 ## Steps
 
+- [x] Read the brief, its required reading, and `13f32f8^:python/tea/reference.py`.
+- [x] `trash/042/base/`: `python/` and `spec/` at `a175b1f`; checks pass (47).
+- [x] `trash/042/A/`: the turn a function (`tea/turn.py`), its grain the
+      message. Checks pass (47); traces byte-equal.
+- [x] `trash/042/B/`: the turn a mealy machine over raw events (`tea/run.py`),
+      and `Changes` (`tea/changes.py`), the small machine that makes causes of
+      changed outputs. Checks pass; traces byte-equal.
+- [x] `trash/042/grain.py`, output in `grain.out`: the one place A and B differ.
+- [x] `pump_test.py` split in B: `run_test.py`, `changes_test.py`, `pump_test.py`.
+- [x] Measured; the table; the report.
+
 ## Decisions
+
+- A's turn is a generator: it yields each call's `(state, output)`, then
+  `Kept(machines)`. A generator's return value would reach the shell only as
+  `StopIteration.value`, which is typed `Any`.
+- B's `Run` is a `Mealy[Output]`, not a tea `Machine`. As a tea machine its view
+  and subscriptions would be unused: it takes every event. Its causes would be
+  either outputs, and "a run causes outputs" is false, or flattened causes,
+  which lose rule 3's per-call order.
+- B's split drops one case, "the same, its events given together". Without a
+  host it is the "held or dropped" case again, with a different reading. Its
+  point, the host's reading before every event, is a case that stays in
+  `pump_test.py`.
+- `FirstDoubled` moves into `fixtures.py`, because both halves of the split use it.
 
 ## Open Questions
 
+1. 038's state rule at event grain (below): the owner's to rule.
+2. Should a `Mealy` have a monitor of its own, so a `Run` can be recorded?
+   I did not build one.
+
 ## Final report
+
+Checks: base, A and B each pass basedpyright, ruff and pytest (47, 47 and 46;
+B's split drops one case). `traces.py` rewrites `spec/` byte-equal in A and B.
+The wire is unchanged.
+
+**Neither form is refuted.** In both, 038's failure test and the rule-3 order
+test pass unchanged. 038's test does not pin the state rule, though.
+`grain.py` does: one event gives two messages, and the failure falls after the
+first. In base and A, the program is given 1 message and `Double` is performed.
+In B: a performer raising → 2 given, the run at the event's end; the program
+raising → 1 given, nothing performed. B's rule becomes "a failure leaves the run
+where its last step that returned left it, at a whole event". That is
+all-or-nothing on the program's side. It is a rewording of a [!DRAFT] (For the
+owner, 8), not of the owner's ruling. Rule 3's order costs B nothing: the shell
+calls `Changes` once per output, before that output's causes.
+
+Nothing performed within a turn reaches the turn, because a performer reaches
+the pump only by `append`. So a lazy turn and an eager one differ only under
+failure.
+
+| row                         | today                           | A (function)                    | B (mealy machine)                                     |
+| --------------------------- | ------------------------------- | ------------------------------- | ----------------------------------------------------- |
+| rule 1                      | `Pump.append`                   | same                            | same                                                  |
+| rules 2, 5; held            | `Pump.take`                     | `turn()`, pure                  | `Run.step`, pure                                      |
+| rule 3                      | `Pump.apply`, called twice      | same                            | what: `Changes.step`; when: `Pump.take`/`drain`       |
+| rule 4                      | `Pump.take`                     | `Pump.take`                     | `Pump.take`                                           |
+| failure                     | `Pump.drain`                    | same, per message               | same, per event                                       |
+| each stated once            | yes                             | yes                             | yes                                                   |
+| Hold/Show made              | shell                           | shell                           | `Changes`, between; "level" leaves `tea/` (today 3, A 4) |
+| `loop.step`                 | the call                        | survives                        | survives: the per-message call the traces rest on     |
+| pump tests runnable hostless | 0 of 18                        | 10, each needing a driver that threads `turn`'s state | 10 of 17, built (8 run, 2 changes)                    |
+| lines: pump/loop/new/host   | 141/30/–/159 = 330              | 134/30/61/159 = 384             | 98/30/67+67/160 = 422                                 |
+| ask, canvas, host's author  | –                               | unchanged                       | unchanged; `host.py` imports `Hold`, `Show` from `changes` |
+| 040's `Par` host rule       | host (the give path)            | host                            | host: no turn sees a result until it is an event      |
+
+The hostless tests read better. Each one states the exact stream the turn sees,
+readings included, which is the point of held and of rule 5. The
+"taken up at a reading" test shows this most. `changes_test.py` needs no
+program, so `Switch` goes. The seven host tests that stay are about the queue,
+the readings, rule 3 and failure, and each of them needs the host.
+
+**What the formalization mirrors.** B's `Run(program)`: a mealy machine over
+events whose output is the list of the program's per-call `Output`s. At each
+event, the held subscriptions' machines step; the program is given, by
+`tea-par.md`'s lifted step, each message that is given once and still held; its
+subscriptions, fed back, pick the next machines. That is the kernel's delayed
+feedback (`loopD`), not a static `par`, because the set of machines changes.
+Then `Changes` is a mealy machine over outputs, and `Changes ∘ flatten ∘ Run` is
+the whole pure pump: events in, causes out. The congruence would be "if a ≈ a'
+then Run(a) ≈ Run(a')", where ≈ is `tea-par.md`'s, since `Run` touches the
+program only through its four functions. That is unproven. A's generator would
+be formalized as this same list-valued function: its laziness has no meaning in
+the Lean.
+
+**Recommendation.** Land B: `Run` is the formal description the owner stated,
+runnable and testable with no host, and the pump becomes a queue, failure and
+performing. Its one cost is 038's state rule moving from the message to the
+event, which I judge simpler. If the owner wants the message grain kept, land
+A instead, which gets rules 2 and 5 and held out of the pump but leaves the
+tests hosted.
+
+**Not settled.**
+1. The 038 rewording above, the owner's to rule.
+2. A monitor of a `Run`, which would need a `Mealy` monitor; unbuilt.
+3. `Run.latest` carries the last call's `caused`, which nothing reads. Holding
+   only the subscriptions and the view would remove it.
+4. `Changes` and `Since` duplicate a step; one class with an optional
+   last-given would be shorter.
+5. If B lands, `spec/README.md` is owed: rules 2 and 5 cite `run.py`, rule 3
+   cites `Changes`, and the failure rule moves to event grain. The rule-3 test's
+   name still says "levels".
