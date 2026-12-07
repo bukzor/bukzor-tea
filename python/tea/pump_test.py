@@ -357,6 +357,11 @@ class DescribePump:
                 2,
                 id="a result that comes before it is held",
             ),
+            pytest.param(
+                lambda: as_written_and_reference(FirstDoubled(ns=(1, 2)), ()),
+                2,
+                id="a cause at the start",
+            ),
         ],
     )
     def it_gives_the_program_what_its_reference_gives_it(
