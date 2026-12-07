@@ -22,6 +22,9 @@ coordinator's brief.
   in parallel:
   - [x] [prove the skipping lemma in scratch Lean](subagents.kb/2026-12-07-004-skipping-lemma-proved.md)
   - [x] [test three suspected faults](subagents.kb/2026-12-07-005-three-faults-tested.md)
+- For bridge unit 017
+  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md`):
+  - [ ] [sketch the place beside the event](subagents.kb/2026-12-07-006-place-beside-the-event-sketched.md)
 
 ## Success criteria
 
