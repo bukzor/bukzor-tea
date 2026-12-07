@@ -58,7 +58,8 @@ What `python/` must do. Code that none of these needs is deleted
    subscription that gave it is held. Two programs side by side are one
    (`Par`), each part given its own. A host is a pump and two performers,
    the program's and the world's, and knows no program; the checker refuses
-   a host that leaves a cause unperformed, and a performer of a class that
+   a host that leaves a cause unperformed where its types can see it, the
+   run refuses it always, naming the cause, and a performer of a class that
    is not a class of events is refused as it is made. The host reads each dense source
    before every event, by the world's sync performers of `Read`, and drains
    the pump whenever it is given an event.
@@ -256,7 +257,7 @@ looked at the whole.
       rigorous against the kernel's notes. "Not done", by one unit: a host
       with its performer written inline passes the checker with a cause
       unperformed, silently.
-- [ ] [055](rationalize.kb/2026-12-07-055-a-cause-nobody-performs-is-an-error.md):
+- [x] [055](rationalize.kb/2026-12-07-055-a-cause-nobody-performs-is-an-error.md):
       that. The run refuses an unperformed cause, always; the type refuses
       what it can.
 - [ ] Composition is an operation
