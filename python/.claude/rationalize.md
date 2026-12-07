@@ -55,7 +55,8 @@ What `python/` must do. Code that none of these needs is deleted
    gave it is held.
    Each subscription is a mealy machine, and the pump runs a program by
    stepping the machines of the subscriptions it holds. A host is made of
-   performers, one kind of module, and knows no program.
+   performers, one kind of module, and knows no program. It reads each
+   dense source before every event, by a performer that returns its events.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
@@ -163,9 +164,11 @@ looked at the whole.
   "held" checked twice with two answers; the rest small.
 - [x] [033](rationalize.kb/2026-12-06-033-held-is-one-rule.md): "held" is one
       rule (`match` goes), and the review's smaller findings.
-- [ ] [034](rationalize.kb/2026-12-06-034-the-host-does-the-sampling.md): the
+- [x] [034](rationalize.kb/2026-12-06-034-the-host-does-the-sampling.md): the
       host does the sampling, with a reader as a second kind of module (the
       owner: "yes").
+- [ ] [035](rationalize.kb/2026-12-06-035-sixth-review.md): a sixth review,
+      cold, and a search for folds.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a

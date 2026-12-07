@@ -160,6 +160,17 @@ writer except where said. A formalizer reads it with this list.
       kept in both runs). A trace no longer records `Held` before each
       `Updated`.
 
+- [ ] Since unit 034: the host does the sampling. Before every event that is
+      not itself a reading (the world's, a performer's result, `Started`) it
+      causes `Read`, and that cause's performer returns a reading of each
+      dense source, which is queued just before the event. So the stream the
+      pump takes is dense in the thinning statement's sense by the host's
+      construction, with one dense source; with several, the others' readings
+      stand between (the spec says so, and the statement may want "no event
+      not a reading between"). A performer that returns its events
+      (`SyncPerformer`) is a performer with a stronger promise, not a second
+      kind of module.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
