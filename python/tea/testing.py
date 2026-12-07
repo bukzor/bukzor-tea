@@ -1,77 +1,32 @@
-"""What a test is written with: a test host; a program run on it through a
-script, and what the program is given there, as written and as its reference;
-what monitors record of a program stepped by hand; and what a subscription's
-mealy machine gives.
+"""What a test is written with: a test's world, its clock and what its host is
+handed; the doubler, a host module, and a performer recorded; a program run on
+the host through a script, and what the program is given there, as written and
+as its reference; what monitors record of a program stepped by hand; and what a
+subscription's mealy machine gives.
 """
 
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
-from typing import Protocol
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
 
-from .host import Instant, Read, Started, Time
+from .host import Give, Host, Instant, Performer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, monitoring
-from .pump import Pump
 from .reference import Reference
 
-type Give = Callable[[object], None]
-"""A source gives an event: the pump is given it, if the program holds its class."""
 
-
-class Host[State, Message, View, Caused]:
-    """A test host, made of modules, and knowing no program. Its sources run only
-    while the program holds their classes, as a page's keyboard listener would.
-    A module is caused to do something, and gives what follows as events of its
-    own classes. It begins by giving `Started`, as a source gives any event.
-
-    Its clock, the world's, is a dense source: it gives its reading just before
-    each event any source gives, whether or not the program holds either, and
-    at once when it is read. It moves only between drains.
+@dataclass
+class World[View]:
+    """A test's world: its clock, which reads `now`; and what its host was
+    handed, each sources held and each view drawn.
     """
 
-    def __init__(
-        self,
-        program: Machine[State, Message, View, Caused],
-        perform: Callable[[Caused, Give], None],
-    ):
-        self.now: Instant = Instant(0)
-        self.perform: Callable[[Caused, Give], None] = perform
-        self.running: Sequence[Source] = ()
-        self.reconciled: list[Sequence[Source]] = []
-        self.drawn: list[View] = []
-        self.pump: Pump[State, Message, View, Caused] = Pump(
-            program,
-            interpret=self.interpret,
-            reconcile_sources=self.reconcile,
-            reconcile_view=self.drawn.append,
-        )
-        self.happen(Started())
+    now: Instant = Instant(0)
+    reconciled: list[Sequence[Source]] = field(default_factory=list[Sequence[Source]])
+    drawn: list[View] = field(default_factory=list[View])
 
-    def interpret(self, caused: Caused | Read) -> None:
-        match caused:
-            case Read(source):
-                assert source is Time, source
-                self.pump.append(Time(self.now))
-            case _:
-                self.perform(caused, self.give)
-
-    def reconcile(self, sources: Sequence[Source]) -> None:
-        self.running = sources
-        self.reconciled.append(sources)
-
-    def give(self, event: object) -> None:
-        self.pump.append(Time(self.now))
-        if isinstance(event, tuple(self.running)):
-            self.pump.append(event)
-
-    def happen(self, *events: object) -> None:
-        """The world: sources give `events`, together, and the host drains the
-        pump.
-        """
-        for event in events:
-            self.give(event)
-        self.pump.drain()
+    def clock(self) -> Instant:
+        return self.now
 
 
 @dataclass(frozen=True)
@@ -90,18 +45,21 @@ class Doubled:
 
 
 def doubles(caused: Double, give: Give) -> None:
-    """The host module that doubles."""
     give(Doubled(caused.n, 2 * caused.n))
 
 
-class HostClass(Protocol):
-    """A class of test host."""
+DOUBLER = Performer(Double, doubles)
+"""The host module that doubles."""
 
-    def __call__[State, Message, View, Caused](
-        self,
-        program: Machine[State, Message, View, Caused],
-        perform: Callable[[Caused, Give], None],
-    ) -> Host[State, Message, View, Caused]: ...
+
+def recorded(performer: Performer, into: list[object]) -> Performer:
+    """`performer`, appending `into` each cause before it performs it."""
+
+    def perform(caused: object, give: Give) -> None:
+        into.append(caused)
+        performer.perform(caused, give)
+
+    return Performer(performer.cause, perform)
 
 
 type Script = Sequence[tuple[int, Sequence[object]]]
@@ -111,17 +69,19 @@ type Script = Sequence[tuple[int, Sequence[object]]]
 def run[State, Message, View, Caused](
     program: Machine[State, Message, View, Caused],
     script: Script,
-    perform: Callable[[Caused, Give], None],
-    host_class: HostClass = Host,
-) -> Host[State, Message, View, Caused]:
-    """A host whose modules are `perform`, having run `program` through
-    `script`, its clock reading each moment's time.
+    *performers: Performer,
+) -> World[View]:
+    """The world of a host whose performers are `performers`, having run
+    `program` through `script`, its clock reading each moment's time.
     """
-    host = host_class(program, perform)
+    world = World[View]()
+    host = Host(
+        program, performers, world.reconciled.append, world.drawn.append, world.clock
+    )
     for at, events in script:
-        host.now = Instant(at)
+        world.now = Instant(at)
         host.happen(*events)
-    return host
+    return world
 
 
 type Given = tuple[list[Record], object]
@@ -130,7 +90,6 @@ type Given = tuple[list[Record], object]
 def given[State, Message, View](
     program: Machine[State, Message, View, Double],
     script: Script,
-    host_class: HostClass = Host,
 ) -> Given:
     """Each call of `update` of the machine monitored as "given", while `program`
     runs through `script`: the state it is given each message in, and what
@@ -141,23 +100,19 @@ def given[State, Message, View](
     """
     records: list[Record] = []
     with monitoring("given", into=records.append):
-        host = run(program, script, doubles, host_class)
-    return [r for r in records if r.function == "update"], host.drawn[-1]
+        world = run(program, script, DOUBLER)
+    return [r for r in records if r.function == "update"], world.drawn[-1]
 
 
 def as_written_and_reference[State, Message, View](
     program: Machine[State, Message, View, Double],
     script: Script,
-    host_class: HostClass = Host,
 ) -> tuple[Given, Given]:
     """What `program` is given, run through `script` as it is written, and as
-    its reference, each on a host of `host_class`.
+    its reference, each on a host with the doubler.
     """
     monitored = Monitor("given", program)
-    return (
-        given(monitored, script, host_class),
-        given(Reference(monitored), script, host_class),
-    )
+    return given(monitored, script), given(Reference(monitored), script)
 
 
 def records[State, Message, View, Caused](

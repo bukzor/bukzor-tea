@@ -32,18 +32,16 @@ class Reference[State, Message, View, Caused = Never](
     each subscription the program no longer holds is dropped with its machine,
     and each it newly holds starts at its first state.
 
-    The relation. Run a program on one pump as it is written, and
-    `Reference(program)` on another, their hosts giving the same events. Let
-    each host leave out no reading of a dense source (`Time` says what one is)
-    but those whose leaving-out changes nothing the machine of a subscription
-    the program holds gives, and answer each `Read` as `Read` says. Let the
-    program take up no `Sampled` of a dense source at a turn it is given one
-    of that source's readings. Then the program is given the same messages, in
-    the same order, in the same states, and shows the same view once the host
-    has drained.
+    The relation. Run a program as it is written on one `Host`, and
+    `Reference(program)` on another with the same performers and clock, the
+    world giving each the same events at the same readings of the clock. Let
+    the program take up no `Sampled` of a dense source at a turn it is given
+    one of that source's readings. Then the program is given the same
+    messages, in the same order, in the same states, and shows the same view
+    once each host has drained.
 
     Observed, not proven: the relation holds of a program that holds an `Each`
-    of a dense source otherwise, or that causes `Read` itself.
+    of a dense source otherwise.
     """
 
     program: Machine[State, Message, View, Caused]

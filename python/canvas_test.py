@@ -7,7 +7,7 @@ from tea import browser, tea
 from tea.monitor import Record
 from tea.testing import Given, as_written_and_reference, records, run
 from tea.trace import Divergence, replay
-from traces import KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP, performs_nothing
+from traces import KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP
 
 RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
@@ -29,16 +29,16 @@ STEPPED = Record(
 
 class DescribeCanvas:
     def it_holds_frames_only_while_it_runs_and_shows_the_time_its_clock_reads(self):
-        host = run(canvas.CANVAS, RUN_PAUSE_STEP, performs_nothing)
+        world = run(canvas.CANVAS, RUN_PAUSE_STEP)
 
         keys, time, frames = browser.KeyDown, tea.Time, browser.Frame
-        assert host.reconciled == [
+        assert world.reconciled == [
             (time, keys),
             (time, keys, frames),
             (time, keys),
             (time, keys, frames),
         ]
-        assert [view.shader.time for view in host.drawn] == [0, 16, 32, 40, 56, 72]
+        assert [view.shader.time for view in world.drawn] == [0, 16, 32, 40, 56, 72]
 
     @pytest.mark.parametrize(
         ("both", "messages"),

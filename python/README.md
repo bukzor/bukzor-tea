@@ -26,15 +26,17 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   how a record's values are written as JSON, and read back
 - `tea/pump.py`: the pump, the impure caller of `step`, which serves `Each`
   and `Sampled` itself
-- `tea/host.py`: what every host offers: `Started`, given once, before all
-  else but readings, to a program that holds it; the world's time, a dense
-  source; and `Read`, which causes a reading of it. `tea/browser.py`: the
-  events a browser host offers
-- `tea/testing.py`: what a test is written with: the test host, a program run
-  on it through a script, as written and as its reference; `tea/fixtures.py`:
-  the events and machines several tests share
-- `traces.py`: the spec's traces, each a program, its host's modules and a
-  script, written to `../spec/`
+- `tea/host.py`: the host, which knows no program: a pump, and modules (a
+  `Performer` of each class of cause, a reconciler of each level-output, the
+  world's clock). And what every host gives: `Started`, once, before all else
+  but readings; and the world's time, a dense source. `tea/browser.py`: the
+  events a browser host gives
+- `tea/testing.py`: what a test is written with: a test's world, the doubler
+  (a performer), a program run on a host through a script, as written and as
+  its reference; `tea/fixtures.py`: the events and machines several tests
+  share
+- `traces.py`: the spec's traces, each a program, its performers and a script,
+  written to `../spec/`
 
 The checks:
 

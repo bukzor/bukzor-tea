@@ -6,7 +6,6 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from typing import Never, final
 
-from .host import Read
 from .loop import Output, step
 from .machine import Each, Machine, Source, Subscription, sources_of
 from .sampling import Sample, Sampled
@@ -14,9 +13,9 @@ from .sampling import Sample, Sampled
 
 @final
 class Pump[State, Message, View, Caused = Never]:
-    """The program's state, a first-in-first-out queue of events, an
-    interpreter of what the program causes and of `Read`, and a reconciler for
-    each level-output.
+    """The program's state, a first-in-first-out queue of events, a performer
+    of what the program causes, a reconciler for each level-output, and a
+    reader of dense sources.
 
     A pump wires no source of events itself: the sources reconciler starts and
     stops the sources the program's subscriptions name, and a source appends
@@ -27,24 +26,25 @@ class Pump[State, Message, View, Caused = Never]:
     any event.
 
     It serves `Each` and `Sampled` itself, and no other subscription. At an
-    event a held `Sampled(source, at)` is taken at, it causes `Read(source)`,
-    takes back the reading the host's module gives at once, and gives the
-    program `Sample(reading, event)` there and then. So it gives the program
-    what `Reference(program)` would, in the same order, wherever `Reference`'s
-    statement of their relation says so.
+    event a held `Sampled(source, at)` is taken at, it reads `source`, and
+    gives the program `Sample(reading, event)` there and then. So it gives the
+    program what `Reference(program)` would, in the same order, wherever
+    `Reference`'s statement of their relation says so.
     """
 
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        interpret: Callable[[Caused | Read], None],
+        perform: Callable[[Caused], None],
         reconcile_sources: Callable[[Sequence[Source]], None],
         reconcile_view: Callable[[View], None],
+        read: Callable[[Source], object],
     ):
         self.program = program
-        self.interpret = interpret
+        self.perform = perform
         self.reconcile_sources = reconcile_sources
         self.reconcile_view = reconcile_view
+        self.read = read
         self.queue: deque[object] = deque()
         self.state = program.init()
         self.last_applied = Output[Message, View, Caused](
@@ -65,13 +65,12 @@ class Pump[State, Message, View, Caused = Never]:
                 self.state, output = step(self.program, self.state, arrival)
 
                 # 3. Reconcile each level-output that changed, before what was
-                # caused is performed: its result can be seen at a source just
-                # begun.
+                # caused is performed: so a source it took up runs by then.
                 self.reconcile(output)
 
                 # 4. Perform what the call caused, in order, each once.
                 for caused in output.caused:
-                    self.interpret(caused)
+                    self.perform(caused)
 
     def to_give(self, event: object) -> Sequence[object]:
         """What the program is to be given for `event`, each at its turn: what
@@ -95,17 +94,6 @@ class Pump[State, Message, View, Caused = Never]:
                 return (Sample(self.read(source), event),) if taken else ()
             case _:
                 raise AssertionError(subscription)
-
-    def read(self, source: Source) -> object:
-        """A reading of `source`, which the host's module gives at once when it
-        is caused `Read(source)`.
-        """
-        queued = len(self.queue)
-        self.interpret(Read(source))
-        assert len(self.queue) == queued + 1, (source, self.queue)
-        reading = self.queue.pop()
-        assert isinstance(reading, source), (source, reading)
-        return reading
 
     def reconcile(self, output: Output[Message, View, Caused]) -> None:
         last = self.last_applied

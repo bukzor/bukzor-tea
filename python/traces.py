@@ -1,5 +1,5 @@
 """The traces under `spec/*/traces/`: each the records of a program's monitor,
-while a test host runs the program through a script, by a pump.
+while a host with the program's performers runs it through a script.
 
 Run from `python/` to write them: `uv run python traces.py`.
 """
@@ -7,13 +7,13 @@ Run from `python/` to write them: `uv run python traces.py`.
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Never, assert_never
 
 import ask
 import canvas
 from tea import browser, tea
+from tea.host import Give, Performer
 from tea.monitor import Monitor, Record, monitoring
-from tea.testing import Give, Script, run
+from tea.testing import Script, run
 from tea.trace import Divergence, as_json, replay
 from tea.wire import Vocabulary, vocabulary
 
@@ -38,32 +38,38 @@ class Trace:
 def traced[State, Message, View, Caused](
     path: str,
     program: Monitor[State, Message, View, Caused],
-    perform: Callable[[Caused, Give], None],
+    performers: Sequence[Performer],
     script: Script,
     known: Vocabulary,
 ) -> Trace:
     """The trace at `path` under `spec/`: the records of the monitor `program`,
-    while a host whose modules are `perform` runs it through `script`.
+    while a host with `performers` runs it through `script`.
     """
 
     def records() -> list[Record]:
         records: list[Record] = []
         with monitoring(program.name, into=records.append):
-            _ = run(program, script, perform)
+            _ = run(program, script, *performers)
         return records
 
     return Trace(SPEC / path, records, known, lambda trace: replay(program, trace))
 
 
-def asks(caused: ask.Caused, give: Give) -> None:
-    """The asker's host modules: doubling, whose result is a `Doubled`, and
-    notes, which do nothing.
-    """
-    match caused:
-        case ask.Double(n):
-            give(ask.Doubled(n, 2 * n))
-        case ask.Hello() | ask.Log():
-            pass
+def doubles(caused: ask.Double, give: Give) -> None:
+    """The asker's doubling, whose result is a `Doubled`."""
+    give(ask.Doubled(caused.n, 2 * caused.n))
+
+
+def notes(_caused: object, _give: Give) -> None:
+    """A note: performing it does nothing, and it has no result."""
+
+
+ASKER_PERFORMERS = (
+    Performer(ask.Double, doubles),
+    Performer(ask.Hello, notes),
+    Performer(ask.Log, notes),
+)
+"""The asker's host modules: one for each class of cause it causes."""
 
 
 ASKED_TWICE: Script = ((0, (ask.Ask(5), ask.Ask(7))),)
@@ -71,11 +77,6 @@ ASKED_TWICE: Script = ((0, (ask.Ask(5), ask.Ask(7))),)
 
 ASKER_KNOWN = vocabulary(ask, tea)
 """What a trace of the asker may hold: the dataclasses of these modules."""
-
-
-def performs_nothing(caused: Never, _give: Give) -> None:
-    """The canvas's host modules: the canvas causes nothing."""
-    assert_never(caused)
 
 
 def key(name: str) -> browser.KeyDown:
@@ -104,18 +105,24 @@ CANVAS_KNOWN = vocabulary(canvas, browser, tea)
 
 
 TRACES = (
-    traced("ask/traces/asked-twice.jsonl", ask.ASKER, asks, ASKED_TWICE, ASKER_KNOWN),
+    traced(
+        "ask/traces/asked-twice.jsonl",
+        ask.ASKER,
+        ASKER_PERFORMERS,
+        ASKED_TWICE,
+        ASKER_KNOWN,
+    ),
     traced(
         "canvas/traces/run-pause-step.jsonl",
         canvas.CANVAS,
-        performs_nothing,
+        (),
         RUN_PAUSE_STEP,
         CANVAS_KNOWN,
     ),
     traced(
         "canvas/traces/key-and-frame-together.jsonl",
         canvas.CANVAS,
-        performs_nothing,
+        (),
         KEY_AND_FRAME_TOGETHER,
         CANVAS_KNOWN,
     ),

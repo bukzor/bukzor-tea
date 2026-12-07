@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal, final, override
+from typing import Literal, override
 
 import pytest
 
@@ -14,18 +14,17 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .host import Instant, Read, Started, Time
+from .host import Started, Time
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 from .testing import (
+    DOUBLER,
     Double,
     Doubled,
-    Give,
     Given,
-    Host,
     Script,
     as_written_and_reference,
-    doubles,
+    recorded,
     run,
 )
 
@@ -172,6 +171,44 @@ class UntilPoked(Witness):
         return (Each(Poke),) if Poke() in seen else super().subscriptions(seen)
 
 
+type CausingMessage = Tick | Sample[Time, Tick] | Doubled
+type CausingSeen = tuple[CausingMessage, ...]
+
+
+@dataclass(frozen=True)
+class CausesThenHolds(Machine[CausingSeen, CausingMessage, CausingSeen, Double]):
+    """It holds each tick and the time at each tick. At a tick it causes its
+    number to be doubled; once given a sample, it holds each doubled too. Its
+    view is every message it was given.
+    """
+
+    @override
+    def init(self) -> CausingSeen:
+        return ()
+
+    @override
+    def update(
+        self, seen: CausingSeen, message: CausingMessage
+    ) -> Next[CausingSeen, Double]:
+        match message:
+            case Tick(n):
+                return (*seen, message), (Double(n),)
+            case _:
+                return (*seen, message), ()
+
+    @override
+    def subscriptions(
+        self, seen: CausingSeen
+    ) -> Sequence[Subscription[CausingMessage]]:
+        holds = (Each(Tick), Sampled(Time, at=Tick))
+        sampled = any(isinstance(m, Sample) for m in seen)
+        return (*holds, Each(Doubled)) if sampled else holds
+
+    @override
+    def view(self, seen: CausingSeen) -> CausingSeen:
+        return seen
+
+
 type Seen = tuple[object, ...]
 
 
@@ -227,29 +264,6 @@ class TimeAtTickFromAReading(Machine[Seen, ReadingMessage, Seen]):
         return seen
 
 
-@final
-class NoReadingBefore[State, Message, View, Caused](Host[State, Message, View, Caused]):
-    """A test host whose clock gives no reading before an event."""
-
-    @override
-    def give(self, event: object) -> None:
-        if isinstance(event, tuple(self.running)):
-            self.pump.append(event)
-
-
-@final
-class ClockMovesAtRead[State, Message, View, Caused](
-    Host[State, Message, View, Caused]
-):
-    """A test host whose clock moves on a millisecond each time it is read."""
-
-    @override
-    def interpret(self, caused: Caused | Read) -> None:
-        if isinstance(caused, Read):
-            self.now = Instant(self.now + 1)
-        super().interpret(caused)
-
-
 TICKS_AND_POKES_TOGETHER: Script = (
     (100, (Tick(7), Poke(), Tick(8))),
     (200, (Poke(), Tick(9), Poke(), Tock(10))),
@@ -265,24 +279,20 @@ ON_THEN_OFF: Script = (
 
 class DescribePump:
     def it_reconciles_only_what_changed(self):
-        host = run(Switch(), ON_THEN_OFF, doubles)
+        world = run(Switch(), ON_THEN_OFF)
 
-        assert host.reconciled == [(Poke,), (Poke, Tick), (Poke,)]
-        assert host.drawn == [False, True, False]
+        assert world.reconciled == [(Poke,), (Poke, Tick), (Poke,)]
+        assert world.drawn == [False, True, False]
 
     def it_queues_a_result_behind_earlier_events(self):
-        performed: list[Double] = []
+        performed: list[object] = []
 
-        def perform(caused: Double, give: Give):
-            performed.append(caused)
-            doubles(caused, give)
-
-        host = Host(DoublesAtTick(), perform)
-        host.happen(Poke(), Tick(7), Tick(8))
+        script = ((0, (Poke(), Tick(7), Tick(8))),)
+        world = run(DoublesAtTick(), script, recorded(DOUBLER, performed))
 
         assert performed == [Double(7), Double(8)]
         # Each doubled is a later event, behind the second tick.
-        assert host.drawn[-1] == (
+        assert world.drawn[-1] == (
             Poke(),
             Sample(time(0), Tick(7)),
             Sample(time(0), Tick(8)),
@@ -290,15 +300,10 @@ class DescribePump:
             Doubled(8, 16),
         )
 
-    def it_holds_the_new_subscriptions_before_it_interprets_what_was_caused(self):
-        host = Host(FirstDoubled(ns=(21,)), perform=doubles)
-
-        assert host.drawn == [None, 42]
-
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
-        host = Host(FirstDoubled(ns=(1, 2)), perform=doubles)
+        world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)
 
-        assert host.drawn == [None, 2]
+        assert world.drawn == [None, 2]
 
     @pytest.mark.parametrize(
         ("both", "messages"),
@@ -331,8 +336,8 @@ class DescribePump:
                 lambda: as_written_and_reference(
                     DoublesAtTick(), ((100, (Tick(1), Poke())),)
                 ),
-                2,
-                id="a result that comes before it is held",
+                3,
+                id="a result given before it is held, held at its turn",
             ),
             pytest.param(
                 lambda: as_written_and_reference(FirstDoubled(ns=(1, 2)), ()),
@@ -346,6 +351,13 @@ class DescribePump:
                 8,
                 id="a sample taken at every event, readings among them",
             ),
+            pytest.param(
+                lambda: as_written_and_reference(
+                    CausesThenHolds(), ((100, (Tick(1),)),)
+                ),
+                3,
+                id="a result held from a later message of the event that caused it",
+            ),
         ],
     )
     def it_gives_the_program_what_its_reference_gives_it(
@@ -356,32 +368,11 @@ class DescribePump:
         assert len(as_written[0]) == messages
         assert as_written == reference
 
-    @pytest.mark.parametrize(
-        "both",
-        [
-            pytest.param(
-                lambda: as_written_and_reference(
-                    Witness(), TICKS_AND_POKES_TOGETHER, NoReadingBefore
-                ),
-                id="no reading just before an event",
-            ),
-            pytest.param(
-                lambda: as_written_and_reference(
-                    Witness(), TICKS_AND_POKES_TOGETHER, ClockMovesAtRead
-                ),
-                id="a read answered with a later reading",
-            ),
-            pytest.param(
-                lambda: as_written_and_reference(
-                    TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER
-                ),
-                id="a sample taken up at a reading of its source",
-            ),
-        ],
-    )
-    def it_gives_the_program_otherwise_with_a_premise_of_the_relation_broken(
-        self, both: Callable[[], tuple[Given, Given]]
+    def it_gives_the_program_otherwise_with_the_premise_of_the_relation_broken(
+        self,
     ):
-        as_written, reference = both()
+        as_written, reference = as_written_and_reference(
+            TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER
+        )
 
         assert as_written != reference
