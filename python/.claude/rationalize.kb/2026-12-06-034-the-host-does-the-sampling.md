@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -120,16 +120,62 @@ excepted); `spec/**`.
 
 ## Steps
 
-- [x] Read the brief's reading, and the amendment. Checks clean at the start:
-      36 passed.
-- [~] Commit 1: the host causes `Read(source)` of each dense source before
-      every event it gives; `Started` and results pass it; the test world's
-      scan and start reading go; the spec's three statements. Red first.
-- [ ] Commit 2: `Hold` carries the sources named, not the subscriptions.
-- [ ] The record, committed.
+- [x] Read the brief's reading, and both amendments. Checks clean at the
+      start: 36 passed.
+- [x] Commit 1: before every event it gives, the host causes `Read()` and
+      gives what its `SyncPerformer` returns; `Started` and results pass it;
+      the test world's scan and start reading go; the spec. Red first.
+- [x] Commit 2: `Hold` carries the sources named, not the subscriptions. Red
+      first.
+- [x] The record, committed.
 
 ## Decisions
 
+- One kind, refined (the 23:30 amendment): `SyncPerformer(cause, gives)`
+  subclasses `Performer`; `gives` returns the events, and `super().__init__`
+  lifts it to a performer that gives each. The host keeps the sync ones in a
+  second table, by `isinstance`, and asks `sync_performers[Read]`: no assert.
+  Nothing beyond the clause separated a reader, so no reader kind.
+- `Read()` carries no source: the arena's one sync performer of `Read`
+  returns a reading of each of its dense sources. The host names no source
+  and knows no subscription. Cost to an arena's author: that one performer,
+  required even with no dense source (`()`), else `give` raises `KeyError`.
+  Beaten: `Read(source)` plus a list of dense sources handed to the host,
+  which names each source twice.
+- Readings do not pass `give` (a read before each reading, without end).
+- `Host.give` no longer drains: performers are handed it, and they give
+  during a drain. The arena calls `host.pump.drain()`.
+- Rule 3's order: swapped, all tests and traces unchanged; no longer needed.
+  The order stays, its reason goes.
+- `Hold(sources)`, caused when the set of sources named changes.
+
 ## Open Questions
 
+- Several dense sources: the others' readings stand between a reading of `D`
+  and its event, so the host's stream is dense in `D` in the lemma's sense
+  only with one. The spec says so; the lemma could say "no event not a
+  reading between".
+- The plan's criterion 4, "a host is made of performers, one kind of
+  module", still holds; it could add "a sync performer of `Read`".
+
 ## Final report
+
+Checks: pyright 0, ruff, format, 38 passed (36; one new pump case, a reading
+before the start, an event and a result; one `Hold` test). The batching case
+now gives what its unbatched twin does. The wire is unchanged.
+
+Deviations: `Read` has no source (above); `give` does not drain; the reader
+of the first brief became a sync performer, by the amendments.
+
+Lazy reading. Grade 1, only the sources a held subscription names: `Read`
+would carry them, from the latest `Hold` the host performed, so a few lines
+and nothing new in the host. But reading at give time is settings at give
+time: it brings back finding 2 (messages depend on batching), as the lemma
+holds only "if held when each such event was given". Fixing that means
+reading at the event's turn, inside `drain`: the pump reads (024/b), late.
+Grade 2, read when a machine needs the value: `Sampled`'s machine asks within
+its step, which is a cause whose result is awaited within the turn.
+
+The fast path would start from `SyncPerformer`: its events are in hand when
+`perform` returns. What it lacks is a pump rule that steps them within the
+turn instead of appending them (rule 4).
