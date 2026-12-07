@@ -94,7 +94,8 @@ not built.
       bare name; a class held as a value is written as that name; reading
       builds only what the caller's vocabulary holds, and imports nothing by
       name. A subscription: `{"Each": {"source": "Ask"}}`. Every trace under
-      `spec/*/traces/` is in the old format and is regenerated; the Python no
+      `spec/*/traces/` was in the old format and is regenerated (unit 025:
+      three traces, written by `python/traces.py`); the Python no
       longer reads them, and its old replay tests are deleted, not failing.
       (Units 013, 015, 019.)
 - [ ] The pump reconciles subscriptions before it performs what was caused,
@@ -104,7 +105,11 @@ not built.
 - [ ] Small: the spec's `level_out` key has no `level_in` beside it now; the
       spec's prose and section names are still in the vocabulary this list
       removes.
-- [ ] The TypeScript binding follows the same reference.
+- [ ] The TypeScript binding follows the same reference. It is broken now:
+      its replay reads the old trace format, and since unit 025 replaced the
+      traces under `spec/`, 4 of its tests fail (`pnpm test`, by that unit's
+      report; not rerun here); `data.ts` and `replay.ts` cite the deleted
+      `trace.schema.json` and `validate-trace.py`.
 
 ## Ideas
 
@@ -130,5 +135,6 @@ Unsettled in the Python, so not yet anything to formalize:
 ## Success Criteria
 
 - [ ] The coordinator has this list and has turned it into units of its own.
-- [ ] The traces under `spec/*/traces/` are regenerated, and a replay of each
-      against the Python passes.
+- [x] The traces under `spec/*/traces/` are regenerated, and a replay of each
+      against the Python passes. (Unit 025.)
+- [ ] `spec/` is checked against the Lean and the ledger by their writers.
