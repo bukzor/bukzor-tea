@@ -207,6 +207,23 @@ writer except where said. A formalizer reads it with this list.
       event is performed; if a performer raises, the program has been given
       every message of that event.
 
+- [ ] Since unit 044, composition is an operation: `Par(a, b)`
+      (`python/tea/par.py`), a tea machine whose messages, causes,
+      subscriptions and view are its parts', placed `First` or `Second`. It
+      is the kernel's `par` between two pure functions
+      (`docs/dev/mealy-kernel/docs/tea-par.md`), with one difference to
+      check: a placed subscription's machine is handed an event in no place
+      as itself, not as none (still a pure route). The congruence and what
+      it rests on are the spec's "What the formalization is owed", item 5.
+      The placing rule is each performer's: a placed cause is performed as
+      the cause inside it, and what follows is given in its place. The
+      canvas is `Par(clock, help)` with a keymap; its two traces changed on
+      12 lines, by placement (8 `Held`, 4 frame messages), and there is a
+      fourth trace, `spec/ask/traces/two-side-by-side.jsonl`. On the wire:
+      `{"First": {"value": ...}}`, `{"InPlace": {"place": "First",
+      "subscription": ...}}`, and a `Par`'s view is a list. The TypeScript's
+      and the Lean's trace tests, already broken, have these to follow too.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

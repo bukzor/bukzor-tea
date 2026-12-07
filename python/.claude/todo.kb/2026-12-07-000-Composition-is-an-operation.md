@@ -59,7 +59,7 @@ the step after the probe:
         nothing (two clocks), where by-value giving may be all that is wanted.
   Done: `../rationalize.kb/2026-12-07-040-two-askers-probed.md`, its Final
   report; the trees are in the repository's `trash/040/`.
-- [ ] Take the probe to the owner with the cost and benefit of "an event is
+- [x] Take the probe to the owner with the cost and benefit of "an event is
       its own class, with no mapper": kept, dropped, or moved to another level
       (the owner, 2026-12-07: "consider cost/benefit of dropping or pushing to
       a deeper/higher level of abstraction").
@@ -80,15 +80,22 @@ the step after the probe:
   the law reaches through a hand-written parent only if the parent passes a
   part's state to that part's four functions and never inspects it, which
   `Canvas` reading `self.help.bindings` breaks today.
-- [ ] Design the operation, from the ruling. It is given tea machines and
+- [x] Design the operation, from the ruling. It is given tea machines and
       gives a tea machine.
-- [ ] Rewrite `Canvas` with it; the traces of the canvas do not change.
-- [ ] State the congruence for the formalization: a composite of parts each
+- [x] Rewrite `Canvas` with it; the traces of the canvas do not change.
+- [x] State the congruence for the formalization: a composite of parts each
       equivalent to another's, with equal first subscriptions and view, is
       equivalent to that other composite. Add it to
       `2026-12-06-000-The-formalization-follows-the-Python.md`. The kernel's
       note defines the equivalence with the first view and subscriptions
       inside it, which drops that premise.
+
+Built by unit 044 (`../rationalize.kb/2026-12-07-044-par.md`), on the owner's
+word of 2026-12-07 that the choices are not theirs to make: "What I care
+about: formalism is rigorous and simple, implementation is useful and
+usable." `tea.Par`, by position, binary. The canvas's traces changed, by
+placement only. The congruence is in `spec/README.md`, "What the
+formalization is owed".
 
 ## Open Questions
 
@@ -103,9 +110,9 @@ the step after the probe:
 
 ## Success Criteria
 
-- [ ] A part can be replaced by an equivalent part with no change to its
+- [x] A part can be replaced by an equivalent part with no change to its
       parent's code or traces, and the spec says so as a law.
-- [ ] Two instances of one part run in one parent, each given its own.
+- [x] Two instances of one part run in one parent, each given its own.
 - [ ] Counter-plus-HTTP, which the owner asked for beside the canvas, is
       written with the operation. Its causes have results, so it meets in a
       program what the two askers probe as a toy. (The coordinator,

@@ -213,12 +213,15 @@ looked at the whole.
 - [x] [043](rationalize.kb/2026-12-07-043-the-pump-cut-along-purity.md): the
       pump cut along purity, built: `Run`, `Changes`, and a pump that
       queues, fails and performs.
-- [ ] [044](rationalize.kb/2026-12-07-044-par.md): `Par`, built; the canvas
+- [x] [044](rationalize.kb/2026-12-07-044-par.md): `Par`, built; the canvas
       on it.
+- [ ] A cold review of 043 and 044 (the run, `Changes`, `Par`, `Performs`):
+      asked of the coordinator, as the license says.
 - [ ] Composition is an operation
-      (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): waits for
-      043; then built as `Par` by position (040's report), unit 044. The handoff to
-      the formalization comes after it, by that plan's priority line.
+      (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
+      built (044). Left of that task: counter-plus-HTTP written with it (the
+      coordinator's criterion, vetoable). Then the handoff to the
+      formalization.
 
 ## The owner's rulings, 2026-12-06
 
@@ -382,7 +385,14 @@ items 'waiting for you'").
     follows a placed cause in its place, which the coordinator reads as
     within the owner's "a cause only causes" (012): it pairs a result with a
     place, not with its cause.
-12. The acceptance criteria above are a draft.
+12. A placed cause is performed by each performer of the cause inside it,
+    which gives what follows in the same place: the rule is the performer's,
+    not the host's (044). A host is handed anything that performs
+    (`Performs`, a protocol), and with that the checker refuses a host
+    without `Show` or `Hold`, so the run-time assertion of 039 is gone.
+13. A new trace, `spec/ask/traces/two-side-by-side.jsonl`, and the canvas's
+    two traces changed on 12 lines, by placement (044).
+14. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on
