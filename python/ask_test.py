@@ -1,10 +1,6 @@
 import ask
-from tea import tea
-from tea.testing import Give, Host, records
-from tea.trace import as_json, from_json, replay
-from traces import ASKED_TWICE, ASKER_KNOWN, asks
-
-ASKS = (tea.Started(), ask.Ask(5), ask.Doubled(5, 10))
+from tea.testing import Give, run
+from traces import ASKED_TWICE, asks
 
 
 class DescribeAsker:
@@ -15,9 +11,7 @@ class DescribeAsker:
             performed.append(caused)
             asks(caused, give)
 
-        host = Host(ask.ASKER, perform)
-        for _, events in ASKED_TWICE:
-            host.happen(*events)
+        host = run(ask.ASKER, ASKED_TWICE, perform)
 
         assert performed == [
             ask.Hello(),
@@ -28,15 +22,3 @@ class DescribeAsker:
         ]
         # Each doubled is a later event, behind the second ask.
         assert host.drawn == [ask.View(0), ask.View(10), ask.View(24)]
-
-    def it_reproduces_its_trace_read_back_from_json_lines(self):
-        lines = [as_json(r) for r in records(ask.ASKER, ASKS, "asker")]
-        trace = [from_json(line, ASKER_KNOWN) for line in lines]
-
-        assert {r.function for r in trace} == {
-            "init",
-            "update",
-            "view",
-            "subscriptions",
-        }
-        assert list(replay(ask.ASKER, trace)) == []

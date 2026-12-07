@@ -95,28 +95,29 @@ def doubles(caused: Double, give: Give) -> None:
 
 
 class HostClass(Protocol):
-    """A class of test host, whose modules double."""
+    """A class of test host."""
 
-    def __call__[State, Message, View](
+    def __call__[State, Message, View, Caused](
         self,
-        program: Machine[State, Message, View, Double],
-        perform: Callable[[Double, Give], None],
-    ) -> Host[State, Message, View, Double]: ...
+        program: Machine[State, Message, View, Caused],
+        perform: Callable[[Caused, Give], None],
+    ) -> Host[State, Message, View, Caused]: ...
 
 
 type Script = Sequence[tuple[int, Sequence[object]]]
 """Moments: the world's time, in ms, and the events that happen then, together."""
 
 
-def run[State, Message, View](
-    program: Machine[State, Message, View, Double],
+def run[State, Message, View, Caused](
+    program: Machine[State, Message, View, Caused],
     script: Script,
+    perform: Callable[[Caused, Give], None],
     host_class: HostClass = Host,
-) -> Host[State, Message, View, Double]:
-    """A host that has run `program` through `script`, its clock reading each
-    moment's time.
+) -> Host[State, Message, View, Caused]:
+    """A host whose modules are `perform`, having run `program` through
+    `script`, its clock reading each moment's time.
     """
-    host = host_class(program, perform=doubles)
+    host = host_class(program, perform)
     for at, events in script:
         host.now = Instant(at)
         host.happen(*events)
@@ -140,7 +141,7 @@ def given[State, Message, View](
     """
     records: list[Record] = []
     with monitoring("given", into=records.append):
-        host = run(program, script, host_class)
+        host = run(program, script, doubles, host_class)
     return [r for r in records if r.function == "update"], host.drawn[-1]
 
 

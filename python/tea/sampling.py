@@ -70,7 +70,7 @@ class Latest[Reading, At](Mealy[Sample[Reading, At]]):
     @override
     def step(
         self, event: object
-    ) -> tuple["Latest[Reading, At]", Sequence[Sample[Reading, At]]]:
+    ) -> tuple[Latest[Reading, At], Sequence[Sample[Reading, At]]]:
         if isinstance(event, self.sampled.source):
             return Latest(self.sampled, event), ()
         elif isinstance(event, self.sampled.at):

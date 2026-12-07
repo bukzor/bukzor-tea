@@ -284,7 +284,7 @@ The Python tests these, and proves none:
 3. A trace replays: the records a monitor makes of a machine, replayed against
    that machine, give no divergence, and the same once written and read back.
    Tested in [`tea/trace_test.py`][trace-test],
-   [`python/ask_test.py`][ask-test], [`python/canvas_test.py`][canvas-test] and
+   [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
 4. A subscription's machine gives only what its `match` matches: so `step` finds
    held what the reference's machines give, while their subscriptions are held.
@@ -313,5 +313,4 @@ The Python tests these, and proves none:
 [wire]: ../python/tea/wire.py
 [traces]: ../python/traces.py
 [traces-test]: ../python/traces_test.py
-[ask-test]: ../python/ask_test.py
 [canvas-test]: ../python/canvas_test.py

@@ -265,7 +265,7 @@ ON_THEN_OFF: Script = (
 
 class DescribePump:
     def it_reconciles_only_what_changed(self):
-        host = run(Switch(), ON_THEN_OFF)
+        host = run(Switch(), ON_THEN_OFF, doubles)
 
         assert host.reconciled == [(Poke,), (Poke, Tick), (Poke,)]
         assert host.drawn == [False, True, False]

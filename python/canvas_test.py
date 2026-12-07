@@ -6,8 +6,8 @@ import canvas
 from tea import browser, tea
 from tea.monitor import Record
 from tea.testing import Given, as_written_and_reference, records, run
-from tea.trace import Divergence, as_json, from_json, replay
-from traces import CANVAS_KNOWN, KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP
+from tea.trace import Divergence, replay
+from traces import KEY_AND_FRAME_TOGETHER, RUN_PAUSE_STEP, performs_nothing
 
 RUN_THEN_STEP = (
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
@@ -29,7 +29,7 @@ STEPPED = Record(
 
 class DescribeCanvas:
     def it_holds_frames_only_while_it_runs_and_shows_the_time_its_clock_reads(self):
-        host = run(canvas.CANVAS, RUN_PAUSE_STEP)
+        host = run(canvas.CANVAS, RUN_PAUSE_STEP, performs_nothing)
 
         keys, time, frames = browser.KeyDown, tea.Time, browser.Frame
         assert host.reconciled == [
@@ -62,18 +62,6 @@ class DescribeCanvas:
 
         assert len(as_written[0]) == messages
         assert as_written == reference
-
-    def it_reproduces_its_trace_read_back_from_json_lines(self):
-        lines = [as_json(r) for r in records(canvas.CANVAS, RUN_THEN_STEP, "canvas")]
-        trace = [from_json(line, CANVAS_KNOWN) for line in lines]
-
-        assert {r.function for r in trace} == {
-            "init",
-            "update",
-            "view",
-            "subscriptions",
-        }
-        assert list(replay(canvas.CANVAS, trace)) == []
 
     def it_monitors_its_clock_apart_and_the_clock_replays_alone(self):
         trace = records(canvas.CANVAS, RUN_THEN_STEP, "clock")

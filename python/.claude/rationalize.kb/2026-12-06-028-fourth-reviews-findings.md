@@ -98,7 +98,7 @@ excepted); `spec/**`.
 - [x] Commit 2: `trace.py` out of `monitor.py`; the test host and shared
       fixtures to a module of their own.
 - [x] Commit 3: words (findings 6 to 9).
-- [~] Commit 4: twin tests (mutant first), one run loop, one Python version.
+- [x] Commit 4: twin tests (mutant first), one run loop, one Python version.
 - [ ] The record, `status: done`.
 
 ## Decisions
@@ -136,6 +136,13 @@ excepted); `spec/**`.
 
 - Finding 9's `held` (a message, in `loop.py`) became `matched`; the pump's
   `held` (subscriptions) kept its name.
+
+- Finding 10: eight mutants (`trash/028/mutants/run.sh`) of the trace
+  writer, reader, monitor, wire and the asker; every one the twins caught,
+  `traces_test.py` caught. So both twins are gone. `run` takes a `perform`,
+  and is the one run loop (`ask_test`, `traces.py` and the harness).
+- Finding 11: 3.14 throughout; 3.14's deferred annotations made three quoted
+  return types needless (ruff UP037), so they lost their quotes.
 
 ## Open Questions
 

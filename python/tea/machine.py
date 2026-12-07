@@ -24,7 +24,7 @@ class Mealy[Message](Protocol):
     to its next state, and gives its holder messages.
     """
 
-    def step(self, event: object, /) -> "tuple[Mealy[Message], Sequence[Message]]":
+    def step(self, event: object, /) -> tuple[Mealy[Message], Sequence[Message]]:
         """The machine at its next state, and what its holder is given."""
         ...
 
@@ -60,7 +60,7 @@ class Each[Message](Subscription[Message]):
         return event if isinstance(event, self.source) else None
 
     @override
-    def step(self, event: object) -> tuple["Each[Message]", Sequence[Message]]:
+    def step(self, event: object) -> tuple[Each[Message], Sequence[Message]]:
         return self, (event,) if isinstance(event, self.source) else ()
 
 

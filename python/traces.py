@@ -12,9 +12,8 @@ from typing import Never, assert_never
 import ask
 import canvas
 from tea import browser, tea
-from tea.host import Instant
 from tea.monitor import Monitor, Record, monitoring
-from tea.testing import Give, Host, Script
+from tea.testing import Give, Script, run
 from tea.trace import Divergence, as_json, replay
 from tea.wire import Vocabulary, vocabulary
 
@@ -50,10 +49,7 @@ def traced[State, Message, View, Caused](
     def records() -> list[Record]:
         records: list[Record] = []
         with monitoring(program.name, into=records.append):
-            host = Host(program, perform)
-            for at, events in script:
-                host.now = Instant(at)
-                host.happen(*events)
+            _ = run(program, script, perform)
         return records
 
     return Trace(SPEC / path, records, known, lambda trace: replay(program, trace))
