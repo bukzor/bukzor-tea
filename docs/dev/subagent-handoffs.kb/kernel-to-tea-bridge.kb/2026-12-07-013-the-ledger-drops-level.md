@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -86,10 +86,62 @@ file's sections below.
 
 ## Steps
 
+- [x] Read the brief, its required reading, and every claim naming a level-input
+- [x] IO: READINGS and INIT_AT_STARTED added; EDGE_LEVEL, SHAPE, SOURCE_PORTS,
+      EDGE_LEVEL_FIT revised; LEVEL_INPUT_ENCODING struck
+- [x] COMPOSE (LOCKSTEP), MAPPINGS, TEA_RELATION
+- [x] CONTRACT, KERNEL_RELATION (EDGE_AS_OPTION), PROOFS, head note
+- [x] Checks; commit the ledger (caed2a5) and this file
+
 ## Decisions
+
+- Struck, not revised in place, where the label names a level-input and
+  another file cites it (LEVEL_INPUT_ENCODING, D4_IS_LEVEL_INPUT, cited by
+  `python/.claude/todo.kb/2026-12-06-000-...`): a live claim named for what it
+  denies misleads, and the struck line still answers that file's grep. Their
+  content went to READINGS, a new claim under LEVEL_DROPPED.
+- ATOMIC_LEVEL_INPUT deleted: no subject left, and READINGS says how a reading
+  stays with its event. TEA_GAP renamed TEA_INPUTS (cited nowhere else).
+- INIT_READS_WORLD! now holds only the owner's sentence, sensatim from
+  `unruled.kb/01-read-the-spec.md` at 2a8c954; the agent's mechanism rides as
+  INIT_AT_STARTED+ (ruling fidelity). Its `(todo)` is off: `Started` and
+  readings before it are built, though no test holds `Sampled(Time, at=Started)`.
+- BASIS_FIT left as it was: it names no level-input, and its Moore argument is
+  about edge-outputs. A view of state alone makes level-outputs Moore-like,
+  which strengthens it.
+- LEDGER_FOLLOWS and the head note now say a claim the owner's ruling settles is
+  revised at once; without that, this sweep contradicts them.
+- REPLAY_TRACE's tuple loses its level-input and is "one per edge-input"; its
+  `// re-evaluate` note on monitors stays (traces are out of scope).
 
 ## Open Questions
 
+- DOMAIN_MODELING?+, MAP_SHADER, MAP_BEAM: shaders as a machine stepped per
+  frame with uniforms in state, and ETS reads as readings, are tentative. A
+  shader (or BEAM process) written as a machine closes each. SHADERS?+'s
+  "feasible" now rests on that.
+- Whether the kernel holds a program with its `Sampled` machines (the owner,
+  034: "the state is fully in the program, if you include any/all subscription
+  machines") is unstated in the ledger; EDGE_AS_OPTION says only that sampling
+  adds no port. The Lean's port of the Python would settle it.
+
 ## Final report
+
+Checks, on caed2a5: `grep -n 'level-input'` gives LEVEL_DROPPED (177) and
+LEVEL_OUTPUT_NAME (190), struck LEVEL_INPUT_ENCODING (297, 299),
+D4_IS_LEVEL_INPUT (480) and CLOCK_LEVEL_INPUT (483), and CHECKED_MEMBERS (613),
+an owner's `!` that keeps one clause saying its level-input half went with
+LEVEL_DROPPED. A script over every `<-` (121): each names a defined label or an
+import, and none of a live claim names a struck one. The mark grep over the
+diff shows IO+, READINGS+, INIT_READS_WORLD!, INIT_AT_STARTED+, EDGE_LEVEL+,
+EDGE_LEVEL_FIT?, DOMAIN_MODELING?+, TEA_INPUTS?+, CHECKED_MEMBERS!; each earns
+it. TRACE_SIZE went from `+` to bare: it now follows from REPLAY_TRACE and
+READINGS. `!` text changed: INIT_READS_WORLD (agent's mechanism moved out) and
+CHECKED_MEMBERS (level-input clause). No `// re-evaluate` note on another
+subject was touched.
+
+Would simplify: the `!` claims still carry agent text beyond the owner's words
+(CHECKED_MEMBERS's second sentence); splitting them as INIT_READS_WORLD now is
+would make every `!` sensatim.
 
 [plan]: ../kernel-to-tea-bridge.md
