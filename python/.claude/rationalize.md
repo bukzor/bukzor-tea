@@ -284,6 +284,12 @@ looked at the whole.
   unless the host places it by the view's position, which nothing states;
   two parts whose classes share a bare name cannot share a vocabulary;
   `init` causes nothing.
+- [ ] [058](rationalize.kb/2026-12-07-058-a-views-inputs-placed-probed.md):
+      the forms that place a view's inputs, and that let parts written
+      apart share a wire, probed in `trash/` (the coordinator wants both
+      mended before the ports; the ledger's PLACE_BESIDE makes the choice
+      this plan's). Nothing lands in `tea/` until the coordinator says the
+      two blind accounts are reconciled.
 - [x] The handoff of the formalization list to the coordinator: pointed
       at it 2026-12-07, current through unit 056.
 
