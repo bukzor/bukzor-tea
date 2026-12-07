@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -87,10 +87,60 @@ is used.
 
 ## Steps
 
+- [x] Read the code and tests at `a1d01a9`; baseline checks pass (88 tests)
+- [x] Scripts under `trash/bridge-018/`: a model written from the claims, the
+      untested laws, the broken premises
+- [x] The ledger, `docs/dev/formalization.kb/from-the-code.md`
+- [x] Quality passes, checks, commit
+
 ## Decisions
+
+- Scratch is `trash/bridge-018/`, where the brief says `trash/018/`: the
+  `CLAUDE.md` beside the brief gives `/trash/NNN/` to the Python plan, whose
+  scratch I must not open.
+- The account is of `53d086c`, to which HEAD moved while I worked. `python/tea/`
+  is the same there as at `a1d01a9`; `counter.py`, `book.py`, `web.py`, their
+  tests and a fifth trace are new, and I read them, as code at HEAD.
+- Each claim is marked with what holds it, and `script` is a fifth mark beside
+  the brief's four: a law I tried that no test states is held by nothing in
+  the repository, yet is more than one implementation's accident.
 
 ## Open Questions
 
+The four the code cannot answer are the ledger's `OPEN?`: a subscription
+dropped and taken up within one event, who thins, who places the event a
+view holds, and `object` as a source.
+
 ## Final report
+
+**Checks.** From `python/` at `53d086c`: `uv run basedpyright`, 0 errors;
+`uv run pytest -q`, 90 passed. I changed nothing there. The ledger is 300
+lines; `trash/bridge-018/check_ledger.py` finds each of its 84 labels defined
+once and each of its 52 arrows landing. Every claim cites a line, a test or a
+script. The scripts, all passing: `model.py`, `laws.py`, `premises.py`,
+`view_events.py`.
+
+**Where the results live.** All in the ledger. Laws no test states, each
+tried: FILTER, LATEST, PAR_ASSOCIATES, ERASE, READ_BACK, REBUILT. What nothing
+fixes: its `LOOSE`. What I would cut: its `MISFIT`.
+
+**Deviations.**
+
+- Not wholly blind, once. To learn whether the code had moved I ran
+  `git diff --stat a1d01a9 -- python` and `git status`, which printed file
+  names I had not asked for, among them
+  `rationalize.kb/…-058-a-views-inputs-placed-probed.md` and
+  `mealy-kernel/docs/tea-view-inputs.md`. I opened neither. I then read
+  `counter.py` and wrote VIEW_EVENTS from `Button.clicked` and `Par.view`,
+  with a script; but the title came first, so that one claim's agreement with
+  the other account is worth less than the rest's.
+- `git rev-parse HEAD` and that `--stat` are the only git history I read.
+- Scratch moved, and a fifth mark: see Decisions.
+
+**What I would remove or simplify.** In the Python: the ledger's `MISFIT`,
+of which `READ_AS_CAUSE` and `TWO_CLASSES` buy the most. In my work:
+`check_ledger.py` is the one script that is no evidence, and can go. Around
+it: the brief's 300 lines cost about a fifth of the test names I first
+cited, so some claims name one test where two or three hold them.
 
 [plan]: ../kernel-to-tea-bridge.md
