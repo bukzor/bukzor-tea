@@ -24,7 +24,7 @@ class Reference[State, Message, View, Caused = Never](
     Machine[ReferenceState[State, Message], object, View, Caused]
 ):
     """`program`, run as the mealy machines of its subscriptions define. It holds
-    each source they name, and no other subscription.
+    an `Each` of each source they name, and no other subscription.
 
     At each event, the machine of each subscription the program holds steps. The
     program is given what they give, in order, each once, by `step`: so each

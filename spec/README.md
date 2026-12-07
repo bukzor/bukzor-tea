@@ -9,7 +9,9 @@ have results, and [the pausable canvas][canvas], which reads the time.
 ## Events and sources
 
 An event is a frozen dataclass instance: something that happened, once. A
-program is given events and causes events, and meets nothing else.
+program is given events and causes events, and meets nothing else. A part of a
+program is handed what its parent hands it, which need not be events: the
+canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). A host's own are in [`tea/host.py`][host]:
@@ -42,8 +44,8 @@ There are two:
 - `Each(source)` (in [`tea/machine.py`][machine]): each event of the class
   `source`. Its machine is the identity: at each event of `source` it gives that
   event, and at any other it gives nothing.
-- `Sampled(source, at)` (in [`tea/sampling.py`][sampling]): a reading of the
-  dense source `source`, taken at each event of the class `at`, given as
+- `Sampled(source, at)` (in [`tea/sampling.py`][sampling]): the dense source
+  `source`, read at each event of the class `at`, given as
   `Sample(reading, event)`. Its sources are `source` and `at`. Its machine
   keeps each reading as the latest; at any other event of `at` it gives the
   latest reading, taken at that event. So it is never taken at a reading of
@@ -66,8 +68,9 @@ four functions, each pure and total:
   messages.
 
 The view and the subscriptions are the program's two level-outputs, each a
-function of its state: its host is handed each anew when it changes
-([the pump](#the-pump), rule 4).
+function of its state. Its host is handed the view anew when it changes, and the
+sources the subscriptions name anew when those change
+([the pump](#the-pump), rule 3).
 
 What a program causes only causes. If it has a result, the result is one more
 event, which a host gives as any other; the program is given it only if it holds
@@ -117,11 +120,11 @@ event. Its host calls `drain`.
 2. `drain` takes events from the head of the queue, one at a time, until it is
    empty. For each, it calls `step` once for each message the program is to be
    given (below).
-3. After each call, once rule 4 has reconciled, it performs what that call
-   caused, in order, each once, by its interpreter. A result is appended (rule
-   1), so it is given after every event already queued.
-4. After each call, and before rule 3, it reconciles each level-output that
-   changed. So a result finds held any subscription the call took up.
+3. After each call, it reconciles each level-output that changed. So a result
+   finds held any subscription the call took up.
+4. Then it performs what that call caused, in order, each once, by its
+   interpreter. A result is appended (rule 1), so it is given after every event
+   already queued.
 
 A pump serves `Each` and `Sampled` itself, and no other subscription. For an
 event, the program is to be given what each subscription it holds gives at that
@@ -241,6 +244,14 @@ script, by a pump. [`python/traces.py`][traces] writes them; from `python/`:
 
 and [`python/traces_test.py`][traces-test] checks that those on disk are what it
 writes, and that each replays read back from disk.
+
+A program's trace, made by a pump, records its calls in this order. Once, as the
+pump is made: `init`, then `subscriptions` and `view` of the first state. Then
+for each call of `step`: `subscriptions` of the state the message is given in;
+`update`, unless no subscription the program holds matches it (it is dropped);
+then `subscriptions` and `view` of the next state. An event at which no
+subscription gives anything makes no call. Replay needs none of this order, as
+each record stands alone; a binding that writes conforming traces does.
 
 ## Replaying a trace
 

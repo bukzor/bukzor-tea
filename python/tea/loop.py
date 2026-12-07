@@ -10,13 +10,13 @@ from .machine import Machine, Subscription
 
 
 @dataclass(frozen=True)
-class Output[Message, Caused, View]:
+class Output[Message, View, Caused]:
     caused: Sequence[Caused]
     subscriptions: Sequence[Subscription[Message]]
     view: View
 
 
-def held[Message](
+def matched[Message](
     event: object, subscriptions: Sequence[Subscription[Message]]
 ) -> Message | None:
     """`event`, as the first of `subscriptions` that matches it gives it; None
@@ -29,7 +29,7 @@ def step[State, Message, View, Caused = Never](
     program: Machine[State, Message, View, Caused],
     state: State,
     event: object,
-) -> tuple[State, Output[Message, Caused, View]]:
+) -> tuple[State, Output[Message, View, Caused]]:
     """One call of the loop: an event in, one output out.
 
     The program is given an event only while a subscription it holds matches it,
@@ -37,7 +37,7 @@ def step[State, Message, View, Caused = Never](
 
     Deterministic: it reads no clock, performs nothing and draws nothing.
     """
-    if (message := held(event, program.subscriptions(state))) is not None:
+    if (message := matched(event, program.subscriptions(state))) is not None:
         state, caused = program.update(state, message)
     else:
         caused = ()  # dropped: the program does not hold it

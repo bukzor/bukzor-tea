@@ -1,4 +1,4 @@
-"""A reading of a dense source taken at an event of another, `Sample`; the
+"""A reading of a dense source and what it was taken at, `Sample`; the
 subscription to such readings, `Sampled`; and its mealy machine.
 """
 
@@ -11,7 +11,7 @@ from .machine import Mealy, Source, Subscription
 
 @dataclass(frozen=True)
 class Sample[Reading, At]:
-    """A reading of a dense source, taken at an event."""
+    """A reading of a dense source, and what it was taken at."""
 
     reading: Reading
     at: At
@@ -19,8 +19,8 @@ class Sample[Reading, At]:
 
 @dataclass(frozen=True)
 class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
-    """A reading of the dense source `source`, taken at each event of the class
-    `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
+    """A subscription to the dense source `source`, read at each event of the
+    class `at`: `Sampled(Time, at=KeyDown)`, the time at each key-down.
 
     Its mealy machine is stepped at each reading and each event of `at`. A
     reading it keeps, as the latest; at any other event of `at` it gives the

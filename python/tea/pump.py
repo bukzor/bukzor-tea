@@ -47,7 +47,7 @@ class Pump[State, Message, View, Caused = Never]:
         self.reconcile_view = reconcile_view
         self.queue: deque[object] = deque()
         self.state = program.init()
-        self.last_applied = Output[Message, Caused, View](
+        self.last_applied = Output[Message, View, Caused](
             (), program.subscriptions(self.state), program.view(self.state)
         )
         reconcile_sources(sources_of(self.last_applied.subscriptions))
@@ -64,12 +64,12 @@ class Pump[State, Message, View, Caused = Never]:
             for arrival in self.to_give(self.queue.popleft()):
                 self.state, output = step(self.program, self.state, arrival)
 
-                # 4. Reconcile each level-output that changed, before what was
+                # 3. Reconcile each level-output that changed, before what was
                 # caused is performed: its result can be seen at a source just
                 # begun.
                 self.reconcile(output)
 
-                # 3. Perform what the call caused, in order, each once.
+                # 4. Perform what the call caused, in order, each once.
                 for caused in output.caused:
                     self.interpret(caused)
 
@@ -107,7 +107,7 @@ class Pump[State, Message, View, Caused = Never]:
         assert isinstance(reading, source), (source, reading)
         return reading
 
-    def reconcile(self, output: Output[Message, Caused, View]) -> None:
+    def reconcile(self, output: Output[Message, View, Caused]) -> None:
         last = self.last_applied
         sources = sources_of(output.subscriptions)
         if sources_of(last.subscriptions) != sources:
