@@ -64,9 +64,7 @@ A subscription is a value: two equal subscriptions are one subscription.
 
 A program is a tea machine: `Machine`, in [`tea/machine.py`][machine], a mealy
 machine with a view and subscriptions. It is a frozen dataclass that implements
-four functions, each pure and total: total on what it supports, and handed
-anything else, it raises `AssertionError` ([the pump](#the-pump) says what
-follows):
+four functions, each pure and total:
 
 - `init()`: its first state. It causes nothing.
 - `update(state, message)`: a `Next`, which is the next state and the events it
@@ -74,6 +72,11 @@ follows):
 - `view(state)`: what it shows, to whoever reads it.
 - `subscriptions(state)`: the subscriptions it holds, which give it its
   messages.
+
+Total means total on what a function supports. A bound its types cannot carry,
+it asserts: handed anything else, it raises `AssertionError`, and
+[the pump](#the-pump) says what follows. A bound its types could carry is a
+defect of its typing, not an assertion to make.
 
 The view and the subscriptions are the program's two level-outputs, each a
 function of its state. The pump causes `Show(view)` when the view changes, and
@@ -165,15 +168,14 @@ whose cause is the first error. Tested by
 
 Of each kind of error:
 
-- An `AssertionError` from a function stated to be total: it was handed what it
-  does not support. The model has this outcome, and the rule above is what
-  follows.
+- An `AssertionError` from a function stated to be total, of a bound its types
+  cannot carry: it was handed what it does not support. The model has this
+  outcome, and the rule above is what follows.
 - Any other exception from such a function breaches its totality: a defect, of
   which the spec promises nothing. The pump fails all the same.
-- Whatever a performer raises, and the host's error at a cause it has no
-  performer of. A performer is not stated to be total, as it acts on the world,
-  so its failing is an outcome the model has. A failure its program should hear
-  of, it gives as an event instead.
+- Whatever a performer raises. A performer is not stated to be total, as it
+  acts on the world, so its failing is an outcome the model has. A failure its
+  program should hear of, it gives as an event instead.
 
 At a failure, the program's state is what the last call of `step` that returned
 gave. Of what that call caused, some may be unperformed, and the event under way
