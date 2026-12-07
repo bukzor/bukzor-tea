@@ -52,9 +52,9 @@ What `python/` must do. Code that none of these needs is deleted
    `Sampled`), each readable beside `spec/`.
 4. A subscription is an object that says which events it matches (`Each`,
    `Sampled`); a program is given only events a subscription it holds matches.
-   Each subscription has a meaning, its mealy machine, and the reference
-   (`tea/reference.py`) runs a program by those alone; the pump is tested
-   equal to it.
+   Each subscription is a mealy machine, and the pump runs a program by
+   stepping the machines of the subscriptions it holds. A host is made of
+   performers, one kind of module, and knows no program.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
@@ -154,8 +154,10 @@ looked at the whole.
       in `trash/030/`; the host's kinds recounted with causes that cause
       calls. The owner rules from it.
   It recommends edges only, with one kind of module (`trash/030/E1`).
-- [ ] [031](rationalize.kb/2026-12-06-031-edges-only-one-kind-of-module.md):
+- [x] [031](rationalize.kb/2026-12-06-031-edges-only-one-kind-of-module.md):
       that, landed. The owner: "Let's go."
+- [ ] [032](rationalize.kb/2026-12-06-032-fifth-review.md): a fifth review,
+      cold, and a search for folds.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a

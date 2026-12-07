@@ -70,18 +70,18 @@ not built.
       program is a tea machine, a mealy machine with a view and
       subscriptions. A mealy machine holds no subscriptions, so there is no
       regress.
-- [ ] Two layers and a relation between them, by the owner's ruling. The
-      formal layer: every subscription is a mealy machine (`Each` the
-      identity; `Sampled` as the Python's reference defines it), over a
-      source that may be dense. The fast layer: a host serves a subscription
-      directly. Wanted: the equivalence, proven, of which the Python holds
-      only a test (the program is given the same messages in the same order,
-      and shows the same views), likely under a premise about the host (a
-      reading asked for is answered before any other event). It has no home in
-      the kernel's term language, by the session `lean-vs-python`'s reading:
-      a `Term` is over finite types only, and the relation is not an
-      instance of the kernel's `≈`. The Lean owes a new relation. The premises as the Python states them are in `tea/reference.py`'s
-      docstring. (Units 020 to 022.)
+- [ ] Edges only (the owner's ruling, unit 031, after a probe of both ends,
+      unit 030). A dense source is an edge source of which a host gives only
+      some events. The pump steps the mealy machine of each subscription the
+      program holds; there is one run, so no reference, no relation between
+      two runs and no premise. The owner's two layers ("a very formal layer
+      and a less-formal but fast layer, with a (ideally, proven) equivalence
+      relation between them") are the full stream and the thinned one, and
+      what is owed is one lemma about `Sampled`'s machine alone: a run on the
+      full stream equals a run on the stream with only the reading just
+      before each event it is taken at. The spec's obligation 1 states it.
+      The level beside the event (`Tea/Ports.lean`) is a lemma about that
+      machine, not the definition.
 - [ ] A monitor: a machine wrapped so that it also yields a record of each
       call, `Record(monitor, function, arguments, result)`, and is otherwise
       the machine it wraps. Wants: the erasure law (a monitor changes
@@ -138,15 +138,18 @@ writer except where said. A formalizer reads it with this list.
       becomes a run's inputs and outputs in order, which is the kernel's
       `run`. The lines "A monitor" and "The trace's JSON" above predate it.
 
-- [ ] The host (unit 024): generic, of three kinds of module (a performer of
-      a class of cause, a reconciler of a level-output, a reader of a dense
-      source). `Read` is gone; the host gates nothing and the pump judges
-      each event at its turn; the relation has one premise left.
+- [ ] The host (units 024, 031): generic, of one kind of module, a performer
+      of a class of cause. The pump causes `Hold(subscriptions)` and
+      `Show(view)` when those level-outputs change, beside what the program
+      causes. No `Read`, no reader, no clock in the pump or the host. Held
+      for later by the owner: a cause whose result is awaited within the
+      turn.
 - [ ] A formalization of the Python from first principles, by the session
       `python-formalized-for-tea`, with a table of what becomes of each part
       of `Tea/`: `../postbox/from/python-formalized-for-tea/000-the-python-formalized.md`
-      (a draft; untracked when this line was written). Its reductions are
-      unruled.
+      (a draft; untracked when this line was written). Its first reduction,
+      the level beside the event, was probed and not taken (unit 030); its
+      table for `Tea/` predates that.
 
 ## Ideas
 
