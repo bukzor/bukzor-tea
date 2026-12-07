@@ -79,6 +79,12 @@ There are two:
   `at` it gives the latest reading, taken at that event. So it is never taken
   at a reading of `source`. Until it has seen a reading it gives nothing.
 
+Of `object` every value is an instance, a placed one too. So `Each(object)`
+gives a placed event as it is, and a `Sampled` naming `object` keeps or is taken
+at one: the one class of which a placed event is an event in no place. Placed
+events reach a subscription only where a `Par`'s parts are held by hand, or the
+world addresses a part; it is not refused, as a catch-all is useful elsewhere.
+
 A subscription is a value, and so is each message its machine gives: two equal
 subscriptions are one subscription. A subscription of an author's own class
 that is no value, as a plain class compared by identity, or a dataclass not
