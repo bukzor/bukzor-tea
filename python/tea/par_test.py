@@ -1,11 +1,33 @@
-from collections.abc import Sequence
+import random
+from collections.abc import Iterable, Sequence
+
+import pytest
 
 from .clock import Time
-from .fixtures import Poke, Tick, TimeAtTick, time
-from .machine import Each, Source
-from .par import First, InPlace, Placed, Second
+from .fixtures import (
+    Counter,
+    Doubled,
+    FirstDoubled,
+    Poke,
+    Tick,
+    TimeAtTick,
+    TimesPokesOnceTicked,
+    Tock,
+    Twice,
+    Witness,
+    time,
+)
+from .host import Started
+from .loop import Output
+from .machine import Each, Machine, Source, Subscription
+from .par import First, InPlace, Par, Placed, Second
+from .run import begin
 from .sampling import Sample, Sampled
 from .testing import gives
+
+type Part = Machine[object, object, object, object]
+type InAPlace = First[object] | Second[object]
+type PairOutput = Output[InAPlace, tuple[object, object], InAPlace]
 
 
 def of_a_source(event: object, sources: Sequence[Source]) -> bool:
@@ -51,3 +73,123 @@ class DescribeInPlace:
             Second(First(Sample(time(3), Tick(4)))),
         ]
         assert gives(placed, at_sources) == gives(placed, events)
+
+
+def listed[Message, View, Caused](
+    output: Output[Message, View, Caused],
+) -> Output[Message, View, Caused]:
+    """`output`, its sequences as lists: so outputs equal as sequences are `==`."""
+    return Output(list(output.caused), list(output.subscriptions), output.view)
+
+
+def par_run(
+    first: Part, second: Part, events: Iterable[object]
+) -> list[list[PairOutput]]:
+    """The first state's output, then each event's outputs, of the run of
+    `Par(first, second)`.
+    """
+    run, output = begin(Par(first, second))
+    outputs = [[listed(output)]]
+    for event in events:
+        run, more = run.step(event)
+        outputs.append([listed(o) for o in more])
+    return outputs
+
+
+def share(event: object, place: type[Placed]) -> Sequence[object]:
+    """What the part in `place` is given of `event`: one in no place, as itself;
+    one in `place`, the value placed; one in another place, nothing.
+    """
+    if not isinstance(event, Placed):
+        return (event,)
+    elif isinstance(event, place):
+        return (event.value,)
+    else:
+        return ()
+
+
+def beside(
+    first: Output[object, object, object],
+    second: Output[object, object, object],
+    caused: Sequence[InAPlace],
+) -> PairOutput:
+    """The output of a pair whose parts' latest outputs are `first` and
+    `second`, of a call that caused `caused`.
+    """
+    subscriptions: list[Subscription[InAPlace]] = [
+        *(InPlace[object, First[object]](First, s) for s in first.subscriptions),
+        *(InPlace[object, Second[object]](Second, s) for s in second.subscriptions),
+    ]
+    return Output(list(caused), subscriptions, (first.view, second.view))
+
+
+def side_by_side(
+    first: Part, second: Part, events: Iterable[object]
+) -> list[list[PairOutput]]:
+    """The first state's output, then each event's outputs, of the runs of
+    `first` and `second` side by side: each stepped at its share of each event;
+    at each, the first's outputs, then the second's, each beside the other's
+    latest, and what it caused in its place.
+    """
+    run_1, latest_1 = begin(first)
+    run_2, latest_2 = begin(second)
+    outputs = [[beside(latest_1, latest_2, ())]]
+    for event in events:
+        at_event: list[PairOutput] = []
+        for given in share(event, First):
+            run_1, more = run_1.step(given)
+            for latest_1 in more:
+                caused = [First(c) for c in latest_1.caused]
+                at_event.append(beside(latest_1, latest_2, caused))
+        for given in share(event, Second):
+            run_2, more = run_2.step(given)
+            for latest_2 in more:
+                caused = [Second(c) for c in latest_2.caused]
+                at_event.append(beside(latest_1, latest_2, caused))
+        outputs.append(at_event)
+    return outputs
+
+
+UNPLACED = (time(1), time(2), Tick(1), Tock(2), Poke(), Started(), Doubled(1, 2))
+
+
+def an_event(rng: random.Random, depth: int = 0) -> object:
+    """An event of `UNPLACED`, in no place or in up to two."""
+    if depth < 2 and rng.random() < 0.5:
+        return rng.choice((First, Second))(an_event(rng, depth + 1))
+    else:
+        return rng.choice(UNPLACED)
+
+
+class DescribeRunOfPar:
+    @pytest.mark.parametrize(
+        ("first", "second"),
+        [
+            pytest.param(Counter(by=1), Witness(), id="counter, witness"),
+            pytest.param(Twice(), Twice(), id="twice, twice"),
+            pytest.param(
+                FirstDoubled(ns=(1, 2)), TimesPokesOnceTicked(), id="doubler, poked"
+            ),
+            pytest.param(
+                TimesPokesOnceTicked(), FirstDoubled(ns=(1,)), id="poked, doubler"
+            ),
+            pytest.param(
+                Par(Witness(), FirstDoubled(ns=(1,))),
+                TimesPokesOnceTicked(),
+                id="(witness, doubler), poked",
+            ),
+            pytest.param(
+                Twice(),
+                Par(TimesPokesOnceTicked(), Counter(by=2)),
+                id="twice, (poked, counter)",
+            ),
+        ],
+    )
+    def it_is_its_parts_runs_side_by_side(self, first: Part, second: Part):
+        rng = random.Random(46)
+        for _ in range(300):
+            events = [an_event(rng) for _ in range(rng.randrange(9))]
+
+            assert par_run(first, second, events) == side_by_side(
+                first, second, events
+            ), events

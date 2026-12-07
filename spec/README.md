@@ -458,9 +458,21 @@ The Python tests these, and proves none:
    whenever the one inside is; its function hands an event in no place to the
    inner machine as itself, an event in another place as none. What rests on
    performing commuting with placing, and not on the kernel: that each part is
-   given what its own subscriptions give, of the events in no place and those
-   in its place, and nothing that follows another part's causes. Tested, with
-   two askers and three nested, in [`python/ask_test.py`][ask-test].
+   given nothing that follows another part's causes. Tested, with two askers
+   and three nested, in [`python/ask_test.py`][ask-test].
+6. The run of a `Par` is its parts' runs side by side. At each event, the run
+   of `Par(a, b)` gives the outputs of `a`'s run stepped at its share of the
+   event, then those of `b`'s: a part's share of an event in no place is the
+   event, of one in its place the value placed, and of one in the other's
+   place nothing. Each output is what its call caused, in its part's place,
+   and both parts' latest subscriptions, placed, and views, paired. So a part
+   takes its turn in a `Par` as it would alone, and is given what its own
+   subscriptions give of the events in no place and those in its place. Stated
+   by the kernel session ([`tea-run.md`][tea-run]); unproven. Tested, outputs
+   equal as sequences, by `it_is_its_parts_runs_side_by_side` in
+   [`tea/par_test.py`][par-test]: lists of events up to two places deep, at
+   parts that cause, hold a subscription twice, take one up and drop one
+   within an event, and nest.
 
 [python]: ../python/README.md
 [ask]: ask/README.md
@@ -493,3 +505,4 @@ The Python tests these, and proves none:
 [traces-test]: ../python/traces_test.py
 [canvas-test]: ../python/canvas_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
+[tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md

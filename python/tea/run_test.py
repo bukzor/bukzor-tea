@@ -10,6 +10,7 @@ from .fixtures import (
     FirstDoubled,
     Poke,
     Tick,
+    TimesPokesOnceTicked,
     Tock,
     Twice,
     Witness,
@@ -45,38 +46,6 @@ class UntilPoked(Witness):
     @override
     def subscriptions(self, seen: Witnessed) -> Sequence[Subscription[WitnessMessage]]:
         return (Each(Poke),) if Poke() in seen else super().subscriptions(seen)
-
-
-type PokedMessage = Sample[Time, Tick] | Sample[Time, Poke] | Poke
-type PokedSeen = tuple[PokedMessage, ...]
-
-
-@dataclass(frozen=True)
-class TimesPokesOnceTicked(Machine[PokedSeen, PokedMessage, PokedSeen]):
-    """It holds each poke, and the time at each tick; from its first message to
-    its second poke, the time at each poke too. Its view is every message it
-    was given.
-    """
-
-    @override
-    def init(self) -> PokedSeen:
-        return ()
-
-    @override
-    def update(self, seen: PokedSeen, message: PokedMessage) -> Next[PokedSeen]:
-        return (*seen, message), ()
-
-    @override
-    def subscriptions(self, seen: PokedSeen) -> Sequence[Subscription[PokedMessage]]:
-        holds = (Sampled(Time, at=Tick), Each(Poke))
-        if seen and seen.count(Poke()) < 2:
-            return (*holds, Sampled(Time, at=Poke))
-        else:
-            return holds
-
-    @override
-    def view(self, seen: PokedSeen) -> PokedSeen:
-        return seen
 
 
 type Seen = tuple[object, ...]
