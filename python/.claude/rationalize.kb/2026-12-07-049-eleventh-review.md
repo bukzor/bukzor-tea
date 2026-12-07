@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -59,8 +59,78 @@ most 80 lines.
 
 ## Steps
 
+- [x] Read cold: CLAUDE.md, the plan, README, every `.py`, `spec/`, the
+      kernel's three notes, `measure/README.md`; 041 only, of the handoffs.
+- [x] Checks: pyright 0, ruff, format, 68 passed. The scorer on `tea/`.
+- [x] Probes in `trash/049/` (`.out` beside each; run from `python/` with
+      `PYTHONPATH=.`): quantifiers, each `assert`/`raise`, silent hosts.
+- [x] Laws against the kernel's notes; README against a newcomer; criteria.
+- [x] Final report.
+
 ## Decisions
+
+- As 041: worth a unit only if the fix changes behaviour and wants a test.
 
 ## Open Questions
 
+- Not a finding: a held source no module runs is silent (a world with no
+  `SyncPerformer(Read, ...)` of `Time` gives every `Sampled(Time, ...)`
+  nothing, and type-checks). Closing it needs each source module to name
+  its class: more mechanism, for the owner's "usable".
+
 ## Final report
+
+**Worth a unit (one small unit, both):**
+
+1. `host.py:18,189`, `pump.py:52`, `testing.py:52`: events are typed
+   `object`, so the likeliest non-value (an event class without
+   `frozen=True`) passes the checker and dies at `pump.py:58`. Typed
+   `Hashable` there, pyright refuses it and a list, passes a frozen
+   dataclass holding a list (the depth the assert keeps), and the package
+   stays at 0 errors, 67 tests passing (the refusal test counts the probe's
+   added line) (`typed/`, `typed.out`, `hashable.py`). By the owner's ruling, a poor-typing defect; and
+   `spec/README.md:14-15` ("The types cannot say so") is false in part.
+   Wants one line in `host_refused.py`.
+2. `host.py:189-198`: a give to a failed pump still asks the world's readers
+   and appends every event, then raises `Failed`: three gives after a
+   failure made 3 reads and queued 6 events (`runtime.out`). The docstring's
+   "all of them, or none" and the spec's "does nothing else" (`:261`) are
+   false of it. Check the failure before reading; a test.
+
+**By hand:**
+
+3. `spec/README.md:129` "an event in no place, as the world's are": the world
+   may give a placed event (vetoable 17); `First(Tick(1))` reaches only the
+   first part (`runtime.out`).
+4. `:533-534`, owed 5: `InPlace`'s route omits "an event in its place as the
+   value placed", the case `tea-run.md` corrected `tea-par.md` for omitting.
+5. `:16-17` "A program is given events ... meets nothing else", and
+   `machine.py:97-98` "the events it holds": it is given messages (the
+   canvas, `Sample`s). `:41-42` "one for every event": every event but a
+   reading.
+6. `README.md`: nothing says how to run a program. A newcomer with it and
+   `ask.py` must find `testing.run` and `ASKER_PERFORMER` alone; one line.
+
+**Asserts and raises:** `pump.py:58` kind 1 at depth, kind 2 at the surface
+(1); names the event. `host.py:205` kind 1; names the readings. `trace.py:31,33`,
+`wire.py:65,81,84` kind 1 on a record or trace; each names only the value
+(`AssertionError(1.5)` for a float, `wire_float.out`), which with the
+spec's list suffices. `wire.py:44,80` name the class. `pump.py:72` is the rule.
+041's checker gap is closed: every host missing `Hold` or `Show`, inferred or
+not, is refused (`gap.py`). Other quantifiers held (empty give, script and
+holds; `Par(a, a)`; a subscription or performer twice; gives during a
+drain; a performer of a place class performs nothing, not plausible).
+
+**Laws:** 1, 4, 5, 6 match the kernel's notes in substance, the thinning's
+"`X` at any depth" carried by the spec's definition of an event of a source;
+4 and 5 cite scratch checks outside the build, as the notes say. Criteria 1-5
+hold in the code; nothing found that no criterion needs.
+
+**Scorer:** `Pump.__init__` 28, `Host.__init__` 19, `trace.replay` 18. The
+first two score attribute writes and annotated names, not cases; a reader
+holds neither as hard. `replay` is fair. What is hard is `Run.step` (9: the
+drop rule, `held` rebound per call) and `Performer`'s placing recursion with
+`_performer` (10, 4); nothing plainer found. `host_refused.refused` is scored
+as a part: `design-scorer`'s note, not this plan's.
+
+**Verdict:** not done, by one small unit (1 and 2); the rest is wording.
