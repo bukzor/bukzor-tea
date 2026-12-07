@@ -24,13 +24,16 @@ The checks:
 A **part** is a function or method (rung 1). A class is the sum of its
 methods. Module-level and class-level code outside a function is no part yet.
 
-**Test code is no part**: a test (`*_test.py`, `test_*.py`), test support by
-name (`testing.py`, `fixtures.py`, `conftest.py`), and any module that imports
-test code, since shipped code never does. It is not the design a reader of the
+**Test code is no part**: a test (`*_test.py`, `test_*.py`), and test
+support by its name (`testing.py`, `fixtures.py`, `conftest.py`), as a module
+or a namespace holding it (`testing/*`). It is not the design a reader of the
 package resolves, and scoring it made a fixture moved out of a test file read
-as added weight (units 043-046 of `python/`: +100 counted, +51 without it). A
-module only tests import is kept: `trace` and `wire` are features nothing else
-uses yet.
+as added weight (units 043-046 of `python/`). Only names decide: a module is
+never judged test code by what it imports.
+
+> [!@bukzor] 2026-12-07, on test support by name: "also should include all
+> submodules of a `testing` namespace"; on judging by imports: "This is bad:
+> dwim, failsoft".
 
 A part is scored by what it names **directly**, never transitively. A reader
 of `a` who meets a call to `b` must resolve `b`'s interface, not `b`'s body:

@@ -19,8 +19,9 @@ status: open
 > - [ ] For the owner: pair 022 (`measure/scorer/pairs.tsv`) is ranked the
 >       other way; its words judge the formalism. Simpler, or not a pair?
 > - [x] Test support inside the package (`tea/testing.py`, `tea/fixtures.py`)
->       is excluded with the tests: decided by `design-scorer` at the
->       coordinator's direction (2026-12-07), the rule in the model.
+>       is excluded with the tests, by name only: decided at the
+>       coordinator's direction, amended by the owner (2026-12-07), the rule
+>       and their words in the model.
 > - [ ] A defect: a nested function's cases count nowhere (a closure with a
 >       three-way branch adds 0), so a part can hide cases in one. Score each
 >       nested function's paths into its enclosing part, by the properties.

@@ -31,37 +31,23 @@ class DescribeReadDirectory:
 
 class DescribeIsTestCode:
     def it_takes_tests_and_test_support_by_name(self) -> None:
-        sources = {
-            "a.py": "",
-            "a_test.py": "",
-            "test_b.py": "",
-            "testing.py": "",
-            "fixtures.py": "",
-            "sub/conftest.py": "",
-        }
-        assert is_test_code("pkg", sources) == set(sources) - {"a.py"}
-
-    def it_takes_a_module_that_imports_test_code(self) -> None:
-        sources = {
-            "a.py": "from .b import x",
-            "b.py": "",
-            "refused.py": "from pkg.a_test import y",
-            "uses.py": "from . import refused",
-            "sub/__init__.py": "from .. import testing",
-            "a_test.py": "from .a import x",
-            "testing.py": "from .b import x",
-        }
-        assert is_test_code("pkg", sources) == {
+        test = [
             "a_test.py",
+            "test_b.py",
             "testing.py",
-            "refused.py",
-            "uses.py",
-            "sub/__init__.py",
-        }
+            "fixtures.py",
+            "sub/conftest.py",
+        ]
+        assert all(map(is_test_code, test)), test
+        assert not is_test_code("a.py")
 
-    def it_keeps_a_module_only_tests_import(self) -> None:
-        sources = {"trace.py": "", "trace_test.py": "from .trace import t"}
-        assert is_test_code("pkg", sources) == {"trace_test.py"}
+    def it_takes_a_test_support_namespace_whole(self) -> None:
+        assert is_test_code("testing/__init__.py")
+        assert is_test_code("testing/worlds/host.py")
+        assert not is_test_code("host/world.py")
+
+    def it_reads_no_imports(self) -> None:
+        assert not is_test_code("host_refused.py")
 
 
 class DescribeReadTree:
