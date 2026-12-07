@@ -1,0 +1,84 @@
+---
+managed-by: Skill(llm-subtask)
+status: not-started
+---
+
+# Composition is an operation
+
+**Priority:** after the plan's open units (033, 034); before the handoff to the formalization, which would otherwise formalize composition by hand
+**Complexity:** a probe, then a ruling, then several units across the Python, the spec and the Lean
+**Context:** the owner, 2026-12-07, of the findings in
+`../postbox/from/python-formalized-for-tea/001-principles-of-the-prior-art.md`:
+"make composition of tea machines an operation with a congruence law", and
+"the two-asker probe before any composition operator is designed". Filed by
+the session `python-formalized-for-tea`; the wording below is its own.
+
+## Problem Statement
+
+Every rigorous system in the prior art makes composition an operation: putting
+two programs together gives the same kind of thing, and replacing a part with
+an equivalent one provably gives an equivalent whole. The kernel has this
+(`seq`, `par`, `loopD`, each with a congruence). Tea machines do not: they
+"compose by hand", so there is no operation a law could be stated of.
+
+## Current Situation
+
+`python/canvas.py` is the one composite: `Canvas` holds a clock and a help in
+fields, lists their subscriptions in its own, and routes each message by its
+value. Nothing checks that a parent hands a part what the part's
+subscriptions give.
+
+One principle of ours may stand in the way: an event is an instance of its own
+class, with no mapper, and a message is given by value. So two instances of
+one part that both cause `Double` are both given every `Doubled`, and cannot
+tell their own apart unless the cause carries a name that its performer
+echoes. Unprobed. The canvas does not show it: its clock causes nothing, and
+it holds one of each part.
+
+## Proposed Solution
+
+Not designed, by the owner's word: the probe first.
+
+How the prior art tells one instance from another, as a range of options for
+the step after the probe:
+
+- Elm: a mapper on the way out and in (`Cmd.map`, `Sub.map`), which the
+  owner's rulings have so far declined.
+- The BEAM: an address per instance, which the sender names.
+- Lustre: wires; an instance is where it is connected, and has no name.
+- Algebraic effects: the handler nearest the instance answers it.
+- Cycle.js: `isolate`, which scopes a component's sources and sinks by a
+  name the runtime adds and strips.
+
+## Implementation Steps
+
+- [ ] The two-asker probe, in `trash/`: a parent that holds two `Asker`s, run
+      on the host with the doubler. Say what each is given, and what the least
+      change is that lets each be given only its own results.
+  - [ ] The same for two parts that hold the same subscription and cause
+        nothing (two clocks), where by-value giving may be all that is wanted.
+- [ ] Take the probe to the owner with the cost and benefit of "an event is
+      its own class, with no mapper": kept, dropped, or moved to another level
+      (the owner, 2026-12-07: "consider cost/benefit of dropping or pushing to
+      a deeper/higher level of abstraction").
+- [ ] Design the operation, from the ruling. It is given tea machines and
+      gives a tea machine.
+- [ ] Rewrite `Canvas` with it; the traces of the canvas do not change.
+- [ ] State the congruence for the formalization: a composite of parts each
+      equivalent to another's, with equal first subscriptions and view, is
+      equivalent to that other composite. Add it to
+      `2026-12-06-000-The-formalization-follows-the-Python.md`.
+
+## Open Questions
+
+- Whether one operation is enough, or the kernel's three each have a tea
+  form.
+- Whether composing by hand stays allowed beside the operation.
+
+## Success Criteria
+
+- [ ] A part can be replaced by an equivalent part with no change to its
+      parent's code or traces, and the spec says so as a law.
+- [ ] Two instances of one part run in one parent, each given its own.
+
+## Notes

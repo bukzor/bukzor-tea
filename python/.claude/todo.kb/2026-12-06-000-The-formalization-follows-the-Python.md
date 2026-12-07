@@ -193,6 +193,12 @@ Not committed; for the formalization to take or leave.
       output of the machine). The Python keeps two methods, because they read
       better in a program. (The coordinator's idea, 2026-12-06; the owner:
       "add it as an idea to the formalization todo list".)
+- [ ] From the prior art (the session `python-formalized-for-tea`,
+      2026-12-07;
+      `../postbox/from/python-formalized-for-tea/001-principles-of-the-prior-art.md`):
+      what a host is assumed to do, stated formally beside the machine, as
+      every rigorous system states its environment; and the options of
+      `../todo.md`, "Later", not built, each expressible above the machine.
 
 ## Open Questions
 
