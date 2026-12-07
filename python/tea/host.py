@@ -11,8 +11,8 @@ from itertools import chain
 from typing import Never, Protocol, final
 
 from .changes import Hold, Show
-from .machine import Machine
-from .par import Anywhere, Placed
+from .machine import Machine, Placed, refuse_unless_class_of_events
+from .par import Anywhere
 from .pump import Pump
 
 type Give = Callable[[Hashable], None]
@@ -61,6 +61,8 @@ class Performer[Cause]:
     """
 
     def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
+        refuse_unless_class_of_events(cause)
+
         def performing(caused: object, give: Give) -> None:
             if isinstance(caused, Placed):
                 place = type(caused)

@@ -26,9 +26,11 @@ A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). An event of a source is an instance of it, in no
 place or in places at any depth ([composition](#composition)):
 `First(Doubled(5, 10))` is an event of `Doubled`. So no event is of a place
-class, and a source is never one: `Each(First)` gives at `First(Doubled(5, 10))`,
-an event of none of its sources
-(`it_is_never_a_place_class_as_each_of_one_gives_at_an_event_of_none` in
+class. Where a class of events is named, as a source or as a performer's
+class, a place class is refused as it is named, and so is a subscripted
+generic (`Result[int]`), which `isinstance` refuses: the type `type[...]` says
+neither (`refuse_unless_class_of_events`, tested by
+`it_refuses_a_class_of_no_events_naming_it` in
 [`tea/machine_test.py`][machine-test]). Every host gives `Started`
 ([`tea/host.py`][host]) once, before any other event but the readings it gives
 just before it, as before every event. The world's clock is a source like
@@ -161,7 +163,10 @@ host's author writes nothing for places, and the type of a performer says what
 it performs: a `Performer[C]` performs `Anywhere[C]`, `C` in places at any
 depth. The checker compares that with what a program causes
 ([the host](#the-host)), so it refuses a host that leaves a part's cause
-unperformed. Another binding's host keeps the same rule. Of the world's
+unperformed; a performer of a place class, which it would take for one of a
+part's causes, is refused as it is made
+(`it_refuses_a_place_class_as_it_performs_in_any_place` in
+[`tea/host_test.py`][host-test]). Another binding's host keeps the same rule. Of the world's
 performer something else is asked: its readings are in no place, as reading
 lazily needs ([what the formalization is owed](#what-the-formalization-is-owed),
 1). The host asserts it of each reading (`it_refuses_a_reading_in_a_place` in

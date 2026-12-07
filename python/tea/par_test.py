@@ -19,8 +19,8 @@ from .fixtures import (
 )
 from .host import Started
 from .loop import Output
-from .machine import Each, Machine, Source, Subscription
-from .par import First, InPlace, Par, Placed, Second
+from .machine import Each, Machine, Placed, Source, Subscription
+from .par import First, InPlace, Par, Second
 from .run import begin
 from .sampling import Sample, Sampled
 from .testing import gives

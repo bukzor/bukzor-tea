@@ -1,3 +1,8 @@
+import re
+
+import pytest
+
+from .changes import Show
 from .fixtures import Poke, Tick
 from .machine import Each
 from .par import First
@@ -10,8 +15,7 @@ class DescribeEach:
 
         assert gives(each, events) == [Tick(1), Tick(2)]
 
-
-class DescribeSource:
-    def it_is_never_a_place_class_as_each_of_one_gives_at_an_event_of_none(self):
-        # Places are looked through, so no event is of `First`.
-        assert gives(Each[First[Tick]](First), [First(Tick(1))]) == [First(Tick(1))]
+    @pytest.mark.parametrize("form", [First, Show[int]], ids=["place", "generic"])
+    def it_refuses_a_class_of_no_events_naming_it(self, form: type[object]):
+        with pytest.raises(AssertionError, match=re.escape(repr(form))):
+            _ = Each(form)

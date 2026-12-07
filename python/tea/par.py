@@ -8,20 +8,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Generic, TypeVar, override
 
-from .machine import Machine, Mealy, Next, Source, Subscription
+from .machine import Machine, Mealy, Next, Placed, Source, Subscription
 
 Value = TypeVar("Value", covariant=True)
 """What a place holds. Declared, not inferred: pyright infers a dataclass's own
 parameter invariant from Python 3.13 on, counting `__replace__`'s, and then a
 message placed by hand has to name its type.
 """
-
-
-@dataclass(frozen=True)
-class Placed:
-    """`value`, in a part's place."""
-
-    value: object
 
 
 @dataclass(frozen=True)

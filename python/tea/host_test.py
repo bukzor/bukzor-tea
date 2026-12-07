@@ -154,6 +154,10 @@ class DescribePerformer:
         # Each doubled is given in the first cause's place.
         assert world.shown[-1] == ((Doubled(5, 10), Doubled(7, 14)), ())
 
+    def it_refuses_a_place_class_as_it_performs_in_any_place(self):
+        with pytest.raises(AssertionError, match="First"):
+            _ = Performer[First[Double]](First, lambda _caused, _give: None)
+
 
 class DescribeHost:
     def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):

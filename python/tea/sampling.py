@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import override
 
-from .machine import Mealy, Source, Subscription
+from .machine import Mealy, Source, Subscription, refuse_unless_class_of_events
 
 
 @dataclass(frozen=True)
@@ -34,6 +34,10 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
 
     source: type[Reading]
     at: type[At]
+
+    def __post_init__(self) -> None:
+        refuse_unless_class_of_events(self.source)
+        refuse_unless_class_of_events(self.at)
 
     @property
     @override

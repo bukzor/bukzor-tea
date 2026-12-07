@@ -4,23 +4,43 @@ A tea machine, `Machine`, is the one shape of a program and of its stateful
 parts: `spec/README.md`, "A program". A mealy machine, `Mealy`, is what a
 subscription is: a state and a step, with no view and no subscriptions.
 
-An event is a value, of a frozen dataclass. A program holds subscriptions; a
-subscription names sources; a source names nothing.
+An event is a value, of a frozen dataclass, in no place or in a part's
+(`Placed`). A program holds subscriptions; a subscription names sources; a
+source names nothing.
 """
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Never, Protocol, override
+from typing import Never, Protocol, get_origin, override
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `update` gives: the next state, and the events it causes."""
 
 type Source = type[object]
-"""A class of events a host can give, never a place class. An event of a source
-is an instance of it, in no place or in places at any depth (`par.py`): so no
-event is of a place class, and `Each(First)`, which gives at `First(Tick(1))`,
-would give at an event of none of its sources.
+"""A class of events a host can give (`refuse_unless_class_of_events`). An event
+of a source is an instance of it, in no place or in places at any depth.
 """
+
+
+@dataclass(frozen=True)
+class Placed:
+    """`value`, in a part's place: `First` or `Second`, in `par.py`."""
+
+    value: object
+
+
+def refuse_unless_class_of_events(form: object) -> None:
+    """Assert what the type `type[...]` cannot say of a class named as a source
+    or as a cause's class: that the run can test an event for it. So it is no
+    subscripted generic, which `isinstance` refuses; and no place class, as
+    places are looked through and no event is of one.
+    """
+    assert get_origin(form) is None and not (
+        isinstance(form, type) and issubclass(form, Placed)
+    ), (
+        f"{form!r} is no class of events: name the class itself (`Result`, not "
+        "`Result[int]`), and never a place class (`First`): name what is placed"
+    )
 
 
 def is_value(value: object) -> bool:
@@ -70,6 +90,9 @@ class Each[Message](Subscription[Message]):
     """Each event of the class `source`: the identity over that source."""
 
     source: type[Message]
+
+    def __post_init__(self) -> None:
+        refuse_unless_class_of_events(self.source)
 
     @property
     @override

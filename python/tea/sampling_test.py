@@ -71,6 +71,10 @@ class DescribeSampled:
             Sample(time(150), Tick(8)),
         ]
 
+    def it_refuses_a_place_class_taken_at(self):
+        with pytest.raises(AssertionError, match="First"):
+            _ = Sampled[Time, First[Tick]](Time, at=First)
+
     def it_gives_the_same_at_a_stream_as_at_each_thinning_of_it(self):
         for stream in chain.from_iterable(host_streams(n) for n in range(1, 5)):
             for source, at in product(DENSE, TAKEN_AT):
