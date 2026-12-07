@@ -191,10 +191,12 @@ class Host[State, Message, View, Caused]:
     def give(self, *events: Hashable) -> None:
         """Give the pump `events`, in order, each just after the readings the
         world's sync modules of `Read` return, and have it drain: all of them,
-        or none, if a reader raises or the pump refuses one. Every event but a
-        reading passes here: the world's, each module's, whenever it gives, and
-        `Started`.
+        or none, if a reader raises or the pump refuses one. Once the pump has
+        failed, it does nothing but raise `Failed`: it reads nothing. Every
+        event but a reading passes here: the world's, each module's, whenever
+        it gives, and `Started`.
         """
+        self.pump.refuse_if_failed()
         with_readings = [(*self.read(), event) for event in events]
         self.pump.append(*chain.from_iterable(with_readings))
         self.pump.drain()

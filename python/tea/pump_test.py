@@ -17,7 +17,7 @@ from .fixtures import (
     Tick,
     time,
 )
-from .host import NOBODY, Give, Host, Performer, Started
+from .host import NOBODY, Give, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Machine, Next, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Failed
@@ -317,6 +317,25 @@ class DescribePump:
 
         assert later.value.__cause__ is first.value
         assert world.shown == [0, 1]
+
+    def it_has_its_host_read_and_queue_nothing_once_it_has_failed(self):
+        world, reads = World[int](), list[Read]()
+
+        def read(read: Read) -> Sequence[Time]:
+            reads.append(read)
+            return ()
+
+        screen = Performer[Show[int]](Show, FlakyScreen().show)
+        reader = SyncPerformer(Read, read)
+        host = Host(Counter(by=1), NOBODY, world.performer + screen + reader)
+        with pytest.raises(RuntimeError, match="the screen failed once"):
+            host.give(Tick(1))
+        reads.clear()
+
+        with pytest.raises(Failed):
+            host.give(Tick(2), Tick(3))
+
+        assert (reads, list(host.pump.queue)) == ([], [])
 
     @pytest.mark.parametrize(
         ("samples", "error", "messages", "performed"),

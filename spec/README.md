@@ -266,8 +266,10 @@ drain, and the pump does nothing else: it stops no source, keeps its queue, and
 gives the program nothing of it; what a failure calls for is the business of
 whoever owns the host, done with events and performers as they are. From then
 on the pump takes nothing, and says so: every later drain raises `Failed`,
-whose cause is the first error. Tested by
-`it_takes_nothing_once_a_drain_has_raised_and_says_so` in
+whose cause is the first error. Its host's every later give raises it too,
+before it reads or appends anything. Tested by
+`it_takes_nothing_once_a_drain_has_raised_and_says_so` and
+`it_has_its_host_read_and_queue_nothing_once_it_has_failed` in
 [`tea/pump_test.py`][pump-test].
 
 Of each kind of error:

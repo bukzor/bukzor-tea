@@ -72,8 +72,7 @@ class Pump[State, Message, View, Caused = Never]:
         The run stays where its last step that returned left it, at a whole
         event.
         """
-        if self.failure is not None:
-            raise Failed() from self.failure
+        self.refuse_if_failed()
         if self.draining:
             return
         self.draining = True
@@ -85,6 +84,13 @@ class Pump[State, Message, View, Caused = Never]:
             self.failure = error
             raise
         self.draining = False
+
+    def refuse_if_failed(self) -> None:
+        """Once a drain has raised, raise `Failed` from what it raised: a failed
+        pump takes nothing more, and says so.
+        """
+        if self.failure is not None:
+            raise Failed() from self.failure
 
     def take(self, event: Hashable) -> None:
         """Step the run at `event` (rules 2 and 5, in `run.py`), and perform
