@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -65,8 +65,62 @@ most 90 lines.
 
 ## Steps
 
+- [x] Read cold; checks: pyright 0, ruff, format, 78 passed. Scorer:
+      `trash/054/score-*.out`. Probes: `trash/054/*.py`, each `*.out` beside,
+      checked by `pyrightconfig.json` there. Then 053's table, after findings.
+
 ## Decisions
+
+- As 041: worth a unit only if a fix changes behaviour and wants a test.
+- The newcomer's slips were made writing from the two files, not invented.
 
 ## Open Questions
 
+- Finding 1's remedy (a type, or the claim narrowed): the coordinator's.
+
 ## Final report
+
+**Worth a unit (one, small):**
+
+1. `host.py:161`, `spec/README.md:175-179,356-361`, criterion 4 are false:
+   `Host(Counter(), Performer(Fetched, lambda _f, _g: None), world)` checks,
+   as pyright solves the inline call against `Performs[Fetch]` to
+   `Performer[Fetch | ... | Fetched]` (`type[Fetched]` fits any wider `C`).
+   So with a module taking `object`, as `traces.notes`. `Fetch` is silently
+   unperformed; the counter shows `[0]` (`widened.py`). Named first, or in a
+   sum, it is refused (`m1.py`, `widened_asker.py`). The typing's, not
+   pyright's.
+2. With it: a subscription that gives a list makes `Run.step`, stated total,
+   raise `TypeError` (`run.py:39`, `spot_message.py`), a defect by
+   `spec/README.md:301`. 053 had it (row 10), left as "stated"; I read that
+   after.
+
+**Spot-check:** 053 holds on sources (`spot.py`). It missed 1, trying each
+constructor alone: trust it on what a parameter admits, not on inference.
+
+**Usable:** `counter.py`, 56 lines, 14 ceremony (imports, 4 `@override`, a
+no-op `hold`, `Performer[Show[View]]`). Opened `tea/host.py` for
+`Performer(cause, perform)` and the generic `Show`. Met: a non-frozen result
+(pyright's `__hash__` message, near enough); `Performer(Show, show)`
+"partially unknown", which does not send to the fix; a result not held,
+silent `[0]`. Two side by side (`pair.py`): right first time, no change.
+
+**By hand:**
+
+- `python/README.md`: a host of `Performer`s, the world's `Hold` included,
+  in three lines; and that a result reaches a program only if it holds it.
+- `pump.py:62`, `host.py:215`: say why, as `loop.py`'s message does.
+- `Host.give`: one thread (`spec/README.md:244`), where a host's author reads.
+- `Machine`'s docstring (`machine.py:140-143`): state a hand-written parent's
+  two duties (`spec/README.md:199-202`) as duties nothing checks.
+- `is_value` and `loop.py:29` answer "a value?" twice: fold the `__eq__`
+  clause in.
+- Owed 4: like 5, it needs that nothing (a subscription's machine included)
+  tells apart what `==` holds equal.
+- The scorer counts `host_refused.py`, a fixture, as design (+10).
+
+**Simple, rigorous:** +97 since `34c6fe3`: `Par` +37, run cut +13, refusals
++17, performers +21, fixture +10, each for a criterion or a named test. Owed
+1-6 match the kernel's four notes.
+
+**Verdict:** not done, by one small unit (1, with 2); the rest by hand.
