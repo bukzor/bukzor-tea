@@ -119,9 +119,9 @@ looked at the whole.
       program that does something at the start subscribes to a `Started`
       event; `tea.UNSTARTED` goes. The owner agrees it differs from the
       `start` they rejected.
-- [ ] [024](rationalize.kb/2026-12-06-024-a-host-is-made-of-modules-of-one-kind.md):
-      a host is made of modules of one kind, and knows no program. The owner's
-      sub-goal; the design is the coordinator's, unruled. Waits for 028.
+- [ ] [024](rationalize.kb/2026-12-06-024-the-host-knows-no-program.md): the
+      host knows no program. The owner's sub-goal: the natural kinds of host
+      module found from first principles, then minimized. Waits for 028.
 - [x] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
       rewritten to state the design the Python now holds, traces regenerated.
       By the owner's word this session writes `spec/` for it.
@@ -189,6 +189,10 @@ Sensatim, except where quoted.
   properties: the two halves of sampling.py are unlike each other." "remove
   items from te4a.py that are only "exerntally" used by tests -- any such
   tests should "move in" as sibling files, x.py tested by x_test.py"
+- On the host's modules, of a brief that named "the one kind": "this phrase
+  makes me nervous. I'd rather that you/they determine the natural number of
+  module-kinds from first principles, then work to minimize them. The *ideal*
+  number is zero, although i can't imagine how that could happen."
 
 ## For the owner
 
