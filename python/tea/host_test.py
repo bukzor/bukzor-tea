@@ -1,9 +1,10 @@
+import re
 import shutil
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import override
+from typing import cast, override
 
 import pytest
 
@@ -151,6 +152,14 @@ class DescribeHost:
         assert checked.stdout.count('Type "Double" is not assignable') == 2, (
             checked.stdout
         )
+
+    def it_fails_naming_a_cause_no_module_performs(self):
+        def holds(_hold: Hold, _give: Give) -> None: ...
+
+        unchecked = cast("Performer[Double]", Performer(Hold, holds))
+
+        with pytest.raises(AssertionError, match=re.escape(repr(Double(4)))):
+            unchecked.perform(Double(4), lambda _: None)
 
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))

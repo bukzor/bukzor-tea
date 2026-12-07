@@ -15,8 +15,8 @@ from .pump import Hold, Pump, Show
 type Give = Callable[[object], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
 
-type Performing = Callable[[object, Give], None]
-"""A module performs what is of its class, and nothing else."""
+type Performing = Callable[[object, Give], bool]
+"""A module performs what is of its class, and nothing else: whether it did."""
 
 type Asking = Callable[[object], Sequence[object]]
 """A sync module returns what follows of what is of its class, and nothing of
@@ -54,9 +54,11 @@ class Performer[Cause]:
     """
 
     def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
-        def performing(caused: object, give: Give) -> None:
+        def performing(caused: object, give: Give) -> bool:
             if isinstance(caused, cause):
                 perform(caused, give)
+                return True
+            return False
 
         self.modules: Sequence[Performing] = (performing,)
         self.sync_modules: Sequence[Asking] = ()
@@ -67,9 +69,11 @@ class Performer[Cause]:
         )
 
     def perform(self, caused: Cause, give: Give) -> None:
-        """Perform `caused` by each module of a class it is of, in order."""
-        for performing in self.modules:
-            performing(caused, give)
+        """Perform `caused` by each module of a class it is of, in order. That
+        there is one, the checker cannot yet be relied on to see (`Host`).
+        """
+        performed = [performing(caused, give) for performing in self.modules]
+        assert any(performed), f"no module performs {caused!r}"
 
     def ask(self, caused: object) -> list[object]:
         """What each sync module of a class `caused` is of returns, in order."""
@@ -120,7 +124,8 @@ class Host[State, Message, View, Caused]:
     program causes. One that performs those but not `Hold` or `Show`, pyright
     lets pass wherever it infers the host's types, as at `Host(program, ...)`:
     a fault of its inference, as it refuses the same performer assigned to the
-    type it infers. A cause no module performs is performed by none.
+    type it infers. So a cause no module performs is an error that names the
+    cause, when it is caused.
 
     It gives the pump `Started` first, and whatever the world and its modules
     give, all of it: the pump judges each at its turn.

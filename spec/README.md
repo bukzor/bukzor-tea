@@ -206,7 +206,8 @@ whose performer does not perform each class of cause its program causes
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
 [`tea/host_test.py`][host-test]). Pyright lets a host pass that performs those
 but not `Hold` or `Show`, where it infers the host's types: a fault of its
-inference. A cause no module performs is performed by none.
+inference. So a cause no module performs is still an error when it is caused,
+and names the cause: an assertion that goes when the checker can be relied on.
 
 Every event but a reading passes the host's `give`: the world's, each
 module's, whenever it gives, and `Started`, which it gives first. Just before
