@@ -11,9 +11,8 @@ from pathlib import Path
 import ask
 import canvas
 from tea import browser, tea
-from tea.host import Performer
+from tea.host import Give, Performer
 from tea.monitor import Monitor, Record, monitoring
-from tea.pump import Give
 from tea.testing import Script, run
 from tea.trace import Divergence, as_json, replay
 from tea.wire import Vocabulary, vocabulary

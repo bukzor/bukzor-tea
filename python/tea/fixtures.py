@@ -5,9 +5,8 @@ from dataclasses import dataclass
 from typing import override
 
 from .clock import Instant, Time
-from .host import Performer
+from .host import Give, Performer
 from .machine import Each, Machine, Next, Subscription
-from .pump import Give
 from .sampling import Sample, Sampled
 
 

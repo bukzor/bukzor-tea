@@ -11,9 +11,6 @@ from typing import Never, final
 from .loop import Output, step
 from .machine import Machine, Mealy, Subscription
 
-type Give = Callable[[object], None]
-"""A module gives an event: the pump is given it, behind what is queued."""
-
 
 @dataclass(frozen=True)
 class Hold:
@@ -39,8 +36,8 @@ class Pump[State, Message, View, Caused = Never]:
     the level-output it names changes.
 
     A pump wires no source of events itself: a `Hold` starts and stops the
-    sources the program's subscriptions name, and a source appends what it
-    gives. The host calls `drain`.
+    sources the program's subscriptions name, and its host appends what they
+    give. The host calls `drain`.
 
     Made, it holds the program's first state, and has caused `Hold` and `Show`
     of it: so its host knows what the program holds before it gives any event.
@@ -49,7 +46,7 @@ class Pump[State, Message, View, Caused = Never]:
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        perform: Callable[[Caused | Hold | Show[View], Give], None],
+        perform: Callable[[Caused | Hold | Show[View]], None],
     ):
         self.program = program
         self.perform = perform
@@ -61,8 +58,8 @@ class Pump[State, Message, View, Caused = Never]:
         self.machines: Mapping[Subscription[Message], Mealy[Message]] = {
             s: s for s in self.last_applied.subscriptions
         }
-        perform(Hold(tuple(dict.fromkeys(self.machines))), self.append)
-        perform(Show(self.last_applied.view), self.append)
+        perform(Hold(tuple(dict.fromkeys(self.machines))))
+        perform(Show(self.last_applied.view))
 
     def append(self, event: object) -> None:
         """1. Whatever happens is appended to the queue. This never calls `step`."""
@@ -88,13 +85,12 @@ class Pump[State, Message, View, Caused = Never]:
                 continue  # dropped: each subscription that gave it was dropped
             self.state, output = step(self.program, self.state, message)
 
-            # 3. Cause `Hold` or `Show` of each level-output that changed, before
-            # what the call caused: so a source it took up runs by then.
+            # 3. Cause `Hold` or `Show` of each level-output that changed.
             self.apply(output)
 
             # 4. Perform what the call caused, in order, each once.
             for caused in output.caused:
-                self.perform(caused, self.append)
+                self.perform(caused)
 
         # 5. Keep the machine of each subscription still held; start the
         # machine of each newly held at its first state.
@@ -106,7 +102,7 @@ class Pump[State, Message, View, Caused = Never]:
     def apply(self, output: Output[Message, View, Caused]) -> None:
         last = self.last_applied
         if set(last.subscriptions) != set(output.subscriptions):
-            self.perform(Hold(tuple(dict.fromkeys(output.subscriptions))), self.append)
+            self.perform(Hold(tuple(dict.fromkeys(output.subscriptions))))
         if last.view != output.view:
-            self.perform(Show(output.view), self.append)
+            self.perform(Show(output.view))
         self.last_applied = output

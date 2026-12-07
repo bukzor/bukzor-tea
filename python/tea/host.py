@@ -1,28 +1,39 @@
 """A host, generic: a pump, the world's events, and modules, each a performer.
-And what every host gives: the program's start.
+And what every host gives, the program's start; and what it causes before
+every event, a read of the dense sources.
 
 Each arena's host gives its own events beside these (`browser.py`).
 """
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import final
 
 from .machine import Machine
-from .pump import Give, Pump
+from .pump import Pump
+
+type Give = Callable[[object], None]
+"""A module gives an event: the host gives it to the pump, behind what is queued."""
 
 
 @dataclass(frozen=True)
 class Started:
-    """The program started. Its host gives it once, before every other event but
-    what is given as the program's first subscriptions are held.
+    """The program started. Its host gives it once, before any other event but
+    the readings it gives just before it, as before every event.
     """
 
 
-@final
+@dataclass(frozen=True)
+class Read:
+    """That each dense source be read: its performer, a `SyncPerformer`, returns
+    the present reading of each, an event of that source. The event they are
+    read for waits on them.
+    """
+
+
 class Performer:
     """A host module: it performs each cause of the class `cause`, and gives
-    what follows as events.
+    what follows as events, whenever it follows.
     """
 
     def __init__[Cause](
@@ -37,10 +48,31 @@ class Performer:
 
 
 @final
+class SyncPerformer(Performer):
+    """A performer whose events follow at once: performing a cause, it returns
+    them, so it has given them before it returns.
+    """
+
+    def __init__[Cause](
+        self, cause: type[Cause], gives: Callable[[Cause], Sequence[object]]
+    ):
+        def giving(caused: object) -> Sequence[object]:
+            assert isinstance(caused, cause), (cause, caused)
+            return gives(caused)
+
+        def performing(caused: Cause, give: Give) -> None:
+            for event in gives(caused):
+                give(event)
+
+        super().__init__(cause, performing)
+        self.gives: Callable[[object], Sequence[object]] = giving
+
+
+@final
 class Host[State, Message, View, Caused]:
     """A pump, and a performer of each class of cause: of what the program
-    causes, and of what the pump causes, `Hold` and `Show`. It knows no
-    program.
+    causes; of what the pump causes, `Hold` and `Show`; and of `Read`, which
+    it causes before every event, a sync performer. It knows no program.
 
     It gives the pump `Started` first, and whatever the world and its
     performers give, all of it: the pump judges each at its turn.
@@ -51,21 +83,33 @@ class Host[State, Message, View, Caused]:
         program: Machine[State, Message, View, Caused],
         performers: Iterable[Performer],
     ):
+        performers = tuple(performers)
         self.performers: dict[type[object], Performer] = {
             p.cause: p for p in performers
         }
-        self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
+        self.sync_performers: dict[type[object], SyncPerformer] = {
+            p.cause: p for p in performers if isinstance(p, SyncPerformer)
+        }
+        self.pump: Pump[State, Message, View, Caused] = Pump(
+            program, lambda caused: self.perform(caused, self.give)
+        )
         self.give(Started())
+        self.pump.drain()
 
     def perform(self, caused: object, give: Give) -> None:
         """Perform `caused` by the performer of the first class it is of, in its
-        class's method resolution order, that has one.
+        class's method resolution order, that has one. It gives what follows by
+        `give`.
         """
         cause = next(c for c in type(caused).__mro__ if c in self.performers)
         self.performers[cause].perform(caused, give)
 
     def give(self, *events: object) -> None:
-        """The world gives `events`, together; then the pump drains."""
+        """Give the pump `events`, in order, each just after the readings its
+        `Read` returns. Every event but a reading passes here: the world's,
+        each performer's, and `Started`.
+        """
         for event in events:
+            for reading in self.sync_performers[Read].gives(Read()):
+                self.pump.append(reading)
             self.pump.append(event)
-        self.pump.drain()

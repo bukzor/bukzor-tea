@@ -287,6 +287,33 @@ class TimeAtTickFromAReading(Machine[Seen, ReadingMessage, Seen]):
         return seen
 
 
+type EveryMessage = Time | Started | Poke | Doubled
+
+
+@dataclass(frozen=True)
+class DoublesAtPoke(Machine[Seen, EveryMessage, Seen, Double]):
+    """It holds each reading of the time, the start, each poke and each doubled.
+    At a poke it causes one to be doubled. Its view is every message it was
+    given.
+    """
+
+    @override
+    def init(self) -> Seen:
+        return ()
+
+    @override
+    def update(self, seen: Seen, message: EveryMessage) -> Next[Seen, Double]:
+        return (*seen, message), (Double(1),) if isinstance(message, Poke) else ()
+
+    @override
+    def subscriptions(self, seen: Seen) -> Sequence[Each[EveryMessage]]:
+        return (Each(Time), Each(Started), Each(Poke), Each(Doubled))
+
+    @override
+    def view(self, seen: Seen) -> Seen:
+        return seen
+
+
 TICKS_AND_POKES_TOGETHER: Script = (
     (100, (Tick(7), Poke(), Tick(8))),
     (200, (Poke(), Tick(9), Poke(), Tock(10))),
@@ -371,8 +398,13 @@ class DescribePump:
                 lambda: given(
                     TimesPokesOnceTicked(), ((100, (Tick(1), Poke(), Poke())),)
                 ),
-                [Sample(time(100), Tick(1)), Poke(), Poke()],
-                id="a sample held after its event was given, so given no reading",
+                [Sample(time(100), Tick(1)), Poke(), Sample(time(100), Poke()), Poke()],
+                id="the same, its events given together",
+            ),
+            pytest.param(
+                lambda: given(DoublesAtPoke(), ((100, (Poke(),)),)),
+                [time(0), Started(), time(100), Poke(), time(100), Doubled(1, 2)],
+                id="a reading just before every event: the start, an event, a result",
             ),
             pytest.param(
                 lambda: given(DoublesAtTick(), ((100, (Tick(1), Poke())),)),
@@ -410,9 +442,10 @@ class DescribePump:
         messages = given(TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER)
 
         # It holds the time at a tick only from a reading to its next message.
-        # Taken up at the clock's first reading, it sees the next: a sample.
+        # Taken up at the reading before `Started`, it sees the next: a sample.
         # Taken up at the reading just before a tick, it gives nothing there.
         assert messages == [
-            *(time(0), time(100), Sample(time(100), Tick(7)), Poke(), time(100)),
-            *(Poke(), time(200), Poke(), time(200)),
+            *(time(0), time(100), Sample(time(100), Tick(7)), time(100), Poke()),
+            *(time(100), time(200), Poke(), time(200), time(200), Poke()),
+            time(200),
         ]

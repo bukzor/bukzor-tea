@@ -29,12 +29,13 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
   And what it causes when a level-output changes: `Hold(subscriptions)` and
   `Show(view)`
 - `tea/host.py`: the host, which knows no program: a pump, and modules, each a
-  `Performer` of a class of cause. And what every host gives: `Started`, once,
-  before all else. `tea/browser.py`: the events a browser host gives
+  `Performer` of a class of cause, or a `SyncPerformer`, which returns what it
+  gives. And what every host gives, `Started`, once; and what it causes just
+  before every event, `Read`. `tea/browser.py`: the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the arena that
-  holds and shows, and whose clock gives readings as the `Sampled` held say; a
-  program run on a host through a script; `tea/fixtures.py`: the events,
-  machines and host module (the doubler) several tests share
+  holds, shows and reads its clock; a program run on a host through a script;
+  `tea/fixtures.py`: the events, machines and host module (the doubler) several
+  tests share
 - `traces.py`: the spec's traces, each a program, its performers and a script,
   written to `../spec/`
 

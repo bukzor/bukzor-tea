@@ -9,23 +9,18 @@ from dataclasses import dataclass, field
 
 from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
-from .host import Host, Performer
+from .host import Give, Host, Performer, Read, SyncPerformer
 from .loop import step
-from .machine import Machine, Mealy, Subscription, sources_of
+from .machine import Machine, Mealy, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
-from .pump import Give, Hold, Show
-from .sampling import Sampled
+from .pump import Hold, Show
 
 
 @dataclass
 class World[View]:
-    """A test's world, the arena its host runs in: its clock, which reads `now`;
-    and what its host handed it, each set of subscriptions held and each view
-    shown.
-
-    It does what the subscriptions held say. Its clock, a dense source, gives a
-    reading as it starts, and one just before each event a held `Sampled` of it
-    is taken at.
+    """A test's world, the arena its host runs in: its clock, which reads `now`,
+    its one dense source; and what its host handed it, each set of
+    subscriptions held and each view shown.
     """
 
     now: Instant = Instant(0)
@@ -34,25 +29,14 @@ class World[View]:
     )
     shown: list[View] = field(default_factory=list[View])
 
-    def hold(self, hold: Hold, give: Give) -> None:
-        """Hold `hold.subscriptions`. If they newly name the clock, it starts,
-        and gives its reading.
-        """
-        running = sources_of(self.held[-1]) if self.held else ()
+    def hold(self, hold: Hold, _give: Give) -> None:
         self.held.append(hold.subscriptions)
-        if Time in sources_of(hold.subscriptions) and Time not in running:
-            give(Time(self.now))
 
     def show(self, show: Show[View], _give: Give) -> None:
         self.shown.append(show.view)
 
-    def happening(self, event: object) -> Sequence[object]:
-        """`event`, just after a reading of the clock if a held `Sampled` of the
-        clock is taken at it.
-        """
-        held = self.held[-1]
-        taken = any(Sampled(Time, at=c) in held for c in type(event).__mro__)
-        return (Time(self.now), event) if taken else (event,)
+    def read(self, _read: Read) -> tuple[Time]:
+        return (Time(self.now),)
 
 
 def recorded(performer: Performer, into: list[object]) -> Performer:
@@ -78,11 +62,16 @@ def run[State, Message, View, Caused](
     `program` through `script`.
     """
     world = World[View]()
-    arena = (Performer(Hold, world.hold), Performer(Show, world.show))
+    arena = (
+        Performer(Hold, world.hold),
+        Performer(Show, world.show),
+        SyncPerformer(Read, world.read),
+    )
     host = Host(program, (*performers, *arena))
     for at, events in script:
         world.now = Instant(at)
-        host.give(*(e for event in events for e in world.happening(event)))
+        host.give(*events)
+        host.pump.drain()
     return world
 
 
