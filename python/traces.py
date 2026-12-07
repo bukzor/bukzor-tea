@@ -11,7 +11,7 @@ from pathlib import Path
 import ask
 import canvas
 from tea import browser, tea
-from tea.host import Give, Performer
+from tea.host import NOBODY, Give, Performer
 from tea.monitor import Monitor, Record, monitoring
 from tea.testing import Script, run
 from tea.trace import Divergence, as_json, replay
@@ -38,18 +38,18 @@ class Trace:
 def traced[State, Message, View, Caused](
     path: str,
     program: Monitor[State, Message, View, Caused],
-    performers: Sequence[Performer],
     script: Script,
     known: Vocabulary,
+    performer: Performer[Caused] = NOBODY,
 ) -> Trace:
     """The trace at `path` under `spec/`: the records of the monitor `program`,
-    while a host with `performers` runs it through `script`.
+    while a host with `performer` runs it through `script`.
     """
 
     def records() -> list[Record]:
         records: list[Record] = []
         with monitoring(program.name, into=records.append):
-            _ = run(program, script, *performers)
+            _ = run(program, script, performer)
         return records
 
     return Trace(SPEC / path, records, known, lambda trace: replay(program, trace))
@@ -64,10 +64,10 @@ def notes(_caused: object, _give: Give) -> None:
     """A note: performing it does nothing, and it has no result."""
 
 
-ASKER_PERFORMERS = (
-    Performer(ask.Double, doubles),
-    Performer(ask.Hello, notes),
-    Performer(ask.Log, notes),
+ASKER_PERFORMER = (
+    Performer(ask.Double, doubles)
+    + Performer(ask.Hello, notes)
+    + Performer(ask.Log, notes)
 )
 """The asker's host modules: one for each class of cause it causes."""
 
@@ -108,21 +108,19 @@ TRACES = (
     traced(
         "ask/traces/asked-twice.jsonl",
         ask.ASKER,
-        ASKER_PERFORMERS,
         ASKED_TWICE,
         ASKER_KNOWN,
+        ASKER_PERFORMER,
     ),
     traced(
         "canvas/traces/run-pause-step.jsonl",
         canvas.CANVAS,
-        (),
         RUN_PAUSE_STEP,
         CANVAS_KNOWN,
     ),
     traced(
         "canvas/traces/key-and-frame-together.jsonl",
         canvas.CANVAS,
-        (),
         KEY_AND_FRAME_TOGETHER,
         CANVAS_KNOWN,
     ),

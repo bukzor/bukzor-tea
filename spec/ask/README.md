@@ -18,8 +18,8 @@ Its state is its total, an integer, and `init` is `0`. It holds `Each(Started)`,
 
 ## Its host
 
-Its host has a performer for each class of cause the asker causes
-(`ASKER_PERFORMERS`, in [`python/traces.py`][traces]): `Double(n)`'s gives
+Its host has a module for each class of cause the asker causes
+(`ASKER_PERFORMER`, in [`python/traces.py`][traces]): `Double(n)`'s gives
 `Doubled(n, 2 * n)`; `Hello()`'s and `Log(n)`'s do nothing.
 
 ## Its trace

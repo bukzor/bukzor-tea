@@ -1,19 +1,27 @@
-"""A host, generic: a pump, the world's events, and modules, each a performer.
+"""A host, generic: a pump, the world's events, and a performer, of modules.
 And what every host gives, the program's start; and what it causes before
 every event, a read of the dense sources.
 
 Each arena's host gives its own events beside these (`browser.py`).
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import final
+from typing import Never, final
 
 from .machine import Machine
-from .pump import Pump
+from .pump import Hold, Pump, Show
 
 type Give = Callable[[object], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
+
+type Performing = Callable[[object, Give], None]
+"""A module performs what is of its class, and nothing else."""
+
+type Asking = Callable[[object], Sequence[object]]
+"""A sync module returns what follows of what is of its class, and nothing of
+anything else.
+"""
 
 
 @dataclass(frozen=True)
@@ -25,92 +33,122 @@ class Started:
 
 @dataclass(frozen=True)
 class Read:
-    """That each dense source be read: each sync performer of it returns the
-    present reading of its sources, each an event of its source. The event they
-    are read for waits on them. A host with no dense source has none.
+    """That each dense source be read: each sync module of it returns the present
+    reading of its sources, each an event of its source. The event they are read
+    for waits on them. A host with no dense source has none.
 
-    It is asked, not performed: a plain performer of it is never handed one.
+    It is asked, not performed: a plain module of it is never handed one.
     """
 
 
-class Performer:
-    """A host module: it performs each cause of the class `cause`, and gives
-    what follows as events, whenever it follows. Handed anything else, it does
-    nothing.
+class Performer[Cause]:
+    """Host modules: of each cause of the class `Cause`, a performer. Each module
+    performs what is of its class, and gives what follows as events, whenever it
+    follows.
+
+    `Performer(cause, perform)` is one module, of the class `cause`. `p + q` is
+    the modules of both, in order: a performer of what either performs. `NOBODY`
+    is no module, a performer of nothing. Of a generic class, name the type
+    (`Performer[Show[int]](Show, show)`): pyright does not take it from
+    `perform`.
     """
 
-    def __init__[Cause](
-        self, cause: type[Cause], perform: Callable[[Cause, Give], None]
-    ):
+    def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
         def performing(caused: object, give: Give) -> None:
             if isinstance(caused, cause):
                 perform(caused, give)
 
-        self.cause: type[object] = cause
-        self.perform: Callable[[object, Give], None] = performing
+        self.modules: Sequence[Performing] = (performing,)
+        self.sync_modules: Sequence[Asking] = ()
+
+    def __add__[Other](self, other: Performer[Other]) -> Performer[Cause | Other]:
+        return _performer(
+            (*self.modules, *other.modules), (*self.sync_modules, *other.sync_modules)
+        )
+
+    def perform(self, caused: Cause, give: Give) -> None:
+        """Perform `caused` by each module of a class it is of, in order."""
+        for performing in self.modules:
+            performing(caused, give)
+
+    def ask(self, caused: object) -> list[object]:
+        """What each sync module of a class `caused` is of returns, in order."""
+        return [event for asking in self.sync_modules for event in asking(caused)]
+
+
+def _performer[Cause](
+    modules: Sequence[Performing], sync_modules: Sequence[Asking]
+) -> Performer[Cause]:
+    """The performer of `modules`, of which `sync_modules` are sync: of `Cause`,
+    which the caller vouches for.
+    """
+    kind: type[Performer[Cause]] = Performer
+    performer = kind.__new__(kind)
+    performer.modules, performer.sync_modules = modules, sync_modules
+    return performer
+
+
+NOBODY: Performer[Never] = _performer((), ())
+"""No module: a performer of nothing."""
 
 
 @final
-class SyncPerformer(Performer):
-    """A performer whose events follow at once: performing a cause, it returns
-    them, so it has given them before it returns. Asked of anything else, it
-    returns none.
+class SyncPerformer[Cause](Performer[Cause]):
+    """A module whose events follow at once: performing a cause, it returns
+    them, so it has given them before it returns.
     """
 
-    def __init__[Cause](
-        self, cause: type[Cause], gives: Callable[[Cause], Sequence[object]]
-    ):
-        def giving(caused: object) -> Sequence[object]:
-            return gives(caused) if isinstance(caused, cause) else ()
-
+    def __init__(self, cause: type[Cause], gives: Callable[[Cause], Sequence[object]]):
         def performing(caused: Cause, give: Give) -> None:
             for event in gives(caused):
                 give(event)
 
+        def asking(caused: object) -> Sequence[object]:
+            return gives(caused) if isinstance(caused, cause) else ()
+
         super().__init__(cause, performing)
-        self.gives: Callable[[object], Sequence[object]] = giving
+        self.sync_modules = (asking,)
 
 
 @final
 class Host[State, Message, View, Caused]:
-    """A pump, and performers: of what the program causes; of what the pump
-    causes, `Hold` and `Show`; and of `Read`, which it causes before every
-    event, sync performers. It knows no program.
+    """A pump, and a performer: of what the program causes, and of what the pump
+    causes, `Hold` and `Show`. It asks its sync modules of `Read` before every
+    event. It knows no program.
 
-    It gives the pump `Started` first, and whatever the world and its
-    performers give, all of it: the pump judges each at its turn.
+    The checker refuses a host whose performer does not perform each class its
+    program causes. One that performs those but not `Hold` or `Show`, pyright
+    lets pass wherever it infers the host's types, as at `Host(program, ...)`:
+    a fault of its inference, as it refuses the same performer assigned to the
+    type it infers. A cause no module performs is performed by none.
+
+    It gives the pump `Started` first, and whatever the world and its modules
+    give, all of it: the pump judges each at its turn.
     """
 
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        performers: Iterable[Performer],
+        performer: Performer[Caused | Hold | Show[View]],
     ):
-        self.performers: Sequence[Performer] = tuple(performers)
-        self.sync_performers: Sequence[SyncPerformer] = tuple(
-            p for p in self.performers if isinstance(p, SyncPerformer)
-        )
+        self.performer = performer
         self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)
         self.give(Started())
 
-    def perform(self, caused: object) -> None:
-        """Perform `caused` by each performer of a class it is of, in the order
-        they were handed: at least one. Each gives what follows to the host.
+    def perform(self, caused: Caused | Hold | Show[View]) -> None:
+        """Perform `caused` by each module of a class it is of, in order. Each
+        gives what follows to the host.
         """
-        performers = [p for p in self.performers if isinstance(caused, p.cause)]
-        assert performers, caused
-        for performer in performers:
-            performer.perform(caused, self.give)
+        self.performer.perform(caused, self.give)
 
     def give(self, *events: object) -> None:
-        """Give the pump `events`, in order, each just after the readings each
-        sync performer of `Read` returns, and have it drain. Every event but a
-        reading passes here: the world's, each performer's, whenever it gives,
-        and `Started`.
+        """Give the pump `events`, in order, each just after the readings its sync
+        modules of `Read` return, and have it drain. Every event but a reading
+        passes here: the world's, each module's, whenever it gives, and
+        `Started`.
         """
         for event in events:
-            readings = [r for p in self.sync_performers for r in p.gives(Read())]
-            for reading in readings:
+            for reading in self.performer.ask(Read()):
                 self.pump.append(reading)
             self.pump.append(event)
         self.pump.drain()

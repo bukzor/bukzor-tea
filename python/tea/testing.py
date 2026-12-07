@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
-from .host import Give, Host, Performer, Read, SyncPerformer
+from .host import NOBODY, Give, Host, Performer, Read, SyncPerformer
 from .loop import step
 from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
@@ -37,14 +37,14 @@ class World[View]:
         return (Time(self.now),)
 
     @property
-    def performers(self) -> tuple[Performer, ...]:
-        """The modules its host is handed: performers of `Hold` and `Show`, and
-        a sync performer of `Read`.
+    def performer(self) -> Performer[Hold | Show[View] | Read]:
+        """The modules its host is handed: of `Hold` and `Show`, and a sync
+        module of `Read`.
         """
         return (
-            Performer(Hold, self.hold),
-            Performer(Show, self.show),
-            SyncPerformer(Read, self.read),
+            Performer(Hold, self.hold)
+            + Performer[Show[View]](Show, self.show)
+            + SyncPerformer(Read, self.read)
         )
 
 
@@ -55,13 +55,13 @@ type Script = Sequence[tuple[int, Sequence[object]]]
 def run[State, Message, View, Caused](
     program: Machine[State, Message, View, Caused],
     script: Script,
-    *performers: Performer,
+    performer: Performer[Caused] = NOBODY,
 ) -> World[View]:
-    """The world of a host whose performers are `performers`, having run
+    """The world of a host with `performer` and the world's, having run
     `program` through `script`.
     """
     world = World[View]()
-    host = Host(program, (*performers, *world.performers))
+    host = Host(program, performer + world.performer)
     for at, events in script:
         world.now = Instant(at)
         host.give(*events)

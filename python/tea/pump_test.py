@@ -371,9 +371,9 @@ class LooksAndRingsAtAPoke(Machine[Seen, LookingMessage, Seen, Look | Ring]):
 class Screen:
     """A host module: a screen, which draws each view, and is looked at."""
 
-    shown: object = None
+    shown: Seen = ()
 
-    def show(self, show: Show[object], _give: Give) -> None:
+    def show(self, show: Show[Seen], _give: Give) -> None:
         self.shown = show.view
 
     def look(self, _look: Look, give: Give) -> None:
@@ -388,7 +388,7 @@ class FlakyScreen:
 
     failed: bool = False
 
-    def show(self, show: Show[object], _give: Give) -> None:
+    def show(self, show: Show[int], _give: Give) -> None:
         if show.view != 0 and not self.failed:
             self.failed = True
             raise RuntimeError("the screen failed once")
@@ -440,7 +440,7 @@ class DescribePump:
 
         script = ((0, (Poke(), Tick(7), Tick(8))),)
         records = Performer(Double, lambda caused, _: performed.append(caused))
-        world = run(DoublesAtTick(), script, DOUBLER, records)
+        world = run(DoublesAtTick(), script, DOUBLER + records)
 
         assert performed == [Double(7), Double(8)]
         # Each doubled is a later event, behind the second tick.
@@ -457,19 +457,21 @@ class DescribePump:
     ):
         screen, bell = Screen(), Bell()
         modules = (
-            *(Performer(Show, screen.show), Performer(Look, screen.look)),
-            *(Performer(Hold, bell.hold), Performer(Ring, bell.ring)),
+            Performer[Show[Seen]](Show, screen.show)
+            + Performer(Look, screen.look)
+            + Performer(Hold, bell.hold)
+            + Performer(Ring, bell.ring)
         )
 
-        world = run(LooksAndRingsAtAPoke(), ((0, (Poke(),)),), *modules)
+        world = run(LooksAndRingsAtAPoke(), ((0, (Poke(),)),), modules)
 
         # The look sees what the poke's call shows; the ring, the bell it holds.
         assert world.shown[-1] == (Poke(), Looked((Poke(),)), Rang())
 
     def it_takes_nothing_once_a_drain_has_raised_and_says_so(self):
         world = World[int]()
-        screen = Performer(Show, FlakyScreen().show)
-        host = Host(Counter(by=1), (*world.performers, screen))
+        screen = Performer[Show[int]](Show, FlakyScreen().show)
+        host = Host(Counter(by=1), world.performer + screen)
 
         with pytest.raises(RuntimeError, match="the screen failed once") as first:
             host.give(Tick(1))

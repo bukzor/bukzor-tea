@@ -1,6 +1,8 @@
-import re
+import shutil
+import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import override
 
 import pytest
@@ -22,6 +24,9 @@ from .machine import Each, Machine, Next, Subscription
 from .pump import Hold
 from .sampling import Sample, Sampled
 from .testing import World, run
+
+REFUSED = Path(__file__).with_name("host_refused.py")
+"""What the checker is expected to refuse."""
 
 
 @dataclass(frozen=True)
@@ -128,13 +133,24 @@ class DescribeHost:
         twice = Performer(DoubleTwice, doubles)
         program = CausesAtTheStart((DoubleTwice(3), Double(4)))
 
-        world = run(program, (), DOUBLER, twice)
+        world = run(program, (), DOUBLER + twice)
 
         assert world.shown[-1] == (Doubled(3, 6), Doubled(3, 6), Doubled(4, 8))
 
-    def it_fails_naming_a_cause_nobody_performs(self):
-        with pytest.raises(AssertionError, match=re.escape(repr(Double(4)))):
-            _ = run(CausesAtTheStart((Double(4),)), ())
+    def it_is_refused_by_the_checker_a_cause_nobody_performs(self, tmp_path: Path):
+        refused = shutil.copy(REFUSED, tmp_path)
+        checked = subprocess.run(
+            ("pyright", refused),
+            cwd=REFUSED.parent.parent,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        assert checked.stdout.count(" - error: ") == 2, checked.stdout
+        assert checked.stdout.count('Type "Double" is not assignable') == 2, (
+            checked.stdout
+        )
 
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))
@@ -149,9 +165,7 @@ class DescribeHost:
     def it_takes_what_a_source_gives_as_it_is_started(self):
         world = World[int]()
 
-        _ = Host(
-            Counter(by=1), (*world.performers, Performer(Hold, ticks_once_started))
-        )
+        _ = Host(Counter(by=1), world.performer + Performer(Hold, ticks_once_started))
 
         assert world.shown == [0, 1]
 
@@ -160,7 +174,7 @@ class DescribeHost:
         started: list[Give] = []
         _ = Host(
             Counter(by=1),
-            (*world.performers, Performer(Hold, lambda _, give: started.append(give))),
+            world.performer + Performer(Hold, lambda _, give: started.append(give)),
         )
         (give,) = started
 
@@ -171,7 +185,7 @@ class DescribeHost:
     def it_fails_and_queues_nothing_when_a_reader_raises_outside_any_drain(self):
         world, pointer = World[Seen](), Pointer()
         host = Host(
-            TimesAndTicks(), (*world.performers, SyncPerformer(Read, pointer.read))
+            TimesAndTicks(), world.performer + SyncPerformer(Read, pointer.read)
         )
 
         pointer.unplugged = True

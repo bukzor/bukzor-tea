@@ -193,20 +193,27 @@ performer (`Performer(cause, perform)`) performs each cause of the class
 `cause`, once, and gives what follows as events, whenever it follows. A sync
 performer (`SyncPerformer(cause, gives)`) is a performer whose events follow at
 once: performing a cause, `gives` returns them, so they are given before it
-returns. The host performs each cause by each performer of a class it is of, in
-the order it was handed them: the program's (the asker's are
-`ASKER_PERFORMERS`, in [`python/traces.py`][traces]); and the pump's, `Hold`
-and `Show`. A cause it has no performer of is an error that names the cause. The performers of `Hold` run the sources; those of `Show` draw.
-So each module is whole alone: a source is a performer of `Hold`, which starts
-and stops it, and, if it is dense, a sync performer of `Read`; two sources are
-two modules.
+returns. Performers add: `p + q` is the modules of both, in order, a performer
+of what either performs. The host performs each cause by each module of a class
+it is of, in order: the program's (the asker's are `ASKER_PERFORMER`, in
+[`python/traces.py`][traces]); and the pump's, `Hold` and `Show`. The modules
+of `Hold` run the sources; those of `Show` draw. So each module is whole alone:
+a source is a performer of `Hold`, which starts and stops it, and, if it is
+dense, a sync performer of `Read`; two sources are two modules.
+
+A performer's type names what it performs, and the type checker refuses a host
+whose performer does not perform each class of cause its program causes
+(`it_is_refused_by_the_checker_a_cause_nobody_performs` in
+[`tea/host_test.py`][host-test]). Pyright lets a host pass that performs those
+but not `Hold` or `Show`, where it infers the host's types: a fault of its
+inference. A cause no module performs is performed by none.
 
 Every event but a reading passes the host's `give`: the world's, each
-performer's, whenever it gives, and `Started`, which it gives first. Just before
+module's, whenever it gives, and `Started`, which it gives first. Just before
 each, it causes `Read()`, that each dense source be read. That cause alone it
-does not perform but asks: of each sync performer of it, only, as the event the
+does not perform but asks: of each sync module of it, only, as the event the
 readings are taken for waits on them, and it gives the readings each returns, in
-order. A plain performer of `Read`, or of a class above it, is never handed one;
+order. A plain module of `Read`, or of a class above it, is never handed one;
 a host with no dense source has no reading. Then the host has the pump drain, so what a performer gives after
 the drain that performed it has ended is taken at once. The host gives all of
 it: it drops nothing at arrival, as the pump judges each event at its turn. It
@@ -215,10 +222,10 @@ performer of `Read` that raises at a give made outside any drain fails nothing,
 and gives nothing of that give, not even the readings returned before it: no
 turn was under way. The error goes to the caller of `give`.
 
-A test's host has its world's modules ([`tea/testing.py`][testing]): performers
-of `Hold` and `Show`, which record what they are handed, and a sync performer of
-`Read`, which returns a reading of its clock, the script's time. Beside them, it
-has what the test hands it: `given` hands it the doubler, `DOUBLER`
+A test's host has its world's modules ([`tea/testing.py`][testing]): of `Hold`
+and `Show`, which record what they are handed, and a sync module of `Read`,
+which returns a reading of its clock, the script's time. Before them, it has
+what the test hands it: `given` hands it the doubler, `DOUBLER`
 ([`tea/fixtures.py`][fixtures]).
 
 ## Monitors
@@ -357,6 +364,7 @@ The Python tests these, and proves none:
 [canvas]: canvas/README.md
 [machine]: ../python/tea/machine.py
 [host]: ../python/tea/host.py
+[host-test]: ../python/tea/host_test.py
 [clock]: ../python/tea/clock.py
 [browser]: ../python/tea/browser.py
 [sampling]: ../python/tea/sampling.py
