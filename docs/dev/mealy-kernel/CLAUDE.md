@@ -93,6 +93,9 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tea-thinning.md`: which of the spec's sentences on thinning, places and
   performers are true, with the tests that show the false ones. Its two checks
   are the files beside it; neither is in the build.
+- `docs/tea-places.md`: what composition in the Python rests on that nothing
+  checks, and a sketch that holds the place beside the event. Its diff is the
+  patch beside it.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 

@@ -1,0 +1,744 @@
+diff --git a/python/address_test.py b/python/address_test.py
+new file mode 100644
+index 0000000..740b455
+--- /dev/null
++++ b/python/address_test.py
+@@ -0,0 +1,135 @@
++"""What holds of addressed events with no rule or assertion that says so."""
++
++from collections.abc import Sequence
++from dataclasses import dataclass
++from typing import override
++
++import ask
++from tea.fixtures import DOUBLER, Double, Tick
++from tea.host import Host, Started
++from tea.machine import Each, Machine, Next, Subscription
++from tea.monitor import Monitor, Record, Updated, monitoring
++from tea.par import First, Par, Second
++from tea.testing import World, run
++from traces import ASKER_PERFORMER
++
++
++@dataclass(frozen=True)
++class Request:
++    """That the parent itself cause `Double(n)`."""
++
++    n: int
++
++
++type Totals = tuple[int, int]
++type ParentMessage = Request | ask.Doubled | First[ask.Message] | Second[ask.Message]
++type ParentCaused = ask.Double | First[ask.Caused] | Second[ask.Caused]
++
++
++@dataclass(frozen=True)
++class Parent(Machine[Totals, ParentMessage, tuple[ask.View, ask.View], ParentCaused]):
++    """It holds a `Par` of two askers by hand; at a `Request(n)` it causes
++    `Double(n)` itself, at its own level, and holds what follows.
++    """
++
++    @property
++    def parts(self):
++        return Par(ask.Asker(), ask.Asker())
++
++    @override
++    def init(self) -> Totals:
++        return self.parts.init()
++
++    @override
++    def update(
++        self, state: Totals, message: ParentMessage
++    ) -> Next[Totals, ParentCaused]:
++        match message:
++            case Request(n):
++                return state, (ask.Double(n),)
++            case ask.Doubled():
++                return state, ()
++            case _:
++                return self.parts.update(state, message)
++
++    @override
++    def view(self, state: Totals) -> tuple[ask.View, ask.View]:
++        return self.parts.view(state)
++
++    @override
++    def subscriptions(self, state: Totals) -> Sequence[Subscription[ParentMessage]]:
++        return (Each(Request), Each(ask.Doubled), *self.parts.subscriptions(state))
++
++
++type EachFirstMessage = First[object] | Started
++
++
++@dataclass(frozen=True)
++class HoldsEachFirst(Machine[None, EachFirstMessage, None, First[Double]]):
++    """It holds `Each(First)`, and at the start causes a doubling in the first
++    place.
++    """
++
++    @override
++    def init(self) -> None:
++        return None
++
++    @override
++    def update(
++        self, state: None, message: EachFirstMessage
++    ) -> Next[None, First[Double]]:
++        return state, (First(Double(5)),) if isinstance(message, Started) else ()
++
++    @override
++    def view(self, state: None) -> None:
++        return None
++
++    @override
++    def subscriptions(self, state: None) -> Sequence[Subscription[EachFirstMessage]]:
++        return (Each(First), Each(Started))
++
++
++def given(records: Sequence[Record]) -> list[object]:
++    return [r.message for r in records if isinstance(r, Updated)]
++
++
++class DescribeAParentThatCausesBesideItsParts:
++    def it_alone_is_given_what_follows_its_cause(self):
++        records: list[Record] = []
++        with monitoring("parent", into=records.append):
++            world = run(
++                Monitor("parent", Parent()),
++                ((0, (Request(5), Request(7))),),
++                ASKER_PERFORMER,
++            )
++
++        assert world.shown[-1] == (ask.View(0), ask.View(0))
++        assert given(records) == [
++            First(Started()),
++            Second(Started()),
++            Request(5),
++            Request(7),
++            ask.Doubled(5, 10),
++            ask.Doubled(7, 14),
++        ]
++
++
++class DescribeEachOfAPlaceClass:
++    def it_gives_nothing_at_any_event_a_host_gives_of_itself(self):
++        records: list[Record] = []
++        with monitoring("p", into=records.append):
++            world = World[None]()
++            host = Host(Monitor("p", HoldsEachFirst()), DOUBLER, world.performer)
++            host.give(Tick(1), to=(First,))
++            host.give(Tick(2))
++
++        assert given(records) == [Started()]
++
++    def it_gives_at_a_placed_value_an_arena_gives_as_an_event(self):
++        records: list[Record] = []
++        with monitoring("p", into=records.append):
++            world = World[None]()
++            host = Host(Monitor("p", HoldsEachFirst()), DOUBLER, world.performer)
++            host.give(First(Tick(1)))
++
++        assert given(records) == [Started(), First(Tick(1))]
+diff --git a/python/tea/host.py b/python/tea/host.py
+index 87a0376..515e25a 100644
+--- a/python/tea/host.py
++++ b/python/tea/host.py
+@@ -12,11 +12,17 @@ from typing import Never, Protocol, final
+ 
+ from .changes import Hold, Show
+ from .machine import Machine
+-from .par import Anywhere, Placed
++from .par import Address, Anywhere, Placed
+ from .pump import Pump
+ 
+-type Give = Callable[[object], None]
+-"""A module gives an event: the host gives it to the pump, behind what is queued."""
++
++class Give(Protocol):
++    """A module gives an event: the host gives it to the pump, behind what is
++    queued, for `to`; left out, for whom the module's cause's results are for.
++    """
++
++    def __call__(self, event: object, /, *, to: Address | None = ...) -> None: ...
++
+ 
+ type Performing = Callable[[object, Give], None]
+ """A module performs what is of its class, in any place, and nothing else."""
+@@ -49,9 +55,10 @@ class Performer[Cause]:
+     performs what is of its class, and gives what follows as events, whenever it
+     follows, through the `give` it was handed with that cause. Performing
+     commutes with placing: a cause in a part's place (`par.py`) is performed as
+-    the cause it places, and what a module gives through its `give` is given in
+-    the same place. A module that gives through a `give` handed with another
+-    cause gives in that cause's place; nothing checks that none does.
++    the cause it places, and what a module gives through its `give` is given,
++    unplaced, for the address its places spell. A module that gives through a
++    `give` handed with another cause gives for that cause's address; nothing
++    checks that none does.
+ 
+     `Performer(cause, perform)` is one module, of the class `cause`. `p + q` is
+     the modules of both, in order: a performer of what either performs. `NOBODY`
+@@ -64,7 +71,11 @@ class Performer[Cause]:
+         def performing(caused: object, give: Give) -> None:
+             if isinstance(caused, Placed):
+                 place = type(caused)
+-                performing(caused.value, lambda event: give(place(event)))
++
++                def placed(event: object, /, *, to: Address | None = ()) -> None:
++                    give(event, to=None if to is None else (place, *to))
++
++                performing(caused.value, placed)
+             elif isinstance(caused, cause):
+                 perform(caused, give)
+ 
+@@ -117,8 +128,7 @@ class Performs[Cause](Protocol):
+ class PerformsAndReads[Cause](Performs[Cause], Protocol):
+     """What performs each `Cause`, and asked of `Read`, returns the readings:
+     what a host is handed as the world's performer. A `Performer` is one. Its
+-    readings are in no place, as its host asserts: a reading in a place is
+-    never thinned, so a host could not leave it out.
++    readings are for everyone.
+     """
+ 
+     def ask(self, read: Read, /) -> Sequence[object]: ...
+@@ -176,31 +186,31 @@ class Host[State, Message, View, Caused]:
+ 
+     def perform(self, caused: Caused) -> None:
+         """Perform what the program caused by each of the program's modules of a
+-        class it is of, in order. Each gives what follows to the host.
++        class it is of, in order. Each gives what follows to the host, for the
++        program's own level unless the cause is placed.
+         """
+-        self.performer.perform(caused, self.give)
++
++        def give(event: object, /, *, to: Address | None = ()) -> None:
++            self.give(event, to=to)
++
++        self.performer.perform(caused, give)
+ 
+     def change(self, change: Hold | Show[View]) -> None:
+         """Perform what the pump caused by each of the world's modules of a class
+-        it is of, in order. Each gives what follows to the host.
++        it is of, in order. Each gives what follows to the host, for everyone.
+         """
+         self.world.perform(change, self.give)
+ 
+-    def give(self, *events: object) -> None:
+-        """Give the pump `events`, in order, each just after the readings the
+-        world's sync modules of `Read` return, and have it drain: all of them,
+-        or none, if a reader raises or the pump refuses one. Every event but a
+-        reading passes here: the world's, each module's, whenever it gives, and
+-        `Started`.
++    def give(self, *events: object, to: Address | None = None) -> None:
++        """Give the pump `events`, in order, each for `to` (`None`, everyone),
++        and each just after the readings the world's sync modules of `Read`
++        return, for everyone; and have it drain: all of them, or none, if a
++        reader raises or the pump refuses one. Every event but a reading passes
++        here: the world's, each module's, whenever it gives, and `Started`.
+         """
+-        with_readings = [(*self.read(), event) for event in events]
++        with_readings = [
++            (*((r, None) for r in self.world.ask(Read())), (event, to))
++            for event in events
++        ]
+         self.pump.append(*chain.from_iterable(with_readings))
+         self.pump.drain()
+-
+-    def read(self) -> Sequence[object]:
+-        """Ask the world's sync modules of `Read`: what they return, each a
+-        reading in no place.
+-        """
+-        readings = self.world.ask(Read())
+-        assert not any(isinstance(r, Placed) for r in readings), readings
+-        return readings
+diff --git a/python/tea/host_test.py b/python/tea/host_test.py
+index af0349d..4a26be7 100644
+--- a/python/tea/host_test.py
++++ b/python/tea/host_test.py
+@@ -1,4 +1,3 @@
+-import re
+ import shutil
+ import subprocess
+ from collections.abc import Sequence
+@@ -23,7 +22,7 @@ from .fixtures import (
+ )
+ from .host import NOBODY, Give, Host, Performer, Read, Started, SyncPerformer
+ from .machine import Each, Machine, Next, Subscription
+-from .par import First, Par
++from .par import Par
+ from .sampling import Sample, Sampled
+ from .testing import World, run
+ 
+@@ -234,12 +233,6 @@ class DescribeHost:
+ 
+         assert world.shown == [0, 1]
+ 
+-    def it_refuses_a_reading_in_a_place(self):
+-        placed = SyncPerformer(Read, lambda _: (First(Position(3)),))
+-
+-        with pytest.raises(AssertionError, match=re.escape(repr(Position(3)))):
+-            _ = Host(TimesAndTicks(), NOBODY, World[Seen]().performer + placed)
+-
+     def it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain(
+         self,
+     ):
+diff --git a/python/tea/par.py b/python/tea/par.py
+index 4b2a412..6a0cfe9 100644
+--- a/python/tea/par.py
++++ b/python/tea/par.py
+@@ -1,7 +1,8 @@
+ """Two tea machines side by side, as one: `Par`. A part is told apart by its
+ place, first or second, and has no name. What it is given, causes and holds is
+-placed; its host gives what follows a placed cause in the same place
+-(`host.py`), so each part is given what its own subscriptions give.
++placed; an event never is. Its host gives what follows a placed cause for the
++cause's address (`host.py`), so each part is given what its own subscriptions
++give.
+ """
+ 
+ from collections.abc import Sequence
+@@ -41,12 +42,24 @@ class Second(Placed, Generic[Value]):  # noqa: UP046, see `Value`
+ type Anywhere[Cause] = Cause | First[Anywhere[Cause]] | Second[Anywhere[Cause]]
+ """A `Cause`, in no place or in places at any depth."""
+ 
++type Address = tuple[type[Placed], ...]
++"""Whom an event is for: a part's places, outermost first, `(Second, First)`;
++`()`, a program's own level.
++"""
++
++
++def address(subscription: Subscription[object]) -> Address:
++    """Whom `subscription` is held for: of `InPlace(place, s)`, `place` then the
++    address of `s`; of any other, `()`.
++    """
++    return subscription.address if isinstance(subscription, InPlace) else ()
++
+ 
+ @dataclass(frozen=True)
+ class InPlace[Message, Place: Placed](Subscription[Place]):
+     """What `subscription` gives, in `place`. Its machine steps the
+-    subscription's at each event in `place`, as the value it places, and at
+-    each event in no place.
++    subscription's at each event it is stepped at, as it is: the run steps it
++    only at events for everyone and for its address (`address`).
+     """
+ 
+     place: type[Place]
+@@ -57,6 +70,10 @@ class InPlace[Message, Place: Placed](Subscription[Place]):
+     def sources(self) -> Sequence[Source]:
+         return self.subscription.sources
+ 
++    @property
++    def address(self) -> Address:
++        return (self.place, *address(self.subscription))
++
+     @override
+     def step(self, event: object) -> tuple[Mealy[Place], Sequence[Place]]:
+         return Placing(self.place, self.subscription).step(event)
+@@ -73,10 +90,6 @@ class Placing[Message, Place: Placed](Mealy[Place]):
+ 
+     @override
+     def step(self, event: object) -> tuple[Placing[Message, Place], Sequence[Place]]:
+-        if isinstance(event, Placed):
+-            if not isinstance(event, self.place):
+-                return self, ()
+-            event = event.value
+         machine, messages = self.machine.step(event)
+         return Placing(self.place, machine), [self.place(m) for m in messages]
+ 
+diff --git a/python/tea/par_test.py b/python/tea/par_test.py
+index 986974c..57f38d5 100644
+--- a/python/tea/par_test.py
++++ b/python/tea/par_test.py
+@@ -19,8 +19,8 @@ from .fixtures import (
+ )
+ from .host import Started
+ from .loop import Output
+-from .machine import Each, Machine, Source, Subscription
+-from .par import First, InPlace, Par, Placed, Second
++from .machine import Each, Machine, Subscription
++from .par import Address, First, InPlace, Par, Placed, Second, address
+ from .run import begin
+ from .sampling import Sample, Sampled
+ from .testing import gives
+@@ -30,42 +30,29 @@ type InAPlace = First[object] | Second[object]
+ type PairOutput = Output[InAPlace, tuple[object, object], InAPlace]
+ 
+ 
+-def of_a_source(event: object, sources: Sequence[Source]) -> bool:
+-    """Whether `event` is an event of one of `sources`: of its class, in no
+-    place or in places at any depth.
+-    """
+-    while isinstance(event, Placed):
+-        event = event.value
+-    return isinstance(event, tuple(sources))
+-
+-
+ class DescribeInPlace:
+-    def it_gives_what_its_subscription_gives_at_events_in_no_place_or_its_own(self):
++    def it_gives_what_its_subscription_gives_at_each_event_placed(self):
+         in_first = InPlace[Tick, First[Tick]](First, Each(Tick))
+-        events = (Tick(1), First(Tick(2)), Second(Tick(3)))
++        events = (Tick(1), First(Tick(2)), Poke())
+ 
+-        assert gives(in_first, events) == [First(Tick(1)), First(Tick(2))]
++        assert gives(in_first, events) == [First(Tick(1))]
+ 
+-    def it_nests(self):
++    def it_nests_and_is_addressed_by_its_places_outermost_first(self):
+         in_first = InPlace[Tick, First[Tick]](First, Each(Tick))
+         in_second_first = InPlace[First[Tick], Second[First[Tick]]](Second, in_first)
+-        events = (Tick(1), First(Tick(2)), Second(First(Tick(3))), Second(Tick(4)))
+ 
+-        assert gives(in_second_first, events) == [
+-            Second(First(Tick(1))),
+-            Second(First(Tick(3))),
+-            Second(First(Tick(4))),  # in no place, within the second
+-        ]
++        assert gives(in_second_first, (Tick(1),)) == [Second(First(Tick(1)))]
++        assert address(in_second_first) == (Second, First)
++        assert address(Each(Tick)) == ()
+ 
+     def it_gives_the_same_at_its_sources_events_alone(self):
+         in_first = InPlace[TimeAtTick, First[TimeAtTick]](First, Sampled(Time, at=Tick))
+         placed = InPlace[First[TimeAtTick], Second[First[TimeAtTick]]](Second, in_first)
+         events = (
+-            *(time(1), Second(First(Tick(1))), Second(time(2))),
+-            *(Second(First(time(3))), Poke(), Second(First(Poke()))),
+-            *(Second(First(Tick(2))), First(Tick(3)), Tick(4)),
++            *(time(1), Tick(1), Poke(), time(3), Poke()),
++            *(Tick(2), First(Tick(3)), Tick(4)),
+         )
+-        at_sources = [e for e in events if of_a_source(e, placed.sources)]
++        at_sources = [e for e in events if isinstance(e, tuple(placed.sources))]
+ 
+         assert gives(placed, events) == [
+             Second(First(Sample(time(1), Tick(1)))),
+@@ -82,28 +69,32 @@ def listed[Message, View, Caused](
+     return Output(list(output.caused), list(output.subscriptions), output.view)
+ 
+ 
++type Addressed = tuple[object, Address | None]
++
++
+ def par_run(
+-    first: Part, second: Part, events: Iterable[object]
++    first: Part, second: Part, events: Iterable[Addressed]
+ ) -> list[list[PairOutput]]:
+     """The first state's output, then each event's outputs, of the run of
+     `Par(first, second)`.
+     """
+     run, output = begin(Par(first, second))
+     outputs = [[listed(output)]]
+-    for event in events:
+-        run, more = run.step(event)
++    for event, to in events:
++        run, more = run.step(event, to)
+         outputs.append([listed(o) for o in more])
+     return outputs
+ 
+ 
+-def share(event: object, place: type[Placed]) -> Sequence[object]:
+-    """What the part in `place` is given of `event`: one in no place, as itself;
+-    one in `place`, the value placed; one in another place, nothing.
++def share(to: Address | None, place: type[Placed]) -> Sequence[Address | None]:
++    """Whom the part in `place` is given an event for `to` for: one for
++    everyone, for everyone; one for an address within `place`, for the rest of
++    it; any other, not at all.
+     """
+-    if not isinstance(event, Placed):
+-        return (event,)
+-    elif isinstance(event, place):
+-        return (event.value,)
++    if to is None:
++        return (None,)
++    elif to[:1] == (place,):
++        return (to[1:],)
+     else:
+         return ()
+ 
+@@ -124,25 +115,25 @@ def beside(
+ 
+ 
+ def side_by_side(
+-    first: Part, second: Part, events: Iterable[object]
++    first: Part, second: Part, events: Iterable[Addressed]
+ ) -> list[list[PairOutput]]:
+     """The first state's output, then each event's outputs, of the runs of
+-    `first` and `second` side by side: each stepped at its share of each event;
+-    at each, the first's outputs, then the second's, each beside the other's
+-    latest, and what it caused in its place.
++    `first` and `second` side by side: each stepped at each event, for its
++    share of whom it is for; at each, the first's outputs, then the second's,
++    each beside the other's latest, and what it caused in its place.
+     """
+     run_1, latest_1 = begin(first)
+     run_2, latest_2 = begin(second)
+     outputs = [[beside(latest_1, latest_2, ())]]
+-    for event in events:
++    for event, to in events:
+         at_event: list[PairOutput] = []
+-        for given in share(event, First):
+-            run_1, more = run_1.step(given)
++        for given_to in share(to, First):
++            run_1, more = run_1.step(event, given_to)
+             for latest_1 in more:
+                 caused = [First(c) for c in latest_1.caused]
+                 at_event.append(beside(latest_1, latest_2, caused))
+-        for given in share(event, Second):
+-            run_2, more = run_2.step(given)
++        for given_to in share(to, Second):
++            run_2, more = run_2.step(event, given_to)
+             for latest_2 in more:
+                 caused = [Second(c) for c in latest_2.caused]
+                 at_event.append(beside(latest_1, latest_2, caused))
+@@ -153,12 +144,12 @@ def side_by_side(
+ UNPLACED = (time(1), time(2), Tick(1), Tock(2), Poke(), Started(), Doubled(1, 2))
+ 
+ 
+-def an_event(rng: random.Random, depth: int = 0) -> object:
+-    """An event of `UNPLACED`, in no place or in up to two."""
+-    if depth < 2 and rng.random() < 0.5:
+-        return rng.choice((First, Second))(an_event(rng, depth + 1))
+-    else:
+-        return rng.choice(UNPLACED)
++def an_event(rng: random.Random) -> Addressed:
++    """An event of `UNPLACED`, for everyone or for an address up to three deep."""
++    if rng.random() < 0.5:
++        return rng.choice(UNPLACED), None
++    places: list[type[Placed]] = [First, Second]
++    return rng.choice(UNPLACED), tuple(rng.choices(places, k=rng.randrange(4)))
+ 
+ 
+ class DescribeRunOfPar:
+diff --git a/python/tea/pump.py b/python/tea/pump.py
+index a49ce50..dcd50a2 100644
+--- a/python/tea/pump.py
++++ b/python/tea/pump.py
+@@ -8,6 +8,7 @@ from typing import Never, final
+ 
+ from .changes import Changes, Hold, Show
+ from .machine import Machine, is_value
++from .par import Address
+ from .run import begin
+ 
+ 
+@@ -42,19 +43,19 @@ class Pump[State, Message, View, Caused = Never]:
+     ):
+         self.perform = perform
+         self.change = change
+-        self.queue: deque[object] = deque()
++        self.queue: deque[tuple[object, Address | None]] = deque()
+         self.draining = False
+         self.failure: BaseException | None = None
+         self.run, first = begin(program)
+         self.unperformed = deque((first,))
+         self.changes = Changes[View]()
+ 
+-    def append(self, *events: object) -> None:
++    def append(self, *events: tuple[object, Address | None]) -> None:
+         """1. Whatever happens is appended to the queue, each event a value
+-        (`is_value`): all of `events`, in order, or none. This never steps the
+-        run.
++        (`is_value`), with whom it is for: all of `events`, in order, or none.
++        This never steps the run.
+         """
+-        for event in events:
++        for event, _ in events:
+             assert is_value(event), event
+         self.queue.extend(events)
+ 
+@@ -76,17 +77,17 @@ class Pump[State, Message, View, Caused = Never]:
+         try:
+             self.perform_unperformed()
+             while self.queue:
+-                self.take(self.queue.popleft())
++                self.take(*self.queue.popleft())
+         except BaseException as error:
+             self.failure = error
+             raise
+         self.draining = False
+ 
+-    def take(self, event: object) -> None:
+-        """Step the run at `event` (rules 2 and 5, in `run.py`), and perform
+-        the output of each call it made.
++    def take(self, event: object, to: Address | None) -> None:
++        """Step the run at `event`, for `to` (rules 2 and 5, in `run.py`), and
++        perform the output of each call it made.
+         """
+-        self.run, outputs = self.run.step(event)
++        self.run, outputs = self.run.step(event, to)
+         self.unperformed.extend(outputs)
+         self.perform_unperformed()
+ 
+diff --git a/python/tea/run.py b/python/tea/run.py
+index b28d7b6..1665180 100644
+--- a/python/tea/run.py
++++ b/python/tea/run.py
+@@ -10,6 +10,7 @@ from typing import override
+ 
+ from .loop import Output, step
+ from .machine import Machine, Mealy, Subscription
++from .par import Address, address
+ 
+ 
+ @dataclass(frozen=True)
+@@ -25,14 +26,20 @@ class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
+ 
+     @override
+     def step(
+-        self, event: object
++        self, event: object, to: Address | None = None
+     ) -> tuple[
+         Run[State, Message, View, Caused], Sequence[Output[Message, View, Caused]]
+     ]:
+-        # 2. Step the machine of each subscription held. Give the program what
+-        # they give, each once, in order: each only while a subscription that
+-        # gave it is still held.
+-        stepped = {s: m.step(event) for s, m in self.machines.items()}
++        # 2. Step the machine of each subscription held that `event` is for, at
++        # an event of one of its sources: all of them if it is for everyone
++        # (`to` is `None`), else those whose address is `to`. Give the program
++        # what they give, each once, in order: each only while a subscription
++        # that gave it is still held.
++        stepped = {
++            s: m.step(event)
++            for s, m in self.machines.items()
++            if (to is None or address(s) == to) and isinstance(event, tuple(s.sources))
++        }
+         given_by: dict[Message, set[Subscription[Message]]] = {}
+         for subscription, (_, messages) in stepped.items():
+             for message in messages:
+@@ -49,7 +56,10 @@ class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
+ 
+         # 5. Keep the machine of each subscription still held; start the
+         # machine of each newly held at its first state.
+-        next_machine = {s: machine for s, (machine, _) in stepped.items()}
++        next_machine = {
++            **self.machines,
++            **{s: machine for s, (machine, _) in stepped.items()},
++        }
+         machines = {s: next_machine.get(s, s) for s in held}
+         return Run(self.program, state, machines), outputs
+ 
+diff --git a/python/tea/sampling_test.py b/python/tea/sampling_test.py
+index 5cc04e2..542a332 100644
+--- a/python/tea/sampling_test.py
++++ b/python/tea/sampling_test.py
+@@ -1,12 +1,14 @@
+-from collections.abc import Callable, Iterator, Sequence
++import random
++from collections.abc import Callable, Iterable, Iterator, Sequence
+ from itertools import chain, combinations, product
+ 
+ import pytest
+ 
+ from .clock import Time
+-from .fixtures import Poke, Position, Tick, Tock, time
+-from .machine import Subscription
+-from .par import First, InPlace, Second
++from .fixtures import Poke, Position, Tick, Tock, Witness, time
++from .machine import Machine
++from .par import Address, First, Par, Second
++from .run import begin
+ from .sampling import Sample, Sampled
+ from .testing import gives
+ 
+@@ -86,32 +88,69 @@ class DescribeSampled:
+                             sampled, thinned[sum(in_thinned[:start]) :]
+                         ), (source, at, stream, kept, start)
+ 
+-    @pytest.mark.parametrize(
+-        ("subscription", "stream", "given"),
+-        [
+-            pytest.param(
+-                Sampled(Time, at=Tick),
+-                (time(3), First(time(9)), Tick(1)),
+-                [Sample(time(3), Tick(1))],
+-                id="alone",
+-            ),
+-            pytest.param(
+-                InPlace[Sample[Time, Tick], Second[Sample[Time, Tick]]](
+-                    Second, Sampled(Time, at=Tick)
+-                ),
+-                (Second(time(3)), First(time(9)), Tick(1)),
+-                [Second(Sample(time(3), Tick(1)))],
+-                id="in a place",
+-            ),
+-        ],
+-    )
+-    def it_gives_otherwise_if_a_reading_in_a_place_counts_for_the_thinning(
+-        self,
+-        subscription: Subscription[object],
+-        stream: Sequence[object],
+-        given: list[object],
++
++type Addressed = tuple[object, Address | None]
++
++ALONE = Witness()
++IN_THE_FIRST = Par(Witness(), Witness())
++
++
++def shown[State, Message, View, Caused](
++    program: Machine[State, Message, View, Caused], stream: Iterable[Addressed]
++) -> View:
++    """What `program`'s run shows once it has taken each of `stream`."""
++    run, output = begin(program)
++    for event, to in stream:
++        run, outputs = run.step(event, to)
++        output = outputs[-1] if outputs else output
++    return output.view
++
++
++def thinned(stream: Sequence[Addressed]) -> list[Addressed]:
++    """`stream`, of its times only the latest before each tick: the plain
++    thinning, which looks at the class alone.
++    """
++    kept: list[Addressed] = []
++    for i, (event, to) in enumerate(stream):
++        rest = [e for e, _ in stream[i + 1 :]]
++        later = next((e for e in rest if isinstance(e, Time | Tick)), None)
++        if not isinstance(event, Time) or isinstance(later, Tick):
++            kept.append((event, to))
++    return kept
++
++
++class DescribeSampledInARun:
++    @pytest.mark.parametrize("program", [ALONE, IN_THE_FIRST], ids=["alone", "placed"])
++    def it_gives_the_same_at_its_thinning_if_each_time_is_for_everyone(
++        self, program: Machine[object, object, object, object]
+     ):
+-        # Counted, the placed reading is the latest before the tick, and the one
+-        # before it may be dropped.
+-        assert gives(subscription, stream) == given
+-        assert gives(subscription, stream[1:]) == []
++        rng = random.Random(17)
++        addresses: list[Address | None] = [None, (), (First,), (Second,)]
++        for _ in range(500):
++            stream: list[Addressed] = [
++                (time(n), None)
++                if rng.random() < 0.5
++                else (rng.choice((Tick(n), Poke())), rng.choice(addresses))
++                for n in range(rng.randrange(9))
++            ]
++
++            assert shown(program, stream) == shown(program, thinned(stream)), stream
++
++    @pytest.mark.parametrize(
++        ("program", "elsewhere"),
++        [(ALONE, (First,)), (IN_THE_FIRST, (Second,))],
++        ids=["alone", "placed"],
++    )
++    def it_gives_otherwise_at_its_thinning_if_a_time_is_for_elsewhere(
++        self, program: Machine[object, object, object, object], elsewhere: Address
++    ):
++        stream: list[Addressed] = [
++            (time(3), None),
++            (time(9), elsewhere),
++            (Tick(1), None),
++        ]
++
++        # The time for elsewhere is the latest before the tick, so the one
++        # before it is thinned out; but only that one reaches the witness.
++        assert thinned(stream) == stream[1:]
++        assert shown(program, stream) != shown(program, thinned(stream))
