@@ -149,10 +149,13 @@ looked at the whole.
       definition and the reference, the relation and its premise go; whether
       `Each` of a dense source means anything; `accepts` defined as what is
       served.
-- [ ] [030](rationalize.kb/2026-12-06-030-two-endpoints-probed.md): a probe,
+- [x] [030](rationalize.kb/2026-12-06-030-two-endpoints-probed.md): a probe,
       nothing landed: the level beside the event, and edges only, each built
       in `trash/030/`; the host's kinds recounted with causes that cause
       calls. The owner rules from it.
+  It recommends edges only, with one kind of module (`trash/030/E1`).
+- [ ] [031](rationalize.kb/2026-12-06-031-edges-only-one-kind-of-module.md):
+      that, landed. Held for the owner's ruling between the endpoints.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
