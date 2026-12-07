@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md # the Lean rules there do not apply to this unit
@@ -71,8 +71,45 @@ another unit's; this file's sections below. Nothing is committed but this file.
 
 ## Steps
 
+- [x] Copy `python/` from HEAD 469a490 to `/trash/015/python/`.
+- [x] `merged_runs` and the generated-events test (claim 1).
+- [x] The hand-written parent of a `Par` of two askers (claim 2).
+- [x] Check the tests can fail (mutations of the copy, restored).
+
 ## Decisions
+
+- The test compares per event, not only at the end: the outputs of each event,
+  and the first output, as lists.
+- Parts: two `Asker`s; `Switch`, whose subscriptions (`a`, `b`, `c`) change with
+  its count, so one tick drops `b` and takes up `c` mid-event; `Dup`, whose two
+  subscriptions give equal messages, one dropped at odd counts; and `Par`s of
+  these, for the nesting. Ten pairings, 400 event lists each, up to 8 events,
+  placed up to two deep, `random.Random(15)`.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+- Claim 1 holds. `DescribeRunOfPar.it_is_its_parts_runs_side_by_side` passes on
+  4000 lists, no counterexample. Two tests show it is not vacuous:
+  `it_takes_up_and_drops_subscriptions_mid_event` and
+  `it_gives_equal_messages_once`.
+- Claim 2 holds.
+  `DescribeResultBeneathCause.it_reaches_both_askers_of_the_parent_that_caused_it`:
+  `Parent` (a `Par` of two askers, causing unplaced `Double(n)` at `Request(n)`)
+  on a host with the doubler, two requests (5, 7): both askers total 24, though
+  neither caused it. Contrast,
+  `it_totals_the_askers_each_in_their_own_place_only_for_their_own_cause`:
+  `First(Ask(5))` gives totals `(10, 0)`.
+- Mutation checks, on the copy, restored after: `Placing` ignoring the place
+  makes claim 1's test and the contrast fail; skipping the dropped-subscription
+  test in `Run.step` makes the mid-event test fail (claim 1's test cannot see
+  it, since `Par` and its parts share `run.py`).
+- Checks: `/python/.venv/bin/python -m pytest -q --deselect traces_test.py` from
+  `/trash/015/python/`: 50 passed. `traces_test.py` fails in the copy only, for
+  want of `spec/`, which the copy lacks. `diff -r` of the copy's `tea/` against
+  `python/tea/`, bar the new test: empty. `git status --short python/` shows two
+  modified files that are not this unit's.
+- Where: `/trash/015/python/tea/par_run_test.py`. No deviation from the brief.
