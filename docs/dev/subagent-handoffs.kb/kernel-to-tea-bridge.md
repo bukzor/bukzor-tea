@@ -93,8 +93,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       the Python's side. Answered: `Par`'s law holds as the spec states it,
       and `Run`'s congruence is proved; one gap, for a parent written by hand
       that causes events itself (the ledger's PARENT_CAUSES).
-- [ ] Reading only: [does thinning hold through places][w8n], and do the
+- [x] Reading only: [does thinning hold through places][w8n], and do the
       sentences the Python fixed after that review say what is true.
+      Answered: thinning holds and is proved; three sentences are false as
+      written, each shown by a test, and each mended by a sentence.
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 

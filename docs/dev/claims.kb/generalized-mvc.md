@@ -333,16 +333,21 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       - PAR_LANDED <- PAR_IS_KERNEL_PAR: `Par` as it landed
         (`/python/tea/par.py` at `fce78ca`) keeps that shape, and the congruence
         holds exactly as the spec states it. That a placed subscription hands an
-        event in no place to its machine as itself does not touch the law.
-        Performing commutes with placing by construction for a `Performer`, and
-        is an unchecked obligation on a `Performs` written by hand. -- certified
-        by the kernel session (`/docs/dev/mealy-kernel/docs/tea-run.md`,
+        event in no place to its machine as itself does not touch the law. That
+        each part is given its own rests on a premise about the program's
+        performer, which nothing checks: a module gives what follows a cause
+        through the `give` handed with that cause. A module that keeps a `give`
+        misplaces later results (tested in
+        `/docs/dev/mealy-kernel/docs/tea-thinning.faults_test.py`). Of the
+        world's performer the premise is that what it gives is in no place. --
+        certified by the kernel session
+        (`/docs/dev/mealy-kernel/docs/tea-run.md` and `tea-thinning.md`,
         2026-12-07)
       - PARENT_CAUSES <- PAR_LANDED: each part is given what follows its own
-        causes and no other part's, and, where no parent above it causes events
-        of its own, nothing else. A parent written by hand that holds a `Par`
-        and causes events itself has its results handed to every part beneath it
-        that holds their class (tested in
+        causes and those of no part beside it, and, where no parent above it
+        causes events of its own, nothing else. A parent written by hand that
+        holds a `Par` and causes events itself has its results handed to every
+        part beneath it that holds their class (tested in
         `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). The spec states
         the sentence with that condition, the choice of the Python's session
         (its unit 046, CHOICES_REPORTED). A rule on such parents, `Par(own,
@@ -362,6 +367,20 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         outputs merged. Held by the kernel session, which tested it on 4000
         event lists; a proof would close it. The spec states it as tested
         (`184cf4e`).
+    - THINNING <- RUN_CONGRUENT PAR_LANDED: a subscription's machine may be
+      stepped at the events of its sources alone, and its run is the same. An
+      event of a source is an instance of it, in no place or in places at any
+      depth. True of `Each`, `Sampled` and `InPlace` at any nesting, where no
+      source is itself a place class. -- certified(`lake env lean
+      docs/tea-thinning.SkipCheck.lean`, from `docs/dev/mealy-kernel/`: no
+      error, and `run_filter` depends on `propext` alone; rerun by the
+      coordinator 2026-12-07)
+      - THINNING_SAMPLED?+ <- THINNING: the lemma the formalization owes for
+        `Sampled` (a run on the full stream equals a run on the stream with only
+        the reading just before each event) holds over readings in no place,
+        which is where a host's readings are. Read at any depth it is false: a
+        placed reading may be kept for the one the subscription sees (tested).
+        Held by the kernel session, by hand; a proof would close it.
     - // re-evaluate: the Python composes by hand (`canvas.py`), and that plan
       treats the operation as undesigned. This theory already states one for the
       design as it stood: WIRING, CLOSURE and NEST, with SUBSTITUTION as its law
