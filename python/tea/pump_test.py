@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal, override
+from typing import override
 
 import pytest
 
@@ -11,94 +11,17 @@ from .fixtures import (
     Counter,
     Double,
     Doubled,
+    FirstDoubled,
     Poke,
     Tick,
-    Tock,
-    Twice,
-    Witness,
-    Witnessed,
-    WitnessMessage,
     time,
 )
 from .host import Give, Host, Performer, Started
 from .machine import Each, Machine, Next, Subscription
+from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Failed
 from .sampling import Sample, Sampled
-from .testing import Script, World, given, run
-
-type Doubling = Literal["unstarted", "started"] | int
-"""Not yet started; started, and waiting; or the first doubled."""
-
-
-@dataclass(frozen=True)
-class FirstDoubled(Machine[Doubling, Started | Doubled, int | None, Double]):
-    """At the start it causes each of `ns` to be doubled, and keeps the first
-    doubled. It holds the start until then, and `Doubled` from then until it
-    has one. Its view is the first doubled, once it has one.
-    """
-
-    ns: tuple[int, ...]
-
-    @override
-    def init(self) -> Doubling:
-        return "unstarted"
-
-    @override
-    def update(
-        self, state: Doubling, message: Started | Doubled
-    ) -> Next[Doubling, Double]:
-        match message:
-            case Started():
-                return "started", tuple(Double(n) for n in self.ns)
-            case Doubled(_, doubled):
-                return doubled, ()
-
-    @override
-    def subscriptions(self, state: Doubling) -> Sequence[Each[Started | Doubled]]:
-        match state:
-            case "unstarted":
-                return (Each(Started),)
-            case "started":
-                return (Each(Doubled),)
-            case _:
-                return ()
-
-    @override
-    def view(self, state: Doubling) -> int | None:
-        return None if isinstance(state, str) else state
-
-
-type PokedMessage = Sample[Time, Tick] | Sample[Time, Poke] | Poke
-type PokedSeen = tuple[PokedMessage, ...]
-
-
-@dataclass(frozen=True)
-class TimesPokesOnceTicked(Machine[PokedSeen, PokedMessage, PokedSeen]):
-    """It holds each poke, and the time at each tick; from its first message to
-    its second poke, the time at each poke too. Its view is every message it
-    was given.
-    """
-
-    @override
-    def init(self) -> PokedSeen:
-        return ()
-
-    @override
-    def update(self, seen: PokedSeen, message: PokedMessage) -> Next[PokedSeen]:
-        return (*seen, message), ()
-
-    @override
-    def subscriptions(self, seen: PokedSeen) -> Sequence[Subscription[PokedMessage]]:
-        holds = (Sampled(Time, at=Tick), Each(Poke))
-        if seen and seen.count(Poke()) < 2:
-            return (*holds, Sampled(Time, at=Poke))
-        else:
-            return holds
-
-    @override
-    def view(self, seen: PokedSeen) -> PokedSeen:
-        return seen
-
+from .testing import World, given, run
 
 type DoublingMessage = Sample[Time, Tick] | Poke | Doubled
 type DoublingSeen = tuple[DoublingMessage, ...]
@@ -134,15 +57,6 @@ class DoublesAtTick(Machine[DoublingSeen, DoublingMessage, DoublingSeen, Double]
     @override
     def view(self, seen: DoublingSeen) -> DoublingSeen:
         return seen
-
-
-@dataclass(frozen=True)
-class UntilPoked(Witness):
-    """A witness that holds the time at each tick only until it is poked."""
-
-    @override
-    def subscriptions(self, seen: Witnessed) -> Sequence[Subscription[WitnessMessage]]:
-        return (Each(Poke),) if Poke() in seen else super().subscriptions(seen)
 
 
 type CausingMessage = Tick | Sample[Time, Tick] | Doubled
@@ -186,86 +100,6 @@ class CausesThenHolds(Machine[CausingSeen, CausingMessage, CausingSeen, Double])
 type Seen = tuple[object, ...]
 
 
-@dataclass(frozen=True)
-class TimeAtEveryEvent(Machine[Seen, Sample[Time, object], Seen]):
-    """It holds the time at every event. Its view is every message it was given."""
-
-    @override
-    def init(self) -> Seen:
-        return ()
-
-    @override
-    def update(self, seen: Seen, message: Sample[Time, object]) -> Next[Seen]:
-        return (*seen, message), ()
-
-    @override
-    def subscriptions(self, seen: Seen) -> Sequence[Sampled[Time, object]]:
-        return (Sampled(Time, at=object),)
-
-    @override
-    def view(self, seen: Seen) -> Seen:
-        return seen
-
-
-@dataclass(frozen=True)
-class TimeAtEveryEventOnceTicked(Machine[Seen, Tick | Sample[Time, object], Seen]):
-    """It holds each tick and the time at each tick; once ticked, the time at
-    every event instead. Its view is every message it was given.
-    """
-
-    @override
-    def init(self) -> Seen:
-        return ()
-
-    @override
-    def update(self, seen: Seen, message: Tick | Sample[Time, object]) -> Next[Seen]:
-        return (*seen, message), ()
-
-    @override
-    def subscriptions(
-        self, seen: Seen
-    ) -> Sequence[Subscription[Tick | Sample[Time, object]]]:
-        if seen:
-            return (Sampled(Time, at=object),)
-        else:
-            return (Each(Tick), Sampled[Time, object](Time, at=Tick))
-
-    @override
-    def view(self, seen: Seen) -> Seen:
-        return seen
-
-
-type ReadingMessage = Time | Poke | Sample[Time, Tick]
-
-
-@dataclass(frozen=True)
-class TimeAtTickFromAReading(Machine[Seen, ReadingMessage, Seen]):
-    """It holds each reading of the time and each poke; and the time at each
-    tick while the last message it was given is a reading. Its view is every
-    message it was given.
-    """
-
-    @override
-    def init(self) -> Seen:
-        return ()
-
-    @override
-    def update(self, seen: Seen, message: ReadingMessage) -> Next[Seen]:
-        return (*seen, message), ()
-
-    @override
-    def subscriptions(self, seen: Seen) -> Sequence[Subscription[ReadingMessage]]:
-        holds = (Each(Time), Each(Poke))
-        if seen and isinstance(seen[-1], Time):
-            return (*holds, Sampled(Time, at=Tick))
-        else:
-            return holds
-
-    @override
-    def view(self, seen: Seen) -> Seen:
-        return seen
-
-
 type EveryMessage = Time | Started | Poke | Doubled
 
 
@@ -291,6 +125,40 @@ class DoublesAtPoke(Machine[Seen, EveryMessage, Seen, Double]):
     @override
     def view(self, seen: Seen) -> Seen:
         return seen
+
+
+type TickMessage = Tick | Sample[Time, Tick]
+
+
+@dataclass(frozen=True)
+class DoublesTicks(Machine[int, TickMessage, int, Double]):
+    """It holds each tick and the time at each tick. At a tick it causes its
+    number to be doubled. A sample it supports only if it `samples`. Its view is
+    how many messages it was given.
+    """
+
+    samples: bool
+
+    @override
+    def init(self) -> int:
+        return 0
+
+    @override
+    def update(self, count: int, message: TickMessage) -> Next[int, Double]:
+        match message:
+            case Tick(n):
+                return count + 1, (Double(n),)
+            case Sample():
+                assert self.samples, message
+                return count + 1, ()
+
+    @override
+    def subscriptions(self, count: int) -> Sequence[Subscription[TickMessage]]:
+        return (Each(Tick), Sampled(Time, at=Tick))
+
+    @override
+    def view(self, count: int) -> int:
+        return count
 
 
 @dataclass(frozen=True)
@@ -385,12 +253,6 @@ class Bell:
             give(Rang())
 
 
-TICKS_AND_POKES_TOGETHER: Script = (
-    (100, (Tick(7), Poke(), Tick(8))),
-    (200, (Poke(), Tick(9), Poke(), Tock(10))),
-)
-
-
 class DescribePump:
     def it_queues_a_result_behind_earlier_events(self):
         performed: list[object] = []
@@ -436,56 +298,51 @@ class DescribePump:
         assert later.value.__cause__ is first.value
         assert world.shown == [0, 1]
 
-    def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
-        world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)
+    @pytest.mark.parametrize(
+        ("samples", "error", "messages", "performed"),
+        [
+            pytest.param(
+                False,
+                AssertionError,
+                [Tick(1)],
+                [],
+                id="the program raised: nothing its event caused is performed",
+            ),
+            pytest.param(
+                True,
+                RuntimeError,
+                [Tick(1), Sample(time(0), Tick(1))],
+                [Double(1)],
+                id="a performer raised: the program was given all of its event",
+            ),
+        ],
+    )
+    def it_fails_at_a_whole_event(
+        self,
+        samples: bool,
+        error: type[Exception],
+        messages: list[object],
+        performed: list[object],
+    ):
+        doubled: list[object] = []
 
-        assert world.shown == [None, 2]
+        def double(caused: Double, _give: Give) -> None:
+            doubled.append(caused)
+            raise RuntimeError("the doubler failed")
+
+        records: list[Record] = []
+        with monitoring("p", into=records.append):
+            program = Monitor("p", DoublesTicks(samples))
+            host = Host(program, Performer(Double, double) + World[int]().performer)
+            with pytest.raises(error):
+                host.give(Tick(1))
+
+        assert [r.message for r in records if isinstance(r, Updated)] == messages
+        assert doubled == performed
 
     @pytest.mark.parametrize(
         ("given", "messages"),
         [
-            pytest.param(
-                lambda: given(Witness(), TICKS_AND_POKES_TOGETHER),
-                [
-                    *(Sample(time(100), Tick(7)), Poke(), Sample(time(100), Tick(8))),
-                    *(Poke(), Sample(time(200), Tick(9)), Poke()),
-                    Sample(time(200), Tock(10)),
-                ],
-                id="ticks and pokes together",
-            ),
-            pytest.param(
-                lambda: given(UntilPoked(), TICKS_AND_POKES_TOGETHER),
-                [Sample(time(100), Tick(7)), Poke(), Poke(), Poke()],
-                id="a sample dropped at its turn",
-            ),
-            pytest.param(
-                lambda: given(TimeAtEveryEventOnceTicked(), ((100, (Tick(1),)),)),
-                [Tick(1)],
-                id="a sample dropped at its turn, though one taken up then gives it",
-            ),
-            pytest.param(
-                lambda: given(Twice(), TICKS_AND_POKES_TOGETHER),
-                [
-                    *(Sample(time(100), Tick(7)), Poke(), Sample(time(100), Tick(8))),
-                    *(Poke(), Sample(time(200), Tick(9)), Poke()),
-                    Sample(time(200), Tock(10)),
-                ],
-                id="each subscription held twice",
-            ),
-            pytest.param(
-                lambda: given(
-                    TimesPokesOnceTicked(), ((100, (Tick(1),)), (200, (Poke(), Poke())))
-                ),
-                [Sample(time(100), Tick(1)), Poke(), Sample(time(200), Poke()), Poke()],
-                id="a sample held or dropped by the message before",
-            ),
-            pytest.param(
-                lambda: given(
-                    TimesPokesOnceTicked(), ((100, (Tick(1), Poke(), Poke())),)
-                ),
-                [Sample(time(100), Tick(1)), Poke(), Sample(time(100), Poke()), Poke()],
-                id="the same, its events given together",
-            ),
             pytest.param(
                 lambda: given(DoublesAtPoke(), ((100, (Poke(),)),)),
                 [time(0), Started(), time(100), Poke(), time(100), Doubled(1, 2)],
@@ -502,35 +359,13 @@ class DescribePump:
                 id="a cause at the start",
             ),
             pytest.param(
-                lambda: given(TimeAtEveryEvent(), TICKS_AND_POKES_TOGETHER),
-                [
-                    Sample(time(0), Started()),
-                    *(Sample(time(100), e) for e in (Tick(7), Poke(), Tick(8))),
-                    *(Sample(time(200), e) for e in (Poke(), Tick(9), Poke())),
-                    Sample(time(200), Tock(10)),
-                ],
-                id="a sample taken at every event, readings among them",
-            ),
-            pytest.param(
                 lambda: given(CausesThenHolds(), ((100, (Tick(1),)),)),
                 [Tick(1), Sample(time(100), Tick(1)), Doubled(1, 2)],
                 id="a result held from a later message of the event that caused it",
             ),
         ],
     )
-    def it_gives_the_program_each_message_its_subscriptions_give(
+    def it_gives_the_program_each_result_and_reading_at_its_turn(
         self, given: Callable[[], list[object]], messages: list[object]
     ):
         assert given() == messages
-
-    def it_starts_a_sampled_taken_up_at_a_reading_having_seen_none(self):
-        messages = given(TimeAtTickFromAReading(), TICKS_AND_POKES_TOGETHER)
-
-        # It holds the time at a tick only from a reading to its next message.
-        # Taken up at the reading before `Started`, it sees the next: a sample.
-        # Taken up at the reading just before a tick, it gives nothing there.
-        assert messages == [
-            *(time(0), time(100), Sample(time(100), Tick(7)), time(100), Poke()),
-            *(time(100), time(200), Poke(), time(200), time(200), Poke()),
-            time(200),
-        ]

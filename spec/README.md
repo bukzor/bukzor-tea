@@ -41,8 +41,8 @@ step is pure and total, as a program's functions are ([a program](#a-program)).
 A subscription (`Subscription`, in the same file) says what its holder is
 given: what its machine gives. It is a mealy machine at its first state, with
 one more thing, `sources`: the sources it asks its host to give it, which the
-pump names to the host in `Hold`. The pump steps its machine at every
-event it takes while the subscription is held; at an event of none of its
+pump names to the host in `Hold`. A program's run steps its machine at every
+event the pump takes while the subscription is held; at an event of none of its
 sources, the machine gives nothing and keeps its state. So stepping it at its
 sources' events alone would give the same.
 
@@ -90,7 +90,7 @@ subscription it holds gives it. The asker causes `Double(n)`, and its host gives
 Starting is an event. A program that does something at the start holds
 `Each(Started)`, and does it when given `Started`.
 
-Every message a program is given, a subscription it holds gave: the pump gives
+Every message a program is given, a subscription it holds gave: its run gives
 it a message only while a subscription that gave it is held
 ([the pump](#the-pump), rule 2).
 
@@ -110,41 +110,54 @@ performs nothing and draws nothing.
 
 It gives the program `message`, by `update`, and gives the next state and an
 `Output`: what was caused, and the subscriptions and view at the next state.
-Which messages the program is given is the pump's to say, not the loop's.
+Which messages the program is given is the run's to say, not the loop's
+([the pump](#the-pump)).
 
 ## The pump
 
-A pump (`Pump`, in [`tea/pump.py`][pump]) is the impure caller of `step`. It
-holds the program's state, and the mealy machine of each subscription the
-program holds; a first-in-first-out queue of events; and its host's performer,
-of what the program causes and of what the pump causes: `Hold(sources)`, that
-the sources the program's subscriptions name run, and no others; and
-`Show(view)`, that the view be shown (both in [`tea/changes.py`][changes]).
-What follows, its host appends.
+The pump is cut where it stops being pure: two mealy machines, each pure, and
+the pump, which runs them.
+
+- A run (`Run`, in [`tea/run.py`][run]) is a program with the mealy machine of
+  each subscription it holds, as one mealy machine over events. Its state is
+  the program's with those machines; its step is the program's turn at an
+  event (rules 2 and 5); it gives the `Output` of each call of `step` it makes,
+  in order. `begin(program)` gives the run at the program's first state, each
+  subscription's machine at its first state, and the output of that state,
+  which caused nothing.
+- `Changes` (in [`tea/changes.py`][changes]) is a mealy machine over outputs,
+  as a subscription's is over events: at each, `Hold(sources)`, that the
+  sources the output's subscriptions name run, and no others, if they differ as
+  a set from the last output's; and `Show(view)`, that its view be shown, if it
+  differs from the last output's. At the first output, both.
+- A pump (`Pump`, in [`tea/pump.py`][pump]) holds a run; a first-in-first-out
+  queue of events; the outputs the run gave that it has yet to perform;
+  `Changes`; and its host's performer, of what the program causes and of
+  `Hold` and `Show`. What follows, its host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
-appends what they give, then calls `drain`. Made, a pump holds the program's
-first state and each subscription's machine at its first state, and has caused
-nothing. Its first drain causes `Hold` and `Show` of the first state (rule 3)
+appends what they give, then calls `drain`. Made, a pump holds the run that
+`begin` gives, and the first state's output, not yet performed; it has caused
+nothing. Its first drain performs that output's `Hold` and `Show` (rule 3)
 before it takes any event, so its host knows what the program holds before the
-program is given anything. Asked to drain while it drains, it does nothing more:
-the drain under way takes what was appended. A pump is given events from one
-thread: that guard is not a lock.
+program is given anything. Asked to drain while it drains, it does nothing
+more: the drain under way takes what was appended. A pump is given events from
+one thread: that guard is not a lock.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
-   result of something caused. Appending never calls `step`.
+   result of something caused. Appending never steps the run.
 2. `drain` takes events from the head of the queue, one at a time, until it is
-   empty. At each, the machine of each subscription the program holds steps.
-   The program is given what they give, in order, each once, each by `step`:
-   each only if, at its turn, a subscription that gave it is still held.
-3. After each call, it causes `Hold` when the sources the subscriptions held
-   name change, as a set, and `Show` when the view changes: what `Changes` gives
-   at the call's output, a mealy machine over outputs, as a subscription's is
-   over events ([`tea/changes.py`][changes]). It does so before
-   it performs what the call caused (rule 4), so that a cause acts on the world
-   the program's state describes: a cause that looks at what is shown sees the
-   view the call shows, and a cause that sets off a source the call holds finds
-   it running. Tested by
+   empty, and steps the run at each. The machine of each subscription the
+   program holds steps. The program is given what they give, in order, each
+   once, each by `step`: each only if, at its turn, a subscription that gave it
+   is still held.
+3. Then, for each call's output in order, it performs what `Changes` gives
+   there: `Hold` when the sources the subscriptions held name change, as a
+   set, and `Show` when the view changes. It does so before it performs what
+   the call caused (rule 4), so that a cause acts on the world the call's
+   output describes: a cause that looks at what is shown sees the view the call
+   shows, and a cause that sets off a source the call holds finds it running.
+   Tested by
    `it_holds_and_shows_as_a_call_does_before_it_performs_what_it_caused` in
    [`tea/pump_test.py`][pump-test].
 4. Then it performs what that call caused, in order, each once. A result is
@@ -152,6 +165,11 @@ thread: that guard is not a lock.
 5. Once the event's messages are given, each subscription the program no longer
    holds is dropped with its machine, and each it newly holds starts its machine
    at its first state.
+
+Rules 2 and 5 are the run's, tested with no host in
+[`tea/run_test.py`][run-test]; what rule 3 causes is `Changes`', tested with no
+program in [`tea/changes_test.py`][changes-test]; rules 1 and 4, and when rule 3
+acts, are the pump's.
 
 That is what a subscription means: what its machine gives, stepped at each event
 from the turn after it is taken up. So a `Sampled` taken up at a turn has seen
@@ -182,12 +200,21 @@ Of each kind of error:
 - The host's own assertion that some module performs a cause is neither: it
   is of a bound the type checker should carry, and goes when it does (below).
 
-At a failure, the program's state is what the last call of `step` that returned
-gave. Of what that call caused, some may be unperformed, and the event under way
-is not taken again. A monitor has recorded each call that returned, never the
-one that raised: so the last record may be an `Updated` whose state the pump
-did not keep, when `subscriptions` or `view` raised after it, and a failed run's
-trace replays without a divergence, but not to the failure.
+A failed run stands at a whole event: the run is where its last step that
+returned left it, and the event under way is not taken again.
+
+- If the program or a subscription's machine raised, the run's step raised: the
+  run stands before the event, and nothing the event's calls caused, held or
+  showed is performed, though the calls before the one that raised were made.
+- If a performer raised, the run stands after the event: the program was given
+  all of its messages, and of the outputs of its calls, the one being performed
+  and those after it are unperformed, in part or whole.
+
+Tested by `it_fails_at_a_whole_event` in [`tea/pump_test.py`][pump-test]. A
+monitor has recorded each call that returned, never the one that raised: so
+when the program raised, the last records may be of calls of an event the run
+did not keep, and a failed run's trace replays without a divergence, but not to
+the failure.
 
 ## The host
 
@@ -300,11 +327,11 @@ writes, and that each replays read back from disk.
 
 A trace is a claim about a run, not about calls one by one: it holds only of a
 caller that calls each function on the state the latest `update` gave (or
-`init`, before any). The pump is such a caller, and so is the canvas of its
-clock.
+`init`, before any). A program's run is such a caller, and so is the canvas
+of its clock.
 
-A program's trace, made by a pump, records its calls in this order. Once, as the
-pump is made: `Began`, then `Held` and `Showed` at the first state. Then for each
+A program's trace, made by a pump, records its calls in this order. Once, as its
+run begins: `Began`, then `Held` and `Showed` at the first state. Then for each
 message given, a call of `step`: `Updated`, then `Held` and `Showed` at the next
 state. So the latest `Held` before an `Updated` is what the program held when
 given its message. A message dropped makes no call. Replay needs only the order
@@ -363,6 +390,20 @@ The Python tests these, and proves none:
    each tick where the machine recorded keeps a count),
    [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
+4. A pump's pure part is the run and `Changes`. The run of a program is a mealy
+   machine over events whose output at each is a list of `Output`s: the
+   program in delayed feedback with its subscriptions' machines, each event's
+   messages given by the machines that the program's state before it chose, and
+   taken only while still held. It is no fixed parallel composition, as the set
+   of machines changes with the program's state. What a pump performs, in
+   order, is what `Changes` gives at each output followed by what that output's
+   call caused, for the first state's output (`begin`'s) and then each output
+   of the run; the pump adds only the queue, re-entry and failure. Stated,
+   unproven: with `≈` the equivalence of tea machines in the kernel's
+   [`tea-par.md`][tea-par], if `a ≈ a'` then `begin` gives equal first outputs
+   of both, and their runs equal outputs at every list of events, as a run
+   touches a program only through its four functions. No test states it;
+   [`tea/run_test.py`][run-test] pins the run's step.
 
 [python]: ../python/README.md
 [ask]: ask/README.md
@@ -376,7 +417,10 @@ The Python tests these, and proves none:
 [tea]: ../python/tea/tea.py
 [loop]: ../python/tea/loop.py
 [pump]: ../python/tea/pump.py
+[run]: ../python/tea/run.py
+[run-test]: ../python/tea/run_test.py
 [changes]: ../python/tea/changes.py
+[changes-test]: ../python/tea/changes_test.py
 [monitor]: ../python/tea/monitor.py
 [trace]: ../python/tea/trace.py
 [trace-test]: ../python/tea/trace_test.py
@@ -388,3 +432,4 @@ The Python tests these, and proves none:
 [traces]: ../python/traces.py
 [traces-test]: ../python/traces_test.py
 [canvas-test]: ../python/canvas_test.py
+[tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md

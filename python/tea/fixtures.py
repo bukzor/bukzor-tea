@@ -2,10 +2,10 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import override
+from typing import Literal, override
 
 from .clock import Instant, Time
-from .host import Give, Performer
+from .host import Give, Performer, Started
 from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 
@@ -122,3 +122,45 @@ def doubles(caused: Double, give: Give) -> None:
 
 DOUBLER = Performer(Double, doubles)
 """The host module that doubles."""
+
+
+type Doubling = Literal["unstarted", "started"] | int
+"""Not yet started; started, and waiting; or the first doubled."""
+
+
+@dataclass(frozen=True)
+class FirstDoubled(Machine[Doubling, Started | Doubled, int | None, Double]):
+    """At the start it causes each of `ns` to be doubled, and keeps the first
+    doubled. It holds the start until then, and `Doubled` from then until it
+    has one. Its view is the first doubled, once it has one.
+    """
+
+    ns: tuple[int, ...]
+
+    @override
+    def init(self) -> Doubling:
+        return "unstarted"
+
+    @override
+    def update(
+        self, state: Doubling, message: Started | Doubled
+    ) -> Next[Doubling, Double]:
+        match message:
+            case Started():
+                return "started", tuple(Double(n) for n in self.ns)
+            case Doubled(_, doubled):
+                return doubled, ()
+
+    @override
+    def subscriptions(self, state: Doubling) -> Sequence[Each[Started | Doubled]]:
+        match state:
+            case "unstarted":
+                return (Each(Started),)
+            case "started":
+                return (Each(Doubled),)
+            case _:
+                return ()
+
+    @override
+    def view(self, state: Doubling) -> int | None:
+        return None if isinstance(state, str) else state

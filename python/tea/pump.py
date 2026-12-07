@@ -1,14 +1,14 @@
-"""The pump: the impure caller of `step`, as `spec/README.md`, "The pump", states
+"""The pump: the impure caller of a run, as `spec/README.md`, "The pump", states
 it. Its numbered comments are that section's rules, by their numbers.
 """
 
 from collections import deque
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable
 from typing import Never, final
 
 from .changes import Changes, Hold, Show
-from .loop import Output, step
-from .machine import Machine, Mealy, Subscription
+from .machine import Machine
+from .run import begin
 
 
 class Failed(Exception):
@@ -19,19 +19,19 @@ class Failed(Exception):
 
 @final
 class Pump[State, Message, View, Caused = Never]:
-    """The program's state, and the mealy machine of each subscription it
-    holds; a first-in-first-out queue of events; and a performer, of what the
-    program causes and of what the pump causes: `Hold` and `Show`, each when
-    what it names changes.
+    """A program's run; a first-in-first-out queue of events; the outputs the
+    run gave whose changes and causes are not yet performed; `Changes`, which
+    gives those changes; and a performer, of what the program causes and of
+    `Hold` and `Show`.
 
     A pump wires no source of events itself: a `Hold` starts and stops the
     sources the program's subscriptions name, and its host appends what they
     give, then calls `drain`.
 
-    Made, it holds the program's first state, and has caused nothing. Its
-    first drain causes `Hold` and `Show` of that state before it takes any
-    event: so its host knows what the program holds before the program is
-    given anything.
+    Made, it holds the program's run from its first state, and that state's
+    output, not yet performed. Its first drain causes `Hold` and `Show` of that
+    state before it takes any event: so its host knows what the program holds
+    before the program is given anything.
     """
 
     def __init__(
@@ -39,33 +39,27 @@ class Pump[State, Message, View, Caused = Never]:
         program: Machine[State, Message, View, Caused],
         perform: Callable[[Caused | Hold | Show[View]], None],
     ):
-        self.program = program
         self.perform = perform
         self.queue: deque[object] = deque()
         self.draining = False
         self.failure: BaseException | None = None
-        self.state = program.init()
-        self.latest = Output[Message, View, Caused](
-            (), program.subscriptions(self.state), program.view(self.state)
-        )
+        self.run, first = begin(program)
+        self.unperformed = deque((first,))
         self.changes = Changes[View]()
-        self.machines: Mapping[Subscription[Message], Mealy[Message]] = {
-            s: s for s in self.latest.subscriptions
-        }
 
     def append(self, event: object) -> None:
-        """1. Whatever happens is appended to the queue. This never calls `step`."""
+        """1. Whatever happens is appended to the queue. This never steps the run."""
         self.queue.append(event)
 
     def drain(self) -> None:
-        """Cause what has changed of what the program holds and shows (rule 3),
-        then take everything in the queue, in order, until it is empty. Asked
-        while it drains, it does nothing more: the drain under way takes what
-        was appended.
+        """Perform each output not yet performed, then take everything in the
+        queue, in order, until it is empty. Asked while it drains, it does
+        nothing more: the drain under way takes what was appended.
 
         A drain that raises fails the pump, and does nothing else: the error is
         raised, and every later drain raises `Failed` from it, taking nothing.
-        The program's state stays what the last `step` that returned gave.
+        The run stays where its last step that returned left it, at a whole
+        event.
         """
         if self.failure is not None:
             raise Failed() from self.failure
@@ -73,7 +67,7 @@ class Pump[State, Message, View, Caused = Never]:
             return
         self.draining = True
         try:
-            self.change(self.latest)
+            self.perform_unperformed()
             while self.queue:
                 self.take(self.queue.popleft())
         except BaseException as error:
@@ -82,40 +76,25 @@ class Pump[State, Message, View, Caused = Never]:
         self.draining = False
 
     def take(self, event: object) -> None:
-        """2. Step the machine of each subscription the program holds at `event`.
-        Give the program what they give, each once, in order: each only while a
-        subscription that gave it is still held.
+        """Step the run at `event` (rules 2 and 5, in `run.py`), and perform
+        the output of each call it made.
         """
-        stepped = {s: m.step(event) for s, m in self.machines.items()}
-        given_by: dict[Message, set[Subscription[Message]]] = {}
-        for subscription, (_, messages) in stepped.items():
-            for message in messages:
-                given_by.setdefault(message, set()).add(subscription)
-        for message, givers in given_by.items():
-            if givers.isdisjoint(self.latest.subscriptions):
-                continue  # dropped: each subscription that gave it was dropped
-            self.state, self.latest = step(self.program, self.state, message)
+        self.run, outputs = self.run.step(event)
+        self.unperformed.extend(outputs)
+        self.perform_unperformed()
+
+    def perform_unperformed(self) -> None:
+        """Perform each output not yet performed, in order."""
+        while self.unperformed:
+            output = self.unperformed.popleft()
 
             # 3. Cause `Hold` or `Show` of what changed: before what the call
             # caused is performed, so that a cause acts on the world the call's
             # output describes.
-            self.change(self.latest)
+            self.changes, changed = self.changes.step(output)
+            for caused in changed:
+                self.perform(caused)
 
             # 4. Perform what the call caused, in order, each once.
-            self.perform_all(self.latest.caused)
-
-        # 5. Keep the machine of each subscription still held; start the
-        # machine of each newly held at its first state.
-        next_machine = {s: machine for s, (machine, _) in stepped.items()}
-        self.machines = {s: next_machine.get(s, s) for s in self.latest.subscriptions}
-
-    def change(self, output: Output[Message, View, Caused]) -> None:
-        """Cause what has changed of what the program holds and shows, at
-        `output`.
-        """
-        self.changes, changed = self.changes.step(output)
-        self.perform_all(changed)
-
-    def perform_all(self, causes: Iterable[Caused | Hold | Show[View]]) -> None:
-        for caused in causes:
-            self.perform(caused)
+            for caused in output.caused:
+                self.perform(caused)
