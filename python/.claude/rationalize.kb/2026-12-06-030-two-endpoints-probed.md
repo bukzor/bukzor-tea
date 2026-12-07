@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -106,8 +106,83 @@ you could not make work. At most 120 lines in all.
 
 ## Steps
 
+- [x] Read all; `Read` as it stood before 024, from the parent of "python 024, commit 1".
+- [x] Baseline: `trash/030/base/`, a copy of `python/`; checks green (39).
+- [x] `trash/030/L/`: (reading, event) items; serve is the definition (35).
+- [x] `trash/030/E/`: edges only; the pump runs the machines (37).
+- [x] `trash/030/Ec/`: E with 024/c's repair (37); `trash/030/E1/`: E with
+      level-outputs as library-minted causes, one kind of module (37).
+- [x] Items 1 to 6 for each, the kinds recounted, the report.
+
 ## Decisions
+
+- Each copy has its own `spec/` (`traces.py`'s `SPEC` is the copy's), so a
+  changed trace would show. None changed. Every copy passes all four checks.
+- L moves `serve` onto each subscription (`gives(level, event)`), so the pump
+  names no kind; E puts `Reference.update` into the pump, so one runs.
+- Relation tests became counts of messages given (`given` now monitors
+  itself). Counts are unchanged but one, in E (below).
+- E1 and Ec are copies of E, so E is read alone.
 
 ## Open Questions
 
+- E puts the clock's reading before each event in the test world's `run`, not
+  in the library. A real arena's sources would do the same (a browser event
+  carries `timeStamp`). Or the pump could thin any source that the held
+  subscriptions name only as a `Sampled`'s source: that rule needs no mark of
+  density. Unbuilt.
+- E gives no reading before `Started` (`TimeAtEveryEvent`: 8 messages to 7).
+  A clock source that gives its reading when `Run` starts it would restore
+  that reading, and with it "before all else but readings". Unbuilt.
+
 ## Final report
+
+| | L, the level beside the event | E, edges only |
+|-|-|-|
+| 1 goes | `reference.py` and its test; `Mealy`; `Each.step`, `Sampled.step`, `Latest`; `Pump.serve` (now each kind's `gives`); `not isinstance(event, source)`; `Time` from `Sampled.sources`; the relation, premise, premise test and fixture; `as_written_and_reference`, `testing.gives`. Spec: "Mealy machines", `Sampled`'s machine, "a reading before even `Started`", "The reference", obligation 1 | `reference.py` and its test; `Pump.serve`, `to_give`, `read`; `Host`'s `clock`, `reading`, `read`; `World.clock`; the relation and premise; `as_written_and_reference`. Spec: "The reference", obligation 1, the pump's two serve rules, the host's clock and "a reading before each event", "but readings" in `Started` |
+| 1 stays, new | `Level` (a protocol), `Subscription.gives`; the host's clock, reading and `read`; `match` | `Mealy`, `Latest`; the pump holds `machines`; `Time` and `Instant` move to `tea/clock.py`. E1 adds `Run(sources)` and `Show(view)` |
+| 1 tests | 39 to 35. Two relation tests are now counts. Gone: the premise test and two reference tests. Sampled's two machine tests are now one test of `gives`. In trace_test, `Reference` is replaced by `Tally` | 39 to 37, with the same rewrites. The premise test now says what happens: `it_starts_a_sampled_taken_up_at_a_reading_having_seen_none` |
+| 2 | Unchanged, traces too; the canvas holds `(KeyDown,)`, not `(Time, KeyDown)` | Unchanged, traces and sources held too |
+| 3 time named | `Level`; `Pump(level=)`; `Host(clock=)`; `Host.read`, which asserts its one reading is of the class asked; `Time`, "a dense source", in `host.py`; the test world's clock | `clock.py` (the definition), `tea.py`, an example in `Sampled`'s docstring, and the test world's `run`. Not the pump, host, loop or machine |
+| 4 `Each(Time)` | Nothing, ever: no reading is an event | Each reading the host gives. Here that is one before each event of the world, but not before `Started` or a result (`trash/030/scratch/each_time.py`) |
+| 5 owed | Per kind, `gives : Level x E -> List M`, memoryless. `turn` over (level, event). `gives` within `match`. No relation. The two layers become one. What remains is the host's duty: the level is the latest of the clock's readings | A subscription is a kernel `Machine E (List M)`. `turn`'s state is the program and its held machines. `gives` within `match`. Thinning: for a dense D, a run on the full stream F equals a run on thin_D(F) (the latest D just before each other event), in messages and states, whenever the held subscriptions name D only as a `Sampled`'s source. The lemma is on `Latest` |
+| 6 debounce | Needs memory and a timer: `Mealy` comes back over items, the pump's machines come back, and L becomes E | A `Mealy` over its source and `Time`. It is exact on F; on T it fires late unless thinning keeps the first reading at or after the deadline that its state names |
+| kinds | 3: performer, reconciler, reader. 2 with minted causes: the reader cannot fold, because its answer is needed within the turn | 2: performer, reconciler. 1 with minted causes (built, E1) |
+| `__init__` | `Pump(program, perform, reconcile_sources, reconcile_view, level)`, `Host(program, performers, reconcile_sources, reconcile_view, clock)` | E: as L without `level` and `clock`. E1: `Pump(program, perform)`, `Host(program, performers)` |
+
+**The premise case (E):** a `Sampled` that is taken up at a reading of its own
+source starts empty. The next reading arrives just before the next other
+event, so the tick right after the take-up gives nothing. Here the program is
+never given a sample (the test). 024/c's repair (Ec): the machine starts
+stepped at the event that took it up. Then the program is given a sample at
+every tick, exactly what the base pump gives, and no other test changes. It
+improves only programs that hold `Each(D)`, which no guarantee covers. I would
+not take it now.
+
+**Is a reconciler a performer?** Yes (E1). The pump causes `Show` and `Run`
+when a level-output changes, before the program's causes, so rule 3 holds.
+`Performer(Show, draw)` reads as one sentence, like `Log`'s, which gives
+nothing.
+
+**`Read` before 024: confirmed, sharpened.** A cause that leads to a call is
+not the fault. `Run` and `Show` are such causes and break nothing, because no
+one waits on them. `Read`'s answer was needed within the turn. So its
+performer had a contract that no other performer has: append exactly one
+event, of the asked class, before returning. The pump asserted that contract
+and then popped the event off the tail, against first-in-first-out. A second
+fault followed from the first: that reading never took a turn, so `Each(Time)`
+never saw it, while the host also queued a reading before each event. A
+reading came by two routes.
+
+**I would build E1** (E, with minted causes). It fits all three of the owner's
+points: time is named nowhere in the pump or the host; `Each(Time)` means
+what the host gives; a cause may cause a call. One thing runs (the pump is the
+reference), with no relation or premise, and one kind of module remains.
+`Mealy` stays, and a debounce needs it. L also removes `Mealy`, but it keeps
+the reader and the clock, empties `Each(Time)` without saying so, and turns
+back into E as soon as a subscription needs memory. What E owes is one
+thinning lemma, about `Latest`, which replaces a relation between two runs.
+
+**What I could not make work:** the two items under Open Questions (where the
+thinning lives in a real arena, and the reading before `Started`). The
+debounce I argued only, and did not build.
