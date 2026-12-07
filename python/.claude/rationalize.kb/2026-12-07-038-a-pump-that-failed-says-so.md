@@ -84,6 +84,28 @@ says, not what the pump does.
   name it in the Final report (the owner: "ideally our types mean that we
   don't need such assertions"); do not fix it here.
 
+**Amended again, 11:05.** The owner confirmed the reading above ("the first
+reading is right; you nailed it"), and then, of the last bullet:
+
+> [!@bukzor] 2026-12-07: "to the contrary, an assertionerror that
+> could/should be a typechecking error 'should' be counted as a poor-typing
+> defect. as mentioned, ideally we have no need for asssertions, but given we
+> don't have dependent types i don't know that's feasible."
+
+So there are three kinds, not two, and the spec's statement must not bless
+the third as a bound:
+
+1. an assertion of a bound Python's types cannot carry: an outcome the model
+   has;
+2. an assertion of a bound the types could carry: a defect of typing, to be
+   fixed by typing it, after which the assertion goes;
+3. any other exception: a breach of totality.
+
+In the Final report, list every `assert` and every raise under `python/`
+outside the tests, each as kind 1 or kind 2, and for each of kind 2 say what
+typing would carry it and what it would cost. Still do not fix them here: a
+unit follows from your list. Word the spec so that it speaks of kind 1 only.
+
 State it in the spec where the pump's rules are (a sixth statement, or a
 sentence: yours to judge), in `drain`'s docstring, and in a test for each
 kind of thing that can raise if they differ in any way, one if they do not.
@@ -116,10 +138,12 @@ excepted); `spec/**`.
 ## Steps
 
 - [x] Read cold: the brief's required reading; checks at the start: 43 passed.
-- [~] Probe in `trash/038/`: how else a drain ends early; what a monitor has
-      recorded at a failure; whether a failed run's trace replays to it.
-- [ ] The failure rule: `pump.py`, its test, the spec. One commit.
-- [ ] `Read` asked, not performed: spec, criterion-free wording in the code.
+- [x] Probe in `trash/038/` (`probe.py`, `.out`): how else a drain ends
+      early; what a monitor has recorded at a failure; whether a failed
+      run's trace replays to it.
+- [x] The failure rule, with the amendment's totality: `pump.py`,
+      `machine.py`'s docstring, two tests, the spec. Commit 1.
+- [~] `Read` asked, not performed: spec, criterion-free wording in the code.
 - [ ] `Host.perform`'s `give` goes; dispatch tested through `run`.
 - [ ] README's "inside `tea/`"; the spec's "a test's host has the doubler";
       `Log`'s docstring.

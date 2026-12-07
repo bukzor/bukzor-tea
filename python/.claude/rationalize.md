@@ -183,6 +183,10 @@ looked at the whole.
 - [ ] [038](rationalize.kb/2026-12-07-038-a-pump-that-failed-says-so.md): a
       pump whose drain raised takes nothing more and says so (the owner's
       "probably highest priority?"), and the review's small ones.
+- [ ] 039, to brief from 038's list: each assertion that the types could
+      carry, typed, and the assertion gone (the owner: "a poor-typing
+      defect"). With it, `todo.md`'s item: a host is checked by the type
+      checker to have a performer for each class of cause its program causes.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
@@ -293,6 +297,10 @@ Sensatim, except where quoted.
   at any exception (not: drops the message and carries on); the spec states
   an `AssertionError` as an outcome the model has, and promises nothing
   after any other. The owner: "the first reading is right; you nailed it".
+  And: "to the contrary, an assertionerror that could/should be a
+  typechecking error 'should' be counted as a poor-typing defect. as
+  mentioned, ideally we have no need for asssertions, but given we don't
+  have dependent types i don't know that's feasible."
 
 ## For the owner
 
