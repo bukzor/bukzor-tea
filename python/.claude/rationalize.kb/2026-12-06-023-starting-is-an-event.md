@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -61,8 +61,54 @@ this file.
 
 ## Steps
 
+- [x] `Started`, offered by every host; the asker and `FirstDoubled` hold it
+- [x] `init` gives only a state; `UNSTARTED` goes; the pump starts made
+- [x] The relation, tested with a cause at the start; the record
+
 ## Decisions
+
+1. **A source like any other.** `tea.Started` (`tea/host.py`) is given by the
+   host, as a source gives any event, so only to a program that holds it. The
+   pump does not queue it itself, because then no host could give a dense
+   source's reading just before it. A probe (`trash/started_sampled_probe.py`)
+   shows `Sampled(Time, at=Started)` agreeing with its reference only because
+   the host gives the time first. So the reference's premise stands unchanged.
+2. **Order.** A pump, once made, holds `init()` and has reconciled both
+   level-outputs, so the host knows what the program holds before it gives
+   `Started`. The pump's first-call branches (`last_applied is None`) go.
+3. **The monitor** records `init` as `("init", (), first_state)`.
+4. **The asker** holds `Each(tea.Started)` for good, and causes `Hello` there.
+   It is given `Started` once, so holding it after the start costs nothing,
+   and dropping it would need a state the asker does not otherwise have. The
+   canvas says nothing about starting.
+5. **`FirstDoubled`** now has three states: `"unstarted"`, `"started"`, or the
+   first doubled. That is the only way it can still test that the pump
+   reconciles before it performs: it must newly hold `Doubled` at the step
+   that causes the doubling. A program that behaves differently before its
+   start holds that difference itself.
 
 ## Open Questions
 
+- Every host must give `Started` itself, one line each: a little
+  program-independent code in every host. 024 (a generic host) could absorb it.
+- `tea.Each(tea.Started)` reads as "each start" for an event given once. I
+  kept `Each` rather than add a kind of subscription for it.
+
 ## Final report
+
+Three commits, each passing the checks: pyright 0, ruff clean, 32 tests (31
+kept, plus "a cause at the start"). Each changed test was seen red, as the
+commit messages say. The library lost `Unstarted`, `UNSTARTED`, and its
+`None`-to-start case in `step`, the pump and the tests.
+
+**The wire.** An `init` record's result is the first state alone. It was
+`[state, [caused...]]`: `{"function": "init", "arguments": [], "result": 0}`.
+`Started` is an ordinary event, `{"Started": {}}`, and appears in an `update`
+record only for a program that holds it. The asker's trace now begins with
+`init`, then `update(0, Started)` giving `[0, [{"Hello": {}}]]`.
+
+**Owed.** `spec/` (025): `init` gives a state; there is no `start(program)`
+beside `step`; the asker's `Hello` is caused at `Started`
+(`spec/ask/README.md`, "`init` is `(0, [Cmd("hello", None)])`"). In
+`rationalize.md`: "For the owner" item 3 (`tea.UNSTARTED`) is moot, and
+criterion 2 could add that a host gives `Started`.
