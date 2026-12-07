@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - python/.claude/rationalize.kb/2026-12-06-024-the-host-knows-no-program.md # same files; it regenerates the traces
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md

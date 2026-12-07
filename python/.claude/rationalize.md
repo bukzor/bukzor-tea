@@ -122,7 +122,7 @@ looked at the whole.
       program that does something at the start subscribes to a `Started`
       event; `tea.UNSTARTED` goes. The owner agrees it differs from the
       `start` they rejected.
-- [ ] [024](rationalize.kb/2026-12-06-024-the-host-knows-no-program.md): the
+- [x] [024](rationalize.kb/2026-12-06-024-the-host-knows-no-program.md): the
       host knows no program. The owner's sub-goal: the natural kinds of host
       module found from first principles, then minimized.
 - [x] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
@@ -135,7 +135,12 @@ looked at the whole.
 - [x] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
 - [ ] [029](rationalize.kb/2026-12-06-029-a-monitor-writes-no-state.md): a
       monitor writes no state; replay threads its own. The owner's ruling,
-      relayed by `lean-vs-python`. After 024.
+      relayed by `lean-vs-python`.
+  It found three kinds: a performer, a reconciler, a dense reader. `Read` is
+  gone; the host gates nothing; the relation has one premise left. Two folds
+  it left for the owner: the pump reads dense sources itself (`trash/024/b`);
+  the reference starts a newly held subscription's machine stepped at the
+  event it was taken up at, which removes the last premise (`trash/024/c`).
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
