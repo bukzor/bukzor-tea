@@ -5,15 +5,17 @@ alone. What it measures, and the properties it must keep, are the brief's:
 [`../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md`][brief].
 This file holds the model that approximates it.
 
-    uv run python -m scorer score DIR          # a row per part, each column, a summary
+    uv run python -m scorer score TREE         # a row per part, each column, a summary
     uv run python -m scorer compare OLD NEW    # each part's change, between two trees
-    uv run python -m scorer calibrate          # how many labelled pairs each column ranks rightly
+    uv run python -m scorer calibrate [PAIRS]  # how many labelled pairs each measure ranks rightly
+
+A tree is a package's directory, or `REV:PATH` read from git (`HEAD:python/tea`,
+or `HEAD:./../python/tea` from here); the package's import name is its last
+component. `PAIRS` defaults to `scorer/pairs.tsv`.
 
 The checks:
 
     uv run basedpyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
-
-`prototype.py` is the first sketch, kept until the package supersedes it.
 
 ## The model
 
