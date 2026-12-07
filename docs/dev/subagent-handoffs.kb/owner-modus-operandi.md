@@ -69,7 +69,10 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
     bias. The owner, to the coordinator on 2026-12-07, of a formalization run
     twice, blind: "to avoid self-agreement, give them two usefully-differing
     roles, such that agreement is more likely to be due to truth than bias".
-    (The coordinator's reading, 2026-12-07.)
+    (The coordinator's reading, 2026-12-07.) Tried the same day on the
+    Python's `Par` and `Run`: a cold reader and the kernel session each found
+    a fault the other did not, and both found the law sound. The reader was
+    not told the builder's suspects until its own findings were committed.
 
 ## How this is gathered
 

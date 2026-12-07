@@ -338,15 +338,17 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         is an unchecked obligation on a `Performs` written by hand. -- certified
         by the kernel session (`/docs/dev/mealy-kernel/docs/tea-run.md`,
         2026-12-07)
-      - PARENT_CAUSES? <- PAR_LANDED: a parent written by hand that holds a
-        `Par` and causes events itself has its results handed to every part
-        beneath it that holds their class (tested in
-        `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). So "each part is
-        given its own" is false of such a parent. One of two closes it. A rule:
-        such a parent causes nothing in no place, and puts what causes in a part
-        of its own, as `Par(own, Par(a, b))`. Or the sentence, weakened to what
-        is true. The kernel session recommends the rule. The choice is the
-        Python's session's (CHOICES_REPORTED).
+      - PARENT_CAUSES <- PAR_LANDED: each part is given what follows its own
+        causes and no other part's, and, where no parent above it causes events
+        of its own, nothing else. A parent written by hand that holds a `Par`
+        and causes events itself has its results handed to every part beneath it
+        that holds their class (tested in
+        `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). The spec states
+        the sentence with that condition, the choice of the Python's session
+        (its unit 046, CHOICES_REPORTED). A rule on such parents, `Par(own,
+        Par(a, b))`, which the kernel session and the coordinator recommended,
+        was declined: no type relates a machine's messages to its causes, so the
+        rule would be a premise nothing checks.
     - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
       `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
       machine over events that holds the program's state and its subscriptions'
@@ -358,7 +360,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       - RUN_OF_PAR?+ <- RUN_CONGRUENT PAR_LANDED: the run of `Par(a, b)` is its
         parts' runs side by side, each on its share of the events, with the
         outputs merged. Held by the kernel session, which tested it on 4000
-        event lists; a proof would close it.
+        event lists; a proof would close it. The spec states it as tested
+        (`184cf4e`).
     - // re-evaluate: the Python composes by hand (`canvas.py`), and that plan
       treats the operation as undesigned. This theory already states one for the
       design as it stood: WIRING, CLOSURE and NEST, with SUBSTITUTION as its law

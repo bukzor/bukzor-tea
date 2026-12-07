@@ -93,6 +93,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       the Python's side. Answered: `Par`'s law holds as the spec states it,
       and `Run`'s congruence is proved; one gap, for a parent written by hand
       that causes events itself (the ledger's PARENT_CAUSES).
+- [ ] Reading only: [does thinning hold through places][w8n], and do the
+      sentences the Python fixed after that review say what is true.
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
@@ -144,3 +146,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w8l]: kernel-to-tea-bridge.kb/2026-12-07-013-the-ledger-drops-level.md
 [w8k]: kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md
 [w8m]: kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md
+[w8n]: kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md
