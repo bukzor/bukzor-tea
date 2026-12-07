@@ -85,7 +85,8 @@ class Mealy[Message](Protocol):
 class Subscription[Message](Mealy[Message], Protocol):
     """What its holder is given, each a `Message`: what its mealy machine gives,
     from its first state, stepped at every event the pump takes while it is
-    held. It is a value, and so is each message it gives (`is_value`).
+    held. It is a value, and so is each message it gives (`is_value`), which
+    its run asserts as it is given.
     """
 
     @property

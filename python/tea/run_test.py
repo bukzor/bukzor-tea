@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import override
@@ -152,21 +153,35 @@ class HeldUnfrozen(HeldByHand):
 
 
 @dataclass(frozen=True)
-class Holds(Machine[None, Tick, None]):
+class Batched(Subscription[list[Tick]]):
+    """Each tick, as a batch of one: a list, which is no value."""
+
+    @property
+    @override
+    def sources(self) -> Sequence[Source]:
+        return (Tick,)
+
+    @override
+    def step(self, event: object) -> tuple[Batched, Sequence[list[Tick]]]:
+        return self, ([event],) if isinstance(event, Tick) else ()
+
+
+@dataclass(frozen=True)
+class Holds[Message](Machine[None, Message, None]):
     """It holds `subscription`, and nothing else."""
 
-    subscription: Subscription[Tick]
+    subscription: Subscription[Message]
 
     @override
     def init(self) -> None:
         return None
 
     @override
-    def update(self, state: None, message: Tick) -> Next[None]:
+    def update(self, state: None, message: Message) -> Next[None]:
         return None, ()
 
     @override
-    def subscriptions(self, state: None) -> Sequence[Subscription[Tick]]:
+    def subscriptions(self, state: None) -> Sequence[Subscription[Message]]:
         return (self.subscription,)
 
     @override
@@ -276,3 +291,9 @@ class DescribeRun:
     ):
         with pytest.raises(AssertionError, match="is no value"):
             _ = begin(Holds(subscription))
+
+    def it_refuses_a_message_that_is_no_value_naming_its_subscription(self):
+        run, _ = begin(Holds(Batched()))
+
+        with pytest.raises(AssertionError, match=re.escape("Batched() gave")):
+            _ = run.step(Tick(1))

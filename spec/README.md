@@ -91,7 +91,14 @@ that is no value, as a plain class compared by identity, or a dataclass not
 frozen, is refused as a call gives it (`Output`, in [`tea/loop.py`][loop];
 `it_refuses_a_subscription_that_is_no_value` in [`tea/run_test.py`][run-test]):
 the run keys each machine by its subscription, so one compared by identity
-would start again at every call.
+would start again at every call. A message that is no value, as a list, is
+refused as its subscription's machine gives it, naming the subscription (`Run`,
+in [`tea/run.py`][run];
+`it_refuses_a_message_that_is_no_value_naming_its_subscription` in
+[`tea/run_test.py`][run-test]): the run gives each message once, by `==` and
+hashing. The types cannot say it: a bound on what a message is would bound
+every tea machine's messages, a part's too, and still pass a frozen dataclass
+that holds a list.
 
 ## A program
 

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import override
 
 from .loop import Output, step
-from .machine import Machine, Mealy, Subscription
+from .machine import Machine, Mealy, Subscription, is_value
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,11 @@ class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
         given_by: dict[Message, set[Subscription[Message]]] = {}
         for subscription, (_, messages) in stepped.items():
             for message in messages:
+                assert is_value(message), (
+                    f"{subscription!r} gave {message!r}, which is no value: a "
+                    "message is counted once by `==` and hashing, as a frozen "
+                    "dataclass's instance is"
+                )
                 given_by.setdefault(message, set()).add(subscription)
         state = self.state
         held: Collection[Subscription[Message]] = self.machines.keys()
