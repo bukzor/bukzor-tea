@@ -130,6 +130,11 @@ looked at the whole.
   It found the design sound, the relation's premises wrong by one each way,
   two false statements in the spec, and smaller things.
 - [ ] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
+- [ ] After 024: the same iterations on the design that results. Ask what
+      folds are available (as before 022 and 023), take each to the owner,
+      build the ones agreed, then review cold; repeat until a review and a
+      search for folds both find nothing worth a unit. Only then the handoff
+      to the formalization.
 
 ## The owner's rulings, 2026-12-06
 
@@ -193,6 +198,8 @@ Sensatim, except where quoted.
   makes me nervous. I'd rather that you/they determine the natural number of
   module-kinds from first principles, then work to minimize them. The *ideal*
   number is zero, although i can't imagine how that could happen."
+- Of the host unit: "then we'll do the same folding/unificagtion/
+  simplification iterations on the resulting design".
 
 ## For the owner
 
