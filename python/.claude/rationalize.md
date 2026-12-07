@@ -237,8 +237,12 @@ looked at the whole.
       are typed `object`, and a failed pump's host still reads and queues.
 - [x] [050](rationalize.kb/2026-12-07-050-an-event-is-hashable-by-type.md):
       those.
-- [ ] [051](rationalize.kb/2026-12-07-051-twelfth-review.md): a twelfth
-      review, cold.
+- [x] [051](rationalize.kb/2026-12-07-051-twelfth-review.md): a twelfth
+      review, cold. "Not done", by one small unit: a place class or a
+      subscripted generic named where a class of events is wanted.
+- [ ] [052](rationalize.kb/2026-12-07-052-a-class-named-is-a-class-of-events.md):
+      that, and the kernel session's six lines (a machine is stepped only at
+      its sources' events).
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
@@ -427,7 +431,14 @@ items 'waiting for you'").
     (asserted); an arena may give a placed event to address a part (048).
     The kernel session's note asked more: that nothing the world gives is
     placed.
-18. The acceptance criteria above are a draft.
+18. Declined for now: the kernel session's "place beside the event"
+    (`docs/dev/mealy-kernel/docs/tea-places.md`), which makes "each part is
+    given its own" unconditional by holding whom an event is for beside it
+    in the queue. It teaches `Run`, the formal part, about places, where
+    today only `par.py` and `Performer` know them, and the scorer reads the
+    sketch 318 to 334 with `Run.step` heavier. On the formalization list as
+    the form to weigh before the other bindings are ported.
+19. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on

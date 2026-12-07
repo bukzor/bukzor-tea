@@ -257,6 +257,19 @@ writer except where said. A formalizer reads it with this list.
       parent must not tell apart what `==` holds equal. A give of several
       events is whole: all are read for and appended, or none.
 
+- [ ] Before the TypeScript and the Lean are ported to composition: weigh
+      the kernel session's "place beside the event"
+      (`docs/dev/mealy-kernel/docs/tea-places.md`, with a sketch that passes
+      every check and leaves the programs and traces as they are). An event
+      is never wrapped; whom it is for is an address held beside it. It
+      makes "each part is given its own" unconditional, removes the
+      assertion that a reading is in no place and "at any depth" from an
+      event of a source, and gives an arena a way to address a part. The
+      Python's session declined it on 2026-12-07 because it teaches `Run`
+      about places (34 lines; scorer 318 to 334). The note's table of what
+      composition rests on that nothing checks, and which of those are the
+      price of Python, is the list a port should start from.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
