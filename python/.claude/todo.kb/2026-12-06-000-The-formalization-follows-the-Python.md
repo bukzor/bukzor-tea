@@ -132,9 +132,21 @@ writer except where said. A formalizer reads it with this list.
       requires eight generated files, and unit 025 replaced them all (read
       from `TeaTrace.lean` by that session; not run). The kernel session has
       not been told. The traces change once more in unit 029.
-- [ ] A monitor writes no state (the owner's ruling, unit 029): a trace
+- [ ] A monitor writes no state (the owner's ruling; built, unit 029: the
+      records are `Began`, `Updated(message, caused)`, `Showed(view)`,
+      `Held(subscriptions)`, and replay threads its own state): a trace
       becomes a run's inputs and outputs in order, which is the kernel's
       `run`. The lines "A monitor" and "The trace's JSON" above predate it.
+
+- [ ] The host (unit 024): generic, of three kinds of module (a performer of
+      a class of cause, a reconciler of a level-output, a reader of a dense
+      source). `Read` is gone; the host gates nothing and the pump judges
+      each event at its turn; the relation has one premise left.
+- [ ] A formalization of the Python from first principles, by the session
+      `python-formalized-for-tea`, with a table of what becomes of each part
+      of `Tea/`: `../postbox/from/python-formalized-for-tea/000-the-python-formalized.md`
+      (a draft; untracked when this line was written). Its reductions are
+      unruled.
 
 ## Ideas
 

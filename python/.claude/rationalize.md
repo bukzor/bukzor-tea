@@ -133,7 +133,7 @@ looked at the whole.
   It found the design sound, the relation's premises wrong by one each way,
   two false statements in the spec, and smaller things.
 - [x] [028](rationalize.kb/2026-12-06-028-fourth-reviews-findings.md): those.
-- [ ] [029](rationalize.kb/2026-12-06-029-a-monitor-writes-no-state.md): a
+- [x] [029](rationalize.kb/2026-12-06-029-a-monitor-writes-no-state.md): a
       monitor writes no state; replay threads its own. The owner's ruling,
       relayed by `lean-vs-python`.
   It found three kinds: a performer, a reconciler, a dense reader. `Read` is
@@ -141,6 +141,14 @@ looked at the whole.
   it left for the owner: the pump reads dense sources itself (`trash/024/b`);
   the reference starts a newly held subscription's machine stepped at the
   event it was taken up at, which removes the last premise (`trash/024/c`).
+- [ ] The fold round's first candidates, from the session
+      `python-formalized-for-tea`'s formalization of the Python
+      (`postbox/from/python-formalized-for-tea/000-the-python-formalized.md`,
+      its "Reductions"; a draft, the owner's to rule): a subscription's
+      meaning stated over (reading, event), so that the pump's `serve` is the
+      definition and the reference, the relation and its premise go; whether
+      `Each` of a dense source means anything; `accepts` defined as what is
+      served.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
