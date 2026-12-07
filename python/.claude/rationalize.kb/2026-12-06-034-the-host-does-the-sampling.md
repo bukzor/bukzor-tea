@@ -1,13 +1,13 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - python/.claude/rationalize.kb/2026-12-06-033-held-is-one-rule.md # same files
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings, the last block especially
   - python/.claude/rationalize.kb/2026-12-06-032-fifth-review.md # findings 1, 2, 4, 5; Open Questions; the folds "trigger" and "Started"
-  - trash/032/sampler/ # the probe
+  - trash/032/sampler/ # the probe; it predates unit 033
+  - python/.claude/rationalize.kb/2026-12-06-033-held-is-one-rule.md # its Final report: one pump case pins `Time(0)` before `Started()`, which this unit changes
   - python/tea/host.py
   - python/tea/pump.py
   - python/tea/clock.py

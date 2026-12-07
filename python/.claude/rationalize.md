@@ -50,8 +50,9 @@ What `python/` must do. Code that none of these needs is deleted
 3. Hold the two example programs: `ask.py` (a cause whose result is an event
    it holds) and `canvas.py` (parts composed by hand, the time read with
    `Sampled`), each readable beside `spec/`.
-4. A subscription is an object that says which events it matches (`Each`,
-   `Sampled`); a program is given only events a subscription it holds matches.
+4. A subscription is an object (`Each`, `Sampled`) that says what its holder
+   is given; a program is given a message only while a subscription that
+   gave it is held.
    Each subscription is a mealy machine, and the pump runs a program by
    stepping the machines of the subscriptions it holds. A host is made of
    performers, one kind of module, and knows no program.
@@ -160,11 +161,11 @@ looked at the whole.
       cold, and a search for folds.
   It found the sampling is done by the test driver, not the engine, and
   "held" checked twice with two answers; the rest small.
-- [ ] [033](rationalize.kb/2026-12-06-033-held-is-one-rule.md): "held" is one
+- [x] [033](rationalize.kb/2026-12-06-033-held-is-one-rule.md): "held" is one
       rule (`match` goes), and the review's smaller findings.
 - [ ] [034](rationalize.kb/2026-12-06-034-the-host-does-the-sampling.md): the
       host does the sampling, with a reader as a second kind of module (the
-      owner: "yes"). After 033.
+      owner: "yes").
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a

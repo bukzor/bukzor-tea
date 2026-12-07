@@ -151,6 +151,15 @@ writer except where said. A formalizer reads it with this list.
       the level beside the event, was probed and not taken (unit 030); its
       table for `Tea/` predates that.
 
+- [ ] Since unit 033: `match` is gone, and with it the spec's obligation that
+      a machine gives only what its `match` matches. "Held" is one rule: a
+      message is given only while a subscription that gave it is still held.
+      A subscription's machine is stepped at every event the pump takes, and
+      at an event of none of its sources gives nothing and keeps its state.
+      The thinning statement has one more case (a start just after a reading
+      kept in both runs). A trace no longer records `Held` before each
+      `Updated`.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
