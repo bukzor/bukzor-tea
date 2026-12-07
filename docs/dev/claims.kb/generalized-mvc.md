@@ -327,10 +327,38 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       congruence is therefore inherited: if a ≈ a' and b ≈ b' then Par(a, b) ≈
       Par(a', b'), with the view and the subscriptions inside ≈, and with no
       premise about the host. That each part is given its own results does rest
-      on the host: performing commutes with placing. The owner has not ruled for
-      `Par`. -- certified by the kernel session
-      (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed `lake env
-      lean` on Lean 4.36.0, 2026-12-07)
+      on the host: performing commutes with placing. -- certified by the kernel
+      session (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed
+      `lake env lean` on Lean 4.36.0, 2026-12-07)
+      - PAR_LANDED <- PAR_IS_KERNEL_PAR: `Par` as it landed
+        (`/python/tea/par.py` at `fce78ca`) keeps that shape, and the congruence
+        holds exactly as the spec states it. That a placed subscription hands an
+        event in no place to its machine as itself does not touch the law.
+        Performing commutes with placing by construction for a `Performer`, and
+        is an unchecked obligation on a `Performs` written by hand. -- certified
+        by the kernel session (`/docs/dev/mealy-kernel/docs/tea-run.md`,
+        2026-12-07)
+      - PARENT_CAUSES? <- PAR_LANDED: a parent written by hand that holds a
+        `Par` and causes events itself has its results handed to every part
+        beneath it that holds their class (tested in
+        `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). So "each part is
+        given its own" is false of such a parent. One of two closes it. A rule:
+        such a parent causes nothing in no place, and puts what causes in a part
+        of its own, as `Par(own, Par(a, b))`. Or the sentence, weakened to what
+        is true. The kernel session recommends the rule. The choice is the
+        Python's session's (CHOICES_REPORTED).
+    - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
+      `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
+      machine over events that holds the program's state and its subscriptions'
+      machines. The proof is direct. At one tick per event `Run` is no `loopD`
+      around the program, which is stepped once per message. -- certified(`lake
+      env lean docs/tea-run.RunCheck.lean`, from `docs/dev/mealy-kernel/`: no
+      error, and `runOf_congr` depends on `propext` alone; rerun by the
+      coordinator 2026-12-07)
+      - RUN_OF_PAR?+ <- RUN_CONGRUENT PAR_LANDED: the run of `Par(a, b)` is its
+        parts' runs side by side, each on its share of the events, with the
+        outputs merged. Held by the kernel session, which tested it on 4000
+        event lists; a proof would close it.
     - // re-evaluate: the Python composes by hand (`canvas.py`), and that plan
       treats the operation as undesigned. This theory already states one for the
       design as it stood: WIRING, CLOSURE and NEST, with SUBSTITUTION as its law

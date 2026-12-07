@@ -88,9 +88,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 - [x] Also ahead of it, reading only: [is the Python's `Par` the kernel's
       `par`][w8k], asked of the kernel session before the composition
       operation is built on. Answered: yes, and its congruence is inherited.
-- [ ] Reading only: [are `Par` and `Run`, as they then landed, still the
+- [x] Reading only: [are `Par` and `Run`, as they then landed, still the
       kernel's][w8m]. A cold review in the Python's plan asks the same from
-      the Python's side.
+      the Python's side. Answered: `Par`'s law holds as the spec states it,
+      and `Run`'s congruence is proved; one gap, for a parent written by hand
+      that causes events itself (the ledger's PARENT_CAUSES).
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
