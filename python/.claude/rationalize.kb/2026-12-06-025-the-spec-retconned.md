@@ -1,9 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - python/.claude/rationalize.kb/2026-12-06-022-every-subscription-is-a-small-machine.md
-  - unit 023 (starting is an event), unbriefed
+blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
   - python/.claude/rationalize.md # the owner's rulings; "For the owner"
@@ -64,6 +62,12 @@ had always been so.
   the statements to be proven.
 - **Where the Python and a ruling disagree, or the Python is silent,** do not
   invent: name it under Open Questions.
+
+Units 022, 023 and 026 have landed since this brief was written; their
+handoff files' Final reports each say what `spec/` owes (a host is handed
+sources; `Read` is only the pump's; the reference in `tea/reference.py` and
+the premises of its relation; `Time` as a stream a host gives some readings
+of; `tea.Started`, and no `start(program)`). Read those three reports.
 
 `spec/README.md` has a two-line uncommitted edit by another session, to a
 sentence this rewrite replaces; your commit of that file takes it with it.

@@ -31,9 +31,9 @@ Final report says what the trace's JSON became.
 ## What the formalization needs to be told
 
 A sketch, rewritten 2026-12-06 to state the design as it stands after unit
-020, not the steps that led there. Each line is what the Python now says and
-what it touches. Units 021 to 024 of the plan are still to land; lines they
-will change say so.
+026, not the steps that led there. Each line is what the Python now says and
+what it touches. Unit 024 of the plan (one kind of host module) is unruled and
+not built.
 
 - [ ] There is one kind of thing a program meets: an event, an instance of
       its own class. A program is given events and causes events. There is no
@@ -56,12 +56,16 @@ will change say so.
       LEVEL_INPUT_ENCODING, D4_IS_LEVEL_INPUT, PART_NO_WORLD. Level-outputs
       stay. A source too dense to be given event by event (the time) is
       reached by a subscription, `Sampled`: a reading of it taken at an event
-      of another source. (Units 010, 011.) Unit 023 will change the start:
-      `init` gives only a state, and starting is an event.
+      of another source. Its mealy machine remembers the latest reading and gives it
+      at each such event. (Units 010, 011, 022.)
+- [ ] Starting is an event. `init` gives only a state and causes nothing;
+      a host gives `Started` once, first, as a source like any other, and a
+      program that does something at the start holds it. Touches: the Lean's
+      `init`, the spec's `start(program)`. (Unit 023.)
 - [ ] A subscription is an object of the library's own, not a class and not a
       name: `Each(Ask)`, each event of a class; `Sampled(Time, at=Frame)`,
-      which gives `Sample(reading, at)`. (Unit 019.) Unit 022 will state it
-      in the owner's terms: a subscription is a mealy machine over sources (a
+      which gives `Sample(reading, at)`. (Unit 019.) In the owner's terms (unit
+      022): a subscription is a mealy machine over sources (a
       source is a class of events a host can give, a primitive), and a
       program is a tea machine, a mealy machine with a view and
       subscriptions. A mealy machine holds no subscriptions, so there is no
@@ -75,7 +79,8 @@ will change say so.
       and shows the same views), likely under a premise about the host (a
       reading asked for is answered before any other event). A home in the
       kernel's term language (`Mealy/Term.lean`, `Equiv.lean`, `Opt.lean`) is
-      likely; the fit is unverified. (Units 020 to 022, in flight.)
+      likely; the fit is unverified. The premises as the Python states them are in `tea/reference.py`'s
+      docstring. (Units 020 to 022.)
 - [ ] A monitor: a machine wrapped so that it also yields a record of each
       call, `Record(monitor, function, arguments, result)`, and is otherwise
       the machine it wraps. Wants: the erasure law (a monitor changes
@@ -118,8 +123,6 @@ Not committed; for the formalization to take or leave.
 
 Unsettled in the Python, so not yet anything to formalize:
 
-- What the fast pump and the reference became, and the premise their relation
-  needs (units 021, 022).
 - Whether a host module is one kind, given what was caused and giving events
   (unit 024, unruled).
 - The plan's "For the owner" items, each vetoable.
