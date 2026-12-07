@@ -44,20 +44,22 @@ What `python/` must do. Code that none of these needs is deleted
 
 1. State `Machine`, the one shape of a program and of its stateful parts, as an
    interface the type checker checks.
-2. Run a program: the loop's pure `step`, and the pump that calls it, which
-   puts subscriptions in place before it performs what the program causes.
-   Starting is an event, `Started`, that a program holds or does not.
-3. Hold the two example programs: `ask.py` (a cause whose result is an event
-   it holds) and `canvas.py` (parts composed by hand, the time read with
-   `Sampled`), each readable beside `spec/`.
+2. Run a program: the loop's pure `step`; `Run`, a pure mealy machine over
+   events that steps the subscriptions' machines and calls `step`;
+   `Changes`; and the pump, which queues, performs `Hold` and `Show` before
+   what each call caused, and fails loudly. Starting is an event, `Started`,
+   that a program holds or does not.
+3. Hold the two example programs, each readable beside `spec/`: `ask.py`, a
+   cause whose result is an event it holds, two of them side by side by
+   `Par`; and `canvas.py`, a clock and a help by `Par` behind a hand-written
+   keymap, the time read with `Sampled`.
 4. A subscription is an object (`Each`, `Sampled`) that says what its holder
-   is given; a program is given a message only while a subscription that
-   gave it is held.
-   Each subscription is a mealy machine, and the pump runs a program by
-   stepping the machines of the subscriptions it holds. A host is made of
-   performers, one kind of module, and knows no program. Every performer
-   of a cause performs it; `Read` is not performed but asked. The host reads each dense source before every
-   event, by each performer of `Read` that returns its events, and it drains
+   is given, and a mealy machine; a program is given a message only while a
+   subscription that gave it is held. Two programs side by side are one
+   (`Par`), each part given its own. A host is a pump and two performers,
+   the program's and the world's, and knows no program; the checker refuses
+   a host that leaves a cause unperformed. The host reads each dense source
+   before every event, by the world's sync performers of `Read`, and drains
    the pump whenever it is given an event.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
@@ -220,7 +222,11 @@ looked at the whole.
       suspects and the kernel session's findings
       (`docs/dev/mealy-kernel/docs/tea-run.md`). `Par`'s law holds as
       stated, by both. "Two small units and eight sentences, then done."
-- [ ] [046](rationalize.kb/2026-12-07-046-what-par-made-false.md): those.
+- [x] [046](rationalize.kb/2026-12-07-046-what-par-made-false.md): those.
+  To make a program that causes `Hold` a type error, a host now takes two
+  performers, the program's and the world's.
+- [ ] [047](rationalize.kb/2026-12-07-047-tenth-review.md): a tenth review,
+      cold.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
@@ -396,7 +402,13 @@ items 'waiting for you'").
     without `Show` or `Hold`, so the run-time assertion of 039 is gone.
 13. A new trace, `spec/ask/traces/two-side-by-side.jsonl`, and the canvas's
     two traces changed on 12 lines, by placement (044).
-14. The acceptance criteria above are a draft.
+14. A host takes two performers, the program's and the world's
+    (`Host(program, performer, world)`), each handed only its own causes, so
+    that a program that causes `Hold` or `Show` does not type-check (046).
+15. "Each part is given its own" is stated with its condition (no parent
+    above it causes events of its own), not as a rule on parents: the ninth
+    review's remedy, taken over the kernel session's and the coordinator's.
+16. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on

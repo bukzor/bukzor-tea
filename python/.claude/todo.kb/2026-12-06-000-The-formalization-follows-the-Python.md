@@ -226,6 +226,21 @@ writer except where said. A formalizer reads it with this list.
       "subscription": ...}}`, and a `Par`'s view is a list. The TypeScript's
       and the Lean's trace tests, already broken, have these to follow too.
 
+- [ ] Since unit 046, the laws as the spec states them ("Composition", and
+      "What the formalization is owed"): `a ≈ a'` is equal first
+      subscriptions and views, and an equal `Output` at each call over any
+      messages, by `==`, sequences as sequences; records may differ.
+      `Par(a, b) ≈ Par(a', b')` where the parts are equivalent (inherited:
+      `docs/dev/mealy-kernel/docs/tea-par.md`); equivalent programs have
+      equal runs (proved: `tea-run.md`); the run of a `Par` is its parts'
+      runs side by side (tested, `python/tea/par_test.py`). Each part is
+      given what follows its own causes and no other part's, and nothing
+      else where no parent above it causes events of its own; this rests on
+      performing commuting with placing, which a hand-written `Performs`
+      must keep and nothing checks. An event of a source is one of its
+      class in no place or nested in places. A host takes two performers,
+      the program's and the world's; the TypeScript host owes the same.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
