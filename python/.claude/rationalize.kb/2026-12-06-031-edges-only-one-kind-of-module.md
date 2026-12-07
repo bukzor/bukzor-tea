@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -109,10 +109,53 @@ excepted); `spec/**`.
 - [x] One kind of module: the pump causes `Hold(subscriptions)` and
       `Show(view)`; the arena implements the settings; the clock, started,
       gives its reading.
-- [~] The record.
+- [x] The record.
 
 ## Decisions
 
+- Q1, as amended: `Hold(subscriptions)` carries the settings; the arena's
+  performer of `Hold`, the module that runs the sources, gives a reading just
+  before each event a held `Sampled` is taken at. That module gives those
+  events, so it is the trigger: no hook in the pump or host. Built in the
+  test world (`World.happening`).
+- Q2: kept. The clock, started by a `Hold`, gives its reading, so
+  `Sampled(Time, at=Started)` gives `Sample(Time(0), Started())` again.
+- `Hold`, not `Run`: it carries subscriptions, and pairs with the record
+  `Held` as `Show` does with `Showed`. Caused when the held set changes.
+- The pump hands performers its queue (`perform(caused, give)`): a performer
+  of `Hold` gives while the pump is made, before `Host.pump` exists. So
+  `Give` moves to `pump.py` and `Host.give` goes.
+- The thinning lemma reads "at least those [readings] just before an event of
+  `X`", so the clock's start reading is covered; tested on `Sampled` alone.
+- Relation tests became counts, as in the probe. `Tally` moved into
+  `trace_test.py`, its one user. The pump's rules gained a fifth, for the
+  machines kept and started.
+
 ## Open Questions
 
+1. Performers' results get no reading: `Sampled(Time, at=Doubled)` gives the
+   reading from the latest stamped event, however old. Before 031 the host
+   stamped every event, but it named the clock. To fix this, a performer
+   whose result's time matters gives a reading first. Or the owner picks a
+   generic place where every event passes, the pump's `append`, and lets it
+   read a source. That brings back the reader kind.
+2. In-flight settings: settings apply when an event is given, not at its turn.
+   A `Sampled(D, at=X)` taken up after an `X` was given has no reading for
+   it (new case, 3 messages, where all-events stamping gives 4). A coarser
+   option: the arena stamps every event while the clock runs. That loses only
+   when the clock itself newly starts. I took the analogy's per-`at` form.
+   The owner's call.
+3. Fast path: nothing here makes it harder that I can see. No hook left.
+4. Owed elsewhere: `rationalize.md` acceptance criterion 4 still names the
+   reference and "the pump is tested equal to it". The formalization's list
+   needs the relation replaced by the thinning lemma (spec obligation 1).
+
 ## Final report
+
+Checks: pyright 0, ruff clean, 39 tests pass. Commits: clock move; edges only
+(reference, relation, premise, host clock and `read` go; spec retconned);
+one kind of module (`Hold`/`Show`, settings sampled by the arena, clock gives
+its reading on start). Traces regenerated each time and unchanged, so the
+wire did not change. Deviations: `Run(sources)` became `Hold(subscriptions)`
+by the amendment. Performers are handed the pump's queue. Count tests: one
+case added; `TimeAtEveryEvent` goes 8, 7, then back to 8.
