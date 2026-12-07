@@ -272,6 +272,11 @@ looked at the whole.
       programs of their own (054, 056). Left of that task, not this plan's:
       counter-plus-HTTP in `python/` (the coordinator's criterion, vetoable;
       054's probe is `trash/054/counter.py`).
+- [ ] [057](rationalize.kb/2026-12-07-057-counter-plus-http.md): Elm's
+      counter and HTTP example side by side by `Par`, sized against Elm's,
+      with a trace that replays: the composition operation's acceptance
+      test, given to this plan by the coordinator after the handover. It
+      does not touch `tea/`; a gap it shows is reported.
 - [x] The handoff of the formalization list to the coordinator: pointed
       at it 2026-12-07, current through unit 056.
 
