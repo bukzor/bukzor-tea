@@ -260,6 +260,9 @@ looked at the whole.
 - [x] [055](rationalize.kb/2026-12-07-055-a-cause-nobody-performs-is-an-error.md):
       that. The run refuses an unperformed cause, always; the type refuses
       what it can.
+- [ ] [056](rationalize.kb/2026-12-07-056-fourteenth-review.md): a
+      fourteenth review, cold: a user's work first (a program and a host of
+      its own, composed, traced, misused), then the reading.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
