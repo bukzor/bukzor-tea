@@ -113,7 +113,7 @@ formalization is owed".
 - [x] A part can be replaced by an equivalent part with no change to its
       parent's code or traces, and the spec says so as a law.
 - [x] Two instances of one part run in one parent, each given its own.
-- [ ] Counter-plus-HTTP, which the owner asked for beside the canvas, is
+- [x] Counter-plus-HTTP, which the owner asked for beside the canvas, is
       written with the operation. Its causes have results, so it meets in a
       program what the two askers probe as a toy. (The coordinator,
       2026-12-07, on the same suggestion; vetoable.)
