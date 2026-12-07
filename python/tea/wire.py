@@ -63,13 +63,18 @@ def encode(value: object) -> Data:
             }
         }
     else:
-        raise AssertionError(value)
+        raise AssertionError(
+            f"{value!r}: the wire writes None, a boolean, an integer, a string, "
+            + "a sequence, a class or a dataclass instance, and nothing else"
+        )
 
 
 def decode(data: object, known: Vocabulary) -> object:
     """The value `data` writes, as `encode` writes it; a list is read as a
-    tuple. An instance is built only of a class in `known`. A class is read as the
-    name it is written as: a string cannot say that it names one.
+    tuple. An instance is built only of a class in `known`, by its constructor
+    given every field: one with a field it does not take (`init=False`) is not
+    read back. A class is read as the name it is written as: a string cannot say
+    that it names one.
     """
     if data is None or isinstance(data, bool | int | str):
         return data

@@ -20,11 +20,22 @@ class Point:
     x: int
 
 
+@dataclass(frozen=True)
+class Keys:
+    """A value the wire does not write: it holds a frozenset."""
+
+    held: frozenset[str]
+
+
 class DescribeEncode:
     def it_writes_a_class_as_its_bare_name(self):
         assert wire.encode(Sampled(Time, at=Point)) == {
             "Sampled": {"source": "Time", "at": "Point"}
         }
+
+    def it_refuses_what_it_does_not_write_and_says_what_it_writes(self):
+        with pytest.raises(AssertionError, match=r"frozenset\(\{'a'\}\).* writes"):
+            _ = wire.encode(Keys(frozenset({"a"})))
 
 
 class DescribeVocabulary:

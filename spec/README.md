@@ -433,7 +433,9 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
   state is never written, and may be anything.
 - `decode` reads that back, building an instance only of a class in the
   vocabulary it is given (`vocabulary(*modules)`: the dataclasses of those
-  modules, by bare name). A list is read as a tuple. A class is read as its
+  modules, by bare name), by its constructor given every field: so one with a
+  field its constructor does not take (`field(init=False)`) is not read back. A
+  list is read as a tuple. A class is read as its
   name, a string.
 - Two values are the same (`same`) when they are written the same. So `True` is
   not `1`, and a tuple is a list.
