@@ -167,8 +167,14 @@ looked at the whole.
 - [x] [034](rationalize.kb/2026-12-06-034-the-host-does-the-sampling.md): the
       host does the sampling, with a reader as a second kind of module (the
       owner: "yes").
-- [ ] [035](rationalize.kb/2026-12-06-035-sixth-review.md): a sixth review,
+- [x] [035](rationalize.kb/2026-12-06-035-sixth-review.md): a sixth review,
       cold, and a search for folds.
+  It rated every candidate fold "leave", and found five faults where a host
+  meets its arena.
+- [ ] [036](rationalize.kb/2026-12-07-036-the-host-owns-the-turn-and-its-modules.md):
+      those: the host drains; every performer of a cause performs it; rule
+      3's reason stated and pinned; the thinning reworded for several dense
+      sources.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
