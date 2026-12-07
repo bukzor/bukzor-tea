@@ -121,7 +121,10 @@ looked at the whole.
       `start` they rejected.
 - [ ] 024, unbriefed: the host is the program's mirror image. A host module is
       one kind: given what was caused, it gives events. Unruled; the
-      coordinator's suggestion.
+      coordinator's suggestion. To be briefed from the peer's note
+      (`postbox/from/tea-trajectory-review/022-costs-...md`, point 3: what a
+      host runs for a kind of subscription is what a host module supplies),
+      and from the fourth review's finding 3 (whether `Read` should exist).
 - [x] [025](rationalize.kb/2026-12-06-025-the-spec-retconned.md): `spec/`
       rewritten to state the design the Python now holds, traces regenerated.
       By the owner's word this session writes `spec/` for it.

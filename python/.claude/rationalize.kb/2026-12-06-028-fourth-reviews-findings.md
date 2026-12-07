@@ -43,6 +43,28 @@ handed to the formalizer, so its premises must be true, needed and tested.
   function, not as a cause answered at once) belongs to the host's unit, 024;
   note under Open Questions what you see, and do not build it.
 
+**Amended 2026-12-06 20:35, while you run, for commit 1.** A peer session,
+`tea-trajectory-review`, has two points on how the relation is stated
+(`../postbox/from/tea-trajectory-review/022-costs-of-the-latest-of-a-dense-stream.md`,
+a peer's claim; the owner called it worthwhile and ruled nothing; read it).
+The coordinator takes both as the wording to aim for, if the code bears them
+out:
+
+- The premise "the host gives a reading just before each other event" is not
+  a law on hosts so much as what "dense" means: a dense source is one that
+  has an event just before any other event's turn. State it once, as that
+  definition, where `Time` and dense sources are defined and in the spec, and
+  let the relation's premises refer to it. Check it against the review's
+  finding 1 (the missing premise, a `Sampled` taken at a dense source) and
+  finding 2 (`Started` is not first): both may follow from the definition, or
+  not; say which.
+- The relation stated once for every kind: a host may leave out any event of
+  a dense source whose leaving-out changes nothing the subscription's machine
+  gives. For `Sampled` that is every reading but the one just before each
+  `at` event. If the relation's docstring can say that sentence and the
+  premises you tested are its instances, use it; if a premise does not fit
+  it, that is a finding for Open Questions.
+
 **Commit 2, unlike things apart (findings 4, 5).**
 
 - Finding 5: split `monitor.py` as the review says, the trace tool's code to
