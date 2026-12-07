@@ -251,6 +251,9 @@ looked at the whole.
       take, swept over the whole surface an author touches (the owner: "it
       may be cost-saving to create an agent with that sole focus"). It
       found seven and mended them, with 23 cases tried and fine.
+- [ ] [054](rationalize.kb/2026-12-07-054-thirteenth-review.md): a
+      thirteenth review, cold: simple as a whole, usable by a newcomer,
+      rigorous against the kernel's notes.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
