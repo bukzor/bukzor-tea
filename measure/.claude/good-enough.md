@@ -23,7 +23,7 @@ that fills it.
          columns, the composite
    - [x] [003 pairs](good-enough.kb/2026-12-07-003-pairs.md): the labelled
          pairs, found in git and the plan
-   - [ ] [004 properties](good-enough.kb/2026-12-07-004-properties.md): the two
+   - [x] [004 properties](good-enough.kb/2026-12-07-004-properties.md): the two
          properties as tests, written from the brief alone
 2. Once wave 1 is accepted:
    - [ ] 005 commands: `score`, `compare`, `calibrate`; the prototype retired

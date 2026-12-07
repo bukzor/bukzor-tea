@@ -80,21 +80,27 @@ class DescribeMergingPartsThatShareNothing:
 
 class DescribeSplittingAPartThatTellsApartAProduct:
     def it_lowers_the_score_along_a_cut_that_little_crosses(self):
+        """Three by three: at two by two the composing part costs what the
+        split saves, by the target as much as by any model (`../README.md`)."""
         whole = """
             from typing import Literal
 
             def report(
                 temperature: float,
-                unit: Literal["C", "F"],
+                unit: Literal["C", "F", "K"],
                 wind: float,
-                wind_unit: Literal["kmh", "mph"],
+                wind_unit: Literal["kmh", "mph", "ms"],
             ) -> str:
                 if unit == "F":
                     celsius = (temperature - 32) * 5 / 9
+                elif unit == "K":
+                    celsius = temperature - 273.15
                 else:
                     celsius = temperature
                 if wind_unit == "mph":
                     kmh = wind * 1.609
+                elif wind_unit == "ms":
+                    kmh = wind * 3.6
                 else:
                     kmh = wind
                 return f"{celsius:.0f}C, wind {kmh:.0f} km/h"
@@ -102,15 +108,19 @@ class DescribeSplittingAPartThatTellsApartAProduct:
         split = """
             from typing import Literal
 
-            def to_celsius(temperature: float, unit: Literal["C", "F"]) -> float:
+            def to_celsius(temperature: float, unit: Literal["C", "F", "K"]) -> float:
                 if unit == "F":
                     return (temperature - 32) * 5 / 9
+                elif unit == "K":
+                    return temperature - 273.15
                 else:
                     return temperature
 
-            def to_kmh(wind: float, wind_unit: Literal["kmh", "mph"]) -> float:
+            def to_kmh(wind: float, wind_unit: Literal["kmh", "mph", "ms"]) -> float:
                 if wind_unit == "mph":
                     return wind * 1.609
+                elif wind_unit == "ms":
+                    return wind * 3.6
                 else:
                     return wind
 

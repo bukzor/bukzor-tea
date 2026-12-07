@@ -29,30 +29,37 @@ caller, so it rises when a part is split, against the first property.
 
 Within a part, the score is the sum over its **components**: the pieces of
 its body that share no data (no local, parameter, attribute of `self`, or
-output). Within a component, input and output multiply:
+output). Within a component, the score is the cases it tells apart, each
+weighted by what that case gives:
 
-    component = (1 + what it tells apart) × (1 + where it gives)
+    component = paths × (1 + attributes of self it assigns)
     part      = Σ components + what it names
     package   = Σ parts
 
-This is the target's shape. A part that tells apart `A × B` and gives `O` has
-`|O|^(|A|·|B|)` behaviours; split into `A → O₁` and `B → O₂` it has the sum
-of two smaller logarithms. So:
+This is the target's shape. The logarithm of a part's behaviours is a sum,
+over the cases it tells apart, of what each case may give. The cases are the
+**paths** through the component, counted acyclically: sequential branches
+that both continue multiply (`if a … if b …` is four cases), a branch that
+exits adds (a guard that raises is one more case, wherever it stands), arms
+add, a loop is its body taken or not. So:
 
-- A split along a cut that little crosses lowers the score: one product
-  becomes two smaller ones, plus the names the cut adds.
+- A split along a cut that little crosses lowers the score: a product of
+  cases becomes a sum, plus the composing part and the names the cut adds.
+  For the smallest product, 2 × 2, those costs equal the saving; the gain
+  is real from 3 × 3 up, or 2 × 2 × 2.
 - A merge of two parts that share nothing leaves two components: the score
   is unchanged, so never lower.
-- A concern moved whole, unchanged, is one component wherever it lives: the
-  score is unchanged. Under a plain product per part it would fall when moved
-  into a lighter part, which is why components exist.
+- A concern moved whole, unchanged, keeps its paths and what they give: the
+  score is unchanged. A concern that multiplies with a host's branches is not
+  unchanged when moved: it was entangled, and the move is a split.
 
-What a component tells apart, at rung 1: its branch points (`if`, `match`
-arms, handlers, comprehension filters, `isinstance`), its mentions of
-`object`, and the attributes of `self` it reads. Where it gives: its exits
-(`return`, `yield`, `raise`, a call whose result is dropped), and the
-attributes of `self` it assigns. Each is a column, a function whose docstring
-names the quantity it stands in for; a better approximation replaces one.
+Each quantity is a column, a function whose docstring names what it stands
+in for; a better approximation replaces one. The composite uses `paths`, the
+attributes assigned, and the names. Columns shown beside them for
+calibration (branch points, mentions of `object`, attributes read) feed
+nothing until calibration earns them a place. A mention of `object` costs
+nothing by itself: an input never inspected is like a type parameter, and one
+told apart by `isinstance` already counts in the paths.
 
 ## Labelled pairs
 
