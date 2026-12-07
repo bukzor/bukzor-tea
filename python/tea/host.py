@@ -28,6 +28,8 @@ class Read:
     """That each dense source be read: each sync performer of it returns the
     present reading of its sources, each an event of its source. The event they
     are read for waits on them. A host with no dense source has none.
+
+    It is asked, not performed: a plain performer of it is never handed one.
     """
 
 

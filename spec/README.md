@@ -191,30 +191,30 @@ performer (`SyncPerformer(cause, gives)`) is a performer whose events follow at
 once: performing a cause, `gives` returns them, so they are given before it
 returns. The host performs each cause by each performer of a class it is of, in
 the order it was handed them: the program's (the asker's are
-`ASKER_PERFORMERS`, in [`python/traces.py`][traces]); the pump's, `Hold` and
-`Show`; and its own, `Read`. A cause it has no performer of is an error that
-names the cause. The performers of `Hold` run the sources; those of `Show` draw.
+`ASKER_PERFORMERS`, in [`python/traces.py`][traces]); and the pump's, `Hold`
+and `Show`. A cause it has no performer of is an error that names the cause. The performers of `Hold` run the sources; those of `Show` draw.
 So each module is whole alone: a source is a performer of `Hold`, which starts
 and stops it, and, if it is dense, a sync performer of `Read`; two sources are
 two modules.
 
 Every event but a reading passes the host's `give`: the world's, each
 performer's, whenever it gives, and `Started`, which it gives first. Just before
-each, it causes `Read()`, that each dense source be read, and gives the readings
-each sync performer of it returns, in order; a host with no dense source has
-none. Only a sync performer is asked, as the event the readings are taken for
-waits on them. Then the host has the pump drain, so what a performer gives after
+each, it causes `Read()`, that each dense source be read. That cause alone it
+does not perform but asks: of each sync performer of it, only, as the event the
+readings are taken for waits on them, and it gives the readings each returns, in
+order. A plain performer of `Read`, or of a class above it, is never handed one;
+a host with no dense source has no reading. Then the host has the pump drain, so what a performer gives after
 the drain that performed it has ended is taken at once. The host gives all of
 it: it drops nothing at arrival, as the pump judges each event at its turn. It
 names no source but `Started`, and knows no kind of subscription. A sync
 performer of `Read` that raises at a give made outside any drain fails nothing:
 no turn was under way. The error goes to the caller of `give`.
 
-A test's host has test modules: the doubler, `DOUBLER`
-([`tea/fixtures.py`][fixtures]); its world's ([`tea/testing.py`][testing])
-performers of `Hold` and `Show`, which record what they are handed; and its
-world's sync performer of `Read`, which returns a reading of its clock, the
-script's time.
+A test's host has its world's modules ([`tea/testing.py`][testing]): performers
+of `Hold` and `Show`, which record what they are handed, and a sync performer of
+`Read`, which returns a reading of its clock, the script's time. Beside them, it
+has what the test hands it: `given` hands it the doubler, `DOUBLER`
+([`tea/fixtures.py`][fixtures]).
 
 ## Monitors
 
