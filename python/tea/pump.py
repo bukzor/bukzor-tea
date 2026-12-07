@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import Never, final
 
 from .changes import Changes, Hold, Show
-from .machine import Machine
+from .machine import Machine, is_value
 from .run import begin
 
 
@@ -50,7 +50,10 @@ class Pump[State, Message, View, Caused = Never]:
         self.changes = Changes[View]()
 
     def append(self, event: object) -> None:
-        """1. Whatever happens is appended to the queue. This never steps the run."""
+        """1. Whatever happens is appended to the queue, each event a value
+        (`is_value`). This never steps the run.
+        """
+        assert is_value(event), event
         self.queue.append(event)
 
     def drain(self) -> None:

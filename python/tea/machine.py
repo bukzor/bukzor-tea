@@ -4,7 +4,7 @@ A tea machine, `Machine`, is the one shape of a program and of its stateful
 parts: `spec/README.md`, "A program". A mealy machine, `Mealy`, is what a
 subscription is: a state and a step, with no view and no subscriptions.
 
-An event is a frozen dataclass instance. A program holds subscriptions; a
+An event is a value, of a frozen dataclass. A program holds subscriptions; a
 subscription names sources; a source names nothing.
 """
 
@@ -21,6 +21,22 @@ it, in no place or in places at any depth (`par.py`).
 """
 
 
+def is_value(value: object) -> bool:
+    """Whether `value` is a value, as far as hashing it can tell. A value is
+    immutable all through, compared by `==`, and hashable: so a run counts it
+    once, and a record of it stays true. An event is one, and so are a
+    subscription and what it gives. Hashing refuses a list, a dict, a set or a
+    dataclass not frozen, at any depth, and walks the whole value to do so; it
+    passes an object that hashes by identity.
+    """
+    try:
+        _ = hash(value)
+    except TypeError:
+        return False
+    else:
+        return True
+
+
 class Mealy[Message](Protocol):
     """A mealy machine over events, at one of its states. At each event it steps
     to its next state, and gives its holder messages. Its step is pure and
@@ -35,7 +51,7 @@ class Mealy[Message](Protocol):
 class Subscription[Message](Mealy[Message], Protocol):
     """What its holder is given, each a `Message`: what its mealy machine gives,
     from its first state, stepped at every event the pump takes while it is
-    held.
+    held. It is a value, and so is each message it gives (`is_value`).
     """
 
     @property

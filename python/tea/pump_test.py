@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import override
@@ -239,6 +240,13 @@ class FlakyScreen:
             raise RuntimeError("the screen failed once")
 
 
+@dataclass(frozen=True)
+class Batch:
+    """A frozen event that is not a value: its list can change after it is given."""
+
+    items: list[int]
+
+
 @dataclass
 class Bell:
     """A host module: a bell, which rings only while its source runs."""
@@ -285,6 +293,13 @@ class DescribePump:
 
         # The look sees what the poke's call shows; the ring, the bell it holds.
         assert world.shown[-1] == (Poke(), Looked((Poke(),)), Rang())
+
+    def it_refuses_an_event_that_is_not_a_value_as_it_is_appended(self):
+        batch = Batch([1, 2])
+        host = Host(Counter(by=1), NOBODY, World[int]().performer)
+
+        with pytest.raises(AssertionError, match=re.escape(repr(batch))):
+            host.give(batch)
 
     def it_takes_nothing_once_a_drain_has_raised_and_says_so(self):
         world = World[int]()

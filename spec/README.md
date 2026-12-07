@@ -8,10 +8,14 @@ have results, and [the pausable canvas][canvas], which reads the time.
 
 ## Events and sources
 
-An event is a frozen dataclass instance: something that happened, once. A
-program is given events and causes events, and meets nothing else. A part of a
-program is handed what its parent hands it, which need not be events: the
-canvas's help is handed actions.
+An event is a value, of a frozen dataclass: something that happened, once. A
+value is immutable all through, compared by `==`, and hashable (`is_value`, in
+[`tea/machine.py`][machine]), so that a run counts it once and a record of it
+stays true: a frozen dataclass that holds a list is not one. The types cannot
+say so, and the pump asserts it of each event as it is appended
+([the pump](#the-pump), rule 1). A program is given events and causes events,
+and meets nothing else. A part of a program is handed what its parent hands it,
+which need not be events: the canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). An event of a source is an instance of it, in no
@@ -62,7 +66,8 @@ There are two:
   `at` it gives the latest reading, taken at that event. So it is never taken
   at a reading of `source`. Until it has seen a reading it gives nothing.
 
-A subscription is a value: two equal subscriptions are one subscription.
+A subscription is a value, and so is each message its machine gives: two equal
+subscriptions are one subscription.
 
 ## A program
 
@@ -201,7 +206,10 @@ more: the drain under way takes what was appended. A pump is given events from
 one thread: that guard is not a lock.
 
 1. Whatever happens is appended to the queue: an event a source gives, and the
-   result of something caused. Appending never steps the run.
+   result of something caused. Appending never steps the run. It asserts that
+   the event is a value: tested by
+   `it_refuses_an_event_that_is_not_a_value_as_it_is_appended` in
+   [`tea/pump_test.py`][pump-test].
 2. `drain` takes events from the head of the queue, one at a time, until it is
    empty, and steps the run at each. The machine of each subscription the
    program holds steps. The program is given what they give, in order, each
