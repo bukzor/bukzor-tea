@@ -19,9 +19,9 @@ class DescribeCanvas:
     def it_holds_frames_only_while_it_runs_and_shows_the_time_its_clock_reads(self):
         world = run(canvas.CANVAS, RUN_PAUSE_STEP)
 
-        keys = tea.Sampled(tea.Time, at=browser.KeyDown)
-        frames = tea.Sampled(tea.Time, at=browser.Frame)
-        assert world.held == [(keys,), (keys, frames), (keys,), (keys, frames)]
+        paused = (tea.Time, browser.KeyDown)
+        running = (*paused, browser.Frame)
+        assert world.held == [paused, running, paused, running]
         assert [view.shader.time for view in world.shown] == [0, 16, 32, 40, 56, 72]
 
     def it_monitors_its_clock_apart_and_the_clock_replays_alone(self):

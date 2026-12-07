@@ -9,16 +9,16 @@ from dataclasses import dataclass
 from typing import Never, final
 
 from .loop import Output, step
-from .machine import Machine, Mealy, Subscription
+from .machine import Machine, Mealy, Source, Subscription, sources_of
 
 
 @dataclass(frozen=True)
 class Hold:
-    """That the program be given what `subscriptions` give: that the sources
-    they name run, as they configure them, and no others.
+    """That `sources` run, and no others: those the subscriptions the program
+    holds name.
     """
 
-    subscriptions: Sequence[Subscription[object]]
+    sources: Sequence[Source]
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ class Pump[State, Message, View, Caused = Never]:
     """The program's state, and the mealy machine of each subscription it
     holds; a first-in-first-out queue of events; and a performer, of what the
     program causes and of what the pump causes: `Hold` and `Show`, each when
-    the level-output it names changes.
+    what it names changes.
 
     A pump wires no source of events itself: a `Hold` starts and stops the
     sources the program's subscriptions name, and its host appends what they
@@ -58,7 +58,7 @@ class Pump[State, Message, View, Caused = Never]:
         self.machines: Mapping[Subscription[Message], Mealy[Message]] = {
             s: s for s in self.last_applied.subscriptions
         }
-        perform(Hold(tuple(dict.fromkeys(self.machines))))
+        perform(Hold(sources_of(self.last_applied.subscriptions)))
         perform(Show(self.last_applied.view))
 
     def append(self, event: object) -> None:
@@ -85,7 +85,7 @@ class Pump[State, Message, View, Caused = Never]:
                 continue  # dropped: each subscription that gave it was dropped
             self.state, output = step(self.program, self.state, message)
 
-            # 3. Cause `Hold` or `Show` of each level-output that changed.
+            # 3. Cause `Hold` of the sources named, or `Show` of the view, if changed.
             self.apply(output)
 
             # 4. Perform what the call caused, in order, each once.
@@ -101,8 +101,9 @@ class Pump[State, Message, View, Caused = Never]:
 
     def apply(self, output: Output[Message, View, Caused]) -> None:
         last = self.last_applied
-        if set(last.subscriptions) != set(output.subscriptions):
-            self.perform(Hold(tuple(dict.fromkeys(output.subscriptions))))
+        sources = sources_of(output.subscriptions)
+        if set(sources_of(last.subscriptions)) != set(sources):
+            self.perform(Hold(sources))
         if last.view != output.view:
             self.perform(Show(output.view))
         self.last_applied = output

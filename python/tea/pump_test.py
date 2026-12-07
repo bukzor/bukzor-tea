@@ -331,9 +331,15 @@ class DescribePump:
     def it_causes_hold_and_show_only_when_what_they_name_changes(self):
         world = run(Switch(), ON_THEN_OFF)
 
-        pokes, ticks = Each(Poke), Each(Tick)
-        assert world.held == [(pokes,), (pokes, ticks), (pokes,)]
+        assert world.held == [(Poke,), (Poke, Tick), (Poke,)]
         assert world.shown == [False, True, False]
+
+    def it_causes_no_hold_when_the_subscriptions_change_but_not_their_sources(self):
+        world = run(
+            TimesPokesOnceTicked(), ((100, (Tick(1),)), (200, (Poke(), Poke())))
+        )
+
+        assert world.held == [(Time, Tick, Poke)]
 
     def it_queues_a_result_behind_earlier_events(self):
         performed: list[object] = []

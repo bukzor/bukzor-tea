@@ -40,7 +40,7 @@ messages it gives its holder. It has no view and holds no subscriptions.
 A subscription (`Subscription`, in the same file) says what its holder is
 given: what its machine gives. It is a mealy machine at its first state, with
 one more thing, `sources`: the sources it asks its host to give it, which the
-host's performer of `Hold` reads, and runs. The pump steps its machine at every
+pump names to the host in `Hold`. The pump steps its machine at every
 event it takes while the subscription is held; at an event of none of its
 sources, the machine gives nothing and keeps its state. So stepping it at its
 sources' events alone would give the same.
@@ -74,8 +74,8 @@ four functions, each pure and total:
 
 The view and the subscriptions are the program's two level-outputs, each a
 function of its state. The pump causes `Show(view)` when the view changes, and
-`Hold(subscriptions)` when the subscriptions do ([the pump](#the-pump), rule
-3).
+`Hold(sources)` when the sources the subscriptions name do
+([the pump](#the-pump), rule 3).
 
 What a program causes only causes. If it has a result, the result is one more
 event, which a host gives as any other; the program is given it only if a
@@ -112,12 +112,12 @@ Which messages the program is given is the pump's to say, not the loop's.
 A pump (`Pump`, in [`tea/pump.py`][pump]) is the impure caller of `step`. It
 holds the program's state, and the mealy machine of each subscription the
 program holds; a first-in-first-out queue of events; and its host's performer,
-of what the program causes and of what the pump causes: `Hold(subscriptions)`,
-that the sources they name run, as they configure them, and no others; and
+of what the program causes and of what the pump causes: `Hold(sources)`, that
+the sources the program's subscriptions name run, and no others; and
 `Show(view)`, that the view be shown. What follows, its host appends.
 
-A pump wires no source itself. A `Hold` starts and stops the sources that the
-program's subscriptions name, and its host appends what they give. Made, a pump
+A pump wires no source itself. A `Hold` starts and stops sources, and its host
+appends what they give. Made, a pump
 holds the program's first state, each subscription's machine at its first
 state, and has caused `Hold` and `Show` of it, so its host knows what the
 program holds before it gives any event. Its host calls `drain`.
@@ -128,8 +128,8 @@ program holds before it gives any event. Its host calls `drain`.
    empty. At each, the machine of each subscription the program holds steps.
    The program is given what they give, in order, each once, each by `step`:
    each only if, at its turn, a subscription that gave it is still held.
-3. After each call, it causes `Hold` or `Show` of each level-output that
-   changed: `Hold` when the subscriptions held change, as a set.
+3. After each call, it causes `Hold` when the sources the subscriptions held
+   name change, as a set, and `Show` when the view changes.
 4. Then it performs what that call caused, in order, each once. A result is
    appended (rule 1), so it is given after every event already queued.
 5. Once the event's messages are given, each subscription the program no longer

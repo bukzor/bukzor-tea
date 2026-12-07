@@ -11,7 +11,7 @@ from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
 from .host import Give, Host, Performer, Read, SyncPerformer
 from .loop import step
-from .machine import Machine, Mealy, Subscription
+from .machine import Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Hold, Show
 
@@ -19,18 +19,16 @@ from .pump import Hold, Show
 @dataclass
 class World[View]:
     """A test's world, the arena its host runs in: its clock, which reads `now`,
-    its one dense source; and what its host handed it, each set of
-    subscriptions held and each view shown.
+    its one dense source; and what its host handed it, each set of sources
+    held and each view shown.
     """
 
     now: Instant = Instant(0)
-    held: list[Sequence[Subscription[object]]] = field(
-        default_factory=list[Sequence[Subscription[object]]]
-    )
+    held: list[Sequence[Source]] = field(default_factory=list[Sequence[Source]])
     shown: list[View] = field(default_factory=list[View])
 
     def hold(self, hold: Hold, _give: Give) -> None:
-        self.held.append(hold.subscriptions)
+        self.held.append(hold.sources)
 
     def show(self, show: Show[View], _give: Give) -> None:
         self.shown.append(show.view)

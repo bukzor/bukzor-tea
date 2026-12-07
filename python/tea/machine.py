@@ -37,9 +37,9 @@ class Subscription[Message](Mealy[Message], Protocol):
 
     @property
     def sources(self) -> Sequence[Source]:
-        """What it asks its host to give it: read by the host's performer of
-        `Hold`, which runs them. At an event of none of them, its machine gives
-        nothing and keeps its state.
+        """What it asks its host to give it: the pump causes `Hold` of the
+        sources the held subscriptions name. At an event of none of them, its
+        machine gives nothing and keeps its state.
         """
         ...
 
