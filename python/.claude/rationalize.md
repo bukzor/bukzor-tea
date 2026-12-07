@@ -243,6 +243,11 @@ looked at the whole.
 - [ ] [052](rationalize.kb/2026-12-07-052-a-class-named-is-a-class-of-events.md):
       that, and the kernel session's six lines (a machine is stepped only at
       its sources' events).
+- [ ] [053](rationalize.kb/2026-12-07-053-what-the-types-admit-swept.md): one
+      agent with one question, what the types admit that the code cannot
+      take, swept over the whole surface an author touches (the owner: "it
+      may be cost-saving to create an agent with that sole focus"). Pass 1
+      finds, beside 052; pass 2 mends, after it.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
@@ -367,6 +372,10 @@ Sensatim, except where quoted.
 - 2026-12-07, of reporting pyright's inference gap upstream: "yes. make a
   separate tmux-window+claude-session for that."
   (`todo.kb/2026-12-07-001-Report-the-pyright-inference-gap-upstream.md`.)
+- 2026-12-07, when the coordinator said that after one more review it would
+  have one unit sweep every parameter for what it admits that the code
+  cannot take: "it may be cost-saving to create an agent with that sole
+  focus".
 
 ## Vetoable, not waiting
 
