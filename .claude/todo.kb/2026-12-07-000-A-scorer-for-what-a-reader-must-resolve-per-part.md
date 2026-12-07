@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: in-progress
+status: open
 ---
 
 > **Good enough to use**, 2026-12-07, by the session `design-scorer`
