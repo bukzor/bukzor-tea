@@ -87,6 +87,9 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tea-par.md`: why the Python's `Par` is the kernel's `par`, and the
   congruence a composite of tea machines inherits. An answer, checked on a
   scratch file; nothing of it is in the library.
+- `docs/tea-run.md`: whether the Python's `Run` is the kernel's, the congruence
+  of a run, and the law of a `Par`'s run. Its two checks are the files beside
+  it; neither is in the build.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 

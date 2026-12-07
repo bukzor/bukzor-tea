@@ -60,10 +60,11 @@ It rests on `Machine.par_congr` and `Machine.seq_congr` (`Mealy/Machine.lean`):
 equivalent parts. The appendix's `tea_par_congr` is that three-line proof. The
 probe's report says the law holds "by construction", and that is right.
 
-The same encoding covers `InPlace` in `par.py`, the mealy machine of a placed
-subscription. It is a pure "unwrap if it is in my place, else none", then the
-inner machine lifted, then a pure "wrap". So a placed subscription is equivalent
-to another whenever the subscriptions inside are.
+The same encoding covers a placed subscription's mealy machine in `par.py`. It
+is a pure route (an event in its place becomes the value placed, an event in
+another place becomes none, an event in no place is itself), then the inner
+machine lifted, then a pure wrap. So a placed subscription is equivalent to
+another whenever the subscriptions inside are.
 
 ## 2. View and subscriptions
 

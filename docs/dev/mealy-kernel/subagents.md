@@ -15,8 +15,8 @@ coordinator's brief.
 - For bridge unit 015
   (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md`),
   in parallel:
-  - [ ] [prove the run's congruence in scratch Lean](subagents.kb/2026-12-07-002-run-congruence-proved.md)
-  - [ ] [test the run of a `Par` against its parts' runs](subagents.kb/2026-12-07-003-run-of-par-tested.md)
+  - [x] [prove the run's congruence in scratch Lean](subagents.kb/2026-12-07-002-run-congruence-proved.md)
+  - [x] [test the run of a `Par` against its parts' runs](subagents.kb/2026-12-07-003-run-of-par-tested.md)
 
 ## Success criteria
 
