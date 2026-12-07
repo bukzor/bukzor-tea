@@ -210,9 +210,12 @@ looked at the whole.
   Neither form refuted. It recommends B: `Run`, a mealy machine over events,
   and `Changes`, which makes `Hold` and `Show`; the failure rule's state then
   stands at a whole event. With the owner.
+- [ ] [043](rationalize.kb/2026-12-07-043-the-pump-cut-along-purity.md): the
+      pump cut along purity, built: `Run`, `Changes`, and a pump that
+      queues, fails and performs.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): waits for
-      the owner's ruling on `Par` by position (040's report). The handoff to
+      043; then built as `Par` by position (040's report), unit 044. The handoff to
       the formalization comes after it, by that plan's priority line.
 
 ## The owner's rulings, 2026-12-06
@@ -323,10 +326,22 @@ Sensatim, except where quoted.
   typechecking error 'should' be counted as a poor-typing defect. as
   mentioned, ideally we have no need for asssertions, but given we don't
   have dependent types i don't know that's feasible."
+- 2026-12-07, when the coordinator of this plan listed four choices about
+  composition as rulings it was waiting for: "None of these are things i
+  care about directly. What I care about: formalism is rigorous and simple,
+  implementation is useful and usable." And of this list of vetoable items:
+  "vetos are not, by default, items 'waiting for you'." So design choices
+  inside `python/` and `spec/` are made here, judged by those two
+  sentences, and reported.
+- 2026-12-07, of reporting pyright's inference gap upstream: "yes. make a
+  separate tmux-window+claude-session for that."
+  (`todo.kb/2026-12-07-001-Report-the-pyright-inference-gap-upstream.md`.)
 
-## For the owner
+## Vetoable, not waiting
 
-Agent decisions and open points, each vetoable:
+Agent decisions, each of which stands unless the owner vetoes it. Nothing
+here waits for the owner (the owner, 2026-12-07: "vetos are not, by default,
+items 'waiting for you'").
 
 1. Ruled by the owner, 2026-12-07, to the coordinator (the ledger's
    `LEVEL_DROPPED`, `docs/dev/claims.kb/generalized-mvc.md`): "yes, it seems
@@ -355,9 +370,17 @@ Agent decisions and open points, each vetoable:
 9. Performers are joined by `p + q`, a performer of what either performs,
    in place of a tuple of modules (039): what it took for the checker to see
    a missing performer. [!DRAFT] 2026-12-07.
-10. Unruled, the coordinator's (`postbox/from/generalized-mvc-boss/`): cut
-    the pump along purity before `Par` is built into `tea/`. Probed by 042.
-11. The acceptance criteria above are a draft.
+10. The pump is cut along purity, in the probe's form B, before `Par` is
+    built (043): `gmvc-layers`' suggestion and the coordinator's
+    recommendation, taken on this session's judgment. With it, a failed run
+    stands at a whole event, where it stood at the last message.
+11. Composition is `Par`, by position, binary; a composite's traces show
+    placement; composing by hand stays allowed, with no law claimed where a
+    parent inspects a part's state (044, to brief). The host gives what
+    follows a placed cause in its place, which the coordinator reads as
+    within the owner's "a cause only causes" (012): it pairs a result with a
+    place, not with its cause.
+12. The acceptance criteria above are a draft.
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on

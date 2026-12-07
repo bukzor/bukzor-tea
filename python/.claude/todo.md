@@ -21,6 +21,8 @@ status: open
       (`Host.perform`). (The owner, 2026-12-07: honor the prior art's
       principles "especially where it move runtime indeterminism to
       type-checks".)
+- [ ] <https:todo.kb/2026-12-07-001-Report-the-pyright-inference-gap-upstream.md>:
+      a session of its own (the owner, 2026-12-07)
 
 ## Later
 
