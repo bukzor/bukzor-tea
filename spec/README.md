@@ -119,24 +119,37 @@ name: it is told apart by its place, and what is in a place is a value placed,
 
 So an event in no place, as the world's are, is given to each part that holds
 it, once for each, in its place; and an event in a place only to the part there.
-Places nest: in `Par(a, Par(b, c))`, `b` is given `Second(First(m))`.
+Places nest: in `Par(a, Par(b, c))`, `b` is given `m` where the whole is given
+`Second(First(m))`.
 
 Performing commutes with placing. A performer of a class of cause performs it in
 any place, as the cause placed, and gives what follows in the same place:
-following `First(Double(5))`, the doubler gives `First(Doubled(5, 10))`. So each
-part is given what follows its own causes, and not another's. The rule is each
-performer module's (`Performer`, in [`tea/host.py`][host]), so a host's author
-writes nothing for places, and the type of a performer says it: a `Performer[C]`
-performs `Anywhere[C]`, `C` in places at any depth. The checker compares that
-with what a program causes ([the host](#the-host)), so it refuses a host that
-leaves a part's cause unperformed. Another binding's host keeps the same rule.
+following `First(Double(5))`, the doubler gives `First(Doubled(5, 10))`. So what
+follows a cause reaches each part beneath the cause's place that holds its
+class. A part's own causes are in its own place, so each part is given what
+follows its own causes and no other part's; and, where no parent above it
+causes events of its own, nothing that follows any cause but its own. A parent
+written by hand that holds a `Par` and causes events itself causes them at its
+own level, so each part beneath it that holds their class is given what follows
+them (found by the kernel session, [`tea-run.md`][tea-run]). A parent whose
+results are its own alone is itself a part: `Par(own, Par(a, b))`.
+
+That performing commutes with placing is each performer module's rule
+(`Performer`, in [`tea/host.py`][host]), so a host's author writes nothing for
+places, and the type of a performer says it: a `Performer[C]` performs
+`Anywhere[C]`, `C` in places at any depth. The checker compares that with what
+a program causes ([the host](#the-host)), so it refuses a host that leaves a
+part's cause unperformed. Another binding's host keeps the same rule.
 
 Two tea machines of the same message, view and cause types are equivalent, `≈`,
 when at their first states they hold equal subscriptions and show equal views,
 and, given any list of messages from their first states, each call of `step`
-gives an equal `Output`. Their states may differ. The law: if `a ≈ a'` and
-`b ≈ b'`, then `Par(a, b) ≈ Par(a', b')`. A part may be replaced by an
-equivalent one with no change to its parent's code or the parent's records.
+gives an equal `Output`. Equal is `==`, with sequences compared as sequences:
+a tuple and a list of equal items are equal. Their states may differ. The law:
+if `a ≈ a'` and `b ≈ b'`, then `Par(a, b) ≈ Par(a', b')`. A part may be
+replaced by an equivalent one with no change to its parent's code. Its records
+may still differ: `≈` takes `True` for `1`, which a trace writes apart
+([the wire](#the-wire)).
 
 A parent may also hold parts by hand, as the canvas holds its `Par` behind its
 keymap. The law reaches through it only if the parent hands a part's state to
@@ -447,19 +460,24 @@ The Python tests these, and proves none:
    [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
 4. A pump's pure part is the run and `Changes`. The run of a program is a mealy
-   machine over events whose output at each is a list of `Output`s: the
-   program in delayed feedback with its subscriptions' machines, each event's
-   messages given by the machines that the program's state before it chose, and
-   taken only while still held. It is no fixed parallel composition, as the set
-   of machines changes with the program's state. What a pump performs, in
-   order, is what `Changes` gives at each output followed by what that output's
-   call caused, for the first state's output (`begin`'s) and then each output
-   of the run; the pump adds only the queue, re-entry and failure. Stated,
-   unproven: with `≈` the equivalence of tea machines in the kernel's
-   [`tea-par.md`][tea-par], if `a ≈ a'` then `begin` gives equal first outputs
-   of both, and their runs equal outputs at every list of events, as a run
-   touches a program only through its four functions. No test states it;
-   [`tea/run_test.py`][run-test] pins the run's step.
+   machine over events whose output at each is a list of `Output`s. At one
+   tick per event it is no kernel combinator around the program, as an event
+   may give the program any number of messages. At one tick per call it is the
+   program in delayed feedback with its subscriptions' machines: what the
+   program holds after one call decides whether it is given the next message,
+   and the run's step at an event is that machine stepped until the event's
+   messages are handed over (derived by hand, not checked). It is no fixed
+   parallel composition, as the set of machines changes with the program's
+   state. What a pump performs, in order, is what `Changes` gives at each
+   output followed by what that output's call caused, for the first state's
+   output (`begin`'s) and then each output of the run; the pump adds only the
+   queue, re-entry and failure. The congruence is proved, not owed: with `≈`
+   as in [composition](#composition), if `a ≈ a'` then `begin` gives equal
+   first outputs of both, and their runs equal outputs at every list of
+   events, as a run touches a program only through its four functions. The
+   kernel session proves it directly, not from its combinators (`runOf_congr`
+   in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
+   build). [`tea/run_test.py`][run-test] pins the run's step.
 5. `Par`'s law ([composition](#composition)) is inherited, not owed: with `≈`
    as defined there, which is the kernel's, [`tea-par.md`][tea-par] shows
    `Par`, given one more input that changes nothing, equal to the kernel's
