@@ -21,7 +21,8 @@ type Source = type[object]
 
 class Mealy[Message](Protocol):
     """A mealy machine over events, at one of its states. At each event it steps
-    to its next state, and gives its holder messages.
+    to its next state, and gives its holder messages. Its step is pure and
+    total, as a tea machine's functions are.
     """
 
     def step(self, event: object, /) -> tuple[Mealy[Message], Sequence[Message]]:

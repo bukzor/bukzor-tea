@@ -35,7 +35,8 @@ every event.
 
 A mealy machine (`Mealy`, in [`tea/machine.py`][machine]) is a state and a step.
 At each event, `step(event)` gives the machine at its next state, and the
-messages it gives its holder. It has no view and holds no subscriptions.
+messages it gives its holder. It has no view and holds no subscriptions. Its
+step is pure and total, as a program's functions are ([a program](#a-program)).
 
 A subscription (`Subscription`, in the same file) says what its holder is
 given: what its machine gives. It is a mealy machine at its first state, with
