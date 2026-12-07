@@ -47,8 +47,9 @@ def paths(component: Component) -> int:
     that reach it; an `if`, `match` or `try` adds its arms (a missing `else`,
     or no irrefutable case, is one arm that continues); a loop is its body
     taken or not, where a `continue` or `break` adds like an exit and then
-    continues past the loop; an `IfExp` is two. A nested function or class is
-    one path: its body is its own.
+    continues past the loop; an `IfExp` is two; a comprehension counts as the
+    loops it abbreviates, so a rewrite of one as the other keeps the count. A
+    nested function, lambda or class is one path: its body is its own.
     """
     flow = _block(component)
     return flow.going[0] + flow.exiting[0]
@@ -174,18 +175,55 @@ def _block(stmts: Iterable[ast.stmt]) -> _Flow:
 
 
 def _statement(stmt: ast.stmt) -> _Flow:
-    """A statement's flow, each path doubled by each `IfExp` in its header, and
-    weighted by the attributes of `self` its header assigns."""
-    header = list(
-        scope_nodes(
-            node
-            for node in ast.iter_child_nodes(stmt)
-            if not isinstance(node, ast.stmt | ast.match_case | ast.excepthandler)
-        )
-    )
-    factor = 1 << sum(isinstance(node, ast.IfExp) for node in header)
-    writes = len({attr for attr, ctx in _of_self_in(header) if ctx != "load"})
+    """A statement's flow, each path multiplied by the paths through its
+    header's expressions, and weighted by the attributes of `self` its header
+    assigns."""
+    header = [
+        node
+        for node in ast.iter_child_nodes(stmt)
+        if not isinstance(node, ast.stmt | ast.match_case | ast.excepthandler)
+    ]
+    factor = _product(map(_expression, header))
+    stores = _of_self_in(scope_nodes(header))
+    writes = len({attr for attr, ctx in stores if ctx != "load"})
     return _then(_Flow(going=(factor, factor * writes)), _arms(stmt))
+
+
+type _Comprehension = ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp
+
+
+def _expression(node: ast.AST) -> int:
+    """The paths through an expression: an `IfExp` doubles them, and a
+    comprehension counts as the loops it abbreviates. A lambda is one path."""
+    match node:
+        case ast.Lambda():
+            return 1
+        case ast.IfExp():
+            return 2 * _children(node)
+        case ast.ListComp() | ast.SetComp() | ast.DictComp() | ast.GeneratorExp():
+            return _comprehension(node)
+        case _:
+            return _children(node)
+
+
+def _children(node: ast.AST) -> int:
+    return _product(map(_expression, ast.iter_child_nodes(node)))
+
+
+def _comprehension(node: _Comprehension) -> int:
+    """As its nested loops: per generator, its body taken or not; per filter,
+    its body or the element skipped."""
+    elements = (node.key, node.value) if isinstance(node, ast.DictComp) else (node.elt,)
+    count = _product(map(_expression, elements))
+    for generator in reversed(node.generators):
+        for condition in reversed(generator.ifs):
+            count = _expression(condition) * (count + 1)
+        count = _expression(generator.iter) * (count + 1)
+    return count
+
+
+def _product(counts: Iterable[int]) -> int:
+    return reduce(int.__mul__, counts, 1)
 
 
 def _arms(stmt: ast.stmt) -> _Flow:

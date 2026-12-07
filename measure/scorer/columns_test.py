@@ -82,6 +82,24 @@ class DescribePaths:
         body = " for x in a:\n  for y in x:\n   if y: continue\n  if b: g()"
         assert _paths(body) == 1 + 3 * 2
 
+    def it_counts_a_filtered_comprehension_as_the_loop_it_abbreviates(self):
+        loop = " for x in a:\n  if x: g(x)"
+        assert _paths(" list(g(x) for x in a if x)") == _paths(loop) == 3
+
+    def it_counts_a_comprehensions_generators_as_nested_loops(self):
+        loop = " for x in a:\n  for y in x: g(y)"
+        assert _paths(" [g(y) for x in a for y in x]") == _paths(loop) == 3
+
+    def it_counts_a_comprehension_in_anothers_element_within_it(self):
+        loop = " for x in a:\n  for y in x:\n   g(y if b else c)"
+        assert _paths(" [[g(y if b else c) for y in x] for x in a]") == _paths(loop)
+
+    def it_multiplies_by_the_comprehensions_a_statement_holds(self):
+        assert _paths(" g([x for x in a], {y for y in b})") == 2 * 2
+
+    def it_counts_no_comprehension_inside_a_lambda(self):
+        assert _paths(" g(lambda: [x for x in a if x])") == 1
+
 
 class DescribeTheCalibrationColumns:
     def it_counts_branch_points(self):
