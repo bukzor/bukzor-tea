@@ -7,7 +7,7 @@ Each arena's host gives its own events beside these (`browser.py`).
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Never, final
+from typing import Never, Protocol, final
 
 from .changes import Hold, Show
 from .machine import Machine
@@ -16,8 +16,8 @@ from .pump import Pump
 type Give = Callable[[object], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
 
-type Performing = Callable[[object, Give], bool]
-"""A module performs what is of its class, and nothing else: whether it did."""
+type Performing = Callable[[object, Give], None]
+"""A module performs what is of its class, and nothing else."""
 
 type Asking = Callable[[object], Sequence[object]]
 """A sync module returns what follows of what is of its class, and nothing of
@@ -55,11 +55,9 @@ class Performer[Cause]:
     """
 
     def __init__(self, cause: type[Cause], perform: Callable[[Cause, Give], None]):
-        def performing(caused: object, give: Give) -> bool:
+        def performing(caused: object, give: Give) -> None:
             if isinstance(caused, cause):
                 perform(caused, give)
-                return True
-            return False
 
         self.modules: Sequence[Performing] = (performing,)
         self.sync_modules: Sequence[Asking] = ()
@@ -70,11 +68,9 @@ class Performer[Cause]:
         )
 
     def perform(self, caused: Cause, give: Give) -> None:
-        """Perform `caused` by each module of a class it is of, in order. That
-        there is one, the checker cannot yet be relied on to see (`Host`).
-        """
-        performed = [performing(caused, give) for performing in self.modules]
-        assert any(performed), f"no module performs {caused!r}"
+        """Perform `caused` by each module of a class it is of, in order."""
+        for performing in self.modules:
+            performing(caused, give)
 
     def ask(self, caused: object) -> list[object]:
         """What each sync module of a class `caused` is of returns, in order."""
@@ -95,6 +91,16 @@ def _performer[Cause](
 
 NOBODY: Performer[Never] = _performer((), ())
 """No module: a performer of nothing."""
+
+
+class Performs[Cause](Protocol):
+    """What a host is handed: it performs each `Cause`, and it is asked of
+    `Read`. A `Performer` is one.
+    """
+
+    def perform(self, caused: Cause, give: Give, /) -> None: ...
+
+    def ask(self, caused: object, /) -> Sequence[object]: ...
 
 
 @final
@@ -122,11 +128,7 @@ class Host[State, Message, View, Caused]:
     event. It knows no program.
 
     The checker refuses a host whose performer does not perform each class its
-    program causes. One that performs those but not `Hold` or `Show`, pyright
-    lets pass wherever it infers the host's types, as at `Host(program, ...)`:
-    a fault of its inference, as it refuses the same performer assigned to the
-    type it infers. So a cause no module performs is an error that names the
-    cause, when it is caused.
+    program causes, and `Hold` and `Show`.
 
     It gives the pump `Started` first, and whatever the world and its modules
     give, all of it: the pump judges each at its turn.
@@ -135,7 +137,7 @@ class Host[State, Message, View, Caused]:
     def __init__(
         self,
         program: Machine[State, Message, View, Caused],
-        performer: Performer[Caused | Hold | Show[View]],
+        performer: Performs[Caused | Hold | Show[View]],
     ):
         self.performer = performer
         self.pump: Pump[State, Message, View, Caused] = Pump(program, self.perform)

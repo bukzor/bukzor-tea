@@ -1,4 +1,3 @@
-import re
 import shutil
 import subprocess
 from collections.abc import Sequence
@@ -8,7 +7,7 @@ from typing import override
 
 import pytest
 
-from .changes import Hold, Show
+from .changes import Hold
 from .clock import Instant, Time
 from .fixtures import (
     DOUBLER,
@@ -148,20 +147,11 @@ class DescribeHost:
             check=False,
         )
 
-        assert checked.stdout.count(" - error: ") == 2, checked.stdout
-        assert checked.stdout.count('Type "Double" is not assignable') == 2, (
-            checked.stdout
-        )
-
-    def it_fails_naming_a_cause_no_module_performs(self):
-        """A host with no performer of `Show`, which pyright lets pass: when
-        pyright refuses it, this test fails the checks, and the assertion goes.
-        """
-
-        def holds(_hold: Hold, _give: Give) -> None: ...
-
-        with pytest.raises(AssertionError, match=re.escape(repr(Show(())))):
-            _ = Host(CausesAtTheStart(()), DOUBLER + Performer(Hold, holds))
+        lines = list(enumerate(REFUSED.read_text().splitlines(), start=1))
+        calls = [n for n, line in lines if line.startswith("    _ = ")]
+        refused = [n for n, _ in lines if f"host_refused.py:{n}:" in checked.stdout]
+        assert refused == calls, checked.stdout
+        assert checked.stdout.count(" - error: ") == len(calls), checked.stdout
 
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))
