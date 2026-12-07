@@ -270,6 +270,18 @@ writer except where said. A formalizer reads it with this list.
       composition rests on that nothing checks, and which of those are the
       price of Python, is the list a port should start from.
 
+- [ ] Since units 050 to 053: what an author can write that the checker
+      passed and the code could not take is refused, by type where a type
+      can say it and by an assertion where the value enters otherwise. An
+      event is an `Event` (a hashable dataclass instance) by type, and a
+      value all through by the pump's assertion. A class named in `Each`,
+      `Sampled` or `Performer` must be a class of events: not a place
+      class, a subscripted generic or a protocol. A subscription is a value
+      compared by `==`, asserted of each `Output`. `Performer(Read, f)` is
+      refused: a reading is asked of a sync performer. `replay` refuses
+      records of two monitors in one list. None of this changes a law; it
+      narrows what the laws' "any" ranges over.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

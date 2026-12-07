@@ -246,11 +246,11 @@ looked at the whole.
       sources' events) are not landed: as events are wrapped today they need
       the run to look through places, which is why the note's first step was
       declined. The patch is kept, `trash/052/second-step.patch`.
-- [ ] [053](rationalize.kb/2026-12-07-053-what-the-types-admit-swept.md): one
+- [x] [053](rationalize.kb/2026-12-07-053-what-the-types-admit-swept.md): one
       agent with one question, what the types admit that the code cannot
       take, swept over the whole surface an author touches (the owner: "it
       may be cost-saving to create an agent with that sole focus"). It
-      finds, then mends, in one run.
+      found seven and mended them, with 23 cases tried and fine.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
