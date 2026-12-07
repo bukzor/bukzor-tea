@@ -69,6 +69,19 @@ class DescribePaths:
     def it_counts_a_return_once_though_its_display_is_split(self):
         assert _paths(" if a: raise E\n return a, a") == 2
 
+    def it_adds_a_continue_in_a_loop_like_an_exit(self):
+        assert _paths(" for x in a:\n  if x: continue\n  if b: g()") == 4
+
+    def it_adds_a_break_in_a_loop_like_an_exit(self):
+        assert _paths(" while a:\n  if b: break\n  if c: g()\n h(a)") == 4
+
+    def it_continues_after_the_loop_a_continue_leaves(self):
+        assert _paths(" for x in a:\n  if x: continue\n if b: g(x)") == 6
+
+    def it_keeps_an_inner_loops_continue_inside_it(self):
+        body = " for x in a:\n  for y in x:\n   if y: continue\n  if b: g()"
+        assert _paths(body) == 1 + 3 * 2
+
 
 class DescribeTheCalibrationColumns:
     def it_counts_branch_points(self):
@@ -92,9 +105,21 @@ class DescribeSelfWrites:
     def it_counts_attributes_of_self_assigned(self):
         source = "def f(self):\n self.a = 1\n self.a += self.b\n self.c: int = 0"
         assert len(components(_part(source).node)) == 2
-        part = _part("def f(self, x):\n self.a = x\n self.a += x\n self.c: int = x")
-        (component,) = components(part.node)
-        assert self_writes(component) == 2
+        assert _one(self_writes, "def f(self, x):\n self.a = self.c = x") == 2
+
+    def it_counts_a_write_once_per_path_through_it(self):
+        assert _one(self_writes, "def f(self, a):\n if a: g()\n self.x = a") == 2
+
+    def it_weighs_only_the_paths_a_write_is_on(self):
+        source = "def f(self, a, b):\n if a: g()\n if b: return\n self.x = a"
+        assert _one(self_writes, source) == 2
+
+    def it_counts_a_write_on_an_exiting_path(self):
+        source = "def f(self, a):\n if a:\n  self.x = a\n  return\n g()"
+        assert _one(self_writes, source) == 1
+
+    def it_counts_each_write_in_a_statement_on_its_paths(self):
+        assert _one(self_writes, "def f(self, a):\n self.x = 1 if a else 2") == 2
 
 
 class DescribeNames:
@@ -103,7 +128,7 @@ class DescribeNames:
 
 
 class DescribeRow:
-    def it_sums_paths_by_assignments_over_components_plus_names(self):
+    def it_sums_paths_and_their_writes_plus_names(self):
         source = """
             def f(self, a, b):
                 if a:
@@ -116,7 +141,7 @@ class DescribeRow:
         assert result.columns["paths"] == 2 + 1 + 1
         assert result.columns["self_writes"] == 2
         assert result.columns["names"] == 1
-        assert result.score == 2 * 2 + 1 * 2 + 1 * 1 + 1
+        assert result.score == (2 + 1) + (1 + 1) + (1 + 0) + 1
 
     def it_names_every_column(self):
         assert set(row(_part("def f(): pass")).columns) == {

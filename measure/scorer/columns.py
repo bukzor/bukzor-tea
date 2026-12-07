@@ -13,8 +13,20 @@ from functools import reduce
 from .components import Component, components, scope_nodes
 from .parts import Part
 
-type _Flow = tuple[int, int]
-"""Paths through code: those that continue past it, and those that exit in it."""
+type _Paths = tuple[int, int]
+"""Some paths: how many, and the sum over them of the attributes of `self` each
+assigns. Paths in sequence multiply, and alternatives add, like a semiring."""
+
+
+@dataclass(frozen=True)
+class _Flow:
+    """Paths through code, by where they go next: on past it, out of the part
+    (`return`, `raise`), or out of the loop body around it (`continue`,
+    `break`)."""
+
+    going: _Paths = (0, 0)
+    exiting: _Paths = (0, 0)
+    leaving: _Paths = (0, 0)
 
 
 @dataclass(frozen=True)
@@ -34,17 +46,20 @@ def paths(component: Component) -> int:
     Branches in sequence that both continue multiply; an exit adds the paths
     that reach it; an `if`, `match` or `try` adds its arms (a missing `else`,
     or no irrefutable case, is one arm that continues); a loop is its body
-    taken or not; an `IfExp` is two. A nested function or class is one path:
-    its body is its own.
+    taken or not, where a `continue` or `break` adds like an exit and then
+    continues past the loop; an `IfExp` is two. A nested function or class is
+    one path: its body is its own.
     """
-    continuing, exiting = _block(component)
-    return continuing + exiting
+    flow = _block(component)
+    return flow.going[0] + flow.exiting[0]
 
 
 def self_writes(component: Component) -> int:
-    """What each case may give besides its exit: the attributes of `self` it
-    assigns, the state it leaves for later calls."""
-    return len({attr for attr, ctx in _of_self(component) if ctx != "load"})
+    """What its cases may give besides their exits: summed over its paths, the
+    attributes of `self` each path assigns, the state it leaves for later calls.
+    An attribute assigned by two statements on one path counts twice."""
+    flow = _block(component)
+    return flow.going[1] + flow.exiting[1]
 
 
 def branches(component: Component) -> int:
@@ -95,14 +110,14 @@ PER_PART: tuple[Callable[[Part], int], ...] = (names,)
 
 
 def row(part: Part) -> Row:
-    """Every column, and the composite: `paths × (1 + self_writes)` summed over
-    the components, plus `names`."""
+    """Every column, and the composite: `paths + self_writes` summed over the
+    components, plus `names`."""
     parts = components(part.node)
     columns = {
         column.__name__: sum(column(component) for component in parts)
         for column in PER_COMPONENT
     } | {column.__name__: column(part) for column in PER_PART}
-    score = sum(paths(c) * (1 + self_writes(c)) for c in parts) + names(part)
+    score = sum(paths(c) + self_writes(c) for c in parts) + names(part)
     return Row(part.qualname, columns, score)
 
 
@@ -113,7 +128,11 @@ def _walk(component: Component) -> Iterable[ast.AST]:
 def _of_self(component: Component) -> Iterable[tuple[str, str]]:
     """Each mention of an attribute of `self`: its name, and `load` or
     `store` (a deletion stores)."""
-    for node in _walk(component):
+    return _of_self_in(_walk(component))
+
+
+def _of_self_in(nodes: Iterable[ast.AST]) -> Iterable[tuple[str, str]]:
+    for node in nodes:
         match node:
             case ast.Attribute(value=ast.Name(id="self"), attr=attr, ctx=ast.Load()):
                 yield attr, "load"
@@ -123,40 +142,64 @@ def _of_self(component: Component) -> Iterable[tuple[str, str]]:
                 pass
 
 
+def _times(first: _Paths, second: _Paths) -> _Paths:
+    return first[0] * second[0], first[0] * second[1] + first[1] * second[0]
+
+
+def _plus(*some: _Paths) -> _Paths:
+    return sum(paths[0] for paths in some), sum(paths[1] for paths in some)
+
+
 def _then(first: _Flow, second: _Flow) -> _Flow:
-    return first[0] * second[0], first[1] + first[0] * second[1]
+    return _Flow(
+        _times(first.going, second.going),
+        _plus(first.exiting, _times(first.going, second.exiting)),
+        _plus(first.leaving, _times(first.going, second.leaving)),
+    )
 
 
 def _either(*arms: _Flow) -> _Flow:
-    return sum(arm[0] for arm in arms), sum(arm[1] for arm in arms)
+    return _Flow(
+        _plus(*(arm.going for arm in arms)),
+        _plus(*(arm.exiting for arm in arms)),
+        _plus(*(arm.leaving for arm in arms)),
+    )
+
+
+_THROUGH = _Flow(going=(1, 0))
 
 
 def _block(stmts: Iterable[ast.stmt]) -> _Flow:
-    return reduce(_then, map(_statement, stmts), (1, 0))
+    return reduce(_then, map(_statement, stmts), _THROUGH)
 
 
 def _statement(stmt: ast.stmt) -> _Flow:
-    """A statement's flow, each path doubled by each `IfExp` in its header."""
-    header = [
-        node
-        for node in ast.iter_child_nodes(stmt)
-        if not isinstance(node, ast.stmt | ast.match_case | ast.excepthandler)
-    ]
-    factor = 1 << sum(isinstance(node, ast.IfExp) for node in scope_nodes(header))
-    continuing, exiting = _arms(stmt)
-    return continuing * factor, exiting * factor
+    """A statement's flow, each path doubled by each `IfExp` in its header, and
+    weighted by the attributes of `self` its header assigns."""
+    header = list(
+        scope_nodes(
+            node
+            for node in ast.iter_child_nodes(stmt)
+            if not isinstance(node, ast.stmt | ast.match_case | ast.excepthandler)
+        )
+    )
+    factor = 1 << sum(isinstance(node, ast.IfExp) for node in header)
+    writes = len({attr for attr, ctx in _of_self_in(header) if ctx != "load"})
+    return _then(_Flow(going=(factor, factor * writes)), _arms(stmt))
 
 
 def _arms(stmt: ast.stmt) -> _Flow:
     match stmt:
         case ast.Return() | ast.Raise():
-            return 0, 1
+            return _Flow(exiting=(1, 0))
+        case ast.Continue() | ast.Break():
+            return _Flow(leaving=(1, 0))
         case ast.If(body=body, orelse=orelse):
             return _either(_block(body), _block(orelse))
         case ast.Match(cases=cases):
             arms = [_block(case.body) for case in cases]
             if not any(_irrefutable(case) for case in cases):
-                arms.append((1, 0))
+                arms.append(_THROUGH)
             return _either(*arms)
         case ast.Try() | ast.TryStar():
             tried = _either(
@@ -165,11 +208,13 @@ def _arms(stmt: ast.stmt) -> _Flow:
             )
             return _then(tried, _block(stmt.finalbody))
         case ast.For() | ast.AsyncFor() | ast.While():
-            return _then(_either(_block(stmt.body), (1, 0)), _block(stmt.orelse))
+            body = _block(stmt.body)
+            taken = _Flow(_plus(body.going, body.leaving), body.exiting)
+            return _then(_either(taken, _THROUGH), _block(stmt.orelse))
         case ast.With() | ast.AsyncWith():
             return _block(stmt.body)
         case _:
-            return 1, 0
+            return _THROUGH
 
 
 def _irrefutable(case: ast.match_case) -> bool:

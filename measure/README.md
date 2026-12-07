@@ -34,7 +34,7 @@ its body that share no data (no local, parameter, attribute of `self`, or
 output). Within a component, the score is the cases it tells apart, each
 weighted by what that case gives:
 
-    component = paths × (1 + attributes of self it assigns)
+    component = Σ over its paths (1 + attributes of self assigned on the path)
     part      = Σ components + what it names
     package   = Σ parts
 
