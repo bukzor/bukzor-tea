@@ -197,11 +197,13 @@ writer except where said. A formalizer reads it with this list.
       machine of each subscription held; at an event it steps each machine,
       gives the program each message once while a subscription that gave it
       is held, and gives the `Output` of each call; then keeps or starts the
-      machines. In the kernel's terms this is delayed feedback, since the
-      set of machines changes. `Changes` is a mealy machine over outputs
+      machines. (Corrected 2026-12-07: this list said `Run` is the
+      kernel's delayed feedback. The kernel session found it is not, at one
+      tick per event, and proved its congruence directly:
+      `docs/dev/mealy-kernel/docs/tea-run.md`.) `Changes` is a mealy machine over outputs
       that gives `Hold` and `Show` of what differs from the last. The pump
       queues, fails and performs. The congruence "if a ≈ a' then Run(a) ≈
-      Run(a')" is stated and unproven. The word "level" is gone from the
+      Run(a')" is proved by the kernel session, in scratch Lean. The word "level" is gone from the
       Python and the spec. A failed run now stands at a whole event (it
       stood at the last message): if the program raises, nothing of that
       event is performed; if a performer raises, the program has been given

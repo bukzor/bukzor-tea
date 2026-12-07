@@ -215,8 +215,12 @@ looked at the whole.
       queues, fails and performs.
 - [x] [044](rationalize.kb/2026-12-07-044-par.md): `Par`, built; the canvas
       on it.
-- [ ] A cold review of 043 and 044 (the run, `Changes`, `Par`, `Performs`):
-      asked of the coordinator, as the license says.
+- [x] [045](rationalize.kb/2026-12-07-045-ninth-review.md): a ninth review,
+      of 043 and 044, in two passes: cold first, then with the coordinator's
+      suspects and the kernel session's findings
+      (`docs/dev/mealy-kernel/docs/tea-run.md`). `Par`'s law holds as
+      stated, by both. "Two small units and eight sentences, then done."
+- [ ] [046](rationalize.kb/2026-12-07-046-what-par-made-false.md): those.
 - [ ] Composition is an operation
       (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
       built (044). Left of that task: counter-plus-HTTP written with it (the
