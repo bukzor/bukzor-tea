@@ -51,6 +51,33 @@ Settle the probe's two open questions; the coordinator's answers, [!DRAFT]:
    restores "a reading before `Started`", keep it; otherwise say what
    `Sampled(Time, at=Started)` gives and that it is defined.
 
+**Amended 2026-12-06 22:45, while you run, for open question 1.** The owner
+recalls the analogy they gave when `Sampled` was first proposed: "we can
+declaratively configure a mealy machine for such things, but the engine
+implements such things 'in hardware' -- think oscilloscope settings
+pre-processing raw voltage." Read against that, the coordinator's draft
+answer 1 is on the wrong side: it makes every other source's author emit
+readings, where the analogy has the settings (the held `Sampled`
+subscriptions) handed to the engine, which does the sampling. So prefer, if
+it can be had:
+
+- the cause the pump mints when what is held changes carries the settings,
+  not only the sources named, so that the dense source's own performer is
+  told "sampled at these events" and gives a reading just before each;
+- no other module's author does anything for a dense source's sake.
+
+The difficulty is the trigger: a performer does not see other sources'
+events. Find where the wire goes without the pump or the host naming
+density, and without an answer needed within the turn (that is the fast path
+the owner has put off). One place every event passes is the host's `give`.
+If the trigger cannot be wired cleanly, say exactly why, fall back to
+readings given at one place (not by each source's author), and put the
+choice under Open Questions for the owner.
+
+Whatever you choose, state the thinning statement in the spec as what it is
+in the analogy: that the engine implements the settings. It is a statement
+about `Latest` alone.
+
 The owner ruled for this endpoint, 2026-12-06: "Sounds good. Let's go." And
 held one thing for later, so do not build it: "I do want to *eventually*
 support a fast-path for events that can be caused then "awaited inline", as it
