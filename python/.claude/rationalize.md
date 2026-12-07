@@ -284,12 +284,17 @@ looked at the whole.
   unless the host places it by the view's position, which nothing states;
   two parts whose classes share a bare name cannot share a vocabulary;
   `init` causes nothing.
-- [ ] [058](rationalize.kb/2026-12-07-058-a-views-inputs-placed-probed.md):
+- [x] [058](rationalize.kb/2026-12-07-058-a-views-inputs-placed-probed.md):
       the forms that place a view's inputs, and that let parts written
       apart share a wire, probed in `trash/` (the coordinator wants both
       mended before the ports; the ledger's PLACE_BESIDE makes the choice
       this plan's). Nothing lands in `tea/` until the coordinator says the
       two blind accounts are reconciled.
+  Probed, four forms, each a passing copy in `trash/058/`. Its
+  recommendation: `Par.view` maps each input a view marks (Elm's
+  `Html.map`), and names on the wire are qualified only on collision. The
+  choice is not made: it waits for the kernel session's blind answer and
+  the reconciled account.
 - [x] The handoff of the formalization list to the coordinator: pointed
       at it 2026-12-07, current through unit 056.
 
