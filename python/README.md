@@ -43,6 +43,6 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 
 The checks:
 
-    uv run pyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
+    uv run basedpyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
 
 [spec]: ../spec/README.md

@@ -117,7 +117,7 @@ Questions as a proposed criterion.
   with `git commit-files PATHS -- -m MSG`, never bare. Commit in steps a
   reviewer can read one at a time.
 - The checks, run from `python/`:
-  `uv run pyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q`.
+  `uv run basedpyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q`.
   No `# type: ignore`, `# pyright: ignore`, `cast`, or `Any` to get there.
   Every test passes; none fails by intent.
 - Scratch goes in the repo root's `trash/`.

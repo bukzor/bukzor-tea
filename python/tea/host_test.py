@@ -4,7 +4,7 @@ import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast, override
+from typing import override
 
 import pytest
 
@@ -22,7 +22,7 @@ from .fixtures import (
 )
 from .host import Give, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Machine, Next, Subscription
-from .pump import Hold
+from .pump import Hold, Show
 from .sampling import Sample, Sampled
 from .testing import World, run
 
@@ -141,7 +141,7 @@ class DescribeHost:
     def it_is_refused_by_the_checker_a_cause_nobody_performs(self, tmp_path: Path):
         refused = shutil.copy(REFUSED, tmp_path)
         checked = subprocess.run(
-            ("pyright", refused),
+            ("basedpyright", refused),
             cwd=REFUSED.parent.parent,
             capture_output=True,
             text=True,
@@ -154,12 +154,14 @@ class DescribeHost:
         )
 
     def it_fails_naming_a_cause_no_module_performs(self):
+        """A host with no performer of `Show`, which pyright lets pass: when
+        pyright refuses it, this test fails the checks, and the assertion goes.
+        """
+
         def holds(_hold: Hold, _give: Give) -> None: ...
 
-        unchecked = cast("Performer[Double]", Performer(Hold, holds))
-
-        with pytest.raises(AssertionError, match=re.escape(repr(Double(4)))):
-            unchecked.perform(Double(4), lambda _: None)
+        with pytest.raises(AssertionError, match=re.escape(repr(Show(())))):
+            _ = Host(CausesAtTheStart(()), DOUBLER + Performer(Hold, holds))
 
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))

@@ -177,6 +177,8 @@ Of each kind of error:
 - Whatever a performer raises. A performer is not stated to be total, as it
   acts on the world, so its failing is an outcome the model has. A failure its
   program should hear of, it gives as an event instead.
+- The host's own assertion that some module performs a cause is neither: it
+  is of a bound the type checker should carry, and goes when it does (below).
 
 At a failure, the program's state is what the last call of `step` that returned
 gave. Of what that call caused, some may be unperformed, and the event under way
