@@ -50,8 +50,9 @@ case), arms add, a loop is its body taken or not. So:
 - A merge of two parts that share nothing leaves two components: the score
   is unchanged, so never lower.
 - A concern moved whole, unchanged, keeps its paths and what they give, and
-  as many paths reach it: the score is unchanged. A concern that multiplies with a host's branches is not
-  unchanged when moved: it was entangled, and the move is a split.
+  as many paths reach it: the score is unchanged. A concern that multiplies
+  with a host's branches is not unchanged when moved: it was entangled, and
+  the move is a split.
 
 Each quantity is a column, a function whose docstring names what it stands
 in for; a better approximation replaces one. The composite uses `paths`, the
