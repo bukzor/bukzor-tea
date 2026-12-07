@@ -183,10 +183,14 @@ looked at the whole.
 - [x] [038](rationalize.kb/2026-12-07-038-a-pump-that-failed-says-so.md): a
       pump whose drain raised takes nothing more and says so (the owner's
       "probably highest priority?"), and the review's small ones.
-- [ ] [039](rationalize.kb/2026-12-07-039-what-the-types-can-carry.md): each
+- [x] [039](rationalize.kb/2026-12-07-039-what-the-types-can-carry.md): each
       assertion the types could carry, typed, and the assertion gone (the
       owner: "a poor-typing defect"), the host's missing performer among
       them.
+  Performers are now added (`p + q`), and a host whose performer misses a
+  cause of its program does not type-check. The coordinator put back the
+  run-time error for a cause no module performs: pyright misses a host
+  without `Hold` or `Show`, and the cause was silently unperformed.
 - [x] [040](rationalize.kb/2026-12-07-040-two-askers-probed.md): the
       two-asker probe, for the owner's ruling on composition. It changes
       nothing, so it runs beside 039.
@@ -334,7 +338,10 @@ Agent decisions and open points, each vetoable:
    sources, clear the queue, or give the program the failure (038). [!DRAFT]
    2026-12-07. (That it fails loudly and takes nothing more is the owner's
    ruling, above.)
-9. The acceptance criteria above are a draft.
+9. Performers are joined by `p + q`, a performer of what either performs,
+   in place of a tuple of modules (039): what it took for the checker to see
+   a missing performer. [!DRAFT] 2026-12-07.
+10. The acceptance criteria above are a draft.
 
 ## Owed elsewhere
 
