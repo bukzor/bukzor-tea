@@ -295,11 +295,15 @@ class DescribePump:
         assert world.shown[-1] == (Poke(), Looked((Poke(),)), Rang())
 
     def it_refuses_an_event_that_is_not_a_value_as_it_is_appended(self):
-        batch = Batch([1, 2])
-        host = Host(Counter(by=1), NOBODY, World[int]().performer)
+        batch, world = Batch([1, 2]), World[int]()
+        host = Host(Counter(by=1), NOBODY, world.performer)
 
         with pytest.raises(AssertionError, match=re.escape(repr(batch))):
-            host.give(batch)
+            host.give(Tick(1), batch)
+        host.give(Tick(2))
+
+        # Nothing of the refused give was appended.
+        assert world.shown == [0, 1]
 
     def it_takes_nothing_once_a_drain_has_raised_and_says_so(self):
         world = World[int]()

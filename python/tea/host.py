@@ -7,6 +7,7 @@ Each arena's host gives its own events beside these (`browser.py`).
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from itertools import chain
 from typing import Never, Protocol, final
 
 from .changes import Hold, Show
@@ -173,12 +174,11 @@ class Host[State, Message, View, Caused]:
 
     def give(self, *events: object) -> None:
         """Give the pump `events`, in order, each just after the readings the
-        world's sync modules of `Read` return, and have it drain. Every event
-        but a reading passes here: the world's, each module's, whenever it
-        gives, and `Started`.
+        world's sync modules of `Read` return, and have it drain: all of them,
+        or none, if a reader raises or the pump refuses one. Every event but a
+        reading passes here: the world's, each module's, whenever it gives, and
+        `Started`.
         """
-        for event in events:
-            for reading in self.world.ask(Read()):
-                self.pump.append(reading)
-            self.pump.append(event)
+        with_readings = [(*self.world.ask(Read()), event) for event in events]
+        self.pump.append(*chain.from_iterable(with_readings))
         self.pump.drain()

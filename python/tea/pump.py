@@ -49,12 +49,14 @@ class Pump[State, Message, View, Caused = Never]:
         self.unperformed = deque((first,))
         self.changes = Changes[View]()
 
-    def append(self, event: object) -> None:
+    def append(self, *events: object) -> None:
         """1. Whatever happens is appended to the queue, each event a value
-        (`is_value`). This never steps the run.
+        (`is_value`): all of `events`, in order, or none. This never steps the
+        run.
         """
-        assert is_value(event), event
-        self.queue.append(event)
+        for event in events:
+            assert is_value(event), event
+        self.queue.extend(events)
 
     def drain(self) -> None:
         """Perform each output not yet performed, then take everything in the

@@ -118,13 +118,16 @@ def ticks_once_started(_hold: Hold, give: Give) -> None:
 
 @dataclass
 class Pointer:
-    """A host module: a pointer, a dense source, which may be unplugged."""
+    """A host module: a pointer, a dense source, unplugged once it has been read
+    `reads` times.
+    """
 
-    unplugged: bool = False
+    reads: int
 
     def read(self, _read: Read) -> tuple[Position]:
-        if self.unplugged:
+        if self.reads == 0:
             raise RuntimeError("the pointer is unplugged")
+        self.reads -= 1
         return (Position(0),)
 
 
@@ -200,18 +203,19 @@ class DescribeHost:
 
         assert world.shown == [0, 1]
 
-    def it_fails_and_queues_nothing_when_a_reader_raises_outside_any_drain(self):
-        world, pointer = World[Seen](), Pointer()
+    def it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain(
+        self,
+    ):
+        world, pointer = World[Seen](), Pointer(reads=2)  # at the start and a tick
         host = Host(
             TimesAndTicks(), NOBODY, world.performer + SyncPerformer(Read, pointer.read)
         )
 
-        pointer.unplugged = True
         with pytest.raises(RuntimeError, match="the pointer is unplugged"):
-            host.give(Tick(1))
-        pointer.unplugged = False
+            host.give(Tick(1), Tick(2))
+        pointer.reads = 1
         world.now = Instant(5)
-        host.give(Tick(2))
+        host.give(Tick(3))
 
-        # The clock's reading at the failed give was not kept.
-        assert world.shown[-1] == (time(0), time(5), Tick(2))
+        # Nothing of the failed give was kept: not its first tick, nor a reading.
+        assert world.shown[-1] == (time(0), time(5), Tick(3))

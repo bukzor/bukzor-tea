@@ -323,10 +323,14 @@ never handed one; a host with no dense source has no reading. Then the host has
 the pump drain, so what a performer gives after the drain that performed it has
 ended is taken at once. The host gives all of
 it: it drops nothing at arrival, as the pump judges each event at its turn. It
-names no source but `Started`, and knows no kind of subscription. A sync
+names no source but `Started`, and knows no kind of subscription. A give is
+whole: it reads for each of its events before it appends any. So a sync
 performer of `Read` that raises at a give made outside any drain fails nothing,
-and gives nothing of that give, not even the readings returned before it: no
-turn was under way. The error goes to the caller of `give`.
+and gives nothing of that give, not even the events and readings before the
+one it raised at: no turn was under way. The error goes to the caller of
+`give`. So too an event the pump refuses (rule 1). Tested by
+`it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain` in
+[`tea/host_test.py`][host-test].
 
 A test's host has its world's modules ([`tea/testing.py`][testing]): of `Hold`
 and `Show`, which record what they are handed, and a sync module of `Read`,
