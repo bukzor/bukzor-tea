@@ -14,6 +14,7 @@ dev = [
 
 [tool.pytest.ini_options]
 python_files = ["*_test.py"]
+pythonpath = ["."]
 norecursedirs = [".venv"]
 python_classes = ["Describe*", "When*"]
 python_functions = ["it_*"]

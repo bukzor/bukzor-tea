@@ -21,7 +21,7 @@ that fills it.
    - [ ] [001 parts](good-enough.kb/2026-12-07-001-parts.md): names by scope
    - [ ] [002 columns](good-enough.kb/2026-12-07-002-columns.md): components,
          columns, the composite
-   - [ ] [003 pairs](good-enough.kb/2026-12-07-003-pairs.md): the labelled
+   - [x] [003 pairs](good-enough.kb/2026-12-07-003-pairs.md): the labelled
          pairs, found in git and the plan
    - [ ] [004 properties](good-enough.kb/2026-12-07-004-properties.md): the two
          properties as tests, written from the brief alone
