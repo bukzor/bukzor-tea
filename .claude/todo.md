@@ -40,6 +40,12 @@ Please read and consider slotting them.
 
 - [ ] What stands between the built slice and a generalized MVC: the open
       claims the ledger's GAPS_LATER lists.
+- [ ] A candidate second report to pyright, unconfirmed: it infers a frozen
+      dataclass's type parameters invariant from Python 3.13 on, counting
+      `__replace__`, which costs the Python two `# noqa: UP046`. Named in
+      `python/.claude/todo.kb/2026-12-07-001-Report-the-pyright-inference-gap-upstream.md`
+      (Progress), whose first report is filed. Confirm it first; filing
+      upstream needs the owner's word.
 - [ ] What the remaining domains need built, thirty items sorted by how far
       each reaches into the core:
       <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>
