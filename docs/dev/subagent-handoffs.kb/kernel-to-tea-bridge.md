@@ -81,6 +81,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       turned into units here when it hands over: the ledger, the Lean (the
       kernel session), and the TypeScript binding with its page.
+- [ ] Ahead of that handover: [the ledger drops "level"][w8l], on the owner's
+      ruling of 2026-12-07 (LEVEL_DROPPED).
 - [ ] Owed from wave 4 still: counter-plus-HTTP, with the size comparison
       against Elm's (the ledger's ACCEPTANCE).
 
@@ -106,3 +108,4 @@ What is owed, in order, is `/.claude/todo.md`.
 [w4p]: kernel-to-tea-bridge.kb/2026-12-04-010-python-follows-the-review.md
 [w4l]: kernel-to-tea-bridge.kb/2026-12-04-011-ledger-takes-the-owners-answers.md
 [w4w]: kernel-to-tea-bridge.kb/2026-12-04-012-the-owner-walks-the-python.md
+[w8l]: kernel-to-tea-bridge.kb/2026-12-07-013-the-ledger-drops-level.md

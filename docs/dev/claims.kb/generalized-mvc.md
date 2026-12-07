@@ -169,13 +169,22 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
 - IO+ <- MACHINE: every input and output port is either edge or level --
   ontology: edge, level, edge-input, level-input, edge-output, level-output,
   port, view-fn, correlation-tag
-  - // re-evaluate: the Python has no level-input. A tea machine is `init`,
-    `update(state, message)`, `view(state)` and `subscriptions(state)`, and a
-    source too dense to give event by event, such as the time, is read by a
-    subscription that samples it at another source's events (`Sampled`).
-    Level-outputs stay. The owner has not ruled on the whole (the Python plan's
-    "For the owner", 1), and said of it on 2026-12-06: "we deleted so many
-    things by getting rid of Level".
+  - LEVEL_DROPPED!: "yes, it seems like we're dropping 'level' as a concept.
+    we've generalized the same idea in our Sampled subscriptions, which the core
+    tea system need not know about". The owner, to the coordinator on
+    2026-12-07, asked to rule on the Python's having no level-input.
+    - SAMPLED_OUTSIDE_CORE <- LEVEL_DROPPED: in the Python the core names no
+      sampling. `Sampled` is defined in `python/tea/sampling.py` as one
+      subscription among others, and the machine, the loop, the pump and the
+      host hold no mention of it. -- certified(`grep -n -E 'Sampled|sampling'
+      python/tea/machine.py python/tea/loop.py python/tea/pump.py
+      python/tea/host.py`: no match, 2026-12-07)
+    - LEVEL_OUTPUT_NAME? <- LEVEL_DROPPED: does the word go for outputs too? The
+      ruling answered a question about level-inputs, and its words are wider:
+      "'level' as a concept". A view and the subscriptions are still current
+      values, functions of state, which this ledger calls level-outputs, and
+      RECONCILIATION is written in that word. The owner saying whether they keep
+      the name closes it.
   - INIT_READS_WORLD! (todo): `init` should not have to guess: it should be
     able to ask for the world data it needs. It is given the level-input, as
     `update` and the views are, so it can start from what the world is.
@@ -446,14 +455,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     round trip, on evidence they call thin, and record its cost: the value
     reaches `update` one message later. A level-input is the "something
     lighter", and under LEVEL_INPUT_ENCODING the clock is one.
-  - CLOCK_LEVEL_INPUT! <- D4_IS_LEVEL_INPUT: the clock as a level-input is
-    preferable to a tick message, to a read command with a reply, and to
-    keeping the clock outside `update`.
-    - // re-evaluate: the ruling stands unrevoked, and the Python no longer
-      follows it: its clock is read by `Sampled(Time, at=Frame)`. On 2026-12-06
-      the owner rejected the time on every event "as a special casing
-      workaround" and asked for "a declarative edge configuration", which the
-      Python plan construed as a subscription.
+  - ~~CLOCK_LEVEL_INPUT~~ <- D4_IS_LEVEL_INPUT: reversed by LEVEL_DROPPED on
+    2026-12-07: the clock is read by a `Sampled` subscription. The owner's
+    ruling of 2026-12-04 held the clock as a level-input preferable to a tick
+    message, to a read command with a reply, and to keeping the clock outside
+    `update`.
 - CONTRACT+ <- IO COMPOSE RECONCILIATION CHECK_BY_REPLAY: the spec is a list of
   runtime and machine rules, and conformance is checked by replay -- ontology:
   replay-trace, conformance
