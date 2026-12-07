@@ -156,8 +156,15 @@ looked at the whole.
   It recommends edges only, with one kind of module (`trash/030/E1`).
 - [x] [031](rationalize.kb/2026-12-06-031-edges-only-one-kind-of-module.md):
       that, landed. The owner: "Let's go."
-- [ ] [032](rationalize.kb/2026-12-06-032-fifth-review.md): a fifth review,
+- [x] [032](rationalize.kb/2026-12-06-032-fifth-review.md): a fifth review,
       cold, and a search for folds.
+  It found the sampling is done by the test driver, not the engine, and
+  "held" checked twice with two answers; the rest small.
+- [ ] [033](rationalize.kb/2026-12-06-033-held-is-one-rule.md): "held" is one
+      rule (`match` goes), and the review's smaller findings.
+- [ ] [034](rationalize.kb/2026-12-06-034-the-host-does-the-sampling.md): the
+      host does the sampling. Held for the owner: it brings back a reader as
+      a second kind of module.
 - [ ] After 024: the same iterations on the design that results. Ask what
       folds are available (as before 022 and 023), take each to the owner,
       build the ones agreed, then review cold; repeat until a review and a
