@@ -40,8 +40,8 @@ This is the target's shape. The logarithm of a part's behaviours is a sum,
 over the cases it tells apart, of what each case may give. The cases are the
 **paths** through the component, counted acyclically: sequential branches
 that both continue multiply (`if a … if b …` is four cases), a branch that
-exits adds (a guard that raises is one more case, wherever it stands), arms
-add, a loop is its body taken or not. So:
+exits adds the paths that reach it (a guard first in a part is one more
+case), arms add, a loop is its body taken or not. So:
 
 - A split along a cut that little crosses lowers the score: a product of
   cases becomes a sum, plus the composing part and the names the cut adds.
@@ -49,8 +49,8 @@ add, a loop is its body taken or not. So:
   is real from 3 × 3 up, or 2 × 2 × 2.
 - A merge of two parts that share nothing leaves two components: the score
   is unchanged, so never lower.
-- A concern moved whole, unchanged, keeps its paths and what they give: the
-  score is unchanged. A concern that multiplies with a host's branches is not
+- A concern moved whole, unchanged, keeps its paths and what they give, and
+  as many paths reach it: the score is unchanged. A concern that multiplies with a host's branches is not
   unchanged when moved: it was entangled, and the move is a split.
 
 Each quantity is a column, a function whose docstring names what it stands

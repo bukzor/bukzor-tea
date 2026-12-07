@@ -19,14 +19,14 @@ that fills it.
 
 1. Units that need only the stubs, in parallel:
    - [x] [001 parts](good-enough.kb/2026-12-07-001-parts.md): names by scope
-   - [ ] [002 columns](good-enough.kb/2026-12-07-002-columns.md): components,
+   - [x] [002 columns](good-enough.kb/2026-12-07-002-columns.md): components,
          columns, the composite
    - [x] [003 pairs](good-enough.kb/2026-12-07-003-pairs.md): the labelled
          pairs, found in git and the plan
    - [x] [004 properties](good-enough.kb/2026-12-07-004-properties.md): the two
          properties as tests, written from the brief alone
 2. Once wave 1 is accepted:
-   - [ ] 005 commands: `score`, `compare`, `calibrate`; the prototype retired
+   - [ ] [005 commands](good-enough.kb/2026-12-07-005-commands.md): `score`, `compare`, `calibrate`; the prototype retired
 3. The coordinator: calibrate, and amend the model until the pairs agree in
    sign, or record each disagreement as a defect or a question.
 
