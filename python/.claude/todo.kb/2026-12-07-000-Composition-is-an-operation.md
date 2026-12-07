@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: in-progress
+status: done
 ---
 
 # Composition is an operation
