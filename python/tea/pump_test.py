@@ -7,6 +7,7 @@ import pytest
 from .clock import Time
 from .fixtures import (
     DOUBLER,
+    Counter,
     Double,
     Doubled,
     Poke,
@@ -18,11 +19,11 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .host import Give, Performer, Started
+from .host import Give, Host, Performer, Started
 from .machine import Each, Machine, Next, Subscription
-from .pump import Hold, Show
+from .pump import Failed, Hold, Show
 from .sampling import Sample, Sampled
-from .testing import Script, given, run
+from .testing import Script, World, given, run
 
 
 @dataclass(frozen=True)
@@ -380,6 +381,20 @@ class Screen:
 
 
 @dataclass
+class FlakyScreen:
+    """A host module: a screen that fails once, at the first view after its
+    first.
+    """
+
+    failed: bool = False
+
+    def show(self, show: Show[object], _give: Give) -> None:
+        if show.view != 0 and not self.failed:
+            self.failed = True
+            raise RuntimeError("the screen failed once")
+
+
+@dataclass
 class Bell:
     """A host module: a bell, which rings only while its source runs."""
 
@@ -450,6 +465,19 @@ class DescribePump:
 
         # The look sees what the poke's call shows; the ring, the bell it holds.
         assert world.shown[-1] == (Poke(), Looked((Poke(),)), Rang())
+
+    def it_takes_nothing_once_a_drain_has_raised_and_says_so(self):
+        world = World[int]()
+        screen = Performer(Show, FlakyScreen().show)
+        host = Host(Counter(by=1), (*world.performers, screen))
+
+        with pytest.raises(RuntimeError, match="the screen failed once") as first:
+            host.give(Tick(1))
+        with pytest.raises(Failed) as later:
+            host.give(Tick(2))
+
+        assert later.value.__cause__ is first.value
+        assert world.shown == [0, 1]
 
     def it_gives_a_program_no_event_of_a_class_it_no_longer_holds(self):
         world = run(FirstDoubled(ns=(1, 2)), (), DOUBLER)

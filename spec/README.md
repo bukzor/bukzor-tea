@@ -63,7 +63,9 @@ A subscription is a value: two equal subscriptions are one subscription.
 
 A program is a tea machine: `Machine`, in [`tea/machine.py`][machine], a mealy
 machine with a view and subscriptions. It is a frozen dataclass that implements
-four functions, each pure and total:
+four functions, each pure and total: total on what it supports, and handed
+anything else, it raises `AssertionError` ([the pump](#the-pump) says what
+follows):
 
 - `init()`: its first state. It causes nothing.
 - `update(state, message)`: a `Next`, which is the next state and the events it
@@ -150,6 +152,35 @@ no reading, and gives nothing until its host gives a reading of `source` after
 that turn. One taken up at the turn of a reading of its own source has not seen
 that reading.
 
+A drain that raises, by any function it calls (a program's, a subscription's
+machine's, a performer's), fails the pump. The error goes to whoever had it
+drain, and the pump does nothing else: it stops no source, keeps its queue, and
+gives the program nothing of it; what a failure calls for is the business of
+whoever owns the host, done with events and performers as they are. From then
+on the pump takes nothing, and says so: every later drain raises `Failed`,
+whose cause is the first error. Tested by
+`it_takes_nothing_once_a_drain_has_raised_and_says_so` in
+[`tea/pump_test.py`][pump-test].
+
+Of each kind of error:
+
+- An `AssertionError` from a function stated to be total: it was handed what it
+  does not support. The model has this outcome, and the rule above is what
+  follows.
+- Any other exception from such a function breaches its totality: a defect, of
+  which the spec promises nothing. The pump fails all the same.
+- Whatever a performer raises, and the host's error at a cause it has no
+  performer of. A performer is not stated to be total, as it acts on the world,
+  so its failing is an outcome the model has. A failure its program should hear
+  of, it gives as an event instead.
+
+At a failure, the program's state is what the last call of `step` that returned
+gave. Of what that call caused, some may be unperformed, and the event under way
+is not taken again. A monitor has recorded each call that returned, never the
+one that raised: so the last record may be an `Updated` whose state the pump
+did not keep, when `subscriptions` or `view` raised after it, and a failed run's
+trace replays without a divergence, but not to the failure.
+
 ## The host
 
 A host (`Host`, in [`tea/host.py`][host]) is a pump and modules, and knows no
@@ -175,7 +206,9 @@ none. Only a sync performer is asked, as the event the readings are taken for
 waits on them. Then the host has the pump drain, so what a performer gives after
 the drain that performed it has ended is taken at once. The host gives all of
 it: it drops nothing at arrival, as the pump judges each event at its turn. It
-names no source but `Started`, and knows no kind of subscription.
+names no source but `Started`, and knows no kind of subscription. A sync
+performer of `Read` that raises at a give made outside any drain fails nothing:
+no turn was under way. The error goes to the caller of `give`.
 
 A test's host has test modules: the doubler, `DOUBLER`
 ([`tea/fixtures.py`][fixtures]); its world's ([`tea/testing.py`][testing])

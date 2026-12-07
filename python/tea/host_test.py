@@ -61,6 +61,18 @@ def ticks_once_started(_hold: Hold, give: Give) -> None:
     give(Tick(1))
 
 
+@dataclass
+class Pointer:
+    """A host module: a pointer, a dense source, which may be unplugged."""
+
+    unplugged: bool = False
+
+    def read(self, _read: Read) -> tuple[Position]:
+        if self.unplugged:
+            raise RuntimeError("the pointer is unplugged")
+        return (Position(0),)
+
+
 class DescribeHost:
     def it_performs_a_cause_by_each_performer_of_a_class_it_is_of(self):
         twice = Performer(DoubleTwice, doubles)
@@ -107,5 +119,19 @@ class DescribeHost:
         (give,) = started
 
         give(Tick(1))
+
+        assert world.shown == [0, 1]
+
+    def it_fails_nothing_when_a_reader_raises_outside_any_drain(self):
+        world, pointer = World[int](), Pointer()
+        host = Host(
+            Counter(by=1), (*world.performers, SyncPerformer(Read, pointer.read))
+        )
+
+        pointer.unplugged = True
+        with pytest.raises(RuntimeError, match="the pointer is unplugged"):
+            host.give(Tick(1))
+        pointer.unplugged = False
+        host.give(Tick(2))
 
         assert world.shown == [0, 1]

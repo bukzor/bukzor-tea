@@ -27,7 +27,8 @@ beside it: `x_test.py` for `x.py`. Inside `tea/`, in this order:
 - `tea/pump.py`: the pump, the impure caller of `step`, which runs the mealy
   machine of each subscription the program holds: what a subscription means.
   And what it causes when a level-output changes: `Hold(sources)`, of the
-  sources the subscriptions name, and `Show(view)`
+  sources the subscriptions name, and `Show(view)`; and what it raises once a
+  drain has raised, `Failed`
 - `tea/host.py`: the host, which knows no program: a pump, and modules, each a
   `Performer` of a class of cause, or a `SyncPerformer`, which returns what it
   gives. And what every host gives, `Started`, once; and what it causes just

@@ -77,7 +77,8 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     its subscriptions, which give it the events it holds, are functions of its
     state.
 
-    Its functions are pure and total.
+    Its functions are pure and total: total on what each supports, and handed
+    anything else, each raises `AssertionError`.
 
     Machines compose: a machine wired by hand inside another hands its parent
     its subscriptions, and the parent's own contain each of them. It is given

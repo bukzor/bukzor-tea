@@ -28,6 +28,12 @@ class Show[View]:
     view: View
 
 
+class Failed(Exception):
+    """The pump has failed, and takes nothing more: a drain raised this
+    exception's cause.
+    """
+
+
 @final
 class Pump[State, Message, View, Caused = Never]:
     """The program's state, and the mealy machine of each subscription it
@@ -54,6 +60,7 @@ class Pump[State, Message, View, Caused = Never]:
         self.perform = perform
         self.queue: deque[object] = deque()
         self.draining = False
+        self.failure: BaseException | None = None
         self.state = program.init()
         self.latest = Output[Message, View, Caused](
             (), program.subscriptions(self.state), program.view(self.state)
@@ -71,13 +78,23 @@ class Pump[State, Message, View, Caused = Never]:
         """Bring the world to the program's levels (rule 3), then take everything
         in the queue, in order, until it is empty. Asked while it drains, it does
         nothing more: the drain under way takes what was appended.
+
+        A drain that raises fails the pump, and does nothing else: the error is
+        raised, and every later drain raises `Failed` from it, taking nothing.
+        The program's state stays what the last `step` that returned gave.
         """
+        if self.failure is not None:
+            raise Failed() from self.failure
         if self.draining:
             return
         self.draining = True
-        self.apply()
-        while self.queue:
-            self.take(self.queue.popleft())
+        try:
+            self.apply()
+            while self.queue:
+                self.take(self.queue.popleft())
+        except BaseException as error:
+            self.failure = error
+            raise
         self.draining = False
 
     def take(self, event: object) -> None:
