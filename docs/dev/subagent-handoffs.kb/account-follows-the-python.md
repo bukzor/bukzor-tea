@@ -20,7 +20,7 @@ would move it again within the hour.
       layer above the core, with the canvas written by it. The account cites
       the spec by section from here on.
 
-- [ ] [To `2fce49f`][u2]: a `Parent`'s own subscriptions are a fixed value,
+- [x] [To `2fce49f`][u2]: a `Parent`'s own subscriptions are a fixed value,
       so congruence reaches through it. The account states that, and drops
       its records of what landed, for room.
 

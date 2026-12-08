@@ -1,7 +1,7 @@
 # The design, formalized: one account, reconciled from two
 
 2026-12-08; notation `Skill(llm-claims)`. Of `/python/` and `/spec/` at
-`2fce49f`, the ports' reference, and the kernel's build at `862ed40`. It
+`2fce49f`, the ports' reference, and the kernel's build at `d6e6df7`. It
 reconciles the two accounts of [`formalization.kb/`][accounts], written blind to
 each other; CORRECTIONS says where one is wrong.
 
@@ -385,11 +385,11 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
   held, and gives the same: checked in `run_test`'s cases, RUN's two too
   (`Tea/RunExamples.lean`). Places are typed where the Python asserts, and a
   parent's messages are a sum, so none of its own is in a place.
-- LEAN_OWES+ <- BUILD REACH: the kernel owes its canvas written with `T:parent`:
-  `TeaTrace/`'s is by hand. Flattening as one theorem it declines: its statement
-  needs a cast at each part, and it follows from `T:row_append`. `TeaTrace/`
-  replays the seven traces at each `lake test`, and 1200 generated ones when
-  asked, proving nothing; TRACE_IS_RUN it declines.
+- LEAN_OWES+ <- BUILD REACH: of a `Parent` the kernel owes nothing: `TeaTrace/`'s
+  canvas is written with `T:parent`. Flattening as one theorem it declines: its
+  statement needs a cast at each part, and it follows from `T:row_append`.
+  `TeaTrace/` replays the seven traces at each `lake test`, and 1200 generated
+  ones when asked, proving nothing; TRACE_IS_RUN it declines.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/

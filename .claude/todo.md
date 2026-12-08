@@ -82,12 +82,13 @@ list says what is owed; the detail is at each site it points to.
       reach through a `Parent` (the kernel's finding). Mended in the Python
       at `2fce49f`: what a `Parent` holds of its own is a fixed value.
       Verified: 160 passed.
-  - [~] The account follows: unit 002 of
-        `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`.
+  - [x] The account follows (unit 002 of
+        `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`):
+        PARENT_CONGR, proved in the kernel's build, `Tea.parent_congr`.
   - [x] The TypeScript follows (`96fd01a`, verified: 70 tests; its
         checker refuses a `holds` that is a function).
-  - [ ] `mealy-kernel` states a `Parent` and proves its congruence, and the
-        account then cites it.
+  - [x] The kernel follows (`d6e6df7`, built and tested): `Tea.parent`, its
+        congruence, and its canvas written with it.
 - [x] The bridge plan's unit files and schema are removed; they are in git
       at `006367e`. The kernel's docs cite them by that kind of pin.
 
