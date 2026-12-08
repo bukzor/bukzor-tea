@@ -774,10 +774,13 @@ The Python tests these, and proves none:
    `xs`. Then the machine of a subscription that names no class `D`'s events
    are of, or of `Sampled(D, at=X)` for any `X`, started at its first state
    just after the same event of both streams, or at their heads, gives the
-   same messages at `ys` as at `xs`; and `Each(D)`'s does not. It follows from
-   1, as `ys` repeats no reading and so thins `xs` for `D` and every `X`, and
-   from a machine's giving nothing and keeping its state at an event of none
-   of its sources; the Python tests each of those, not this. Of a stream with
+   same messages at `ys` as at `xs`. It follows from 1, as `ys` repeats no
+   reading and so thins `xs` for `D` and every `X`, and from a machine's
+   giving nothing and keeping its state at an event of none of its sources;
+   the Python tests each of those, not this. `Each(D)`'s machine gives the
+   same only where `ys` is `xs`: it differs wherever the host leaves a reading
+   out, as where two come with no other event between (`D1, D2, A` is given as
+   `D2, A`). Of a stream with
    two other events and no event of `D` between them, which is no stream of a
    dense source, the law is not claimed: there a host's reading repeats, and a
    `Sampled` started between the two tells (the kernel session's
