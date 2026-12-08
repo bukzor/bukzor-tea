@@ -74,6 +74,26 @@ send `done` at the end of each stage.
    typed into an editable element is ignored, and `preventDefault` is called
    only for a key that has a command. How the host learns which keys have a
    command is yours to choose, and the page's README says it.
+
+   **Reviewed by the coordinator (2026-12-08, of `4025df9`): accepted, with
+   one fault to mend.** In a clean export `pnpm check` is clean and `pnpm
+   test` passes 62. `keyDowns` makes the owner's two decisions in the
+   owner's order, with their `isEditable` word for word, and each is tested:
+   a key typed into an editable element given, and one test fails; the
+   default prevented for every key, and another does.
+
+   The fault: a chord is taken for its key. With `r` bound, as the canvas
+   binds it, Ctrl+R and Cmd+R have their default prevented and give
+   `KeyDown("r")`: the canvas resumes where the browser would reload the
+   page (probed in `/trash/4025df9/`, with `ctrlKey` and `metaKey` set on
+   the event). The owner's `KeyInput` picks `ctrlKey`, `metaKey`, `altKey`
+   and `repeat` beside `key` (their `lib/keybindings.ts`), and `KeyDown`
+   carries `key` alone. The host can mend the chord by itself: a key-down
+   with one of those three held is not the page's, as one typed into an
+   input is not. What a held key does cannot be told without the event
+   carrying `repeat`: the page's README says what yours does. Whether
+   `KeyDown` should carry what `KeyInput` picks is asked of the owner, in
+   `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
 3. The page: the pausable shader canvas in a browser, with its headless check
    (`pnpm page:check`). `typescript/page/README.md` is written for the owner:
    their `keys.ts` beside yours, what is the same and what moved, and what
