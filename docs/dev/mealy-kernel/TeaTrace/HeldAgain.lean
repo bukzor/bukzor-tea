@@ -47,11 +47,11 @@ inductive Class where
 
 instance : Wire Class :=
   ⟨fun
-    | .time => "Time"
-    | .started => "Started"
-    | .tick => "Tick"
-    | .position => "Position"
-    | .poke => "Poke"⟩
+    | .time => Wire.aClass "Time"
+    | .started => Wire.aClass "Started"
+    | .tick => Wire.aClass "Tick"
+    | .position => Wire.aClass "Position"
+    | .poke => Wire.aClass "Poke"⟩
 
 /-- Whether the event `e` is of the class `c`: Python's `isinstance`. -/
 def Class.holds : Class → Event → Bool

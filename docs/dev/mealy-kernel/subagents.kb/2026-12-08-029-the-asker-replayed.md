@@ -10,9 +10,9 @@ required-reading:
   - TeaTrace/HeldAgain.lean # the pattern to follow
   - TeaTrace/Spec.lean
   - Tea/Row.lean # `pair`, `row`, and a row's subscriptions
-  - /trash/234ad32/python/traces.py # which program each trace is of, and its script; read only, as all of `/trash/234ad32/`
-  - /trash/234ad32/python/ask.py
-  - /trash/234ad32/spec/ask/
+  - /trash/3cab9bb/python/traces.py # which program each trace is of, and its script; read only, as all of `/trash/3cab9bb/`
+  - /trash/3cab9bb/python/ask.py
+  - /trash/3cab9bb/spec/ask/
 ---
 
 # The asker, and two side by side, replayed
@@ -27,7 +27,7 @@ replayed. Turn on: `ask/traces/asked-twice.jsonl` (`ask.Asker()`) and
 `Tea.pair`).
 
 Write the program in Lean, in a new file `TeaTrace/Ask.lean`, from the Python at
-`/trash/234ad32/python/` (the commit the traces settle at; `/python/` and
+`/trash/3cab9bb/python/` (the commit the traces settle at; `/python/` and
 `/spec/` in the working tree are being changed, so do not read them): each type
 and each of the machine's four functions beside the Python it transcribes, in a
 docstring, and transcribed plainly, branch for branch, so a reader can hold the
@@ -35,6 +35,11 @@ two side by side. Then its wiring (how a message is read and how its causes,
 subscriptions and views are written), and its entries in `TeaTrace/Spec.lean`:
 the program in `programs`, and `some` of it at each of its traces.
 
+- The reference moved while this unit ran, from `234ad32` to `3cab9bb`: the
+  programs are the same, and the wire now writes a class (a source a
+  subscription names) as `{"Tick": null}`, which is `Wire.aClass "Tick"`
+  (`TeaTrace/Wire.lean`; `TeaTrace/HeldAgain.lean` uses it). Write each class
+  so, and check against `/trash/3cab9bb/spec`.
 - A performer is not part of the program: what one gave is in the trace, as a
   message.
 - If `TeaTrace/Wire.lean` lacks a kind this program's records hold, add it there
@@ -43,7 +48,7 @@ the program in `programs`, and `some` of it at each of its traces.
   build again if the file changed under you.
 - Do not change `Tea/` or `TeaTrace/Replay.lean`. If the replay cannot say
   something this program needs, stop and say what, in Open Questions.
-- Check with `lake test -- /trash/234ad32/spec` (from this package's root, the
+- Check with `lake test -- /trash/3cab9bb/spec` (from this package's root, the
   path made absolute): each of this unit's traces says how many records agree. A
   divergence is a finding: first suspect the transcription; if the Lean's `Run`,
   `row` or `placing` gives what the Python does not, stop and report the record,
@@ -59,6 +64,12 @@ the program in `programs`, and `some` of it at each of its traces.
 sections below.
 
 ## Steps
+
+- [~] `TeaTrace/Wire.lean`: what a row's records hold (`InPlace`, an event that
+  may be placed, a leaf subscription at such events, a row's view)
+- [ ] `TeaTrace/Ask.lean`: the asker, and the pair of two
+- [ ] `TeaTrace/Spec.lean`: `asker`, `askers`, their two traces
+- [ ] changed records refused (`/trash/029k/`)
 
 ## Decisions
 
