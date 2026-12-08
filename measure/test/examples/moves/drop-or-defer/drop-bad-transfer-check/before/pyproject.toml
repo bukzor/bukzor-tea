@@ -1,0 +1,3 @@
+# drop or defer, a drop applied badly (python-reader's transfer, its check dropped): before is simpler, every caller of the transfer now refuses an overdraft itself. A caller can still pay a bill, withdraw cash and send a gift, each refused beyond the balance.
+[tool.pyright]
+pythonVersion = "3.14"

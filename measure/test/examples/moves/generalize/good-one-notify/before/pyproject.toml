@@ -1,0 +1,3 @@
+# generalize, applied well (python-reader's email_alice and email_bob): after is simpler, each team's notifier is one instance of a notifier given the address. A caller can still notify billing of a refund, support of a ticket, and security of a failed login.
+[tool.pyright]
+pythonVersion = "3.14"

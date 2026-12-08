@@ -1,0 +1,3 @@
+# lift or lower, a lift applied well (unit 001's own): after is simpler, units converted once where a sheet is read, and the geometry below knows only millimetres. A caller can still describe a sheet given in millimetres or inches.
+[tool.pyright]
+pythonVersion = "3.14"

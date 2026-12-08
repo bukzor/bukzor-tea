@@ -1,0 +1,3 @@
+# fold, applied well (python-reader's Point and Vector): after is simpler, one kind where two had the same fields and rules converting them. A caller can still translate, measure and average points.
+[tool.pyright]
+pythonVersion = "3.14"

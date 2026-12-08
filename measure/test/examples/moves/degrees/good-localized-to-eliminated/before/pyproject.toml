@@ -1,0 +1,3 @@
+# degrees of a cross-cutting rule, localized to eliminated, applied well (python-reader's one rule four ways): after is simpler, no light can break "exactly one is lit", so it is stated nowhere. A caller can still ask of a light whether to stop, go or slow down, and describe it.
+[tool.pyright]
+pythonVersion = "3.14"

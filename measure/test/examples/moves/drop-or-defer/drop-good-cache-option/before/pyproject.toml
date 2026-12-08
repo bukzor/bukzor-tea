@@ -1,0 +1,3 @@
+# drop or defer, a drop applied well (python-reader's unused cache option): after is simpler, the caching that no caller asks for goes, with its rules of freshness. A caller can still fetch a page and the feed; nothing caches them, and nothing asked it to.
+[tool.pyright]
+pythonVersion = "3.14"

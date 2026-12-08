@@ -1,0 +1,3 @@
+# restrict, applied well (python-reader's ids in three forms): after is simpler, an id is an int, so no method normalizes a string or refuses a None that no caller passes. A caller can still load a user by id, link to them and show their name.
+[tool.pyright]
+pythonVersion = "3.14"

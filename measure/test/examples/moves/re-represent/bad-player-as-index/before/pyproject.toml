@@ -1,0 +1,3 @@
+# re-represent, applied badly (unit 001's own): before is simpler, players as 0 and 1 make the other player arithmetic, but an int can be any number, so every function asserts what the Literal said. A caller can still find the other player, a pawn's direction, the home rank and the name.
+[tool.pyright]
+pythonVersion = "3.14"

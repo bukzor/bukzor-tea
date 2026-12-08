@@ -1,0 +1,3 @@
+# cut, applied well (python-reader's report with an html flag): after is simpler, one function per format where one tested a flag at the head, each row and the foot. A caller can still render the sales as an HTML table or as text.
+[tool.pyright]
+pythonVersion = "3.14"

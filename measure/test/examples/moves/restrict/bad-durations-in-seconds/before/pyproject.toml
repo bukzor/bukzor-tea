@@ -1,0 +1,3 @@
+# restrict, applied badly (unit 001's own): before is simpler, the parser narrowed to seconds leaves each setting given in minutes or hours to rebuild the units itself. A caller can still read the timeout, the retry delay and the session lifetime, as the configuration writes them (the timeout in seconds).
+[tool.pyright]
+pythonVersion = "3.14"

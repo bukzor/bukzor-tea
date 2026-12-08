@@ -1,0 +1,3 @@
+# fold, applied badly (python-reader's Celsius and Fahrenheit): before is simpler, the folded kind does two jobs and every function branches on its flag. A caller can still tell whether a reading boils or freezes, label it in its own unit, and convert it to Celsius.
+[tool.pyright]
+pythonVersion = "3.14"

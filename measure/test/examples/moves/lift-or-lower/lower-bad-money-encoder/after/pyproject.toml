@@ -1,0 +1,3 @@
+# lift or lower, a lowering applied badly (python-reader's shared encoder, kept to the same output): before is simpler, the shared encoder now tells money from other floats by key, a rule only the money leaves needed. A caller can still encode prices and places, prices to the cent and coordinates whole.
+[tool.pyright]
+pythonVersion = "3.14"

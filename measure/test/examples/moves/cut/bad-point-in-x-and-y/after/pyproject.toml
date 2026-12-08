@@ -1,0 +1,3 @@
+# cut, applied badly (python-reader's Point cut into X and Y): before is simpler, the halves of one cohesive kind now travel together everywhere, bound by a rule no type states. A caller can still measure, compare and move points.
+[tool.pyright]
+pythonVersion = "3.14"

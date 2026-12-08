@@ -1,0 +1,3 @@
+# degrees of a cross-cutting rule, restated to localized, applied badly (unit 001's own): before is simpler, three rules that only looked alike are "localized" as one check that takes a flag per difference. A caller can still check a username, a display name and a tag, and build a profile.
+[tool.pyright]
+pythonVersion = "3.14"

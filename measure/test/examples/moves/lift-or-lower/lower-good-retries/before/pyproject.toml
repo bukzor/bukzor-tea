@@ -1,0 +1,3 @@
+# lift or lower, a lowering applied well (python-reader's retries): after is simpler, the retry rule stated once in the client every call passes through, where each call restated it. A caller can still get a user, an order or an invoice, three attempts each.
+[tool.pyright]
+pythonVersion = "3.14"

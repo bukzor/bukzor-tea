@@ -1,0 +1,3 @@
+# lift or lower, a lift applied badly (unit 001's own): before is simpler, the splitter trimmed each field once, and lifted out of it the trimming is restated in every reader of a line. A caller can still read a person, an address and an order from a line of comma-separated fields.
+[tool.pyright]
+pythonVersion = "3.14"

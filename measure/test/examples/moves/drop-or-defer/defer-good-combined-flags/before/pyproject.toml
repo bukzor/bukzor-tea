@@ -1,0 +1,3 @@
+# drop or defer, a deferral applied well (unit 001's own): after is simpler, combined short flags (-vf, -ofile) wait until wanted, and with them the rule that a letter taking a value ends its group. A caller can still pass -v, -f, -o FILE and paths, each its own argument.
+[tool.pyright]
+pythonVersion = "3.14"

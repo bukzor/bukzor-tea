@@ -1,0 +1,3 @@
+# generalize, applied badly (python-reader's registry of operations): before is simpler, a registry, a decorator and a lookup by name serve the one operation there is. A caller can still total a cart, with or without shipping.
+[tool.pyright]
+pythonVersion = "3.14"

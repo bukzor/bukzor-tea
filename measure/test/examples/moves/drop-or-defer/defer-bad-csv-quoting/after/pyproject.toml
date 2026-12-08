@@ -1,0 +1,3 @@
+# drop or defer, a deferral applied badly (unit 001's own): before is simpler, the writer defers quoting, so each row with free text quotes its own fields. A caller can still write a contact, a note and an order as rows of comma-separated values.
+[tool.pyright]
+pythonVersion = "3.14"
