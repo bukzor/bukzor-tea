@@ -1,0 +1,3 @@
+# checker, "checkPackage reports what the CLI reports": errors and warnings of several rules, and hints the CLI does not report; predicts checkPackage gives diagnostics.json.
+[tool.pyright]
+pythonVersion = "3.14"

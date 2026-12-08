@@ -1,0 +1,3 @@
+# names, "self.f resolves to the method or attribute f of its class, else its bases'": by the method resolution order; predicts m.D.part names m.C.greet (D, B, C, A), m.D.__init__ names m.A.__init__.
+[tool.pyright]
+pythonVersion = "3.14"

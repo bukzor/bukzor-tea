@@ -1,0 +1,3 @@
+# regression: a class scored as one part, however many methods (the prototype); expects a part per method of m.C.
+[tool.pyright]
+pythonVersion = "3.14"

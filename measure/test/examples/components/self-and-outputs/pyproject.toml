@@ -1,0 +1,3 @@
+# components, "self.a and self.b share nothing; a dropped call is its own output; a returned tuple display splits": predicts m.C.update 2 components (paths 2 + 2), m.C.pair 2 components, m.C.starred 1 component (no display).
+[tool.pyright]
+pythonVersion = "3.14"

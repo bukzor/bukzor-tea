@@ -1,0 +1,3 @@
+# paths, "a branch that exits adds the paths that reach it": a raise caught at once exits nothing; predicts m.by_try and m.by_suppress paths 2, as m.plain.
+[tool.pyright]
+pythonVersion = "3.14"

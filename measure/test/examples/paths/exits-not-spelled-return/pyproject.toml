@@ -1,0 +1,3 @@
+# paths, "a branch that exits adds the paths that reach it": an exit is an exit however spelled; predicts m.by_raise, m.by_assert and m.by_exit_call paths 6 each (2 exit, 2 by 2 continue).
+[tool.pyright]
+pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# regression: a guard counted as one more case wherever it stands, not as the paths that reach it; expects m.first paths 2, m.after_a_branch paths 4.
+[tool.pyright]
+pythonVersion = "3.14"

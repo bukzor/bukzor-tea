@@ -1,0 +1,3 @@
+# test code, "by name only: *_test.py, test_*.py, testing, fixtures, conftest, as a module or a namespace holding it": predicts parts only from m.py, testing_utils.py, contest.py, test.py, latest_results.py, only_tests_import.py (never judged by imports), and none from tests/helpers.py, the general claim "test code is no part" holding there too.
+[tool.pyright]
+pythonVersion = "3.14"

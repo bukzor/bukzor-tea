@@ -1,0 +1,3 @@
+# regression: names counted transitively, so a split raised the total (the prototype); expects m.top to name m.middle only.
+[tool.pyright]
+pythonVersion = "3.14"

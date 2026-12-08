@@ -1,0 +1,3 @@
+# parts, "a part is a function or method; a class is the sum of its methods; a nested function belongs to the part that encloses it": predicts parts m.Outer.Inner.method, m.conditional (once per definition), m.made holding Local.method's two cases (paths 3: Local.method's two, the return's one), m.Shape.size twice (getter, setter), m.parse thrice (two overloads, the implementation), and none for module-level or class-level code.
+[tool.pyright]
+pythonVersion = "3.14"

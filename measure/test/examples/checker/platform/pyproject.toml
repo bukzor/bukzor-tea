@@ -1,0 +1,4 @@
+# checker, "checkPackage reports what the CLI reports": pythonPlatform Windows makes the win32 branch reachable and the other not; predicts checkPackage gives diagnostics.json.
+[tool.pyright]
+pythonVersion = "3.14"
+pythonPlatform = "Windows"

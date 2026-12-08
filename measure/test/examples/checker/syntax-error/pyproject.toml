@@ -1,0 +1,3 @@
+# checker, "checkPackage reports what the CLI reports", and the scorer on a module that does not parse; predicts checkPackage gives diagnostics.json.
+[tool.pyright]
+pythonVersion = "3.14"

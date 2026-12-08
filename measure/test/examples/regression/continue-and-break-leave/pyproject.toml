@@ -1,0 +1,3 @@
+# regression: continue and break counted as continuing, not as leaving the loop body; expects m.skip paths 3, m.stop paths 3.
+[tool.pyright]
+pythonVersion = "3.14"

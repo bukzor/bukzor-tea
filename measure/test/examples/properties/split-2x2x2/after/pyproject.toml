@@ -1,0 +1,3 @@
+# split, 2 by 2 by 2: after, three parts of two cases and a composer given their values; predicts a lower total than ../before.
+[tool.pyright]
+pythonVersion = "3.14"

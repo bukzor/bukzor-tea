@@ -1,0 +1,3 @@
+# regression: a name with several declarations (13.6% of the spike's answers); expects m.use.part to name each once: lib.helper, lib.LIMIT, lib.Shape, and lib.Shape.size (through the parameter's type).
+[tool.pyright]
+pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# regression: the guard on name moved whole to m.greet; expects the total of ../before.
+[tool.pyright]
+pythonVersion = "3.14"

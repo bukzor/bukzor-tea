@@ -1,0 +1,4 @@
+[
+{"qualname": "m.nested", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.statement", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
+]

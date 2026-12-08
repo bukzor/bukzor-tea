@@ -1,0 +1,7 @@
+[
+{"path": "m.py", "range": {"start": {"line": 17, "character": 4}, "end": {"line": 18, "character": 16}}, "rule": "reportUnreachable", "severity": "warning"},
+{"path": "m.py", "range": {"start": {"line": 31, "character": 13}, "end": {"line": 31, "character": 18}}, "rule": "reportUnannotatedClassAttribute", "severity": "warning"},
+{"path": "m.py", "range": {"start": {"line": 53, "character": 4}, "end": {"line": 53, "character": 8}}, "rule": "reportConstantRedefinition", "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 58, "character": 8}, "end": {"line": 58, "character": 13}}, "rule": "reportUnannotatedClassAttribute", "severity": "warning"},
+{"path": "m.py", "range": {"start": {"line": 60, "character": 8}, "end": {"line": 60, "character": 13}}, "rule": "reportConstantRedefinition", "severity": "error"}
+]

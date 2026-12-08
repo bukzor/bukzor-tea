@@ -1,0 +1,9 @@
+[
+{"path": "loose.py", "range": {"start": {"line": 0, "character": 12}, "end": {"line": 0, "character": 13}}, "rule": "reportMissingParameterType", "severity": "error"},
+{"path": "loose.py", "range": {"start": {"line": 0, "character": 12}, "end": {"line": 0, "character": 13}}, "rule": "reportUnknownParameterType", "severity": "error"},
+{"path": "loose.py", "range": {"start": {"line": 0, "character": 15}, "end": {"line": 0, "character": 16}}, "rule": "reportMissingParameterType", "severity": "error"},
+{"path": "loose.py", "range": {"start": {"line": 0, "character": 15}, "end": {"line": 0, "character": 16}}, "rule": "reportUnknownParameterType", "severity": "error"},
+{"path": "loose.py", "range": {"start": {"line": 0, "character": 4}, "end": {"line": 0, "character": 11}}, "rule": "reportUnknownParameterType", "severity": "error"},
+{"path": "loose.py", "range": {"start": {"line": 1, "character": 4}, "end": {"line": 1, "character": 10}}, "rule": "reportUnusedVariable", "severity": "error"},
+{"path": "loose.py", "range": {"start": {"line": 2, "character": 11}, "end": {"line": 2, "character": 16}}, "rule": "reportUnknownVariableType", "severity": "error"}
+]

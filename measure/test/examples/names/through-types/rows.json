@@ -1,0 +1,14 @@
+[
+{"qualname": "model.Engine.start", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "model.Engine.running", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "model.Startable.start", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "model.Car.__init__", "score": 4, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Car.engine", "model.Engine"]},
+{"qualname": "use.typed_parameter", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Engine"]},
+{"qualname": "use.typed_self_attribute", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Car"]},
+{"qualname": "use.inferred_local", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Engine"]},
+{"qualname": "use.by_isinstance", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Engine"]},
+{"qualname": "use.by_match", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Settings"]},
+{"qualname": "use.by_protocol", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Startable"]},
+{"qualname": "use.by_bound", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "use.dataclass_keyword", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Settings"]}
+]

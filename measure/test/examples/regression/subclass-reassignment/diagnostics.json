@@ -1,0 +1,3 @@
+[
+{"path": "m.py", "range": {"start": {"line": 8, "character": 13}, "end": {"line": 8, "character": 20}}, "rule": "reportUnannotatedClassAttribute", "severity": "warning"}
+]

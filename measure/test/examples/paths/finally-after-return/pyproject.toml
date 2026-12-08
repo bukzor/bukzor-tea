@@ -1,0 +1,3 @@
+# paths, "sequential branches that both continue multiply": a finally runs after the return too; predicts m.close paths 2.
+[tool.pyright]
+pythonVersion = "3.14"

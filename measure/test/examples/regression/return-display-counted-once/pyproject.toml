@@ -1,0 +1,3 @@
+# regression: a returned tuple display split per element, each element counted as a path of its own; expects m.guarded paths 2.
+[tool.pyright]
+pythonVersion = "3.14"

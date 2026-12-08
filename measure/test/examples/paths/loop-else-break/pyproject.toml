@@ -1,0 +1,3 @@
+# paths, "a break adds like an exit, then continues past the loop": a break skips the loop's else; predicts m.search paths 3 (found; not found, else either way).
+[tool.pyright]
+pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# regression: writes to self weighted on every path, not on the paths they are on; expects m.C.update paths 4 (2 exit, 2 go on), self_writes 2 (only the 2 that go on write).
+[tool.pyright]
+pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# paths, "arms add; no irrefutable case is one arm that continues": a guard makes `case _` refutable, a capture is irrefutable, an or-pattern is one arm; predicts m.guarded_wildcard 3, m.capture 2, m.or_pattern 2, m.guard_with_branch 3.
+[tool.pyright]
+pythonVersion = "3.14"

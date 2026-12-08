@@ -1,0 +1,3 @@
+# split, "splitting a part across a cut that little crosses lowers the score", 3 by 3: before, one part; predicts a higher total than ../after, where the composing part calls the two it was split into.
+[tool.pyright]
+pythonVersion = "3.14"

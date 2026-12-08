@@ -1,0 +1,3 @@
+# regression: a loop counted as taken-or-not, which blew Pump.take up to 296; expects m.drain paths 2 by 2 = 4 for its two loops in sequence, m.nested paths 2.
+[tool.pyright]
+pythonVersion = "3.14"

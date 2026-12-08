@@ -1,0 +1,4 @@
+[
+{"path": "m.py", "range": {"start": {"line": 9, "character": 39}, "end": {"line": 9, "character": 42}}, "rule": "reportUnusedVariable", "severity": "warning"},
+{"path": "m.py", "range": {"start": {"line": 9, "character": 50}, "end": {"line": 9, "character": 58}}, "rule": "reportAssignmentType", "severity": "error"}
+]

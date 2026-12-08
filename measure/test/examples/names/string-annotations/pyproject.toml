@@ -1,0 +1,3 @@
+# names, "it names directly" and the plan's "names differ only through types": an annotation in a string, and a name imported only under TYPE_CHECKING, name the class as a bare annotation does; predicts m.use.quoted == m.use.bare == {m.model.Model}.
+[tool.pyright]
+pythonVersion = "3.14"

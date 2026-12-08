@@ -1,0 +1,3 @@
+# regression, untested before: positions in UTF-16 against UTF-8 columns; non-ASCII and astral text before a reference and a diagnostic on the same line; expects m.part to name m.helper and m.Größe, and the CLI's columns.
+[tool.pyright]
+pythonVersion = "3.14"

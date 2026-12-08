@@ -1,0 +1,5 @@
+# checker, "checkPackage reports what the CLI reports": the same package as ../mode-basic under typeCheckingMode strict, a rule overridden, a file's own comment and an ignore; predicts checkPackage gives diagnostics.json.
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+reportUnusedVariable = "error"

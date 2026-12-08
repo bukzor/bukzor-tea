@@ -1,0 +1,4 @@
+[
+{"qualname": "m.Base.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["m.Base.modules"]},
+{"qualname": "m.Sub.__init__", "score": 5, "columns": {"paths": 2, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["m.Base.__init__", "m.Sub.modules"]}
+]

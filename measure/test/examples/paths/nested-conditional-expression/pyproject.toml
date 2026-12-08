@@ -1,0 +1,3 @@
+# paths, "arms add": a conditional expression nested in another's else is three cases, as its if/elif/else is; predicts m.nested == m.statement, paths 3 each.
+[tool.pyright]
+pythonVersion = "3.14"

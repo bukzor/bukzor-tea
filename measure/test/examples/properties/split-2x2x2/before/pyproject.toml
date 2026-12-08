@@ -1,0 +1,3 @@
+# split, "the gain is real from 3 by 3 up, or 2 by 2 by 2" (the model): before, one part telling apart 2 by 2 by 2; predicts a higher total than ../after.
+[tool.pyright]
+pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# paths, "the paths through the component": no path passes a `while True` without `break`, so the branch after it adds none; predicts m.poll paths 2 (return; go around), the same as m.poll_alone.
+[tool.pyright]
+pythonVersion = "3.14"

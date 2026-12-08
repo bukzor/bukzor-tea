@@ -1,0 +1,3 @@
+# components, "they mention the same local": a walrus in a comprehension binds the function's local; predicts m.last_positive one component, paths 2 (as m.by_loop).
+[tool.pyright]
+pythonVersion = "3.14"

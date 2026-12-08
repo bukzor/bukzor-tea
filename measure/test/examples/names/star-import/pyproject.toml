@@ -1,0 +1,3 @@
+# names, "an import from within the package resolves to the definition": a star import too; predicts m.use.part names {m.lib.helper, m.lib.LIMIT}, not m.lib._private.
+[tool.pyright]
+pythonVersion = "3.14"

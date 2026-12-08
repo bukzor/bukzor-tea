@@ -1,0 +1,3 @@
+# regression: a parameter named like a top-level definition counted as naming it (the prototype: SyncPerformer 54 for `gives`); expects m.SyncPerformer.__init__ to name nothing.
+[tool.pyright]
+pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# paths, "a comprehension counts as the loop it abbreviates": filters on both generators, a dict comprehension with conditional key and value, a search by next(); predicts each m.*_comprehension equals its m.*_loop.
+[tool.pyright]
+pythonVersion = "3.14"

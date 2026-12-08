@@ -1,0 +1,3 @@
+# move, "moving a concern from one part to another, unchanged, does not lower the score": before, the concern `log("loading")` in m.load; predicts the total of ../after.
+[tool.pyright]
+pythonVersion = "3.14"

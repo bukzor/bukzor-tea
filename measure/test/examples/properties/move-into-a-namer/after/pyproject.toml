@@ -1,0 +1,3 @@
+# move: after, the same concern in m.greet, which already names log; predicts the total of ../before.
+[tool.pyright]
+pythonVersion = "3.14"

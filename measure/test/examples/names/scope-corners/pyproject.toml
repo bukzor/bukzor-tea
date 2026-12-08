@@ -1,0 +1,3 @@
+# names, "resolved by scope: a parameter or local shadows a definition": a local bound after its use, a class body's name not seen from its method, a comprehension's own variable; predicts m.late {}, m.Holder.method {m.value}, m.comprehension {m.x}.
+[tool.pyright]
+pythonVersion = "3.14"

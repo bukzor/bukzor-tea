@@ -1,0 +1,9 @@
+[
+{"path": "m.py", "range": {"start": {"line": 4, "character": 10}, "end": {"line": 4, "character": 11}}, "rule": null, "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 4, "character": 11}, "end": {"line": 4, "character": 12}}, "rule": null, "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 4, "character": 11}, "end": {"line": 5, "character": 10}}, "rule": null, "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 5, "character": 4}, "end": {"line": 5, "character": 10}}, "rule": null, "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 6, "character": 0}, "end": {"line": 6, "character": 0}}, "rule": null, "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 6, "character": 0}, "end": {"line": 6, "character": 0}}, "rule": null, "severity": "error"},
+{"path": "m.py", "range": {"start": {"line": 6, "character": 0}, "end": {"line": 6, "character": 0}}, "rule": null, "severity": "error"}
+]

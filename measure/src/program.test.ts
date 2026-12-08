@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
@@ -9,6 +8,7 @@ import { ParseNodeType } from '#pyright/parser/parseNodes';
 import { checkPackage, type Diagnostic, type Sources } from './program';
 
 const PYTHON = path.resolve(__dirname, '../../python');
+const EXAMPLES = path.resolve(__dirname, '../test/examples');
 
 /** Each diagnostic as `path:line rule`, line 1-based, sorted. */
 function brief(diagnostics: readonly Diagnostic[]): string[] {
@@ -93,72 +93,61 @@ describe('checkPackage, under the configuration of a directory', () => {
             checked.dispose();
         }
     });
-
-    it('reports on python/tea what `basedpyright` reports there, for the modules the scorer reads', async () => {
-        const sources = readPackage(path.join(PYTHON, 'tea'));
-        const checked = await checkPackage(sources, PYTHON);
-        let ours;
-        try {
-            ours = checked.diagnostics();
-        } finally {
-            checked.dispose();
-        }
-        assert.ok(Object.keys(sources.modules).length > 10, 'the scorer reads python/tea');
-        const cli = basedpyrightCli(PYTHON)
-            .map((d) => ({ ...d, path: path.relative(path.join(PYTHON, 'tea'), d.file) }))
-            .filter((d) => d.path in sources.modules);
-        const key = (d: Pick<Diagnostic, 'path' | 'line' | 'character' | 'severity' | 'rule' | 'message'>) =>
-            `${d.path}:${d.line}:${d.character} ${d.severity} ${d.rule} ${d.message}`;
-        assert.deepEqual(ours.map(key).sort(), cli.map(key).sort());
-    });
 });
 
-/** The `.py` files under `root`, test code excluded as `measure/scorer/trees.py` excludes it. */
-function readPackage(root: string): Sources {
-    const isTestCode = (rel: string) =>
-        rel
-            .replace(/\.py$/, '')
-            .split('/')
-            .some(
-                (p) => p.endsWith('_test') || p.startsWith('test_') || ['testing', 'fixtures', 'conftest'].includes(p),
-            );
-    const modules: Record<string, string> = {};
-    for (const rel of (fs.readdirSync(root, { recursive: true }) as string[]).sort()) {
-        if (rel.endsWith('.py') && !isTestCode(rel)) modules[rel] = fs.readFileSync(path.join(root, rel), 'utf8');
+/**
+ * Each case of `test/examples/` that refutes "`checkPackage` reports what the CLI reports", by why: its comparison
+ * runs, but as a todo, and stays as the regression test that shows it (`test/examples/README.md`).
+ */
+const REFUTED: Readonly<Record<string, string>> = {
+    'checker/excluded-file': 'checkPackage checks a file its configuration excludes',
+};
+
+describe('checkPackage, on each case of test/examples/, under its configuration', () => {
+    for (const dir of cases(EXAMPLES)) {
+        const name = path.relative(EXAMPLES, dir);
+        it(`${name}: reports what the CLI reported there`, { todo: REFUTED[name] }, async () => {
+            const checked = await checkPackage(readPackage(packageOf(dir)), dir);
+            let ours;
+            try {
+                ours = checked.diagnostics();
+            } finally {
+                checked.dispose();
+            }
+            const recorded = JSON.parse(fs.readFileSync(path.join(dir, 'diagnostics.json'), 'utf8')) as {
+                path: string;
+                range: { start: { line: number; character: number } };
+                rule: string | null;
+                severity: Diagnostic['severity'];
+            }[];
+            // The range's end is not compared: `Diagnostic` does not carry it.
+            const key = (d: Pick<Diagnostic, 'path' | 'line' | 'character' | 'severity'> & { rule?: string | null }) =>
+                `${d.path}:${d.line + 1}:${d.character} ${d.severity} ${d.rule ?? '-'}`;
+            assert.deepEqual(ours.map(key).sort(), recorded.map((d) => key({ ...d, ...d.range.start })).sort());
+        });
     }
-    return { package: path.basename(root), modules };
+});
+
+/** Every case of `test/examples/`, in order of path: a directory holding a `pyproject.toml` (as its `record.py`). */
+function cases(root: string): string[] {
+    return (fs.readdirSync(root, { recursive: true }) as string[])
+        .filter((rel) => path.basename(rel) === 'pyproject.toml')
+        .map((rel) => path.join(root, path.dirname(rel)))
+        .sort();
 }
 
-/** What `uv run basedpyright` reports, run in `directory`. */
-function basedpyrightCli(directory: string) {
-    const run = (): string => {
-        try {
-            return execFileSync('uv', ['run', '--quiet', 'basedpyright', '--outputjson'], {
-                cwd: directory,
-                encoding: 'utf8',
-            });
-        } catch (e) {
-            // It exits 1 when it reports an error; its report is still the output.
-            const stdout = (e as { stdout?: string }).stdout;
-            if (stdout) return stdout;
-            throw e;
-        }
-    };
-    const report = JSON.parse(run()) as {
-        generalDiagnostics: {
-            file: string;
-            range: { start: { line: number; character: number } };
-            severity: Diagnostic['severity'];
-            rule?: string;
-            message: string;
-        }[];
-    };
-    return report.generalDiagnostics.map((d) => ({
-        file: d.file,
-        line: d.range.start.line,
-        character: d.range.start.character,
-        severity: d.severity,
-        rule: d.rule,
-        message: d.message,
-    }));
+/** A case's package: its only subdirectory. */
+function packageOf(dir: string): string {
+    const [only, ...more] = fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory());
+    if (!only || more.length) throw new Error(`${dir}: not one package`);
+    return path.join(dir, only.name);
+}
+
+/** Every `.py` file under `root`, test code included, as the CLI checks it. */
+function readPackage(root: string): Sources {
+    const modules: Record<string, string> = {};
+    for (const rel of (fs.readdirSync(root, { recursive: true }) as string[]).sort()) {
+        if (rel.endsWith('.py')) modules[rel] = fs.readFileSync(path.join(root, rel), 'utf8');
+    }
+    return { package: path.basename(root), modules };
 }

@@ -1,0 +1,3 @@
+# regression: a 2 by 2 split does not lower the score, by the target itself (why the split property is 3 by 3); before, one part; expects a total no higher than ../after.
+[tool.pyright]
+pythonVersion = "3.14"

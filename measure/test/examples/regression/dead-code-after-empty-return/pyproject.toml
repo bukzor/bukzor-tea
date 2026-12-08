@@ -1,0 +1,3 @@
+# regression, open (unit 003's open question): the Python scorer raised KeyError on a part whose first exit is `return ()` with a statement after it; expects a row for m.f, paths 1.
+[tool.pyright]
+pythonVersion = "3.14"

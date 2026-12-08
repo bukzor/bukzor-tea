@@ -1,0 +1,3 @@
+# paths, "the cases it tells apart": `a or b` tells apart what `b if not a else a` does; predicts m.by_or == m.by_conditional, paths 2 each.
+[tool.pyright]
+pythonVersion = "3.14"

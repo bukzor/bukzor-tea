@@ -1,0 +1,3 @@
+# names, "the package's definitions it names directly": an attribute reached through a type names it; predicts each m.use.* names the m.model.* member it reaches (and the class its annotation names).
+[tool.pyright]
+pythonVersion = "3.14"

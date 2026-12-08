@@ -1,0 +1,4 @@
+# checker, "checkPackage reports what the CLI reports": the config excludes legacy.py, which still resolves for its importer; predicts no diagnostic in legacy.py.
+[tool.pyright]
+pythonVersion = "3.14"
+exclude = ["pkg/legacy.py"]

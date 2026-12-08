@@ -1,0 +1,3 @@
+# names, "an import, absolute or relative, and a re-export resolve to the definition": through `import a.b as c`, `from . import m`, an `__init__` re-export, `__all__`, an alias assigned and a type alias; predicts each part names the definition, an assigned alias names itself (m.alias.Shortcut).
+[tool.pyright]
+pythonVersion = "3.14"

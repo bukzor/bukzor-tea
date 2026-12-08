@@ -1,0 +1,3 @@
+# paths, "component = sum over its paths": a body of nothing has no component, one statement is one path; predicts m.ellipsis, m.docstring, m.only_pass 0; m.one_return, m.only_raise 1; m.lambda_returned 1.
+[tool.pyright]
+pythonVersion = "3.14"
