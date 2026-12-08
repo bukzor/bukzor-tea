@@ -767,20 +767,21 @@ The Python tests these, and proves none:
    and nest.
 7. The fast layer gives what the definition gives
    ([events and sources](#events-and-sources)). Let `xs` be a stream of
-   events, with events of a dense source `D` in no place among them, and `ys`
-   the stream a host that reads `D` gives of it: each event of `xs` not of `D`,
-   in order, each just after the latest event of `D` before it in `xs`. Then
-   the machine of a subscription that names no class `D`'s events are of, or of
-   `Sampled(D, at=X)` for any `X`, started at its first state just after the
-   same event of both streams, or at their heads, gives the same messages at
-   `ys` as at `xs`; and `Each(D)`'s does not. `ys` is no thinning of
-   `xs` where two events of `xs` have none of `D` between them: it repeats the
-   reading (`D1, A, B` is given as `D1, A, D1, B`). It is a thinning of `xs`
-   for `D` and every `X`, with readings repeated, each before any later one. So
-   it follows from 1; from `Sampled`'s machine keeping its state and giving
-   nothing at a reading equal to its latest; and from a machine's giving
-   nothing and keeping its state at an event of none of its sources; the Python tests each of
-   those, not this.
+   events with events of a dense source `D` in no place among them: as `D` is
+   dense, one comes before the first other event and between each two. Let
+   `ys` be the stream a host that reads `D` gives of it: each event of `xs`
+   not of `D`, in order, each just after the latest event of `D` before it in
+   `xs`. Then the machine of a subscription that names no class `D`'s events
+   are of, or of `Sampled(D, at=X)` for any `X`, started at its first state
+   just after the same event of both streams, or at their heads, gives the
+   same messages at `ys` as at `xs`; and `Each(D)`'s does not. It follows from
+   1, as `ys` repeats no reading and so thins `xs` for `D` and every `X`, and
+   from a machine's giving nothing and keeping its state at an event of none
+   of its sources; the Python tests each of those, not this. Of a stream with
+   two other events and no event of `D` between them, which is no stream of a
+   dense source, the law is not claimed: there a host's reading repeats, and a
+   `Sampled` started between the two tells (the kernel session's
+   counterexample, `1, 4, 4`).
 
 [python]: ../python/README.md
 [ask]: ask/README.md
