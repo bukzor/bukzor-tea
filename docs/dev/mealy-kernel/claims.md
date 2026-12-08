@@ -135,8 +135,14 @@ so a claim that goes stale here misleads its readers there.
   no `noop` hypothesis left for `Each` and `Sampled`, given that an event of a
   class is of that source (`builtin_noop`, `Run_step_unheld_builtin`). Whether
   an event is of a source, and its place, are the events' to say (`Sources`,
-  `Places`). Not built: places and `MachinePair`, the programs under `/spec/`,
-  the wire, and replay of a trace (`tea-port.md`, stages 2 and 3). The library
-  of 2026-12-04 was removed (D-019); commit `6751a4c` holds it last --
-  certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass, no
-  `sorry`; `#print axioms`: each theorem named at most `propext`, `Quot.sound`)
+  `Places`). A subscription in its place (`placing`) gives nothing and keeps its
+  state at an event at another index, gives what its machine gives at the events
+  at its place and in no place (`run_placing`), is a congruence
+  (`placing_congr`), does nothing where its machine does nothing
+  (`placing_noop`), and in a place `Sampled` gives the same at a thinning
+  (`placing_sampled_thins`) (`Tea/PlacingLaws.lean`). Not built: the laws of the
+  row and of `MachinePair`, the programs under `/spec/`, the wire, and replay of
+  a trace (`tea-port.md`, stages 2 and 3). The library of 2026-12-04 was removed
+  (D-019); commit `6751a4c` holds it last -- certified(`lake build` and
+  `lake test`, Lean 4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`: each
+  theorem named at most `propext`, `Quot.sound`)

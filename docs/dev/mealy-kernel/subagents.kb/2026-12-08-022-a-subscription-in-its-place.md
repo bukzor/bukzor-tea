@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -52,8 +52,36 @@ sections below.
 
 ## Steps
 
+- [x] `Tea/PlacingLaws.lean`: the seven statements, proved
+- [x] `import Tea.PlacingLaws` in `Tea.lean`
+- [x] `claims.md`: TEA_PROGRAM names the placing laws
+- [x] `lake build`, `#print axioms`, `lake test`
+
 ## Decisions
+
+- `placing_step_here` is stated on the pair, so it says both what is given and
+  where the machine goes: the result is
+  `((machine.step e' s.2).1, (s.1, (machine.step e' s.2).2))`.
+- `placing_noop` takes the disjunction the brief gives
+  (`un i e = none ∨ ∃ e', un i e = some e' ∧ inside e' = false`).
+- A helper, `runFrom_placing`, is the run from any state; `run_placing` is its
+  instance at the first state.
+- In `inPlace_step_elsewhere` the state is matched as `⟨⟨⟨⟩, v⟩, ⟨⟩⟩` so the
+  `Unit` states of the two `arr`s are literal units.
 
 ## Open Questions
 
+- None. Every statement was true as briefed.
+
 ## Final report
+
+- `lake build` passes (Lean 4.36.0, 2026-12-08), no `sorry`. `lake test`: every
+  law agrees on 200 cases (its trace check is not mine).
+- `#print axioms` of `placing_step_elsewhere`, `placing_step_here`,
+  `placing_congr`, `run_placing`, `placing_noop`, `placing_sampled_thins` and
+  `inPlace_step_elsewhere`: each `[propext]` alone.
+- Results: `Tea/PlacingLaws.lean`; one line in `Tea.lean`; one sentence in
+  `claims.md` TEA_PROGRAM, whose "Not built" now says the row's laws rather than
+  places.
+- Deviation: three small edits to the new file were made by a script rather than
+  the Edit tool.
