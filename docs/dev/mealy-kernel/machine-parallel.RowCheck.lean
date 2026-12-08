@@ -121,6 +121,68 @@ def post {n : Nat} {FC FU FV : Fin (n + 1) → Type} :
     Out (Σ i, FC i) (Σ i, FU i) (∀ i, FV i)
   | (c, u, v) => (c.map join, u.map join, consV v.1 v.2)
 
+/-! ### Lemmas for the proofs -/
+
+theorem upd_same {n : Nat} {S : Fin n → Type} (s : ∀ i, S i) (i : Fin n) (x : S i) :
+    upd s i x i = x := by simp [upd]
+
+theorem upd_ne {n : Nat} {S : Fin n → Type} (s : ∀ i, S i) {i j : Fin n} (x : S i)
+    (h : i ≠ j) : upd s i x j = s j := by simp [upd, h]
+
+/-- Setting the first index leaves the rest. -/
+theorem upd_zero_rest {n : Nat} {S : Fin (n + 1) → Type} (s : ∀ i, S i) (x : S 0) :
+    (fun j : Fin n => upd s 0 x j.succ) = fun j : Fin n => s j.succ :=
+  funext fun j : Fin n => upd_ne s x (Fin.succ_ne_zero j).symm
+
+/-- Setting index `i + 1` is setting index `i` of the rest. -/
+theorem upd_succ_rest {n : Nat} {S : Fin (n + 1) → Type} (s : ∀ i, S i) (i : Fin n)
+    (x : S i.succ) :
+    (fun j : Fin n => upd s i.succ x j.succ) = upd (S := fun j => S j.succ) (fun j => s j.succ) i x := by
+  funext j
+  by_cases h : i = j
+  · subst h; simp [upd]
+  · simp [upd, h]
+
+/-- A row's subscriptions are the pair's, renamed. -/
+theorem row_subs_succ {n : Nat} (σ : Fin (n + 1) → Sig) (p : ∀ i, Part (σ i))
+    (s : ∀ i, (p i).State) :
+    (row σ p).subs s =
+      (((p 0).par (row (fun i : Fin n => σ i.succ) (fun i => p i.succ))).subs
+        (s 0, fun i => s i.succ)).map join := by
+  simp only [row, TeaM.par, List.finRange_succ, List.flatMap_cons, List.flatMap_map,
+    List.map_append, List.map_map, List.map_flatMap]
+  rfl
+
+/-- A row's view is the pair's, renamed. -/
+theorem row_view_succ {n : Nat} (σ : Fin (n + 1) → Sig) (p : ∀ i, Part (σ i))
+    (s : ∀ i, (p i).State) :
+    (row σ p).view s =
+      consV (F := fun i => (σ i).V) ((p 0).view (s 0))
+        ((row (fun i : Fin n => σ i.succ) (fun i => p i.succ)).view (fun i => s i.succ)) := by
+  funext i
+  refine Fin.cases ?_ (fun i => ?_) i <;> rfl
+
+/-- A row's step on a message is the pair's on the message renamed: the same
+    next state, split, and the same commands, renamed back. -/
+theorem row_update_succ {n : Nat} (σ : Fin (n + 1) → Sig) (p : ∀ i, Part (σ i))
+    (s : ∀ i, (p i).State) (m : Σ i, (σ i).M) :
+    (((p 0).par (row (fun i : Fin n => σ i.succ) (fun i => p i.succ))).update
+        (s 0, fun i => s i.succ) (split (F := fun i => (σ i).M) m)).1 =
+      ((((row σ p).update s m).1 0, fun i : Fin n => ((row σ p).update s m).1 i.succ) :
+        (p 0).State × ∀ i : Fin n, (p i.succ).State) ∧
+    (((p 0).par (row (fun i : Fin n => σ i.succ) (fun i => p i.succ))).update
+        (s 0, fun i => s i.succ) (split (F := fun i => (σ i).M) m)).2.map join =
+      ((row σ p).update s m).2 := by
+  obtain ⟨i, x⟩ := m
+  revert x
+  refine Fin.cases ?_ (fun i => ?_) i <;> intro x
+  · simp only [split, Fin.cases_zero, TeaM.par, row, List.map_map]
+    rw [upd_same, upd_zero_rest]
+    exact ⟨rfl, rfl⟩
+  · simp only [split, Fin.cases_succ, TeaM.par, row, List.map_map]
+    rw [upd_ne s _ (Fin.succ_ne_zero i), upd_succ_rest]
+    exact ⟨rfl, rfl⟩
+
 /-- **The law.** A row of `n + 1` parts is the pair of its first part and the
     row of the rest, behind a pure renaming of places before and after. -/
 theorem row_succ {n : Nat} (σ : Fin (n + 1) → Sig) (p : ∀ i, Part (σ i)) :
@@ -128,7 +190,17 @@ theorem row_succ {n : Nat} (σ : Fin (n + 1) → Sig) (p : ∀ i, Part (σ i)) :
       ((arr (Option.map (split (F := fun i => (σ i).M)))).seq
         ((p 0).par (row (fun i : Fin n => σ i.succ) (fun i => p i.succ))).lift).seq
         (arr (post (FC := fun i => (σ i).C) (FU := fun i => (σ i).U) (FV := fun i => (σ i).V))) := by
-  sorry
+  refine TraceEq.of_map (fun s => (((), (s 0, fun i => s i.succ)), ())) rfl ?_
+  intro (s : ∀ i, (p i).State) x
+  rcases x with _ | m
+  · simp only [TeaM.lift, Machine.seq, arr, Option.map, post]
+    rw [row_subs_succ σ p s, row_view_succ σ p s]
+    exact ⟨rfl, trivial⟩
+  · obtain ⟨h1, h2⟩ := row_update_succ σ p s m
+    simp only [TeaM.lift, Machine.seq, arr, Option.map, post]
+    rw [h1, h2, row_subs_succ σ p ((row σ p).update s m).1,
+      row_view_succ σ p ((row σ p).update s m).1]
+    exact ⟨rfl, rfl⟩
 
 /-- A row of one part is that part, behind a renaming: `⟨0, x⟩` is `x`. -/
 theorem row_one (σ : Fin 1 → Sig) (p : ∀ i, Part (σ i)) :

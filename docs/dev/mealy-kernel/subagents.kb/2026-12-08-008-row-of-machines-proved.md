@@ -41,6 +41,11 @@ sections below. Commit both, by path.
 
 ## Steps
 
+- [x] `row_succ`, by `TraceEq.of_map`
+- [~] `row_one`, by `TraceEq.of_map`
+- [ ] `row_congr`, by induction on `n`
+- [ ] `#print axioms` for the three; commit
+
 ## Decisions
 
 ## Open Questions
