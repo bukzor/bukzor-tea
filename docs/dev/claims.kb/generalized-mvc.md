@@ -141,6 +141,15 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     code, or at most modular, reusable code. With the number of 'kinds' of
     module minimized (ideally, zero)." Said to `python-rationalize` on
     2026-12-06.
+    - HOST_KINDS! <- HOST_GENERIC: of a brief that named "the one kind" of host
+      module: "this phrase makes me nervous. I'd rather that you/they determine
+      the natural number of module-kinds from first principles, then work to
+      minimize them. The *ideal* number is zero, although i can't imagine how
+      that could happen." And, of a reader as a second kind: "tell me: how come
+      a reader isn't a 'performer of a read' ?" The owner, to
+      `python-rationalize` on 2026-12-06. The count the spec derives is the
+      account's KINDS_DIFFER: one kind, a performer, and one property, giving
+      before it returns.
   - MACHINE_REGISTERED!: a part that holds no state is a function. What is
     registered with the runtime, by an explicit call, is a machine; an
     annotation is a later, optional layer.
@@ -228,6 +237,15 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       values, functions of state, which this ledger calls level-outputs, and
       RECONCILIATION is written in that word. The owner saying whether they keep
       the name closes it.
+    - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
+      "as a special casing workaround". Wanted is "a generic solution for this
+      and other, similar prroblems": "a declarative edge configuration", whose
+      meaning is a machine, while "the engine implements such things 'in
+      hardware' -- think oscilliscope settings pre-processing raw voltage." And
+      of a host's clock: "smells of treating time specially again. 'clock'
+      should be treated as just one of innumerable edge-sources." The owner, to
+      `python-rationalize` on 2026-12-06, sensatim but for the quotes. READINGS
+      is what was built from it.
     - READINGS+ <- LEVEL_DROPPED PURE_STEP SPEC_D4: a value that is always
       current (the time, a viewport's size, a gamepad's axes) reaches a machine
       as events, its readings, given by a subscription the machine holds. A
@@ -249,12 +267,14 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     for the world data it needs.
     - INIT_AT_STARTED+ <- INIT_READS_WORLD READINGS: how `init` asks. It gives
       only a first state, which reads nothing and causes nothing, and starting
-      is an event, `Started`. A program that needs the world to start holds a
-      subscription that gives it readings at that event, and starts from them in
-      `update`: `Sampled(Time, at=Started)` gives the time at the start
-      (`spec/README.md`, "A program"; no test holds it yet). The owner agreed on
-      2026-12-06 that starting as an event differs from the `start` beside
-      `step` that they rejected.
+      is an event, `Started`, which every host gives first. A program that needs
+      the world to start holds a subscription that gives it readings at that
+      event, and starts from them in `update`: `Sampled(Time, at=Started)` would
+      give the time at the start, which no test or trace holds yet. The owner
+      had rejected a `start` beside `step`, "I dislike the "start" idea. It
+      seems to me it can't be minimal.", and was asked on 2026-12-06 whether
+      starting as an event differs from it: "I do agree, yes." The Python's
+      ledger states it as STARTING_IS_AN_EVENT.
   - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_AT_STARTED
     VIEW_IS_LEVEL_OUTPUT: a machine's functions' signatures, each fixed by the
     kinds of its ports:
@@ -318,6 +338,12 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     (`/python/docs/dev/claims.kb/design/architecture/a-cause-only-causes.md`).
     gen_server's call and TEA's Cmd Msg tagger pair a result with its request
     for the author.
+    - INLINE_AWAIT! (todo) <- REQ_RESP: "I do want to *eventually* support a
+      fast-path for events that can be caused then "awaited inline", as it were.
+      But it seems to be causing problems to try to put it in now, so let's just
+      save it as a future improvement." The owner, to `python-rationalize` on
+      2026-12-06, of a result needed within the turn that caused it. The
+      Python's ledger holds it under the same label.
   - DATA_PORTS <- CHECK_BY_REPLAY EDGE_LEVEL SPEC_FUNCTIONS: every value on a
     port is first-order data, holding no function and no handle to one.
     Recording and replay need equality, hashing and serialization of every such
