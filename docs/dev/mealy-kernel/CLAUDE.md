@@ -54,9 +54,10 @@ If the list below no longer matches the repository, update this section first.
     2: the row (`MachineParallel`), `MachinePair` as the row of two, and a
     subscription in its place; PAR_TERM, PAR_CONGR, that a row is the pair of
     two rows, NOOP and THINNING in a place and at depth, and PAR_RUN proved.
-    Stage 3: the run as a tea machine (`running`), which the traces record.
-    `Run`, `changes` and the run of a row are checked by `decide` against the
-    Python's own outputs.
+    Stage 3: the run as a tea machine (`running`), which the traces record. A
+    parent of a row (`parent`, the Python's tentative `Parent` at `2fce49f`),
+    and its congruence proved. `Run`, `changes` and the run of a row are checked
+    by `decide` against the Python's own outputs.
 - `TeaTrace/*.lean`, `MealyTestMain.lean`
   - What: a fourth library, the only one that reads JSON: the wire, the records
     of a trace, replay, and each program under `/spec/` transcribed from the

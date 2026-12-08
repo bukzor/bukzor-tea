@@ -97,7 +97,7 @@ decline:
 - [x] [the fast layer, started anywhere](subagents.kb/2026-12-08-034-the-fast-layer-started-anywhere.md):
       the law as the spec restated it at `394500c`, under its premise that the
       source is dense
-- [ ] [a parent's congruence](subagents.kb/2026-12-08-035-a-parents-congruence.md):
+- [x] [a parent's congruence](subagents.kb/2026-12-08-035-a-parents-congruence.md):
       `Parent` (`/python/tea/derived/parent.py` at `2fce49f`, tentative there),
       defined from a row in `Tea/Parent.lean`
 - [ ] the canvas of `TeaTrace/Canvas.lean` written with `Tea.parent`, as the

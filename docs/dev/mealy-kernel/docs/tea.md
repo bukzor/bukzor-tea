@@ -78,34 +78,35 @@ Each is in the build, with no `sorry`. `lake build` passes on Lean 4.36.0, run
 2026-12-08. The axioms are what `#print axioms` reports; `propext` and
 `Quot.sound` are Lean's own, and no theorem here adds one.
 
-| Account's claim                             | Theorem                                                                                                              | File                        | Axioms                                      |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------- |
-| EQUIV                                       | `Tea.Machine.equiv_iff`                                                                                              | `Tea/Machine.lean`          | `propext`                                   |
-| RUN_CONGR                                   | `Tea.Run_congr`                                                                                                      | `Tea/RunLaws.lean`          | `propext`, `Quot.sound`                     |
-| NOOP, of `Each` and `Sampled`               | `Tea.eachOf_noop`, `sampled_noop`, `builtin_noop`                                                                    | `Tea/SubscriptionLaws.lean` | `propext`                                   |
-| FILTER, at a run of those                   | `Tea.Run_step_unheld_builtin`                                                                                        | `Tea/SubscriptionLaws.lean` | `propext`, `Quot.sound`                     |
-| THINNING, in the spec's wording             | `Tea.thins_of_keepsLatest`, `sampled_keepsLatest`                                                                    | `Tea/Thinning.lean`         | `propext`, `Quot.sound`                     |
-| RUN_CONGR, first output                     | `Tea.Machine.first_eq_of_equiv`                                                                                      | `Tea/RunLaws.lean`          | `propext`                                   |
-| RUN_TERM                                    | `Tea.Run_eq_runTerm`                                                                                                 | `Tea/RunTerm.lean`          | `propext`, `Quot.sound`                     |
-| RUN_TERM, congruence                        | `Tea.runTerm_congr`                                                                                                  | `Tea/RunTerm.lean`          | `propext`                                   |
-| FILTER                                      | `Mealy.Machine.run_filter`                                                                                           | `Mealy/Each.lean`           | `propext`                                   |
-| FILTER, at a run                            | `Tea.Run_step_unheld`                                                                                                | `Tea/RunLaws.lean`          | `propext`, `Quot.sound`                     |
-| THINNING                                    | `Tea.sampled_thins`                                                                                                  | `Tea/Thinning.lean`         | `propext`                                   |
-| THINNING, a host that keeps the latest      | `Tea.latestOnly_thins`                                                                                               | `Tea/Thinning.lean`         | `propext`                                   |
-| PAR_TERM                                    | `Tea.pair_term`                                                                                                      | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
-| PAR_CONGR                                   | `Tea.pair_congr`, `row_congr`                                                                                        | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
-| ROW_IS_TREE (the ledger's)                  | `Tea.row_succ`, `row_one`                                                                                            | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
-| VIEWS_PLACED, in the library's kinds        | `Tea.row_update_at`, `row_update_other`                                                                              | `Tea/RowLaws.lean`          | `propext`                                   |
-| VIEW_MAP, of a pair and of a row            | `click_first`; `click_at`, `click_other`                                                                             | `Checks/ViewInputs.lean`    | none; `propext`                             |
-| PAR_ASSOC, the law it follows from          | `Tea.row_append`                                                                                                     | `Tea/RowAppend.lean`        | `propext`, `Quot.sound`                     |
-| NOOP, in a place                            | `Tea.placing_step_elsewhere`, `placing_noop`, `inPlace_step_elsewhere`                                               | `Tea/PlacingLaws.lean`      | `propext`                                   |
-| THINNING, in a place                        | `Tea.run_placing`, `placing_sampled_thins`                                                                           | `Tea/PlacingLaws.lean`      | `propext`                                   |
-| NOOP and THINNING, at depth                 | `Tea.run_placing_within`                                                                                             | `Tea/PlacingLaws.lean`      | `propext`                                   |
-| `InPlace`'s congruence                      | `Tea.placing_congr`                                                                                                  | `Tea/PlacingLaws.lean`      | `propext`                                   |
-| PAR_RUN                                     | `Tea.Run_row`                                                                                                        | `Tea/RowRunLaws.lean`       | `propext`, `Quot.sound`, `Classical.choice` |
-| The spec's law 7 (HOLD_SOUND's last clause) | `Tea.sampled_fastLayer`, `fastLayer_of_noop`, `eachOf_fastLayer_differs`, `fastLayer_rest`, `fastLayer_rest_reading` | `Tea/FastLayer.lean`        | `propext`                                   |
-| `opt`, `each`                               | `Mealy.Machine.opt_congr`, `each_congr`                                                                              | `Mealy/Each.lean`           | `propext`                                   |
-| `each`                                      | `Mealy.Machine.run_each`                                                                                             | `Mealy/Each.lean`           | none                                        |
+| Account's claim                                     | Theorem                                                                                                              | File                        | Axioms                                      |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------- |
+| EQUIV                                               | `Tea.Machine.equiv_iff`                                                                                              | `Tea/Machine.lean`          | `propext`                                   |
+| RUN_CONGR                                           | `Tea.Run_congr`                                                                                                      | `Tea/RunLaws.lean`          | `propext`, `Quot.sound`                     |
+| NOOP, of `Each` and `Sampled`                       | `Tea.eachOf_noop`, `sampled_noop`, `builtin_noop`                                                                    | `Tea/SubscriptionLaws.lean` | `propext`                                   |
+| FILTER, at a run of those                           | `Tea.Run_step_unheld_builtin`                                                                                        | `Tea/SubscriptionLaws.lean` | `propext`, `Quot.sound`                     |
+| THINNING, in the spec's wording                     | `Tea.thins_of_keepsLatest`, `sampled_keepsLatest`                                                                    | `Tea/Thinning.lean`         | `propext`, `Quot.sound`                     |
+| RUN_CONGR, first output                             | `Tea.Machine.first_eq_of_equiv`                                                                                      | `Tea/RunLaws.lean`          | `propext`                                   |
+| RUN_TERM                                            | `Tea.Run_eq_runTerm`                                                                                                 | `Tea/RunTerm.lean`          | `propext`, `Quot.sound`                     |
+| RUN_TERM, congruence                                | `Tea.runTerm_congr`                                                                                                  | `Tea/RunTerm.lean`          | `propext`                                   |
+| FILTER                                              | `Mealy.Machine.run_filter`                                                                                           | `Mealy/Each.lean`           | `propext`                                   |
+| FILTER, at a run                                    | `Tea.Run_step_unheld`                                                                                                | `Tea/RunLaws.lean`          | `propext`, `Quot.sound`                     |
+| THINNING                                            | `Tea.sampled_thins`                                                                                                  | `Tea/Thinning.lean`         | `propext`                                   |
+| THINNING, a host that keeps the latest              | `Tea.latestOnly_thins`                                                                                               | `Tea/Thinning.lean`         | `propext`                                   |
+| PAR_TERM                                            | `Tea.pair_term`                                                                                                      | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
+| PAR_CONGR                                           | `Tea.pair_congr`, `row_congr`                                                                                        | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
+| ROW_IS_TREE (the ledger's)                          | `Tea.row_succ`, `row_one`                                                                                            | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
+| VIEWS_PLACED, in the library's kinds                | `Tea.row_update_at`, `row_update_other`                                                                              | `Tea/RowLaws.lean`          | `propext`                                   |
+| VIEW_MAP, of a pair and of a row                    | `click_first`; `click_at`, `click_other`                                                                             | `Checks/ViewInputs.lean`    | none; `propext`                             |
+| PAR_ASSOC, the law it follows from                  | `Tea.row_append`                                                                                                     | `Tea/RowAppend.lean`        | `propext`, `Quot.sound`                     |
+| NOOP, in a place                                    | `Tea.placing_step_elsewhere`, `placing_noop`, `inPlace_step_elsewhere`                                               | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| THINNING, in a place                                | `Tea.run_placing`, `placing_sampled_thins`                                                                           | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| NOOP and THINNING, at depth                         | `Tea.run_placing_within`                                                                                             | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| `InPlace`'s congruence                              | `Tea.placing_congr`                                                                                                  | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| PAR_RUN                                             | `Tea.Run_row`                                                                                                        | `Tea/RowRunLaws.lean`       | `propext`, `Quot.sound`, `Classical.choice` |
+| The spec's law 7 (HOLD_SOUND's last clause)         | `Tea.sampled_fastLayer`, `fastLayer_of_noop`, `eachOf_fastLayer_differs`, `fastLayer_rest`, `fastLayer_rest_reading` | `Tea/FastLayer.lean`        | `propext`                                   |
+| A `Parent` keeps the law (the spec's "Composition") | `Tea.parent_congr`                                                                                                   | `Tea/Parent.lean`           | `propext`                                   |
+| `opt`, `each`                                       | `Mealy.Machine.opt_congr`, `each_congr`                                                                              | `Mealy/Each.lean`           | `propext`                                   |
+| `each`                                              | `Mealy.Machine.run_each`                                                                                             | `Mealy/Each.lean`           | none                                        |
 
 ### EQUIV: the spec's two clauses say `≈`
 
@@ -260,6 +261,19 @@ It is the statement of the Python's test
 every stream of events. The account states it for a pair (`un First`,
 `un Second`); a pair is the row of two. Its proof is the one here that uses
 `Classical.choice`.
+
+### A parent of a row keeps the law
+
+`Tea.parent`, `Tea.parent_congr`, `Tea/Parent.lean`.
+`parent parts holds handed shows` is `/python/tea/derived/parent.py`'s
+`Parent(parts, holds=, handed=, shows=)`, tentative there: the Python's
+`Own | PartMessage` is the sum `Own ⊕ PM`.
+
+> Parents of rows that no messages tell apart are not told apart: a parent reads
+> of its parts only what their four functions give.
+
+It was false of the `Parent` of `bf40c3c`, whose `holds` was given the row's
+state; the Python mended it at `2fce49f`, on that finding.
 
 ### Law 7: the fast layer gives what the definition gives
 
