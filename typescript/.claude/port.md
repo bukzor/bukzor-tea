@@ -50,7 +50,14 @@ Stage 1, the core and the record, checked by replay:
 - [ ] [004](port.kb/2026-12-08-004-every-trace-replayed.md): `pnpm test`
       replays every trace under `spec/*/traces/`; the README. After 002, 003.
 
-Stage 2, the browser's host, and stage 3, the page, are briefed when stage 1
-is in.
+Stage 2, the browser's host:
+
+- [ ] [005](port.kb/2026-12-08-005-the-pump-and-the-host.md): `src/tea/host/`,
+      the pump and the host, from the Python's `tea/host/`. Beside 004.
+- [ ] [006](port.kb/2026-12-08-006-the-browsers-world.md): the browser's
+      world as the host's modules; which keys have a command is the program's
+      bindings, read as data. After 005.
+
+Stage 3, the page, is briefed when stage 2 is in.
 
 [brief]: ../../docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md
