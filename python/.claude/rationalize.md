@@ -63,6 +63,8 @@ worth a unit.
 - [x] [070](rationalize.kb/2026-12-08-070-equal-tells-true-from-one.md): the
       run's equality tells `True` from `1` and admits a float, on the owner's
       ruling that a program may carry one.
+- [ ] [071](rationalize.kb/2026-12-08-071-a-parent-landed.md): `tea.Parent`
+      landed as tentative, on the owner's word, with the canvas written by it.
 
 ## Acceptance criteria
 
