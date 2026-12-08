@@ -121,19 +121,19 @@ claim was checked by, and when, is in its `certified` note.
     `run(command)`, whose body is a todo. Nothing carries the command to the
     pure `update` and `view` that `./app` exports, and nothing carries their
     result to the frame loop that draws the shader.
-    - CANVAS_ACCEPTED! <- ACCEPTANCE KEYBOARD_PROBLEM: a program written the
-      way the Python's canvas is written solves what `keys.ts` leaves undone.
-      The owner, 2026-12-08, asked that after their first look at the
-      TypeScript's page: "yes". Of the page: "the functionality seems lovely,
-      and the ui/ux of the library seems good." Their milestone 0.4 holds off a
-      generic app abstraction until a third use; asked whether it stands
-      against this: "yes but i overrode it, my fault, my prerogative". Asked
-      whether a key-down should carry what their `KeyInput` picks: "meh, don't
-      care much. does't matter for now. It'sw Good Enough if it *can* carry
-      repeat/altgr". So a key-down stays `key` alone. (Asked and written down
-      by the session `unruled-aide`, `acb9a2a`.) Of the rest that ACCEPTANCE
-      asks: the Lean stands (TEA_REWRITTEN), counter-plus-HTTP is built in the
-      Python (TEA_ALT_SIZED), and the TypeScript's page is built (V0_BUILT):
+    - CANVAS_ACCEPTED! <- ACCEPTANCE KEYBOARD_PROBLEM: a program written the way
+      the Python's canvas is written solves what `keys.ts` leaves undone. The
+      owner, 2026-12-08, asked that after their first look at the TypeScript's
+      page: "yes". Of the page: "the functionality seems lovely, and the ui/ux
+      of the library seems good." Their milestone 0.4 holds off a generic app
+      abstraction until a third use; asked whether it stands against this: "yes
+      but i overrode it, my fault, my prerogative". Asked whether a key-down
+      should carry what their `KeyInput` picks: "meh, don't care much. does't
+      matter for now. It'sw Good Enough if it *can* carry repeat/altgr". So a
+      key-down stays `key` alone. (Asked and written down by the session
+      `unruled-aide`, `acb9a2a`.) Of the rest that ACCEPTANCE asks: the Lean
+      stands (TEA_REWRITTEN), counter-plus-HTTP is built in the Python
+      (TEA_ALT_SIZED), and the TypeScript's page is built (V0_BUILT):
       `/typescript/page/README.md`.
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
@@ -249,12 +249,12 @@ claim was checked by, and when, is in its `certified` note.
       `tea/core/run.py` and `tea/host/pump.py`; `samples` alone in
       `tea/core/machine.py`; `samples` and the refusal's words in
       `tea/host/hosting.py`; 2026-12-08)
-    - LEVEL_OUTPUT_NAME! (todo) <- LEVEL_DROPPED: the word goes for outputs
-      too, and "edge" with it. The owner, 2026-12-08, asked whether this ledger
-      keeps "level" for a view and the subscriptions: "we should remove the
-      obsolete terminology: level (and its converse: edge)" (`acb9a2a`). The
-      Python, the spec and the account already say neither. This ledger says
-      them in some 120 lines, and the bridge plan's unit 027 restates those.
+    - LEVEL_OUTPUT_NAME! (todo) <- LEVEL_DROPPED: the word goes for outputs too,
+      and "edge" with it. The owner, 2026-12-08, asked whether this ledger keeps
+      "level" for a view and the subscriptions: "we should remove the obsolete
+      terminology: level (and its converse: edge)" (`acb9a2a`). The Python, the
+      spec and the account already say neither. This ledger says them in some
+      120 lines, and the bridge plan's unit 027 restates those.
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
       and other, similar prroblems": "a declarative edge configuration",
@@ -462,8 +462,8 @@ claim was checked by, and when, is in its `certified` note.
           view in its place, and one rule places what follows a view and what
           follows a cause alike. Chosen by the Python's session over marking
           each input for the row to map, as Elm's `Html.map` does: the choice
-          and its reasons are the Python's ledger's claim of the same label.
-          The law is the account's VIEW_MAP, and this way of keeping it the
+          and its reasons are the Python's ledger's claim of the same label. The
+          law is the account's VIEW_MAP, and this way of keeping it the
           account's claim of the same label.
           - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: whoever shows a
             placed view gives what it names through the `give` handed with it,
@@ -790,8 +790,8 @@ claim was checked by, and when, is in its `certified` note.
     - WHOLE_NUMBERS! <- FLOAT_REPLAY: whole numbers only is fine for the formal
       side, meaning replay-traces and conformance.
     - PROGRAM_FRACTIONS! <- WHOLE_NUMBERS: an end-user's program may carry a
-      float, and a ratio of whole numbers. The owner, 2026-12-08 (`acb9a2a`),
-      on a float: "may carry a float? yes. is it wise? no. for reproducibility,
+      float, and a ratio of whole numbers. The owner, 2026-12-08 (`acb9a2a`), on
+      a float: "may carry a float? yes. is it wise? no. for reproducibility,
       comparability, recommend rounding to a precision lower than the actual
       support." On a ratio: "may carry a ratio? obviously yes. this was in fact
       never in question. no there's no "MUST reduce" policy -- unreduced ratios
@@ -805,8 +805,8 @@ claim was checked by, and when, is in its `certified` note.
       - FLOAT_IN_TRACE? <- PROGRAM_FRACTIONS WHOLE_NUMBERS: may a trace hold a
         float? WHOLE_NUMBERS says no, and then a run that carries one can be
         neither traced nor replayed, rounded or not, since a rounded float is
-        still a float. The owner's "for reproducibility, comparability" reads
-        as if a rounded one could be replayed and compared. Asked of them by
+        still a float. The owner's "for reproducibility, comparability" reads as
+        if a rounded one could be replayed and compared. Asked of them by
         `unruled-aide`; their saying which closes it.
     - TRACE_SIZE <- REPLAY_TRACE READINGS: a trace of a run records each event
       the run takes, and a host gives a reading of a dense source only just
@@ -1096,10 +1096,10 @@ claim was checked by, and when, is in its `certified` note.
     - For SPECCED: built. `spec/README.md`, and seven traces of four examples,
       written by the Python.
     - For PORTABLE: a Python binding with its pump and host; a TypeScript
-      binding with its pump, a browser's host and the canvas's page (the
-      bridge plan's unit 024); and the kernel's `TeaTrace`. The TypeScript and
-      the kernel each replay the seven traces. Unbuilt: a C pump; and a group
-      of either kind whose members are wired to each other (ROW_IS_LOCKSTEP).
+      binding with its pump, a browser's host and the canvas's page (the bridge
+      plan's unit 024); and the kernel's `TeaTrace`. The TypeScript and the
+      kernel each replay the seven traces. Unbuilt: a C pump; and a group of
+      either kind whose members are wired to each other (ROW_IS_LOCKSTEP).
     - For FORMAL: the laws that the account marks proved hold in the kernel's
       `Tea/` for every program (TEA_PROGRAM). Unbuilt: a machine checked with
       Hypothesis or TLA+.
@@ -1194,10 +1194,10 @@ claim was checked by, and when, is in its `certified` note.
     nothing on `stop`, and its one cost is that a user of the resource reaches
     it by name only.
 - LAYERING_IMPORT: how code is cut into layers is a policy apart from this
-  design, which the owner makes with the session `python-layering`. It is
-  stated in `/layering/policy.md`, and lowered into Python in
+  design, which the owner makes with the session `python-layering`. It is stated
+  in `/layering/policy.md`, and lowered into Python in
   `/layering/python-claims.md`. The lines signed `!` there are the owner's
   rulings, of 2026-12-08, and this ledger states none of them again; read a
-  claim there before relying on it. None is applied to `/python/tea` yet:
-  that waits for the sprint's probe, and the owner's ruling on it
+  claim there before relying on it. None is applied to `/python/tea` yet: that
+  waits for the sprint's probe, and the owner's ruling on it
   (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`).
