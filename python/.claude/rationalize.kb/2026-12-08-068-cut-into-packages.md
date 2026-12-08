@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -89,8 +89,44 @@ the two claim files named above, by path.
 
 ## Steps
 
+- [x] `Started` to its own module; the core's tests off the monitor and host
+- [x] `git mv` into `tea/core/`, `tea/record/`, `tea/host/`; test support cut by layer
+- [x] Facades and edges; `layering.py` and its test; the docs, claims and todo
+
 ## Decisions
+
+Each [!DRAFT] agent-authored 2026-12-08, vetoable.
+
+1. Where the guess was wrong. `clock` and `Started` are the core's: the host names neither, and the core's tests, its fixtures and every trace hold both. `browser.py` is in no layer: it names nothing, nothing in `tea/` names it, and programs import it (the README's exception). The record's code needs only `machine`, but its tests need the core, so `record: core`. The host's tests watch a program across a failure with the monitor, which no state-kept wrapper can, so `host: record`. Test support spanned all three and is cut by layer.
+2. Skip edges allowed, each declared (`host/core.py` beside `host: record: core`), against the owner's lean "none": without them the record's facade would carry the core's names to the host, a line that reads false; a declared skip is the transitive relation made explicit. The public `tea.py` draws from each layer it needs, as the policy says it may.
+3. An edge re-exports just the names its layer uses, `X as X`: no new type and no alias, as no value crosses with an invariant the other side's type lacks.
+4. A facade exports by name what is named outside it; whole, its test support (`fixtures`, `testing`) and the core's `loop` and `par`, which `wire.vocabulary` reads by module: the core's facade cannot stand in, as it names `Running`, as the canvas does.
+5. Hosts, tests and tools outside `tea/` name a layer's facade directly: the owner's 026 keeps them out of `tea.py`.
+6. Tests changed only in how they watch: `run_test.Keeping` for a monitor; `par_test` steps the run itself; a row's unperformed cause moved to `test_host_refused.py`. `host.py` is `hosting.py`, as `host/host.py` is the facade.
 
 ## Open Questions
 
+What the policy did not answer for this tree, for its authors:
+
+- An edge submodule and a nested universe of one name collide: `tea/core.py` beside `tea/core/`. So `tea.py` imports its layers directly.
+- Tests: the core's fixtures reach the host's tests through `host/core.py`, so the host's own code loads them. A test-only edge is unexpressed.
+- A universe of two audiences (programs; hosts and tests) has one facade by rule; here `tea.py` serves one and the layer facades the other.
+- The meaning axis: `Each`, `Sampled`, `Placing` and `Performer` tell a program's events apart by `isinstance` on `object`, the policy's "breach", by the owner's design of subscriptions. Not changed: behaviour.
+- Capabilities: the monitor's `ContextVar` is an effectful library part below the root, the sink handed in by `monitoring`. Not changed, and not checked.
+
 ## Final report
+
+Checks: basedpyright 0, ruff clean, pytest 133 passed (125 + 8 of the layering); `traces.py` leaves `spec/` unchanged; no wire change. Each layer's tests pass with the layers above unimportable (a meta-path blocker, `trash/068/below.py`): core 41, record 14, host 24; the host's fail with the record blocked. The check failed on `from ..record.record import Monitor` added to `tea/core/run.py`, and passed once it was removed. Scorer (`measure/out/main.js score`, read only): 85 parts, total 474, before and after.
+
+The layering (`uv run python layering.py`):
+
+    tea: tea/core tea/record
+    tea/core:
+    tea/host: tea/core tea/record
+    tea/record: tea/core
+
+Old to new: `tea/{machine,loop,run,changes,par,sampling,clock,fixtures}.py` and the new `started.py` to `tea/core/`; `tea/{monitor,trace,wire}.py` to `tea/record/`; `tea/pump.py` to `tea/host/`; `tea/host.py` to `tea/host/hosting.py`; `testing.py` to `tea/host/`, less `gives` (`tea/core/testing.py`) and `records` (`tea/record/testing.py`); the doubler to `tea/host/fixtures.py`. Tests follow. New: the facades, the edges, `layering.py`.
+
+Hosts, counter-and-book's (`traces.py`) and canvas's (`canvas_test.py`): `from tea.host import NOBODY, Host, Performer`, `from tea.run import Running`, `from tea.testing import World, run, play` became `from tea.host.host import ...`, `from tea.core.core import Running`, `from tea.host.testing import ...`. Programs unchanged.
+
+Owed elsewhere (on the formalization todo): the ledger's and kernel docs' `python/tea/<module>.py` paths.
