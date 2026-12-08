@@ -68,6 +68,12 @@ PROGRAM_FRACTIONS; this file's sections below; scratch in
 
 ## Steps
 
+- [x] Read: 070's record, `key`, the spec's changed sentences; the scripts and
+      the check moved to `trash/bridge-028/` and run at `8329ddb`
+- [~] The account restated: the equality's claims, each `S:`, the head
+- [ ] The ledger's head note and PROGRAM_FRACTIONS, a commit apart
+- [ ] The checks; the report
+
 ## Decisions
 
 ## Open Questions
