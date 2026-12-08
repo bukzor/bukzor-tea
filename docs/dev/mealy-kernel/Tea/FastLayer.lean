@@ -146,19 +146,41 @@ def lastRead (D : E → Bool) : Option E → List E → Option E
 theorem readFrom_append (D : E → Bool) (latest : Option E) (pre rest : List E) :
     readFrom D latest (pre ++ rest) =
       readFrom D latest pre ++ readFrom D (lastRead D latest pre) rest := by
-  sorry
+  induction pre generalizing latest with
+  | nil => rfl
+  | cons e pre ih =>
+    cases hD : D e <;> simp [readFrom, lastRead, hD, ih]
+
+/-- What follows a stream in which each event not of `D` comes just after one
+    of `D` is, from some point, such a stream. -/
+theorem denseAfter_append {D : E → Bool} {after : Bool} {pre rest : List E}
+    (h : denseAfter D after (pre ++ rest) = true) :
+    ∃ after', denseAfter D after' rest = true := by
+  induction pre generalizing after with
+  | nil => exact ⟨after, h⟩
+  | cons e pre ih =>
+    simp only [List.cons_append, denseAfter, Bool.and_eq_true] at h
+    exact ih h.2
 
 /-- The rest of a dense source's stream, after an event not of `D`, is a
     dense source's stream. -/
 theorem Dense.rest {D : E → Bool} {pre rest : List E} {e : E}
     (h : Dense D (pre ++ e :: rest)) (he : D e = false) : Dense D rest := by
-  sorry
+  obtain ⟨after, h⟩ := denseAfter_append h
+  simp only [denseAfter, he, Bool.and_eq_true] at h
+  exact h.2
 
 /-- Of a dense source's stream a host gives the same whatever it read before:
     it repeats no reading. -/
 theorem readFrom_of_dense (D : E → Bool) (latest : Option E) {xs : List E}
     (h : Dense D xs) : readFrom D latest xs = fastLayer D xs := by
-  sorry
+  cases xs with
+  | nil => rfl
+  | cons e es =>
+    have hD : D e = true := by
+      simp only [Dense, denseAfter, Bool.or_false, Bool.and_eq_true] at h
+      exact h.1
+    simp [fastLayer, readFrom, hD]
 
 /-- **Law 7, started anywhere.** Of the stream of a dense source `D`,
     `Sampled(D, at=X)` started at its first state just after the same event of
@@ -168,6 +190,7 @@ theorem sampled_fastLayer_rest (D X : E → Bool) {pre rest : List E} {e : E}
     (h : Dense D (pre ++ e :: rest)) (he : D e = false) :
     ((sampled D X).run (readFrom D (lastRead D none (pre ++ [e])) rest)).flatten =
       ((sampled D X).run rest).flatten := by
-  sorry
+  rw [readFrom_of_dense D _ (h.rest he)]
+  exact sampled_fastLayer D X rest
 
 end Tea

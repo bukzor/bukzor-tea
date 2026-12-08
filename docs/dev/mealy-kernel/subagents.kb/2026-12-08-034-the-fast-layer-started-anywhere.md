@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -40,8 +40,39 @@ beside them; `/trash/034k/`; this file's sections below.
 
 ## Steps
 
+- [x] 1. Try to break both: `/trash/034k/Break.lean`, 12 dense streams over
+      `Nat` (`D e := e < 3`, `X e := e % 2 == 0`), every start after an event
+      not of `D` (21), and `readFrom_of_dense` from `none` and each reading. All
+      12 are `Dense` and both hold, by `decide`.
+- [x] 2. Prove the four, with one helper, `denseAfter_append`.
+- [x] 3. Whether `sampled_fastLayer_rest` reads as the spec's sentence: Final
+      report.
+
 ## Decisions
+
+- `sampled_fastLayer_rest` is `readFrom_of_dense` on `Dense.rest`, then
+  `sampled_fastLayer` at `rest`; it does not use `readFrom_append`, which is
+  what says its left side is the rest of the host's stream.
 
 ## Open Questions
 
 ## Final report
+
+- Proved, no `sorry`, in `Tea/FastLayer.lean`: `readFrom_append`, `Dense.rest`,
+  `readFrom_of_dense`, `sampled_fastLayer_rest`; helper `denseAfter_append`.
+  Statements and definitions unchanged.
+- `lake build` passes with no warning or `sorry`; `lake test` exits 0, every law
+  agreeing and every trace replaying. Lean 4.36.0, 2026-12-08.
+- `#print axioms` (`/trash/034k/Axioms.lean`): all five `[propext]`.
+- `../claims.md`, TEA_PROGRAM: `sampled_fastLayer_rest` added.
+- Step 3: the statement is true but reads as the spec's sentence only with
+  `readFrom_append` in hand: its left side,
+  `readFrom D (lastRead D none (pre ++ [e])) rest`, is "the rest of the stream
+  the host gives" only by that lemma, which the statement does not cite. A
+  plainer statement is to be had, about the host and not about `Sampled`:
+  `Dense D (pre ++ e :: rest) → D e = false → fastLayer D (pre ++ e :: rest) = fastLayer D (pre ++ [e]) ++ fastLayer D rest`
+  ("of a dense source's stream, the host's stream after an event not of `D` is
+  the host's stream of the rest"). It follows from `readFrom_append` and
+  `readFrom_of_dense`, and with it the started-anywhere law of any machine is
+  the at-the-heads law at `rest`: `sampled_fastLayer` and `fastLayer_of_noop`
+  alike, with no theorem per machine. Proposed, not made.
