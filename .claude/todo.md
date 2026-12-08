@@ -84,9 +84,10 @@ list says what is owed; the detail is at each site it points to.
       Verified: 160 passed.
   - [~] The account follows: unit 002 of
         `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`.
-  - [ ] The ports follow: `typescript-port`'s `parent.ts`; `mealy-kernel`
-        states a `Parent` and proves its congruence, and the account then
-        cites it.
+  - [x] The TypeScript follows (`96fd01a`, verified: 70 tests; its
+        checker refuses a `holds` that is a function).
+  - [ ] `mealy-kernel` states a `Parent` and proves its congruence, and the
+        account then cites it.
 - [x] The bridge plan's unit files and schema are removed; they are in git
       at `006367e`. The kernel's docs cite them by that kind of pin.
 
