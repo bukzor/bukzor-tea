@@ -66,3 +66,12 @@ Suggested "other docs":
 2. docs/background.md: the theory, written as reference.
 3. docs/laws.md: a catalog
 4. docs/tooling.md: the tool landscape and dominance ranking.
+
+---
+
+{{2026-12-08, to the session `python-rationalize`, of the principles ledger it
+had just written for the Python, `/python/docs/dev/claims.kb/design.md`. It
+elicited `docs/principles.md` and working rules 10 to 13.}}
+
+I want you to carry (the carriable parts) to the lean4 design process. please
+ask boss for license to those files, then review/amend them
