@@ -14,6 +14,7 @@ import Tea.ChangesExamples
 import Tea.SubscriptionLaws
 import Tea.Row
 import Tea.RowLaws
+import Tea.RowAppend
 import Tea.PlacingLaws
 import Tea.RowRunLaws
 import Tea.RowExamples

@@ -151,8 +151,10 @@ so a claim that goes stale here misleads its readers there.
   of `n + 1` parts is the pair of its first part and the row of the rest, and a
   row of one is its part, each behind a pure renaming of places (`row_succ`,
   `row_one`); so a part of a row may be replaced by an equivalent one
-  (`row_congr`) (`Tea/RowLaws.lean`). Not built: the programs under `/spec/`,
-  the wire, and replay of a trace (`tea-port.md`, stages 2 and 3). The library
-  of 2026-12-04 was removed (D-019); commit `6751a4c` holds it last --
+  (`row_congr`) (`Tea/RowLaws.lean`). A row of `n + m` parts is the pair of the
+  row of its first `n` and the row of its last `m`, behind a pure renaming of
+  places (`row_append`, `Tea/RowAppend.lean`). Not built: the programs under
+  `/spec/`, the wire, and replay of a trace (`tea-port.md`, stages 2 and 3). The
+  library of 2026-12-04 was removed (D-019); commit `6751a4c` holds it last --
   certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass, no
   `sorry`; `#print axioms`: each theorem named at most `propext`, `Quot.sound`)
