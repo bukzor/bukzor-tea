@@ -3,7 +3,8 @@
 > [!DRAFT] agent-authored 2026-12-08 by the session `python-layering`, at the
 > owner's request for an examination, "just for proof of existence". Findings,
 > not policy: which mechanism the policy uses, if any, is unruled
-> ([the claims][claims], BUILTINS and BUILTINS_RUNTIME).
+> ([the claims][claims], BUILTINS and BUILTINS_RUNTIME). The same done for
+> imports, per layer: [holding a layer to the policy][strict].
 
 A layer performs no effect, yet `open`, `print`, `input`, `eval`, `exec`,
 `breakpoint` and `compile` need no import, so declaring dependencies doesn't
@@ -82,6 +83,7 @@ the source root for typing, inside the import package for the hook's test. A
 real design picks one marker.
 
 [claims]: policy-claims.md
+[strict]: python-strict.md
 [check]: python-builtins.d/check.sh
 [hook]: python-builtins.d/runtime-hook/
 [dist]: python-builtins.d/per-distribution/
