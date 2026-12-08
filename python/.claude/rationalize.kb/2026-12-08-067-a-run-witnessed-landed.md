@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -67,8 +67,64 @@ sentence changed, old beside new.
 
 ## Steps
 
+Read at `aabeb8b`. W's `run`, `pump`, `host`, `loop` taken whole (unchanged
+since `14428e1`), the rest ported by hand. Checks pass: 120, 122, 125 tests.
+
+- [x] The wire: a name in no place read in its parts' vocabularies
+- [x] `Running`, the host and pump handed it; the traces regenerated
+- [x] `HeldAgain`'s trace, and `run_trace_test.py` (each fault seen red)
+- [x] The spec; the README, criterion 5, the two claims, the todo item
+
 ## Decisions
+
+- Item 1, built: a name the top vocabulary lacks is read as the one class
+  its places' vocabularies read it as, at any depth (`wire.known_as`); two
+  classes are refused, naming both modules. Plainer than the limit: the
+  limit made a caller merge parts' event classes into the top by hand
+  (062's `EVENTS`), where a dict merge refuses nothing.
+- Item 2: the canvas cannot catch it. Its one stateful subscription samples
+  the time, read before every event, so a stale latest is replaced before
+  any frame (checked: the not-reset run replays both canvas traces clean).
+  So the fixture `HeldAgain` (`tea/fixtures.py`) gets `spec/held-again/`.
+- `Running.init` and the pump each call `subscriptions`, so a program's
+  monitor records `Held` twice at the start: library and traces are one
+  commit, and the row law in `ask_test.py` monitors programs (48 -> 49).
+- Kept 062's form: `begin(program)` for tests, the pump building its first
+  output inline. A `begin` of the run machine loses the message type the
+  row tests read (`Output[object, ...]`).
 
 ## Open Questions
 
+- The run machine's type is written three times (host, pump, testing); an
+  alias would read better. Not added unasked.
+
 ## Final report
+
+Scorer (`measure/`, its TypeScript, built in `trash/067/measure`):
+432 -> 474 (+42): `Running` 21, `Pump.__init__` 29 -> 35 (heaviest),
+`wire.kinds`/`known_as` 10, `decode` -1, `refuse_unless_values` 3,
+`Host.__init__` +2, `Pump.take` +1.
+
+Trace lines: asked-twice 18 -> 13, two-side-by-side 33 -> 17,
+run-pause-step 24 -> 21, key-and-frame-together 18 -> 19,
+clicked-up-up-down 18 -> 13; new `held-again/traces/a-tick-then-held-again`
+17. The wire: an `Updated`'s message is an event, its `caused` `Output`s.
+
+Spec, old -> new:
+- host: "a pump and modules, and knows no program" -> "a pump of a run and
+  modules ... handed the run as a tea machine ... whoever makes the host
+  places the monitor".
+- pump: "holds a run" -> "holds a run as a tea machine"; `Running` defined.
+- traces: "the records of a program's monitor" -> "of a monitor of a
+  program's run"; "`Updated`, then `Held` and `Showed` at the next state" ->
+  "one `Updated` per event: the event and each call's `Output`"; new: what a
+  binding implements (run, wire, replay), and "A binding's host and pump are
+  not yet checked against anything: no trace records what a pump performs,
+  or in what order."
+- wire: "What is in no place ... is not told apart" -> read in the one
+  part's vocabulary that holds it, two refused.
+- failure: a run's trace "ends at the last event the run kept".
+
+Deviation: four commits, not three (the wire first; library and traces
+together). Side effect: `measure/` lost its Python project mid-unit, and one
+`uv run` there rebuilt `/home/bukzor/repo/github.com/bukzor.sandbox/.venv`.
