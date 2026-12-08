@@ -91,7 +91,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       its list to the coordinator that day. The one pass is made from
       `/docs/dev/formalization.md`, which reconciles two accounts of the
       design written blind, one from the code and one from the owner's
-      words, the spec and the kernel.
+      words, the spec and the kernel. Reconciled on 2026-12-08: of the 155
+      claims of the two, 77 both make, 18 both make and differ on, and the
+      rest are sorted in the bridge plan's unit 020. Where this ledger
+      and that account both state a law, the account is current until the
+      pass.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and

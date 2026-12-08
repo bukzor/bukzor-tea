@@ -20,8 +20,11 @@ list says what is owed; the detail is at each site it points to.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
-    - [~] The formal account, `docs/dev/formalization.md`: two accounts
-          written blind (units 018, 019), then reconciled.
+    - [x] The formal account, `docs/dev/formalization.md`: two accounts
+          written blind, reconciled 2026-12-08 (units 018 to 020).
+    - [~] What the account found for the Python: its NOT_SIMPLE (eight),
+          UNDETERMINED (six), OWNER (three, WITNESS first) and unit 020's
+          Final report. With `python-rationalize`, whose choices they are.
     - [~] The owner's rulings of 2026-12-08 (the ledger's
           PAIR_AND_PARALLEL): `Par` becomes `MachinePair`, and a
           `MachineParallel` of N parts is planned, with places as indexes
@@ -34,9 +37,11 @@ list says what is owed; the detail is at each site it points to.
           rulings in the Python plan filed. A design claim that
           `docs/dev/formalization.md` or the Python's own ledger
           (`python/docs/dev/claims.kb/design.md`) now states is cut to a
-          pointer, so each fact keeps one home.
-    - [ ] The Lean, by the kernel session. `lake test` is reported failing
-          since the traces changed.
+          pointer, so each fact keeps one home. Unit 020 names where the
+          ledger and the account differ in labels (its Final report). After
+          the Python has landed PAIR_AND_PARALLEL.
+    - [~] The Lean, by the kernel session, as a plan of its own in three
+          stages (unit 023). `lake test` fails since the traces changed.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
           since the traces changed.
 - [x] Build counter-plus-HTTP, with the size comparison against Elm's

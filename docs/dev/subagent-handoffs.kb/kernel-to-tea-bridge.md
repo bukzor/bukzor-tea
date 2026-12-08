@@ -102,10 +102,13 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       place as a type is not affordable in Python; the place held beside the
       event retires three of nine premises, and four are the price of
       composing in Python at all (the ledger's PYTHON_PRICE).
-- [ ] The formal account of the Python as it stands, by two agents in
+- [x] The formal account of the Python as it stands, by two agents in
       differing roles (below), at once and blind to each other:
       [from the code][w9c] and [from the intent][w9i]. Then a third
-      [reconciles them][w9r] into `../formalization.md`.
+      [reconciles them][w9r] into `../formalization.md`. Done 2026-12-08: of
+      155 claims, 77 both accounts make and 18 they make differently; the
+      account lists eight things that are not simple, six that are
+      undetermined, and three where the spec departs from the owner's words.
 - [ ] The owner's rulings of 2026-12-08 (the ledger's PAIR_AND_PARALLEL):
       `Par` becomes `MachinePair`, and a `MachineParallel` of N parts is
       planned. [Is a row of machines a tree of pairs][w9p], asked of the
@@ -113,9 +116,14 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       checker can still say of a row. The kernel session has answered: yes,
       behind a renaming of places, and indexes state it more simply
       (ROW_IS_TREE). Nothing is ported until it lands.
-- [ ] Then, each from that account: the
-      ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
-      TypeScript binding and its page.
+- [ ] [`Tea/` follows the Python][w9t], by the kernel session, as a plan of
+      its own in three stages: what does not turn on places, now; the pair
+      and the row, once the Python has them; then the traces replayed.
+- [ ] The TypeScript binding and its page, from the commit at which the
+      Python's session has landed PAIR_AND_PARALLEL and made its choices on
+      the account's NOT_SIMPLE, UNDETERMINED and WITNESS.
+- [ ] The ledger's one pass (LEDGER_FOLLOWS), after the same commit, so
+      that it is made once and in the names the Python then has.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
       Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's
       session as a unit of its own plan, 2026-12-07. It found that an input a
@@ -184,3 +192,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9r]: kernel-to-tea-bridge.kb/2026-12-07-020-the-two-accounts-reconciled.md
 [w9v]: kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md
 [w9p]: kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md
+[w9t]: kernel-to-tea-bridge.kb/2026-12-08-023-tea-follows-the-python.md
