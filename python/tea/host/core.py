@@ -6,6 +6,7 @@ from ..core.core import Each as Each
 from ..core.core import Event as Event
 from ..core.core import Give as Give
 from ..core.core import Hold as Hold
+from ..core.core import InPlace as InPlace
 from ..core.core import Instant as Instant
 from ..core.core import Machine as Machine
 from ..core.core import MachinePair as MachinePair

@@ -21,7 +21,9 @@ from .core import (
     Placed,
     Run,
     Show,
+    Source,
     Started,
+    Subscription,
     refuse_unless_class_of_events,
 )
 from .pump import Pump
@@ -191,7 +193,9 @@ class Host[State, Message, View, Caused]:
     program causes; and the world's, `world`, of what the pump causes, `Hold`
     and `Show`. Each is handed only its own, so the world's never takes a
     program's cause for the pump's. It asks the world's sync modules of `Read`
-    before every event. It knows no program.
+    before every event, and leaves out every other event of a source it reads:
+    so it refuses a subscription that could tell, as it is held. It knows no
+    program.
 
     The checker refuses a host whose program's performer does not perform each
     class its program causes, or whose world's does not perform `Hold` and
@@ -219,8 +223,9 @@ class Host[State, Message, View, Caused]:
         world: PerformsAndReads[Hold | Show[View]],
     ):
         self.performer, self.world = performer, world
+        self.dense: set[Source] = set()
         self.pump: Pump[State, Message, View, Caused] = Pump(
-            running, self.perform, self.change
+            running, self.perform, self.change, self.refuse_unserved
         )
         self.give(Started())
 
@@ -229,6 +234,24 @@ class Host[State, Message, View, Caused]:
         class it is of, in order. Each gives what follows to the host.
         """
         self.performer.perform(caused, self.give)
+
+    def refuse_unserved(self, subscriptions: Sequence[Subscription[object]]) -> None:
+        """Refuse each of `subscriptions` that names a dense source, one whose
+        readings the host has read, and does not sample it: it could tell that
+        the host leaves out every event of the source but those it reads, and
+        what it gave would turn on events nobody holds. A host with no dense
+        source refuses nothing.
+        """
+        for subscription in subscriptions:
+            for dense in self.dense:
+                names = any(issubclass(dense, s) for s in subscription.sources)
+                samples = any(issubclass(dense, s) for s in subscription.samples)
+                assert samples or not names, (
+                    f"{subscription!r} is refused: it would be given every event "
+                    f"of `{dense.__name__}`, a dense source, which this host "
+                    "reads only just before each other event; sample it, "
+                    f"`Sampled({dense.__name__}, at=...)`"
+                )
 
     def change(self, change: Hold | Show[View]) -> None:
         """Perform what the pump caused by each of the world's modules of a class
@@ -252,7 +275,7 @@ class Host[State, Message, View, Caused]:
 
     def read(self) -> Sequence[Event]:
         """Ask the world's sync modules of `Read`: what they return, each a
-        reading in no place.
+        reading in no place, of a source that is then dense.
         """
         readings = self.world.ask(Read())
         assert not any(isinstance(r, Placed) for r in readings), (
@@ -260,4 +283,5 @@ class Host[State, Message, View, Caused]:
             "reads in no place, as a reading in a place is never thinned, so "
             "its host could not leave it out"
         )
+        self.dense.update(type(reading) for reading in readings)
         return readings

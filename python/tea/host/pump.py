@@ -3,10 +3,20 @@ it. Its numbered comments are that section's rules, by their numbers.
 """
 
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Never, final
 
-from .core import Changes, Event, Hold, Machine, Output, Run, Show, is_value
+from .core import (
+    Changes,
+    Event,
+    Hold,
+    Machine,
+    Output,
+    Run,
+    Show,
+    Subscription,
+    is_value,
+)
 
 
 class Failed(Exception):
@@ -20,8 +30,9 @@ class Pump[State, Message, View, Caused = Never]:
     """A program's run, as a tea machine (`Running`, or a monitor of it), and the
     state it has reached; a first-in-first-out queue of events; the outputs the
     run gave whose changes and causes are not yet performed; `Changes`, which
-    gives those changes; and what performs what the program causes, and what
-    performs `Hold` and `Show`.
+    gives those changes; and three functions of its host's: what refuses a
+    subscription the host cannot serve, what performs what the program causes,
+    and what performs `Hold` and `Show`.
 
     A pump wires no source of events itself: a `Hold` starts and stops the
     sources the program's subscriptions name, and its host appends what they
@@ -43,9 +54,11 @@ class Pump[State, Message, View, Caused = Never]:
         ],
         perform: Callable[[Caused], None],
         change: Callable[[Hold | Show[View]], None],
+        refuse_unserved: Callable[[Sequence[Subscription[object]]], None],
     ):
         self.perform = perform
         self.change = change
+        self.refuse_unserved = refuse_unserved
         self.queue: deque[Event] = deque()
         self.draining = False
         self.failure: BaseException | None = None
@@ -117,9 +130,11 @@ class Pump[State, Message, View, Caused = Never]:
         while self.unperformed:
             output = self.unperformed.popleft()
 
-            # 3. Cause `Hold` or `Show` of what changed: before what the call
-            # caused is performed, so that a cause acts on the world the call's
-            # output describes.
+            # 3. Refuse what the host cannot serve, as it is held. Then cause
+            # `Hold` or `Show` of what changed: before what the call caused is
+            # performed, so that a cause acts on the world the call's output
+            # describes.
+            self.refuse_unserved(output.subscriptions)
             self.changes, changed = self.changes.step(output)
             for change in changed:
                 self.change(change)

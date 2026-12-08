@@ -15,6 +15,7 @@ from .core import (
     Each,
     Give,
     Hold,
+    InPlace,
     Instant,
     Machine,
     MachinePair,
@@ -25,6 +26,7 @@ from .core import (
     Running,
     Sample,
     Sampled,
+    Show,
     Started,
     Subscription,
     Tick,
@@ -33,6 +35,7 @@ from .core import (
 )
 from .fixtures import DOUBLER, doubles
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
+from .record import Monitor, Record, Updated, monitoring
 from .testing import World, run
 
 REFUSED = Path(__file__).with_name("test_host_refused.py")
@@ -101,20 +104,26 @@ class CausesAtTheStart[Cause](Machine[Seen, Started | Doubled, Seen, Cause]):
 
 
 @dataclass(frozen=True)
-class TimesAndTicks(Machine[Seen, Time | Tick, Seen]):
-    """It holds each time and each tick. Its view is every one it was given."""
+class HoldsMorePoked(Machine[Seen, object, Seen]):
+    """It holds each poke and `first`, and from its first poke on `then` too.
+    Its view is every message it was given.
+    """
+
+    first: tuple[Subscription[object], ...]
+    then: tuple[Subscription[object], ...] = ()
 
     @override
     def init(self) -> Seen:
         return ()
 
     @override
-    def update(self, seen: Seen, message: Time | Tick) -> Next[Seen]:
+    def update(self, seen: Seen, message: object) -> Next[Seen]:
         return (*seen, message), ()
 
     @override
-    def subscriptions(self, seen: Seen) -> Sequence[Each[Time | Tick]]:
-        return (Each(Time), Each(Tick))
+    def subscriptions(self, seen: Seen) -> Sequence[Subscription[object]]:
+        then = self.then if Poke() in seen else ()
+        return (Each(Poke), *self.first, *then)
 
     @override
     def view(self, seen: Seen) -> Seen:
@@ -274,23 +283,90 @@ class DescribeHost:
         placed = SyncPerformer(Read, lambda _: (Placed(0, Position(3)),))
 
         with pytest.raises(AssertionError, match=re.escape(repr(Position(3)))):
-            _ = Host(Running(TimesAndTicks()), NOBODY, World[Seen]().performer + placed)
+            _ = Host(Running(Counter(by=1)), NOBODY, World[int]().performer + placed)
 
     def it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain(
         self,
     ):
-        world, pointer = World[Seen](), Pointer(reads=2)  # at the start and a tick
-        host = Host(
-            Running(TimesAndTicks()),
-            NOBODY,
-            world.performer + SyncPerformer(Read, pointer.read),
-        )
+        world, pointer = World[int](), Pointer(reads=2)  # at the start and a tick
+        taken: list[Record] = []
+        with monitoring("run", into=taken.append):
+            host = Host(
+                Monitor("run", Running(Counter(by=1))),
+                NOBODY,
+                world.performer + SyncPerformer(Read, pointer.read),
+            )
 
-        with pytest.raises(RuntimeError, match="the pointer is unplugged"):
-            host.give(Tick(1), Tick(2))
-        pointer.reads = 1
-        world.now = Instant(5)
-        host.give(Tick(3))
+            with pytest.raises(RuntimeError, match="the pointer is unplugged"):
+                host.give(Tick(1), Tick(2))
+            pointer.reads = 1
+            world.now = Instant(5)
+            host.give(Tick(3))
 
         # Nothing of the failed give was kept: not its first tick, nor a reading.
-        assert world.shown[-1] == (time(0), time(5), Tick(3))
+        assert [r.message for r in taken if isinstance(r, Updated)] == [
+            time(0),
+            Position(0),
+            Started(),
+            time(5),
+            Position(0),
+            Tick(3),
+        ]
+
+
+class DescribeWhatAHostCannotServe:
+    """A host that reads a dense source just before every event leaves out the
+    rest of its events. It refuses a subscription that could tell.
+    """
+
+    def it_refuses_each_of_a_dense_source_as_it_is_held_naming_both(self):
+        both = f"{re.escape(repr(Each(Time)))}.*`Time`"
+
+        with pytest.raises(AssertionError, match=both):
+            _ = Host(
+                Running(HoldsMorePoked((Each(Time),))), NOBODY, World[Seen]().performer
+            )
+
+    def it_refuses_one_taken_up_where_the_sources_held_stay_the_same(self):
+        program = HoldsMorePoked((Sampled(Time, at=Poke),), then=(Each(Time),))
+        host = Host(Running(program), NOBODY, World[Seen]().performer)
+
+        with pytest.raises(AssertionError, match=re.escape(f"{Each(Time)!r}")):
+            host.give(Poke())
+
+    def it_refuses_one_in_a_place(self):
+        program = MachinePair(HoldsMorePoked((Each(Time),)), Counter(by=1))
+        held = InPlace(0, Each(Time))
+
+        with pytest.raises(AssertionError, match=re.escape(f"{held!r}")):
+            _ = run(program, ())
+
+    def it_refuses_each_of_object_which_is_given_every_event(self):
+        with pytest.raises(AssertionError, match=re.escape(f"{Each(object)!r}")):
+            _ = Host(
+                Running(HoldsMorePoked((Each(object),))),
+                NOBODY,
+                World[Seen]().performer,
+            )
+
+    def it_serves_what_samples_it_in_a_place(self):
+        program = MachinePair(HoldsMorePoked((Sampled(Time, at=Poke),)), Counter(by=1))
+
+        world = run(program, ((5, (Placed(0, Poke()),)),))
+
+        assert world.shown[-1] == (
+            Placed(0, (Poke(), Sample(time(5), Poke()))),
+            Placed(1, 0),
+        )
+
+    def it_refuses_nothing_with_no_dense_source(self):
+        world = World[Seen]()
+        no_reader = Performer(Hold, world.hold) + Performer[Show[Seen]](
+            Show, world.show
+        )
+        program = HoldsMorePoked((Each(Time), Each(object)))
+        host = Host(Running(program), NOBODY, no_reader)
+
+        host.give(time(5))
+
+        assert world.shown[-1] == (Started(), time(5))

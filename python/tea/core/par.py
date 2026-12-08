@@ -30,6 +30,11 @@ class InPlace[Message, Index: int](Subscription[Placed[Index, Message]]):
     def sources(self) -> Sequence[Source]:
         return self.subscription.sources
 
+    @property
+    @override
+    def samples(self) -> Sequence[Source]:
+        return self.subscription.samples
+
     @override
     def step(
         self, event: object

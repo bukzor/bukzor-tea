@@ -44,6 +44,11 @@ class Sampled[Reading = object, At = object](Subscription[Sample[Reading, At]]):
     def sources(self) -> Sequence[Source]:
         return (self.source, self.at)
 
+    @property
+    @override
+    def samples(self) -> Sequence[Source]:
+        return (self.source,)
+
     @override
     def step(
         self, event: object

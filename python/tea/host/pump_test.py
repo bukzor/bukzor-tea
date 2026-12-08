@@ -30,7 +30,7 @@ from .fixtures import DOUBLER
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .pump import Failed
 from .record import Monitor, Record, Updated, monitoring
-from .testing import World, given, run
+from .testing import World, given, play, run
 
 type DoublingMessage = Sample[Time, Tick] | Poke | Doubled
 type DoublingSeen = tuple[DoublingMessage, ...]
@@ -109,14 +109,13 @@ class CausesThenHolds(Machine[CausingSeen, CausingMessage, CausingSeen, Double])
 type Seen = tuple[object, ...]
 
 
-type EveryMessage = Time | Started | Poke | Doubled
+type EveryMessage = Started | Poke | Doubled
 
 
 @dataclass(frozen=True)
 class DoublesAtPoke(Machine[Seen, EveryMessage, Seen, Double]):
-    """It holds each reading of the time, the start, each poke and each doubled.
-    At a poke it causes one to be doubled. Its view is every message it was
-    given.
+    """It holds the start, each poke and each doubled. At a poke it causes one
+    to be doubled. Its view is every message it was given.
     """
 
     @override
@@ -129,7 +128,7 @@ class DoublesAtPoke(Machine[Seen, EveryMessage, Seen, Double]):
 
     @override
     def subscriptions(self, seen: Seen) -> Sequence[Each[EveryMessage]]:
-        return (Each(Time), Each(Started), Each(Poke), Each(Doubled))
+        return (Each(Started), Each(Poke), Each(Doubled))
 
     @override
     def view(self, seen: Seen) -> Seen:
@@ -393,11 +392,6 @@ class DescribePump:
         ("given", "messages"),
         [
             pytest.param(
-                lambda: given(DoublesAtPoke(), ((100, (Poke(),)),)),
-                [time(0), Started(), time(100), Poke(), time(100), Doubled(1, 2)],
-                id="a reading just before every event: the start, an event, a result",
-            ),
-            pytest.param(
                 lambda: given(DoublesAtTick(), ((100, (Tick(1), Poke())),)),
                 [Sample(time(100), Tick(1)), Poke(), Doubled(1, 2)],
                 id="a result given before it is held, held at its turn",
@@ -418,3 +412,20 @@ class DescribePump:
         self, given: Callable[[], list[object]], messages: list[object]
     ):
         assert given() == messages
+
+    def it_is_given_a_reading_just_before_every_event_the_start_an_event_a_result(
+        self,
+    ):
+        taken: list[Record] = []
+        with monitoring("run", into=taken.append):
+            running = Monitor("run", Running(DoublesAtPoke()))
+            _ = play(running, ((100, (Poke(),)),), DOUBLER)
+
+        assert [r.message for r in taken if isinstance(r, Updated)] == [
+            time(0),
+            Started(),
+            time(100),
+            Poke(),
+            time(100),
+            Doubled(1, 2),
+        ]
