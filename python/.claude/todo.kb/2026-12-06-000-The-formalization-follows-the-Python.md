@@ -359,7 +359,7 @@ writer except where said. A formalizer reads it with this list.
       subscription was held before the event and after each of its calls
       (the account's GATE, taken); every other one held starts again. So one
       dropped and taken up again within one event starts again, as across
-      two already did: U_REHELD is closed, and "held" is one notion. Spec
+      two already did: U_REHELD is closed (the account has since dropped the label), and "held" is one notion. Spec
       rule 5 says so. A second trace,
       `held-again/traces/held-again-within-an-event` (17 lines), of the new
       fixture `HeldAgainWithinAnEvent`
@@ -370,7 +370,8 @@ writer except where said. A formalizer reads it with this list.
       `K` kept only for `u` held at every turn); the TypeScript's run, and
       `HeldAgainWithinAnEvent`, to be checked by the new trace.
 - [ ] Since unit 063: dense sources in two layers (the account's
-      ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD, KINDS_DIFFER; and PUMP's
+      ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD (since dropped, as settled),
+      KINDS_DIFFER; and PUMP's
       "a drain need not end" and U_FAILED, each now a sentence of the
       spec). A source is the stream of all its events; a host may leave out
       any event no subscription held at its turn could tell, and no other.

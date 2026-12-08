@@ -307,7 +307,7 @@ looked at the whole.
   coordinator. The plan's "done when" is met a second time, after `Run`,
   `Par` and the sweep.
 - [x] Composition is an operation
-      (`todo.kb/2026-12-07-000-Composition-is-an-operation.md`): `Par` is
+      (the todo entry "Composition is an operation", done and removed at `a068d09`): `Par` is
       built (044), mended (046 to 055) and used by two cold reviewers on
       programs of their own (054, 056). Left of that task, not this plan's:
       counter-plus-HTTP in `python/` (the coordinator's criterion, vetoable;
@@ -666,8 +666,9 @@ items 'waiting for you'").
     branches for a set and a dict, since a view may hold either and without
     them `{True}` and `{1}` are one.
 32. `tea.Parent(row, holds=, handed=, shows=)` (`tea/derived/parent.py`,
-    the second 071): a tea machine made of a row and three functions of its
-    author's, in a layer of its own above the core; the canvas is one
+    the second 071): a tea machine made of a row, the subscriptions it holds of its own
+    (fixed: the kernel session showed the law does not reach through a
+    `holds` given the row's state) and two functions of its author's, in a layer of its own above the core; the canvas is one
     expression written with it. Tentative, in the owner's words: "i think
     add it, but mark it as tentative due to no second use yet"
     (2026-12-08), a message they then withdrew for a question: "seems like
@@ -693,10 +694,10 @@ unit that builds before anything lands.
 | Its label | Choice | Where |
 | --- | --- | --- |
 | WITNESS, U_MOMENTS | Taken: a trace records each event a run is given, so a binding's run and host are checked by replay as its program is. First, since the TypeScript port starts from it. | 062 probed; 067 lands |
-| ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD, KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
+| ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD (since dropped from the account, as settled), KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
 | PLACES | Kept as it is, weighed with the row: "Vetoable, not waiting", item 23. | none |
 | EQUALITIES, U_EQUAL, CLASS_ON_WIRE, U_ABOVE, TWO_CLASSES, WRITABLE | Probe: one equality, that of the wire; a source as a value of the library's own, with a name. The lean is to take the first and weigh the others. | probe 064 |
-| GATE, U_REHELD | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065 |
+| GATE, U_REHELD (since dropped from the account, as settled) | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065 |
 | FIRST_OUTPUT | Accepted as the account reads it: `begin` is the output at nothing. No change. | none |
 | FAILURE, U_FAILED | Declined: the three kinds of error are the owner's ruling of 2026-12-07 ("The owner's rulings"). Past failing for good stays each binding's own, and the spec says so. | with 063 |
 | A drain need not end | A sentence of the spec. | with 063 |

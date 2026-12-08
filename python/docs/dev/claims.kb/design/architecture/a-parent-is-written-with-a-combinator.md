@@ -47,8 +47,8 @@ not enough to add a kind unasked.
 > [!DRAFT] agent-authored 2026-12-08, `python-rationalize`, vetoable.
 
 Closed, 2026-12-08: `tea.Parent(row, holds=, handed=, shows=)`
-(`/python/tea/derived/parent.py`), a tea machine made of a row and three
-functions, in a layer of its own above the core: it is defined from the row
+(`/python/tea/derived/parent.py`), a tea machine made of a row, the
+subscriptions it holds of its own, and two functions, in a layer of its own above the core: it is defined from the row
 and adds no law. The canvas is one expression of 20 lines, where its wiring
 was 69 by hand and 61 as a subclass, and its author writes no type, no place's
 type and no `Caused`: each is said by the arguments. The checker refuses a
