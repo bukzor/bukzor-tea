@@ -38,7 +38,8 @@ list says what is owed; the detail is at each site it points to.
           (`python/docs/dev/claims.kb/design.md`) now states is cut to a
           pointer, so each fact keeps one home. Unit 020 names where the
           ledger and the account differ in labels (its Final report). After
-          the account's restating for `3cab9bb` (unit 025, briefed).
+          the account's restating for `3cab9bb` (in at `b940238`): unit
+          025, launched 2026-12-08.
     - [~] The Lean, by the kernel session, as a plan of its own in three
           stages (unit 023). Stages 1 and 2 are done and reviewed; stage
           3, the traces, is released of `3cab9bb`, where `Run.step` has

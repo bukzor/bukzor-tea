@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - the account restated for the Python at `3cab9bb` (unit 020's third follow-up)
+blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
   - docs/dev/claims.kb/generalized-mvc.md # whole: the file you change. Its head note says what each `// re-evaluate` note is
@@ -13,6 +12,7 @@ required-reading:
   - python/.claude/rationalize.md # "The owner's rulings", "Vetoable, not waiting", "From the reconciled account"
   - python/README.md # how `tea/` is cut
   - spec/README.md # as needed, for what a claim of the ledger says of the design
+  - docs/dev/unruled.kb/ # the two questions that wait for the owner
 ---
 
 # The ledger follows the Python: its one pass
@@ -24,7 +24,8 @@ required-reading:
 `docs/dev/claims.kb/generalized-mvc.md` is the design's claim ledger, and its
 `!` claims are the owner's goals. It states the design as it stood on
 2026-12-04. The owner then reshaped the design in the Python, which settled, and
-a formal account of it was written (`docs/dev/formalization.md`). The ledger's
+a formal account of it was written (`docs/dev/formalization.md`, restated for
+this commit at `b940238`). The ledger's
 head note has promised one pass that follows the Python (LEDGER_FOLLOWS). This
 unit is that pass.
 
@@ -64,7 +65,8 @@ What the pass does, each a step a reviewer can read alone, committed apart:
 A claim that the Python and the account contradict, and on which no owner's
 ruling bears, is a finding: restate it as open (`?`), say what would close it,
 and list it in Open Questions. Do not settle a goal of the owner's by
-inference.
+inference. A claim that turns on either question in `docs/dev/unruled.kb/`
+stays open and points there.
 
 Your record holds a table of every claim struck, cut to a pointer or amended:
 its label, which of the three, and where the fact now lives. That table is
