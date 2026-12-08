@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -37,8 +37,26 @@ below.
 
 ## Steps
 
+- [x] `TeaV.row` and its `TeaV.upd`
+- [x] `click_at`, `click_other`
+- [x] `lake build`, `#print axioms`
+
 ## Decisions
+
+- Two theorems, `click_at` and `click_other`: each says one thing.
+- Parts' views are a family `V : Fin n -> Type -> Type` with
+  `[forall i, Functor (V i)]`, as the messages are a family. The row's view
+  needs no `Functor` instance.
+- `TeaV.upd` is a local copy of `Tea.upd`: `Checks` imports nothing.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+- `lake build` passes (Lean 4.36.0, 2026-12-08), no `sorry`.
+- `#print axioms`: `click_at` and `click_other` depend on `propext` only
+  (`click_first` on none).
+- Where: `Checks/ViewInputs.lean`, beneath `click_first`. `claims.md` does not
+  mention this file; no claim touched.
