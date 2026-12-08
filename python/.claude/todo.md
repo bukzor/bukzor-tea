@@ -14,8 +14,6 @@ status: open
       has nothing to state until the spec does. Earlier evidence, frozen:
       `../../docs/dev/claims.kb/decisions.kb/failure-policy.kb/`. (The owner,
       2026-12-07: "probably highest priority?")
-- [ ] <https:todo.kb/2026-12-07-000-Composition-is-an-operation.md>: the
-      two-asker probe first
 - [ ] A host is checked to have a performer for each class of cause its
       program causes, by the type checker; today a failed `assert` at run time
       (`Host.perform`). (The owner, 2026-12-07: honor the prior art's
