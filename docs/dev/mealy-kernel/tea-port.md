@@ -77,8 +77,9 @@ the run became a tea machine (`Running`) that the traces are records of, and
 
 - [ ] [a machine is kept if held throughout](subagents.kb/2026-12-08-027-a-machine-is-kept-if-held-throughout.md):
       `Run` follows the changed rule 5
-- [ ] `Running`: the run as a tea machine
-- [ ] records, the wire and replay, with one program replayed
+- [x] `Running`: the run as a tea machine (`Tea/Running.lean`)
+- [ ] [records, the wire and replay](subagents.kb/2026-12-08-028-records-the-wire-and-replay.md),
+      with the two traces of `held-again` replayed
 - [ ] the other programs, each with its traces replayed
 - [ ] generated traces replayed, their number said
 
