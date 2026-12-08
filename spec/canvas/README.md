@@ -49,23 +49,21 @@ key (`Space` for `" "`) and its description; while closed, `None`.
 
 ## The canvas
 
-`Canvas(clock, help, bindings)` is a `Parent` whose parts are
-`MachinePair(clock, help)`: its state is theirs, `(clock, help)`, and `init` is
-theirs. The clock's place is 0, `CLOCK`, and the help's 1, `HELP`. It holds
+`CANVAS` is a `Parent` whose parts are `MachinePair(clock, help)`, of a clock
+monitored as `clock` with `step_ms` 16 and a help of `BINDINGS`: its state is
+theirs, `(clock, help)`, and `init` is theirs. It holds
 `Sampled(Time, at=KeyDown)`, then what its parts hold: while the clock runs,
 `InPlace(0, Sampled(Time, at=Frame))`.
 
-- Given the time at a key-down, it looks the key up in its own `bindings`. A
-  key with no action changes nothing. An action goes, with the time, to the
-  clock as `Placed(0, Sample(time, action))`, and alone to the help as
+- Given the time at a key-down, it looks the key up in `BINDINGS`. A key with
+  no action changes nothing. An action goes, with the time, to the clock as
+  `Placed(0, Sample(time, action))`, and alone to the help as
   `Placed(1, action)`.
 - Given any other message, the time at a frame in the clock's place,
   `Placed(0, Sample(time, Frame()))`, it hands it to its parts.
 
 Its view is `View(ShaderUniforms(time), help)`: the time its clock reads, and
 the help's lines, each taken from its place, as neither names an input.
-`CANVAS` is the canvas of a clock monitored as `clock` with `step_ms` 16, a help
-of `BINDINGS`, and `BINDINGS`.
 
 ## Its traces
 

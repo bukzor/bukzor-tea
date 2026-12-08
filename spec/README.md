@@ -285,23 +285,24 @@ induction (`row_congr`): in the kernel's build,
 [`Tea/RowLaws.lean`][row-check]. Flattening at any index is those
 two composed by hand.
 
-A parent of a row, `Parent(parts)` in [`tea/core/parent.py`][parent], holds
-the row behind messages of its own, as the canvas holds its `MachinePair` behind
-its keymap. Its author says three things of it: `handed(m)`, the placed messages
-its parts are handed of its own message `m`; `own_subscriptions(s)`, what it
-holds of its own; and `view_of(views)`, its view of the row's. Its state is the
-row's, and `init()` the row's. Whole:
+A parent of a row is defined from the row: `Parent(row, holds=h, handed=f,
+shows=g)`, in [`tea/derived/parent.py`][parent], holds the row behind messages
+of its own, as the canvas holds its `MachinePair` behind its keymap. Its author
+gives three functions: `h(s)`, what it holds of its own at the row's state `s`;
+`f(m)`, the placed messages the row is handed of its own message `m`; and
+`g(views)`, its view of the row's. Its state is the row's, and `init()` the
+row's. Whole:
 
-- `update(s, m)` of its own message `m` is the row's `update` folded over
-  `handed(m)` from `s`, each cause joined in order; of a placed message, the
-  row's `update`.
-- It holds `own_subscriptions(s)`, then what the row holds.
-- `view(s)` is `view_of` the row's `view(s)`.
+- It holds `h(s)`, then what the row holds.
+- `update(s, m)` of its own message `m` is the row's `update` folded over `f(m)`
+  from `s`, each cause joined in order; of a placed message, the row's `update`.
+- `view(s)` is `g` of the row's `view(s)`.
 
-It adds no law: it is a tea machine written with the row's functions. Its own
-messages are in no place, and nothing checks it: one in a place is handed to the
-row. It is tentative: the canvas is its one user, and a second parent that it
-serves, or fails to, settles it.
+It adds no law: it is a tea machine written with the row's functions alone, so
+the Python keeps it above the core, and a binding needs it only to write the
+canvas the same way. Its own messages are in no place, and nothing checks it:
+one in a place is handed to the row. It is tentative: the canvas is its one
+user, and a second parent that it serves, or fails to, settles it.
 
 A parent may also hold parts by hand. The law reaches through it, as through a
 `Parent`, only if the parent hands a part's state to that part's four functions
@@ -839,7 +840,7 @@ The Python tests these, and proves none:
 [loop]: ../python/tea/core/loop.py
 [par]: ../python/tea/core/par.py
 [par-test]: ../python/tea/core/par_test.py
-[parent]: ../python/tea/core/parent.py
+[parent]: ../python/tea/derived/parent.py
 [ask-test]: ../python/ask_test.py
 [pump]: ../python/tea/host/pump.py
 [run]: ../python/tea/core/run.py

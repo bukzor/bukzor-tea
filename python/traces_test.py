@@ -1,6 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
-from typing import Literal, Never, override
+from typing import Never
 
 import pytest
 
@@ -88,49 +87,21 @@ class DescribePartsWhoseClassesShareABareName:
         assert divergences(unwritten(three, known)) == []
 
     def it_refuses_a_parent_that_shows_them_unplaced(self):
-        trace = unwritten(Unwrapping(), beside(ASKER_KNOWN, CANVAS_KNOWN))
+        trace = unwritten(UNWRAPPING, beside(ASKER_KNOWN, CANVAS_KNOWN))
 
         with pytest.raises(ValueError, match="View in no place.* rename one"):
             _ = divergences(trace)
 
 
-type PairState = tuple[int, canvas.State]
-type PairMessage = (
-    tea.Placed[Literal[0], ask.Message]
-    | tea.Placed[Literal[1], canvas.TimeAtKeyDown | canvas.PartMessage]
+def nothing(_: object) -> Sequence[tea.Subscription[Never]]:
+    """What a parent with no messages of its own holds of its own."""
+    return ()
+
+
+UNWRAPPING = tea.Parent(
+    tea.MachinePair(ask.Asker(), canvas.CANVAS),
+    holds=nothing,
+    handed=lambda _: (),
+    shows=lambda views: (views[0].value, views[1].value),
 )
-type PairCaused = (
-    tea.Placed[Literal[0], ask.Caused] | tea.Placed[Literal[1], tea.Placed[int, Never]]
-)
-
-
-@dataclass(frozen=True)
-class Unwrapping(
-    tea.Machine[PairState, PairMessage, tuple[ask.View, canvas.View], PairCaused]
-):
-    """The asker and the canvas, held by hand; it shows their views unplaced."""
-
-    @property
-    def parts(self):
-        return tea.MachinePair(ask.Asker(), canvas.CANVAS)
-
-    @override
-    def init(self) -> PairState:
-        return self.parts.init()
-
-    @override
-    def update(
-        self, state: PairState, message: PairMessage
-    ) -> tea.Next[PairState, PairCaused]:
-        return self.parts.update(state, message)
-
-    @override
-    def subscriptions(
-        self, state: PairState
-    ) -> Sequence[tea.Subscription[PairMessage]]:
-        return self.parts.subscriptions(state)
-
-    @override
-    def view(self, state: PairState) -> tuple[ask.View, canvas.View]:
-        first, second = self.parts.view(state)
-        return first.value, second.value
+"""The asker and the canvas, as a parent that shows their views unplaced."""

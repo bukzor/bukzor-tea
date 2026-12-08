@@ -7,8 +7,9 @@ import layering
 HERE = Path(__file__).parent
 
 LAYERING = """\
-tea: tea/core tea/record
+tea: tea/core tea/derived tea/record
 tea/core:
+tea/derived: tea/core
 tea/host: tea/core tea/record
 tea/record: tea/core
 """

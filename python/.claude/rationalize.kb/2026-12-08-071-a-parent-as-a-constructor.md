@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -85,8 +85,54 @@ case against.
 
 ## Steps
 
+- [x] Scratch at `577543c` (`/trash/071/first-python/`), then re-copied at `8e89f4a`, where 071-landed's class form stands: `/trash/071/head/` (it) and `/trash/071/K/` (the constructor)
+- [x] `K` passes every check; each parent test seen failing by mutation, the type pin by a wrong pin
+- [x] Scored (`/trash/071/score/`, `measure/` read only); landed, replacing the class form
+
 ## Decisions
+
+- One `Parent`, a frozen `@final` dataclass, `Parent(parts, *, holds, handed, shows)`;
+  keyword-only so each function is named where it is given. Its six type
+  parameters are the library's alone: no program writes them.
+- Home: a layer of its own, `tea/derived/` (facade `derived.py`, edge `core.py`),
+  named for what it holds: what is defined from the core and adds no law.
+- The canvas is a value, `CANVAS = tea.Parent(...)`, not a class: the tests'
+  variant canvas reuses `CANVAS.holds` and `CANVAS.handed`, and `traces_test`'s
+  hand-written `Unwrapping` became a parent too (a second, test-only, user).
+- No names for places: the row, `MachinePair(clock, help)`, is four lines above
+  in the same expression, and a swapped index is refused (the parts' types
+  differ). `Caused` is never said.
+- `handed` is a lambda: a `def` loses the places' literal types (`Placed(0, x)`
+  infers `Placed[int, ...]`), and so needs the return annotation the class
+  form has, `-> Sequence[PartMessage]` with `PartMessage` spelled.
 
 ## Open Questions
 
+- A parent with no messages of its own cannot infer `Own`: its `holds` must be
+  a typed `def` (`-> Sequence[tea.Subscription[Never]]`); `traces_test.py`'s
+  `nothing`. A default `Own = Never` does not help: pyright leaves it Unknown.
+- Owed, out of scope: `.claude/rationalize.md` criterion 32 names
+  `tea/core/parent.py` and `CLOCK`/`HELP`; `python/docs/` PARENT_COMBINATOR.
+
 ## Final report
+
+Checks at the landing: basedpyright 0, ruff clean, pytest 160 passed;
+`traces.py` leaves the traces unchanged. `layering.py` prints
+`tea: tea/core tea/derived tea/record`, `tea/derived: tea/core`, the rest as before.
+
+| | class form (`8e89f4a`) | constructor |
+| --- | --- | --- |
+| wiring lines / canvas | 61 / 205 | 20 / 164 |
+| types the author writes | 6 aliases and places, a 5-parameter header | none |
+| score, wiring | 29 (`Canvas.*`) | 0 as scored; 20 wrapped in a `def` (the scorer skips module-level code) |
+| score, `Parent` / total | 31 / 637 | 25 / 604 |
+
+The checker refuses each fault, one error each (`tea/derived/test_parent_refused.py`):
+a message at a place a part does not take, or past the row's end; one in no
+place; a view index past the row; a view read as what it is not. The first two
+are reported at `parts`, not at `handed`: pyright widens the message type to
+admit the lambda's, then refuses the row.
+
+Strongest case against: `handed` is a lambda with a walrus in a conditional, the
+densest line in the canvas; a misplaced message is reported three lines from its
+cause; and the scorer cannot see the wiring at all.

@@ -33,7 +33,6 @@ from .par import Anywhere as Anywhere
 from .par import InPlace as InPlace
 from .par import MachinePair as MachinePair
 from .par import MachineParallel as MachineParallel
-from .parent import Parent as Parent
 from .run import Run as Run
 from .run import Running as Running
 from .run import begin as begin

@@ -12,11 +12,11 @@ from .core.core import Machine as Machine
 from .core.core import MachinePair as MachinePair
 from .core.core import MachineParallel as MachineParallel
 from .core.core import Next as Next
-from .core.core import Parent as Parent
 from .core.core import Placed as Placed
 from .core.core import Sample as Sample
 from .core.core import Sampled as Sampled
 from .core.core import Started as Started
 from .core.core import Subscription as Subscription
 from .core.core import Time as Time
+from .derived.derived import Parent as Parent
 from .record.record import Monitor as Monitor

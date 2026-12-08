@@ -143,63 +143,22 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
 
 
 # The wiring: the clock and the help side by side, the keymap before them.
-type AtClock = Literal[0]
-type AtHelp = Literal[1]
-CLOCK: AtClock = 0  # the clock's place among the parts
-HELP: AtHelp = 1  # the help's place
-type TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]
-type State = tuple[ClockState, HelpState]
-type PartMessage = tea.Placed[AtClock, ClockMessage] | tea.Placed[AtHelp, Action]
-type Views = tuple[tea.Placed[AtClock, Duration], tea.Placed[AtHelp, Lines | None]]
-
-
 @dataclass(frozen=True)
 class View:
     shader: ShaderUniforms
     help: Lines | None
 
 
-@dataclass(frozen=True)
-class Canvas(tea.Parent[State, TimeAtKeyDown, PartMessage, Views, View]):
-    """Its clock and its help, side by side; and the bindings its keymap looks
-    each key up in.
-    """
-
-    clock: tea.Machine[ClockState, ClockMessage, Duration]
-    help: Help
-    bindings: Bindings
-
-    @property
-    @override
-    def parts(self):
-        return tea.MachinePair(self.clock, self.help)
-
-    @override
-    def handed(self, message: TimeAtKeyDown) -> Sequence[PartMessage]:
-        """A key's action: to the clock, with the time; to the help, alone."""
-        match keymap(self.bindings, message.at.key):
-            case None:
-                return ()
-            case action:
-                return (
-                    tea.Placed(CLOCK, tea.Sample(message.reading, action)),
-                    tea.Placed(HELP, action),
-                )
-
-    @override
-    def own_subscriptions(
-        self, state: State
-    ) -> Sequence[tea.Subscription[TimeAtKeyDown]]:
-        """The time at each key-down."""
-        return (tea.Sampled(tea.Time, at=browser.KeyDown),)
-
-    @override
-    def view_of(self, views: Views) -> View:
-        clock, help = views
-        return View(ShaderUniforms(clock.value), help.value)
-
-
-# 16 ms: a frame at 60 Hz
-CANVAS = Canvas(
-    tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS), BINDINGS
+CANVAS = tea.Parent(
+    tea.MachinePair(
+        tea.Monitor("clock", Clock(step_ms=Duration(16))),  # 16 ms: a frame at 60 Hz
+        Help(BINDINGS),
+    ),
+    holds=lambda _: (tea.Sampled(tea.Time, at=browser.KeyDown),),
+    handed=lambda sample: (
+        (tea.Placed(0, tea.Sample(sample.reading, action)), tea.Placed(1, action))
+        if (action := keymap(BINDINGS, sample.at.key)) is not None
+        else ()
+    ),
+    shows=lambda views: View(ShaderUniforms(views[0].value), views[1].value),
 )

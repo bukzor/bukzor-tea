@@ -9,20 +9,23 @@ from the facade of the layer that defines it, `from tea.host.host import Host`,
 or from a module that facade exports whole, `from tea.host.testing import run`.
 Each module's test is beside it: `x_test.py` for `x.py`.
 
-`tea/` is cut into three layers, each a package with one facade, named for it
+`tea/` is cut into four layers, each a package with one facade, named for it
 (`tea/core/core.py`), which re-exports what is named of it from outside. Each
 edge is a module of the upper layer named for the lower one
 (`tea/host/core.py`), and the only module there that imports it. So `ls` shows
 the wiring; `uv run python layering.py` prints it, and `layering_test.py`
 holds every import to it:
 
-    tea: tea/core tea/record
+    tea: tea/core tea/derived tea/record
     tea/core:
+    tea/derived: tea/core
     tea/host: tea/core tea/record
     tea/record: tea/core
 
 - `tea/core/`: what a tea machine is, and what running one means. Pure: what
   the Lean formalizes and every binding ports.
+- `tea/derived/`: what is defined with the core's public interface alone, and
+  adds no law, so a formal account defines it and need not take it as given.
 - `tea/record/`: a monitor's records, written as a trace and replayed. What a
   binding implements beside the core, to be checked by the traces.
 - `tea/host/`: the pump and the host. Effectful, and checked by no trace.
@@ -49,10 +52,11 @@ The modules, in this order:
   one, each part told apart by its place, its index, its view among them; and
   `MachinePair`, the row of two; `InPlace`, a subscription at a place, and its
   mealy machine; `Anywhere`, a cause in places at any depth
-- `tea/core/parent.py`: `Parent`, a tea machine that holds a row behind
-  messages of its own: its author says what it hands its parts of each, what
-  it holds of its own and what it shows of its parts' views. Tentative: the
-  canvas is its one user, and a second parent settles it
+- `tea/derived/parent.py`: `Parent(parts, holds=..., handed=..., shows=...)`,
+  a tea machine made of a row and three functions of its author's: what it
+  holds of its own, what its parts are handed of each of its own messages, and
+  what it shows of its parts' views. Each type is said by its arguments.
+  Tentative: the canvas is its one user, and a second parent settles it
 - `canvas.py`, `ask.py`: the two example programs
 - `counter.py`, `book.py`: the Elm guide's counter and HTTP example, side by
   side in a trace; `web.py`: what the book causes, `Get`, what follows it, and
