@@ -1,9 +1,15 @@
 ---
 managed-by: Skill(llm-subtask)
-status: in-progress
+status: done
 ---
 
 # Plan: the scorer in TypeScript, on basedpyright's evaluator
+
+**Closed** 2026-12-08: commits 3884c3f to the close commit, `git log -- measure/`.
+The handoff files are in that history (`git log -- measure/.claude/typescript.kb/`).
+Criteria 1-5 hold: 66 trees compared, `names` differing only by the allowed
+classes; `calibrate` 4 of 5 by `score`; `score` on `python/tea` 2 s,
+deterministic; the Python scorer retired.
 
 > [!DRAFT] agent-authored 2026-12-08 by the session `design-scorer`, which runs
 > it; vetoable. The owner, 2026-12-07: "i'd want to use pyright for the core";
@@ -65,7 +71,7 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 4. - [x] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
          shown, then the Python scorer retired
 
-5. - [ ] [007 unreachable names](typescript.kb/2026-12-08-007-unreachable-names.md): a name in code the checker judges
+5. - [x] [007 unreachable names](typescript.kb/2026-12-08-007-unreachable-names.md): a name in code the checker judges
          unreachable, resolved by scope
 
 [model]: ../README.md
