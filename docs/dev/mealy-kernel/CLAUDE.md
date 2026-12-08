@@ -26,7 +26,7 @@ A small kernel for building and optimizing finite-state machines with outputs
 The project deliberately has one focus: Lean 4 plus property-based testing.
 Other tools are deferred (see `docs/tooling.md`).
 
-## Current state (2026-12-07)
+## Current state (2026-12-08)
 
 If the list below no longer matches the repository, update this section first.
 
@@ -43,6 +43,15 @@ If the list below no longer matches the repository, update this section first.
     `Mealy/Timing.lean` defines equivalence up to a delay. `Mealy/Export.lean`
     prints a trace as JSON, in a provisional encoding. Nothing in the build is
     `sorry`; the netlist exporters are a comment.
+- `Tea.lean`, `Tea/*.lean`
+  - What: a second library: what `/python/tea/` means, on the record `Machine`,
+    following `/docs/dev/formalization.md`. `docs/tea.md` gives each definition
+    its Python and each theorem its sentence; `tea-port.md` is the plan.
+  - Status: stage 1 of three is built (`lake build`, Lean 4.36.0, 2026-12-08),
+    with no `sorry`: the tea machine and `obs`, subscriptions as machines,
+    `Run`, `Changes`; EQUIV, RUN_CONGR, RUN_TERM, FILTER and THINNING proved;
+    `Run` checked by `decide` on the cases `/python/tea/run_test.py` pins.
+    Nothing of places is in it yet (stage 2), and it replays no trace (stage 3).
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` builds `MealyTest` and passes (run 2026-12-08, Lean
@@ -66,6 +75,8 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tooling.md`: which external tools matter, and which were ruled out.
 - `docs/project-factorization.md`: how the code is split into files and
   libraries, and why.
+- `docs/tea.md`: the `Tea` library in the spec's words: each definition's
+  Python, each theorem's sentence, file, name and axioms.
 - `tea-port.md`: the plan by which `Tea/` is written anew, following
   `/docs/dev/formalization.md`.
 - `docs/tea-par.md`: why the Python's `Par` is the kernel's `par`, and the

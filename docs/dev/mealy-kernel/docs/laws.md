@@ -347,6 +347,29 @@ inputs within one tick. These are laws on the record, with no test:
     `(M.run xs).flatten = (M.run (xs.filter inside)).flatten`. Axioms:
     `propext`.
 
+## K. The `Tea` library
+
+Laws of `/python/tea/` as `Tea/` states it. `docs/tea.md` gives each as a
+sentence of the spec. They are laws on the record over any types, with no random
+test; `Tea/RunExamples.lean` checks `Run` itself against the Python's pinned
+cases. All proved, Lean 4.36.0, 2026-12-08.
+
+- `Tea.Machine.equiv_iff`: `a ≈ b` exactly when the first outputs are equal and
+  every list of messages gives equal outputs at each call. Axioms: `propext`.
+- `Tea.Machine.first_eq_of_equiv`: if `a ≈ b` then `a.first = b.first`. Axioms:
+  `propext`.
+- `Tea.Run_congr`: if `a ≈ b` then `Run a ≈ Run b`. Axioms: `propext`,
+  `Quot.sound`.
+- `Tea.Run_eq_runTerm`: `Run P ≈ runTerm P`. Axioms: `propext`, `Quot.sound`.
+- `Tea.runTerm_congr`: if `a ≈ b` then `runTerm a ≈ runTerm b`, from the
+  kernel's congruences. Axioms: `propext`.
+- `Tea.Run_step_unheld`: at an event of no source held,
+  `(Run P).step e st = ([], st)`, under `noop`. Axioms: `propext`, `Quot.sound`.
+- `Tea.sampled_thins`: if `Thins D X false xs ys` then `sampled D X` gives the
+  same at `xs` as at `ys`. Axioms: `propext`.
+- `Tea.latestOnly_thins`: `Thins D X false xs (latestOnly D X xs)`. Axioms:
+  `propext`.
+
 ---
 
 ## Planned, not yet stated

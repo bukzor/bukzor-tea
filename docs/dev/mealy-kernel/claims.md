@@ -114,6 +114,22 @@ so a claim that goes stale here misleads its readers there.
   is proved and untested); the seed is fixed at 0 by `checkLaw`, so the cases
   repeat on every run -- certified(lake test, Lean 4.36.0, 2026-12-08: every law
   agrees; the run passes, and a law broken in a scratch edit fails it)
-- TEA_PROGRAM: the kernel has no `Tea` library. The one of 2026-12-04 was
-  removed on 2026-12-08 (D-019); commit `6751a4c` holds it last. A new `Tea/`
-  follows `/docs/dev/formalization.md`, by `tea-port.md`
+- TEA_PROGRAM: `docs/tea.md` and `Tea/`: the `Tea` library states
+  `/docs/dev/formalization.md`, the account of the Python as settled on
+  2026-12-07, on the record `Machine`. Built so far, of what does not turn on
+  places: a tea machine and the program as one machine (`Tea.Machine`, `obs`); a
+  subscription as a mealy machine (`Tea.Subscription`, `eachOf`, `sampled`); the
+  run (`Tea.Run`) and what a pump performs (`changes`, `effects`). Proved: the
+  spec's two clauses define `≈` (`Machine.equiv_iff`); equivalent programs have
+  equivalent runs (`Run_congr`); a run is a kernel term around the program with
+  one derived form, `each` (`Run_eq_runTerm`); at an event of no source held a
+  run gives nothing and keeps its state, given that each subscription's machine
+  does at an event of none of its sources (`Run_step_unheld`); and `Sampled`
+  gives the same at a thinning of a stream (`sampled_thins`). `Run` gives what
+  `/python/tea/run.py` gives on the ten cases its test pins
+  (`Tea/RunExamples.lean`, by `decide`). Not built: places and `MachinePair`,
+  the programs under `/spec/`, the wire, and replay of a trace (`tea-port.md`,
+  stages 2 and 3). The library of 2026-12-04 was removed (D-019); commit
+  `6751a4c` holds it last -- certified(`lake build` and `lake test`, Lean
+  4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`: each theorem named at
+  most `propext`, `Quot.sound`)

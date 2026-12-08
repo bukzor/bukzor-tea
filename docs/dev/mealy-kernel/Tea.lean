@@ -9,3 +9,4 @@ import Tea.RunLaws
 import Tea.RunTerm
 import Tea.Changes
 import Tea.Thinning
+import Tea.RunExamples

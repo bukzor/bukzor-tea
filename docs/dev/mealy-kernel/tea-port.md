@@ -18,14 +18,17 @@ are handoff files in `subagents.kb/`.
       with `obs`, a subscription's machine, `Run`, `Changes` in `Tea/` (the
       kernel session)
 - In parallel, each its own file:
-  - [ ] [`opt` and `each` are congruences; FILTER moved in](subagents.kb/2026-12-08-010-opt-each-congruences.md)
-  - [ ] [EQUIV: the spec's two clauses say `obs a ≈ obs b`](subagents.kb/2026-12-08-011-equiv-two-clauses.md)
-  - [ ] [RUN_CONGR, and FILTER at a run](subagents.kb/2026-12-08-012-run-laws.md)
-  - [ ] [THINNING, proved](subagents.kb/2026-12-08-013-thinning.md)
-  - [ ] [`Run` checked against the Python's pinned cases](subagents.kb/2026-12-08-014-run-agrees-with-the-python.md)
-  - [ ] [RUN_TERM, proved or shown false](subagents.kb/2026-12-08-015-run-is-a-term.md)
-- [ ] `docs/tea.md`: each theorem the account cites, in the spec's words, with
+  - [x] [`opt` and `each` are congruences; FILTER moved in](subagents.kb/2026-12-08-010-opt-each-congruences.md)
+  - [x] [EQUIV: the spec's two clauses say `obs a ≈ obs b`](subagents.kb/2026-12-08-011-equiv-two-clauses.md)
+  - [x] [RUN_CONGR, and FILTER at a run](subagents.kb/2026-12-08-012-run-laws.md)
+  - [x] [THINNING, proved](subagents.kb/2026-12-08-013-thinning.md)
+  - [x] [`Run` checked against the Python's pinned cases](subagents.kb/2026-12-08-014-run-agrees-with-the-python.md)
+  - [x] [RUN_TERM, proved or shown false](subagents.kb/2026-12-08-015-run-is-a-term.md)
+- [x] `docs/tea.md`: each theorem the account cites, in the spec's words, with
       its file, name and axioms
+
+Closed 2026-12-08: `lake build` and `lake test` pass on Lean 4.36.0, no `sorry`;
+commits `6751a4c..` to the one that adds this line.
 
 ## Stage 2: places
 
