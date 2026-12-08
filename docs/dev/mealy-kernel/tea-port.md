@@ -75,7 +75,7 @@ Released by the coordinator on 2026-12-08, of the Python at `7876410`
 the run became a tea machine (`Running`) that the traces are records of, and
 `tea/` was cut in three; `Tea/` formalizes `tea/core`.
 
-- [ ] [a machine is kept if held throughout](subagents.kb/2026-12-08-027-a-machine-is-kept-if-held-throughout.md):
+- [x] [a machine is kept if held throughout](subagents.kb/2026-12-08-027-a-machine-is-kept-if-held-throughout.md):
       `Run` follows the changed rule 5
 - [x] `Running`: the run as a tea machine (`Tea/Running.lean`)
 - [ ] [records, the wire and replay](subagents.kb/2026-12-08-028-records-the-wire-and-replay.md),

@@ -2,13 +2,15 @@
 
 > [!DRAFT] agent-authored 2026-12-08 by the kernel session, vetoable.
 
-`Tea/` says in Lean what `/python/tea/` means, so that its laws can be proved.
-The account it follows is `/docs/dev/formalization.md`; each heading below names
-the claim of that account it states. For each definition: the Python it
-formalizes. For each theorem: its statement as a sentence, its file and name,
+`Tea/` says in Lean what `/python/tea/core/` means, so that its laws can be
+proved. The account it follows is `/docs/dev/formalization.md`; each heading
+below names the claim of that account it states. For each definition: the Python
+it formalizes. For each theorem: its statement as a sentence, its file and name,
 and the axioms Lean reports for it. The plan is `../tea-port.md`.
 
-Read against `/python/` and `/spec/` at `2bf970c`.
+Read against `/python/tea/core/` and `/spec/` at `7876410`; stages 1 and 2 were
+first written against `2bf970c` and `aabeb8b`, and their checks against the
+Python were rerun at `7876410`.
 
 ## What differs from the Python on purpose
 
@@ -26,7 +28,8 @@ Read against `/python/` and `/spec/` at `2bf970c`.
   state, and the sources it names.
 - **A run keeps a state for every subscription**, and reads it only of those
   held. The Python keeps a machine only for those held. What a run gives is the
-  same: a subscription newly held starts at its first state in both.
+  same: a subscription newly held starts at its first state in both, and so does
+  one dropped and taken up again within an event (rule 5, as of `7876410`).
 - **A place is typed.** The Python's `Placed(i, x)` is the pair `⟨i, x⟩`, whose
   type says that `i` is an index of the row and `x` is of part `i`'s type. So
   what the Python's run asserts of a row (a message's place is a part's index; a
@@ -146,11 +149,11 @@ from the kernel's own congruences (`runTerm_congr`), without a proof about runs.
 The second has one hypothesis, `noop`: at an event of none of its sources, a
 subscription's machine gives nothing and keeps its state. It is the spec's
 premise on an author's subscription (`Subscription.sources`, in
-`/python/tea/machine.py`), which nothing in the Python checks (the account's
-NOOP). For the library's own two it is proved (`eachOf_noop`, `sampled_noop`),
-so of a program that holds only `Each` and `Sampled` the law has no hypothesis
-left (`Run_step_unheld_builtin`). It stays a hypothesis of an author's own
-subscription.
+`/python/tea/core/machine.py`), which nothing in the Python checks (the
+account's NOOP). For the library's own two it is proved (`eachOf_noop`,
+`sampled_noop`), so of a program that holds only `Each` and `Sampled` the law
+has no hypothesis left (`Run_step_unheld_builtin`). It stays a hypothesis of an
+author's own subscription.
 
 ### THINNING: a host may leave out all but the latest reading
 
@@ -257,18 +260,18 @@ every stream of events. The account states it for a pair (`un First`,
 Each is an example Lean checks when it builds, its expected values printed by a
 script from the Python and transcribed.
 
-- `Tea/RunExamples.lean`: the eight programs `/python/tea/run_test.py` pins. At
-  each event, every output of `Run` (what the call caused, what is then held,
+- `Tea/RunExamples.lean`: the nine programs `/python/tea/core/run_test.py` pins.
+  At each event, every output of `Run` (what the call caused, what is then held,
   the view) is the Python's, and so is `begin`'s first output.
-- `Tea/ChangesExamples.lean`: both cases of `/python/tea/changes_test.py`, the
-  order the pump performs in, and eight more that reach every branch of
+- `Tea/ChangesExamples.lean`: both cases of `/python/tea/core/changes_test.py`,
+  the order the pump performs in, and eight more that reach every branch of
   `changes`. Each gives the Python's `Hold`, `Show` and causes, in order.
 
 - `Tea/RowExamples.lean`: thirteen cases of the run of a row, against
-  `python/tea/` at `aabeb8b`: pairs, a row of three, and pairs within pairs, of
-  the programs above; events in no place, at each index, past the row's end, and
-  two deep. Every output is the Python's, each cause, subscription and view with
-  its place.
+  `python/tea/core/` (first at `aabeb8b`, rerun at `7876410`): pairs, a row of
+  three, and pairs within pairs, of the programs above; events in no place, at
+  each index, past the row's end, and two deep. Every output is the Python's,
+  each cause, subscription and view with its place.
 
 The Python's two tests that a value that is no value is refused have no
 counterpart, since every Lean type here has an equality. RUN_TERM holds as the
