@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -43,11 +43,46 @@ sections below. Commit both, by path.
 
 - [x] `row_succ`, by `TraceEq.of_map`
 - [x] `row_one`, by `TraceEq.of_map`
-- [~] `row_congr`, by induction on `n`
-- [ ] `#print axioms` for the three; commit
+- [x] `row_congr`, by induction on `n`
+- [x] `#print axioms` for the three; commit
 
 ## Decisions
 
+- `row_succ` goes through three helper lemmas stated for any state, not one long
+  `simp`: the row's subscriptions (`row_subs_succ`), view (`row_view_succ`) and
+  step on a message (`row_update_succ`) are the pair's, renamed. The message
+  case then needs no case split on the index; only `row_update_succ` splits it
+  with `Fin.cases`. Reason: the subscriptions and view after a step are the same
+  facts at the next state, so each is proved once.
+- `upd` gets four lemmas (`upd_same`, `upd_ne`, `upd_zero_rest`,
+  `upd_succ_rest`): setting index 0 or `i + 1` of a row, seen from the pair.
+- `row_one` keeps its two facts, the subscriptions and the view of a row of one,
+  as local `have`s, since nothing else uses them.
+
 ## Open Questions
 
+None.
+
 ## Final report
+
+All three theorems are proved in `machine-parallel.RowCheck.lean`; no definition
+or statement changed (the diff from the brief's commit removes only the three
+`sorry`s). Run on Lean 4.36.0, 2026-12-08,
+`lake env lean machine-parallel.RowCheck.lean` prints no warning or error, and
+the `#print axioms` at the file's end give:
+
+    'row_succ' depends on axioms: [propext, Quot.sound]
+    'row_one' depends on axioms: [propext, Quot.sound]
+    'row_congr' depends on axioms: [propext, Quot.sound]
+
+- `row_succ`: `TraceEq.of_map` with the brief's map; `List.finRange_succ`
+  unfolds the subscriptions.
+- `row_one`: `TraceEq.of_map` with `s ↦ (((), s 0), ())`; `Fin.cases` with
+  `Fin.elim0` for the absent successors.
+- `row_congr`: induction on `n`. For `n = 0`, `TraceEq.of_map` with the empty
+  function: no message exists and both outputs are empty lists with a view over
+  `Fin 0`. For `n + 1`, `row_succ` on each side, `tea_par_congr` on the first
+  part and the induction hypothesis, under two `seq_congr`s.
+
+No deviation from the brief. `lake build` was not run: the file is outside the
+build. `../claims.md` is not touched.

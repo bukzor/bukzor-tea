@@ -239,4 +239,21 @@ theorem row_one (σ : Fin 1 → Sig) (p : ∀ i, Part (σ i)) :
 /-- **Congruence of a row.** A part may be replaced by an equivalent one. -/
 theorem row_congr {n : Nat} (σ : Fin n → Sig) (p q : ∀ i, Part (σ i))
     (h : ∀ i, (p i).lift ≈ (q i).lift) : (row σ p).lift ≈ (row σ q).lift := by
-  sorry
+  induction n with
+  | zero =>
+    -- No part: one state, no message, and nothing to show but empty lists.
+    refine TraceEq.of_map (fun _ => fun i => i.elim0) (funext fun i => i.elim0) ?_
+    intro s x
+    rcases x with _ | ⟨i, x⟩
+    · refine ⟨?_, funext fun i => i.elim0⟩
+      simp only [TeaM.lift, row, List.finRange_zero, List.flatMap_nil]
+      exact Prod.ext rfl (Prod.ext rfl (funext fun i => i.elim0))
+    · exact i.elim0
+  | succ n ih =>
+    exact (row_succ σ p).trans ((seq_congr (seq_congr (TraceEq.refl _)
+      (tea_par_congr (h 0) (ih _ _ _ fun i => h i.succ))) (TraceEq.refl _)).trans
+      (row_succ σ q).symm)
+
+#print axioms row_succ
+#print axioms row_one
+#print axioms row_congr
