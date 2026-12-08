@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -83,10 +83,63 @@ file's sections below; scratch in `/trash/bridge-025/`.
 
 ## Steps
 
+- [x] 0. Reflowed, no word changed · 1. Names · 2. The notes · 3. The rulings
+      · 4. One home per fact · 5. The head note. Each is one commit.
+
 ## Decisions
+
+- The notes are thirteen: three of `grep`'s sixteen were the head note's and
+  LEDGER_FOLLOWS's. A ruling that resolves a note is filed with it, in step 2.
+- REQ_RESP quotes the owner unsigned: their word is "I suspect", and the
+  Python's ledger signs CAUSE_ONLY_CAUSES as an agent's.
+- Three claims are new and mine: ROW_IS_LOCKSTEP (what COMPOSE_OPERATION's note
+  asked: the row is this theory's lockstep operator, unwired), FAIL_REST (what
+  FAIL_POLICY said beyond the ruling), CANVAS_ACCEPTED (points at unruled 01).
+- Labels that now mislead are kept (KERNEL_ORACLE, LATE_REPLY): others cite them.
+- KERNEL_ORACLE and TEA_REWRITTEN are certified by their sessions' runs and
+  your reviews, and say so. I reran neither: the kernel's tree was mid-edit.
+
+| Label | What | Where the fact lives |
+| --- | --- | --- |
+| SOURCES_NAMED! | amended; `(todo)` off | "we don';t need to (necessarily) subscribe to seeing the result of an event we caused" (owner, 2026-12-06, plan unit 012): no reply route; the account's RUN, step 3 |
+| CHECKED_MEMBERS! | amended | "routes" to "names": "using classes for subscriptions, encoded to an idnetifier-string" (owner, plan unit 016) |
+| FAIL_POLICY | amended, `+` to `!` | "the first reading is right; you nailed it" (owner, 2026-12-07); the Python's FAILURE, the account's FAIL |
+| PAIR_AND_PARALLEL!, ACCEPTANCE! | amended | names only; "counter-plus-HTTP is owed" to "both are owed", the state in CANVAS_ACCEPTED |
+| REQ_RESP, INIT_AT_STARTED | pointer | the Python's CAUSE_ONLY_CAUSES; STARTING_IS_AN_EVENT |
+| REPLAY_TRACE, SHAPE | pointer | MONITOR, WIRE, TRACE; TEA_IS |
+| PLACES_AS_INDEXES | pointer | PLACE; the plan's items 22, 25 |
+| ROW_IS_TREE, PAR_IS_KERNEL_PAR | pointer | PAR, PAR_TERM, PAR_CONGR, PAR_ASSOC |
+| ROW_RUN, RUN_OF_PAR (`?+` closed) | pointer | PAR_RUN |
+| PAR_LANDED, PARENT_CAUSES | pointer | OUTPUT_PLACED, GIVES_THROUGH, BY_HAND |
+| PYTHON_PRICE, PLACE_BESIDE (`?+`, declined) | pointer | PREMISES; PLACE_BESIDE |
+| VIEW_INPUTS_UNPLACED, VIEWS_PLACED, VIEWS_PLACED_PREMISE | pointer | same label; VIEW_MAP, VIEWS_PLACED; ARENA_WITHIN |
+| VOCABULARY_COLLIDES, RUN_CONGRUENT | pointer | NAMES_BY_PLACE; RUN_CONGR, RUN, RUN_TERM |
+| THINNING, THINNING_SAMPLED (`?+` closed) | pointer | NOOP, FILTER; the account's THINNING, HOLD_SOUND |
+
+None struck. Restated to what stands, as each step's commit lists: DATA_PORTS,
+ROUTE, the runtime rules, KERNEL_ORACLE, V0_BUILT (2); SAMPLED_OUTSIDE_CORE,
+READINGS, RULE_HOMES and the smaller ones (4); LEDGER_FOLLOWS's three (5).
 
 ## Open Questions
 
+- LEVEL_OUTPUT_NAME, the owner's, has no file in `unruled.kb/`. None is new.
+
 ## Final report
+
+The ledger, at its step 5 commit: 1193 lines before, 1175 after; 195 claims, 5 struck.
+`python3 trash/bridge-025/check.py` is clean: no note left, each `<-` label
+defined once here or in the kernel's `claims.md`, no ring, every path found,
+every other label the account's or the Python's; the old names remain in one
+line, the owner's. **`llm.kb-validate docs/dev` fails**, 38 errors, none mine:
+"No schema found", all under `mealy-kernel/`. This file and the ledger pass.
+
+Found outside my scope, by owner:
+- `python-rationalize`: its ledger's DENSE_SOURCES says the machine names no
+  sampling, and `tea/core/machine.py` has `samples` since 063
+  (SAMPLED_OUTSIDE_CORE, recertified). Its `owner-goals/views-placed.md` points
+  here for the owner's words: VIEWS_PLACED is an agent's, and a pointer now.
+- The kernel session: `claims.md`'s TEA_PROGRAM names `7876410` and
+  `/python/tea/changes.py`.
+- Mine: I would next rename those two labels, and fold RUN_OF_PAR into ROW_RUN.
 
 [plan]: ../kernel-to-tea-bridge.md
