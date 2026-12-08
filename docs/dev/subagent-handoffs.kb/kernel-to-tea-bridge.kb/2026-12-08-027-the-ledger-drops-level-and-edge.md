@@ -82,6 +82,12 @@ this file's sections below; scratch in `/trash/bridge-027/`.
 
 ## Steps
 
+- [x] 1. Six labels renamed, nothing else changed
+- [~] 2. The ledger restated: IO; COMPOSE and RECONCILIATION; MAPPINGS and
+      TEA_RELATION; CONTRACT to PROOFS; the head note and LEVEL_OUTPUT_NAME
+- [ ] 3. The ideas file restated
+- [ ] 4. The checks, and this record
+
 ## Decisions
 
 ## Open Questions
