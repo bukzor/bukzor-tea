@@ -22,14 +22,17 @@ Object.assign(globalThis, {
 
 /** A key-down of `key` at `target`, as the browser dispatches it; whether its default was prevented. */
 function press(target: EventTarget, key: string, held: Partial<Chord> = {}): boolean {
-  const chord: Chord = { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...held };
-  const event = Object.assign(new Event("keydown", { cancelable: true }), { key }, chord);
+  const { altGraph, ...chord }: Chord = {
+    ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, altGraph: false, ...held,
+  };
+  const getModifierState = (modifier: string) => modifier === "AltGraph" && altGraph;
+  const event = Object.assign(new Event("keydown", { cancelable: true }), { key, getModifierState }, chord);
   target.dispatchEvent(event);
   return event.defaultPrevented;
 }
 
-/** The keys a key-down may be pressed with. */
-type Chord = Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey" | "shiftKey">;
+/** The keys a key-down may be pressed with; AltGr is read by `getModifierState`. */
+type Chord = Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey" | "shiftKey"> & { altGraph: boolean };
 
 /** A scheduler whose frames run when the test says. */
 class FakeScheduler implements FrameScheduler {
@@ -85,6 +88,14 @@ describe("keyDowns", () => {
     assert.deepEqual(chords.map((held) => press(window, "r", held)), [false, false, false]);
     assert.equal(press(window, "?", { shiftKey: true }), true);
     assert.deepEqual(given, [new KeyDown("?")]);
+  });
+
+  it("takes a key typed with AltGr for its key, though Windows reports it as Ctrl+Alt", () => {
+    given.length = 0;
+    const window = new EventTarget();
+    keyDowns(window, (key) => key === "@").perform(new Hold([KeyDown]), give);
+    assert.equal(press(window, "@", { ctrlKey: true, altKey: true, altGraph: true }), true);
+    assert.deepEqual(given, [new KeyDown("@")]);
   });
 
   it("gives nothing of a key typed into an editable element", () => {

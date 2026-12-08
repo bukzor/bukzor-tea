@@ -35,9 +35,11 @@ function isEditable(t: unknown): boolean {
 /**
  * Whether a key-down is pressed with Ctrl, Meta or Alt: then it is the browser's
  * or the system's (Ctrl+R reloads), not the page's. Shift is part of the key:
- * `?` is Shift+/.
+ * `?` is Shift+/, and so is AltGr: `@` is AltGr+Q on a German keyboard, which
+ * Windows reports as Ctrl+Alt.
  */
 function isChord(event: KeyboardEvent): boolean {
+  if (event.getModifierState("AltGraph")) return false;
   return event.ctrlKey || event.metaKey || event.altKey;
 }
 
