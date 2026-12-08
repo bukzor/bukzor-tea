@@ -9,6 +9,10 @@ statement.
 `lake build` (passes; `Mealy/Example.lean` prints `"0 0 1 0 0 1 1"` twice) and
 `lake test` (passes).
 
+> [!NOTE] 2026-12-08: `lake test` has failed since 2026-12-06, on its trace
+> check alone; the law tests still agree (`../CLAUDE.md`, "Current state", which
+> records the run). No law's status below changed.
+
 "Tested" here means: `lake test` builds `MealyTest.lean`, which runs both sides
 of each law on 200 random cases, each on 4 random input lists of length 0 to 12,
 and fails the build on any disagreement. Generator sizes: every generated type

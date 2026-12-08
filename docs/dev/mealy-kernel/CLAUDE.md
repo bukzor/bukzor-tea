@@ -186,6 +186,9 @@ here: `docs/principles.md`.
 3. Add an example that is not a bit-level circuit, to exercise sums.
 4. Agree the trace encoding of `Mealy/Export.lean` with the generalized-MVC
    replay-trace schema, once that exists.
+5. Build every proof another file cites: the four checks beside the notes
+   (`docs/principles.md`, "A proof that is cited is built"). ([!DRAFT]
+   2026-12-08, `python-rationalize`, vetoable.)
 
 ## Commands
 

@@ -95,6 +95,22 @@ derived form (working rule 1); if it cannot be, it is a finding for the Python's
 session and a decision in `decisions.md`, since it claims the Python's count is
 wrong. Working rule 13.
 
+## A proof that is cited is built
+
+By [loud failure][loud] and [a check outlives the checker's word][check]: a
+proof is evidence only while something reruns it. Four checks sit beside notes
+and outside the build (`tea-run.RunCheck.lean`, `tea-thinning.SkipCheck.lean`,
+`tea-view-inputs.Check.lean`, `../machine-parallel.RowCheck.lean`), and
+`/docs/dev/formalization.md` cites their theorems. A change to `Mealy/` can
+break one and nothing will say so.
+
+> [!TODO] Every theorem another file cites is built by `lake build`: the four
+> checks join a library of their own (D-012: one library per property), or their
+> theorems move into `Tea/` with the port.
+
+Until then a citation of one gives the date and toolchain it was last run on
+(working rule 7). `CLAUDE.md`, "Next steps", item 5.
+
 <!-- links -->
 
 ../../../../python/docs/dev/claims.kb/design/architecture/every-premise-is-checked.md
@@ -107,13 +123,16 @@ wrong. Working rule 13.
 ../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
 ../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
 ../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
+../../../../python/docs/dev/claims.kb/design/principles/one-duty-per-kind.md
 ../../../../python/docs/dev/claims.kb/design/principles/solve-the-class-not-the-case.md
 ../../../../python/docs/dev/claims.kb/design/principles/the-prior-art-is-honored.md
 ../../../../python/docs/dev/claims.kb/design/principles/total-by-assertion.md
 ../../../../python/docs/dev/claims.kb/design/principles/types-carry-the-bounds.md
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
+[check]:
+../../../../python/docs/dev/claims.kb/design/principles/a-check-outlives-the-checkers-word.md
 [class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]: [prior]:
-[duty]:
-../../../../python/docs/dev/claims.kb/design/principles/one-duty-per-kind.md
+[duty]: [loud]:
+../../../../python/docs/dev/claims.kb/design/principles/failure-is-loud.md
 [premises]: [probe]: [pyref]: [reads]: [simpler]: [total]: [types]:
