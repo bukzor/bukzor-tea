@@ -53,10 +53,13 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
 
 ## Waves
 
-- [ ] Wave 1: [the prose spec][w1], with the trace schema and the example stated
+- [x] Wave 1: [the prose spec][w1], with the trace schema and the example stated
       in it (`/spec/`). Then the kernel session reviews it, and the rungs it is
       asked to build, before anything is briefed on top. The unit closes on the
       owner's review: the owner believing the spec is a success criterion.
+      Closed 2026-12-08: the owner, after their first look at the
+      TypeScript's page, says a program written this way solves what their
+      `keys.ts` leaves undone (the ledger's CANVAS_ACCEPTED).
 - [x] Wave 2, in parallel: [the Python binding][w2p] and its replay harness
       (done); [the TypeScript binding][w2t] and its replay harness (done); and
       the kernel session's Lean, in the four units [its review][w1k] proposed,
@@ -157,6 +160,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       checks what each question says and argues against the coordinator's
       position. The first of the two questions is the third success
       criterion.
+- [ ] [The ledger drops "level" and "edge"][w9d], on the owner's ruling of
+      2026-12-08 in that sitting (the ledger's LEVEL_OUTPUT_NAME).
 
 What is owed, in order, is `/.claude/todo.md`.
 
@@ -220,3 +225,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9s]: kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md
 [w9l]: kernel-to-tea-bridge.kb/2026-12-08-025-the-ledger-follows-the-python.md
 [w9u]: kernel-to-tea-bridge.kb/2026-12-08-026-the-owner-rules-what-waits.md
+[w9d]: kernel-to-tea-bridge.kb/2026-12-08-027-the-ledger-drops-level-and-edge.md

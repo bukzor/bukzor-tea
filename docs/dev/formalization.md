@@ -293,8 +293,8 @@ owner's words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     `Changes`; `==` "with sequences compared as sequences", in `≈` (S:256);
     `same`, in traces. They cross at `True` and `1`, at a tuple and a list, and
     at two classes of one bare name. Simpler: one, `same`, which is `=` on
-    `Data`. Cost (064): the core owns the wire's encoding, and a fraction is
-    refused in every run. Chosen: not taken; the owner's, `unruled.kb/02`.
+    `Data`. Cost (064): the core owns the wire's encoding and refuses a float
+    in every run. The owner rules that out (the ledger's PROGRAM_FRACTIONS).
   - FIRST_OUTPUT+ <- OBS: the first state's output is stated apart five times:
     `≈`'s first clause, `begin`, `Changes` at its first output, the pump's first
     drain, a trace's first three records. Simpler, and taken here: OBS. Cost:

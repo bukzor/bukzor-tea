@@ -121,13 +121,20 @@ claim was checked by, and when, is in its `certified` note.
     `run(command)`, whose body is a todo. Nothing carries the command to the
     pure `update` and `view` that `./app` exports, and nothing carries their
     result to the frame loop that draws the shader.
-    - CANVAS_ACCEPTED? <- ACCEPTANCE KEYBOARD_PROBLEM: does a program written
-      the way the Python's canvas is written solve what `keys.ts` leaves undone?
-      The owner's answer closes it:
-      `/docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
-      Of the rest that ACCEPTANCE asks: the Lean stands (TEA_REWRITTEN),
-      counter-plus-HTTP is built in the Python (TEA_ALT_SIZED), and the
-      TypeScript's page is built (V0_BUILT): `/typescript/page/README.md`.
+    - CANVAS_ACCEPTED! <- ACCEPTANCE KEYBOARD_PROBLEM: a program written the
+      way the Python's canvas is written solves what `keys.ts` leaves undone.
+      The owner, 2026-12-08, asked that after their first look at the
+      TypeScript's page: "yes". Of the page: "the functionality seems lovely,
+      and the ui/ux of the library seems good." Their milestone 0.4 holds off a
+      generic app abstraction until a third use; asked whether it stands
+      against this: "yes but i overrode it, my fault, my prerogative". Asked
+      whether a key-down should carry what their `KeyInput` picks: "meh, don't
+      care much. does't matter for now. It'sw Good Enough if it *can* carry
+      repeat/altgr". So a key-down stays `key` alone. (Asked and written down
+      by the session `unruled-aide`, `acb9a2a`.) Of the rest that ACCEPTANCE
+      asks: the Lean stands (TEA_REWRITTEN), counter-plus-HTTP is built in the
+      Python (TEA_ALT_SIZED), and the TypeScript's page is built (V0_BUILT):
+      `/typescript/page/README.md`.
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:
@@ -242,14 +249,12 @@ claim was checked by, and when, is in its `certified` note.
       `tea/core/run.py` and `tea/host/pump.py`; `samples` alone in
       `tea/core/machine.py`; `samples` and the refusal's words in
       `tea/host/hosting.py`; 2026-12-08)
-    - LEVEL_OUTPUT_NAME? <- LEVEL_DROPPED: does the word go for outputs too? The
-      ruling answered a question about level-inputs, and its words are wider:
-      "'level' as a concept". A view and the subscriptions are still current
-      values, functions of state, which this ledger calls level-outputs, and
-      RECONCILIATION is written in that word. The Python, the spec and the
-      account no longer say it: a call's output is what it caused, the
-      subscriptions and the view. The owner saying whether this ledger keeps the
-      name closes it.
+    - LEVEL_OUTPUT_NAME! (todo) <- LEVEL_DROPPED: the word goes for outputs
+      too, and "edge" with it. The owner, 2026-12-08, asked whether this ledger
+      keeps "level" for a view and the subscriptions: "we should remove the
+      obsolete terminology: level (and its converse: edge)" (`acb9a2a`). The
+      Python, the spec and the account already say neither. This ledger says
+      them in some 120 lines, and the bridge plan's unit 027 restates those.
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
       and other, similar prroblems": "a declarative edge configuration",
@@ -784,11 +789,25 @@ claim was checked by, and when, is in its `certified` note.
       binary), or hashes taken over quantized values.
     - WHOLE_NUMBERS! <- FLOAT_REPLAY: whole numbers only is fine for the formal
       side, meaning replay-traces and conformance.
-    - PROGRAM_FRACTIONS? <- WHOLE_NUMBERS: may an end-user's program carry a
-      fraction? The owner left it undetermined, and their ruling closes it:
-      `/docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`. On it waits
-      whether every run compares values as the wire writes them (the account's
-      EQUALITIES and FAITHFUL_EQ).
+    - PROGRAM_FRACTIONS! <- WHOLE_NUMBERS: an end-user's program may carry a
+      float, and a ratio of whole numbers. The owner, 2026-12-08 (`acb9a2a`),
+      on a float: "may carry a float? yes. is it wise? no. for reproducibility,
+      comparability, recommend rounding to a precision lower than the actual
+      support." On a ratio: "may carry a ratio? obviously yes. this was in fact
+      never in question. no there's no "MUST reduce" policy -- unreduced ratios
+      arrived via the same path are well comparable, should carry the same
+      un-reduction". By "fraction" they mean a ratio of integers; the question
+      as the coordinator put it meant a float. A ratio is two whole numbers,
+      which the wire writes today. An equality that refuses a float in every
+      run, as the Python's probe 064 built it, is ruled out (the account's
+      EQUALITIES); one that tells `True` from `1` and admits a float, as the
+      TypeScript's does, is not.
+      - FLOAT_IN_TRACE? <- PROGRAM_FRACTIONS WHOLE_NUMBERS: may a trace hold a
+        float? WHOLE_NUMBERS says no, and then a run that carries one can be
+        neither traced nor replayed, rounded or not, since a rounded float is
+        still a float. The owner's "for reproducibility, comparability" reads
+        as if a rounded one could be replayed and compared. Asked of them by
+        `unruled-aide`; their saying which closes it.
     - TRACE_SIZE <- REPLAY_TRACE READINGS: a trace of a run records each event
       the run takes, and a host gives a reading of a dense source only just
       before each other event it gives. So such a source costs a trace one

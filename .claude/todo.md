@@ -54,11 +54,21 @@ list says what is owed; the detail is at each site it points to.
       TypeScript's is owed with its port.
 - [~] The owner rules what waits for them, with the session `unruled-aide`
       (the bridge plan's unit 026, opened 2026-12-08 at their request).
-    - [ ] The owner's verdict on the canvas, now a page they can run:
-          `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
-    - [ ] The owner's ruling on fractions, on which the Python's one
-          equality waits:
-          `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
+    - [x] The canvas solves the keyboard problem: "yes", after their first
+          look at the page (the ledger's CANVAS_ACCEPTED). A key-down stays
+          `key` alone.
+    - [x] A program may carry a float, unwisely, and a ratio of whole
+          numbers (the ledger's PROGRAM_FRACTIONS). The Python's probed
+          equality, which refuses a float, is ruled out.
+    - [x] "level" and "edge" go (the ledger's LEVEL_OUTPUT_NAME).
+    - [ ] Asked of the owner by that session: may a trace hold a float (the
+          ledger's FLOAT_IN_TRACE)?
+- [ ] The ledger drops "level" and "edge": the bridge plan's unit 027.
+- [ ] The Python's equality, now that a float may be carried and `True`
+      still equals `1`: `python-rationalize`'s to choose (the account's
+      EQUALITIES), and to land the ruling in the spec's `[!TODO]`.
+- [ ] Close the bridge plan, once its units 026 and 027 are done: all three
+      success criteria are met.
 
 - [x] A blind pair on the package cut of `python/tea`: ended by the owner
       before the second cut was made.
