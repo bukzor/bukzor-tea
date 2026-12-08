@@ -328,6 +328,25 @@ record, with no test. Only `Term.registered_delayed` has a term-level form.
 late beside `N`'s `k` ticks late, which in general no single delay of `M.par N`
 matches. No counterexample is stated.
 
+## J. Machines that give lists
+
+`Machine.opt M` (`Mealy/Each.lean`) is `M` with one more input, `none`, at which
+it gives `[]` and keeps its state. `Machine.each M` steps `M` down a list of
+inputs within one tick. These are laws on the record, with no test:
+`MealyTest.lean` generates terms, and neither form is one.
+
+- `Machine.opt_congr`: proved, Lean 4.36.0, 2026-12-08
+  - if `M ≈ N` then `M.opt ≈ N.opt`. Axioms: `propext`.
+- `Machine.each_congr`: proved, Lean 4.36.0, 2026-12-08
+  - if `M ≈ N` then `M.each ≈ N.each`. Axioms: `propext`.
+- `Machine.run_each`: proved, Lean 4.36.0, 2026-12-08
+  - `(M.each.run xss).flatten = M.run xss.flatten`. Axioms: none.
+- `Machine.run_filter`: proved, Lean 4.36.0, 2026-12-08
+  - if `M` gives `[]` and keeps its state at every input `x` with
+    `inside x = false`, then
+    `(M.run xs).flatten = (M.run (xs.filter inside)).flatten`. Axioms:
+    `propext`.
+
 ---
 
 ## Planned, not yet stated

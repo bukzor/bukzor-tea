@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -44,8 +44,39 @@ sections below.
 
 ## Steps
 
+- [x] Prove `opt_congr`, `each_congr`, `run_each`, `run_filter` in
+      `Mealy/Each.lean`
+- [x] Add them to `docs/laws.md`, section J
+- [x] `#print axioms` in `/trash/mealy-kernel-010/Axioms.lean`
+
 ## Decisions
+
+- Each `run_` law is proved from a `runFrom_` lemma at any state, so the
+  induction generalizes the state: `runFrom_each`, `runFrom_filter` (the scratch
+  file's proof, its arguments renamed).
+- `each_congr` rests on `stepsFrom_of_bisim`: related states stepped down a list
+  give equal outputs and related end states. `run_each` rests on `stepsFrom_fst`
+  (`stepsFrom` gives what `runFrom` gives) and `runFrom_append`.
+- The helper lemmas are not listed in `docs/laws.md`, as `runFrom_seq` is not.
+- `docs/tea-thinning.SkipCheck.lean` is left as it is: it is outside the scope's
+  file list. Deleting it, or pointing `docs/tea-thinning.md` at
+  `Machine.run_filter`, is the coordinator's call.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+- `Mealy/Each.lean`: the four theorems proved, no `sorry`; statements and
+  definitions unchanged. `lake build Mealy.Each` passes, Lean 4.36.0.
+- `#print axioms` (`/trash/mealy-kernel-010/Axioms.lean`, via `lake env lean`):
+  - `opt_congr`: `[propext]`
+  - `each_congr`: `[propext]`
+  - `run_each`: no axioms
+  - `run_filter`: `[propext]`
+- `lake build Mealy MealyTest` passes; every law agrees on 200 cases.
+- Full `lake build` fails, on `Tea/Machine.lean` lines 80, 110 and 111: that
+  file has uncommitted edits by another unit, outside this one's scope.
+- `docs/laws.md`, section J: the four as proved, with date, toolchain and
+  axioms, and why there is no test. `claims.md`: no claim touched.
