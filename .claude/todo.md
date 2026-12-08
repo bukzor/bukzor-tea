@@ -61,13 +61,16 @@ list says what is owed; the detail is at each site it points to.
           numbers (the ledger's PROGRAM_FRACTIONS). The Python's probed
           equality, which refuses a float, is ruled out.
     - [x] "level" and "edge" go (the ledger's LEVEL_OUTPUT_NAME).
-    - [ ] Asked of the owner by that session: may a trace hold a float (the
-          ledger's FLOAT_IN_TRACE)?
+    - [x] A trace is able to hold a float: "able to: yes. wise: no." (the
+          ledger's FLOAT_IN_TRACE).
 - [x] The ledger drops "level" and "edge": the bridge plan's unit 027
       (`6865647`, reviewed).
 - [x] The Python's equality tells `True` from `1` from `1.0` and admits a
       float: its unit 070, at `8329ddb` (verified in a clean export: 153
       passed; no trace or wire change). The spec says so.
+- [ ] The wire's written form for a float, which the three bindings read
+      and write alike (FLOAT_IN_TRACE): `python-rationalize`'s to design, in
+      the spec and `tea/record`; the ports follow.
 - [ ] The formalization follows it: the account, by the bridge plan's unit
       028; the TypeScript and the Lean by their sessions, each pointed at
       the unit's record.

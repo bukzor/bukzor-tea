@@ -799,7 +799,8 @@ claim was checked by, and when, is in its `certified` note.
       conformance requires bit-exact arithmetic (fixed point, or the same
       binary), or hashes taken over quantized values.
     - WHOLE_NUMBERS! <- FLOAT_REPLAY: whole numbers only is fine for the formal
-      side, meaning replay-traces and conformance.
+      side, meaning replay-traces and conformance. Fine, and since 2026-12-08
+      not required of a trace (FLOAT_IN_TRACE).
     - PROGRAM_FRACTIONS! <- WHOLE_NUMBERS: an end-user's program may carry a
       float, and a ratio of whole numbers. The owner, 2026-12-08 (`acb9a2a`), on
       a float: "may carry a float? yes. is it wise? no. for reproducibility,
@@ -813,12 +814,15 @@ claim was checked by, and when, is in its `certified` note.
       run, as the Python's probe 064 built it, is ruled out (the account's
       EQUALITIES); one that tells `True` from `1` and admits a float, as the
       TypeScript's does, is not.
-      - FLOAT_IN_TRACE? <- PROGRAM_FRACTIONS WHOLE_NUMBERS: may a trace hold a
-        float? WHOLE_NUMBERS says no, and then a run that carries one can be
-        neither traced nor replayed, rounded or not, since a rounded float is
-        still a float. The owner's "for reproducibility, comparability" reads as
-        if a rounded one could be replayed and compared. Asked of them by
-        `unruled-aide`; their saying which closes it.
+      - FLOAT_IN_TRACE! (todo) <- PROGRAM_FRACTIONS WHOLE_NUMBERS: a trace is
+        able to hold a float, and it is not wise to. The owner, 2026-12-08,
+        asked whether a trace should be able to hold a float: "able to: yes.
+        wise: no." (asked by `unruled-aide`, `7ae1216`). It amends
+        WHOLE_NUMBERS, under which the wire refuses one. Owed: a written form
+        for a float that the three bindings read and write alike, in the
+        spec's "The wire" and the Python's `tea/record`. What stays unwise is
+        FLOAT_REPLAY's: a float that a program computes may differ between
+        languages in its last bit, and replay compares exactly.
     - TRACE_SIZE <- REPLAY_TRACE READINGS: a trace of a run records each event
       the run takes, and a host gives a reading of a dense source only just
       before each other event it gives. So such a source costs a trace one
