@@ -158,6 +158,10 @@ here: `docs/principles.md`.
     `Tea/` one the spec could hold. If it needs its proof read to be understood,
     restate or split it. ([!DRAFT] 2026-12-08, `python-rationalize`, vetoable;
     `docs/principles.md`.)
+11. **Prefer the simpler statement to the shorter file.** State a law in its
+    simplest form, on the record, and split a dense one into lemmas that each
+    say one thing, even at the cost of lines. ([!DRAFT] 2026-12-08,
+    `python-rationalize`, vetoable; `docs/principles.md`.)
 
 ## Next steps, in order
 

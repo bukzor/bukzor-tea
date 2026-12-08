@@ -55,9 +55,22 @@ proof read to be understood is restated, or split. `docs/tea.md` already maps
 each definition to its paragraph of the spec; the rule asks the same of each
 theorem. Working rule 10.
 
+## Simpler, which is not smaller
+
+By [simpler, not smaller][simpler]: a law is stated in its simplest form, on the
+record `Machine`, and a dense statement is split into more, simpler lemmas even
+where that is more lines. The owner said the same of this formalization:
+
+> [!@bukzor] 2026-12-08 (`../machine-parallel.md`): "As long as we can assert
+> such things at runtime, and the formal proofs are simple and rational then
+> it's good enough."
+
+Working rule 11.
+
 <!-- links -->
 
 ../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
+../../../../python/docs/dev/claims.kb/design/goals/lines-read-into-english.md
 ../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
 ../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
@@ -69,5 +82,5 @@ theorem. Working rule 10.
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
 [class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]: [prior]:
-[probe]: [pyref]: [reads]:
-../../../../python/docs/dev/claims.kb/design/goals/lines-read-into-english.md
+[probe]: [pyref]: [reads]: [simpler]:
+../../../../python/docs/dev/claims.kb/design/goals/simpler-not-smaller.md
