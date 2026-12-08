@@ -65,6 +65,9 @@ worth a unit.
       ruling that a program may carry one.
 - [ ] [071](rationalize.kb/2026-12-08-071-a-parent-landed.md): `tea.Parent`
       landed as tentative, on the owner's word, with the canvas written by it.
+- [ ] [071](rationalize.kb/2026-12-08-071-a-parent-as-a-constructor.md): a
+      parent as a constructor above the core, on the owner's two questions
+      of 069's price.
 
 ## Acceptance criteria
 
