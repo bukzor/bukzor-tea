@@ -17,8 +17,9 @@ questions are open (below). What is stable enough to apply:
 
 - Each universe is a package with one facade; a nested package is a nested
   universe.
-- One declared file of edges, without cycles. Nothing is reached implicitly:
-  every edge is declared.
+- Each edge is a submodule of the upper layer, named for the lower one
+  (`household/school.py`), and only it imports the lower layer. No cycles.
+  Nothing is reached implicitly: every edge is such a submodule.
 - Effectful library parts and builtins only at the composition root, which
   hands capabilities in.
 - A lower universe takes a higher one's values as type parameters; never
@@ -46,15 +47,16 @@ pyright for type parameters and `NewType`.
 - **Role**: one meaning of a representation; a type of its own.
 - **Universe**: a group of roles and the code over them, with one facade. It
   may contain universes; outside it, only its facade is named.
-- **Edge**: "may name". The universes and their edges form a DAG, declared in
-  one file.
+- **Edge**: "may name". The universes and their edges form a DAG. Each edge is
+  declared by its submodule in the upper universe, and nowhere else.
 - **Capability**: an effectful authority (a clock, a file, the network),
   passed as a value, never imported.
 
 The owner's image, a gesture rather than a proposal: each layer a package,
 reaching another layer only through a single-purpose submodule for that layer.
 So each edge is one such submodule, `ls` shows the wiring, and the submodule
-is where this layer says what the other's values mean to it.
+is where this layer says what the other's values mean to it. The policy adopts
+it ([!@bukzor] 2026-12-08, asked: "per other-layer, yes?").
 
 ## Two axes
 
@@ -111,9 +113,14 @@ told apart are two universes, or one holds a capability the other lacks.
 
 ## Declaring a layering
 
-One file, one line per universe: its path, a colon, the universes it may name.
-A path is a package path; a nested universe is named from outside its parent
-only through the parent's facade.
+The tree declares it: within universe U, only `U/V` imports universe V. An
+edge's submodule is named for a universe outside U; a nested universe is a
+subpackage of U, named from outside only through U's facade. (Undecided: how a
+listing tells the two apart when a name could be either.)
+
+A checker reads the tree and prints the layering, one line per universe: its
+path, a colon, the universes it may name. That listing is what other tools
+read.
 
 ```
 household: school
