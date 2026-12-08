@@ -39,13 +39,15 @@ worth a unit.
       `MachinePair` matching it. The brief's writer had read the first sixty
       lines of the kernel session's answer (the row's definition) before
       writing it; the sub-agent is blind to it.
-- [ ] [062](rationalize.kb/2026-12-08-062-a-run-witnessed-by-its-trace.md): a
+- [x] [062](rationalize.kb/2026-12-08-062-a-run-witnessed-by-its-trace.md): a
       probe: a trace that witnesses a run, so that another binding's run and
       host are checked by replay (the reconciled account's WITNESS).
-- [ ] [066](rationalize.kb/2026-12-08-066-the-row-landed.md): 061's `row/`
+- [x] [066](rationalize.kb/2026-12-08-066-the-row-landed.md): 061's `row/`
       landed: the rename alone, then places as indexes, the row, and the pair
       as the row of two. (063 to 065 are named in "From the reconciled
       account" and not yet briefed.)
+- [ ] [067](rationalize.kb/2026-12-08-067-a-run-witnessed-landed.md): 062's
+      form landed on the row: the spec's traces are of a monitor of the run.
 
 ## Acceptance criteria
 
@@ -556,6 +558,17 @@ items 'waiting for you'").
     change its cost, which is the place beside the event (item 18), and the
     canvas's one key held by two parts is the use it serves. To weigh again
     if the kernel's port finds its five statements dear to prove.
+24. A trace under `spec/` is of a monitor of the run: `Running(program)` is
+    the run as a tea machine, so no kind of record is added (062 probed,
+    067 lands). [!DRAFT] 2026-12-08. A binding is then checked by
+    implementing the run, the wire and replay. Not taken: a script format
+    and a record of `Changes`, which alone would check a pump and a host;
+    they wait for a binding whose host needs checking.
+25. In 066 the row's exact types are stated by overloads that nothing ties
+    to its body; each is pinned by `assert_type`
+    (`par_test.py::DescribeTheTypeOfARow`), after 066 showed that 061's
+    property test could not see a wrong one. A typed two-part body was
+    weighed at about 35 lines and not built. [!DRAFT] 2026-12-08.
 
 ## From the reconciled account, 2026-12-08
 
@@ -569,7 +582,7 @@ unit that builds before anything lands.
 
 | Its label | Choice | Where |
 | --- | --- | --- |
-| WITNESS, U_MOMENTS | Taken: a trace records each event a run is given, so a binding's run and host are checked by replay as its program is. First, since the TypeScript port starts from it. | probe 062 |
+| WITNESS, U_MOMENTS | Taken: a trace records each event a run is given, so a binding's run and host are checked by replay as its program is. First, since the TypeScript port starts from it. | 062 probed; 067 lands |
 | ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD, KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
 | PLACES | Kept as it is, weighed with the row: "Vetoable, not waiting", item 23. | none |
 | EQUALITIES, U_EQUAL, CLASS_ON_WIRE, U_ABOVE, TWO_CLASSES, WRITABLE | Probe: one equality, that of the wire; a source as a value of the library's own, with a name. The lean is to take the first and weigh the others. | probe 064 |
