@@ -78,8 +78,10 @@ the run became a tea machine (`Running`) that the traces are records of, and
 - [x] [a machine is kept if held throughout](subagents.kb/2026-12-08-027-a-machine-is-kept-if-held-throughout.md):
       `Run` follows the changed rule 5
 - [x] `Running`: the run as a tea machine (`Tea/Running.lean`)
-- [ ] [records, the wire and replay](subagents.kb/2026-12-08-028-records-the-wire-and-replay.md),
+- [x] [records, the wire and replay](subagents.kb/2026-12-08-028-records-the-wire-and-replay.md),
       with the two traces of `held-again` replayed
+- [x] `lake test` runs the replay each time, and of an export's traces by
+      `lake test -- DIR`; `Subscription.samples`, as the Python's at `234ad32`
 - [ ] the other programs, each with its traces replayed
 - [ ] generated traces replayed, their number said
 

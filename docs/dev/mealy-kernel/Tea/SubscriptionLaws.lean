@@ -45,6 +45,9 @@ instance {K E : Type} (holds : K → E → Bool) :
   sources
     | .each c => [c]
     | .sampled d x => [d, x]
+  samples
+    | .each _ => []
+    | .sampled d _ => [d]
 
 open Subscription in
 /-- Each subscription built of `Each` and `Sampled` gives nothing and keeps its

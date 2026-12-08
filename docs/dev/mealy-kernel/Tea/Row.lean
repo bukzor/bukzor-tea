@@ -67,8 +67,8 @@ def placing {E M : Type} [Places E] (i : Nat) (machine : Mealy.Machine E (List M
 
 /-- The subscriptions a row holds are its parts', each at its part's index:
     its machine is its own, placed there, and each message it gives is at that
-    index. It names the sources its own names. `python/tea/par.py`,
-    `InPlace`. -/
+    index. It names the sources its own names, and samples those its own
+    samples. `python/tea/core/par.py`, `InPlace`. -/
 instance {n : Nat} {E S : Type} {U M : Fin n → Type} [Places E]
     [∀ i, Subscription (U i) E (M i) S] :
     Subscription (Σ i, U i) E (Σ i, M i) S where
@@ -76,5 +76,6 @@ instance {n : Nat} {E S : Type} {U M : Fin n → Type} [Places E]
     (placing u.1.val (Subscription.machine u.2)).seq
       (Mealy.Machine.arr (List.map fun m => (⟨u.1, m⟩ : Σ i, M i)))
   sources u := Subscription.sources (E := E) (M := M u.1) u.2
+  samples u := Subscription.samples (E := E) (M := M u.1) u.2
 
 end Tea

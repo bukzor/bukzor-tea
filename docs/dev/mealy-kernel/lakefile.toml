@@ -1,8 +1,9 @@
 name = "mealy"
 defaultTargets = ["Mealy", "Tea", "Checks", "TeaTrace"]
-# `lake test` builds `MealyTest`: each law is an `#eval`, and a failing law
-# fails the build.
-testDriver = "MealyTest"
+# `lake test` builds `MealyTest`, where each law is an `#eval` and a failing law
+# fails the build, then runs `mealy_test`, which replays the traces under
+# `/spec/` each time.
+testDriver = "mealy_test"
 
 [[require]]
 name = "plausible"
@@ -33,3 +34,8 @@ globs = ["TeaTrace.+"]
 [[lean_exe]]
 name = "tea-replay"
 root = "TeaTrace.Main"
+
+# The test driver: `MealyTest`'s laws at build, the traces at each run.
+[[lean_exe]]
+name = "mealy_test"
+root = "MealyTestMain"

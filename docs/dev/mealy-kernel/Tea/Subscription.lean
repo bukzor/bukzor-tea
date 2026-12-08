@@ -15,6 +15,12 @@ class Subscription (U : Type) (E M S : outParam Type) where
   machine : U → Mealy.Machine E (List M)
   /-- What it asks its host to give it. -/
   sources : U → List S
+  /-- The sources it samples: of the events of each, its machine gives the
+      same if it is given only the latest before each other event, so it
+      cannot tell that a host left the rest out. One of an author's own
+      samples none unless it says so. `python/tea/core/machine.py`,
+      `Subscription.samples`. -/
+  samples : U → List S := fun _ => []
 
 /-- Whether an event is of a source, in no place or in any. -/
 class Sources (E S : Type) where
