@@ -1,8 +1,8 @@
 # The design, formalized: one account, reconciled from two
 
-2026-12-08, unit 020 of the bridge plan; notation `Skill(llm-claims)`. Of
-`/python/` and `/spec/` at `c3f1f4d` (REACH: `b585672`) and the kernel's build
-at `3fa0cc7`. It reconciles the two accounts of [`formalization.kb/`][accounts],
+2026-12-08, bridge unit 020; notation `Skill(llm-claims)`. Of `/python/` and
+`/spec/` at `c3f1f4d` (rows, REACH: `aabeb8b`) and the kernel's build at
+`0d2edc9`. It reconciles the two accounts of [`formalization.kb/`][accounts],
 written blind to each other; CORRECTIONS says where one is wrong.
 
 `[X]` is a finite sequence, `X?` an `X` or nothing, `A + B` a sum, `A ⇀ B` a
@@ -12,15 +12,16 @@ inputs. Its build, `mealy-kernel/`, has `arr`, `⟫`, `∥`, `loopD`, `mealy`,
 `opt`, `each`; `K:name` is its `Mealy.Machine.name`, `T:name` its `Tea.name`.
 
 A claim ends with what holds it. **Proved** `K:name`, `T:name`: in that build,
-on Lean's own axioms alone. **Scratch** `file: theorem`: proved by Lean 4.36.0
-in a file among [the kernel session's notes][notes], outside the build; a note
-is cited by its name there. **Tested** `x_test::it`: in `python/tea/` or
-`python/`. **Script**: run by a script and by no test; `D:NAME` is a section
-of `trash/bridge-020/differences.py`, and `018:`, `019:` are the two accounts'
-own scripts, under `trash/` too: all untracked. **By hand**. **Unchecked**.
-**Owed**, and whose. `S:n` is a line of `spec/README.md`; `n.` an item of [the
-Python's plan][plan], "Vetoable, not waiting". Sigils: `!` the owner's words;
-bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
+on Lean's axioms alone. A note of [the kernel session's][notes] is cited by its
+name. **Tested** `x_test::it`: in `python/tea/` or `python/`. **Script**: run by
+a script, by no test; `D:NAME` is a section of
+`trash/bridge-020/differences.py`, `row.py` beside it, and `018:`, `019:` are
+the two accounts' own scripts, under `trash/` too: all untracked. **By hand**.
+**Unchecked**. **Owed**, and whose. `S:n` is a line of `spec/README.md`; `n.` an
+item of [the Python's plan][plan], "Vetoable, not waiting". **Chosen**: what the
+Python's session chose of a finding and the unit to land it (that plan at
+`aabeb8b`, "From the reconciled account"); open till then. `!`: the owner's
+words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
 
 - MEASURE!: "What I care about: formalism is rigorous and simple, implementation
   is useful and usable." The owner, 2026-12-07 ([the plan][plan]).
@@ -33,18 +34,17 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
   subscriptions it holds, `Run P`, and then `effects`. The rest chooses the
   events it is stepped at and performs what it gives. Example: the asker at
   `Started, Ask(5), Doubled(5, 10)` performs `Hold((Started, Ask, Doubled))`,
-  `Show(View(0))`, `Hello()`, `Double(5)`, `Log(5)`, `Show(View(10))`
-  (D:BASIS). Stale when what a program is given turns on more than the events
-  its pump takes.
+  `Show(View(0))`, `Hello()`, `Double(5)`, `Log(5)`, `Show(View(10))` (D:BASIS).
+  Stale when what a program is given turns on more than its pump's events.
 - THINGS: 1 -- ontology: value, place, path, class, of, source, dense, reading
   - VALUE: `V` is a set with a decidable equality: in the Python, immutable all
     through, hashable, compared by `==`. `Event ⊆ V` is what happened, once.
     `is_value` is asserted of each event appended, each subscription of an
     output and each message given; never of a state, a view or a cause. S:12-22.
-  - PLACE: `First, Second : V -> V`, injective, their images disjoint from each
-    other and from the values in no place. A path `π` is a list of them, `π·v`
-    is `v` placed, and `un p : V -> V?` takes `p·v` to `v`, `q·v` for the other
-    place to nothing, and a value in no place to itself. S:143-161.
+  - PLACE: `i·v`, the Python's `Placed(i, v)`, is `v` at index `i`: injective,
+    its image disjoint from another index's and from the values in no place. A
+    path `π` is a list of indexes, `π·v` is `v` placed, and `un i : V -> V?` is
+    `v` at `i·v`, nothing at another index, and a value in no place itself. 22.
   - CLASS: a decidable set of values in no place; a class above it is a
     superset. `v` is of `C` when `v = π·c` with `c` in `C`, for some path or
     none. One exception: `object` is all of `V`, placed values too. S:28-37.
@@ -57,18 +57,18 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
   - SUB: `Sub ⊆ V`, with `den : Sub -> Machine Event [Msg]`, its machine from
     its first state, and `src : Sub -> Set Class`, what it asks its host for.
     Equal subscriptions are one. S:61-64.
-  - EACH: `den (Each C) = arr (e ↦ [e] if e in C else [])`, `src = {C}`: at
-    `Tick(1), First(Tick(2)), Tock(3)`, `Each(Tick)` gives `Tick(1), Tock(3)`.
-    Tested `machine_test::it_gives_at_each_event_just_what_it_matches`.
+  - EACH: `den (Each C) = arr (e ↦ [e] if e in C else [])`, `src = {C}`:
+    `Each(Tick)` at `Tick(1), 0·Tick(2), Tock(3)` gives `Tick(1), Tock(3)`
+    (`row.py`; `machine_test::it_gives_at_each_event_just_what_it_matches`).
   - SAMPLED: `den (Sampled D X) = mealy V? nothing f`, `src = {D, X}`: at `e`
     in `D`, `f` keeps `e` and gives nothing; at any other `e` in `X`, keeping
     `r`, it gives `[Sample(r, e)]`; else nothing changes. S:76-81.
-  - INPLACE: `den (InPlace p u) = arr (un p) ⟫ opt (den u) ⟫ arr (map p)` and
-    `src (InPlace p u) = src u`, where `opt M : Machine I? [O]` is `M` with one
-    more input, nothing, at which it gives `[]` and keeps its state. S:154-155;
-    tested `par_test::it_nests`. So an event placed at `π` is for every part at
-    or beneath `π`, and one in no place for all (`tea-run.md`, 1).
-- TEA <- MEALY: 1, programs -- ontology: tea machine, Output, obs, Par
+  - INPLACE: `den (InPlace i u) = arr (un i) ⟫ opt (den u) ⟫ arr (map (i·))`,
+    `src` that of `u`, where `opt M` takes nothing too, giving `[]` and keeping
+    its state (`T:placing`, then its messages placed). It keeps `≈`
+    (`T:placing_congr`); tested `par_test::it_nests`. So an event at `π` is for
+    every part at or beneath `π`, and one in no place for all (`tea-run.md`, 1).
+- TEA <- MEALY: 1, programs -- ontology: tea machine, Output, obs, row, pair
   - TEA_IS: a tea machine of messages `M`, causes `C`, views `W`: `(S, init : S,
     update : S × M -> S × [C], view : S -> W, subs : S -> [Sub])`. S:106-115.
   - OBS+: `Output = [C] × [Sub] × W`, and `obs P : Machine M? Output` is the
@@ -80,13 +80,14 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
   - EQUIV+ <- OBS: `a ≈ b` when `obs a ≈ obs b`. The spec's two clauses
     (S:196-200: equal first subscriptions and views, and an equal `Output` at
     each call, at any list of messages) say the same: proved
-    `T:Machine.equiv_iff`. The first is needed: machines that differ
-    only in `view init` agree at every call, yet a `Par` shows that view.
-  - PAR: `Par(a, b)` has `S = Sa × Sb`, `init` the pair; `update ((s1, s2),
-    First m) = ((s1', s2), map First cs)` where `(s1', cs) = a.update (s1,
-    m)`, and `Second` likewise; `subs = map (InPlace First) (a.subs s1) ++ map
-    (InPlace Second) (b.subs s2)`; `view` the pair `(v1, v2)`, which REACH
-    changes. Binary, by position (11.). S:143-155.
+    `T:Machine.equiv_iff`. The first is needed: machines that differ only in
+    `view init` agree at every call, yet a row shows that view.
+  - PAR: a row, `MachineParallel(p0, .., pn)`, has the tuple of its parts'
+    states, `init` each part's. `update (s, i·m)` is `s` with `si'` at `i`, and
+    `map (i·) cs`, where `(si', cs) = pi.update (si, m)`. `subs s` is each
+    part's in the parts' order, part `i`'s `u` as `InPlace i u`; `view s =
+    (0·v0, .., n·vn)`. `MachinePair(a, b)` is the row of two. A message past the
+    row's end is refused, and an event there no part holds (`par_test`). 22.
 - RUNS <- TEA: 1 -- ontology: run, held, giver, turn, Changes, effects
   - RUN: `Run P : Machine Event [Output]`. Its state is `(s, K)`, `K : Sub ⇀`
     the machine of each subscription held, as far as it has run; at first
@@ -153,8 +154,8 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
 - LAWS <- THINGS MEALY TEA RUNS WORLD RECORD: 2 -- ontology: thins, feasible
   - NOOP: at an event of none of `src u`, `den u` gives `[]` and keeps its
     state, as what it gives after and not as `==`. Of `Each` and `Sampled`:
-    proved `T:builtin_noop`. Of `InPlace` of either: by hand (`tea-thinning.md`,
-    1); tested `par_test::it_gives_the_same_at_its_sources_events_alone`. Of an
+    proved `T:builtin_noop`. In a place, if of `u`: proved `T:placing_noop`;
+    tested `par_test::it_gives_the_same_at_its_sources_events_alone`. Of an
     author's own subscription: unchecked (S:65-66).
   - FILTER <- NOOP: a machine that gives `[]` and keeps its state at each event
     outside a set gives the same messages stepped at those inside it alone:
@@ -166,33 +167,37 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     but readings of `D` in no place, and of those at least the latest before
     each event of `X`, in any place. Then `den (Sampled D X)`, alone or placed
     at any depth, gives the same messages at `xs` as at `ys`. S:525-546; tested
-    with no place (`sampling_test`), and proved so: `T:sampled_thins`, of a
-    rule applied one event at a time (`Thins`: a reading may be left out, and
-    then one is kept before the next event of `X`); `T:latestOnly_thins`, the
-    host that keeps only the latest reading thins by it; and in this wording,
-    `T:sampled_keepsLatest`, by `T:thins_of_keepsLatest`. By hand: places
-    (`tea-thinning.md`, 1; script D:THINNING, of the code).
+    (`sampling_test`) and proved with no place: `T:sampled_keepsLatest`, from
+    `T:sampled_thins`, of a rule applied event by event, by
+    `T:thins_of_keepsLatest`; and a host keeping only the latest reading thins
+    so (`T:latestOnly_thins`). In one place: proved `T:placing_sampled_thins`,
+    of the streams as the part is given them. By hand: from whole streams to
+    those, and depth (`tea-thinning.md`, 1; `row.py`).
   - HOLD_SOUND <- FILTER THINNING: call `u` feasible for a dense `D` when `den
-    u` gives the same at a stream as at each thinning of it for `D` and the
-    rest of `src u`: `Sampled D X` is, and `Each D` is not. A host that leaves
-    out an event of no source held leaves out the readings read for it too.
-    Where each subscription held is feasible for each dense source, that
-    changes nothing the program is given: by hand. `Each D` tells: script
-    D:HOLD_SOUND, where `Each(Time)` is given 3 messages or 5, by two pokes
-    nobody holds. Owed, the Python's: a test, and a sentence (S:45-52).
-  - PAR_TERM: `obs (Par(a, b)) ≈ arr route ⟫ (obs a ∥ obs b) ⟫ arr merge`.
-    `route` sends `First m` to `(m, nothing)`, `Second m` to `(nothing, m)`
-    and nothing to `(nothing, nothing)`; `merge` places and joins the causes
-    and subscriptions, and pairs the views. Scratch `tea-par.md`: `par_is_par`.
-  - PAR_CONGR <- PAR_TERM: if `a ≈ a'` and `b ≈ b'` then `Par(a, b) ≈ Par(a',
-    b')`. Scratch, the same: `tea_par_congr`, from `K:par_congr` and
-    `K:seq_congr`. Its premise is FAITHFUL_EQ, and it reaches through a parent
-    written by hand only under BY_HAND. The owner asked for it: "an operation
-    with a congruence law" (2026-12-07). `InPlace p` has its like, by hand.
-  - PAR_ASSOC: `Par(a, Par(b, c))` is `Par(Par(a, b), c)`, re-placed: as tea
-    machines, by hand from PAR_TERM and `K:par_assoc`; as runs, at each event
-    in no place or in one leaf's (script `018:laws.py` ASSOC). An event in
-    the place of the pair `(b, c)` has no counterpart.
+    u` gives the same at a stream as at each thinning of it for `D` and the rest
+    of `src u`: `Sampled D X` is, `Each D` is not. A host that leaves out an
+    event of no source held leaves out the readings read for it too. Where each
+    one held is feasible for each dense source, that changes nothing the program
+    is given: by hand. `Each D` tells: D:HOLD_SOUND, where `Each(Time)` is given
+    3 messages or 5, by two pokes none holds. Chosen: taken 063 (S:45-52).
+  - PAR_TERM: `obs (MachinePair(a, b)) ≈ arr route ⟫ (obs a ∥ obs b) ⟫ arr
+    merge`: proved `T:pair_term`. `route` sends `0·m` to `(m, nothing)`, `1·m`
+    to `(nothing, m)`, nothing to both; `merge` places and joins the causes,
+    subscriptions and views. A row of `n + 1` is the pair of its first part and
+    the row of the rest, its places renamed, `i + 1` to `1·i` (`T:row_succ`),
+    and a row of one is its part, behind `0·` (`T:row_one`).
+  - PAR_CONGR <- PAR_TERM: if each `pi ≈ pi'` then the row of the `pi` `≈` the
+    row of the `pi'`. Proved `T:row_congr`; of a pair, `T:pair_congr`, from
+    `K:par_congr` and `K:seq_congr`. Of the Python, under FAITHFUL_EQ; it
+    reaches through a parent written by hand only under BY_HAND. The owner asked
+    for it: "an operation with a congruence law" (2026-12-07).
+  - PAR_ASSOC <- PAR_TERM: flattening. A row holding a row at index `k` is the
+    row of all the parts, `k·i·x` renamed `(k + i)·x` and so on: so a tree of
+    pairs is a row. As tea machines: by hand from `T:row_succ`, `T:row_one` and
+    `K:par_assoc`. As runs, at each event in no place or in one leaf's:
+    `row.py`, 18525 streams. Its exception survives flattening: `1·e` of `(a,
+    (b, c))`, `e` in no place, reaches both `b` and `c`, and no event of the row
+    becomes it. Tested `ask_test`, `DescribeARowOfThreeBesideAPairOfPairs`.
   - RUN_CONGR: if `a ≈ a'` then `o0` is equal for both and `Run a ≈ Run a'`,
     whatever the subscriptions' machines. Proved `T:Machine.first_eq_of_equiv`
     and `T:Run_congr`. Read of the Python, its premise is FAITHFUL_EQ.
@@ -205,19 +210,18 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     held. Proved `T:Run_eq_runTerm`; so RUN_CONGR follows from the kernel's
     congruences too (`T:runTerm_congr`). Of the Python's `Run`: script
     `trash/bridge-020/run_term.py`, 37448 streams.
-  - PAR_RUN: at each event, `Run (Par(a, b))` gives the outputs of `Run a` at
-    `un First` of it, then those of `Run b` at `un Second` of it: each with
-    its causes placed, and both parts' latest subscriptions, placed, and
-    views. S:596-608; tested `par_test::it_is_its_parts_runs_side_by_side`.
-    Owed, the kernel session's: stated in `tea-run.md`, unproven.
-  - OUTPUT_PLACED: performing commutes with placing: `perform(p·c, give) =
-    perform(c, give ∘ p)`. So what follows a cause made at `π` is placed at
-    `π`, and reaches each part at or beneath `π` that holds its class, and no
-    other: a part's own results reach it and no part beside it, and those of
-    a parent written by hand reach every part beneath it (script
-    D:OWN_RESULTS). S:163-173; `ask_test::it_nests`; under GIVES_THROUGH.
-  - ERASE: `Monitor(name, P)` gives what `P` gives, monitored or not, of a
-    sink that returns. Script `018:laws.py` ERASE. Owed, the Python's: a test.
+  - PAR_RUN: at each event `e`, the run of a row gives, for each part `i` in
+    order, the outputs of `Run pi` at `un i e`, if any: each with its causes
+    placed, beside every part's latest subscriptions, placed, and views. Tested
+    `par_test::it_is_its_parts_runs_side_by_side`; proved `T:Run_row`.
+  - OUTPUT_PLACED: performing commutes with placing: `perform(i·c, give) =
+    perform(c, give ∘ (i·))`. What follows a cause at `π` is placed at `π`, and
+    reaches each part at or beneath `π` holding its class: a part's own results
+    reach it and no part beside it, and a hand-written parent's every part
+    beneath it (`row.py`). A parent with results its own alone is itself a part,
+    `MachineParallel(own, a, b)`. `ask_test::it_nests`; under GIVES_THROUGH.
+  - ERASE: `Monitor(name, P)` gives what `P` gives, monitored or not, of a sink
+    that returns. Script `018:laws.py` ERASE. Chosen: a test, 065.
   - ROUND_TRIP: `encode (decode (encode v)) = encode v`, for `v` built of the
     vocabulary's classes, each made by its constructor from every field.
     Script `018:laws.py` WIRE: the 111 records of the five traces.
@@ -226,8 +230,7 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     messages are `same` as `t` records. So a monitor's trace of `P` replays
     against any machine that causes, shows and holds the same; and read back
     from disk, under WRITABLE (`traces_test::it_replays_read_back_from_disk`).
-  - PREMISES: what a law rests on and nothing checks, each the Python's price
-    for what the kernel has by construction (`tea-places.md`, 2)
+  - PREMISES: what a law rests on and nothing checks (`tea-places.md`, 2)
     - PURE: a tea machine's functions and a subscription's step are pure, total.
     - FAITHFUL_EQ: nothing tells apart what `==` holds equal: a program, a
       parent written by hand, a subscription's machine. RUN's "once", `K`'s
@@ -241,137 +244,133 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
       2026-12-04), and hands each what that gives. The canvas is one.
     - WRITABLE: `update` cannot tell a traced message from that message read
       back. One that holds a class breaks it (D:WRITABLE); the spec is silent.
+      Chosen: probe 064.
 - UNDETERMINED <- LAWS: 3, where two bindings that both conform could differ
   in what a program or a trace observes, and whether a binding must be told
   - U_EQUAL: which values are equal. A run gives `True` and `1` of one event
     once (script D:U_EQUAL); `≈` takes a tuple for a list, and `==` does not.
-    Told: a binding compares as the Python's `==`, until EQUALITIES is mended.
-  - U_ABOVE: which class is above which. `Each(Tick)` gives a `Tock`, "a kind
-    of tick" (S:352), by the Python's subclassing. Told: a trace writes a
-    class by its bare name, and no vocabulary carries the order.
+    Told: the Python's `==`, until EQUALITIES is mended. Chosen: probe 064.
+  - U_ABOVE: which class is above which. `Each(Tick)` gives a `Tock`, "a kind of
+    tick" (S:352), by the Python's subclassing. Told: a trace writes a class by
+    its bare name, and no vocabulary carries the order. Chosen: probe 064.
   - U_REHELD: a subscription dropped and taken up again within one event keeps
-    its machine; across two events it starts again. Script `018:premises.py`
-    REHELD; no test or trace has the case. Told, unless GATE is taken.
+    its machine, and across two starts again. Script `018:premises.py` REHELD;
+    in no test or trace. Told, unless GATE is taken. Chosen: taken 065.
   - U_UNHELD <- HOLD_SOUND: whether a host gives an event of a source nobody
     holds. `Hold` says "and no others" run (S:237); the host "drops nothing at
-    arrival" (S:391). Told, until DENSE is mended.
+    arrival" (S:391). Told, until DENSE is mended. Chosen: taken 063.
   - U_MOMENTS: which events are given together: `give(a, b)` is not `give(a);
-    give(b)` (`018:premises.py` BATCH). Told with every script (WITNESS).
+    give(b)` (`018:premises.py` BATCH). Told, by WITNESS. Chosen: taken 067.
   - U_FAILED: past failing for good, each binding's own: a failed pump still
-    appends, a reader that raises outside a drain fails nothing (S:396-402),
-    and a failed run's last records may be of calls it did not keep. Not told;
-    nor is the order of a `Hold`'s sources, a set (script D:U_HOLD_ORDER).
+    appends, a reader that raises outside a drain fails nothing (S:396-402), and
+    a failed run's last records may be of calls not kept. Not told, nor the
+    order of a `Hold`'s sources (D:U_HOLD_ORDER). Chosen: declined, with 063.
 - NOT_SIMPLE <- MEASURE LAWS: 4, what is stated by cases, conditions or
   exceptions, most costly first, each with a simpler statement and its cost
   - PLACES+: an event in no place is for everyone, and one placed at `π` for
-    every part beneath `π`. Five statements carry it: "of a class" reaches
-    placed events, though `Each C` gives only those in no place, but for
-    `object`; OUTPUT_PLACED has its parent that causes; PAR_ASSOC, its
-    exception; THINNING, "in no place"; and at `c3f1f4d` what a view names
-    reached every part. Simpler, as the kernel's `par`: no event is for
-    everyone, and sharing is a copy someone wrote. Cost: PLACE_BESIDE's.
-  - DENSE+ <- HOLD_SOUND: sources are of two kinds, with `Read` the one cause
-    that is asked and not performed, of sync modules only; readings alone pass
-    no `give`, and must be in no place; the first is read before any `Hold`;
-    and what `Each D` of a dense `D` is given turns on events nobody holds.
-    Simpler: a source is the stream of all its events, and a host may leave
-    out any that no held subscription can tell: reading before every event is
-    one such host, and reading lazily another. Cost: `Each D` of a dense `D`
-    is refused or unbounded, and each kind of subscription owes a thinning
+    every part beneath `π`. Five carry it: "of a class" reaches placed events,
+    yet `Each C` gives only those in no place, but for `object`; OUTPUT_PLACED,
+    its parent that causes; PAR_ASSOC, its exception; THINNING, "in no place";
+    and VIEWS_PLACED, its premise (ARENA_WITHIN). Simpler, as the kernel's
+    `par`: no event is for everyone, and sharing is a written copy. Cost:
+    PLACE_BESIDE's. Chosen: kept (23.), for the canvas's key held by two parts;
+    weighed again if the kernel's port finds the five dear to prove.
+  - DENSE+ <- HOLD_SOUND: two kinds of source, with `Read` the one cause asked
+    and not performed, of sync modules only; readings alone pass no `give`, all
+    in no place; the first read before any `Hold`; and what `Each D` is given
+    turns on events none holds. Simpler: a source is the stream of all its
+    events, and a host may leave out any that no held subscription can tell:
+    reading before every event is one, reading lazily another. Cost: that `Each
+    D` is refused or unbounded, and each kind of subscription owes a thinning
     lemma. The owner, of reading lazily: "if it's going to cause complication
-    and churn, save it for later."
+    and churn, save it for later." Chosen: taken 063, refused.
   - EQUALITIES+ <- FAITHFUL_EQ: three. `==` with hashing, in the run and in
     `Changes`; `==` "with sequences compared as sequences", in `≈` (S:199);
-    `same`, in traces. They cross at `True` and `1`, at a tuple and a list,
-    and at two classes of one bare name. Simpler: one, `same`, which is `=` on
-    `Data`. Cost: the run and `Changes` compare by it.
+    `same`, in traces. They cross at `True` and `1`, at a tuple and a list, and
+    at two classes of one bare name. Simpler: one, `same`, which is `=` on
+    `Data`. Cost: the run and `Changes` compare by it. Chosen: probe 064.
   - FIRST_OUTPUT+ <- OBS: the first state's output is stated apart five times:
-    `≈`'s first clause, `begin`, `Changes` at its first output, the pump's
-    first drain, a trace's first three records. Simpler, and taken here: OBS.
-    Cost: none, if `begin` stays and is read as `obs P` at nothing. A `start`
-    beside `step` the owner rejected: "It seems to me it can't be minimal."
-  - GATE+ <- RUN: what is held is judged at each message, and again as the
-    event ends, which leaves U_REHELD. Simpler: a machine is kept only while
-    its subscription is held at every call of the event, so "held" is one
-    notion and the turn stands. Cost: two lines of `run.py`, and one dropped
-    and taken up within an event starts again. Held judged once, as the event
-    is taken, makes the run `each (obs P)` after a function, breaking S:134-136.
+    `≈`'s first clause, `begin`, `Changes` at its first output, the pump's first
+    drain, a trace's first three records. Simpler, and taken here: OBS. Cost:
+    none, `begin` read as `obs P` at nothing. A `start` beside `step` the owner
+    rejected: "It seems to me it can't be minimal." Chosen: accepted so.
+  - GATE+ <- RUN: what is held is judged at each message, and again as the event
+    ends, which leaves U_REHELD. Simpler: a machine is kept only while its
+    subscription is held at every call of the event, so "held" is one notion and
+    the turn stands. Cost: two lines of `run.py`, and one dropped and taken up
+    within an event starts again. Judged once, as the event is taken, the run is
+    `each (obs P)` after a function, breaking S:134-136. Chosen: taken 065.
   - FAILURE+ <- FAIL: three kinds of error (S:304-313), two places a failed run
     stands, records of calls it did not keep. Simpler: the formal layer has
     none, and a binding owes only that it fails for good. Cost: U_FAILED stays.
-  - TWO_CLASSES+ <- SUB: in the Python a subscription is its own machine at
-    its first state, so one with a state is two classes (`Sampled` and
-    `Latest`, `InPlace` and `Placing`). Simpler: SUB's `den`, a first state
-    and a step beside the key. Cost: `Run` keeps a state for each, and steps.
+    Chosen: declined, the three kinds being the owner's ruling of 2026-12-07.
+  - TWO_CLASSES+ <- SUB: in the Python a subscription is its machine at its
+    first state, so one with a state is two classes (`Sampled`, `Latest`;
+    `InPlace`, `Placing`). Simpler: SUB's `den`, a first state and a step beside
+    the key. Cost: `Run` keeps a state for each, and steps. Chosen: probe 064.
   - CLASS_ON_WIRE+ <- WIRE: a class is written as a string. So `decode` builds
     `Each("Tick")`, which cannot step, the refusal of a class of no events
     admits every string, and `same` holds of two classes of one bare name.
     Simpler: a source is a value of the library's own, with a name. The owner:
     "I suspect we might should use our own objects rather than types." Cost:
-    U_ABOVE is said some other way.
-- REACH <- LAWS NOT_SIMPLE: 5, of `b585672` -- ontology: names, arena, within
-  - VIEW_INPUTS_UNPLACED: at `c3f1f4d` `Par` placed every output of a part but
-    its view, which names the events its arena gives: one click of the first
-    "+" of `Par(Counter(), Counter())` counted in both: D:VIEW_INPUTS_UNPLACED.
-  - VIEW_MAP+: the law, as the map of a view's inputs. `W` is a functor in
-    what a view names: `map f w` renames each input and changes nothing else.
-    `Par`'s view is `(map First v1, map Second v2)`, and an arena gives only
-    what a view names, as named: `pick (map f w) = map f (pick w)`. Then a
-    click in the first part's view steps the first as it would alone and
-    leaves the second where it was: scratch `tea-view-inputs.Check.lean:
-    click_first`. Mine, on the kernel session's advice (`tea-view-inputs.md`,
-    4): the map is the law, and VIEWS_PLACED one way to keep it.
-  - VIEWS_PLACED <- VIEW_MAP: `Par`'s view is `(First v1, Second v2)`, and
-    `p·v` is read as `map p v`, the renaming left for the arena to do as it
-    walks. One rule does it, for a view and a cause alike: `(p·x).within(give)
-    = (x, give ∘ p)`, which `Performer` uses too. So OUTPUT_PLACED reads: what
-    follows a part's output, what it causes or what it shows, is given in its
-    place. In PAR_TERM and PAR_RUN `merge` places the views. 20.; tested
+    U_ABOVE is said some other way. Chosen: probe 064.
+- REACH <- LAWS NOT_SIMPLE: 5, of `aabeb8b` -- ontology: names, arena, within
+  - VIEW_INPUTS_UNPLACED: at `c3f1f4d` a pair placed every output of a part but
+    its view, which names the events its arena gives: one click of the first "+"
+    of two counters side by side counted in both: D:VIEW_INPUTS_UNPLACED.
+  - VIEW_MAP+: the law, as the map of a view's inputs. `W` is a functor in what
+    a view names: `map f w` renames each input and nothing else. A row's view is
+    `(map (0·) v0, .., map (n·) vn)`, and an arena gives only what a view names,
+    as named: `pick (map f w) = map f (pick w)`. So a click in one part's view
+    steps that part as it would alone and leaves the rest: proved of a pair's
+    first, `click_first` of the build's `Checks/ViewInputs.lean`. Mine, on the
+    kernel's advice (`tea-view-inputs.md`, 4): VIEWS_PLACED is one way to keep
+    it.
+  - VIEWS_PLACED <- VIEW_MAP: in a row's view (PAR) `i·v` is read as `map (i·)
+    v`, the renaming left for the arena to do as it walks. One rule, for a view
+    and a cause alike: `(i·x).within(give) = (x, give ∘ (i·))`, which
+    `Performer` uses too. So OUTPUT_PLACED holds of what a part shows as of what
+    it causes. 20.; tested
     `counter_test::it_counts_a_click_of_the_firsts_plus_in_the_first_alone`.
   - ARENA_WITHIN: its premise. An arena gives what a view names through the
-    `give` that `within` handed it, at each place it passed. Unchecked past
-    the types, which make it unwrap (`First[V]` is no `V`): one that unwraps
-    by `.value` gives to every part, silently
+    `give` that `within` handed it, at each place. Unchecked past the types,
+    which make it unwrap: one that unwraps by `.value` gives to every part
     (`counter_test::it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked`).
-    BY_HAND gains a third duty: a parent shows each part's view in its place,
-    or hands the part what follows it. An event in no place, the world's key
-    or a parent's own result, still reaches every part.
-  - NAMES_BY_PLACE: a trace's names are read by place. A vocabulary may name,
-    for a place, the vocabulary its part's values are read in, and a name is
-    read in that of the innermost place around it that has one. So two parts
-    whose classes share a bare name share a trace, as at `c3f1f4d` they could
-    not (script D:NAMES_BY_PLACE). It reaches messages, causes and views; the
-    subscription inside `InPlace(p, u)` is read beside its place, and what a
+    BY_HAND gains a third duty: a parent shows each part's view in its place, or
+    hands the part what follows it.
+  - NAMES_BY_PLACE: a trace's names are read by place. A vocabulary may name, by
+    index, the vocabulary each place's values are read in, and a name is read in
+    that of the innermost place that has one. So two parts whose classes share a
+    bare name share a trace. It reaches messages, causes and views; the
+    subscription inside `InPlace(i, u)` is read beside its place, and what a
     parent shows in no place is refused. Tested
     `traces_test::it_reads_each_by_its_place_and_replays`.
-  - PLACE_BESIDE: declined (18.), and for a port's author who thinks of it:
-    whom an event is for held beside it in the queue, as an exact path or
-    "everyone", and no event wrapped. It would buy OUTPUT_PLACED with no
-    exception for a parent that causes; no reading in a place, by
-    construction; "of a class" with no "in any place"; and PAR_ASSOC at every
-    event. It costs the run knowing places, a `give` taking an address, no
+  - PLACE_BESIDE: declined (18.): whom an event is for held beside it in the
+    queue, an exact path or "everyone". It would buy OUTPUT_PLACED and PAR_ASSOC
+    with no exception, no reading in a place, and "of a class" with no "in any
+    place". It costs the run knowing places, a `give` taking an address, no
     giving to a subtree, 34 lines (`tea-places.md`); and it places no view.
 - OWNER <- MEASURE LAWS: the spec against the owner's words; they close each
   - ONE_LAYER?+ <- HOLD_SOUND: the spec states one layer: a host's readings
     define what `Each` of a dense source is given (S:45-52). The owner,
     2026-12-06: "a very formal layer and a less-formal but fast layer, with a
     (ideally, proven) equivalence relation between them"; of the pump serving
-    `Sampled`, "To the extent that it matches the formalized (or,
-    formalizable) definition, yes. But only to that extent."; and of whether
-    an `Each` of a dense source means anything, "Yes. Why wouldn't it? ... It
-    does have a meaning, just it may be infeasible to use." So the stream of
-    every event is the definition, and the host's readings an implementation
-    that THINNING licenses, of feasible subscriptions only (DENSE).
+    `Sampled`, "To the extent that it matches the formalized (or, formalizable)
+    definition, yes. But only to that extent."; and of whether an `Each` of a
+    dense source means anything, "Yes. Why wouldn't it? ... It does have a
+    meaning, just it may be infeasible to use." So the stream of every event is
+    the definition, and the host's readings an implementation that THINNING
+    licenses, for feasible subscriptions (DENSE). Chosen: taken 063.
   - KINDS_DIFFER?+: the spec says "Its modules are of one kind" (S:334), and
-    derives no count: by its own rules there is one kind and one property,
-    giving before it returns, which `Read` alone needs. The owner, 2026-12-06:
-    "I'd rather that you/they determine the natural number of module-kinds
-    from first principles, then work to minimize them."
+    derives no count: by its rules there is one kind and one property, giving
+    before it returns, which `Read` alone needs. The owner, 2026-12-06: "I'd
+    rather that you/they determine the natural number of module-kinds from first
+    principles, then work to minimize them." Chosen: taken 063.
   - WITNESS?+ <- TRACE_IS_RUN: "a spec that implementations can easily be
     checked against" (the owner, sensatim, the ledger's SPECCED) is met for a
-    program, by replay, and not for a run or a host: RUN, CHANGES, PUMP and
-    HOST_STREAM are witnessed only by writing the same trace from the same
-    script, in Python. A record of each event taken would meet it.
+    program by replay, not for a run or host: RUN, CHANGES, PUMP and HOST_STREAM
+    are witnessed only by writing the same trace from one script, in Python. A
+    record of each event would. Chosen: taken 067, for a run (24.).
 - CORRECTIONS <- LAWS REACH OWNER: where a frozen account is wrong, by its label
   - Of the code's. PLACE_COMMUTES, "reaches that part alone": every part
     beneath (OUTPUT_PLACED). FILTER, "so a host may leave out each event
@@ -388,11 +387,11 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
   FAITHFUL_EQ and PURE are hypotheses of no theorem, and are what it costs to
   read one of the Python. A class is its test. A subscription and its machine
   are two things (SUB's `den`). `Run` keeps a state for every subscription,
-  reads those held, and gives the same: checked in the ten cases `run_test`
-  pins (`Tea/RunExamples.lean`). It has no place yet.
-- LEAN_OWES+ <- BUILD REACH: still owed, with places, the kernel's stage 2:
-  `InPlace` and `Par`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from scratch;
-  PAR_RUN, and THINNING and NOOP in places, proved.
+  reads those held, and gives the same: checked in the ten cases `run_test` pins
+  (`Tea/RunExamples.lean`). Places are typed where the Python asserts.
+- LEAN_OWES+ <- BUILD REACH: owed, the kernel's stage 2, past the row, pair and
+  `InPlace` (`T:row`, `T:pair`, `T:placing`): flattening at any index; NOOP and
+  THINNING at depth; VIEW_MAP of a row.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/
