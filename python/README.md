@@ -12,8 +12,10 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   one shape of a program and of its stateful parts; a mealy machine, `Mealy`,
   which is what a subscription is (`Each(Ask)`, the identity over the source
   `Ask`). And what an event is (`Event`): a value (`is_value`), of a frozen
-  dataclass, in no place or in a part's (`Placed`); and what a class named as a
-  source or a cause's class cannot be (`refuse_unless_class_of_events`)
+  dataclass, in no place or in a part's (`Placed`); how a module gives one
+  (`Give`); what a place holds with `give` in that place (`Placed.within`); and
+  what a class named as a source or a cause's class cannot be
+  (`refuse_unless_class_of_events`)
 - `tea/loop.py`: the loop's `step`
 - `tea/clock.py`: the world's clock, a source like any other: its readings,
   `Time`, each at an `Instant`
@@ -21,7 +23,7 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   `Sampled`, the subscription to the latest event of a source taken at each
   event of another, and its mealy machine
 - `tea/par.py`: `Par`, two tea machines side by side as one, each part told
-  apart by its place, `First` or `Second`; `InPlace`, a subscription in a
+  apart by its place, `First` or `Second`, its view among them; `InPlace`, a subscription in a
   place, and its mealy machine; `Anywhere`, a cause in places at any depth
 - `canvas.py`, `ask.py`: the two example programs
 - `counter.py`, `book.py`: the Elm guide's counter and HTTP example, side by
@@ -31,7 +33,8 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   while its name is monitored (`monitoring`)
 - `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
   back, and `replay`, which checks records against a machine; `tea/wire.py`:
-  how a record's values are written as JSON, and read back
+  how a record's values are written as JSON, and read back, each in its place's
+  `Vocabulary` if one is given
 - `tea/changes.py`: what a host is asked to do when what a program holds or
   shows changes, `Hold(sources)` and `Show(view)`; and `Changes`, the mealy
   machine over a program's outputs that gives them
@@ -52,7 +55,8 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/testing.py`: what a test is written with: a test's world, the arena that
   holds, shows and reads its clock; a program run on a host through a script;
   `tea/fixtures.py`: the events, machines and host module (the doubler) several
-  tests share
+  tests share; `tea/test_host_refused.py`: what the checker refuses of a host,
+  which `host_test.py` has it check
 - `traces.py`: the spec's traces, each a program, its performer and a script,
   written to `../spec/`
 
@@ -65,6 +69,20 @@ of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
     world = Performer(Hold, hold) + Performer[Show[ask.View]](Show, show)
     host = Host(ask.Asker(), ASKER_PERFORMER, world)
     host.give(ask.Ask(5))
+
+A part's view is shown in its place: a `Par`'s is `(First(v1), Second(v2))`. A
+module of `Show` gives what a placed view names through the `give` that `within`
+hands it, at each place it passes, so it is given in that place. Of
+`Par(Counter(), Counter())`, whose view is `Two` in `counter_test.py`, a click
+of the first's "+":
+
+    def show(show: Show[Two], give: Give) -> None:
+        first, _ = show.view
+        (_, _, plus), give = first.within(give)
+        give(plus.clicked)  # on a click, as First(Increment())
+
+One that takes `first.value` instead gives in no place, to both, and the checker
+cannot tell.
 
 A program that samples a dense source, as the canvas samples `tea.Time`, is
 given a reading only if the world reads that source: add a sync module of
