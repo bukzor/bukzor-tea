@@ -82,7 +82,10 @@ the run became a tea machine (`Running`) that the traces are records of, and
       with the two traces of `held-again` replayed
 - [x] `lake test` runs the replay each time, and of an export's traces by
       `lake test -- DIR`; `Subscription.samples`, as the Python's at `234ad32`
-- [ ] the other programs, each with its traces replayed
+- [ ] [the asker](subagents.kb/2026-12-08-029-the-asker-replayed.md), and two
+      side by side
+- [ ] [the counter beside the book](subagents.kb/2026-12-08-030-the-counter-beside-the-book-replayed.md)
+- [ ] [the canvas](subagents.kb/2026-12-08-031-the-canvas-replayed.md)
 - [ ] generated traces replayed, their number said
 
 ## Success criteria
