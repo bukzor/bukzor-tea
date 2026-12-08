@@ -53,12 +53,15 @@ If the list below no longer matches the repository, update this section first.
     FILTER, NOOP of `Each` and `Sampled`, and THINNING proved. Stage 2: the row
     (`MachineParallel`), `MachinePair` as the row of two, and a subscription in
     its place; PAR_TERM, PAR_CONGR, that a row is a tree of pairs, NOOP and
-    THINNING in a place, and PAR_RUN proved. `Run` and `changes` are checked by
-    `decide` against the Python's own outputs. It replays no trace (stage 3).
+    THINNING in a place and at depth, that a row is the pair of two rows, and
+    PAR_RUN proved; the run of a row checked against the Python's. `Run` and
+    `changes` are checked by `decide` against the Python's own outputs. It
+    replays no trace (stage 3).
 - `Checks/*.lean`
   - What: a third library, in the default build: a proof a note cites, of a kind
     `Tea/` does not have (`docs/decisions.md`, D-020).
-  - Status: `Checks/ViewInputs.lean`, `click_first`, no axioms.
+  - Status: `Checks/ViewInputs.lean`: `click_first` of a pair, `click_at` and
+    `click_other` of a row.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` builds `MealyTest` and passes (run 2026-12-08, Lean

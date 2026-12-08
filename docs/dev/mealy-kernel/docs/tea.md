@@ -88,9 +88,11 @@ Each is in the build, with no `sorry`. `lake build` passes on Lean 4.36.0, run
 | PAR_CONGR                              | `Tea.pair_congr`, `row_congr`                                          | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
 | ROW_IS_TREE (the ledger's)             | `Tea.row_succ`, `row_one`                                              | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
 | VIEWS_PLACED, in the library's kinds   | `Tea.row_update_at`, `row_update_other`                                | `Tea/RowLaws.lean`          | `propext`                                   |
-| VIEW_MAP                               | `click_first`                                                          | `Checks/ViewInputs.lean`    | none                                        |
+| VIEW_MAP, of a pair and of a row       | `click_first`; `click_at`, `click_other`                               | `Checks/ViewInputs.lean`    | none; `propext`                             |
+| PAR_ASSOC, the law it follows from     | `Tea.row_append`                                                       | `Tea/RowAppend.lean`        | `propext`, `Quot.sound`                     |
 | NOOP, in a place                       | `Tea.placing_step_elsewhere`, `placing_noop`, `inPlace_step_elsewhere` | `Tea/PlacingLaws.lean`      | `propext`                                   |
 | THINNING, in a place                   | `Tea.run_placing`, `placing_sampled_thins`                             | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| NOOP and THINNING, at depth            | `Tea.run_placing_within`                                               | `Tea/PlacingLaws.lean`      | `propext`                                   |
 | `InPlace`'s congruence                 | `Tea.placing_congr`                                                    | `Tea/PlacingLaws.lean`      | `propext`                                   |
 | PAR_RUN                                | `Tea.Run_row`                                                          | `Tea/RowRunLaws.lean`       | `propext`, `Quot.sound`, `Classical.choice` |
 | `opt`, `each`                          | `Mealy.Machine.opt_congr`, `each_congr`                                | `Mealy/Each.lean`           | `propext`                                   |
@@ -157,6 +159,10 @@ subscription.
 > `Sampled(D, at=X)` gives the same samples at a stream of events as at a
 > thinning of it.
 
+At depth it is the same law twice (`run_placing_within`): a subscription in a
+place within a place gives what it gives down the events that reach it through
+both.
+
 `Thins D X` is the thinning, as a rule applied one event at a time: an event of
 `D` may be left out; once one is, an event of `D` must be kept before the next
 event of `X`. The spec words it otherwise: keep every event that is not of `D`,
@@ -190,9 +196,18 @@ no place; the one in places is stage 2's.
 > `pi ≈ pi'`, then
 > `MachineParallel(p0, ..., pn) ≈ MachineParallel(p0', ..., pn')`.
 
-The spec's law of rows is flattening at any index. What is proved is the case at
-the first index, from which the congruence follows by induction; flattening
-elsewhere is not proved.
+The spec's law of rows is flattening: a row that holds a row at index `k` is the
+row of all the parts, its places renamed. What is proved is the law it follows
+from (`row_append`, `Tea/RowAppend.lean`):
+
+> A row of `n + m` parts is the pair of the row of its first `n` and the row of
+> its last `m`, with its places renamed.
+
+Flattening at `k` is that law applied on each side until both are the kernel's
+`par` of the same three rows (before `k`, the inner row, after it), nested
+alike. It is not built as one theorem: its statement needs a cast at each part,
+and would not read as a sentence
+(`subagents.kb/2026-12-08-025-a-row-is-the-pair-of-two-rows.md`).
 
 ### VIEWS_PLACED: a message in a part's place steps that part alone
 
@@ -205,7 +220,8 @@ elsewhere is not proved.
 That whoever shows a part's view gives what follows it in that part's place is
 asked of the arena, and is no theorem of the library. `click_first` proves what
 it buys, on a view that names its inputs, a kind the Python does not have
-(`decisions.md`, D-020).
+(`decisions.md`, D-020); `click_at` and `click_other` prove it of a row of any
+length.
 
 ### NOOP and THINNING, in a place
 
@@ -247,6 +263,12 @@ script from the Python and transcribed.
 - `Tea/ChangesExamples.lean`: both cases of `/python/tea/changes_test.py`, the
   order the pump performs in, and eight more that reach every branch of
   `changes`. Each gives the Python's `Hold`, `Show` and causes, in order.
+
+- `Tea/RowExamples.lean`: thirteen cases of the run of a row, against
+  `python/tea/` at `aabeb8b`: pairs, a row of three, and pairs within pairs, of
+  the programs above; events in no place, at each index, past the row's end, and
+  two deep. Every output is the Python's, each cause, subscription and view with
+  its place.
 
 The Python's two tests that a value that is no value is refused have no
 counterpart, since every Lean type here has an equality. RUN_TERM holds as the

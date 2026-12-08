@@ -386,6 +386,9 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
 - `Tea.row_succ`: a row of `n + 1` parts is the pair of its first part and the
   row of the rest, between `arr`s that rename places. `Tea.row_one`: a row of
   one is its part, likewise. Axioms: `propext`, `Quot.sound`.
+- `Tea.row_append`: a row of `n + m` parts is the pair of the row of its first
+  `n` and the row of its last `m`, between `arr`s that rename places. Axioms:
+  `propext`, `Quot.sound`.
 - `Tea.row_congr`: if `p i ≈ q i` for each `i` then `row σ p ≈ row σ q`. Axioms:
   `propext`, `Quot.sound`.
 - `Tea.row_update_at`, `Tea.row_update_other`: a message at `i` steps part `i`
@@ -400,10 +403,13 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   `((placing i m).run es).flatten = (m.run (es.filterMap (Places.un i))).flatten`.
   `Tea.placing_sampled_thins`: thinning, of the events at `i` and in no place.
   Axioms: `propext`.
+- `Tea.run_placing_within`: `run_placing` twice, for a place within a place.
+  Axioms: `propext`.
 - `Tea.Run_row`: `Run (row σ p) ≈ sideBySide σ p`. Axioms: `propext`,
   `Quot.sound`, `Classical.choice`.
 - `click_first` (`Checks/ViewInputs.lean`): a click in the first part's view
   steps the first part as it would alone and leaves the second. No axioms.
+  `click_at`, `click_other`: the same of a row of any length. Axioms: `propext`.
 
 ---
 

@@ -116,22 +116,22 @@ so a claim that goes stale here misleads its readers there.
   agrees; the run passes, and a law broken in a scratch edit fails it)
 - TEA_PROGRAM: `docs/tea.md` and `Tea/`: the `Tea` library states
   `/docs/dev/formalization.md`, the account of the Python as settled on
-  2026-12-07, on the record `Machine`. Built so far, of what does not turn on
-  places: a tea machine and the program as one machine (`Tea.Machine`, `obs`); a
-  subscription as a mealy machine (`Tea.Subscription`, `eachOf`, `sampled`); the
-  run (`Tea.Run`) and what a pump performs (`changes`, `effects`). Proved: the
-  spec's two clauses define `≈` (`Machine.equiv_iff`); equivalent programs have
-  equivalent runs (`Run_congr`); a run is a kernel term around the program with
-  one derived form, `each` (`Run_eq_runTerm`); at an event of no source held a
-  run gives nothing and keeps its state, given that each subscription's machine
-  does at an event of none of its sources (`Run_step_unheld`); and `Sampled`
-  gives the same at a thinning of a stream (`sampled_thins`); the spec's
-  thinning, which leaves out only readings and keeps the latest before each
-  event of the class, is one (`thins_of_keepsLatest`, `sampled_keepsLatest`).
-  `Run` gives each output `/python/tea/run.py` gives, whole, on the eight
-  programs its test pins (`Tea/RunExamples.lean`, by `decide`), and `changes`
-  and `effects` give what `/python/tea/changes.py` and the pump give on eleven
-  cases (`Tea/ChangesExamples.lean`). `Run` of a row gives each output
+  2026-12-07, on the record `Machine`. Built so far: a tea machine and the
+  program as one machine (`Tea.Machine`, `obs`); a subscription as a mealy
+  machine (`Tea.Subscription`, `eachOf`, `sampled`); the run (`Tea.Run`) and
+  what a pump performs (`changes`, `effects`). Proved: the spec's two clauses
+  define `≈` (`Machine.equiv_iff`); equivalent programs have equivalent runs
+  (`Run_congr`); a run is a kernel term around the program with one derived
+  form, `each` (`Run_eq_runTerm`); at an event of no source held a run gives
+  nothing and keeps its state, given that each subscription's machine does at an
+  event of none of its sources (`Run_step_unheld`); and `Sampled` gives the same
+  at a thinning of a stream (`sampled_thins`); the spec's thinning, which leaves
+  out only readings and keeps the latest before each event of the class, is one
+  (`thins_of_keepsLatest`, `sampled_keepsLatest`). `Run` gives each output
+  `/python/tea/run.py` gives, whole, on the eight programs its test pins
+  (`Tea/RunExamples.lean`, by `decide`), and `changes` and `effects` give what
+  `/python/tea/changes.py` and the pump give on eleven cases
+  (`Tea/ChangesExamples.lean`). `Run` of a row gives each output
   `/python/tea/par.py` gives, whole, on thirteen cases of six rows of two and of
   three parts, nested ones among them, at events in no place, at each index, at
   two places deep and past the row's end (`Tea/RowExamples.lean`, by `decide`;
@@ -153,8 +153,12 @@ so a claim that goes stale here misleads its readers there.
   `row_one`); so a part of a row may be replaced by an equivalent one
   (`row_congr`) (`Tea/RowLaws.lean`). A row of `n + m` parts is the pair of the
   row of its first `n` and the row of its last `m`, behind a pure renaming of
-  places (`row_append`, `Tea/RowAppend.lean`). Not built: the programs under
-  `/spec/`, the wire, and replay of a trace (`tea-port.md`, stages 2 and 3). The
-  library of 2026-12-04 was removed (D-019); commit `6751a4c` holds it last --
-  certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass, no
-  `sorry`; `#print axioms`: each theorem named at most `propext`, `Quot.sound`)
+  places (`row_append`, `Tea/RowAppend.lean`). The run of a row is its parts'
+  runs side by side: each part's run stepped at its share of an event, each
+  output beside what every part then holds and shows (`Run_row`,
+  `Tea/RowRunLaws.lean`). Not built: the programs under `/spec/`, the wire, and
+  replay of a trace (`tea-port.md`, stage 3). The library of 2026-12-04 was
+  removed (D-019); commit `6751a4c` holds it last -- certified(`lake build` and
+  `lake test`, Lean 4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`: each
+  theorem named at most `propext`, `Quot.sound`, and `Run_row`
+  `Classical.choice` besides)

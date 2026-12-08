@@ -40,22 +40,22 @@ each stage below.
    THINNING proved. RUN_TERM is held open (`?+`): prove it, or show where it is
    false.
 2. Now: the Python landed PAIR_AND_PARALLEL at `aabeb8b` (2026-12-08). Places
-   are indexes, `MachineParallel` is a row of N, and `MachinePair` is the row
-   of two; the spec's law is flattening. Its record is
-   `python/.claude/rationalize.kb/2026-12-08-066-the-row-landed.md`. So: the
-   row and `MachinePair`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from
-   scratch; PAR_RUN proved, with the lemma ROW_RUN_OWED names; THINNING and
-   NOOP in places. Read the Python of that commit and not the working tree,
-   where another unit is in flight (067: a run as a tea machine, and every
-   trace changes): `/trash/aabeb8b/` is a clean export of its `python/` and
-   `spec/`, and its four checks pass there. The account still says `Par`; it
-   is being restated for the row now, so take its labels for your note when
-   it lands, and say where your statements differ from it.
+   are indexes, `MachineParallel` is a row of N, and `MachinePair` is the row of
+   two; the spec's law is flattening. Its record is
+   `python/.claude/rationalize.kb/2026-12-08-066-the-row-landed.md`. So: the row
+   and `MachinePair`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from scratch;
+   PAR_RUN proved, with the lemma ROW_RUN_OWED names; THINNING and NOOP in
+   places. Read the Python of that commit and not the working tree, where
+   another unit is in flight (067: a run as a tea machine, and every trace
+   changes): `/trash/aabeb8b/` is a clean export of its `python/` and `spec/`,
+   and its four checks pass there. The account still says `Par`; it is being
+   restated for the row now, so take its labels for your note when it lands, and
+   say where your statements differ from it.
 3. Then the traces, once the coordinator names the commit they settle at. The
-   Python writes them, and the Lean replays every one under
-   `spec/*/traces/` exactly: the programs in Lean, the wire, and replay.
-   `lake test` passes. Each file of the 2026-12-04 design goes as it is
-   replaced, and none stays in the build.
+   Python writes them, and the Lean replays every one under `spec/*/traces/`
+   exactly: the programs in Lean, the wire, and replay. `lake test` passes. Each
+   file of the 2026-12-04 design goes as it is replaced, and none stays in the
+   build.
 
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
@@ -108,56 +108,53 @@ The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
 
 - [x] Stage 1 (2026-12-08), reviewed by the coordinator and reopened once by the
       kernel session for what its first pass left unchecked.
-- [ ] Stage 2, on the coordinator's word.
-- [ ] Stage 3.
+- [x] Stage 2 (2026-12-08), with what LEAN_OWES listed at `ef6a265`.
+- [ ] Stage 3, once the coordinator names the commit the traces settle at.
 
 ## Decisions
 
-- The plan is `docs/dev/mealy-kernel/tea-port.md`; its units are handoff files
-  in `docs/dev/mealy-kernel/subagents.kb/`, 009 onward.
-- `Tea/` is written anew, and the old library was removed whole at the start,
-  not file by file as each is replaced (`docs/decisions.md`, D-019, which
-  answers O-008). None of its laws is of the settled design, the new library
-  keeps the name `Tea`, and its trace check could not pass. So `lake test` runs
-  the law tests alone until stage 3.
-- What the Lean does otherwise than the Python, on purpose:
-  `docs/dev/mealy-kernel/docs/tea.md`, its first section.
-- The review's four findings (2026-12-08):
-  1. Taken, for stage 3: generated traces replayed beside the spec's, with their
-     number. `docs/dev/mealy-kernel/tea-port.md` holds it.
-  2. Taken: `Run_congr` is three lines from `Run_eq_runTerm` and
-     `runTerm_congr`; the direct proof and its three lemmas are gone.
-  3. Taken: `eachOf_noop`, `sampled_noop`, `builtin_noop`, and
-     `Run_step_unheld_builtin`, with no `noop` left. `InPlace`'s is stage 2's.
-  4. Declined: the two stubs are text inside a comment of `Mealy/Opt.lean`, not
-     declarations. `lake build` compiles neither and warns of no `sorry`.
-- The two scratch files are removed; the notes that cited them cite the build.
+- `Tea/` is written anew (`docs/dev/mealy-kernel/docs/decisions.md`, D-019).
+- The review's findings of stage 1: three taken, and the fourth withdrawn by the
+  coordinator. Generated traces are replayed at stage 3, their number said.
+- PAR_RUN is stated of a row of any length, as the Python's test states it
+  (`side_by_side`), and not of a pair first: one theorem, and no lemma that a
+  run commutes with a renaming of places is needed.
+- Whether an event is of a source, and its place, are the events' to say
+  (`Sources`, `Places`), not a type of subscriptions'.
+- The click law stays on a view that names its inputs, a kind the Python lacks,
+  so it is built in a third library, `Checks` (D-020), not in `Tea/`.
+- Flattening at an index is not built as one theorem: its statement needs a cast
+  at each part and would not read as a sentence. `row_append` is the law it
+  follows from, and `docs/tea.md` says how.
 
 ## Open Questions
 
-None open. The coordinator answered both of stage 1's.
+None.
 
 ## Final report
 
-Stage 1, as it stands after the coordinator's review and the kernel session's
-own. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08, with no
-`sorry`; `docs/dev/mealy-kernel/docs/tea.md` gives each theorem as a sentence,
-with its file, name and axioms (at most `propext`, `Quot.sound`).
+Stages 1 and 2. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08,
+with no `sorry`; `docs/dev/mealy-kernel/docs/tea.md` gives each theorem as a
+sentence, with its file, name and axioms. Read of the Python at `aabeb8b`.
 
-- Proved: `opt` and `each` with their congruences; EQUIV; RUN_TERM, and from it
-  RUN_CONGR; FILTER, and at a run; NOOP of `Each` and `Sampled`; THINNING for a
-  `Sampled` in no place, by a rule one event at a time and in the spec's wording
-  (`thins_of_keepsLatest`).
-- **RUN_TERM holds as the account writes it**: its `?+` can close.
-- Checked against the Python, expected values printed by scripts from it: every
-  output of `Run`, whole, for the eight programs `run_test.py` pins; `changes`
-  and `effects` on eleven cases.
-- Nothing of the account was found false. For its reader:
-  - NOOP is no longer "by hand" for `Each` and `Sampled`. It stays a hypothesis
-    of an author's own subscription, unchecked in the Python.
-  - THINNING's two wordings are tied by a theorem. `KeepsLatest` asks a little
-    more than is needed at an event of both `D` and `X`, as the spec's sentence
-    does.
-  - FAITHFUL_EQ and PURE are not hypotheses: Lean has them by construction.
+- Stage 1 is as reported and reviewed: EQUIV, RUN_TERM and from it RUN_CONGR,
+  FILTER, NOOP of `Each` and `Sampled`, THINNING in both wordings; `Run` and
+  `changes` checked whole against the Python's outputs.
+- Stage 2, proved: PAR_TERM (`pair_term`); PAR_CONGR (`pair_congr`,
+  `row_congr`); `row_succ`, `row_one`, `row_append`; a message at `i` steps part
+  `i` alone; NOOP and THINNING in a place and at depth (`Tea/PlacingLaws.lean`);
+  `placing_congr`; **PAR_RUN (`Run_row`)**; VIEW_MAP of a pair and of a row
+  (`Checks/ViewInputs.lean`).
+- Checked against the Python: the run of a row, whole, on thirteen cases
+  (`Tea/RowExamples.lean`); the two rows of its test that hold a `Counter` are
+  not among them.
+- Every proof a note or the account cites is now built; the scratch checks are
+  gone, and `machine-parallel.RowCheck.lean` with them.
+- For the account's reader:
+  - Nothing of it was found false. PAR_RUN holds as it words it.
+  - `Run_row` alone depends on `Classical.choice`, through a lemma on filtering
+    a list; every other theorem on `propext` and `Quot.sound` at most.
+  - PAR_ASSOC as tea machines is still "by hand", now from `row_append`.
+  - LEAN_OWES can close but for flattening as one theorem, declined above.
 
 [plan]: ../kernel-to-tea-bridge.md
