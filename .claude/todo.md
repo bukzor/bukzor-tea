@@ -78,12 +78,15 @@ list says what is owed; the detail is at each site it points to.
       enum's member, and `tea.Parent` (tentative), defined from a row. It
       cites the spec by section. Unit 001 of
       `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`.
-- [ ] `tea.Parent`'s `holds` reads its row's state, so congruence does not
-      reach through a `Parent` (the kernel's finding; the account's
-      BY_HAND). The mend is `python-rationalize`'s and the owner's. When it
-      lands: the ports are pointed at it, the account follows (the plan's
-      second unit), and the kernel states a `Parent` and proves its
-      congruence.
+- [x] `tea.Parent`'s `holds` read its row's state, so congruence did not
+      reach through a `Parent` (the kernel's finding). Mended in the Python
+      at `2fce49f`: what a `Parent` holds of its own is a fixed value.
+      Verified: 160 passed.
+  - [~] The account follows: unit 002 of
+        `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`.
+  - [ ] The ports follow: `typescript-port`'s `parent.ts`; `mealy-kernel`
+        states a `Parent` and proves its congruence, and the account then
+        cites it.
 - [x] The bridge plan's unit files and schema are removed; they are in git
       at `006367e`. The kernel's docs cite them by that kind of pin.
 

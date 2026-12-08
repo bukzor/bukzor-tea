@@ -20,12 +20,9 @@ would move it again within the hour.
       layer above the core, with the canvas written by it. The account cites
       the spec by section from here on.
 
-- [ ] To the commit that mends `Parent`'s `holds`, which reads its row's
-      state, so that congruence does not reach through a `Parent` (the
-      account's BY_HAND; the kernel's note is with the Python's session).
-      Briefed when the mend lands. The account is at its 400 lines, so the
-      unit also drops its records of what landed (GATE; the first sentences
-      of DENSE, EQUALITIES and CLASS_ON_WIRE).
+- [ ] [To `2fce49f`][u2]: a `Parent`'s own subscriptions are a fixed value,
+      so congruence reaches through it. The account states that, and drops
+      its records of what landed, for room.
 
 ## Success criteria
 
@@ -34,3 +31,4 @@ would move it again within the hour.
 - The plan closes when the Python's own plan does.
 
 [u1]: account-follows-the-python.kb/2026-12-08-001-to-bf40c3c.md
+[u2]: account-follows-the-python.kb/2026-12-08-002-to-2fce49f.md
