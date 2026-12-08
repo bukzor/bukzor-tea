@@ -217,9 +217,13 @@ claim was checked by, and when, is in its `certified` note.
     story for' into two groups: 1) not built yet 2) missing support." Same
     session, same day.
   - TLA_MAP?+: init-fn and step-fn correspond directly to TLA+'s Init and Next
-- IO+ <- MACHINE: every input port is an edge, and every output port is an edge
-  or a level -- ontology: edge, level, edge-input, edge-output, level-output,
-  port, view-fn, reading
+- IO+ <- MACHINE: what a machine takes and what it gives. It takes messages, one
+  at each call: events, or values made of them. A call's output holds its
+  causes, what the call caused, and its views, each a function of the state the
+  call leaves: in TEA, the view and the subscriptions. A port is one input or
+  output of a machine, by name. The other words are the spec's
+  (`/spec/README.md`, "Events and sources") and the account's -- ontology: port,
+  view-fn, reading
   - CARES!: "What I care about: formalism is rigorous and simple, implementation
     is useful and usable." The owner, to `python-rationalize` on 2026-12-07,
     when it listed four choices about composition as rulings it waited for:
@@ -231,7 +235,8 @@ claim was checked by, and when, is in its `certified` note.
   - LEVEL_DROPPED!: "yes, it seems like we're dropping 'level' as a concept.
     we've generalized the same idea in our Sampled subscriptions, which the core
     tea system need not know about". The owner, to the coordinator on
-    2026-12-07, asked to rule on the Python's having no level-input.
+    2026-12-07, asked to rule on the Python's having no input that is a current
+    value, sampled at each call (the struck LEVEL_INPUT_ENCODING).
     - SAMPLED_OUTSIDE_CORE <- LEVEL_DROPPED: in the Python `Sampled` is one
       subscription among others, defined in `python/tea/core/sampling.py`, and
       the loop, the run and the pump name no sampling. Two things exist for it
@@ -294,22 +299,24 @@ claim was checked by, and when, is in its `certified` note.
       starting as an event differs from it: "I do agree, yes." The Python's
       ledger states it as STARTING_IS_AN_EVENT.
   - SHAPE <- MACHINE DELIVERY NAMED_PORTS INIT_AT_STARTED SUBS_ARE_A_VIEW: a
-    machine's functions' signatures, each fixed by the kinds of its ports.
-    init-fn gives the first state and nothing else (INIT_AT_STARTED). step-fn
-    takes a state and one edge-input, and gives a state and the edge-outputs of
-    that transition. Each level-output is a view-fn of the current state, the
-    subscriptions among them. Stated as the account's TEA_IS, where they are
-    `init`, `update`, `view` and `subs`.
-  - DELIVERY+ <- READINGS: an edge port carries occurrences that each matter,
-    exactly once and in order. A level port carries a current value, where
-    intermediate values may be skipped. Every input is an edge-input, a value
-    that is always current included (READINGS); every output is an edge-output
-    or a level-output.
-  - DELIVERY_FIT? <- DELIVERY: does every port fit its kind well? A source
-    denser than a machine can take is sampled (READINGS). Nothing has tried the
-    others that fit poorly, such as pointer movement, where each event matters
-    and there are too many, or a stream with backpressure. Such a port written
-    as a machine, with what each encoding costs, would answer.
+    machine's functions' signatures, which follow from DELIVERY. init-fn gives
+    the first state and nothing else (INIT_AT_STARTED). step-fn takes a state
+    and one message, and gives a state and the causes of that call. Each view is
+    the value of a view-fn at the current state, the subscriptions among them.
+    Stated as the account's TEA_IS, where they are `init`, `update`, `view` and
+    `subs`.
+  - DELIVERY+ <- READINGS: what a machine takes and gives is delivered in one of
+    two ways. A message and a cause each matter: every one is delivered exactly
+    once, and in order. A view is a current value: the latest is what counts,
+    and intermediate values may be skipped. Every input is a message, a value
+    that is always current included, which arrives as readings (READINGS); every
+    output is a cause or a view.
+  - DELIVERY_FIT? <- DELIVERY: does everything a machine takes or gives fit one
+    of DELIVERY's two ways well? A source denser than a machine can take is
+    sampled (READINGS). Nothing has tried the others that fit poorly, such as
+    pointer movement, where each event matters and there are too many, or a
+    stream with backpressure. One of those written as a machine, with what each
+    encoding costs, would answer.
   - SOURCE_PORTS <- READINGS: how a machine takes a source is its subscription's
     choice, not the source's. One keyboard can be held both ways: each of its
     key-downs, and which keys are held, read at each frame.
@@ -325,29 +332,31 @@ claim was checked by, and when, is in its `certified` note.
     turning a raw key-down into a command, and the help lines come out of
     `view`, computed from the keybinds as data. A help overlay that is one
     boolean is not convincing.
-  - SUBS_ARE_A_VIEW <- DELIVERY: TEA's view and subscriptions are both
-    level-outputs. Subscriptions are a view whose audience is the runtime.
+  - SUBS_ARE_A_VIEW <- DELIVERY: TEA's view and subscriptions are of one kind:
+    each is a function of the current state, and a current value (DELIVERY).
+    Subscriptions are a view whose audience is the runtime.
   - SOURCES_NAMED! <- SUBS_ARE_A_VIEW: `subscriptions` defines where a program's
-    edge-inputs come from, and the spec states the rule. Every source of
-    edge-inputs is named by an output of the program, a subscription: a program
-    is given an event only while it holds a subscription that gives it, an
-    outside source's and the result of what it caused alike. No adapter is wired
-    that the program did not ask for, a key adapter included; a canvas whose
-    `subscriptions` returns `[]` reads as one where no key can arrive. The rule
-    is the spec's "A program", and the account's RUN, step 3.
-  - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
-    compute each at its own rate (audio at 48 kHz, video at 60 Hz).
+    messages come from, and the spec states the rule. Every source of them is
+    named by an output of the program, a subscription: a program is given an
+    event only while it holds a subscription that gives it, an outside source's
+    and the result of what it caused alike. No adapter is wired that the program
+    did not ask for, a key adapter included; a canvas whose `subscriptions`
+    returns `[]` reads as one where no key can arrive. The rule is the spec's "A
+    program", and the account's RUN, step 3.
+  - NAMED_PORTS+: a machine may have several views, each a port of its own with
+    its own view-fn, so the runtime can compute each at its own rate (audio at
+    48 kHz, video at 60 Hz).
   - REQ_RESP <- PURE_STEP DELIVERY DATA_PORTS: step-fn cannot wait for an
-    answer, so a request is an edge-output that only causes, and its result, if
-    it has one, is one more edge-input, given as any other is: where a
-    subscription held gives it (SOURCES_NAMED). Nothing pairs a result with its
-    cause; a machine that must tell two results apart has its cause carry a
-    name, as data, that the result echoes. The owner, to `python-rationalize` on
-    2026-12-06: "I suspect that a command is doing double-duty: causing an event
-    plus a one-time subscription to its result. In other words, subscriptions
-    are 'for commands' that we don't request. If we split these duties ... we
-    don';t need to (necessarily) subscribe to seeing the result of an event we
-    caused." What was decided from it is the Python's ledger's CAUSE_ONLY_CAUSES
+    answer, so a request only causes, and its result, if it has one, is one more
+    event, given as any other is: where a subscription held gives it
+    (SOURCES_NAMED). Nothing pairs a result with its cause; a machine that must
+    tell two results apart has its cause carry a name, as data, that the result
+    echoes. The owner, to `python-rationalize` on 2026-12-06: "I suspect that a
+    command is doing double-duty: causing an event plus a one-time subscription
+    to its result. In other words, subscriptions are 'for commands' that we
+    don't request. If we split these duties ... we don';t need to (necessarily)
+    subscribe to seeing the result of an event we caused." What was decided from
+    it is the Python's ledger's CAUSE_ONLY_CAUSES
     (`/python/docs/dev/claims.kb/design/architecture/a-cause-only-causes.md`).
     gen_server's call and TEA's Cmd Msg tagger pair a result with its request
     for the author.
@@ -364,12 +373,12 @@ claim was checked by, and when, is in its `certified` note.
     of the author. TEA-style commands that hold a reply-building function lack
     them: a spike found those compare equal only while every mapper is a named
     module-level function, a discipline no type enforces, and they have no hash
-    or JSON form. Its cost: a level-output that offers interactions (a DOM tree
-    with click targets) names each resulting edge-input as data, where Elm's
-    Html holds a function. What a value is, and how one is written in a trace,
-    are the account's VALUE and WIRE: an event is an instance of its own class,
-    a frozen dataclass, written under the class's bare name (the Python's
-    ledger, EVENT_IS_A_VALUE). The Python asserts it of each event, message and
+    or JSON form. Its cost: a view that offers interactions (a DOM tree with
+    click targets) names the event each one gives, as data, where Elm's Html
+    holds a function. What a value is, and how one is written in a trace, are
+    the account's VALUE and WIRE: an event is an instance of its own class, a
+    frozen dataclass, written under the class's bare name (the Python's ledger,
+    EVENT_IS_A_VALUE). The Python asserts it of each event, message and
     subscription; of a view or a cause, only the writing of a trace refuses what
     is no data.
   - ~~LEVEL_INPUT_ENCODING~~ <- REQ_RESP SPEC_D4: replaced by READINGS under
@@ -378,13 +387,13 @@ claim was checked by, and when, is in its `certified` note.
     that is an act. A sampled reading keeps what the level-input gave, the value
     in the same call as the event that needs it, and puts the sampling in a
     subscription, where its settings are the program's to state.
-  - OFFERS+ <- DATA_PORTS DELIVERY: a machine may expose a level-output port
-    named `offers`, listing the edge-inputs it accepts in its current state.
-    step-fn stays total (PURE_STEP), and the runtime drops an edge-input that is
-    not offered when it would be delivered. Generators of input sequences, for
-    property tests and model checking, draw from this port, as a checker of TLA+
-    explores only enabled actions. A level-output that offers interactions, such
-    as a DOM tree with click targets, is this port's domain-specific form.
+  - OFFERS+ <- DATA_PORTS DELIVERY: a machine may expose a view, at a port named
+    `offers`, that lists the messages it accepts in its current state. step-fn
+    stays total (PURE_STEP), and the runtime drops a message that is not offered
+    when it would be delivered. Generators of input sequences, for property
+    tests and model checking, draw from this port, as a checker of TLA+ explores
+    only enabled actions. A view that offers interactions, such as a DOM tree
+    with click targets, is this port's domain-specific form.
 - COMPOSE+ <- IO: machines compose through two operators that nest -- ontology:
   lockstep, interleaved, group, member, mailbox, schedule, route
   - COMPOSE_OPERATION!: "make composition of tea machines an operation with a
