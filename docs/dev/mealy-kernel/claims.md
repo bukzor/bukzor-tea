@@ -112,55 +112,8 @@ so a claim that goes stale here misleads its readers there.
 - KERNEL_TESTED: `MealyTest.lean`: each `≈` law of `Mealy/Laws.lean` agrees on
   200 random cases of 4 input lists each (`registered_delayed`, a `Delayed` law,
   is proved and untested); the seed is fixed at 0 by `checkLaw`, so the cases
-  repeat on every run -- certified(lake test, Lean 4.36.0, 2026-12-07: every law
-  agrees; the run as a whole fails on TEA_PROGRAM's trace check)
-- TEA_PROGRAM: `docs/tea.md` and `Tea/`: a typed TEA program (`Tea.Program`:
-  `init`, `update`, `subscriptions`, `view`, each reading a level-input, and
-  `onReply`) is a ports machine (`Tea.Ports`), which is a
-  `Machine (Option Msg × Level) (List Cmd × View)` whose first tick sends
-  `init`'s commands ahead of its own. A tick with no message, once nothing is
-  unsent, changes no state and sends nothing (`Ports.toMachine_step_none`,
-  proved). The canvas and the asker of `/spec/` are defined as programs, and
-  checked by `decide` against the canvas's hand-written table and the asker's
-  first rows without tags. The spec's loop, with tags, `pending` and `Reply`, is
-  a `Machine` over any program (`Tea/Loop.lean`: `Loop.start`, `Loop.step`,
-  `Loop.machine`), and it reproduces both hand-written tables in full, checked
-  by `decide`: every output column, and the state columns (the canvas's
-  `origin`, `frozen`, `help`; the asker's pending tags) through `Loop.states`.
-  `Tea/LoopLaws.lean` proves, for every program: a reply is delivered, as
-  `onReply` of its route, exactly when its tag is pending, and at most once
-  (`step_reply_unowed`, `step_reply_owed`, `step_settled`); every loop reached
-  from `start` has its pending tags below `nextTag` and distinct
-  (`states_wellTagged`); and the tags sent over a run are 0, 1, 2, and so on
-  (`run_tags`). A tick with no arrival, once nothing is unsent, changes no state
-  and sends nothing (`step_none_idle`), so removing one from a run changes no
-  other line, unless it is the first tick and `init` sends commands
-  (`run_eraseIdx_none`). The loop is `≈` a `loopD` around the program's machine,
-  with step 1 and step 3 as `arr`s and `(nextTag, pending)` as the register
-  (`machine_traceEq_around`), so two programs whose machines are `≈` and whose
-  `onReply` are equal have `≈` loops (`machine_congr`). The spec's `Data` is
-  `Tea.Data` (`Tea/Data.lean`): an object keeps its keys sorted and unique by
-  construction, so Lean's `=` ignores the order keys were given in, checked by
-  `decide` on one example; its JSON printer refuses an integer past `2**53 - 1`
-  (`#guard`). A `Wire` (`Tea/Wire.lean`) decodes a typed program's messages,
-  level-input and outcomes from `Data` and encodes what it sends and shows; the
-  loop over `Data` is `Loop.step` of the typed program behind its wire, where a
-  message or level-input it does not accept changes nothing and a reply with a
-  negative tag is dropped. Both programs have one. The executable `TeaTrace`
-  (`TeaTrace.lean`) replays trace files by the spec's procedure through that
-  loop, and `lake test` replays every file under `/spec/*/traces/`, both
-  hand-written ones included. Every other file there is exported from that loop
-  by `TeaTrace generate`, from fixed seeds (`Tea/TraceGen.lean`), and
-  `lake test` checks that each is what the generator writes; the Python and
-  TypeScript bindings replay all of them -- certified(lake build and lake test,
-  Lean 4.36.0, 2026-12-02: pass, no warning; `#print axioms`: the examples none,
-  `Tea/LoopLaws.lean`'s, `Tea/Data.lean`'s theorems and both wires at most
-  `propext`, `Classical.choice`, `Quot.sound`; `python/replay.py` and
-  `pnpm replay`, 2026-12-02: every trace ok)
-  - refuted in part, 2026-12-06: `/spec/` and its traces were rewritten to
-    follow `python/` (commits `a577375..2f2aaa3`). `Tea/` formalizes the spec as
-    it stood before `a577375`, the files `TeaTrace` generates are no longer
-    under `/spec/*/traces/`, and the three there now are in a format it does not
-    read -- certified(lake test, Lean 4.36.0, 2026-12-06: the 19 laws agree; the
-    trace check fails, eight generated files missing). What is proved of the
-    loop is untouched; what it is a formalization of has moved
+  repeat on every run -- certified(lake test, Lean 4.36.0, 2026-12-08: every law
+  agrees; the run passes, and a law broken in a scratch edit fails it)
+- TEA_PROGRAM: the kernel has no `Tea` library. The one of 2026-12-04 was
+  removed on 2026-12-08 (D-019); commit `6751a4c` holds it last. A new `Tea/`
+  follows `/docs/dev/formalization.md`, by `tea-port.md`

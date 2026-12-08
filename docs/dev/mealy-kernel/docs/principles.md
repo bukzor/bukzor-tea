@@ -51,9 +51,7 @@ far as it matches. So:
 By [the reading test][reads]: a definition's name and type, and a theorem's
 statement, can be read aloud as a true sentence about the thing, and for the
 `Tea` library as a sentence the spec could hold. A statement that needs its
-proof read to be understood is restated, or split. `docs/tea.md` already maps
-each definition to its paragraph of the spec; the rule asks the same of each
-theorem. Working rule 10.
+proof read to be understood is restated, or split. Working rule 10.
 
 ## Simpler, which is not smaller
 
@@ -115,13 +113,9 @@ Until then a citation of one gives the date and toolchain it was last run on
 
 By [minimality][minimal] and [incremental cost][cost]: code stays when it is
 useful now or clearly useful once the present case is generalized a little, and
-what it cost to write is no reason. `Tea/` formalizes the spec as it stood
-before `a577375`, a design that no longer exists, and `lake test` fails on it.
-Its proofs are of that design; which of them the port can reuse is not known.
-
-> [!QUESTION] Is `Tea/` ported in place, or deleted and written again from
-> `/docs/dev/formalization.md`? The port's brief decides (O-008). Until it does,
-> nothing is added to the old `Tea/`.
+what it cost to write is no reason. The `Tea` library of 2026-12-04 formalized a
+design that no longer exists, so it was removed whole, and a new `Tea/` is
+written from `/docs/dev/formalization.md` (D-019, `../tea-port.md`).
 
 ## Done is said after the examples replay
 

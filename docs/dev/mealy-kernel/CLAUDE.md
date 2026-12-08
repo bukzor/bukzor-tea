@@ -43,31 +43,14 @@ If the list below no longer matches the repository, update this section first.
     `Mealy/Timing.lean` defines equivalence up to a delay. `Mealy/Export.lean`
     prints a trace as JSON, in a provisional encoding. Nothing in the build is
     `sorry`; the netlist exporters are a comment.
-- `Tea.lean`, `Tea/*.lean`
-  - What: a second library, for the repository's TEA spec (`/spec/README.md`): a
-    ports machine, a TEA program and the loop over host types, each a function
-    into `Machine`, with the spec's two examples. `docs/tea.md` maps each
-    definition to its paragraph of the spec. `tea.md` is the plan.
-  - Status: built by `lake build`. Both of the spec's hand-written tables are
-    reproduced through the loop by `decide`, state columns included.
-    `Tea/LoopLaws.lean` proves the loop's invariants, and that it is a `loopD`
-    around the program's machine, so equivalent programs have equivalent loops.
-    `Tea/Data.lean` and `Tea/Wire.lean` put a typed program on the spec's wire,
-    and the executable `TeaTrace` replays trace files and generates the ones
-    under `/spec/*/traces/` from the loop.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
-  - Status: `lake test` fails (run 2026-12-07, Lean 4.36.0). The law tests pass:
-    each of the 19 laws agrees on 200 random cases of 4 inputs each. `checkLaw`
-    seeds the generator with 0 before drawing, and seeded `Gen.run` draws repeat
-    across processes (checked 2026-12-07, Lean 4.36.0), so a failing law
-    reproduces on rerun. The trace check fails: `/spec/` and its traces were
-    rewritten to follow `python/` (commits `a577375..2f2aaa3`), so the eight
-    files `TeaTrace` generates are gone and the three there now are in a format
-    it does not read. The `Tea` library still formalizes the spec as it stood
-    before `a577375`. The spec is still moving
-    (`/python/.claude/postbox/from/python-rationalize/000-spec-and-traces-changed-under-you.md`);
-    following it waits for a brief.
+  - Status: `lake test` builds `MealyTest` and passes (run 2026-12-08, Lean
+    4.36.0): each of the 19 laws agrees on 200 random cases of 4 inputs each. A
+    disagreeing law throws, and the build fails with the counterexample.
+    `checkLaw` seeds the generator with 0 before drawing, and seeded `Gen.run`
+    draws repeat across processes (checked 2026-12-07, Lean 4.36.0), so a
+    failing law reproduces on rerun.
 
 ## Where to look
 
@@ -83,7 +66,8 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tooling.md`: which external tools matter, and which were ruled out.
 - `docs/project-factorization.md`: how the code is split into files and
   libraries, and why.
-- `docs/tea.md`: what each part of the `Tea` library is, in the spec's terms.
+- `tea-port.md`: the plan by which `Tea/` is written anew, following
+  `/docs/dev/formalization.md`.
 - `docs/tea-par.md`: why the Python's `Par` is the kernel's `par`, and the
   congruence a composite of tea machines inherits. An answer, checked on a
   scratch file; nothing of it is in the library.
@@ -198,8 +182,5 @@ here: `docs/principles.md`.
 - `lake build`: checks every module and prints the example's trace twice.
   Verified on Lean 4.36.0, 2026-12-02.
 
-- `lake test`: checks every law on random machines and inputs, then replays
-  every trace under `/spec/*/traces/` and checks that the generated ones are
-  what the loop generates now. Fails when any disagrees. Last passed on Lean
-  4.36.0, 2026-12-04; fails since 2026-12-06 ("Current state"). `docs/tea.md`
-  says how to regenerate.
+- `lake test`: builds `MealyTest`, which checks every law on random machines and
+  inputs. Fails when any disagrees. Last passed on Lean 4.36.0, 2026-12-08.
