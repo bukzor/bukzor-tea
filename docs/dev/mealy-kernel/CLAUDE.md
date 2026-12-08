@@ -189,6 +189,9 @@ here: `docs/principles.md`.
 5. Build every proof another file cites: the four checks beside the notes
    (`docs/principles.md`, "A proof that is cited is built"). ([!DRAFT]
    2026-12-08, `python-rationalize`, vetoable.)
+6. The port is done when `lake test` replays every trace under `/spec/*/traces/`
+   (`docs/principles.md`, "Done is said after the examples replay"). ([!DRAFT]
+   2026-12-08, `python-rationalize`, vetoable.)
 
 ## Commands
 

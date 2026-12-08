@@ -123,11 +123,22 @@ Its proofs are of that design; which of them the port can reuse is not known.
 > `/docs/dev/formalization.md`? The port's brief decides (O-008). Until it does,
 > nothing is added to the old `Tea/`.
 
+## Done is said after the examples replay
+
+By [done after the prior art's examples][done]: the Python was called finished
+by a reviewer, and the next program built on it found a fault in composition.
+For the Lean the same test is a trace: the port is done when `lake test` replays
+every trace under `/spec/*/traces/`, the counter beside the book included, and
+the theorems the formal account cites are built. A proof of a law does not
+license the word while an example does not replay. `CLAUDE.md`, "Next steps",
+item 6.
+
 <!-- links -->
 
 ../../../../python/docs/dev/claims.kb/design/architecture/every-premise-is-checked.md
 ../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
 ../../../../python/docs/dev/claims.kb/design/goals/lines-read-into-english.md
+../../../../python/docs/dev/claims.kb/design/goals/nothing-is-kept-without-a-use.md
 ../../../../python/docs/dev/claims.kb/design/goals/simpler-not-smaller.md
 ../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
 ../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
@@ -135,6 +146,7 @@ Its proofs are of that design; which of them the port can reuse is not known.
 ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
 ../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
+../../../../python/docs/dev/claims.kb/design/principles/decide-on-incremental-cost.md
 ../../../../python/docs/dev/claims.kb/design/principles/failure-is-loud.md
 ../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
 ../../../../python/docs/dev/claims.kb/design/principles/one-duty-per-kind.md
@@ -145,8 +157,7 @@ Its proofs are of that design; which of them the port can reuse is not known.
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
 [check]: [class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]:
-[prior]: [cost]:
-../../../../python/docs/dev/claims.kb/design/principles/decide-on-incremental-cost.md
-[duty]: [loud]: [minimal]:
-../../../../python/docs/dev/claims.kb/design/goals/nothing-is-kept-without-a-use.md
-[premises]: [probe]: [pyref]: [reads]: [simpler]: [total]: [types]:
+[done]:
+../../../../python/docs/dev/claims.kb/design/method/done-is-said-after-the-prior-arts-examples-are-built.md
+[duty]: [loud]: [minimal]: [premises]: [probe]: [pyref]: [reads]: [simpler]:
+[total]: [types]: [prior]: [cost]:
