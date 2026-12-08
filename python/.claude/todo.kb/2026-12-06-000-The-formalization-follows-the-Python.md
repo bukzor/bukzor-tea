@@ -52,7 +52,7 @@ not built.
 - [ ] No level-input. A tea machine is `init`, `update(state, message)`,
       `view(state)`, `subscriptions(state)`. Touches: `Tea/Ports.lean` and
       `Program` (`Level`, `Option Msg`), `Loop`, every law that carries
-      `level`; the ledger's EDGE_LEVEL, SHAPE, INIT_READS_WORLD,
+      `level`; the ledger's DELIVERY, SHAPE, INIT_READS_WORLD,
       LEVEL_INPUT_ENCODING, D4_IS_LEVEL_INPUT, PART_NO_WORLD. Level-outputs
       stay. A source too dense to be given event by event (the time) is
       reached by a subscription, `Sampled`: a reading of it taken at an event
