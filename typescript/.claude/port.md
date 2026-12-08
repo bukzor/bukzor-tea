@@ -52,12 +52,17 @@ Stage 1, the core and the record, checked by replay:
 
 Stage 2, the browser's host:
 
-- [ ] [005](port.kb/2026-12-08-005-the-pump-and-the-host.md): `src/tea/host/`,
+- [x] [005](port.kb/2026-12-08-005-the-pump-and-the-host.md): `src/tea/host/`,
       the pump and the host, from the Python's `tea/host/`. Beside 004.
 - [ ] [006](port.kb/2026-12-08-006-the-browsers-world.md): the browser's
       world as the host's modules; which keys have a command is the program's
       bindings, read as data. After 005.
 
 Stage 3, the page, is briefed when stage 2 is in.
+
+Declined, of the coordinator's review of stage 1: the Python's two cases of a
+sample dropped and taken up again within an event, in `run.test.ts`. The trace
+`held-again-within-an-event.jsonl` already fails, naming the record, when
+that rule breaks; a test would add only a faster pointer to the cause.
 
 [brief]: ../../docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md
