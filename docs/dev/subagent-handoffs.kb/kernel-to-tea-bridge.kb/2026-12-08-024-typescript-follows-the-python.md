@@ -36,9 +36,9 @@ kernel session wrote its library anew, for the reason in
 The reference is the Python and `spec/` at one commit, `3cab9bb` (2026-12-08).
 `/trash/3cab9bb/` is a clean export of its `python/` and `spec/`, where its
 checks pass: pyright 0, ruff clean, 145 passed, the layering holds. Read a
-commit, not the working tree, which a later unit may be changing. `python/README.md` says which
-layer is which: you port `tea/core`, you implement `tea/record` to be checked
-by the traces, and the host is your own.
+commit, not the working tree, which a later unit may be changing.
+`python/README.md` says which layer is which: you port `tea/core`, you
+implement `tea/record` to be checked by the traces, and the host is your own.
 
 It is more than one sitting. Plan it as units of your own, in your own
 directory, and run them (`Skill(subagent-handoffs)`); this file is the brief for
@@ -52,6 +52,23 @@ send `done` at the end of each stage.
    edit one. A reader of the Python should be able to read yours beside it,
    so names and module boundaries follow the Python's where TypeScript lets
    them; `typescript/README.md` says where they differ and why.
+
+   **Reviewed by the coordinator (2026-12-08, of `d7c8d51`): accepted.** In
+   a clean export (`/trash/d7c8d51/`), `pnpm check` is clean and `pnpm test`
+   passes 39. The checker is not silenced: no `any`, no cast, and each
+   `@ts-expect-error` is a test that it refuses a wrong place. Three faults
+   put in by hand each failed one test and no more: the run's rule before
+   065 (`held-again-within-an-event.jsonl`), one number of a canvas trace's
+   last record, and a trace `src/traces.ts` does not list. `run.ts` reads
+   beside the Python's, rule for rule. Two things to know:
+   - Only that one trace tells the run's rule of 065 from the old one.
+     `run.test.ts` has neither of the Python's two cases of it
+     (`run_test.py`, "a sample dropped and taken up again within an
+     event").
+   - `key(true)` is not `key(1)`, where the Python's `==` holds them equal:
+     so a view that goes from `Flag(True)` to `Flag(1)` is shown again here
+     and not there. Your README says so, and it is the owner's question of
+     fractions. No trace holds such a pair.
 2. The browser's host. A browser must decide two things that the Python's
    host does not, and inside the event, before the program has run: a key
    typed into an editable element is ignored, and `preventDefault` is called
@@ -82,8 +99,8 @@ read back as the class, in three lines of `tea/record/wire.py` and the spec's
 the Python's is in flight. One choice waits for the owner: one equality, as
 written, in place of `==`
 (`docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`). If taken, it
-changes `tea/core` and what a run refuses. When a trace changes, follow it, and say
-in Decisions what it cost.
+changes `tea/core` and what a run refuses. When a trace changes, follow it,
+and say in Decisions what it cost.
 
 **Checks:** at the end of each stage, `pnpm check` and `pnpm test` pass, and
 from stage 3 `pnpm page:check`. The checker is not silenced to get there.

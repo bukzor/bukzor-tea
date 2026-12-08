@@ -38,15 +38,18 @@ road. Nobody has probed it.
 
 **My position:** whole numbers in every run. TypeScript has no `==` of
 values to borrow, and Lean's equality already tells `True` from `1`, so "the
-same as written" is what the other two bindings will mean in any case. Taking
+same as written" is what the other two bindings mean in any case: the
+TypeScript's core, as built at `d7c8d51`, tells `true` from `1` and takes a
+fraction (its README, "Two equalities"). Taking
 it in the Python removes a premise from every law of the account (FAITHFUL_EQ:
 nothing tells apart what `==` holds equal). The canvas already lives in whole
 milliseconds. What it costs you is that pan and zoom, when they join the
 canvas, are whole numbers, turned into floats at the shader.
 
-**If you say nothing:** `==` stays. Both ports go on, and follow whichever
-lands. The TypeScript session then chooses its own equality, which may not be
-the Python's.
+**If you say nothing:** `==` stays in the Python, and the two bindings differ
+where a value is `True` at one time and `1` at another: the Python holds them
+equal, the TypeScript does not. No trace holds such a pair, so no check
+fails.
 
 **Your answer lands in:** the spec's `[!TODO]`, by `python-rationalize`.
 
