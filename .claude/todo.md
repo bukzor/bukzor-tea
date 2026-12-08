@@ -52,8 +52,8 @@ list says what is owed; the detail is at each site it points to.
       (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
       `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
       TypeScript's is owed with its port.
-- [~] The owner rules what waits for them, with the session `unruled-aide`
-      (the bridge plan's unit 026, opened 2026-12-08 at their request).
+- [x] The owner ruled what waited for them, with the session `unruled-aide`
+      (the bridge plan's unit 026, 2026-12-08). Nothing waits now.
     - [x] The canvas solves the keyboard problem: "yes", after their first
           look at the page (the ledger's CANVAS_ACCEPTED). A key-down stays
           `key` alone.
@@ -61,21 +61,20 @@ list says what is owed; the detail is at each site it points to.
           numbers (the ledger's PROGRAM_FRACTIONS). The Python's probed
           equality, which refuses a float, is ruled out.
     - [x] "level" and "edge" go (the ledger's LEVEL_OUTPUT_NAME).
-    - [x] A trace is able to hold a float: "able to: yes. wise: no." (the
-          ledger's FLOAT_IN_TRACE).
+    - [x] A trace should be able to hold a float: "able to: yes. wise: no."
+          (the ledger's FLOAT_IN_TRACE). It rules what must be possible,
+          and no written form for a float is owed.
 - [x] The ledger drops "level" and "edge": the bridge plan's unit 027
       (`6865647`, reviewed).
 - [x] The Python's equality tells `True` from `1` from `1.0` and admits a
       float: its unit 070, at `8329ddb` (verified in a clean export: 153
       passed; no trace or wire change). The spec says so.
-- [ ] The wire's written form for a float, which the three bindings read
-      and write alike (FLOAT_IN_TRACE): `python-rationalize`'s to design, in
-      the spec and `tea/record`; the ports follow.
-- [ ] The formalization follows it: the account, by the bridge plan's unit
-      028; the TypeScript and the Lean by their sessions, each pointed at
-      the unit's record.
-- [ ] Close the bridge plan, once its units 026 and 028 are done: all three
-      success criteria are met.
+- [~] The formalization follows it. Done: the TypeScript (`798d599`,
+      reviewed: 66 tests, and one fails on the old equality) and the Lean
+      (`4d29f0f`, nothing in Lean changed; its session's reruns). In
+      flight: the account, by the bridge plan's unit 028.
+- [ ] Close the bridge plan, once its unit 028 is done: all three success
+      criteria are met.
 
 - [x] A blind pair on the package cut of `python/tea`: ended by the owner
       before the second cut was made.

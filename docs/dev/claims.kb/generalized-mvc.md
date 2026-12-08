@@ -814,15 +814,17 @@ claim was checked by, and when, is in its `certified` note.
       run, as the Python's probe 064 built it, is ruled out (the account's
       EQUALITIES); one that tells `True` from `1` and admits a float, as the
       TypeScript's does, is not.
-      - FLOAT_IN_TRACE! (todo) <- PROGRAM_FRACTIONS WHOLE_NUMBERS: a trace is
+      - FLOAT_IN_TRACE! <- PROGRAM_FRACTIONS WHOLE_NUMBERS: a trace should be
         able to hold a float, and it is not wise to. The owner, 2026-12-08,
         asked whether a trace should be able to hold a float: "able to: yes.
-        wise: no." (asked by `unruled-aide`, `7ae1216`). It amends
-        WHOLE_NUMBERS, under which the wire refuses one. Owed: a written form
-        for a float that the three bindings read and write alike, in the
-        spec's "The wire" and the Python's `tea/record`. What stays unwise is
-        FLOAT_REPLAY's: a float that a program computes may differ between
-        languages in its last bit, and replay compares exactly.
+        wise: no.", and "see above for more words", which is their
+        recommendation of rounding (PROGRAM_FRACTIONS). It rules what must be
+        possible, and not what is built. Of a reading that the wire now owes a
+        written form for a float: "that's a different ruling, about what we
+        will do, here / you asked about what should be possible, rather". So
+        nothing in the design may forbid a float in a trace, WHOLE_NUMBERS
+        included. The wire as built writes none, and nothing is owed. (Asked
+        by `unruled-aide`, `4d1fa31`.)
     - TRACE_SIZE <- REPLAY_TRACE READINGS: a trace of a run records each event
       the run takes, and a host gives a reading of a dense source only just
       before each other event it gives. So such a source costs a trace one

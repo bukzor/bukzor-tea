@@ -155,11 +155,15 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       forms for what they cost an author. Answered: once `Par` shows each
       view in its place. The Python's session chose that form after a second
       probe (the ledger's VIEWS_PLACED).
-- [ ] [The owner rules what waits for them][w9u], with a session of their
+- [x] [The owner rules what waits for them][w9u], with a session of their
       own, `unruled-aide`, whose role differs from the coordinator's: it
       checks what each question says and argues against the coordinator's
       position. The first of the two questions is the third success
-      criterion.
+      criterion. Done 2026-12-08 (`4d1fa31`, accepted: coordinator): four
+      rulings, each filed in the ledger (CANVAS_ACCEPTED, PROGRAM_FRACTIONS,
+      LEVEL_OUTPUT_NAME, FLOAT_IN_TRACE). It found the coordinator's second
+      question asked of the wrong thing, and corrected its own reading of
+      the fourth on the owner's word.
 - [x] [The ledger drops "level" and "edge"][w9d], on the owner's ruling of
       2026-12-08 in that sitting (the ledger's LEVEL_OUTPUT_NAME). Done the
       same day (`6865647`, accepted: coordinator): six labels renamed, the
