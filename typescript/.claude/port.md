@@ -54,7 +54,7 @@ Stage 2, the browser's host:
 
 - [x] [005](port.kb/2026-12-08-005-the-pump-and-the-host.md): `src/tea/host/`,
       the pump and the host, from the Python's `tea/host/`. Beside 004.
-- [ ] [006](port.kb/2026-12-08-006-the-browsers-world.md): the browser's
+- [x] [006](port.kb/2026-12-08-006-the-browsers-world.md): the browser's
       world as the host's modules; which keys have a command is the program's
       bindings, read as data. After 005.
 

@@ -116,7 +116,10 @@ below.
       of the plan. `pnpm check` clean, `pnpm test` 39 passed, every trace
       under `spec/*/traces/` replayed with no divergence, and the table
       checked against the directory both ways.
-- [ ] Stage 2, the browser's host.
+- [x] Stage 2, the browser's host: units 005 and 006 of the plan.
+      `src/tea/host/`, the Python's pump and host, and `browsing.ts`, the
+      browser's world as its modules. `pnpm check` clean, `pnpm test` 62
+      passed.
 - [ ] Stage 3, the page.
 
 ## Decisions
@@ -129,6 +132,14 @@ below.
   lines of the core, made by hand (`Subscription.samples`), and none of the
   record, which was briefed on the new wire; no trace written before it was
   followed.
+- A browser host learns which keys have a command from the program's own
+  bindings, read as data: its key-down module is handed a predicate, and the
+  page hands it `(key) => keymap(BINDINGS, key) !== null`. Inside the event, a
+  key typed into an editable element is not given (the owner's `isEditable`,
+  word for word), and the default is prevented for a key with a command, before
+  the give. Every other key-down is given, as the program is given every
+  key-down. A keymap that changes with the program's state would need it in
+  the view, which is a change to the Python.
 - `page/` leaves `pnpm check` during stages 1 and 2, as it imports the old
   `src/`; stage 3 rewrites it and puts it back.
 

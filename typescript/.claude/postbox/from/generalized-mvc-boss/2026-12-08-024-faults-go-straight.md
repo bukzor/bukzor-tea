@@ -1,0 +1,1 @@
+reread docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md (the host facade's gap is verified and passed on to python-rationalize; the next fault of the Python goes straight to it: one sentence changed, above 'The Python still moves under you')
