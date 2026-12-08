@@ -1,10 +1,12 @@
 /-
 MealyTest.lean  --  The test library; `lake test` builds it. Each `#eval` below
 tests one law of `Mealy/Laws.lean` on random cases, and a failing law fails the
-build with a counterexample. See CLAUDE.md.
+build with a counterexample. The last replays the traces under `/spec/`. See
+CLAUDE.md.
 -/
 import Mealy
 import Plausible
+import TeaTrace.Spec
 
 namespace Mealy
 
@@ -211,3 +213,11 @@ open Term
     loopD t (e.eval i) ((.arr .id ∥ .arr d) ⟫ f ⟫ (.arr .id ∥ .arr e))⟩
 
 end Mealy
+
+/-! ## The traces under `/spec/`
+
+Each is replayed against the program it is of (`TeaTrace/Spec.lean`), and a
+trace that does not replay fails the build. Lake does not track the traces: one
+changed is replayed once this file or one it imports is rebuilt. -/
+
+#eval TeaTrace.replaySpec

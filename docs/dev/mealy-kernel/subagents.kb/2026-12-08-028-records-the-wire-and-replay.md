@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -85,8 +85,56 @@ instance), define it in `TeaTrace/` and say so in Decisions.
 
 ## Steps
 
+- [x] `TeaTrace/Wire.lean`, `TeaTrace/Replay.lean`, the library in
+      `lakefile.toml`
+- [x] `TeaTrace/HeldAgain.lean`
+- [x] `TeaTrace/Spec.lean`, `MealyTest.lean`, `lake exe tea-replay`
+- [x] the replay refuses a changed record and the old rule 5 (`/trash/028k/`)
+
 ## Decisions
+
+- `Time` and `Started` are structures in `TeaTrace/Wire.lean`, since every host
+  gives them; a program's event type holds them as constructors.
+- `Placed` is written for `Σ i : Fin n, M i`, the pair `Tea/Row.lean` uses, and
+  by `Wire.placed` for an event a program's type places.
+- `same` compares `Json.compress`. Lean's objects keep keys sorted, so the order
+  of fields is not compared, as Python's `json.dumps` would; a class's fields
+  have one order, so no trace differs by it.
+- Reading an instance ignores fields beyond those read; the Python's constructor
+  refuses them.
+- A `Program` is a name and its replay closed over the machine and its `Wiring`,
+  so one table holds programs of any types. A table entry with no file fails
+  too. The monitor's name is not checked against the program's, as in the
+  Python.
+- `specDir` is `../../../spec`: `#eval` runs in the package root (checked by
+  `IO.currentDir`). Nothing of `Tea/` was needed.
 
 ## Open Questions
 
+- Lake does not track the traces: `lake test` replays them only when `MealyTest`
+  or a module it imports is rebuilt, so a trace changed or added alone goes
+  unchecked until then. A library's `needs` is awaited but not traced (Lake
+  4.36.0, `Module.recFetchPreSetup`). An executable `testDriver` would run each
+  time; that is the coordinator's to choose.
+
 ## Final report
+
+- `lake build` (with `TeaTrace`), `lake build tea-replay` and `lake test` pass,
+  Lean 4.36.0, 2026-12-08; no `sorry` or `axiom` in `TeaTrace/` or
+  `MealyTest.lean`. Nothing here is proved; TRACE_IS_RUN is not stated.
+- `lake test` and `lake exe tea-replay`: 17 of 17 records agree in each
+  `held-again` trace; the five others are listed as not yet replayed.
+- Refused (`/trash/028k/`, `make.py` makes the copies): one record changed in
+  each trace (`refused.lean`: line 17 and line 3 diverge), a file the table does
+  not name, a table entry with no file; by the exe, a message that cannot be
+  read and a line that is no JSON, each naming the line.
+- Unit 027 landed while this ran (`f3815ea`), so `Tea/Run.lean` held the new
+  rule 5. The old rule, copied into `old-rule.lean`, is refused by
+  `held-again-within-an-event` at lines 13 and 17 (`old-rule.out`) and agrees
+  with `a-tick-then-held-again`.
+- A later unit turns a trace on: write `TeaTrace/<Program>.lean` after
+  `HeldAgain.lean` (events with `Wire` and a reader, the machine, `wiring`),
+  then in `TeaTrace/Spec.lean` a `Program.of NAME (Tea.running P) wiring`, add
+  it to `programs`, and replace `none` by it in `traces`.
+- Results: `TeaTrace/`, `lakefile.toml`, `MealyTest.lean`, `claims.md`
+  (TEA_REPLAY, and TEA_PROGRAM's "Not built").

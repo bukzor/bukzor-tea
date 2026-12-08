@@ -28,3 +28,8 @@ globs = ["Checks.+"]
 [[lean_lib]]
 name = "TeaTrace"
 globs = ["TeaTrace.+"]
+
+# `lake exe tea-replay PROGRAM FILE...`: replays the files against the program.
+[[lean_exe]]
+name = "tea-replay"
+root = "TeaTrace.Main"
