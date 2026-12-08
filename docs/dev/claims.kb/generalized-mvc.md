@@ -14,19 +14,20 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `3cab9bb`, the commit that the formal account,
-> `/docs/dev/formalization.md`, and the ports are of. Since that commit the
-> spec's seventh law is corrected in prose (`4d1b327`), with no code or trace
-> changed. The owner's goals are here in full, and so is what no other file
-> states: the surveys of published systems, the mapping to domains, the relation
-> to the kernel, the sibling efforts and acceptance. A law of the design is
-> stated once, in the account, and the reason for a choice of the Python's once,
-> in the Python's own ledger, `/python/docs/dev/claims.kb/design.md`; a claim
-> here that would state either again is a pointer, which keeps its label and
-> names the label that states it. From COMPOSE to CONTRACT the ledger also holds
-> the design's reach past what is built (groups whose members are wired
-> together, restarts, resources), in the words of the spec and the account, and
-> plainly where they have none (LEVEL_OUTPUT_NAME).
+> `/python/` and `/spec/` at `8329ddb`, the commit that the formal account,
+> `/docs/dev/formalization.md`, and the ports are of. Since that commit the spec
+> says that a trace should be able to hold a float (`dd2aff4`, FLOAT_IN_TRACE),
+> with no code or trace changed. The owner's goals are here in full, and so is
+> what no other file states: the surveys of published systems, the mapping to
+> domains, the relation to the kernel, the sibling efforts and acceptance. A law
+> of the design is stated once, in the account, and the reason for a choice of
+> the Python's once, in the Python's own ledger,
+> `/python/docs/dev/claims.kb/design.md`; a claim here that would state either
+> again is a pointer, which keeps its label and names the label that states it.
+> From COMPOSE to CONTRACT the ledger also holds the design's reach past what is
+> built (groups whose members are wired together, restarts, resources), in the
+> words of the spec and the account, and plainly where they have none
+> (LEVEL_OUTPUT_NAME).
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
@@ -809,9 +810,9 @@ claim was checked by, and when, is in its `certified` note.
       un-reduction". By "fraction" they mean a ratio of integers; the question
       as the coordinator put it meant a float. A ratio is two whole numbers,
       which the wire writes today. An equality that refuses a float in every
-      run, as the Python's probe 064 built it, is ruled out (the account's
-      EQUALITIES); one that tells `True` from `1` and admits a float, as the
-      TypeScript's does, is not.
+      run, as the Python's probe 064 built it, is ruled out. The run's
+      equality tells `True` from `1` and admits a float, in the Python as in
+      the TypeScript (the account's EQUALITIES).
       - FLOAT_IN_TRACE! <- PROGRAM_FRACTIONS WHOLE_NUMBERS: a trace should be
         able to hold a float, and it is not wise to. The owner, 2026-12-08,
         asked whether a trace should be able to hold a float: "able to: yes.
