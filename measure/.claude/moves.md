@@ -36,8 +36,11 @@ Where the model stands now, and what each move would need: `../README.md`,
 
 - [ ] **M1, the examples.** Written as cases under
       `test/examples/moves/`, each pair's agreement a test, the disagreements
-      todos: [001](moves.kb/2026-12-08-001-examples.md). Then the owner reads
-      them (end state 2), and their verdicts are filed on the cases.
+      todos: [001](moves.kb/2026-12-08-001-examples.md), done (534545d,
+      accepted: coordinator): 23 pairs, 17 agree; the six misses are a rule
+      written where code tells nothing apart (an `assert`, a library call),
+      and names pricing each field read. Then the owner reads them (end
+      state 2), and their verdicts are filed on the cases.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
 - [ ] **M3, widths** (rung 2): a type parameter free, a `Literal` its cases,
