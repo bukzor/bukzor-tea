@@ -14,13 +14,12 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `bf40c3c`, the commit that the formal account,
-> `/docs/dev/formalization.md`, and the ports are of; the kernel has yet to
-> state a `Parent` (the account's LEAN_OWES). The owner's goals are here in
-> full, and so is what no other file states: the surveys of published systems,
-> the mapping to domains, the relation to the kernel, the sibling efforts and
-> acceptance. A law of the design is stated once, in the account, and the reason
-> for a choice of the Python's once, in the Python's own ledger,
+> `/python/` and `/spec/` at `2fce49f`, the commit that the formal account,
+> `/docs/dev/formalization.md`, and the ports are of. The owner's goals are here
+> in full, and so is what no other file states: the surveys of published
+> systems, the mapping to domains, the relation to the kernel, the sibling
+> efforts and acceptance. A law of the design is stated once, in the account,
+> and the reason for a choice of the Python's once, in the Python's own ledger,
 > `/python/docs/dev/claims.kb/design.md`; a claim here that would state either
 > again is a pointer, which keeps its label and names the label that states it.
 > From COMPOSE to CONTRACT the ledger also holds the design's reach past what is
@@ -92,10 +91,11 @@ claim was checked by, and when, is in its `certified` note.
       "held" as one notion, dense sources in two layers, a class on the wire,
       and `tea/` cut into three packages), then the owner's ruling on
       fractions (its unit 070, the run's equality), and then `tea.Parent`, a
-      parent made of a row and three functions of its author's, in a fourth
-      package above the core (its unit 071), which the owner has tentative: it
-      has one user, the canvas. `bf40c3c` is the commit that the account, the
-      ports and this ledger are of. The account reconciles two
+      parent made of a row, the subscriptions it holds of its own and two
+      functions of its author's, in a fourth package above the core (its unit
+      071), which the owner has tentative: it has one user, the canvas.
+      `2fce49f` is the commit that the account, the ports and this ledger are
+      of. The account reconciles two
       accounts of the design written blind, one from the code and one from the
       owner's words, the spec and the kernel (the bridge plan's unit 020).
     - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
@@ -456,9 +456,9 @@ claim was checked by, and when, is in its `certified` note.
         hand reaches every part beneath it that holds its class, so a parent
         whose results are its own alone is written as one more part of the row.
         A `Parent` causes nothing of its own. Stated in the account's
-        OUTPUT_PLACED and PARENT; what a parent must keep, and what of that a
-        `Parent` keeps by construction, is its BY_HAND: not congruence, where
-        the function that says what it holds reads its row's state.
+        OUTPUT_PLACED and PARENT; what a parent written by hand must keep is
+        its BY_HAND. A `Parent` keeps that by construction, so the congruence
+        of rows reaches through it (its PARENT_CONGR).
       - PYTHON_PRICE <- PAR_LANDED: what composition in the Python rests on that
         nothing checks, where the kernel has each by construction. Stated as the
         account's PREMISES, from the kernel session's table in
