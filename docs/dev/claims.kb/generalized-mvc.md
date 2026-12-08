@@ -10,25 +10,25 @@
 Facts about published systems are held from memory, and marked `?+` until they
 are checked against sources. The facts about the sibling efforts (SIBLING_WORK)
 were read from their prose, decision and finding files in `docs/dev/`. Four
-checks were run on 2026-12-03, and all passed then: the kernel's `lake build` and
-`lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
+checks were run on 2026-12-03, and all passed then: the kernel's `lake build`
+and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
 `pnpm replay` in `typescript/`.
 
 > [!WARNING] 2026-12-07, the coordinator. This ledger states the design as it
 > stood on 2026-12-04. Since 2026-12-05 the owner has been reshaping the design
 > in the Python, with the session `python-rationalize`
-> (`/python/.claude/rationalize.md`), and `/spec/` was rewritten on 2026-12-06 to
-> follow it. The Python is the reference (PYTHON_REFERENCE), and it settled
+> (`/python/.claude/rationalize.md`), and `/spec/` was rewritten on 2026-12-06
+> to follow it. The Python is the reference (PYTHON_REFERENCE), and it settled
 > on 2026-12-07 (PYTHON_SETTLED). Until the one pass that follows it
-> (LEDGER_FOLLOWS), a claim below is revised only where the owner has
-> ruled: so far, that a machine's inputs are events (LEVEL_DROPPED). A
-> claim the Python contradicts carries a note that begins `// re-evaluate`,
-> saying what the Python holds in its place and whether the owner has ruled:
+> (LEDGER_FOLLOWS), a claim below is revised only where the owner has ruled: so
+> far, that a machine's inputs are events (LEVEL_DROPPED). A claim the Python
+> contradicts carries a note that begins `// re-evaluate`, saying what the
+> Python holds in its place and whether the owner has ruled:
 > `grep -n '// re-evaluate' docs/dev/claims.kb/generalized-mvc.md`. The owner's
 > rulings on the design since 2026-12-05 are quoted in that plan, under "The
 > owner's rulings"; those that change this ledger's goals are filed below, and
-> the rest are filed in that pass. What the Lean, the spec and this
-> ledger are then owed is one list:
+> the rest are filed in that pass. What the Lean, the spec and this ledger are
+> then owed is one list:
 > `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
@@ -84,33 +84,32 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     once; the rest are revised in one pass, when the Python's session hands
     over.
     - PYTHON_SETTLED <- PYTHON_REFERENCE: the Python settled on 2026-12-07, at
-      `22d1c79`. Its plan's "done when" is met: a fourteenth review, cold,
-      found nothing worth a unit
+      `22d1c79`. Its plan's "done when" is met: a fourteenth review, cold, found
+      nothing worth a unit
       (`/python/.claude/rationalize.kb/2026-12-07-056-fourteenth-review.md`),
-      and the checks of `/python/README.md` pass there. Its session handed
-      its list to the coordinator that day. The one pass is made from
-      `/docs/dev/formalization.md`, which reconciles two accounts of the
-      design written blind, one from the code and one from the owner's
-      words, the spec and the kernel. Reconciled on 2026-12-08: of the 155
-      claims of the two, 77 both make, 18 both make and differ on, and the
-      rest are sorted in the bridge plan's unit 020. Where this ledger
-      and that account both state a law, the account is current until the
-      pass.
+      and the checks of `/python/README.md` pass there. Its session handed its
+      list to the coordinator that day. The one pass is made from
+      `/docs/dev/formalization.md`, which reconciles two accounts of the design
+      written blind, one from the code and one from the owner's words, the spec
+      and the kernel. Reconciled on 2026-12-08: of the 155 claims of the two, 77
+      both make, 18 both make and differ on, and the rest are sorted in the
+      bridge plan's unit 020. Where this ledger and that account both state a
+      law, the account is current until the pass.
     - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
       library of 2026-12-04 is removed, and `Tea/` is written anew from that
-      account, in three stages (the bridge plan's unit 023). Stage 1, what
-      does not turn on places, is in the build since 2026-12-08: a
-      program's equivalence, the run's congruence, that a run gives
-      nothing at an event of no source held, thinning for a `Sampled` in no
-      place, and the run as a term of the kernel. Each is a sentence with
-      its theorem's name in `/docs/dev/mealy-kernel/docs/tea.md`. Stage 2,
-      the row and the pair, the same day: the pair is the kernel's `par`,
-      a row is a tree of pairs, a part of a row may be replaced by an
-      equivalent one, a subscription in its place does nothing at an event
-      of another place, and the run of a row is its parts' runs side by
-      side. Stage 3, the traces replayed, is owed. Nothing of the account
-      was found false. -- certified(cd docs/dev/mealy-kernel && lake build
-      && lake test), rerun by the coordinator on 2026-12-08 at each stage.
+      account, in three stages (the bridge plan's unit 023). Stage 1, what does
+      not turn on places, is in the build since 2026-12-08: a program's
+      equivalence, the run's congruence, that a run gives nothing at an event of
+      no source held, thinning for a `Sampled` in no place, and the run as a
+      term of the kernel. Each is a sentence with its theorem's name in
+      `/docs/dev/mealy-kernel/docs/tea.md`. Stage 2, the row and the pair, the
+      same day: the pair is the kernel's `par`, a row is a tree of pairs, a part
+      of a row may be replaced by an equivalent one, a subscription in its place
+      does nothing at an event of another place, and the run of a row is its
+      parts' runs side by side. Stage 3, the traces replayed, is owed. Nothing
+      of the account was found false. -- certified(cd docs/dev/mealy-kernel &&
+      lake build && lake test), rerun by the coordinator on 2026-12-08 at each
+      stage.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and
@@ -215,14 +214,14 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     - SAMPLED_OUTSIDE_CORE <- LEVEL_DROPPED: in the Python the core names no
       sampling. `Sampled` is defined in `python/tea/sampling.py` as one
       subscription among others, and the machine, the loop, the pump and the
-      host hold no mention of it. -- certified(`grep -n -E 'Sampled|sampling'
-      python/tea/machine.py python/tea/loop.py python/tea/pump.py
-      python/tea/host.py`: no match, 2026-12-07)
-      - // one part of the core exists for sampling all the same: the host
-        reads each dense source (one with more readings than a program could
-        take) just before every event it gives (`Read`, `spec/README.md`, "The
-        host"). That is the agents' choice, unruled: the Python's plan lists it
-        for the owner (`python/.claude/rationalize.md`, "For the owner", 1).
+      host hold no mention of it. --
+      certified(`grep -n -E 'Sampled|sampling' python/tea/machine.py python/tea/loop.py python/tea/pump.py python/tea/host.py`:
+      no match, 2026-12-07)
+      - // one part of the core exists for sampling all the same: the host reads
+        each dense source (one with more readings than a program could take)
+        just before every event it gives (`Read`, `spec/README.md`, "The host").
+        That is the agents' choice, unruled: the Python's plan lists it for the
+        owner (`python/.claude/rationalize.md`, "For the owner", 1).
     - LEVEL_OUTPUT_NAME? <- LEVEL_DROPPED: does the word go for outputs too? The
       ruling answered a question about level-inputs, and its words are wider:
       "'level' as a concept". A view and the subscriptions are still current
@@ -240,21 +239,21 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       no kind of input, because it is not particular to time or to any source.
       The owner, to `python-formalized-for-tea` on 2026-12-06: "there are in
       general many events that *can* send edges much more quickly than we care
-      to process them, and so sampling is not particular to time". The
-      mechanism is the spec's: `spec/README.md`, "Events and sources" and
-      "Mealy machines and subscriptions".
+      to process them, and so sampling is not particular to time". The mechanism
+      is the spec's: `spec/README.md`, "Events and sources" and "Mealy machines
+      and subscriptions".
       - This answers the TEA spec's D4 (SPEC_D4) with the "something lighter"
         than a read command: a sampled reading reaches `update` with its event,
         where a read command's reply reaches it one message later.
-  - INIT_READS_WORLD!: `init` should not have to guess: it should be able to
-    ask for the world data it needs.
+  - INIT_READS_WORLD!: `init` should not have to guess: it should be able to ask
+    for the world data it needs.
     - INIT_AT_STARTED+ <- INIT_READS_WORLD READINGS: how `init` asks. It gives
       only a first state, which reads nothing and causes nothing, and starting
       is an event, `Started`. A program that needs the world to start holds a
-      subscription that gives it readings at that event, and starts from them
-      in `update`: `Sampled(Time, at=Started)` gives the time at the start
-      (`spec/README.md`, "A program"; no test holds it yet). The owner agreed
-      on 2026-12-06 that starting as an event differs from the `start` beside
+      subscription that gives it readings at that event, and starts from them in
+      `update`: `Sampled(Time, at=Started)` gives the time at the start
+      (`spec/README.md`, "A program"; no test holds it yet). The owner agreed on
+      2026-12-06 that starting as an event differs from the `start` beside
       `step` that they rejected.
   - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_AT_STARTED
     VIEW_IS_LEVEL_OUTPUT: a machine's functions' signatures, each fixed by the
@@ -263,12 +262,12 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       what a machine does at the start, it does at the started event
       (INIT_AT_STARTED).
     - step-fn : (state, edge-input) → (state, [edge-output]). Each edge-input
-      matters, in order, so each gets one call. An edge-output is an
-      occurrence, so it belongs to the transition that emits it.
+      matters, in order, so each gets one call. An edge-output is an occurrence,
+      so it belongs to the transition that emits it.
     - view-fn : state → level-output, one view-fn per level-output port, the
       subscriptions among them (VIEW_IS_LEVEL_OUTPUT). A level-output is a
-      current value, so it is a function of the current state, computable at
-      any moment.
+      current value, so it is a function of the current state, computable at any
+      moment.
   - EDGE_LEVEL+ <- READINGS: an edge port carries occurrences that each matter,
     exactly once and in order. A level port carries a current value, where
     intermediate values may be skipped. Every input is an edge-input, a value
@@ -278,13 +277,13 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     has tried one that fits poorly, such as pointer movement, a source denser
     than a machine can take, or a stream with backpressure. Such a port written
     as a machine, with what each encoding costs, would answer.
-  - SOURCE_PORTS <- READINGS: how a machine takes a source is its
-    subscription's choice, not the source's. One keyboard can be held both
-    ways: each of its key-downs, and which keys are held, read at each frame.
+  - SOURCE_PORTS <- READINGS: how a machine takes a source is its subscription's
+    choice, not the source's. One keyboard can be held both ways: each of its
+    key-downs, and which keys are held, read at each frame.
   - MVC_SPLIT+ <- DECODE_IN_PROGRAM: classical MVC's controller splits in two.
-    Turning a device's raw input into an event any program could use (a
-    key-down carrying its key) is an adapter's. Turning that event into the
-    program's own commands, and applying them, is step-fn's.
+    Turning a device's raw input into an event any program could use (a key-down
+    carrying its key) is an adapter's. Turning that event into the program's own
+    commands, and applying them, is step-fn's.
   - DECODE_IN_PROGRAM!: decoding input into a program's own commands is too
     coupled to the program to exist statically in the runtime, which is meant to
     be reused across programs.
@@ -299,8 +298,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     a program's edge-inputs come from, and the spec states the rule. Every
     source of edge-inputs is named by an output of the program: a subscription
     for an outside source, and a command's reply route for an outcome. No
-    adapter is wired that the program did not ask for, a key adapter included;
-    a canvas whose `subscriptions` returns `[]` reads as one where no key can
+    adapter is wired that the program did not ask for, a key adapter included; a
+    canvas whose `subscriptions` returns `[]` reads as one where no key can
     arrive.
     - // re-evaluate: it holds in the Python in a new form: a program is given
       an event only if a subscription it holds matches it. There is no reply
@@ -331,11 +330,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       written in a trace under the class's bare name. The cost named here, a
       route for each reply, went with replies.
   - ~~LEVEL_INPUT_ENCODING~~ <- REQ_RESP SPEC_D4: replaced by READINGS under
-    LEVEL_DROPPED, 2026-12-07. It held a current value as a level-input,
-    sampled atomically with each step-fn call, beside the edge round trip for a
-    read that is an act. A sampled reading keeps what the level-input gave,
-    the value in the same call as the event that needs it, and puts the
-    sampling in a subscription, where its settings are the program's to state.
+    LEVEL_DROPPED, 2026-12-07. It held a current value as a level-input, sampled
+    atomically with each step-fn call, beside the edge round trip for a read
+    that is an act. A sampled reading keeps what the level-input gave, the value
+    in the same call as the event that needs it, and puts the sampling in a
+    subscription, where its settings are the program's to state.
   - OFFERS+ <- DATA_PORTS EDGE_LEVEL: a machine may expose a level-output port
     named `offers`, listing the edge-inputs it accepts in its current state.
     step-fn stays total (PURE_STEP), and the runtime drops an edge-input that is
@@ -349,51 +348,49 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     congruence law", and "the two-asker probe before any composition operator is
     designed". Said to `python-formalized-for-tea` on 2026-12-07. The plan is
     `/python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
-    - PAIR_AND_PARALLEL! <- COMPOSE_OPERATION: `Par` is renamed
-      `MachinePair`, and `MachineParallel` is a row of N parts, proved
-      equal to a tree of pairs. In the Python since `aabeb8b`, 2026-12-08,
-      where the pair is the row of two. The owner, to the kernel session on
-      2026-12-08: "let's rename it to RunPair (intent, the prefix maches the
-      "run one" function) and plan a RunParallel that extends it to N
-      arguments, with a proof comparing it to a tree of pairs", and then
-      "what's the name of the singular form of Par? Machine? If so, the
-      suggested names would be MachinePair, MachineParallel". The singular
-      is `Machine`. Quoted in `/docs/dev/mealy-kernel/machine-parallel.md`.
-      This ledger says `Par` until its pass.
-      - PLACES_AS_INDEXES <- PAIR_AND_PARALLEL: places are indexes, of a
-        pair as of a row. "places become indexes, i think. it might
-        simplify to make MachinePair match that in that aspect?" The
-        owner's, the same day, and tentative in their own words. The two
-        things that would close it are both in, and the Python's session
-        chose indexes on them. The type checker still gives each index of
-        a row its own part's message type: each overload is stated by
-        `assert_type`, `par_test.py::DescribeTheTypeOfARow`, since a wrong
-        overload passed every other test. And the law stated both ways: as
-        indexes, a reader meets one vocabulary of places and one rule for
-        any tree, and the pair needs no definition of its own; as `First`
-        and `Second`, two vocabularies and a law for trees of pairs only. A
-        renaming of places remains either way. The kernel session
-        recommends indexes (`/docs/dev/mealy-kernel/machine-parallel.md`).
+    - PAIR_AND_PARALLEL! <- COMPOSE_OPERATION: `Par` is renamed `MachinePair`,
+      and `MachineParallel` is a row of N parts, proved equal to a tree of
+      pairs. In the Python since `aabeb8b`, 2026-12-08, where the pair is the
+      row of two. The owner, to the kernel session on 2026-12-08: "let's rename
+      it to RunPair (intent, the prefix maches the "run one" function) and plan
+      a RunParallel that extends it to N arguments, with a proof comparing it to
+      a tree of pairs", and then "what's the name of the singular form of Par?
+      Machine? If so, the suggested names would be MachinePair,
+      MachineParallel". The singular is `Machine`. Quoted in
+      `/docs/dev/mealy-kernel/machine-parallel.md`. This ledger says `Par` until
+      its pass.
+      - PLACES_AS_INDEXES <- PAIR_AND_PARALLEL: places are indexes, of a pair as
+        of a row. "places become indexes, i think. it might simplify to make
+        MachinePair match that in that aspect?" The owner's, the same day, and
+        tentative in their own words. The two things that would close it are
+        both in, and the Python's session chose indexes on them. The type
+        checker still gives each index of a row its own part's message type:
+        each overload is stated by `assert_type`,
+        `par_test.py::DescribeTheTypeOfARow`, since a wrong overload passed
+        every other test. And the law stated both ways: as indexes, a reader
+        meets one vocabulary of places and one rule for any tree, and the pair
+        needs no definition of its own; as `First` and `Second`, two
+        vocabularies and a law for trees of pairs only. A renaming of places
+        remains either way. The kernel session recommends indexes
+        (`/docs/dev/mealy-kernel/machine-parallel.md`).
       - ROW_IS_TREE <- PAIR_AND_PARALLEL PAR_IS_KERNEL_PAR: a row of n + 1
-        parts, placed by index, is equivalent to the pair of its first part
-        and the row of the rest, behind a pure renaming of places before
-        and after (`row_succ`); a row of one part is that part renamed
-        (`row_one`); and a part of a row may be replaced by an equivalent
-        one (`row_congr`, from the pair's congruence by induction). A row
-        of n + m parts is the pair of the row of its first n and the row
-        of its last m (`row_append`); flattening at an index follows from
-        it by hand, and is not one theorem. -- certified(cd
-        docs/dev/mealy-kernel && lake build), `Tea/RowLaws.lean` and
-        `Tea/RowAppend.lean`, rerun by the coordinator on 2026-12-08.
-        - ROW_RUN <- ROW_IS_TREE RUN_OF_PAR: the run of a row is its
-          parts' runs side by side. It is proved of a row of any length
-          as one theorem (`Run_row`, `Tea/RowRunLaws.lean`), stated as
-          the Python's test states it, so no lemma that a run commutes
-          with a renaming of places is needed. It alone rests on Lean's
-          axiom of choice. That what follows a part's output is given in
-          its place (VIEWS_PLACED) is no matter of the tree, and its
-          premise is the host's, of a row as of a pair. -- certified(cd
-          docs/dev/mealy-kernel && lake build), rerun likewise.
+        parts, placed by index, is equivalent to the pair of its first part and
+        the row of the rest, behind a pure renaming of places before and after
+        (`row_succ`); a row of one part is that part renamed (`row_one`); and a
+        part of a row may be replaced by an equivalent one (`row_congr`, from
+        the pair's congruence by induction). A row of n + m parts is the pair of
+        the row of its first n and the row of its last m (`row_append`);
+        flattening at an index follows from it by hand, and is not one theorem.
+        -- certified(cd docs/dev/mealy-kernel && lake build), `Tea/RowLaws.lean`
+        and `Tea/RowAppend.lean`, rerun by the coordinator on 2026-12-08.
+        - ROW_RUN <- ROW_IS_TREE RUN_OF_PAR: the run of a row is its parts' runs
+          side by side. It is proved of a row of any length as one theorem
+          (`Run_row`, `Tea/RowRunLaws.lean`), stated as the Python's test states
+          it, so no lemma that a run commutes with a renaming of places is
+          needed. It alone rests on Lean's axiom of choice. That what follows a
+          part's output is given in its place (VIEWS_PLACED) is no matter of the
+          tree, and its premise is the host's, of a row as of a pair. --
+          certified(cd docs/dev/mealy-kernel && lake build), rerun likewise.
     - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
       composition by position, as the Python probed it (`Par(a, b)`: messages
       and causes placed `First` or `Second`, states and views paired), is the
@@ -424,10 +421,10 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         part beneath it that holds their class (tested in
         `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). The spec states
         the sentence with that condition, the choice of the Python's session
-        (its unit 046, CHOICES_REPORTED). A rule on such parents, `Par(own,
-        Par(a, b))`, which the kernel session and the coordinator recommended,
-        was declined: no type relates a machine's messages to its causes, so the
-        rule would be a premise nothing checks.
+        (its unit 046, CHOICES_REPORTED). A rule on such parents,
+        `Par(own, Par(a, b))`, which the kernel session and the coordinator
+        recommended, was declined: no type relates a machine's messages to its
+        causes, so the rule would be a premise nothing checks.
       - PYTHON_PRICE <- PAR_LANDED: composition in the Python rests on nine
         things nothing checks, where the kernel has each by construction (the
         table in `/docs/dev/mealy-kernel/docs/tea-places.md`). Four stay
@@ -451,62 +448,58 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
           coordinator reran it: pyright clean, 72 tests). It costs 34 lines net,
           `run.py` learns of places, and the scorer reads 318 to 334 with the
           heaviest part no lighter. Held by the kernel session, for when the
-          Python next settles and before the other bindings are ported.
-          Declined by the Python's session, whose choice it is
-          (CHOICES_REPORTED), on 2026-12-07: it teaches the run about
-          places, and by itself it places nothing a view names
-          (VIEWS_PLACED).
-      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: a view names the event its
-        button gives, as data, in no place, and an event in no place reaches
+          Python next settles and before the other bindings are ported. Declined
+          by the Python's session, whose choice it is (CHOICES_REPORTED), on
+          2026-12-07: it teaches the run about places, and by itself it places
+          nothing a view names (VIEWS_PLACED).
+      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: a view names the event
+        its button gives, as data, in no place, and an event in no place reaches
         every part that holds it. So a pair that shows its parts' views bare
         gives one click to both parts: at `8eab863`, where `Par` placed
         messages, causes and subscriptions and no view,
         `Par(Counter(), Counter())` showed `(1, 1)` after one click of the
-        first's "+". Found by counter-plus-HTTP, whose own pair escaped it
-        only because one part holds `Increment`
+        first's "+". Found by counter-plus-HTTP, whose own pair escaped it only
+        because one part holds `Increment`
         (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
         Elm's answer is `Html.map`. Mended by VIEWS_PLACED.
-        - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: `Par` shows each
-          part's view in its place, `(First(v1), Second(v2))`, and one
-          method is the placing rule for a view and for a cause alike. So
-          the law is one: what follows a part's output, a cause or a view,
-          is given in its place. Chosen by the Python's session on
-          2026-12-07 (its plan's "Vetoable, not waiting", item 20), over
-          marking each input for `Par` to map: an author marks nothing, the
-          types stay exact, a parent that drops a place is refused by the
-          checker, and it settles VOCABULARY_COLLIDES by reading a trace's
-          names by place. The kernel session reached the same form blind,
-          and checked in scratch Lean that the kernel's `par` cannot have
-          the fault (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`).
-          Two probes weighed it on eleven hard cases
+        - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: `Par` shows each part's
+          view in its place, `(First(v1), Second(v2))`, and one method is the
+          placing rule for a view and for a cause alike. So the law is one: what
+          follows a part's output, a cause or a view, is given in its place.
+          Chosen by the Python's session on 2026-12-07 (its plan's "Vetoable,
+          not waiting", item 20), over marking each input for `Par` to map: an
+          author marks nothing, the types stay exact, a parent that drops a
+          place is refused by the checker, and it settles VOCABULARY_COLLIDES by
+          reading a trace's names by place. The kernel session reached the same
+          form blind, and checked in scratch Lean that the kernel's `par` cannot
+          have the fault (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`). Two
+          probes weighed it on eleven hard cases
           (`/python/.claude/rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md`).
-          Landed on 2026-12-08 (`483190f`): 17 lines of two traces changed,
-          in views only, and `tea/` reads 355 on the scorer with a fixture
-          renamed as test support. Pinned by
+          Landed on 2026-12-08 (`483190f`): 17 lines of two traces changed, in
+          views only, and `tea/` reads 355 on the scorer with a fixture renamed
+          as test support. Pinned by
           `it_counts_a_click_of_the_firsts_plus_in_the_first_alone` in
           `/python/counter_test.py`.
-          - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: one more
-            thing nothing checks: whoever shows a placed view gives what it
-            names through the `give` the method handed it. One that unwraps
-            the place by hand gives to every part, silently
+          - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: one more thing
+            nothing checks: whoever shows a placed view gives what it names
+            through the `give` the method handed it. One that unwraps the place
+            by hand gives to every part, silently
             (`it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked`,
-            there). No form the
-            kernel session weighed removes one of PYTHON_PRICE's nine; this
-            adds one and widens another.
+            there). No form the kernel session weighed removes one of
+            PYTHON_PRICE's nine; this adds one and widens another.
       - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts written apart
         cannot share a trace where each defines a class of one bare name:
-        `vocabulary(ask, canvas)` raises, both defining `View` (the same
-        probe). VIEWS_PLACED settles it for parts joined by `Par`; where a
-        parent written by hand unwraps two such views, reading them back is
-        refused.
+        `vocabulary(ask, canvas)` raises, both defining `View` (the same probe).
+        VIEWS_PLACED settles it for parts joined by `Par`; where a parent
+        written by hand unwraps two such views, reading them back is refused.
     - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
       `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
       machine over events that holds the program's state and its subscriptions'
       machines. The proof is direct. At one tick per event `Run` is no `loopD`
-      around the program, which is stepped once per message. -- certified(`lake
-      env lean docs/tea-run.RunCheck.lean`, from `docs/dev/mealy-kernel/`: no
-      error, and `runOf_congr` depends on `propext` alone; rerun by the
-      coordinator 2026-12-07)
+      around the program, which is stepped once per message. --
+      certified(`lake env lean docs/tea-run.RunCheck.lean`, from
+      `docs/dev/mealy-kernel/`: no error, and `runOf_congr` depends on `propext`
+      alone; rerun by the coordinator 2026-12-07)
       - RUN_OF_PAR?+ <- RUN_CONGRUENT PAR_LANDED: the run of `Par(a, b)` is its
         parts' runs side by side, each on its share of the events, with the
         outputs merged. Held by the kernel session, which tested it on 4000
@@ -516,10 +509,10 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       stepped at the events of its sources alone, and its run is the same. An
       event of a source is an instance of it, in no place or in places at any
       depth. True of `Each`, `Sampled` and `InPlace` at any nesting, where no
-      source is itself a place class. -- certified(`lake env lean
-      docs/tea-thinning.SkipCheck.lean`, from `docs/dev/mealy-kernel/`: no
-      error, and `run_filter` depends on `propext` alone; rerun by the
-      coordinator 2026-12-07)
+      source is itself a place class. --
+      certified(`lake env lean docs/tea-thinning.SkipCheck.lean`, from
+      `docs/dev/mealy-kernel/`: no error, and `run_filter` depends on `propext`
+      alone; rerun by the coordinator 2026-12-07)
       - THINNING_SAMPLED?+ <- THINNING: the lemma the formalization owes for
         `Sampled` (a run on the full stream equals a run on the stream with only
         the reading just before each event) holds over readings in no place,
@@ -539,12 +532,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     level-outputs keyed by route. An edge-output that a member addresses to
     another member is appended to that member's mailbox; any other leaves the
     group tagged with its route.
-  - LOCKSTEP+: a group of machines advances together on a shared tick.
-    Wiring one member's output to another's input takes effect within the same
-    tick, along a graph with no cycles; any cycle passes through state and is
-    delayed one tick (Lustre's pre). The wiring is fixed when the group is
-    built; things that come and go, such as a game's entities, are data in
-    state.
+  - LOCKSTEP+: a group of machines advances together on a shared tick. Wiring
+    one member's output to another's input takes effect within the same tick,
+    along a graph with no cycles; any cycle passes through state and is delayed
+    one tick (Lustre's pre). The wiring is fixed when the group is built; things
+    that come and go, such as a game's entities, are data in state.
   - CLOSURE <- INTERLEAVED LOCKSTEP SCHEDULE: a group is a machine, under either
     operator, which is what lets the design apply to any subsystem. A lockstep
     group is one whose state is its members' states and whose step-fn runs each
@@ -620,9 +612,9 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     choices that the mappings below make, each tentative until a machine in its
     domain is built:
     - A fixed-timestep simulation tick is an edge-input, since each tick
-      matters, in order. dt is a reading taken at each tick, and the render
-      time one taken at each frame, so rendering between ticks is a step at
-      each frame.
+      matters, in order. dt is a reading taken at each tick, and the render time
+      one taken at each frame, so rendering between ticks is a step at each
+      frame.
     - 3D programming maps as games do.
     - A CLI's argv is one occurrence of an edge-input. Its environment variables
       and tty size are readings.
@@ -643,8 +635,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     mapping.
   - MAP_SHADER <- EDGE_LEVEL SHAPE DOMAIN_MODELING: a shader is a machine
     stepped once per frame. A fragment shader is a pure view-fn over a state
-    that holds its uniforms, and its varyings name the element of the view
-    being computed; a compute-shader ping-pong is a step-fn at each frame.
+    that holds its uniforms, and its varyings name the element of the view being
+    computed; a compute-shader ping-pong is a step-fn at each frame.
   - SHADER_PARALLEL <- MAP_SHADER: a shader's one edge-input, the frame, orders
     frames and nothing within one, so no ordering constraint reaches its
     elements. The parallelism itself comes from a level-output computed
@@ -672,18 +664,18 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     subscription or a task: window size and current time among them.
   - TEA_SUBSUMED <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_INPUTS READINGS: TEA is the
     one-machine special case of this design: a machine whose inputs are
-    messages, as every machine's are here, and whose view and subscriptions
-    are level-outputs.
+    messages, as every machine's are here, and whose view and subscriptions are
+    level-outputs.
   - TEA_TREE <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
     map and batch over commands and subscriptions, is composition inside one
     machine: the parent's step-fn calls the child's, and there is one queue. It
     is neither lockstep (the children do not advance together) nor interleaved
     (a child has no queue or address of its own). WIRING and ROUTE do by
     declaration what map does by hand.
-  - PAUSE_PART! <- TEA_TREE: in the canvas, pausing should be confined to a
-    part of its own, so that the part that feeds the shader is
-    handed a time and knows nothing of pausing. Parts wired by hand inside one
-    program, as TEA_TREE composes them, are close to what was expected.
+  - PAUSE_PART! <- TEA_TREE: in the canvas, pausing should be confined to a part
+    of its own, so that the part that feeds the shader is handed a time and
+    knows nothing of pausing. Parts wired by hand inside one program, as
+    TEA_TREE composes them, are close to what was expected.
   - ONE_CONCERN_PER_PART! <- PAUSE_PART: confining a concern that has state to
     one part, so that the others are handed a value derived from it, is advice
     to an author and no rule of the design. It is worth recording, and this
@@ -824,8 +816,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     - CHECKED_MEMBERS! <- PORTABLE: routes as strings are good enough for the
       spec. An end-user wants members a type checker can check: a binding gives
       a program's author a checked type per kind of message, and the route as a
-      string exists only on the wire. (The level-input as a raw dict, which
-      this ruling also allowed, went with LEVEL_DROPPED.)
+      string exists only on the wire. (The level-input as a raw dict, which this
+      ruling also allowed, went with LEVEL_DROPPED.)
       - // re-evaluate: the Python has no routes. An event is an instance of its
         own class, written on the wire under the class's bare name (DATA_PORTS's
         note), so the checked type per kind of message is the class itself.
@@ -861,8 +853,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     products, with no new kernel constructor. The kernel's background already
     builds zero-or-many outputs this way. One occurrence per tick is what a sum
     carries; several need a list type, which the finite kernel lacks
-    (FINITE_GAP). Sampling adds no port: a subscription that samples is itself
-    a mealy machine (`python/tea/sampling.py`).
+    (FINITE_GAP). Sampling adds no port: a subscription that samples is itself a
+    mealy machine (`python/tea/sampling.py`).
   - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
     unbounded state (pending requests, strings, maps) get what the kernel gives
     a finite one? The record carries any state type, and trace equivalence, the
@@ -966,13 +958,13 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       KERNEL_DECEQ KERNEL_LAWS_GENERIC: rejected for BASIS_SEMANTIC_LAYER. It
       would generalize the kernel by replacing its closed type universe and its
       `Fn` data with a parameter, the host's types and functions, and keep the
-      four combinators and the trace theory.
-      Congruence, bisimulation and the normal form plausibly carry over, since
-      the normal form needs no table once functions are opaque. `decEq`,
-      `Fn.ofFun`, the cost model and enumeration do not. It gives up the reasons
-      for D-004 and D-005. Evidence it is cheap: `Mealy/Semantics.lean`,
-      `Mealy/Laws.lean` and the congruence proofs never enumerate a type
-      (KERNEL_LAWS_GENERIC), so they should port unchanged. Not tried.
+      four combinators and the trace theory. Congruence, bisimulation and the
+      normal form plausibly carry over, since the normal form needs no table
+      once functions are opaque. `decEq`, `Fn.ofFun`, the cost model and
+      enumeration do not. It gives up the reasons for D-004 and D-005. Evidence
+      it is cheap: `Mealy/Semantics.lean`, `Mealy/Laws.lean` and the congruence
+      proofs never enumerate a type (KERNEL_LAWS_GENERIC), so they should port
+      unchanged. Not tried.
     - BASIS_SEMANTIC_LAYER! <- KERNEL_LAWS_GENERIC KERNEL_EQUIV KERNEL_NONDET
       TEA_SUBSUMED: chosen; proposed by the kernel's agent, and accepted by the
       owner in the kernel session on 2026-12-04: "Accepted". A plain record (a
@@ -984,8 +976,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       the runtime rules are sibling libraries over it. It beats
       BASIS_THIN_BRIDGED by having one definition of equivalence and no bridge
       proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
-      D-004 and D-005 untouched. Built: `mealy-kernel/Mealy/`'s
-      `Machine.lean` and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
+      D-004 and D-005 untouched. Built: `mealy-kernel/Mealy/`'s `Machine.lean`
+      and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
     - ~~BASIS_THIN_BRIDGED~~ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS
       TEA_SUBSUMED: rejected for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
       separate, thin basis: a machine is init-fn, step-fn and view-fn over host
@@ -1062,18 +1054,17 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
     demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
     Elm's version in size and in replay fidelity. TEA_SUBSUMED alone does not
-    demonstrate it, because this design pays a cost TEA does not: the view
-    names its edge-inputs as data (DATA_PORTS), where Elm's Html holds
-    functions. The size comparison counts it. Replay is as plain as TEA's,
-    since every input is a message in both (TRACE_SIZE).
+    demonstrate it, because this design pays a cost TEA does not: the view names
+    its edge-inputs as data (DATA_PORTS), where Elm's Html holds functions. The
+    size comparison counts it. Replay is as plain as TEA's, since every input is
+    a message in both (TRACE_SIZE).
     - TEA_ALT_SIZED <- TEA_ALT_PROOF: shown in the Python on 2026-12-07
-      (`8eab863`). In lines of code, by that unit's count and not recounted:
-      the counter is 31 to Elm's 24, and the HTTP example 43 to Elm's 45,
-      with DATA_PORTS's cost counted (four lines for `Button`). The pair is
-      `tea.Par(counter.Counter(), book.Book())`, where Elm's needs a parent
-      with `Cmd.map` and `Html.map`, and its trace replays with no
-      divergence. VIEW_INPUTS_UNPLACED bounds it. The TypeScript's is owed
-      with its port.
+      (`8eab863`). In lines of code, by that unit's count and not recounted: the
+      counter is 31 to Elm's 24, and the HTTP example 43 to Elm's 45, with
+      DATA_PORTS's cost counted (four lines for `Button`). The pair is
+      `tea.Par(counter.Counter(), book.Book())`, where Elm's needs a parent with
+      `Cmd.map` and `Html.map`, and its trace replays with no divergence.
+      VIEW_INPUTS_UNPLACED bounds it. The TypeScript's is owed with its port.
   - FORMAL_PROOF?+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES
     V0_PLAN: the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
@@ -1081,8 +1072,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     lockstep fragment. V0_PLAN's checked machine carries the demonstration to
     this design. It closes when the literature facts are checked against sources
     and that machine is built.
-  - V0_PLAN+ (todo) <- V0_EXISTENCE PUMP CLOSURE: the minimal version zero has four
-    parts, one per attribute:
+  - V0_PLAN+ (todo) <- V0_EXISTENCE PUMP CLOSURE: the minimal version zero has
+    four parts, one per attribute:
     - a one-page spec plus the replay-trace schema (SPECCED)
     - a pump in Python and a no-malloc pump in C, each running one interleaved
       group and one lockstep group against the same replay-trace suite
@@ -1109,6 +1100,7 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
 
     -- certified(`ls spec python typescript`; KERNEL_ORACLE's checks;
     2026-12-03)
+
   - GAPS_LATER! <- GOAL_ORDER V0_BUILT: what stands between the built slice and
     a generalized MVC is recorded as open claims, for later milestones, and is
     not worked now. They are V0_PLAN's unbuilt groups and C pump,
@@ -1116,8 +1108,8 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     RULES_AS_TRACE_PREDICATES, TS_EVIDENCE, DOMAIN_MODELING, CANCEL_FATE,
     EDGE_LEVEL_FIT, OVERFIT and SLICE_COVERAGE.
   - OVERFIT? <- ACCEPTANCE V0_BUILT: is the design fitted to its own examples?
-    The spec, both programs and the traces were written together. A program
-    that existed first, in a domain other than UI, written as a machine with no
+    The spec, both programs and the traces were written together. A program that
+    existed first, in a domain other than UI, written as a machine with no
     change to the spec, would answer.
   - SLICE_COVERAGE? <- V0_BUILT: does the built slice stand for the rest? The
     spec declares stop, restart, failure and cancellation absent, so
@@ -1146,9 +1138,9 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
   their prose on 2026-12-02 (paths relative to `docs/dev/`) -- ontology:
   tea-spec, mealy-kernel
   - KERNEL_IMPORT: every `KERNEL_` label cited in this ledger, and TEA_PROGRAM,
-    is defined in `mealy-kernel/claims.md`, which the kernel's own
-    agent keeps current. This ledger restates none of them; read the claim there
-    before relying on it.
+    is defined in `mealy-kernel/claims.md`, which the kernel's own agent keeps
+    current. This ledger restates none of them; read the claim there before
+    relying on it.
   - SPEC_SERIAL: `SPEC.md` F8: messages are processed one at a time, in dispatch
     order, with no re-entrancy; subscriptions are reconciled, and `render` is
     called, only once the queue is empty
