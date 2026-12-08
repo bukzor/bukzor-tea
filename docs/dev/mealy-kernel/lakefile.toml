@@ -1,5 +1,5 @@
 name = "mealy"
-defaultTargets = ["Mealy"]
+defaultTargets = ["Mealy", "Tea"]
 # `lake test` builds `MealyTest`: each law is an `#eval`, and a failing law
 # fails the build.
 testDriver = "MealyTest"
@@ -14,3 +14,6 @@ name = "Mealy"
 
 [[lean_lib]]
 name = "MealyTest"
+
+[[lean_lib]]
+name = "Tea"

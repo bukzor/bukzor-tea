@@ -13,13 +13,16 @@ are handoff files in `subagents.kb/`.
 
 ## Stage 1: what does not turn on places
 
-- [ ] [remove the library of the 2026-12-04 design](subagents.kb/2026-12-08-009-old-tea-removed.md)
-- [ ] the definitions: `opt` and `each` in `Mealy/`; the tea machine with `obs`,
-      a subscription's machine, `Run`, `Changes` in `Tea/` (the kernel session)
-- [ ] `opt` and `each` are congruences
-- [ ] EQUIV: the spec's two clauses say `obs a ≈ obs b`
-- [ ] RUN_CONGR and FILTER, moved in from the scratch files
-- [ ] THINNING, proved
+- [x] [remove the library of the 2026-12-04 design](subagents.kb/2026-12-08-009-old-tea-removed.md)
+- [x] the definitions: `opt` and `each` in `Mealy/Each.lean`; the tea machine
+      with `obs`, a subscription's machine, `Run`, `Changes` in `Tea/` (the
+      kernel session)
+- In parallel, each its own file:
+  - [ ] [`opt` and `each` are congruences; FILTER moved in](subagents.kb/2026-12-08-010-opt-each-congruences.md)
+  - [ ] [EQUIV: the spec's two clauses say `obs a ≈ obs b`](subagents.kb/2026-12-08-011-equiv-two-clauses.md)
+  - [ ] [RUN_CONGR, and FILTER at a run](subagents.kb/2026-12-08-012-run-laws.md)
+  - [ ] [THINNING, proved](subagents.kb/2026-12-08-013-thinning.md)
+  - [ ] [`Run` checked against the Python's pinned cases](subagents.kb/2026-12-08-014-run-agrees-with-the-python.md)
 - [ ] RUN_TERM, proved or shown false
 - [ ] `docs/tea.md`: each theorem the account cites, in the spec's words, with
       its file, name and axioms
