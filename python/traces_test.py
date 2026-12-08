@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, override
+from typing import Literal, Never, override
 
 import pytest
 
@@ -96,10 +96,11 @@ class DescribePartsWhoseClassesShareABareName:
 
 type PairState = tuple[int, canvas.State]
 type PairMessage = (
-    tea.Placed[Literal[0], ask.Message] | tea.Placed[Literal[1], canvas.Message]
+    tea.Placed[Literal[0], ask.Message]
+    | tea.Placed[Literal[1], canvas.TimeAtKeyDown | canvas.PartMessage]
 )
 type PairCaused = (
-    tea.Placed[Literal[0], ask.Caused] | tea.Placed[Literal[1], canvas.Caused]
+    tea.Placed[Literal[0], ask.Caused] | tea.Placed[Literal[1], tea.Placed[int, Never]]
 )
 
 

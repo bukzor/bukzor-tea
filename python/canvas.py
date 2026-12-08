@@ -143,14 +143,14 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
 
 
 # The wiring: the clock and the help side by side, the keymap before them.
+type AtClock = Literal[0]
+type AtHelp = Literal[1]
+CLOCK: AtClock = 0  # the clock's place among the parts
+HELP: AtHelp = 1  # the help's place
 type TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]
 type State = tuple[ClockState, HelpState]
-type Message = (
-    TimeAtKeyDown
-    | tea.Placed[Literal[0], ClockMessage]
-    | tea.Placed[Literal[1], Action]
-)
-type Caused = tea.Placed[Literal[0], Never] | tea.Placed[Literal[1], Never]
+type PartMessage = tea.Placed[AtClock, ClockMessage] | tea.Placed[AtHelp, Action]
+type Views = tuple[tea.Placed[AtClock, Duration], tea.Placed[AtHelp, Lines | None]]
 
 
 @dataclass(frozen=True)
@@ -160,7 +160,7 @@ class View:
 
 
 @dataclass(frozen=True)
-class Canvas(tea.Machine[State, Message, View, Caused]):
+class Canvas(tea.Parent[State, TimeAtKeyDown, PartMessage, Views, View]):
     """Its clock and its help, side by side; and the bindings its keymap looks
     each key up in.
     """
@@ -170,40 +170,32 @@ class Canvas(tea.Machine[State, Message, View, Caused]):
     bindings: Bindings
 
     @property
+    @override
     def parts(self):
         return tea.MachinePair(self.clock, self.help)
 
     @override
-    def init(self) -> State:
-        return self.parts.init()
+    def handed(self, message: TimeAtKeyDown) -> Sequence[PartMessage]:
+        """A key's action: to the clock, with the time; to the help, alone."""
+        match keymap(self.bindings, message.at.key):
+            case None:
+                return ()
+            case action:
+                return (
+                    tea.Placed(CLOCK, tea.Sample(message.reading, action)),
+                    tea.Placed(HELP, action),
+                )
 
     @override
-    def update(self, state: State, message: Message) -> tea.Next[State, Caused]:
-        match message:
-            case tea.Sample(tea.Time() as time, browser.KeyDown(key)):
-                action = keymap(self.bindings, key)
-            case _:
-                return self.parts.update(state, message)
-        if action is None:
-            return state, ()
-        else:
-            state, clock_out = self.parts.update(
-                state, tea.Placed(0, tea.Sample(time, action))
-            )
-            state, help_out = self.parts.update(state, tea.Placed(1, action))
-            return state, (*clock_out, *help_out)
+    def own_subscriptions(
+        self, state: State
+    ) -> Sequence[tea.Subscription[TimeAtKeyDown]]:
+        """The time at each key-down."""
+        return (tea.Sampled(tea.Time, at=browser.KeyDown),)
 
     @override
-    def subscriptions(self, state: State) -> Sequence[tea.Subscription[Message]]:
-        """The time at each key-down, and whatever its parts hold."""
-        return (
-            tea.Sampled(tea.Time, at=browser.KeyDown),
-            *self.parts.subscriptions(state),
-        )
-
-    @override
-    def view(self, state: State) -> View:
-        clock, help = self.parts.view(state)
+    def view_of(self, views: Views) -> View:
+        clock, help = views
         return View(ShaderUniforms(clock.value), help.value)
 
 

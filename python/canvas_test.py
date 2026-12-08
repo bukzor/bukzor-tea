@@ -11,9 +11,12 @@ from tea.record.record import Divergence, Showed, replay
 from tea.record.testing import records
 from traces import RUN_PAUSE_STEP, key
 
-RUN_THEN_STEP: Sequence[canvas.Message] = (
+type Message = canvas.TimeAtKeyDown | canvas.PartMessage
+type Caused = tea.Placed[int, Never]
+
+RUN_THEN_STEP: Sequence[Message] = (
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
-    tea.Placed(0, tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame())),
+    tea.Placed(canvas.CLOCK, tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame())),
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 
@@ -110,9 +113,7 @@ class ViewWithAKey:
 
 
 @dataclass(frozen=True)
-class CanvasWithAKey(
-    tea.Machine[canvas.State, canvas.Message, ViewWithAKey, canvas.Caused]
-):
+class CanvasWithAKey(tea.Machine[canvas.State, Message, ViewWithAKey, Caused]):
     """The canvas, its help showing a "?" that is pressed as the key is. The
     key's meaning is the canvas's keymap's, so the canvas drops the help's
     place to say so: it is the world's key, not an input of the help's.
@@ -127,14 +128,12 @@ class CanvasWithAKey(
 
     @override
     def update(
-        self, state: canvas.State, message: canvas.Message
-    ) -> tea.Next[canvas.State, canvas.Caused]:
+        self, state: canvas.State, message: Message
+    ) -> tea.Next[canvas.State, Caused]:
         return self.canvas.update(state, message)
 
     @override
-    def subscriptions(
-        self, state: canvas.State
-    ) -> Sequence[tea.Subscription[canvas.Message]]:
+    def subscriptions(self, state: canvas.State) -> Sequence[tea.Subscription[Message]]:
         return self.canvas.subscriptions(state)
 
     @override
