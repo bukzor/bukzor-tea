@@ -34,7 +34,7 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 
 ## Waves
 
-1. - [ ] [001 foundation](typescript.kb/2026-12-08-001-foundation.md): the
+1. - [x] [001 foundation](typescript.kb/2026-12-08-001-foundation.md): the
          project, the pinned build of `pyright-internal`, a tree's program
 2. Once 001 is accepted, in parallel:
    - [ ] [002 parts](typescript.kb/2026-12-08-002-parts.md): parts, and the
