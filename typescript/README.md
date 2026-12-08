@@ -1,6 +1,6 @@
 # The spec in TypeScript
 
-The Python binding of [the spec][spec], at commit `3cab9bb`, written again in
+The Python binding of [the spec][spec], at commit `8329ddb`, written again in
 TypeScript to be read beside it. Read [the Python's README][python] for what
 each module is: the layout is the same, module for module, and this README says
 only where the TypeScript differs, and why.
@@ -64,11 +64,14 @@ that the traces are what it writes, and that replay catches a run that is wrong
   the wire builds any class from a record, as the Python's `kind(**fields)`
   does: `new Sampled(Time, Tick)`. The wire checks the instance holds just
   those fields, in that order.
-- **Two equalities, as in the Python.** The core's `equal` tells two classes
-  of one name apart and admits a float; the wire's `same` does neither, and
-  `true` is not `1`. Whether to have one is open ([the account][account]'s
-  EQUALITIES); the owner has ruled out one that refuses a float in a run
-  ([the ledger][ledger]'s PROGRAM_FRACTIONS).
+- **Two equalities, as in the Python.** The core's `key` is the Python's: of
+  one class with equal parts, so `true` is not `1`, two classes of one bare
+  name differ, and `NaN` is equal to itself. It cannot tell `1` from `1.0`, as
+  JavaScript has one type of number; no trace can hold a float, so no check
+  sees it. The wire's `same` admits no float, and takes two classes of one
+  bare name for one. Whether to have one equality is open ([the
+  account][account]'s EQUALITIES); the owner has ruled out one that refuses a
+  float in a run ([the ledger][ledger]'s PROGRAM_FRACTIONS).
 - **The checker compares classes by shape, pyright by name.** A class with no
   fields admits any value, and `Tick` and `Double` are one type to the checker.
   Replay catches a wrong class at run time. In return, the checker types a row

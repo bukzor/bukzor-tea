@@ -56,6 +56,57 @@ class Holds<Message> implements Machine<null, Message, null> {
   }
 }
 
+/** A flag, which may carry a boolean or any number. */
+class Flag {
+  readonly value: boolean | number;
+
+  constructor(value: boolean | number) {
+    this.value = value;
+  }
+}
+
+/** At each poke it gives `flags`, in order. */
+class Gives implements Subscription<Flag> {
+  readonly flags: readonly Flag[];
+
+  constructor(flags: readonly Flag[]) {
+    this.flags = flags;
+  }
+
+  get sources(): readonly Source[] {
+    return [Poke];
+  }
+
+  step(event: unknown): readonly [Gives, readonly Flag[]] {
+    return [this, event instanceof Poke ? this.flags : []];
+  }
+}
+
+/** It holds `subscription`, and shows each message it was given. */
+class Gathers<Message> implements Machine<readonly Message[], Message, readonly Message[]> {
+  readonly subscription: Subscription<Message>;
+
+  constructor(subscription: Subscription<Message>) {
+    this.subscription = subscription;
+  }
+
+  init(): readonly Message[] {
+    return [];
+  }
+
+  update(state: readonly Message[], message: Message): Next<readonly Message[]> {
+    return [[...state, message], []];
+  }
+
+  subscriptions(_state: readonly Message[]): readonly Subscription<Message>[] {
+    return [this.subscription];
+  }
+
+  view(state: readonly Message[]): readonly Message[] {
+    return state;
+  }
+}
+
 describe("Run", () => {
   it("gives a message once, though equal subscriptions made apart give it", () => {
     const events = [
@@ -71,6 +122,18 @@ describe("Run", () => {
       ...[new Sample(new Time(200), new Tick(9)), new Poke()],
       new Sample(new Time(200), new Tock(10)),
     ]);
+  });
+
+  it("gives each message once, telling classes apart", () => {
+    const cases: [readonly (boolean | number)[], readonly (boolean | number)[]][] = [
+      [[true, 1], [true, 1]],
+      [[Number.NaN, Number.NaN], [Number.NaN]],
+    ];
+    for (const [flags, messages] of cases) {
+      let [run] = begin(new Gathers(new Gives(flags.map((f) => new Flag(f)))));
+      [run] = run.step(new Poke());
+      assert.deepEqual(run.program.view(run.state), messages.map((m) => new Flag(m)));
+    }
   });
 
   it("refuses a subscription that is no value", () => {

@@ -29,7 +29,7 @@ describe("equal", () => {
 
 describe("isValue", () => {
   it("refuses what holds no value, at any depth", () => {
-    const noValues = [{ n: 1 }, new Map(), undefined, Number.NaN, Tick, [new Placed(0, {})]];
+    const noValues = [{ n: 1 }, new Map(), undefined, Tick, [new Placed(0, {})]];
 
     for (const value of noValues) assert.equal(isValue(value), false, repr(value));
   });

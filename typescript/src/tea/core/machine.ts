@@ -93,8 +93,8 @@ export function refuseUnlessClassOfEvents(form: Source): void {
 
 /**
  * `value` written out, each function, a class among them, named by `named`;
- * and whether it is a value. A value is a primitive (not `undefined`, and not
- * `NaN`, which is not itself), a function or class within a value, an array of
+ * and whether it is a value. A value is a primitive (not `undefined`; `NaN` is
+ * written as itself, so equal to itself), a function or class within a value, an array of
  * values, or an instance of a class (no plain object, and no built-in, as a
  * `Map`) whose fields are values. A class is written with its fields, in
  * order: `Tick(n=1)`.
@@ -107,7 +107,7 @@ function written(
     case "string":
       return [JSON.stringify(value), true];
     case "number":
-      return [String(value), !Number.isNaN(value)];
+      return [String(value), true];
     case "boolean":
       return [String(value), true];
     case "function":

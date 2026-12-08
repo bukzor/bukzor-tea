@@ -32,4 +32,21 @@ describe("Changes", () => {
       ...[new Hold([Poke]), new Show([false])],
     ]);
   });
+
+  it("shows a view unless it is equal to the one shown", () => {
+    const cases: [readonly unknown[], readonly unknown[]][] = [
+      [[true, 1], [true, 1]],
+      [[Number.NaN, Number.NaN], [Number.NaN]],
+    ];
+    for (const [views, shown] of cases) {
+      let changes = new Changes<unknown>();
+      const given: (Hold | Show<unknown>)[] = [];
+      for (const view of views) {
+        const [next, more] = changes.step(new Output([], [], view));
+        changes = next;
+        given.push(...more);
+      }
+      assert.deepEqual(given, [new Hold([]), ...shown.map((view) => new Show(view))]);
+    }
+  });
 });
