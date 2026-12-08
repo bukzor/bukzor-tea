@@ -5,6 +5,7 @@
     "scripts": {
         "build:pyright": "pyright/build.sh",
         "build": "tsc -p .",
+        "scorer": "tsc -p . && node --stack-size=8192 out/main.js",
         "check": "tsc -p . && prettier --check src '*.json' 'pyright/*.json' && node --stack-size=8192 --test --test-reporter=spec 'out/**/*.test.js'"
     },
     "imports": {

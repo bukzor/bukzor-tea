@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast
 
-PAIRS_FILE = Path(__file__).with_name("pairs.tsv")
+PAIRS_FILE = Path(__file__).parent.parent / "pairs.tsv"
 
 type Side = Literal["before", "after"]
 type Status = Literal["open", "agrees", "defect", "question"]
