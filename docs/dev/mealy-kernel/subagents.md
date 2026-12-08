@@ -30,7 +30,7 @@ coordinator's brief.
   - [x] [sketch four ways to place an input a view names](subagents.kb/2026-12-07-007-view-inputs-placed-four-ways.md)
 - For bridge unit 022
   (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md`):
-  - [ ] [prove a row of machines is a pair of its first and the rest](subagents.kb/2026-12-08-008-row-of-machines-proved.md)
+  - [x] [prove a row of machines is a pair of its first and the rest](subagents.kb/2026-12-08-008-row-of-machines-proved.md)
 
 ## Success criteria
 

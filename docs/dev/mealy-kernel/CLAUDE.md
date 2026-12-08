@@ -99,6 +99,9 @@ If the list below no longer matches the repository, update this section first.
 - `docs/tea-view-inputs.md`: why an input a part's view names reaches every
   part, the law that is missing, and four mends sketched. Its Lean check is the
   file beside it, outside the build.
+- `machine-parallel.md`: the owner on renaming the Python's `Par` and on a row
+  of N machines, and the law that a row is a tree of pairs. Its Lean check is
+  the file beside it, outside the build.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 
