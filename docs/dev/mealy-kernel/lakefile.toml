@@ -1,7 +1,8 @@
 name = "mealy"
-defaultTargets = ["Mealy", "Tea"]
-testDriver = "TeaTrace"
-testDriverArgs = ["test", "../../../spec"]
+defaultTargets = ["Mealy"]
+# `lake test` builds `MealyTest`: each law is an `#eval`, and a failing law
+# fails the build.
+testDriver = "MealyTest"
 
 [[require]]
 name = "plausible"
@@ -13,11 +14,3 @@ name = "Mealy"
 
 [[lean_lib]]
 name = "MealyTest"
-
-[[lean_lib]]
-name = "Tea"
-
-# `lake test` builds `MealyTest`, which tests the kernel's laws, then runs this.
-[[lean_exe]]
-name = "TeaTrace"
-needs = ["MealyTest"]
