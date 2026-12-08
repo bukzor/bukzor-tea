@@ -6,7 +6,7 @@ they cause.
 """
 
 from collections.abc import Sequence
-from typing import Never, Protocol, TypeIs, override
+from typing import Never, Protocol, TypeIs, final, override
 
 from .machine import Machine, Next, Placed, Subscription
 
@@ -40,10 +40,12 @@ class Parent[State, Own, PartMessage: Placed[int, object], Views, View, Caused =
 
     def view_of(self, views: Views, /) -> View: ...
 
+    @final
     @override
     def init(self) -> State:
         return self.parts.init()
 
+    @final
     @override
     def update(
         self, state: State, message: Own | PartMessage
@@ -65,10 +67,12 @@ class Parent[State, Own, PartMessage: Placed[int, object], Views, View, Caused =
     def _is_its_own(self, message: Own | PartMessage) -> TypeIs[Own]:
         return not isinstance(message, Placed)
 
+    @final
     @override
     def subscriptions(self, state: State) -> Sequence[Subscription[Own | PartMessage]]:
         return (*self.own_subscriptions(state), *self.parts.subscriptions(state))
 
+    @final
     @override
     def view(self, state: State) -> View:
         return self.view_of(self.parts.view(state))
