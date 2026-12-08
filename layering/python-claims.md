@@ -12,7 +12,8 @@ language, can hold a layer to the policy. The findings and their probes are
   * PARKED!: the Python `bkz.strict.stdlib` is parked outside the layering sprint; `bkz.strict` itself, the policy apart from any language, goes on, to feed live needs
   * DIST+ <- DECLARED_ONCE RUNTIME_CAN TYPING_CAN: a layer is a distribution (the `pip install` sense): its dependency list is the one existing form in which a layer's edges are declared, and both RUNTIME_CAN and TYPING_CAN take such a declaration as their input. Any other grain needs a new format to declare edges in
     * DEPS <- DIST: a layer's declared dependencies are its edges; only direct ones count, so access through a declared layer to what it declares is not implied
-    * TEST_DEPS <- DIST TEST_EDGE: an edge only a layer's tests use is a dependency group of its distribution, not a dependency
+    * TEST_DEPS <- DIST TEST_LAYER: a layer's test layer is a dependency group of its distribution: its edges are that group's entries, not the distribution's dependencies
+    * TEST_REIFIED?: how far Python reifies a test layer. A stub or an execution environment covers a directory, so a test that sits beside what it tests can't be checked apart from it; tests in a directory of their own can
     * EDGE_SUBMODULE <- EDGE_PLACE DIST: an edge's place is a submodule named for the lower layer, so `ls` shows the wiring
     * NEST_LOWER+ <- DIST NESTING: a nested layer is a distribution under its parent's namespace, and a lint holds that only the parent depends on it, since distributions don't nest
   * STDLIB! <- PLATFORM: tentatively, effectful standard-library parts are layers named `stdlib.*`, which conforming layers must use

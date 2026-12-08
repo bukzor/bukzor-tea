@@ -41,7 +41,8 @@ lowering][python]. The policy is worked against [the case studies][cases].
     * SIZE+ <- MERGE: the policy puts no pressure on a layer's size or a graph's density; one fat layer and a flat dense graph are both legal, and [the scorer][scorer] is what weighs them
     * SKIP! <- READS_TRUE: every edge is declared, and a declared edge may skip a layer that another path reaches; nothing is reached without a declaration. Forbidding the skip would have the layer between give out names that are not its own
       * SKIP_OR_HIDE <- SKIP READS_TRUE: an upper layer needs a lower layer's type directly exactly where the layer between passes it through unchanged; where that layer interprets it, the upper one gets its type and needs no edge. So whether an edge skips and how much an edge hides (HIDING) are one question
-    * TEST_EDGE! <- READS_TRUE: an edge that only a layer's tests use is declared apart from the layer's own, in the host's existing form for it (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
+    * TEST_LAYER!: a layer's tests form a strict layer of their own, at least conceptually: tests invariably need what the system under test does not. A host may define a strict layer by the mechanism it conventionally uses for test dependencies. How far a test layer is reified is an open design choice
+    * TEST_EDGE <- TEST_LAYER READS_TRUE: an edge that only a layer's tests use is the test layer's, declared apart from the layer's own (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
     * ONLY_LAYERS <- PRELUDE: a layer names only layers
   * EDGE_PLACE+: each edge has exactly one place in the upper layer, which alone names the lower layer and says what the lower layer's values mean here (from the owner's image, "a gesture at")
@@ -55,14 +56,14 @@ lowering][python]. The policy is worked against [the case studies][cases].
   * AUTHORITY+: authority is a value handed in, never a name ("your mom sent me" is the breach; schools write the policy down)
   * REQUESTS!: a layer performs no effect; it emits values of a request type it declares, and the layer above interprets them, purely or as requests of its own
     * ROOT <- REQUESTS ACYCLIC: every layer is the root of the tree below it; only a layer no other names does real effects
-    * TEST_ROOT <- REQUESTS: a test is a root that answers requests purely, so each layer's tests run without the layers above
+    * TEST_ROOT <- REQUESTS TEST_LAYER: a test layer is a root that answers the tested layer's requests purely, so it is strict itself, and each layer's tests run without the layers above
     * NO_EXCEPTION?+ <- REQUESTS: no exception to ACYCLIC needs declaring. Both cases had none; a debugger, or a middlebox that reads several layers, is the untested counterexample
   * NAMESPACE!: layers are named `bkz.strict.X`, with X's effects, if any, in a sister namespace, `bkz.world.X`. Whether the two are separate, or even separable, is left undefined
     * NAMES?: whether `bkz.*`, `bkz.strict.*` and `bkz.world.*` are the best-fitting names; to be revisited once the rest is more settled (the owner's note)
     * REFERENCE+ <- NAMESPACE REQUESTS: what `bkz.world.X` holds is X's reference interpreter: it performs X's requests for real (the term is the owner's suggestion)
       * ROOM!: the policy leaves room for other interpreters: users write their own for their own purposes, and maintainers may ship more than one
       * COMPOSED <- REFERENCE ROOT: X's reference interpreter can be built from those of the lower layers whose requests X passes on, since performing X's requests includes performing theirs. A possibility that follows, and no rule: an interpreter may answer them any other way
-    * STRICT_ONLY! <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; roots and tests are outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
+    * STRICT_ONLY! <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; a root that performs effects is outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
     * SPELLING?: how each host spells the two namespaces (a Rust crate or module path, a Lean namespace, an npm scope), and whether "bkz" carries over unchanged. Accepted by the owner as open; it needs an answer per host and stays open for some while
     * WORLD_WHERE_TYPED?: whether a world namespace adds more benefit than cost in a host where an effect already shows in the type (Lean's `IO`); to be revisited
   * NESTING!: layers nest; "sub-layer" and "super-layer" are outside the ontology, and "below" is an edge's direction
@@ -76,7 +77,7 @@ lowering][python]. The policy is worked against [the case studies][cases].
     * BUILD_FAILS!: as an ideal, a violation fails quickly when the code is built or run
     * CHECKER_REPORTS!: as an ideal, every such failure, and potentially more, is presented by the host's own checker
     * ONE_TOOL!: as an ideal, liked and not strictly required: no tool beyond that checker
-    * DECLARED_ONCE+: a layer is the host's unit that declares dependencies (a distribution, a crate, a package); its edges are written once, there, and every enforcement reads that declaration
+    * DECLARED_ONCE+ <- TEST_LAYER: a layer is declared where the host declares dependencies: a unit's own list (a distribution's, a crate's, a package's) or one of its named groups, so one unit may hold a layer and its test layer. Its edges are written once, there, and every enforcement reads that declaration
     * PYTHON_CAN <- RUNTIME_CAN TYPING_CAN: Python, the weakest of the four hosts at this, meets all three but for the gaps its claims list, so no rule here need be weakened for a host's sake ([the Python lowering][python])
     * LEAN!: the second language for lowering is Lean 4
     * LEAN_CAN: under Lean's module system an import is private to the importer unless written `public import`, so a layer names only what it imports and a re-export is explicit; with plain imports, whatever an imported module imports is visible too -- certified([`hosts.d/check.sh`][hosts], Lean 4 v4.36.0)
