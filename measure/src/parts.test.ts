@@ -1,0 +1,450 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { parts } from './parts';
+import { checkPackage } from './program';
+
+/** The parts of the package `pkg`, under the default configuration, from sources dedented. */
+async function partsOf(modules: Record<string, string>) {
+    const dedented = Object.fromEntries(Object.entries(modules).map(([p, source]) => [p, dedent(source)]));
+    const checked = await checkPackage({ package: 'pkg', modules: dedented });
+    try {
+        return parts(checked);
+    } finally {
+        checked.dispose();
+    }
+}
+
+/** Each part's names, sorted, by qualname. */
+async function names(modules: Record<string, string>): Promise<Record<string, string[]>> {
+    return Object.fromEntries((await partsOf(modules)).map((p) => [p.qualname, [...p.names].sort()]));
+}
+
+/** Drops a leading newline, and the indentation of the source's first line from each line. */
+function dedent(source: string): string {
+    const text = source.replace(/^\n/, '');
+    const indent = /^ */.exec(text)![0].length;
+    return text
+        .split('\n')
+        .map((line) => line.slice(Math.min(indent, /^ */.exec(line)![0].length)))
+        .join('\n');
+}
+
+describe('parts', () => {
+    it('lists functions and methods, in order of modules by path', async () => {
+        const found = await partsOf({
+            'b.py': 'def g(): pass\n',
+            'a.py': 'class C:\n    def m(self): pass\n    def n(self): pass\n',
+            'sub/c.py': 'def f():\n    def inner(): pass\n',
+        });
+        assert.deepEqual(
+            found.map((p) => p.qualname),
+            ['a.C.m', 'a.C.n', 'b.g', 'sub.c.f'],
+        );
+    });
+
+    it('finds a function under a statement, and a method of a nested class, but no function in a function', async () => {
+        const found = await partsOf({
+            'm.py': `
+                if True:
+                    def f():
+                        class Local:
+                            def method(self): pass
+                class Outer:
+                    class Inner:
+                        def m(self): pass
+                    def n(self): pass
+                `,
+        });
+        assert.deepEqual(
+            found.map((p) => p.qualname),
+            ['m.f', 'm.Outer.Inner.m', 'm.Outer.n'],
+        );
+    });
+
+    it('names a module-level definition', async () => {
+        const got = await names({
+            'm.py': `
+                type Alias = int
+                LIMIT = 3
+                class C: pass
+                def g(): pass
+                def f():
+                    return g, C, LIMIT, Alias
+                `,
+        });
+        assert.deepEqual(got['m.f'], ['m.Alias', 'm.C', 'm.LIMIT', 'm.g']);
+    });
+
+    it('leaves out its own name', async () => {
+        assert.deepEqual((await names({ 'm.py': 'def f():\n    return f()\n' }))['m.f'], []);
+    });
+
+    it('leaves out builtins and outside imports', async () => {
+        const got = await names({
+            'm.py': `
+                import json
+                from dataclasses import dataclass
+                @dataclass
+                class C:
+                    def f(self) -> object:
+                        return json.dumps(len(()))
+                `,
+        });
+        assert.deepEqual(got['m.C.f'], []);
+    });
+
+    it('names nothing by an import, a `global` or a keyword argument alone', async () => {
+        const got = await names({
+            'm.py': `
+                from dataclasses import dataclass
+                COUNT = 0
+                def f(): pass
+                @dataclass
+                class C:
+                    field: int
+                `,
+            'use.py': `
+                from .m import C
+                def part():
+                    from .m import f
+                    import pkg.m
+                    global COUNT
+                    return C(field=1)
+                `,
+        });
+        assert.deepEqual(got['use.part'], ['m.C']);
+    });
+});
+
+describe('parts, shadowing', () => {
+    it('shadows a definition by a parameter', async () => {
+        const got = await names({
+            'm.py': `
+                def gives(): pass
+                class SyncPerformer:
+                    def __init__(self, gives):
+                        def asking(caused):
+                            return gives(caused)
+                `,
+        });
+        assert.deepEqual(got['m.SyncPerformer.__init__'], []);
+    });
+
+    it('shadows by locals of every kind', async () => {
+        const got = await names({
+            'm.py': `
+                def a(): pass
+                def b(): pass
+                def c(): pass
+                def d(): pass
+                def e(): pass
+                def f(): pass
+                def h(): pass
+                def part(x):
+                    a = 1
+                    for b in x: pass
+                    with x as c: pass
+                    try: pass
+                    except Exception as d: pass
+                    match x:
+                        case [e, *f]: pass
+                        case {**h}: pass
+                    return a, b, c, d, e, f, h
+                `,
+        });
+        assert.deepEqual(got['m.part'], []);
+    });
+
+    it('shadows by comprehension targets in the comprehension only', async () => {
+        const got = await names({
+            'm.py': `
+                def x(): pass
+                def inside(xs):
+                    return [x for x in xs]
+                def outside(xs):
+                    return [0 for x in xs], x
+                `,
+        });
+        assert.deepEqual(got['m.inside'], []);
+        assert.deepEqual(got['m.outside'], ['m.x']);
+    });
+
+    it('does not shadow by a class body in its methods', async () => {
+        const got = await names({
+            'm.py': `
+                def y(): pass
+                def part():
+                    class Local:
+                        y = 1
+                        def method(self):
+                            return y
+                `,
+        });
+        assert.deepEqual(got['m.part'], ['m.y']);
+    });
+
+    it('shadows by a nested scope inside it only', async () => {
+        const got = await names({
+            'm.py': `
+                def x(): pass
+                def y(): pass
+                def part():
+                    def inner(x):
+                        return x, y
+                    lam = lambda y: y
+                    return x, inner, lam
+                `,
+        });
+        assert.deepEqual(got['m.part'], ['m.x', 'm.y']);
+    });
+
+    it('follows global to the module', async () => {
+        const got = await names({
+            'm.py': `
+                COUNT = 0
+                def part():
+                    global COUNT
+                    COUNT = 1
+                `,
+        });
+        assert.deepEqual(got['m.part'], ['m.COUNT']);
+    });
+
+    it('counts no type parameter', async () => {
+        const got = await names({
+            'm.py': `
+                class T: pass
+                class Box[T]:
+                    def get[U](self, u: U) -> T: ...
+                def first[T](xs: list[T]) -> T: ...
+                `,
+        });
+        assert.deepEqual(got['m.Box.get'], []);
+        assert.deepEqual(got['m.first'], []);
+    });
+});
+
+describe('parts, annotations and decorators', () => {
+    it('names what they name', async () => {
+        const got = await names({
+            'm.py': `
+                class In: pass
+                class Out: pass
+                def deco(f): return f
+                DEFAULT = In()
+                @deco
+                def part(x: In = DEFAULT) -> Out: ...
+                `,
+        });
+        assert.deepEqual(got['m.part'], ['m.DEFAULT', 'm.In', 'm.Out', 'm.deco']);
+    });
+});
+
+describe('parts, self', () => {
+    it("names the class's own method and attributes", async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    field: int
+                    LIMIT = 3
+                    def __init__(self):
+                        self.state = 0
+                    def other(self): pass
+                    def part(self):
+                        return self.field, self.LIMIT, self.state, self.other()
+                `,
+        });
+        assert.deepEqual(got['m.C.part'], ['m.C.LIMIT', 'm.C.field', 'm.C.other', 'm.C.state']);
+        assert.deepEqual(got['m.C.__init__'], ['m.C.state']);
+    });
+
+    it('names through a base class of the package', async () => {
+        const got = await names({
+            'base.py': `
+                class Base[T]:
+                    def __init__(self): self.modules = ()
+                    def perform(self): pass
+                `,
+            'm.py': `
+                from .base import Base
+                class C[T](Base[T]):
+                    def __init__(self):
+                        super().__init__()
+                    def part(self):
+                        return self.perform(), self.modules
+                `,
+        });
+        assert.deepEqual(got['m.C.part'], ['base.Base.modules', 'base.Base.perform']);
+        assert.deepEqual(got['m.C.__init__'], ['base.Base.__init__']);
+    });
+
+    it('finds self inside a nested function', async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    def other(self): pass
+                    def part(self):
+                        def inner(): return self.other()
+                `,
+        });
+        assert.deepEqual(got['m.C.part'], ['m.C.other']);
+    });
+
+    it('leaves out what the class does not define', async () => {
+        const got = await names({
+            'm.py': `
+                def append(): pass
+                class C:
+                    def part(self):
+                        self.queue.append(1)
+                `,
+        });
+        assert.deepEqual(got['m.C.part'], []);
+    });
+
+    it("takes a static method's first parameter as a plain one", async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    def other(self): pass
+                    @staticmethod
+                    def part(x):
+                        return x.other
+                `,
+        });
+        assert.deepEqual(got['m.C.part'], []);
+    });
+
+    it("takes a class method's first parameter as the class", async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    def other(self): pass
+                    @classmethod
+                    def part(cls):
+                        return cls.other
+                `,
+        });
+        assert.deepEqual(got['m.C.part'], ['m.C.other']);
+    });
+
+    it("names the base class's declaration of an attribute a subclass assigns", async () => {
+        const got = await names({
+            'm.py': `
+                class Base:
+                    def __init__(self):
+                        self.modules: tuple[int, ...] = ()
+                class Sub(Base):
+                    def __init__(self):
+                        super().__init__()
+                        self.modules = (1,)
+                `,
+        });
+        assert.deepEqual(got['m.Sub.__init__'], ['m.Base.__init__', 'm.Base.modules']);
+    });
+});
+
+describe('parts, through types', () => {
+    it('names an attribute of a value of a type of the package', async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    def method(self): pass
+                def make() -> C: return C()
+                def part(c: C):
+                    made = make()
+                    return c.method, made.method
+                `,
+        });
+        assert.deepEqual(got['m.part'], ['m.C', 'm.C.method', 'm.make']);
+    });
+
+    it('names each definition a reference with several declarations lands in', async () => {
+        const got = await names({
+            'm.py': `
+                class A:
+                    def f(self): pass
+                class B:
+                    def f(self): pass
+                def part(x: A | B):
+                    return x.f()
+                `,
+        });
+        assert.deepEqual(got['m.part'], ['m.A', 'm.A.f', 'm.B', 'm.B.f']);
+    });
+});
+
+describe('parts, imports', () => {
+    it('resolves relative and absolute from-imports', async () => {
+        const got = await names({
+            'a.py': 'class X: pass\nclass Y: pass\n',
+            'sub/b.py': 'class Z: pass\n',
+            'sub/c.py': `
+                from .b import Z
+                from ..a import X
+                from pkg.a import Y
+                def part(): return X, Y, Z
+                `,
+        });
+        assert.deepEqual(got['sub.c.part'], ['a.X', 'a.Y', 'sub.b.Z']);
+    });
+
+    it('resolves a re-export to the definition', async () => {
+        const got = await names({
+            '__init__.py': '',
+            'machine.py': 'class Machine: pass\n',
+            'tea.py': 'from .machine import Machine as Machine\n',
+            'use.py': `
+                from pkg import tea
+                from pkg.tea import Machine
+                def part(): return tea.Machine, Machine
+                `,
+        });
+        assert.deepEqual(got['use.part'], ['machine.Machine']);
+    });
+
+    it('resolves imported modules', async () => {
+        const got = await names({
+            'm.py': 'def f(): pass\n',
+            'sub/n.py': 'def g(): pass\n',
+            'use.py': `
+                import pkg.m as m
+                import pkg.sub.n
+                from . import m as m2
+                def part(): return m.f, pkg.sub.n.g, m2.f
+                `,
+        });
+        assert.deepEqual(got['use.part'], ['m.f', 'sub.n.g']);
+    });
+
+    it('resolves an import inside the part', async () => {
+        const got = await names({
+            'm.py': 'def f(): pass\n',
+            'use.py': `
+                def f(): pass
+                def part():
+                    from .m import f
+                    return f
+                `,
+        });
+        assert.deepEqual(got['use.part'], ['m.f']);
+    });
+
+    it('names a class member through its class', async () => {
+        const got = await names({
+            'm.py': 'class C:\n    def method(self): pass\n',
+            'use.py': 'from .m import C\ndef part(): return C.method\n',
+        });
+        assert.deepEqual(got['use.part'], ['m.C', 'm.C.method']);
+    });
+
+    it('survives a cycle of re-exports', async () => {
+        const got = await names({
+            'a.py': 'from .b import X as X\n',
+            'b.py': 'from .a import X as X\n',
+            'use.py': 'from .a import X\ndef part(): return X\n',
+        });
+        assert.deepEqual(got['use.part'], []);
+    });
+});

@@ -1,0 +1,161 @@
+/**
+ * A package's parts, each a function or method, and the package's definitions each names, as the checker resolves
+ * them.
+ */
+
+import * as AnalyzerNodeInfo from '#pyright/analyzer/analyzerNodeInfo';
+import { type Declaration, DeclarationType } from '#pyright/analyzer/declaration';
+import * as ParseTreeUtils from '#pyright/analyzer/parseTreeUtils';
+import { ParseTreeWalker } from '#pyright/analyzer/parseTreeWalker';
+import { type FunctionNode, type NameNode, type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
+
+import type { Part } from './part';
+import type { CheckedPackage } from './program';
+
+/**
+ * The parts of a package, in source order of its modules in order of path: each function, and each method of its
+ * classes, nested classes included, wherever a statement holds it, but none inside another function.
+ *
+ * A part's `names` are where the checker finds the declarations of each name and attribute it mentions: in its
+ * decorators, defaults, annotations and body, nested functions and lambdas included. A declaration lands in a
+ * definition of the package, else nowhere: a parameter, local, type parameter or nested function is none, nor is a
+ * module, nor anything outside the package. An import is followed to what it imports. An attribute is resolved
+ * through the type of what holds it, so an attribute a subclass assigns lands in its base class's declaration of it,
+ * and a reference with several declarations (on a union, say) names each.
+ */
+export function parts(checked: CheckedPackage): Part[] {
+    const modules = new Map(checked.modules.map((m) => [m.uri.key, m.name]));
+    const land = lander(checked, modules);
+    return checked.modules.flatMap((module) =>
+        functions(module.tree.d.statements, module.name).map(({ qualname, node }) => {
+            const names = new Set<string>();
+            for (const name of references(node)) {
+                for (const decl of checked.evaluator.getDeclInfoForNameNode(name)?.decls ?? []) {
+                    const definition = land(decl);
+                    if (definition !== undefined && definition !== qualname) names.add(definition);
+                }
+            }
+            return { qualname, node, names };
+        }),
+    );
+}
+
+/** Each function among `nodes` and what they hold, not looking into a function, with its qualname. */
+function functions(
+    nodes: readonly (ParseNode | undefined)[],
+    prefix: string,
+): { qualname: string; node: FunctionNode }[] {
+    return nodes.flatMap((node) => {
+        if (!node) return [];
+        switch (node.nodeType) {
+            case ParseNodeType.Function:
+                return [{ qualname: `${prefix}.${node.d.name.d.value}`, node }];
+            case ParseNodeType.Class:
+                return functions(node.d.suite.d.statements, `${prefix}.${node.d.name.d.value}`);
+            default:
+                return functions(new ParseTreeWalker().visitNode(node), prefix);
+        }
+    });
+}
+
+/** The name nodes under `node` that `ast` shows as a `Name`, or as an `Attribute`'s `attr`: not what a `def`,
+ * `class`, parameter, keyword argument, `import`, `global` or capture pattern introduces. */
+function references(node: FunctionNode): NameNode[] {
+    const found: NameNode[] = [];
+    new (class extends ParseTreeWalker {
+        override visitName(name: NameNode): boolean {
+            if (isReference(name)) found.push(name);
+            return true;
+        }
+    })().walk(node);
+    return found;
+}
+
+function isReference(name: NameNode): boolean {
+    const parent = name.parent;
+    switch (parent?.nodeType) {
+        case undefined:
+            return false;
+        case ParseNodeType.Function: // its return annotation is one
+        case ParseNodeType.Class:
+        case ParseNodeType.Parameter: // its annotation is one
+        case ParseNodeType.TypeParameter:
+        case ParseNodeType.TypeAlias:
+        case ParseNodeType.Argument:
+        case ParseNodeType.Except:
+        case ParseNodeType.PatternClassArgument:
+            return parent.d.name !== name;
+        case ParseNodeType.ImportAs:
+        case ParseNodeType.ImportFromAs:
+        case ParseNodeType.ModuleName:
+        case ParseNodeType.Global:
+        case ParseNodeType.Nonlocal:
+        case ParseNodeType.PatternCapture:
+        case ParseNodeType.PatternMappingExpandEntry:
+            return false;
+        default:
+            return true;
+    }
+}
+
+/** Where a declaration lands: the qualname of a definition of the package (a module's by `modules`, uri key to
+ * dotted name), or undefined. */
+function lander(checked: CheckedPackage, modules: ReadonlyMap<string, string>) {
+    const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
+    return (decl: Declaration): string | undefined => {
+        const resolved = checked.evaluator.resolveAliasDeclaration(decl, /* resolveLocalNames */ true, {
+            allowExternallyHiddenAccess: true,
+        });
+        const module = resolved && modules.get(resolved.uri.key);
+        if (!resolved || module === undefined) return undefined;
+        /** `name` qualified by the module and the classes that hold `node`; undefined inside a function. */
+        const qualify = (node: ParseNode, name: string) => {
+            const classes = enclosingClasses(node);
+            return classes && [module, ...classes, name].join('.');
+        };
+        switch (resolved.type) {
+            case DeclarationType.Function:
+            case DeclarationType.Class:
+            case DeclarationType.TypeAlias:
+                return qualify(resolved.node.parent!, resolved.node.d.name.d.value);
+            case DeclarationType.Variable: {
+                if (resolved.node.nodeType !== ParseNodeType.Name) return undefined;
+                const name = resolved.node.d.value;
+                if (resolved.isDefinedByMemberAccess) {
+                    const method = ParseTreeUtils.getEnclosingFunction(resolved.node);
+                    const cls = method && ParseTreeUtils.getEnclosingClass(method, /* stopAtFunction */ true);
+                    return cls && qualify(cls.parent!, `${cls.d.name.d.value}.${name}`);
+                }
+                const scope = ParseTreeUtils.getEvaluationScopeNode(resolved.node, nodeInfo).node;
+                switch (scope.nodeType) {
+                    case ParseNodeType.Module:
+                        return `${module}.${name}`;
+                    case ParseNodeType.Class:
+                        return qualify(scope, name);
+                    default:
+                        return undefined;
+                }
+            }
+            default: // a module (Alias), Param, TypeParam, Intrinsic, SpecialBuiltInClass
+                return undefined;
+        }
+    };
+}
+
+/** The names of the classes that hold `node`, outermost first, up to its module; undefined if a function, lambda or
+ * comprehension holds it. */
+function enclosingClasses(node: ParseNode): string[] | undefined {
+    const names: string[] = [];
+    for (let n: ParseNode | undefined = node; n; n = n.parent) {
+        switch (n.nodeType) {
+            case ParseNodeType.Class:
+                names.unshift(n.d.name.d.value);
+                break;
+            case ParseNodeType.Function:
+            case ParseNodeType.Lambda:
+            case ParseNodeType.Comprehension:
+                return undefined;
+        }
+    }
+    return names;
+}
