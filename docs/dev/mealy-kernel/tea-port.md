@@ -23,7 +23,7 @@ are handoff files in `subagents.kb/`.
   - [ ] [RUN_CONGR, and FILTER at a run](subagents.kb/2026-12-08-012-run-laws.md)
   - [ ] [THINNING, proved](subagents.kb/2026-12-08-013-thinning.md)
   - [ ] [`Run` checked against the Python's pinned cases](subagents.kb/2026-12-08-014-run-agrees-with-the-python.md)
-- [ ] RUN_TERM, proved or shown false
+  - [ ] [RUN_TERM, proved or shown false](subagents.kb/2026-12-08-015-run-is-a-term.md)
 - [ ] `docs/tea.md`: each theorem the account cites, in the spec's words, with
       its file, name and axioms
 

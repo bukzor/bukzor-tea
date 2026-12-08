@@ -6,5 +6,6 @@ import Tea.Machine
 import Tea.Subscription
 import Tea.Run
 import Tea.RunLaws
+import Tea.RunTerm
 import Tea.Changes
 import Tea.Thinning
