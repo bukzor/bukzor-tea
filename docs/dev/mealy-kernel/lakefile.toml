@@ -1,5 +1,5 @@
 name = "mealy"
-defaultTargets = ["Mealy", "Tea", "Checks"]
+defaultTargets = ["Mealy", "Tea", "Checks", "TeaTrace"]
 # `lake test` builds `MealyTest`: each law is an `#eval`, and a failing law
 # fails the build.
 testDriver = "MealyTest"
@@ -22,3 +22,9 @@ name = "Tea"
 [[lean_lib]]
 name = "Checks"
 globs = ["Checks.+"]
+
+# The wire, and replay of the traces under `/spec/` (`TeaTrace/Spec.lean`).
+# Unlike `Mealy` and `Tea`, it may import `Lean.Data.Json`.
+[[lean_lib]]
+name = "TeaTrace"
+globs = ["TeaTrace.+"]
