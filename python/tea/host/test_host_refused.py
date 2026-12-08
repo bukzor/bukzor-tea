@@ -6,24 +6,25 @@ performs; so too where the performer is made inline, of a module that takes
 whatever it is handed. And an event of a dataclass not frozen, which is
 not hashable, given by the world or returned by a sync module; and what is no
 event, as a class given for its instance, or `None`. Excluded from the checks:
-`host_test.py` has pyright check a copy of it, and expects each call below
+`hosting_test.py` has pyright check a copy of it, and expects each call below
 refused, and nothing else.
 """
 
 from dataclasses import dataclass
 
-from tea.core.changes import Hold
-from tea.core.fixtures import (
+from tea.host.core import (
     Counter,
     Double,
     Doubled,
     FirstDoubled,
+    Give,
+    Hold,
+    MachinePair,
+    MachineParallel,
     Poke,
+    Running,
     Witness,
 )
-from tea.core.machine import Give
-from tea.core.par import MachinePair, MachineParallel
-from tea.core.run import Running
 from tea.host.fixtures import DOUBLER
 from tea.host.hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host.hosting_test import CausesAtTheStart, Seen

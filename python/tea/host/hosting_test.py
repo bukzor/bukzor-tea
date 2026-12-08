@@ -8,22 +8,29 @@ from typing import override
 
 import pytest
 
-from ..core.changes import Hold
-from ..core.clock import Instant, Time
-from ..core.fixtures import (
+from .core import (
     Counter,
     Double,
     Doubled,
+    Each,
+    Give,
+    Hold,
+    Instant,
+    Machine,
+    MachinePair,
+    Next,
+    Placed,
     Poke,
     Position,
+    Running,
+    Sample,
+    Sampled,
+    Started,
+    Subscription,
     Tick,
+    Time,
     time,
 )
-from ..core.machine import Each, Give, Machine, Next, Placed, Subscription
-from ..core.par import MachinePair
-from ..core.run import Running
-from ..core.sampling import Sample, Sampled
-from ..core.started import Started
 from .fixtures import DOUBLER, doubles
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .testing import World, run

@@ -3,11 +3,10 @@ from typing import TypeIs
 
 import ask
 from tea import tea
-from tea.core.machine import Give
-from tea.core.par import InPlace
-from tea.host.hosting import Performer, Performs
+from tea.core.core import Give, InPlace
+from tea.host.host import Performer, Performs
 from tea.host.testing import Script, run
-from tea.record.monitor import Held, Monitor, Record, Showed, Updated, monitoring
+from tea.record.record import Held, Monitor, Record, Showed, Updated, monitoring
 from traces import ASKED_TWICE, ASKER_PERFORMER
 
 

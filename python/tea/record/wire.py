@@ -6,7 +6,7 @@ from dataclasses import dataclass, fields, is_dataclass
 from types import ModuleType
 from typing import TypeIs
 
-from ..core.machine import Placed
+from .core import Placed
 
 contents: Callable[[object], Mapping[str, object]] = vars  # typed `object`, not `Any`
 get_field: Callable[[object, str], object] = getattr  # likewise

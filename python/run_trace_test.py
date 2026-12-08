@@ -10,12 +10,9 @@ from typing import Literal, override
 import ask
 import canvas
 from tea import browser, tea
+from tea.core.core import Machine, Mealy, Next, Output, Run, Running, Subscription, step
 from tea.core.fixtures import HeldAgain, Poke
-from tea.core.loop import Output, step
-from tea.core.machine import Machine, Mealy, Next, Subscription
-from tea.core.run import Run, Running
-from tea.record.monitor import Record, Updated
-from tea.record.trace import from_json, replay
+from tea.record.record import Record, Updated, from_json, replay
 from traces import SPEC, TRACES
 
 type Fault = Literal["messages reversed", "machine not reset", "hold dropped"]

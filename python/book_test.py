@@ -3,7 +3,7 @@ import book
 import counter
 import web
 from tea import tea
-from tea.host.hosting import Performer
+from tea.host.host import Performer
 from tea.host.testing import run
 from traces import ASKER_PERFORMER
 

@@ -16,13 +16,19 @@ import counter
 import web
 from tea import browser, tea
 from tea.core import fixtures, loop, par
-from tea.core.machine import Give, Machine
-from tea.core.run import Running
-from tea.host.hosting import NOBODY, Performer, Performs
+from tea.core.core import Give, Machine, Running
+from tea.host.host import NOBODY, Performer, Performs
 from tea.host.testing import Script, play
-from tea.record.monitor import Monitor, Record, monitoring
-from tea.record.trace import Divergence, as_json, replay
-from tea.record.wire import Vocabulary, vocabulary
+from tea.record.record import (
+    Divergence,
+    Monitor,
+    Record,
+    Vocabulary,
+    as_json,
+    monitoring,
+    replay,
+    vocabulary,
+)
 
 SPEC = Path(__file__).parent.parent / "spec"
 

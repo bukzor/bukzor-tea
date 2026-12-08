@@ -6,10 +6,7 @@ from collections import deque
 from collections.abc import Callable
 from typing import Never, final
 
-from ..core.changes import Changes, Hold, Show
-from ..core.loop import Output
-from ..core.machine import Event, Machine, is_value
-from ..core.run import Run
+from .core import Changes, Event, Hold, Machine, Output, Run, Show, is_value
 
 
 class Failed(Exception):
@@ -108,7 +105,7 @@ class Pump[State, Message, View, Caused = Never]:
             raise Failed() from self.failure
 
     def take(self, event: Event) -> None:
-        """Step the run at `event` (rules 2 and 5, in `run.py`), and perform
+        """Step the run at `event` (rules 2 and 5, in `tea/core/run.py`), and perform
         the output of each call it made.
         """
         self.run, outputs = self.running.update(self.run, event)

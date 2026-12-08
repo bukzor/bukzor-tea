@@ -6,15 +6,23 @@ program is given there.
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from ..core.changes import Hold, Show
-from ..core.clock import Instant, Time
-from ..core.fixtures import Double
-from ..core.loop import Output
-from ..core.machine import Event, Give, Machine, Source
-from ..core.run import Run, Running
-from ..record.monitor import Monitor, Record, Updated, monitoring
+from .core import (
+    Double,
+    Event,
+    Give,
+    Hold,
+    Instant,
+    Machine,
+    Output,
+    Run,
+    Running,
+    Show,
+    Source,
+    Time,
+)
 from .fixtures import DOUBLER
 from .hosting import NOBODY, Host, Performer, Performs, Read, SyncPerformer
+from .record import Monitor, Record, Updated, monitoring
 
 
 @dataclass

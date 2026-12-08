@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import web
-from tea.core.machine import Event
+from tea.core.core import Event
 
 
 def given(perform: web.Perform, get: web.Get) -> list[Event]:

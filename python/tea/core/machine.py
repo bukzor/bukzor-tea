@@ -74,7 +74,7 @@ class Placed(Generic[Index, Value]):  # noqa: UP046, see `Value`
     def within(self, give: Give) -> tuple[Value, Give]:
         """What it places, and `give` in its place: what is given through that
         is given in this place. What follows a part's output is given so,
-        whether the output is a cause (`host.py`) or a view (`par.py`).
+        whether the output is a cause (`tea/host/hosting.py`) or a view (`par.py`).
 
         `value` is what it places with no `give`: for a reader that gives
         nothing, or a parent that drops the place on purpose. An arena that
@@ -89,7 +89,7 @@ def refuse_unless_class_of_events(form: type[object] | str) -> None:
     or as a cause's class: that the run can test an event for it. So it is no
     subscripted generic, and no protocol, which `isinstance` refuses or tests
     by structure alone; and no place class, as places are looked through and no
-    event is of one. A trace read back names a class by a string (`wire.py`).
+    event is of one. A trace read back names a class by a string (`tea/record/wire.py`).
     """
     assert get_origin(form) is None and not (
         isinstance(form, type) and (issubclass(form, Placed) or is_protocol(form))

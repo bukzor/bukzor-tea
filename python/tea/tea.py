@@ -2,20 +2,20 @@
 `tea.Machine`. Each name is defined in the module it is imported from.
 
 Not here: a browser host's events (`from tea import browser`), and what only a
-host, a test or a tool uses, which each imports from its own module
-(`from tea.pump import Pump`).
+host, a test or a tool uses, which each imports from the facade of the layer
+that defines it (`from tea.host.host import Host`).
 """
 
-from .core.clock import Instant as Instant
-from .core.clock import Time as Time
-from .core.machine import Each as Each
-from .core.machine import Machine as Machine
-from .core.machine import Next as Next
-from .core.machine import Placed as Placed
-from .core.machine import Subscription as Subscription
-from .core.par import MachinePair as MachinePair
-from .core.par import MachineParallel as MachineParallel
-from .core.sampling import Sample as Sample
-from .core.sampling import Sampled as Sampled
-from .core.started import Started as Started
-from .record.monitor import Monitor as Monitor
+from .core.core import Each as Each
+from .core.core import Instant as Instant
+from .core.core import Machine as Machine
+from .core.core import MachinePair as MachinePair
+from .core.core import MachineParallel as MachineParallel
+from .core.core import Next as Next
+from .core.core import Placed as Placed
+from .core.core import Sample as Sample
+from .core.core import Sampled as Sampled
+from .core.core import Started as Started
+from .core.core import Subscription as Subscription
+from .core.core import Time as Time
+from .record.record import Monitor as Monitor

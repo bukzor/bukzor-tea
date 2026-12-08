@@ -2,8 +2,8 @@
 the program's, and the world's. And what it causes before every event, a read
 of the dense sources.
 
-Every host gives `Started` first (`started.py`); each arena's host gives its
-own events beside it (`browser.py`).
+Every host gives `Started` first (`tea/core/started.py`); each arena's host gives its
+own events beside it (`tea/browser.py`).
 """
 
 from collections.abc import Callable, Sequence
@@ -11,12 +11,19 @@ from dataclasses import dataclass
 from itertools import chain
 from typing import Never, Protocol, final
 
-from ..core.changes import Hold, Show
-from ..core.loop import Output
-from ..core.machine import Event, Give, Machine, Placed, refuse_unless_class_of_events
-from ..core.par import Anywhere
-from ..core.run import Run
-from ..core.started import Started
+from .core import (
+    Anywhere,
+    Event,
+    Give,
+    Hold,
+    Machine,
+    Output,
+    Placed,
+    Run,
+    Show,
+    Started,
+    refuse_unless_class_of_events,
+)
 from .pump import Pump
 
 type Performing = Callable[[object, Give], bool]
@@ -44,7 +51,7 @@ class Performer[Cause]:
     """Host modules: of each cause of the class `Cause`, a performer. Each module
     performs what is of its class, and gives what follows as events, whenever it
     follows, through the `give` it was handed with that cause. Performing
-    commutes with placing: a cause in a part's place (`par.py`) is performed as
+    commutes with placing: a cause in a part's place (`tea/core/par.py`) is performed as
     the cause it places, and what a module gives through its `give` is given in
     the same place. A module that gives through a `give` handed with another
     cause gives in that cause's place; nothing checks that none does.

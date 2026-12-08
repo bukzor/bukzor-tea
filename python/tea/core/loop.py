@@ -1,6 +1,6 @@
 """The loop's `step`, and what it gives: `spec/README.md`, "The loop". The loop's
 state is the program's. Which messages a program is given is the pump's, its
-impure caller, in `pump.py`.
+impure caller, in `tea/host/pump.py`.
 """
 
 from collections.abc import Iterable, Sequence

@@ -6,8 +6,8 @@ from typing import Literal, Never, override
 
 import counter
 from tea import tea
-from tea.core.run import Running
-from tea.host.hosting import NOBODY, Host
+from tea.core.core import Running
+from tea.host.host import NOBODY, Host
 from tea.host.testing import World, run
 
 type Counted = tuple[counter.Button, int, counter.Button]

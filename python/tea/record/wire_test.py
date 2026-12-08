@@ -4,10 +4,8 @@ from types import ModuleType
 
 import pytest
 
-from ..core.clock import Time
-from ..core.machine import Placed
-from ..core.sampling import Sampled
 from . import wire
+from .core import Placed, Sampled, Time
 
 
 class DescribeSame:

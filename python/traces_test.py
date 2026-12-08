@@ -9,11 +9,9 @@ import canvas
 import counter
 from tea import browser, tea
 from tea.core import loop, par
-from tea.core.machine import Machine
-from tea.core.par import Anywhere
+from tea.core.core import Anywhere, Machine
 from tea.host.testing import Script
-from tea.record.trace import from_json
-from tea.record.wire import Vocabulary, vocabulary
+from tea.record.record import Vocabulary, from_json, vocabulary
 from traces import (
     ASKER_KNOWN,
     ASKER_PERFORMER,

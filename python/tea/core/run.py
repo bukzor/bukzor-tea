@@ -1,7 +1,7 @@
 """A run: a program with the mealy machine of each subscription it holds, as
 one mealy machine over events, whose step is the program's turn at an event:
 `spec/README.md`, "The pump", rules 2 and 5. Its numbered comments are those
-rules. Pure: the queue, performing and failing are the pump's, in `pump.py`.
+rules. Pure: the queue, performing and failing are the pump's, in `tea/host/pump.py`.
 """
 
 from collections.abc import Collection, Mapping, Sequence
