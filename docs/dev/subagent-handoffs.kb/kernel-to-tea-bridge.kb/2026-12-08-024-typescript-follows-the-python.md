@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -140,7 +140,9 @@ below.
       `src/tea/host/`, the Python's pump and host, and `browsing.ts`, the
       browser's world as its modules. `pnpm check` clean, `pnpm test` 62
       passed.
-- [ ] Stage 3, the page.
+- [x] Stage 3, the page: units 007 and 008. `page/main.ts` runs `CANVAS` on
+      the host; `page/README.md` is written for the owner beside their
+      `keys.ts`.
 
 ## Decisions
 
@@ -166,6 +168,29 @@ below.
 ## Open Questions
 
 ## Final report
+
+Checks, at the commit that closes this unit: `pnpm check` clean (`src/` and
+`page/`), `pnpm test` 63 passed (every trace under `spec/*/traces/`
+replayed, no divergence), `pnpm page:check` 2 passed. No `any`, no cast; each
+`@ts-expect-error` is a refusal, tested.
+
+Where it lives: the route and each unit's record, `typescript/.claude/port.md`
+and `port.kb/`; the binding and its differences from the Python,
+`typescript/README.md`; the page for the owner, `typescript/page/README.md`.
+
+Deviation: none from the brief. The coordinator's stage 2 fault (a chord taken
+for its key) is mended in `browsing.ts`, its test seen failing first.
+
+Findings sent: the Python's host facade omits `SyncPerformer` and `Read`
+(`/.claude/postbox/from/typescript-port/2026-12-08-024-host-facade-gap.md`).
+
+For the owner, as the page's README says: a keymap that changes with state,
+chords and key repeat (unruled 01), and fractions (unruled 02).
+
+To remove or simplify: `typescript/.claude/port.kb/` once this is accepted
+(the plan's close); `draw.ts`'s own adapter setup, once the page lives in
+`my-own-shadertoy`; and the wire's byte-exact `dumps`, if no TypeScript trace
+is ever compared to the Python's bytes.
 
 [plan]: ../kernel-to-tea-bridge.md
 [port]: ../../../../typescript/.claude/port.md
