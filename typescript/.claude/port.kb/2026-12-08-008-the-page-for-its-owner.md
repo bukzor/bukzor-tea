@@ -45,8 +45,8 @@ changes with the program's state.
 
 Two things the coordinator's review of stage 2 found, which the README says
 (the bridge brief, item 2): a key pressed with Ctrl, Meta or Alt is not the
-page's, and is neither given nor prevented, as the owner's handler would have
-prevented Ctrl+R with `r` bound (`browsing.ts`, `isChord`); and a held key
+page's, and is neither given nor prevented, so Ctrl+R still reloads with `r`
+bound (`browsing.ts`, `isChord`); and a held key
 repeats, each repeat a `KeyDown` like the first, as `KeyDown` carries `key`
 alone where the owner's `KeyInput` also picks `repeat` and the modifiers.
 Whether it should is the owner's question, in `unruled.kb/01-*`: point there,
