@@ -1,7 +1,7 @@
 # The design, formalized: one account, reconciled from two
 
 2026-12-08; notation `Skill(llm-claims)`. Of `/python/` and `/spec/` at
-`bf40c3c`, the ports' reference, and the kernel's build at `dea5f7c`. It
+`2fce49f`, the ports' reference, and the kernel's build at `862ed40`. It
 reconciles the two accounts of [`formalization.kb/`][accounts], written blind to
 each other; CORRECTIONS says where one is wrong.
 
@@ -15,7 +15,7 @@ A claim ends with what holds it. **Proved** `K:name`, `T:name`: in that build,
 on Lean's axioms alone. [Its session's notes][notes], by name. **Tested**
 `x_test::it`: in `python/` or under `python/tea/`. **Script**: run by a script,
 by no test; `D:NAME` is a section of
-`trash/account-001/at-bf40c3c/differences.py`, `row.py` and `run_term.py` beside
+`trash/account-002/at-2fce49f/differences.py`, `row.py` and `run_term.py` beside
 it, untracked. **By hand**. **Unchecked**. **Owed**, and whose. `S:name` is a
 section of `spec/README.md`, by its anchor; its law `n` is item `n` of its last.
 `n.` is an item of [the Python's plan][plan], "Vetoable, not waiting".
@@ -96,11 +96,12 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     (0·v0, .., n·vn)`. `MachinePair(a, b)` is the row of two. A message past the
     row's end is refused, and an event there no part holds (`par_test`). 22.
   - PARENT <- PAR: `Parent(row, holds=h, handed=f, shows=g)` is defined from a
-    row, adding no law: state and `init` the row's; `subs s` is `h s`, then the
-    row's; `update (s, m)` the row's at a placed `m`, else that folded over the
-    placed `f m` from `s`, causes joined; `view s = g (row.view s)`. It causes
-    nothing of its own (OUTPUT_PLACED). S:composition; tested `parent_test`. The
-    owner, 2026-12-08: "mark it as tentative due to no second use yet".
+    row, with no law: state and `init` the row's; `subs s` is the value `h`,
+    then the row's; `update (s, m)` the row's at a placed `m`, else folded over
+    the placed `f m`, causes joined; `view s = g (row.view s)`. It causes
+    nothing of its own (OUTPUT_PLACED). A message of its own in a place is
+    handed to the row unchecked (D:PARENT). S:composition; tested `parent_test`.
+    The owner, 2026-12-08: "mark it as tentative due to no second use yet".
 - RUNS <- TEA: 1 -- ontology: run, held, giver, turn, Changes, effects
   - RUN: `Run P : Machine Event [Output]`. Its state is `(s, K)`, `K : Sub ⇀`
     the machine of each subscription held; at first `(init, {u ↦ den u})` over
@@ -206,8 +207,12 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
   - PAR_CONGR <- PAR_TERM: if each `pi ≈ pi'` then the row of the `pi` `≈` the
     row of the `pi'`. Proved `T:row_congr`; of a pair, `T:pair_congr`, from
     `K:par_congr` and `K:seq_congr`. Of the Python, under FAITHFUL_EQ; it
-    reaches through a parent, a `Parent` too, only under BY_HAND. The owner
-    asked for it: "an operation with a congruence law" (2026-12-07).
+    reaches through a parent written by hand only under BY_HAND. The owner asked
+    for it: "an operation with a congruence law" (2026-12-07).
+  - PARENT_CONGR <- PARENT: if `r ≈ r'` then `Parent(r, h, f, g) ≈ Parent(r', h,
+    f, g)`: `h` is a value, and `f` and `g` are given nothing of the row's
+    state. Proved `T:parent_congr`, of `T:parent`. Of the Python, under
+    FAITHFUL_EQ; a sample of rows whose states differ, D:PARENT.
   - PAR_ASSOC <- PAR_TERM: flattening. A row holding a row at index `k` is the
     row of all the parts, `k·i·x` renamed `(k + i)·x` and so on: so a tree of
     pairs is a row. As tea machines: by hand from `T:row_append`, a row of n + m
@@ -226,7 +231,7 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     it is held, else nothing, and `note` keeps what is then held; `keep` reads
     what each output holds. Proved `T:Run_eq_runTerm`; so RUN_CONGR follows from
     the kernel's congruences too (`T:runTerm_congr`). Of the Python:
-    `run_term.py`, 66429 streams, which the `keep` of `aabeb8b` fails.
+    `run_term.py`, 66429 streams.
   - PAR_RUN: at `e`, a row's run gives, for each part `i` in order, the outputs
     of `Run pi` at `un i e`, if any: its causes placed, beside every part's
     latest subscriptions, placed, and views. Tested
@@ -255,14 +260,11 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     - GIVES_THROUGH: a module gives what follows a cause through the `give`
       handed with that cause, and a `Performs` written otherwise than as a
       `Performer` commutes with placing. Broken, a result reaches another part.
-    - BY_HAND: a parent reads of a part only what its four functions give; it
-      holds what its parts hold (the owner: "a larger machine's subscriptions
-      must be a superset of its components'", 2026-12-04), and hands each what
-      that gives. A `Parent` keeps the last two by construction, and `f` and `g`
-      are given no state; but `h` is given the row's, and where it reads it, `≈`
-      rows make parents that are not, past PAR_CONGR (the canvas's reads none).
-      And a `Parent`'s own message in a place goes to the row (both D:PARENT).
-      Of one written by hand, nothing is checked.
+    - BY_HAND: a parent written by hand hands a part's state to that part's four
+      functions alone; it holds what its parts hold (the owner: "a larger
+      machine's subscriptions must be a superset of its components'",
+      2026-12-04), and hands each what that gives. No program here is one: a
+      `Parent` keeps all three by construction.
     - WRITABLE: `update` cannot tell a traced message from that message read
       back: where ROUND_TRIP holds, under FAITHFUL_EQ (D:WRITABLE; `wire_test`).
 - UNDETERMINED <- LAWS: 3, where two bindings that both conform could differ
@@ -287,26 +289,21 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     and VIEWS_PLACED, its premise (ARENA_WITHIN). Simpler, as the kernel's
     `par`: no event is for everyone, and sharing is a written copy. Cost:
     PLACE_BESIDE's. Chosen: kept (23.), for the canvas's key held by two parts.
-  - DENSE+ <- HOLD_SOUND: landed (063, 29.): SOURCE, and HOLD_SOUND, of which
-    reading before every event is one use. It cost `smp`, 19 lines of
-    `tea/core/`, and a third function of the pump's host; a class first read
-    late is dense from then. Still by cases: `Read`, the one cause asked, not
-    performed, of sync modules only; readings alone pass no `give`, all in no
-    place; the first is read before any `Hold`. Not taken: reading lazily. The
-    owner: "if it's going to cause complication and churn, save it for later."
-  - EQUALITIES+ <- FAITHFUL_EQ: landed (070): `key`, in the run, `Changes` and
-    `≈`; `same`, in traces. They agree where the wire writes both (`wire_test`),
-    but `same` holds as one two classes of a bare name (S:the-wire). Cost: 59
-    lines of `tea/core/`, a replay a quarter slower. Not taken: one, `same`,
-    which refuses a float in a run: ruled out (the ledger's PROGRAM_FRACTIONS).
+  - DENSE+ <- HOLD_SOUND: reading before every event is by cases: `Read`, the
+    one cause asked, not performed, of sync modules only; readings alone pass no
+    `give`, all in no place; the first is read before any `Hold`; a class first
+    read late is dense from then. Simpler: reading lazily, not taken. The owner:
+    "if it's going to cause complication and churn, save it for later."
+  - EQUALITIES+ <- FAITHFUL_EQ: two: `key`, in the run, `Changes` and `≈`;
+    `same`, in traces. They agree where the wire writes both (`wire_test`), but
+    `same` holds as one two classes of a bare name (S:the-wire). Simpler: one,
+    `same`, which refuses a float in a run: ruled out (the ledger's
+    PROGRAM_FRACTIONS).
   - FIRST_OUTPUT+ <- OBS: the first state's output is stated apart five times:
     `≈`'s first clause, `begin`, `Changes` at its first output, the pump's first
     drain, a trace's first three records. Simpler, and taken here: OBS. Cost:
     none, `begin` read as `obs P` at nothing. A `start` beside `step` the owner
     rejected: "It seems to me it can't be minimal." Chosen: accepted so.
-  - GATE+ <- RUN: landed (065): a machine is kept only while its subscription is
-    held at every call of the event, so "held" is one notion. Declined: held
-    judged once, as the event is taken, which breaks S:a-program.
   - FAILURE+ <- FAIL: three kinds of error (S:the-pump), two places a failed run
     stands, records of calls it did not keep. Simpler: the formal layer has
     none, and a binding owes only that it fails for good. Cost: U_FAILED stays.
@@ -315,11 +312,10 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     first state, so one with state is two classes (`Sampled`, `Latest`;
     `InPlace`, `Placing`). Simpler: SUB's `den`, a first state and a step beside
     the key. Cost: `Run` keeps a state for each, and steps. Chosen: declined.
-  - CLASS_ON_WIRE+ <- WIRE: landed (064, 30.): a class is written `{name: null}`
-    and read back as the class, so `decode` builds `Each(Tick)`, which steps.
-    Declined: a source as a value of the library's own, with a name, which would
-    carry U_ABOVE: two parts' `Tick`s become one source. The owner: "I suspect
-    we might should use our own objects rather than types."
+  - CLASS_ON_WIRE+ <- WIRE: a source is a Python class, written by its bare
+    name. Simpler: a source as a value of the library's own, with a name, which
+    would carry U_ABOVE. Declined: two parts' `Tick`s become one source. The
+    owner: "I suspect we might should use our own objects rather than types."
 - REACH <- LAWS NOT_SIMPLE: 5 -- ontology: names, arena, within
   - VIEW_MAP+: the law, as the map of a view's inputs. `W` is a functor in what
     a view names: `map f w` renames each input and nothing else. A row's view is
@@ -338,8 +334,8 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     `give` that `within` handed it, at each place. Unchecked past the types,
     which make it unwrap: one that unwraps by `.value` gives to every part
     (`counter_test::it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked`).
-    BY_HAND gains a third duty, a `Parent`'s `g` too: a parent shows each part's
-    view in its place, or hands the part what follows it.
+    A third duty of a parent, of a `Parent`'s `g` too: it shows each part's view
+    in its place, or hands the part what follows it.
   - NAMES_BY_PLACE: a trace's names are read by place. A vocabulary may name, by
     index, the vocabulary each place's values are read in, and a name is read in
     that of the innermost place that has one. So two parts whose classes share a
@@ -359,17 +355,17 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     extent."; and of whether an `Each` of a dense source means anything, "Yes.
     Why wouldn't it? ... It does have a meaning, just it may be infeasible to
     use." The spec states both (S:events-and-sources); their equivalence is
-    proved (HOLD_SOUND). Chosen: landed 063.
+    proved (HOLD_SOUND).
   - KINDS_DIFFER?+: the owner, 2026-12-06: "I'd rather that you/they determine
     the natural number of module-kinds from first principles, then work to
     minimize them." The spec derives the count from what a host asks of a module
     (S:the-host): one kind, a performer, and one property, giving before it
-    returns, which `Read` alone needs. Chosen: landed 063.
+    returns, which `Read` alone needs.
   - WITNESS?+ <- TRACE_IS_RUN: "a spec that implementations can easily be
     checked against" (the owner, sensatim, the ledger's SPECCED) is met for a
-    program and, since 067, for a run, by replay. Not for a pump or a host: "no
-    trace records what a pump performs, or in what order" (S:traces). Chosen:
-    that waits for a binding whose host needs checking (24.).
+    program and for a run, by replay. Not for a pump or a host: "no trace
+    records what a pump performs, or in what order" (S:traces). Chosen: that
+    waits for a binding whose host needs checking (24.).
 - CORRECTIONS <- LAWS REACH OWNER: where a frozen account is wrong, by its label
   - Of the code's. PLACE_COMMUTES, "reaches that part alone": every part
     beneath (OUTPUT_PLACED). FILTER, "so a host may leave out each event
@@ -387,12 +383,13 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
   one of the Python. A class is its test. A subscription and its machine are two
   things (SUB's `den`). `Run` keeps a state for every subscription, reads those
   held, and gives the same: checked in `run_test`'s cases, RUN's two too
-  (`Tea/RunExamples.lean`). Places are typed where the Python asserts.
-- LEAN_OWES+ <- BUILD REACH: of the kernel's stage 2 nothing is owed but
-  flattening as one theorem, which it declines: its statement needs a cast at
-  each part, and it follows from `T:row_append`. Of stage 3, `TeaTrace/` replays
-  the seven traces at each `lake test`, and 1200 generated ones when asked,
-  proving nothing. It states no `Parent`, and declines TRACE_IS_RUN.
+  (`Tea/RunExamples.lean`). Places are typed where the Python asserts, and a
+  parent's messages are a sum, so none of its own is in a place.
+- LEAN_OWES+ <- BUILD REACH: the kernel owes its canvas written with `T:parent`:
+  `TeaTrace/`'s is by hand. Flattening as one theorem it declines: its statement
+  needs a cast at each part, and it follows from `T:row_append`. `TeaTrace/`
+  replays the seven traces at each `lake test`, and 1200 generated ones when
+  asked, proving nothing; TRACE_IS_RUN it declines.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/
