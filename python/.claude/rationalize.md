@@ -60,6 +60,9 @@ worth a unit.
 - [x] [069](rationalize.kb/2026-12-08-069-the-canvas-wiring-probed.md): a
       probe: the canvas's wiring, on the TypeScript port's note, relayed at
       the owner's request.
+- [ ] [070](rationalize.kb/2026-12-08-070-equal-tells-true-from-one.md): the
+      run's equality tells `True` from `1` and admits a float, on the owner's
+      ruling that a program may carry one.
 
 ## Acceptance criteria
 
@@ -633,9 +636,10 @@ items 'waiting for you'").
     it: a source as a value of the library's own (an author writes
     `tea.Each(tea.source(Tick))`, and two parts' `Tick`s become one
     source), and a first state beside the key (TWO_CLASSES: neither tree
-    makes it cheap). One equality (EQUALITIES) is not taken: it refuses a
-    float in every run, traced or not, which is the owner's open question
-    of fractions, and it waits there.
+    makes it cheap). One equality as 064 built it (EQUALITIES) is ruled
+    out: it refuses a float in every run, and the owner ruled that a
+    program may carry one (the ledger's PROGRAM_FRACTIONS, 2026-12-08).
+    The two silent faults of `==` it fixed are unit 070's.
 
 ## From the reconciled account, 2026-12-08
 
