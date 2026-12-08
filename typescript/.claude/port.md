@@ -3,8 +3,11 @@
 The session `typescript-port`'s plan for its brief,
 [`024`][brief]: a TypeScript binding the Python's traces check, a browser host,
 and the canvas page the owner reads beside their `keys.ts`. The brief holds the
-goal, the checks and what each stage owes; this file holds the route. Units are
-briefed in [`port.kb/`](port.kb/), whose `CLAUDE.md` every unit reads.
+goal, the checks and what each stage owes; this file holds the route.
+
+Closed 2026-12-08, every unit accepted and the brief received by the
+coordinator: `e8874fd^..cd0dd6d`. The units' briefs and records are in
+`git log -- typescript/.claude/port.kb/`.
 
 > [!DRAFT] agent-authored 2026-12-08 by `typescript-port`, vetoable.
 
