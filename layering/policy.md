@@ -81,7 +81,7 @@ lowering][python]. The policy is worked against [the case studies][cases].
     * HOSTS <- PYTHON_CAN LEAN_CAN TYPESCRIPT_CAN: in three hosts a layer sees only what it declares directly, so that transitive relations are explicit costs no extra mechanism; Rust is unprobed
     * ROLE_LOWERING?+: how a role and a facade lower in each host, on paper and unprobed ([the table][roles])
   * LISTING+ <- DECLARED_ONCE: a checker reads the layers' declarations and prints the layering, one line per layer, for other tools to read ([the format][listing])
-  * BLIND_CUT?: when this session cuts the frozen `python/tea` (`e6049de`) blind, and against which state of the policy. `python-rationalize` has landed its own cut from this policy's prose as it stood on 2026-12-08 (`a4cca78`), before DIST and STDLIB were said and while REQUESTS was a candidate; the coordinator compares the two
+  * PROBE!: the sprint's probe applies the policy as it is now ruled to `python/tea`, and argues each difference from the Python's own cut by the claim that forces it. That cut was made by hand from this policy's prose as it stood at `a4cca78`; what the policy did not answer for that tree is [its record][first-cut], Decisions and Open Questions
 
 ## Declaring a layering
 
@@ -114,6 +114,7 @@ the two role rows: unfolded by unification, not by instance search.
 [listing]: #declaring-a-layering
 [roles]: #roles-and-facades-per-host
 [hosts]: hosts.d/check.sh
+[first-cut]: ../python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md
 [cases]: case-studies.md
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [scorer]: ../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md

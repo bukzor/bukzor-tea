@@ -117,13 +117,15 @@ What it brings back:
 
 ## Notes
 
-Blind until this session's cut of the frozen tree is written (the
-coordinator, 2026-12-08): `python-rationalize` cuts `python/tea` into
-packages by hand, reading `layering/policy.md` as its spec. Don't read
-`python/` past the frozen commit (the coordinator sends it once that
-session's unit 067 lands), nor `python/.claude/rationalize.md`, nor its units
-after 067. The coordinator compares the two cuts. When the probe runs is the
-owner's and this session's to decide.
+The probe (the owner, 2026-12-08, by the coordinator's record in
+`/.claude/todo.md`): apply the policy as it is now ruled to `python/tea`, and
+argue each difference from the Python's own cut by the claim that forces it.
+That cut is `python-rationalize`'s unit 068, by hand, from
+`layering/policy.md` as it read at `a4cca78`; its record,
+`/python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md`, holds
+what the policy did not answer for that tree. Nothing of `python/` is closed
+to this session. When the probe runs is the owner's and this session's to
+decide.
 
 Progress at 2026-12-08, `34368fa` (this session, for the coordinator):
 
