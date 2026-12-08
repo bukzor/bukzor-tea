@@ -72,15 +72,18 @@ sections below.
 
 ## Steps
 
-Stage 1, in flight. The plan's checkboxes are the record:
-`docs/dev/mealy-kernel/tea-port.md`.
+Stage 1 is done (2026-12-08); stages 2 and 3 are not begun. The plan's
+checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
 
 - [x] The principles and the amended rules reread. Nothing there that the kernel
       session cannot work under.
 - [x] The library of 2026-12-04 removed; `lake build` and `lake test` pass.
 - [x] The new library's definitions and stage 1's statements, in the build.
-- [ ] Their proofs: six units of sub-agents, in parallel.
-- [ ] `docs/tea.md`, each theorem in the spec's words with its axioms.
+- [x] Their proofs: six units of sub-agents, in parallel; rerun whole by the
+      kernel session.
+- [x] `docs/tea.md`, each theorem in the spec's words with its axioms.
+- [ ] Stage 2, on the coordinator's word.
+- [ ] Stage 3.
 
 ## Decisions
 
@@ -99,6 +102,40 @@ Stage 1, in flight. The plan's checkboxes are the record:
 
 ## Open Questions
 
+For the coordinator:
+
+1. The account can now cite the build for RUN_CONGR and FILTER (`Tea.Run_congr`,
+   `Mealy.Machine.run_filter`). When it does, may the two scratch files it cites
+   today go (`docs/tea-run.RunCheck.lean`, `docs/tea-thinning.SkipCheck.lean`)?
+   Recommended: yes.
+2. PERFORMED is defined (`effects`) and no theorem is stated of it. The account
+   asks none. Is one wanted, such as that what is performed turns on the events
+   so far alone? Recommended: no, it is the kernel's `run_causal`.
+
 ## Final report
+
+Stage 1. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08, with no
+`sorry`; `docs/dev/mealy-kernel/docs/tea.md` gives each theorem as a sentence,
+with its file, name and axioms (at most `propext`, `Quot.sound`).
+
+- Proved, of the account's LEAN_OWES: `opt` and `each` with their congruences;
+  EQUIV; RUN_CONGR; FILTER, and at a run; THINNING, for a `Sampled` in no place;
+  RUN_TERM.
+- **RUN_TERM holds as the account writes it** (`Tea.Run_eq_runTerm`): its `?+`
+  can close. The run's congruence then also follows from the kernel's own
+  (`Tea.runTerm_congr`).
+- `Run` gives what `python/tea/run.py` gives in the ten cases `run_test.py` pins
+  (`Tea/RunExamples.lean`, by `decide`).
+- Nothing of the account was found false. Where the Lean differs from the Python
+  on purpose is the note's first section. Three things a reader of the account
+  should know:
+  - THINNING is stated by a rule applied one event at a time (`Thins`), not by
+    "the latest before each event of `X`". `latestOnly_thins` shows the host
+    that keeps only the latest is one such thinning. That the two wordings agree
+    in general is by hand.
+  - FILTER at a run has one hypothesis, the account's NOOP of each
+    subscription's machine, which the Python does not check.
+  - FAITHFUL_EQ and PURE are not hypotheses: Lean's equality and functions have
+    them by construction.
 
 [plan]: ../kernel-to-tea-bridge.md
