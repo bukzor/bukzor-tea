@@ -30,6 +30,7 @@ lowering][python]. The policy is worked against [the case studies][cases].
   * GOAL!: layers are type universes with restricted access to one another's types, such that reasoning per universe is simplified and a ball of hair can't form, by construction ([the brief][brief], Context)
   * FRICTION!: a rule's friction must buy more than it costs; the test is "what goes wrong under a lower-friction policy?"
   * READS_TRUE!: every line of a layering reads true: a declared edge is one the layer's own code uses, and a name a facade gives out is that layer's to give. A rule that forces a false line is indicted by it (the owner, of a facade that would carry another layer's names: "'reads false' is an indictment against the design that I take seriously")
+  * TENTATIVE!: where one fork of an open question is easier to move away from than the other, that fork is asserted tentatively (`?!`), pending plenty of evidence
   * CHEAP!: small layers should be cheap; as an ideal, an empty layer costs nothing. How that pays out is inherently a question per host
   * NEUTRAL!: the policy is a spec apart from any language, lowered to Rust, Lean 4, TypeScript, Python and more
   * LISTED!: a consequence is listed where its derivation takes work a reader is unlikely to do readily
@@ -49,9 +50,9 @@ lowering][python]. The policy is worked against [the case studies][cases].
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
     * ONLY_LAYERS <- PRELUDE: a layer names only layers
   * STRICTIFY!: a non-strict system SHOULD get a single-purpose strict layer to hold it: the one place that names it and says what its values mean in strict terms. Between strict layers the declaration is the edge, and no layer keeps a module per edge
-    * STRICTIFY_MUST? <- CHEAP: whether that SHOULD is a MUST; the cheaper a layer, the more it is followed without one
-      * STRICTIFY_ONLY?: is a layer that both strictifies a non-strict system and adds to or changes its semantics unwise; unwise enough to ban?
-      * STRICTIFY_ONE?: is a layer that strictifies more than one thing unwise; unwise enough to ban?
+    * STRICTIFY_MUST?! <- TENTATIVE CHEAP: tentatively that SHOULD is a MUST, in both parts below: a ban is easier to lift than to impose. Plenty of evidence would close it, such as the first ten strictifying layers written; the cheaper a layer, the less the ban costs
+      * STRICTIFY_ONLY?!: a layer that strictifies a non-strict system adds nothing to its semantics and changes nothing of them. Against it would be a strictifying layer that can't be written so; and no checker can tell the two apart, so this one is held by review
+      * STRICTIFY_ONE?!: a layer strictifies one thing. Against it would be a layer that honestly wants two; and "one thing" wants a definition (`os` and `os.path` are two modules and one thing)
   * HIDING? <- FRICTION: how much a layer hides of a lower layer's types, and where an alias is wanted; held open by the owner, to be decided on evidence
     * INTERPRET?+ <- HIDING: it hides a lower type exactly where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes through). [Kids' finance][finance] supports it; a lowering with a change event would test it
     * ALIAS?+ <- HIDING: an alias only where one type holds several roles on one side (a price, a payment and change are all amounts at the store). It serves a reader and a checker sees through it, so the scorer of what a reader must resolve is its evidence
