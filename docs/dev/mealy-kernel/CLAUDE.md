@@ -47,11 +47,18 @@ If the list below no longer matches the repository, update this section first.
   - What: a second library: what `/python/tea/` means, on the record `Machine`,
     following `/docs/dev/formalization.md`. `docs/tea.md` gives each definition
     its Python and each theorem its sentence; `tea-port.md` is the plan.
-  - Status: stage 1 of three is built (`lake build`, Lean 4.36.0, 2026-12-08),
-    with no `sorry`: the tea machine and `obs`, subscriptions as machines,
-    `Run`, `Changes`; EQUIV, RUN_CONGR, RUN_TERM, FILTER and THINNING proved;
-    `Run` checked by `decide` on the cases `/python/tea/run_test.py` pins.
-    Nothing of places is in it yet (stage 2), and it replays no trace (stage 3).
+  - Status: stages 1 and 2 of three are built (`lake build`, Lean 4.36.0,
+    2026-12-08), with no `sorry`. Stage 1: the tea machine and `obs`,
+    subscriptions as machines, `Run`, `Changes`; EQUIV, RUN_CONGR, RUN_TERM,
+    FILTER, NOOP of `Each` and `Sampled`, and THINNING proved. Stage 2: the row
+    (`MachineParallel`), `MachinePair` as the row of two, and a subscription in
+    its place; PAR_TERM, PAR_CONGR, that a row is a tree of pairs, NOOP and
+    THINNING in a place, and PAR_RUN proved. `Run` and `changes` are checked by
+    `decide` against the Python's own outputs. It replays no trace (stage 3).
+- `Checks/*.lean`
+  - What: a third library, in the default build: a proof a note cites, of a kind
+    `Tea/` does not have (`docs/decisions.md`, D-020).
+  - Status: `Checks/ViewInputs.lean`, `click_first`, no axioms.
 - `MealyTest.lean`
   - What: the test library: Plausible generators and one `checkLaw` per law.
   - Status: `lake test` builds `MealyTest` and passes (run 2026-12-08, Lean

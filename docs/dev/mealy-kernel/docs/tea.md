@@ -27,25 +27,42 @@ Read against `/python/` and `/spec/` at `2bf970c`.
 - **A run keeps a state for every subscription**, and reads it only of those
   held. The Python keeps a machine only for those held. What a run gives is the
   same: a subscription newly held starts at its first state in both.
+- **A place is typed.** The Python's `Placed(i, x)` is the pair `⟨i, x⟩`, whose
+  type says that `i` is an index of the row and `x` is of part `i`'s type. So
+  what the Python's run asserts of a row (a message's place is a part's index; a
+  state has one for each part) cannot be written wrong here, and a row of any
+  length holds parts of any types, where the Python's checker knows the places
+  of two or three.
+- **What an event's place is, the events say.** `Places.un i e` is `e` as the
+  part at index `i` is given it: itself if it is in no place, what it places if
+  it is at `i`, nothing if it is at another index. The Python asks
+  `isinstance(event, Placed)`. An event at an index past the row's end is
+  nothing to every part, and so is dropped, as in the Python.
 
 ## Definitions
 
-| Lean                                              | Python                                     | What it is                                                                                            |
-| ------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `Tea.Machine` (`Tea/Machine.lean`)                | `tea.Machine`                              | A tea machine: `init`, `update`, `view`, `subscriptions`                                              |
-| `Tea.Output`                                      | `loop.Output`                              | What one call gives: what it caused, and what the state it left holds and shows                       |
-| `Machine.step`                                    | `loop.step`                                | One call: a message in, the next state and an output out                                              |
-| `Machine.first`                                   | the output `run.begin` gives               | What the first state holds and shows, having caused nothing                                           |
-| `Machine.calls`                                   | `loop.step`, down a list                   | The outputs of calling `step` at each of a list of messages                                           |
-| `Machine.obs`                                     | none: `step` and `begin` as one            | The program as one mealy machine: at a message, `step`; at nothing, what its state holds and shows    |
-| `a ≈ b` on tea machines                           | the spec's `≈`                             | `obs a ≈ obs b` in the kernel's sense                                                                 |
-| `Tea.Subscription` (`Tea/Subscription.lean`)      | `machine.Subscription`                     | What a type of subscriptions means                                                                    |
-| `eachOf C`                                        | `Each(C)`                                  | Each event of the class, as itself                                                                    |
-| `sampled D X`                                     | `Sampled(D, at=X)`                         | The latest event of `D`, at each event of `X`                                                         |
-| `Tea.Run P` (`Tea/Run.lean`)                      | `run.Run`, `run.begin`                     | The program with its subscriptions' machines, over events                                             |
-| `offers`, `turn`                                  | rule 2 in `Run.step`                       | The messages given at an event, each once with its givers; and one message's turn                     |
-| `changes`, `effects` (`Tea/Changes.lean`)         | `changes.Changes`; what `pump.py` performs | `Hold` and `Show` at each output; then what it caused                                                 |
-| `Machine.opt`, `Machine.each` (`Mealy/Each.lean`) | none                                       | A machine with one more input at which nothing happens; a machine stepped down a list within one tick |
+| Lean                                                  | Python                                        | What it is                                                                                            |
+| ----------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Tea.Machine` (`Tea/Machine.lean`)                    | `tea.Machine`                                 | A tea machine: `init`, `update`, `view`, `subscriptions`                                              |
+| `Tea.Output`                                          | `loop.Output`                                 | What one call gives: what it caused, and what the state it left holds and shows                       |
+| `Machine.step`                                        | `loop.step`                                   | One call: a message in, the next state and an output out                                              |
+| `Machine.first`                                       | the output `run.begin` gives                  | What the first state holds and shows, having caused nothing                                           |
+| `Machine.calls`                                       | `loop.step`, down a list                      | The outputs of calling `step` at each of a list of messages                                           |
+| `Machine.obs`                                         | none: `step` and `begin` as one               | The program as one mealy machine: at a message, `step`; at nothing, what its state holds and shows    |
+| `a ≈ b` on tea machines                               | the spec's `≈`                                | `obs a ≈ obs b` in the kernel's sense                                                                 |
+| `Tea.Subscription` (`Tea/Subscription.lean`)          | `machine.Subscription`                        | What a type of subscriptions means                                                                    |
+| `eachOf C`                                            | `Each(C)`                                     | Each event of the class, as itself                                                                    |
+| `sampled D X`                                         | `Sampled(D, at=X)`                            | The latest event of `D`, at each event of `X`                                                         |
+| `Tea.Run P` (`Tea/Run.lean`)                          | `run.Run`, `run.begin`                        | The program with its subscriptions' machines, over events                                             |
+| `offers`, `turn`                                      | rule 2 in `Run.step`                          | The messages given at an event, each once with its givers; and one message's turn                     |
+| `changes`, `effects` (`Tea/Changes.lean`)             | `changes.Changes`; what `pump.py` performs    | `Hold` and `Show` at each output; then what it caused                                                 |
+| `Tea.row σ p` (`Tea/Row.lean`)                        | `MachineParallel(p0, ..., pn)`                | A row of parts side by side, as one tea machine                                                       |
+| `Tea.pair a b`                                        | `MachinePair(a, b)`                           | The row of two                                                                                        |
+| `⟨i, x⟩`                                              | `Placed(i, x)`                                | `x`, in the place of the part at index `i`                                                            |
+| `placing i machine`, and the subscriptions of a row   | `Placing`, `InPlace(i, s)`                    | A part's subscription as its row holds it                                                             |
+| `Places.un`, `Sources.isOf` (`Tea/Subscription.lean`) | `isinstance(event, Placed)`; an event's class | An event as the part at an index is given it; whether an event is of a source                         |
+| `sideBySide σ p`, `beside` (`Tea/RowRun.lean`)        | `side_by_side`, `beside` in `par_test.py`     | The parts' runs, each stepped at its share of an event, each output beside the others' latest         |
+| `Machine.opt`, `Machine.each` (`Mealy/Each.lean`)     | none                                          | A machine with one more input at which nothing happens; a machine stepped down a list within one tick |
 
 ## Theorems
 
@@ -53,22 +70,31 @@ Each is in the build, with no `sorry`. `lake build` passes on Lean 4.36.0, run
 2026-12-08. The axioms are what `#print axioms` reports; `propext` and
 `Quot.sound` are Lean's own, and no theorem here adds one.
 
-| Account's claim                        | Theorem                                           | File                        | Axioms                  |
-| -------------------------------------- | ------------------------------------------------- | --------------------------- | ----------------------- |
-| EQUIV                                  | `Tea.Machine.equiv_iff`                           | `Tea/Machine.lean`          | `propext`               |
-| RUN_CONGR                              | `Tea.Run_congr`                                   | `Tea/RunLaws.lean`          | `propext`, `Quot.sound` |
-| NOOP, of `Each` and `Sampled`          | `Tea.eachOf_noop`, `sampled_noop`, `builtin_noop` | `Tea/SubscriptionLaws.lean` | `propext`               |
-| FILTER, at a run of those              | `Tea.Run_step_unheld_builtin`                     | `Tea/SubscriptionLaws.lean` | `propext`, `Quot.sound` |
-| THINNING, in the spec's wording        | `Tea.thins_of_keepsLatest`, `sampled_keepsLatest` | `Tea/Thinning.lean`         | `propext`, `Quot.sound` |
-| RUN_CONGR, first output                | `Tea.Machine.first_eq_of_equiv`                   | `Tea/RunLaws.lean`          | `propext`               |
-| RUN_TERM                               | `Tea.Run_eq_runTerm`                              | `Tea/RunTerm.lean`          | `propext`, `Quot.sound` |
-| RUN_TERM, congruence                   | `Tea.runTerm_congr`                               | `Tea/RunTerm.lean`          | `propext`               |
-| FILTER                                 | `Mealy.Machine.run_filter`                        | `Mealy/Each.lean`           | `propext`               |
-| FILTER, at a run                       | `Tea.Run_step_unheld`                             | `Tea/RunLaws.lean`          | `propext`, `Quot.sound` |
-| THINNING                               | `Tea.sampled_thins`                               | `Tea/Thinning.lean`         | `propext`               |
-| THINNING, a host that keeps the latest | `Tea.latestOnly_thins`                            | `Tea/Thinning.lean`         | `propext`               |
-| `opt`, `each`                          | `Mealy.Machine.opt_congr`, `each_congr`           | `Mealy/Each.lean`           | `propext`               |
-| `each`                                 | `Mealy.Machine.run_each`                          | `Mealy/Each.lean`           | none                    |
+| Account's claim                        | Theorem                                                                | File                        | Axioms                                      |
+| -------------------------------------- | ---------------------------------------------------------------------- | --------------------------- | ------------------------------------------- |
+| EQUIV                                  | `Tea.Machine.equiv_iff`                                                | `Tea/Machine.lean`          | `propext`                                   |
+| RUN_CONGR                              | `Tea.Run_congr`                                                        | `Tea/RunLaws.lean`          | `propext`, `Quot.sound`                     |
+| NOOP, of `Each` and `Sampled`          | `Tea.eachOf_noop`, `sampled_noop`, `builtin_noop`                      | `Tea/SubscriptionLaws.lean` | `propext`                                   |
+| FILTER, at a run of those              | `Tea.Run_step_unheld_builtin`                                          | `Tea/SubscriptionLaws.lean` | `propext`, `Quot.sound`                     |
+| THINNING, in the spec's wording        | `Tea.thins_of_keepsLatest`, `sampled_keepsLatest`                      | `Tea/Thinning.lean`         | `propext`, `Quot.sound`                     |
+| RUN_CONGR, first output                | `Tea.Machine.first_eq_of_equiv`                                        | `Tea/RunLaws.lean`          | `propext`                                   |
+| RUN_TERM                               | `Tea.Run_eq_runTerm`                                                   | `Tea/RunTerm.lean`          | `propext`, `Quot.sound`                     |
+| RUN_TERM, congruence                   | `Tea.runTerm_congr`                                                    | `Tea/RunTerm.lean`          | `propext`                                   |
+| FILTER                                 | `Mealy.Machine.run_filter`                                             | `Mealy/Each.lean`           | `propext`                                   |
+| FILTER, at a run                       | `Tea.Run_step_unheld`                                                  | `Tea/RunLaws.lean`          | `propext`, `Quot.sound`                     |
+| THINNING                               | `Tea.sampled_thins`                                                    | `Tea/Thinning.lean`         | `propext`                                   |
+| THINNING, a host that keeps the latest | `Tea.latestOnly_thins`                                                 | `Tea/Thinning.lean`         | `propext`                                   |
+| PAR_TERM                               | `Tea.pair_term`                                                        | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
+| PAR_CONGR                              | `Tea.pair_congr`, `row_congr`                                          | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
+| ROW_IS_TREE (the ledger's)             | `Tea.row_succ`, `row_one`                                              | `Tea/RowLaws.lean`          | `propext`, `Quot.sound`                     |
+| VIEWS_PLACED, in the library's kinds   | `Tea.row_update_at`, `row_update_other`                                | `Tea/RowLaws.lean`          | `propext`                                   |
+| VIEW_MAP                               | `click_first`                                                          | `Checks/ViewInputs.lean`    | none                                        |
+| NOOP, in a place                       | `Tea.placing_step_elsewhere`, `placing_noop`, `inPlace_step_elsewhere` | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| THINNING, in a place                   | `Tea.run_placing`, `placing_sampled_thins`                             | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| `InPlace`'s congruence                 | `Tea.placing_congr`                                                    | `Tea/PlacingLaws.lean`      | `propext`                                   |
+| PAR_RUN                                | `Tea.Run_row`                                                          | `Tea/RowRunLaws.lean`       | `propext`, `Quot.sound`, `Classical.choice` |
+| `opt`, `each`                          | `Mealy.Machine.opt_congr`, `each_congr`                                | `Mealy/Each.lean`           | `propext`                                   |
+| `each`                                 | `Mealy.Machine.run_each`                                               | `Mealy/Each.lean`           | none                                        |
 
 ### EQUIV: the spec's two clauses say `≈`
 
@@ -148,6 +174,67 @@ no place; the one in places is stage 2's.
 
 > `opt` of equivalent machines is equivalent, and so is `each`. What `each M`
 > gives at lists of inputs, joined, is what `M` gives at the lists joined.
+
+### PAR_TERM, PAR_CONGR: a part may be replaced by an equivalent one
+
+`Tea.pair_term`, `pair_congr`, `row_succ`, `row_one`, `row_congr`,
+`Tea/RowLaws.lean`.
+
+> `MachinePair(a, b)` is the kernel's `par` of its two parts, between two pure
+> functions: one hands each part its message or nothing, the other places and
+> joins what they caused and hold, and shows both views. So if `a ≈ a'` and
+> `b ≈ b'` then `MachinePair(a, b) ≈ MachinePair(a', b')`.
+>
+> A row of `n + 1` parts is the pair of its first part and the row of the rest,
+> with its places renamed; a row of one part is that part. So if each
+> `pi ≈ pi'`, then
+> `MachineParallel(p0, ..., pn) ≈ MachineParallel(p0', ..., pn')`.
+
+The spec's law of rows is flattening at any index. What is proved is the case at
+the first index, from which the congruence follows by induction; flattening
+elsewhere is not proved.
+
+### VIEWS_PLACED: a message in a part's place steps that part alone
+
+`Tea.row_update_at`, `row_update_other`, `Tea/RowLaws.lean`; `click_first`,
+`Checks/ViewInputs.lean`.
+
+> A message at index `i` leaves part `i` in the state its own `update` gives,
+> and every other part where it was.
+
+That whoever shows a part's view gives what follows it in that part's place is
+asked of the arena, and is no theorem of the library. `click_first` proves what
+it buys, on a view that names its inputs, a kind the Python does not have
+(`decisions.md`, D-020).
+
+### NOOP and THINNING, in a place
+
+`Tea.placing_step_elsewhere`, `placing_noop`, `run_placing`,
+`placing_sampled_thins`, `placing_congr`, `Tea/PlacingLaws.lean`.
+
+> At an event at another index, `InPlace(i, s)` gives nothing and keeps its
+> state. Down a list of events it gives what `s` gives down the events at `i`
+> and in no place. So where `s` gives nothing at an event of none of its
+> sources, so does `InPlace(i, s)`; and `InPlace(i, Sampled(D, at=X))` gives the
+> same at a stream as at one whose events at `i` and in no place are a thinning
+> of it.
+
+### PAR_RUN: the run of a row is its parts' runs, side by side
+
+`Tea.Run_row`, `Tea/RowRunLaws.lean`; the right side is `sideBySide`,
+`Tea/RowRun.lean`.
+
+> At each event, the run of `MachineParallel(p0, ..., pn)` gives what the runs
+> of its parts give, in the parts' order: each part's run stepped at the event
+> as that part is given it, if it is at its index or in no place; and each
+> output with what it caused at that part's index, beside what every part then
+> holds and shows.
+
+It is the statement of the Python's test
+(`par_test.py::it_is_its_parts_runs_side_by_side`), for a row of any length and
+every stream of events. The account states it for a pair (`un First`,
+`un Second`); a pair is the row of two. Its proof is the one here that uses
+`Classical.choice`.
 
 ## Checked against the Python
 

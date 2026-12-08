@@ -379,6 +379,31 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   two, with no `noop` hypothesis. It and `builtin_noop` take `of_holds`: an
   event `holds` says is of a class is of that source. Axioms: `propext`,
   `Quot.sound`.
+- `Tea.pair_term`: `(pair a b).obs ≈ arr route ⟫ (a.obs ∥ b.obs) ⟫ arr merge`.
+  Axioms: `propext`, `Quot.sound`.
+- `Tea.pair_congr`: if `a ≈ a'` and `b ≈ b'` then `pair a b ≈ pair a' b'`.
+  Axioms: `propext`, `Quot.sound`.
+- `Tea.row_succ`: a row of `n + 1` parts is the pair of its first part and the
+  row of the rest, between `arr`s that rename places. `Tea.row_one`: a row of
+  one is its part, likewise. Axioms: `propext`, `Quot.sound`.
+- `Tea.row_congr`: if `p i ≈ q i` for each `i` then `row σ p ≈ row σ q`. Axioms:
+  `propext`, `Quot.sound`.
+- `Tea.row_update_at`, `Tea.row_update_other`: a message at `i` steps part `i`
+  as its own `update` does, and leaves each other part's state. Axioms:
+  `propext`.
+- `Tea.placing_step_elsewhere`, `Tea.placing_step_here`, `Tea.placing_noop`,
+  `Tea.inPlace_step_elsewhere`: what a subscription in its place gives at an
+  event at another index (nothing), at its own, and where its machine gives
+  nothing. `Tea.placing_congr`: `placing i` of equivalent machines is
+  equivalent. Axioms: `propext`.
+- `Tea.run_placing`:
+  `((placing i m).run es).flatten = (m.run (es.filterMap (Places.un i))).flatten`.
+  `Tea.placing_sampled_thins`: thinning, of the events at `i` and in no place.
+  Axioms: `propext`.
+- `Tea.Run_row`: `Run (row σ p) ≈ sideBySide σ p`. Axioms: `propext`,
+  `Quot.sound`, `Classical.choice`.
+- `click_first` (`Checks/ViewInputs.lean`): a click in the first part's view
+  steps the first part as it would alone and leaves the second. No axioms.
 
 ---
 
