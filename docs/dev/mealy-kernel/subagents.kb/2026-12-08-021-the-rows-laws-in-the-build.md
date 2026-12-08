@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -56,11 +56,51 @@ sections below.
 
 - [x] `row_update_at`, `row_update_other`
 - [x] `route`, `merge`, `pair_term`, `pair_congr`; `import Tea.RowLaws`
-- [~] `row_succ`, `row_one`
-- [ ] `row_congr`; axioms checked
+- [x] `row_succ`, `row_one`
+- [x] `row_congr`; axioms checked
 
 ## Decisions
 
+- The rest of a row is a part of type `Sig.row (Sig.rest σ)`, both defined in
+  `Tea/RowLaws.lean` as `abbrev`s, and `pair` is given that type by name
+  (`pair (τ := Sig.row (Sig.rest σ))`, in `firstAndRest`): `row`'s type names no
+  `Sig`, so `τ` cannot be inferred. Typing `row`'s result as `Part (Sig.row σ)`
+  in `Tea/Row.lean` would drop the explicit `τ`.
+- The renaming of `row_succ` is `splitPlace` before and `joinOutput` after, with
+  a separate `joinCause` and `joinSubscription`: `(Sig.two σ τ j).C` is stuck on
+  `j`, so one join over a family of types cannot serve both fields. A `Sig.two`
+  whose fields were one family each (`Fin.cons σ.C (fun _ => τ.C)`, and so on)
+  would let one `join` serve both.
+- The lemmas take a row's state as `∀ i, (p i).State`, not `(row σ p).State`:
+  `rw` and `simp` fail on the latter, the goal ill-typed at reducible
+  transparency. Two steps use `erw` for the same reason.
+- The brief asks for the axioms of eight theorems and names seven:
+  `row_update_at`, `row_update_other`, `pair_term`, `pair_congr`, `row_succ`,
+  `row_one`, `row_congr`. All seven are reported, with the four lemmas behind
+  them.
+
 ## Open Questions
 
+None.
+
 ## Final report
+
+All six laws are in `Tea/RowLaws.lean` (namespace `Tea`), imported by
+`Tea.lean`, with no `sorry`. Each statement is as the brief gives it; none was
+weakened. Run 2026-12-08 on Lean 4.36.0: `lake build` passes, and `lake test`
+passes with every law agreeing.
+
+`#print axioms` (scratch file `/trash/RowLawsAxioms.lean`):
+
+- `row_update_at`, `row_update_other`: `propext`
+- `pair_term`, `pair_congr`, `row_succ`, `row_one`, `row_congr`: `propext`,
+  `Quot.sound`
+- the lemmas `row_shown_succ`, `row_update_succ`, `row_shown_one`,
+  `splitState_init`: `propext`, `Quot.sound`
+
+Helpers, each with a docstring: `upd_same`, `upd_ne`, `route`, `merge`,
+`pairState`, `Sig.row`, `Sig.rest`, `splitPlace`, `joinCause`,
+`joinSubscription`, `joinOutput`, `firstAndRest`, `splitState`, `unplaceOne`,
+`placeOne`. `claims.md`, TEA_PROGRAM, names the laws. `docs/laws.md`,
+`docs/tea.md` and `tea-port.md` do not yet list them; they are outside this
+unit's scope.

@@ -143,10 +143,12 @@ so a claim that goes stale here misleads its readers there.
   (`placing_sampled_thins`) (`Tea/PlacingLaws.lean`). In a row a message at `i`
   steps part `i` alone (`row_update_at`, `row_update_other`), and `MachinePair`
   is the kernel's `par` of its parts between two pure functions (`pair_term`),
-  so a part of a pair may be replaced by an equivalent one (`pair_congr`)
-  (`Tea/RowLaws.lean`). Not built: the row as a tree of pairs, the programs
-  under `/spec/`, the wire, and replay of a trace (`tea-port.md`, stages 2 and
-  3). The library of 2026-12-04 was removed (D-019); commit `6751a4c` holds it
-  last -- certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass,
-  no `sorry`; `#print axioms`: each theorem named at most `propext`,
-  `Quot.sound`)
+  so a part of a pair may be replaced by an equivalent one (`pair_congr`). A row
+  of `n + 1` parts is the pair of its first part and the row of the rest, and a
+  row of one is its part, each behind a pure renaming of places (`row_succ`,
+  `row_one`); so a part of a row may be replaced by an equivalent one
+  (`row_congr`) (`Tea/RowLaws.lean`). Not built: the programs under `/spec/`,
+  the wire, and replay of a trace (`tea-port.md`, stages 2 and 3). The library
+  of 2026-12-04 was removed (D-019); commit `6751a4c` holds it last --
+  certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass, no
+  `sorry`; `#print axioms`: each theorem named at most `propext`, `Quot.sound`)
