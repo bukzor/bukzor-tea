@@ -36,9 +36,11 @@ status: open
 >       "Why would we not be in typescript at that point?"). Two spikes, on
 >       `python/tea`: the language server finds 44 edges the syntax resolver
 >       misses, the in-process core the same 252 edges in 0.05 s after a 1.3 s
->       check, types as data, a deletion experiment in ~30 ms. Waiting on the
->       owner: all of the scorer in TypeScript (recommended), or a TypeScript
->       core under the Python driver.
+>       check, types as data, a deletion experiment in ~30 ms. All of the
+>       scorer moves to TypeScript, the recommendation accepted with the rest
+>       ([!@bukzor] 2026-12-08: "i accept all recommendations tentatively,
+>       hereafter"): the plan `measure/.claude/typescript.md`. Item 6 then
+>       reads "basedpyright, pinned" for "the standard library only".
 > - [ ] Rung 2: widths from annotations. A part's interface cost would then
 >       be what it names, weighed by width.
 
