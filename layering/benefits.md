@@ -31,18 +31,15 @@ counter-model for each rule its arrow names.
     * // the trusted base: a binding names a foreign system, and no checker holds that its body performs nothing. FEW keeps that base small, and BINDINGS_NAME makes it one listing
     * BOUNDED?+ <- DETERMINED SKIP AUTHORITY: the effects a layer can ask for are those whose requests it can construct: of the layers it declares, and of what it is handed as a value
       * // counter-model: without AUTHORITY, an authority is reached by name from anywhere
-  * CONTAINED?+ <- SKIP HOLD_DECLARED: a change to what a layer gives out can break only the layers that declare it. It fails under the policy as it stands, which lacks HOLD_DECLARED
-    * // counter-model: `c` declares `a`, and `a` declares `m`. A function of `a` returns a type of `m`. `c` reads a field of the result without naming `m`, so SKIP asks no declaration of it, and a change to `m` breaks `c`
-    * CONTAINED_REACH?+ <- SKIP: the weaker form that holds today: a change to a layer can break only the layers that reach it
-    * HOLD_DECLARED?: whether a layer declares every layer whose types it holds, which extends SKIP from naming to holding. It bears CONTAINED; it costs a declaration for each type that passes through, and a check that no host is yet shown to have
-    * // INTERPRET bears it another way: where the layer between gives out its own type, the upper layer holds nothing of the lower
+  * CONTAINED?+ <- SKIP OWN_TYPES: a change to what a layer gives out can break only the layers that declare it
+    * // counter-model, without OWN_TYPES: `c` declares `a`, and `a` declares `m`. A function of `a` returns a type of `m`. `c` reads a field of the result without naming `m`, so SKIP asks no declaration of it, and a change to `m` breaks `c`
+    * CONTAINED_REACH?+ <- SKIP: the weaker form that SKIP bears alone: a change to a layer can break only the layers that reach it
   * FOREIGN_DECLARED?+ <- BINDINGS STRICTIFY_ONE CONTAINED: a change to a foreign system breaks only the layers that declare its binding. The binding gives out the system's own types, so a change to the system is a change to what the binding gives out
     * // counter-model: with two bindings of one system, declaring one says nothing of who holds the system's types through the other
     * // a layer that wants to outlast the system's changes declares a strict layer above the binding, which gives out types of its own; the binding itself adds nothing (STRICTIFY_ONLY)
   * ONE_FACE?+ <- BINDINGS STRICTIFY_ONE: every name a facade gives out is that layer's to give (READS_TRUE), a foreign system's names included: they are its one binding's
   * WIRING?+ <- SKIP TEST_LAYER EDGE_USED: the listing is the naming relation: a layer declares another exactly when its own code names it
-    * // SKIP gives "names, so declares", and each host's checker enforces it. EDGE_USED gives "declares, so names"
-    * EDGE_USED?: whether an edge that a layer declares and never uses is reported. READS_TRUE asks for it and no check does it: `host: record` passed every check the first cut ran
+    * // SKIP gives "names, so declares", and each host's checker enforces it. EDGE_USED gives "declares, so names", by a second tool: `host: record` passed every check the Python's first cut ran
   * ROLE_HOLDS?+ <- ROLE_PER_INVARIANT GRADES: outside the layer that defines a role, every value of that role satisfies its invariant, since only that layer's facade makes one
     * // counter-model: without GRADES, a layer above builds or inspects the value by its representation
   * AMEND_ONE?+ <- TOGETHER STRICTIFY_ONE: amending how one foreign system is bound or performed ships one unit
