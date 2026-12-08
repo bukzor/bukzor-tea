@@ -27,6 +27,7 @@ from .machine import Placed as Placed
 from .machine import Source as Source
 from .machine import Subscription as Subscription
 from .machine import is_value as is_value
+from .machine import key as key
 from .machine import refuse_unless_class_of_events as refuse_unless_class_of_events
 from .par import Anywhere as Anywhere
 from .par import InPlace as InPlace

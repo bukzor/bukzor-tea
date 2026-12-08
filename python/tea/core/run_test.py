@@ -21,7 +21,7 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .machine import Each, Machine, Next, Source, Subscription
+from .machine import Each, Machine, Next, Source, Subscription, key
 from .run import begin
 from .sampling import Sample, Sampled
 from .started import Started
@@ -221,6 +221,31 @@ class Holds[Message](Machine[None, Message, None]):
         return None
 
 
+@dataclass(frozen=True)
+class Flag:
+    """A flag, which may carry a boolean or any number."""
+
+    value: bool | int | float
+
+
+@dataclass(frozen=True)
+class Gives(Subscription[Flag]):
+    """At each poke it gives `flags`, in order."""
+
+    flags: tuple[Flag, ...]
+
+    @property
+    @override
+    def sources(self) -> Sequence[Source]:
+        return (Poke,)
+
+    @override
+    def step(self, event: object) -> tuple[Gives, Sequence[Flag]]:
+        return self, self.flags if isinstance(event, Poke) else ()
+
+
+NAN = float("nan")
+
 TICKS_AND_POKES_TOGETHER = (
     *(time(100), Tick(7), Poke(), Tick(8)),
     *(time(200), Poke(), Tick(9), Poke(), Tock(10)),
@@ -310,6 +335,23 @@ class DescribeRun:
         messages: list[object],
     ):
         assert given_at(program, events) == messages
+
+    @pytest.mark.parametrize(
+        ("flags", "messages"),
+        [
+            pytest.param((True, 1), (True, 1), id="True and then 1"),
+            pytest.param((1.0, 1, 1.0), (1.0, 1), id="a float"),
+            pytest.param((NAN, float("nan")), (NAN,), id="two nans"),
+        ],
+    )
+    def it_gives_each_message_once_telling_classes_apart(
+        self,
+        flags: Sequence[bool | int | float],
+        messages: Sequence[bool | int | float],
+    ):
+        given = given_at(Holds(Gives(tuple(map(Flag, flags)))), (Poke(),))
+
+        assert key(given) == key(list(map(Flag, messages))), given
 
     def it_starts_a_sampled_taken_up_at_a_reading_having_seen_none(self):
         events = (

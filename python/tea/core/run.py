@@ -4,24 +4,24 @@ one mealy machine over events, whose step is the program's turn at an event:
 rules. Pure: the queue, performing and failing are the pump's, in `tea/host/pump.py`.
 """
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import override
 
 from .loop import Output, refuse_unless_values, step
-from .machine import Machine, Mealy, Subscription, is_value
+from .machine import Machine, Mealy, Subscription, is_value, key
 
 
 @dataclass(frozen=True)
 class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
-    """`program`, at `state`, and the mealy machine of each subscription it
-    holds there, each at the state it has reached. At each event it gives the
-    output of each call of `step` it makes, in order.
+    """`program`, at `state`, and each subscription it holds there, by its key,
+    with the mealy machine of that subscription at the state it has reached. At
+    each event it gives the output of each call of `step` it makes, in order.
     """
 
     program: Machine[State, Message, View, Caused]
     state: State
-    machines: Mapping[Subscription[Message], Mealy[Message]]
+    machines: Mapping[Hashable, tuple[Subscription[Message], Mealy[Message]]]
 
     @override
     def step(
@@ -30,33 +30,36 @@ class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
         Run[State, Message, View, Caused], Sequence[Output[Message, View, Caused]]
     ]:
         # 2. Step the machine of each subscription held. Give the program what
-        # they give, each once, in order: each only while a subscription that
-        # gave it is still held.
-        stepped = {s: m.step(event) for s, m in self.machines.items()}
-        given_by: dict[Message, set[Subscription[Message]]] = {}
-        for subscription, (_, messages) in stepped.items():
+        # they give, each once by its key, in order: each only while a
+        # subscription that gave it is still held.
+        stepped = {k: m.step(event) for k, (_, m) in self.machines.items()}
+        given_by: dict[Hashable, tuple[Message, set[Hashable]]] = {}
+        for held_key, (_, messages) in stepped.items():
             for message in messages:
                 assert is_value(message), (
-                    f"{subscription!r} gave {message!r}, which is no value: a "
-                    "message is counted once by `==` and hashing, as a frozen "
+                    f"{self.machines[held_key][0]!r} gave {message!r}, which is no "
+                    "value: a message is counted once by its key, as a frozen "
                     "dataclass's instance is"
                 )
-                given_by.setdefault(message, set()).add(subscription)
+                given_by.setdefault(key(message), (message, set()))[1].add(held_key)
         state = self.state
-        held: Collection[Subscription[Message]] = self.machines.keys()
+        held = {k: s for k, (s, _) in self.machines.items()}
         held_throughout = set(held)
         outputs: list[Output[Message, View, Caused]] = []
-        for message, givers in given_by.items():
+        for message, givers in given_by.values():
             if givers.isdisjoint(held):
                 continue  # dropped: each subscription that gave it was dropped
             state, output = step(self.program, state, message)
             outputs.append(output)
-            held = output.subscriptions
+            held = {key(s): s for s in output.subscriptions}
             held_throughout.intersection_update(held)
 
         # 5. Keep the machine of each subscription held at every call; start
         # the machine of each other held at its first state.
-        machines = {s: stepped[s][0] if s in held_throughout else s for s in held}
+        machines = {
+            k: (s, stepped[k][0] if k in held_throughout else s)
+            for k, s in held.items()
+        }
         return Run(self.program, state, machines), outputs
 
 
@@ -91,7 +94,7 @@ class Running[State, Message, View, Caused](
         state = self.program.init()
         held = self.program.subscriptions(state)
         refuse_unless_values(held)
-        return Run(self.program, state, {s: s for s in held})
+        return Run(self.program, state, {key(s): (s, s) for s in held})
 
     @override
     def update(

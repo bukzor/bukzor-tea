@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .loop import Output
-from .machine import Source, sources_of
+from .machine import Source, key, sources_of
 
 
 @dataclass(frozen=True)
@@ -35,7 +35,8 @@ class Changes[View]:
     """A mealy machine over a program's outputs, at the last one's `Hold` and
     `Show`, if it has been given one. At each output it gives `Hold` of the
     sources its subscriptions name, unless they are, as a set, those `held`;
-    and `Show` of its view, unless it is the one `shown`.
+    and `Show` of its view, unless it is equal to the one `shown` (`key`). A
+    source is a class, equal to itself alone.
     """
 
     held: Hold | None = None
@@ -46,5 +47,6 @@ class Changes[View]:
     ) -> tuple[Changes[View], Sequence[Hold | Show[View]]]:
         hold, show = Hold(sources_of(output.subscriptions)), Show(output.view)
         held = self.held is not None and set(self.held.sources) == set(hold.sources)
-        changes = (*(() if held else (hold,)), *(() if show == self.shown else (show,)))
+        shown = key(show) == key(self.shown)
+        changes = (*(() if held else (hold,)), *(() if shown else (show,)))
         return Changes(hold, show), changes

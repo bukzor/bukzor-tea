@@ -69,6 +69,14 @@ Report each spec sentence changed, old beside new.
 
 ## Steps
 
+- [x] Red first: the two faults, a float, two nans, a tuple then a list (run
+  and `Changes`), and the agreement with `same`; 8 failures seen.
+- [x] `key` in `tea/core/machine.py`; `Run` keys messages and machines by it,
+  `Changes` its view; `run_trace_test.py`'s `Misrunning` follows. Checks pass,
+  153 tests; `traces.py` and `layering.py` leave `spec/` unchanged.
+- [~] Bench: 2.82 ms before, 5.4 ms after (1.9x), over 1.3x. Making it cheaper.
+- [ ] The spec; `python/README.md`; the claim; the todo item for the ports.
+
 ## Decisions
 
 ## Open Questions

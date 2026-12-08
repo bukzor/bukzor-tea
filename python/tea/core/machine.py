@@ -9,18 +9,22 @@ An event is a value, of a frozen dataclass, in no place or in a part's
 source names nothing.
 """
 
-from collections.abc import Callable, Hashable, Iterable, Sequence
-from dataclasses import Field, dataclass
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence, Set
+from dataclasses import Field, dataclass, fields, is_dataclass
+from math import isnan
 from typing import (
     ClassVar,
     Generic,
     Never,
     Protocol,
+    TypeIs,
     TypeVar,
     get_origin,
     is_protocol,
     override,
 )
+
+get_field: Callable[[object, str], object] = getattr  # typed `object`, not `Any`
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `update` gives: the next state, and the events it causes."""
@@ -114,6 +118,42 @@ def is_value(value: object) -> bool:
         return False
     else:
         return type(value).__eq__ is not object.__eq__
+
+
+def key(value: object) -> Hashable:
+    """What `value` is told apart by: two values are equal just when their keys
+    are, and a run counts each once by it. Two are equal when they are of one
+    class and their parts are equal: a sequence's items, in order, a set's
+    members, a dict's items, and a dataclass instance's fields; a tuple and a
+    list are both sequences, a set and a frozenset both sets. Anything else is
+    equal by its `==`, but that `nan` is equal to itself. So `True`, `1` and
+    `1.0` are three values at any depth, as in a binding of another language,
+    and a class is equal to itself alone.
+    """
+    if is_sequence(value):
+        return (tuple, *map(key, value))
+    elif is_set(value):
+        return (frozenset, frozenset(map(key, value)))
+    elif is_dict(value):
+        return (dict, frozenset((key(k), key(v)) for k, v in value.items()))
+    elif is_dataclass(value) and not isinstance(value, type):
+        return (type(value), *(key(get_field(value, f.name)) for f in fields(value)))
+    elif isinstance(value, float) and isnan(value):
+        return (float,)
+    else:
+        return (type(value), value)
+
+
+def is_sequence(value: object) -> TypeIs[Sequence[object]]:
+    return isinstance(value, tuple | list)
+
+
+def is_set(value: object) -> TypeIs[Set[object]]:
+    return isinstance(value, frozenset | set)
+
+
+def is_dict(value: object) -> TypeIs[Mapping[object, object]]:
+    return isinstance(value, dict)
 
 
 class Mealy[Message](Protocol):

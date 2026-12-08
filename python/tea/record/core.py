@@ -11,6 +11,7 @@ from ..core.core import Started as Started
 from ..core.core import Subscription as Subscription
 from ..core.core import Time as Time
 from ..core.core import begin as begin
+from ..core.core import key as key
 from ..core.core import step as step
 from ..core.fixtures import Counter as Counter
 from ..core.fixtures import Doubled as Doubled

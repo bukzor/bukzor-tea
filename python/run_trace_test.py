@@ -3,7 +3,7 @@ names the first record that run does not reproduce. Each run here is wrong in
 one way a binding's could be.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal, override
 
@@ -12,7 +12,17 @@ import pytest
 import ask
 import canvas
 from tea import browser, tea
-from tea.core.core import Machine, Mealy, Next, Output, Run, Running, Subscription, step
+from tea.core.core import (
+    Machine,
+    Mealy,
+    Next,
+    Output,
+    Run,
+    Running,
+    Subscription,
+    key,
+    step,
+)
 from tea.core.fixtures import HeldAgain, HeldAgainWithinAnEvent, Poke
 from tea.record.record import Record, Updated, from_json, replay
 from traces import SPEC, TRACES
@@ -25,7 +35,7 @@ class Misrun[S, M, V, C]:
     """A run, every machine it has stepped, and the subscriptions it held first."""
 
     run: Run[S, M, V, C]
-    kept: Mapping[Subscription[M], Mealy[M]]
+    kept: Mapping[Hashable, Mealy[M]]
     first: Sequence[Subscription[M]]
 
 
@@ -43,21 +53,22 @@ class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V,
     @override
     def init(self) -> Misrun[S, M, V, C]:
         run = Running(self.program).init()
-        return Misrun(run, {}, tuple(run.machines))
+        return Misrun(run, {}, tuple(s for s, _ in run.machines.values()))
 
     @override
     def update(
         self, mis: Misrun[S, M, V, C], event: object
     ) -> Next[Misrun[S, M, V, C], Output[M, V, C]]:
-        stepped = {s: m.step(event) for s, m in mis.run.machines.items()}
-        given_by: dict[M, set[Subscription[M]]] = {}
-        for subscription, (_, messages) in stepped.items():
+        stepped = {k: m.step(event) for k, (_, m) in mis.run.machines.items()}
+        given_by: dict[Hashable, tuple[M, set[Hashable]]] = {}
+        for held_key, (_, messages) in stepped.items():
             for message in messages:
-                given_by.setdefault(message, set()).add(subscription)
-        turns = list(given_by.items())
+                given_by.setdefault(key(message), (message, set()))[1].add(held_key)
+        turns = list(given_by.values())
         if self.fault == "messages reversed":
             turns.reverse()
-        state, held = mis.run.state, mis.run.machines.keys()
+        state = mis.run.state
+        held = {k: s for k, (s, _) in mis.run.machines.items()}
         held_throughout = set(held)
         outputs: list[Output[M, V, C]] = []
         for message, givers in turns:
@@ -65,16 +76,17 @@ class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V,
                 continue
             state, output = step(self.program, state, message)
             outputs.append(output)
-            held = output.subscriptions
+            held = {key(s): s for s in output.subscriptions}
             held_throughout.intersection_update(held)
-        stepped_machines = {s: m for s, (m, _) in stepped.items()}
+        stepped_machines = {k: m for k, (m, _) in stepped.items()}
         kept = {**mis.kept, **stepped_machines}
         resumed = (
             kept
             if self.fault == "machine not reset"
-            else {s: m for s, m in stepped_machines.items() if s in held_throughout}
+            else {k: m for k, m in stepped_machines.items() if k in held_throughout}
         )
-        run = Run(self.program, state, {s: resumed.get(s, s) for s in held})
+        machines = {k: (s, resumed.get(k, s)) for k, s in held.items()}
+        run = Run(self.program, state, machines)
         if self.fault == "hold dropped":
             outputs = [Output(o.caused, mis.first, o.view) for o in outputs]
         return Misrun(run, kept, mis.first), outputs

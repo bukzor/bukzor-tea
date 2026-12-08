@@ -5,7 +5,12 @@ from types import ModuleType
 import pytest
 
 from . import wire
-from .core import Placed, Sampled, Time
+from .core import Placed, Sampled, Time, key
+
+
+@dataclass(frozen=True)
+class Point:
+    x: int
 
 
 class DescribeSame:
@@ -13,10 +18,27 @@ class DescribeSame:
         assert not wire.same(False, 0)
         assert wire.same((1, "a"), [1, "a"])
 
+    def it_agrees_with_the_run_where_the_wire_writes_both(self):
+        """Of values built of every kind the wire writes, of no two classes of
+        one name: the run's equality (`key`) and `same` hold the same pairs.
+        """
+        leaves = (None, False, True, 0, 1, 2, "", "1", Point, Time)
+        nested = ((), (1,), (True,), [1], ((1,),), (None, "1"), [True, (0,)])
+        instances = (
+            *(Point(1), Point(True), Point(0), Point(False)),
+            *(Placed(0, Point(1)), Placed(0, Point(True)), Placed(1, (Point(1),))),
+            *(Sampled(Time, at=Point), Sampled(Point, at=Time)),
+        )
+        values = (*leaves, *nested, *instances)
 
-@dataclass(frozen=True)
-class Point:
-    x: int
+        disagree = [
+            (a, b)
+            for a in values
+            for b in values
+            if wire.same(a, b) != (key(a) == key(b))
+        ]
+
+        assert disagree == []
 
 
 class Elsewhere:
