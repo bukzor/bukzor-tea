@@ -49,4 +49,10 @@ The principles in the table came first, and the owner ruled on most of them;
 this claim rests on them and would be revisited if they fell, so they are its
 `why:` and it is none of theirs.
 
+The general theory, of any design, is a ledger of its own: the skill
+`formalize`, `claims.kb/presentation.md` (bukzor-agent-skills `3dc145d`),
+whose move claims cite this ledger's for examples. It is no `why:` of this
+claim: this one rests on the rulings made here, and would stand if that
+theory were reworded.
+
 [COMPOSITE_IS_A_MACHINE]: ../architecture/a-composite-is-a-machine.md
