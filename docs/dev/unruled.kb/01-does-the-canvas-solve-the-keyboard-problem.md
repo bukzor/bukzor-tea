@@ -8,7 +8,7 @@ command and stops at `run(command)`, whose body is a todo. Nothing carries the
 command to a pure `update` and `view`, and nothing carries their result to the
 frame loop that draws the shader (the ledger's KEYBOARD_PROBLEM).
 
-**Open:** [`python/canvas.py`][canvaspy], 209 lines, with
+**Open:** [`python/canvas.py`][canvaspy], 213 lines, with
 [`spec/canvas/README.md`][canvas] beside it; then one run of it, record by
 record, [`run-pause-step.jsonl`][trace].
 
