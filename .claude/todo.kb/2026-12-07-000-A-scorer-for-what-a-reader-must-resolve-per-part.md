@@ -44,6 +44,15 @@ status: open
 >       ([!@bukzor] 2026-12-08: "i accept all recommendations tentatively,
 >       hereafter"): the plan `measure/.claude/typescript.md`. Item 6 then
 >       reads "basedpyright, pinned" for "the standard library only".
+> - [ ] After the port: the model against its refutations,
+>       `measure/test/examples/README.md` (21 of 51 cases, by unit 006). The
+>       properties fail three ways: a composer that calls its 3×3 split pays a
+>       name per part (9 = 9); a merge, or a move into a part that already
+>       names the same definition, lowers the total (names count once per
+>       part). The path rules miss `finally` after a return, `while True`,
+>       exits not spelled `return`/`raise`, a caught `raise`, nested
+>       conditional expressions, a `break` through a loop's `else`, guards'
+>       own branches. Each fix kept if `calibrate` does not fall.
 > - [ ] A defect: a `match` arm is irrefutable only as an unguarded bare
 >       capture or wildcard, so `case 1 | _:` and `case x as y:` add a
 >       fall-through arm that cannot run. Pyright's `isIrrefutable` is right;
