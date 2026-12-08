@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -70,14 +70,60 @@ PROGRAM_FRACTIONS; this file's sections below; scratch in
 
 - [x] Read: 070's record, `key`, the spec's changed sentences; the scripts and
       the check moved to `trash/bridge-028/` and run at `8329ddb`
-- [~] The account restated: the equality's claims, each `S:`, the head
-- [ ] The ledger's head note and PROGRAM_FRACTIONS, a commit apart
-- [ ] The checks; the report
+- [x] The account restated: the equality's claims, each `S:`, the head
+- [x] The ledger's head note and PROGRAM_FRACTIONS, a commit apart
+- [x] The checks; the report
 
 ## Decisions
 
+- EQUALITIES is recorded as landed with two equalities, `key` and `same`. The
+  account asked for one, `same`; the owner's ruling excludes it, and says so.
+- What `key` discharges goes: `True == 1`, and `≈`'s own equality. What is
+  still premised, FAITHFUL_EQ says of `key`, with the two cases Python tells
+  apart: a view's tuple and list; `0.0` and `-0.0`.
+- The ports followed while I worked (the kernel at `4d29f0f`, the TypeScript at
+  `798d599`), so the head note says they are of `8329ddb`; the brief says the
+  kernel had not. No Lean source changed, so the build stays `dea5f7c`.
+- Beyond the brief: ONE_LAYER said the layers' equivalence is unproved beside
+  HOLD_SOUND, which cites its proofs. It says proved.
+- Cut to fit: the three new tests' names, their files being cited; and
+  CLASS_ON_WIRE's sentence on `same`, which EQUALITIES holds.
+
 ## Open Questions
 
+- None for the owner.
+
 ## Final report
+
+Checks: `python3 trash/bridge-028/check.py` passes, 399 lines, each test cited a
+test at `8329ddb`; the 39 names of `lean/build-cited.lean` print their axioms
+in the kernel's build; `trash/bridge-025/check.py` prints what it did, the
+ledger one line longer; `llm.kb-validate docs/dev`, 0 errors. Commits:
+`708977b` the account, `d8a4bfd` the ledger. Scripts:
+`trash/bridge-028/at-8329ddb/`.
+
+Findings for the coordinator, none of them in a file of mine:
+
+1. The spec contradicted, S:596-597: "Of values the wire writes, `same` holds
+   equal what the run does, but two classes of one bare name". Also a value of
+   a subclass of `int` or `str`, as a `StrEnum`'s member: a value, written
+   plain, `same` as its plain value, not `key`-equal, and read back plain. So
+   a trace holding one replays against another message than the run was
+   given. The wire's test has no such value. The account: EQUALITIES,
+   WRITABLE, and the script's U_EQUAL.
+2. The spec, older than 070: S:743-745 and S:752-753 call the congruences
+   "checked by Lean on a scratch file outside the build". The build has them.
+3. The Lean states nothing otherwise than `key` where both speak. Its prose:
+   `docs/tea.md` has `key` differ from Lean's equality at a tuple and a list
+   alone; it also holds `0.0` and `-0.0` equal. `docs/tea-places.md`, lines 38
+   and 123, still says the Python has no strict, structural equality.
+4. The ledger, untouched: PYTHON_SETTLED says `3cab9bb` "is the commit that the
+   account, the ports and this ledger are of", against the head note now.
+   LEDGER_FOLLOWS, TEA_REWRITTEN and two `certified` notes name it as history.
+5. The spec moved after `8329ddb` (`dd2aff4`, a float in a trace): at HEAD each
+   `S:` past 600 is five lines on. The account stays of `8329ddb`, as briefed.
+
+What I would remove: the account's `S:n`. Every restatement moves all of them,
+and a section's name would survive the spec's edits.
 
 [plan]: ../kernel-to-tea-bridge.md
