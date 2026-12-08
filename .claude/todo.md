@@ -40,9 +40,8 @@ list says what is owed; the detail is at each site it points to.
           ledger and the account differ in labels (its Final report). After
           the commit `python-rationalize` names for the ports.
     - [~] The Lean, by the kernel session, as a plan of its own in three
-          stages (unit 023). Stage 1 is done and reviewed; stage 2, the
-          pair and the row, is released; stage 3, the traces, waits for
-          the commit `python-rationalize` names.
+          stages (unit 023). Stages 1 and 2 are done and reviewed; stage
+          3, the traces, waits for the commit `python-rationalize` names.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
           since the traces changed. The page's README then says, for the
           owner, what bringing it into `my-own-shadertoy` would take, and

@@ -171,8 +171,9 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     `T:sampled_thins`, of a rule applied event by event, by
     `T:thins_of_keepsLatest`; and a host keeping only the latest reading thins
     so (`T:latestOnly_thins`). In one place: proved `T:placing_sampled_thins`,
-    of the streams as the part is given them. By hand: from whole streams to
-    those, and depth (`tea-thinning.md`, 1; `row.py`).
+    of the streams as the part is given them; at depth those are the events
+    through both places (`T:run_placing_within`). By hand: from whole streams
+    to those (`tea-thinning.md`, 1; `row.py`).
   - HOLD_SOUND <- FILTER THINNING: call `u` feasible for a dense `D` when `den
     u` gives the same at a stream as at each thinning of it for `D` and the rest
     of `src u`: `Sampled D X` is, `Each D` is not. A host that leaves out an
@@ -193,8 +194,8 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     for it: "an operation with a congruence law" (2026-12-07).
   - PAR_ASSOC <- PAR_TERM: flattening. A row holding a row at index `k` is the
     row of all the parts, `k·i·x` renamed `(k + i)·x` and so on: so a tree of
-    pairs is a row. As tea machines: by hand from `T:row_succ`, `T:row_one` and
-    `K:par_assoc`. As runs, at each event in no place or in one leaf's:
+    pairs is a row. As tea machines: by hand from `T:row_append`, a row of n + m
+    as a pair of rows. As runs, at each event in no place or in one leaf's:
     `row.py`, 18525 streams. Its exception survives flattening: `1·e` of `(a,
     (b, c))`, `e` in no place, reaches both `b` and `c`, and no event of the row
     becomes it. Tested `ask_test`, `DescribeARowOfThreeBesideAPairOfPairs`.
@@ -389,9 +390,9 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
   are two things (SUB's `den`). `Run` keeps a state for every subscription,
   reads those held, and gives the same: checked in the ten cases `run_test` pins
   (`Tea/RunExamples.lean`). Places are typed where the Python asserts.
-- LEAN_OWES+ <- BUILD REACH: owed, the kernel's stage 2, past the row, pair and
-  `InPlace` (`T:row`, `T:pair`, `T:placing`): flattening at any index; NOOP and
-  THINNING at depth; VIEW_MAP of a row.
+- LEAN_OWES+ <- BUILD REACH: of the kernel's stage 2 nothing is owed but
+  flattening as one theorem, which it declines: its statement needs a cast at
+  each part, and it follows from `T:row_append`. Stage 3, the traces, is owed.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/

@@ -121,7 +121,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       the row, once the Python has them; then the traces replayed. Stage 1
       is done, 2026-12-08: the library of 2026-12-04 is removed and `Tea/`
       written anew, with EQUIV, RUN_CONGR, FILTER, THINNING and RUN_TERM of
-      the account proved in the build. Stage 2 is released, of `aabeb8b`.
+      the account proved in the build. Stage 2 is done the same day, of
+      `aabeb8b`: the row and the pair, with PAR_TERM, PAR_CONGR and PAR_RUN.
 - [ ] The TypeScript binding and its page, from the commit at which the
       Python's session has landed PAIR_AND_PARALLEL and made its choices on
       the account's NOT_SIMPLE, UNDETERMINED and WITNESS.

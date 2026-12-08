@@ -103,9 +103,14 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       program's equivalence, the run's congruence, that a run gives
       nothing at an event of no source held, thinning for a `Sampled` in no
       place, and the run as a term of the kernel. Each is a sentence with
-      its theorem's name in `/docs/dev/mealy-kernel/docs/tea.md`. Nothing
-      of the account was found false. -- certified(cd docs/dev/mealy-kernel
-      && lake build && lake test), rerun by the coordinator on 2026-12-08.
+      its theorem's name in `/docs/dev/mealy-kernel/docs/tea.md`. Stage 2,
+      the row and the pair, the same day: the pair is the kernel's `par`,
+      a row is a tree of pairs, a part of a row may be replaced by an
+      equivalent one, a subscription in its place does nothing at an event
+      of another place, and the run of a row is its parts' runs side by
+      side. Stage 3, the traces replayed, is owed. Nothing of the account
+      was found false. -- certified(cd docs/dev/mealy-kernel && lake build
+      && lake test), rerun by the coordinator on 2026-12-08 at each stage.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and
@@ -374,16 +379,21 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         and the row of the rest, behind a pure renaming of places before
         and after (`row_succ`); a row of one part is that part renamed
         (`row_one`); and a part of a row may be replaced by an equivalent
-        one (`row_congr`, from the pair's congruence by induction). A tree
-        that leans another way is not proved, and follows by hand from the
-        kernel's `par_assoc`. -- certified(cd docs/dev/mealy-kernel && lake
-        env lean machine-parallel.RowCheck.lean), by the kernel session and
-        rerun by the coordinator on 2026-12-08, outside the build.
-        - ROW_RUN_OWED? <- ROW_IS_TREE RUN_OF_PAR: that the run of a row is
-          its parts' runs side by side is owed, and needs a lemma nobody
-          has: a run commutes with a renaming of places. That what follows
-          a part's output is given in its place (VIEWS_PLACED) is no matter
-          of the tree, and its premise is owed of a row as of a pair.
+        one (`row_congr`, from the pair's congruence by induction). A row
+        of n + m parts is the pair of the row of its first n and the row
+        of its last m (`row_append`); flattening at an index follows from
+        it by hand, and is not one theorem. -- certified(cd
+        docs/dev/mealy-kernel && lake build), `Tea/RowLaws.lean` and
+        `Tea/RowAppend.lean`, rerun by the coordinator on 2026-12-08.
+        - ROW_RUN <- ROW_IS_TREE RUN_OF_PAR: the run of a row is its
+          parts' runs side by side. It is proved of a row of any length
+          as one theorem (`Run_row`, `Tea/RowRunLaws.lean`), stated as
+          the Python's test states it, so no lemma that a run commutes
+          with a renaming of places is needed. It alone rests on Lean's
+          axiom of choice. That what follows a part's output is given in
+          its place (VIEWS_PLACED) is no matter of the tree, and its
+          premise is the host's, of a row as of a pair. -- certified(cd
+          docs/dev/mealy-kernel && lake build), rerun likewise.
     - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
       composition by position, as the Python probed it (`Par(a, b)`: messages
       and causes placed `First` or `Second`, states and views paired), is the
