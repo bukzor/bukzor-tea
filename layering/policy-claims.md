@@ -31,10 +31,14 @@ The owner rules by editing a sigil in place, or in chat by label.
     * ROOT <- REQUESTS ACYCLIC: every layer is the root of the tree below it; only a layer no other names does real effects
     * TEST_ROOT <- REQUESTS: a test is a root that answers requests purely, so each layer's tests run without the layers above
     * NO_EXCEPTION?+ <- REQUESTS: no exception to ACYCLIC needs declaring. Both cases had none; a debugger, or a middlebox that reads several layers, is the untested counterexample
-  * NAMESPACE!: layers are named `bkz.strict.X`, with X's effects, if any, in a sister namespace, `bkz.world.X`. Whether the two are separate or only separable is left undefined
-    * WORLD_MIRROR+ <- NAMESPACE ROOT: `bkz.world.X` performs X's requests for real, through `bkz.world.Y` for each lower layer Y whose requests X passes on; so the world side mirrors the strict graph, and a root is whatever names it
-    * STRICT_ONLY+ <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; roots and tests are outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
-    * SPELLING?: how each host spells the two namespaces (a Rust crate or module path, a Lean namespace, an npm scope), and whether "bkz" carries over unchanged
+  * NAMESPACE!: layers are named `bkz.strict.X`, with X's effects, if any, in a sister namespace, `bkz.world.X`. Whether the two are separate, or even separable, is left undefined
+    * NAMES?: whether `bkz.*`, `bkz.strict.*` and `bkz.world.*` are the best-fitting names; to be revisited once the rest is more settled (the owner's note)
+    * REFERENCE+ <- NAMESPACE REQUESTS: what `bkz.world.X` holds is X's reference interpreter: it performs X's requests for real (the term is the owner's suggestion)
+      * ROOM!: the policy leaves room for other interpreters: users write their own for their own purposes, and maintainers may ship more than one
+      * COMPOSED <- REFERENCE ROOT: X's reference interpreter can be built from those of the lower layers whose requests X passes on, since performing X's requests includes performing theirs. A possibility that follows, and no rule: an interpreter may answer them any other way
+    * STRICT_ONLY! <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; roots and tests are outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
+    * SPELLING?: how each host spells the two namespaces (a Rust crate or module path, a Lean namespace, an npm scope), and whether "bkz" carries over unchanged. Accepted by the owner as open; it needs an answer per host and stays open for some while
+    * WORLD_WHERE_TYPED?: whether a world namespace adds more benefit than cost in a host where an effect already shows in the type (Lean's `IO`); to be revisited
   * NESTING!: layers nest; "sub-layer" and "super-layer" are outside the ontology, and "below" is an edge's direction
   * CASES+: how the policy is tested -- ontology: case, change event
     * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
