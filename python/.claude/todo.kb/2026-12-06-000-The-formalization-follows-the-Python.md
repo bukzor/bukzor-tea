@@ -369,6 +369,24 @@ writer except where said. A formalizer reads it with this list.
       Owed: the Lean's `Run` step and the account's RUN item 4 (a machine of
       `K` kept only for `u` held at every turn); the TypeScript's run, and
       `HeldAgainWithinAnEvent`, to be checked by the new trace.
+- [ ] Since unit 063: dense sources in two layers (the account's
+      ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD, KINDS_DIFFER; and PUMP's
+      "a drain need not end" and U_FAILED, each now a sentence of the
+      spec). A source is the stream of all its events; a host may leave out
+      any event no subscription held at its turn could tell, and no other.
+      A subscription states the sources it samples (`samples`: `Sampled`
+      its source, `InPlace` its subscription's, any other none), and the
+      host refuses, as each output is performed, one that names a class it
+      has read and does not sample it: `Each(Time)`, `Each(object)`. Core
+      change: `samples` alone (machine, sampling, par), and `Hold`'s
+      docstring. No trace changed. Owed: the Lean, spec item 7 ("the fast
+      layer gives what the definition gives"), from `T:sampled_thins` and
+      NOOP, closing `LAYERS_PROVEN_EQUAL`
+      (`python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md`,
+      whose "the Python owes it a statement" is now met); the account's
+      DENSE and ONE_LAYER read as taken; the TypeScript's subscription
+      gains `samples` and its host the refusal, with a pump of three
+      functions of its host's.
 
 ## Ideas
 

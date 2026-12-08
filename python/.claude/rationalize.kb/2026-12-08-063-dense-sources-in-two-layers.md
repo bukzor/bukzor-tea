@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -99,8 +99,62 @@ sections other than "Acceptance criteria"; `spec/**`.
 
 ## Steps
 
+Read at `7876410` (python plan: 065 received).
+
+- [x] The refusal: tests first (red), then `Subscription.samples` and the
+      host's check.
+- [x] The two tests that held `Each(Time)` on a reading host, mended.
+- [x] The spec; `python/README.md`, the criteria, the claim, the todo item.
+
 ## Decisions
+
+- How a subscription can tell: it states `samples`, the sources whose
+  events it would give the same of if given only the latest before each
+  other event. Default none, so an author's own is refused unless it says
+  so (loud, not silent). `InPlace` delegates. Not "counts" (its
+  complement): `Each` then needs no override.
+- Which sources are dense: each class the host has read. It reads before
+  `Started`, so before the first output is performed.
+- Where: each output's subscriptions, through a third function of the
+  pump's, `refuse_unserved`. Not at `Hold`: `Each(Time)` beside
+  `Sampled(Time, at=Poke)` changes no source held, so no `Hold` comes.
+- `Each(object)` is refused on such a host: it is given every event, the
+  dense source's too, which is what the definition gives and no host can.
+  EACH_UNPLACED untouched.
 
 ## Open Questions
 
+- A class first read late is dense only then: refused at the next output.
+
 ## Final report
+
+Checks: basedpyright 0, ruff clean, format clean, 145 passed (was 139),
+layering unchanged. Traces regenerate unchanged; the wire is unchanged.
+No example relied on `Each` of a dense source; two host tests did
+(`hosting_test` reader-raises, `pump_test` reading-before-every-event),
+now witnessed by a monitor of the run.
+
+`tea/core/`: `Subscription.samples` (default `()`), `Sampled.samples =
+(source,)`, `InPlace.samples` delegating: 19 lines. And `Hold`'s
+docstring ("and no others" gone).
+
+The host gained `dense`, filled by `read`, and `refuse_unserved`; the
+pump a third host function, called before `Changes` per output.
+
+Spec, old / new:
+- Dense sources: "Its host gives some ... An `Each` of a dense source
+  gives the program each reading its host gives" / the stream of all
+  events is the definition; a host may leave out what no subscription held
+  at its turn could tell, and no other; reading is one use; `Each(Time)`
+  refused.
+- `Hold`: "and no others" / "the others may stop, as no subscription held
+  could tell".
+- Host: "drops nothing at arrival, as the pump judges each event at its
+  turn" / "... as what it may leave out is judged at an event's turn".
+- "Its modules are of one kind" / the count derived: one kind, one
+  property, which `Read` alone needs.
+- New: `samples`; the refusal paragraph; `Each(object)` refused; rule 2
+  "a drain need not end"; U_FAILED; owed item 7, the Lean's statement.
+
+Owed: `the-fast-layer-is-proven-equal.md` (outside scope) still says the
+Python owes a statement; it is spec item 7.

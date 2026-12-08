@@ -121,6 +121,9 @@ A program that samples a dense source, as the canvas samples `tea.Time`, is
 given a reading only if the world reads that source: add a sync module of
 `Read` that returns its present reading, `+ SyncPerformer(Read, read)`.
 Without one the host passes the checker and the program is given no sample.
+With one, the host leaves out every other event of the source, and refuses,
+as it is held, a subscription that would be given every one, `Each(tea.Time)`
+or `Each(object)`: a subscription samples only what its `samples` names.
 
 Events reach it by `host.give(*events)`: the world's, given by whoever owns the
 host, and each module's, through the `give` it is handed with its cause. A test

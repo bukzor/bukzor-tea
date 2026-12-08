@@ -86,8 +86,9 @@ What `python/` must do. Code that none of these needs is deleted
    a host that leaves a cause unperformed where its types can see it, a
    `Performer` refuses it always, as it is caused, naming the cause, and a performer of a class that
    is not a class of events is refused as it is made. The host reads each dense source
-   before every event, by the world's sync performers of `Read`, and drains
-   the pump whenever it is given an event.
+   before every event, by the world's sync performers of `Read`, refuses as
+   it is held a subscription that names such a source and does not sample
+   it, and drains the pump whenever it is given an event.
 5. Monitor any machine under a name, where machines are composed; write its
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
