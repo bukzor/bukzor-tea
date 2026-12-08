@@ -21,4 +21,4 @@ The owner's goals are claims of the repository's ledger,
 `/docs/dev/claims.kb/generalized-mvc.md`, and are cited from here by
 label, never restated: `MVC_GEN`, `TEA_ALT`, `FORMAL`, `PORTABLE`,
 `SPECCED`, `PYTHON_REFERENCE`, `HOST_GENERIC`, `CARES`, `LEVEL_DROPPED`,
-`PAIR_AND_PARALLEL`, `VIEWS_PLACED`.
+`PAIR_AND_PARALLEL`.

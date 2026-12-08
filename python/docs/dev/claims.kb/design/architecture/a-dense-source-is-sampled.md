@@ -14,7 +14,9 @@ A source is the stream of all its events. A dense source is one whose
 events come faster than user code should be called. A program reads one
 with `tea.Sampled(Source, at=...)`, and is given a `tea.Sample` of its
 latest reading at each event of `at`. Time is one such source among
-others, and the machine, the loop and the pump name no sampling.
+others: the loop and the pump name neither it nor `Sampled`. A
+subscription says only which sources it samples
+(`Subscription.samples`, none by default).
 
 > [!@bukzor] a6eaef15 line 855: "everything on a computure is inherently
 > discretized, but their moments are much too dense for us to process as

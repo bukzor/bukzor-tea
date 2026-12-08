@@ -6,7 +6,6 @@ why:
   - ../principles/the-prior-art-is-honored.md
   - ../owner-goals/formal.md
   - a-cause-only-causes.md
-  - ../owner-goals/views-placed.md
   - ../principles/a-rule-is-removed-by-a-change-of-presentation.md
 ---
 
