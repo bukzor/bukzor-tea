@@ -117,8 +117,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       behind a renaming of places, and indexes state it more simply
       (ROW_IS_TREE). Nothing is ported until it lands.
 - [ ] [`Tea/` follows the Python][w9t], by the kernel session, as a plan of
-      its own in three stages: what does not turn on places, now; the pair
-      and the row, once the Python has them; then the traces replayed.
+      its own in three stages: what does not turn on places; the pair and
+      the row, once the Python has them; then the traces replayed. Stage 1
+      is done, 2026-12-08: the library of 2026-12-04 is removed and `Tea/`
+      written anew, with EQUIV, RUN_CONGR, FILTER, THINNING and RUN_TERM of
+      the account proved in the build.
 - [ ] The TypeScript binding and its page, from the commit at which the
       Python's session has landed PAIR_AND_PARALLEL and made its choices on
       the account's NOT_SIMPLE, UNDETERMINED and WITNESS.

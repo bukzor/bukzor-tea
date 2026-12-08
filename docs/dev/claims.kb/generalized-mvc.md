@@ -96,6 +96,16 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
       rest are sorted in the bridge plan's unit 020. Where this ledger
       and that account both state a law, the account is current until the
       pass.
+    - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
+      library of 2026-12-04 is removed, and `Tea/` is written anew from that
+      account, in three stages (the bridge plan's unit 023). Stage 1, what
+      does not turn on places, is in the build since 2026-12-08: a
+      program's equivalence, the run's congruence, that a run gives
+      nothing at an event of no source held, thinning for a `Sampled` in no
+      place, and the run as a term of the kernel. Each is a sentence with
+      its theorem's name in `/docs/dev/mealy-kernel/docs/tea.md`. Nothing
+      of the account was found false. -- certified(cd docs/dev/mealy-kernel
+      && lake build && lake test), rerun by the coordinator on 2026-12-08.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and
