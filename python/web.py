@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import IO, NewType
 from urllib.request import urlopen
 
-from tea.machine import Give
+from tea.core.machine import Give
 
 Url = NewType("Url", str)
 

@@ -3,8 +3,8 @@ import book
 import counter
 import web
 from tea import tea
-from tea.host import Performer
-from tea.testing import run
+from tea.host.hosting import Performer
+from tea.host.testing import run
 from traces import ASKER_PERFORMER
 
 TEXT = "Public Opinion, by Walter Lippmann."

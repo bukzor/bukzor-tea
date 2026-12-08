@@ -6,9 +6,9 @@ from typing import Literal, Never, override
 
 import counter
 from tea import tea
-from tea.host import NOBODY, Host
-from tea.run import Running
-from tea.testing import World, run
+from tea.core.run import Running
+from tea.host.hosting import NOBODY, Host
+from tea.host.testing import World, run
 
 type Counted = tuple[counter.Button, int, counter.Button]
 type Two = tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Counted]]

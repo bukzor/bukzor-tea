@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, override
 
+from ..host.hosting import Performer
 from .clock import Instant, Time
-from .host import Performer
 from .machine import Each, Give, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 from .started import Started

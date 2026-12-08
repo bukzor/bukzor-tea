@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 
-from .machine import Machine, Next
+from ..core.machine import Machine, Next
 from .monitor import Began, Held, Record, Showed, Updated
 from .wire import Vocabulary, decode, encode, is_mapping, same
 

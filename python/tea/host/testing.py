@@ -7,14 +7,14 @@ subscription's mealy machine gives.
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from .changes import Hold, Show
-from .clock import Instant, Time
-from .fixtures import DOUBLER, Double
-from .host import NOBODY, Host, Performer, Performs, Read, SyncPerformer
-from .loop import Output, step
-from .machine import Event, Give, Machine, Mealy, Source, Subscription
-from .monitor import Monitor, Record, Updated, monitoring
-from .run import Run, Running
+from ..core.changes import Hold, Show
+from ..core.clock import Instant, Time
+from ..core.fixtures import DOUBLER, Double
+from ..core.loop import Output, step
+from ..core.machine import Event, Give, Machine, Mealy, Source, Subscription
+from ..core.run import Run, Running
+from ..record.monitor import Monitor, Record, Updated, monitoring
+from .hosting import NOBODY, Host, Performer, Performs, Read, SyncPerformer
 
 
 @dataclass

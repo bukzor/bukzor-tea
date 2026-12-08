@@ -1,4 +1,4 @@
-from .fixtures import Counter
+from ..core.fixtures import Counter
 from .monitor import Monitor, Record, monitoring
 
 

@@ -12,8 +12,8 @@ refused, and nothing else.
 
 from dataclasses import dataclass
 
-from tea.changes import Hold
-from tea.fixtures import (
+from tea.core.changes import Hold
+from tea.core.fixtures import (
     DOUBLER,
     Counter,
     Double,
@@ -22,12 +22,12 @@ from tea.fixtures import (
     Poke,
     Witness,
 )
-from tea.host import NOBODY, Host, Performer, Read, SyncPerformer
-from tea.host_test import CausesAtTheStart, Seen
-from tea.machine import Give
-from tea.par import MachinePair, MachineParallel
-from tea.run import Running
-from tea.testing import World, run
+from tea.core.machine import Give
+from tea.core.par import MachinePair, MachineParallel
+from tea.core.run import Running
+from tea.host.hosting import NOBODY, Host, Performer, Read, SyncPerformer
+from tea.host.hosting_test import CausesAtTheStart, Seen
+from tea.host.testing import World, run
 
 
 @dataclass

@@ -6,10 +6,10 @@ from collections import deque
 from collections.abc import Callable
 from typing import Never, final
 
-from .changes import Changes, Hold, Show
-from .loop import Output
-from .machine import Event, Machine, is_value
-from .run import Run
+from ..core.changes import Changes, Hold, Show
+from ..core.loop import Output
+from ..core.machine import Event, Machine, is_value
+from ..core.run import Run
 
 
 class Failed(Exception):

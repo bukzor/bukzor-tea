@@ -11,13 +11,13 @@ from dataclasses import dataclass
 from itertools import chain
 from typing import Never, Protocol, final
 
-from .changes import Hold, Show
-from .loop import Output
-from .machine import Event, Give, Machine, Placed, refuse_unless_class_of_events
-from .par import Anywhere
+from ..core.changes import Hold, Show
+from ..core.loop import Output
+from ..core.machine import Event, Give, Machine, Placed, refuse_unless_class_of_events
+from ..core.par import Anywhere
+from ..core.run import Run
+from ..core.started import Started
 from .pump import Pump
-from .run import Run
-from .started import Started
 
 type Performing = Callable[[object, Give], bool]
 """A module performs what is of its class, in any place, and nothing else: and

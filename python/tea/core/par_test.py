@@ -8,6 +8,7 @@ from typing import Literal, Never, assert_type
 
 import pytest
 
+from ..host.testing import gives
 from .clock import Time
 from .fixtures import (
     Counter,
@@ -30,7 +31,6 @@ from .par import InPlace, MachinePair, MachineParallel
 from .run import begin
 from .sampling import Sample, Sampled
 from .started import Started
-from .testing import gives
 
 type Part = Machine[object, object, object, object]
 type RowOutput = Output[
@@ -307,7 +307,7 @@ class DescribeWhatTheCheckerRefusesOfARow:
         refused = shutil.copy(REFUSED, tmp_path)
         checked = subprocess.run(
             ("basedpyright", refused),
-            cwd=REFUSED.parent.parent,
+            cwd=REFUSED.parents[2],
             capture_output=True,
             text=True,
             check=False,

@@ -3,10 +3,10 @@ from typing import Protocol
 
 import pytest
 
+from ..host.testing import gives
 from .changes import Show
 from .fixtures import Poke, Tick
 from .machine import Each, Placed
-from .testing import gives
 
 
 class Numbered(Protocol):

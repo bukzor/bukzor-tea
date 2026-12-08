@@ -6,9 +6,9 @@ call below refused, and nothing else. A row's cause that no module performs is
 the host's to refuse: `test_host_refused.py`.
 """
 
-from tea.fixtures import Counter, FirstDoubled, Poke, Tick, Witness
-from tea.machine import Placed
-from tea.par import MachinePair, MachineParallel
+from tea.core.fixtures import Counter, FirstDoubled, Poke, Tick, Witness
+from tea.core.machine import Placed
+from tea.core.par import MachinePair, MachineParallel
 
 PAIR = MachinePair(Counter(by=1), FirstDoubled(ns=(1,)))
 THREE = MachineParallel(Counter(by=1), FirstDoubled(ns=(1,)), Witness())

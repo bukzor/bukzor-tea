@@ -8,9 +8,9 @@ from typing import override
 
 import pytest
 
-from .changes import Hold
-from .clock import Instant, Time
-from .fixtures import (
+from ..core.changes import Hold
+from ..core.clock import Instant, Time
+from ..core.fixtures import (
     DOUBLER,
     Counter,
     Double,
@@ -21,12 +21,12 @@ from .fixtures import (
     doubles,
     time,
 )
-from .host import NOBODY, Host, Performer, Read, SyncPerformer
-from .machine import Each, Give, Machine, Next, Placed, Subscription
-from .par import MachinePair
-from .run import Running
-from .sampling import Sample, Sampled
-from .started import Started
+from ..core.machine import Each, Give, Machine, Next, Placed, Subscription
+from ..core.par import MachinePair
+from ..core.run import Running
+from ..core.sampling import Sample, Sampled
+from ..core.started import Started
+from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .testing import World, run
 
 REFUSED = Path(__file__).with_name("test_host_refused.py")
@@ -194,7 +194,7 @@ class DescribeHost:
         refused = shutil.copy(REFUSED, tmp_path)
         checked = subprocess.run(
             ("basedpyright", refused),
-            cwd=REFUSED.parent.parent,
+            cwd=REFUSED.parents[2],
             capture_output=True,
             text=True,
             check=False,

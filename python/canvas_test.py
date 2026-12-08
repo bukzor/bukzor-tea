@@ -4,11 +4,11 @@ from typing import Never, override
 
 import canvas
 from tea import browser, tea
-from tea.host import NOBODY, Host
-from tea.monitor import Showed
-from tea.run import Running
-from tea.testing import World, records, run
-from tea.trace import Divergence, replay
+from tea.core.run import Running
+from tea.host.hosting import NOBODY, Host
+from tea.host.testing import World, records, run
+from tea.record.monitor import Showed
+from tea.record.trace import Divergence, replay
 from traces import RUN_PAUSE_STEP, key
 
 RUN_THEN_STEP: Sequence[canvas.Message] = (

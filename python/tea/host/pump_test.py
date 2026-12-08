@@ -5,9 +5,9 @@ from typing import override
 
 import pytest
 
-from .changes import Hold, Show
-from .clock import Time
-from .fixtures import (
+from ..core.changes import Hold, Show
+from ..core.clock import Time
+from ..core.fixtures import (
     DOUBLER,
     Counter,
     Double,
@@ -17,13 +17,13 @@ from .fixtures import (
     Tick,
     time,
 )
-from .host import NOBODY, Host, Performer, Read, SyncPerformer
-from .machine import Each, Give, Machine, Next, Subscription
-from .monitor import Monitor, Record, Updated, monitoring
+from ..core.machine import Each, Give, Machine, Next, Subscription
+from ..core.run import Running
+from ..core.sampling import Sample, Sampled
+from ..core.started import Started
+from ..record.monitor import Monitor, Record, Updated, monitoring
+from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .pump import Failed
-from .run import Running
-from .sampling import Sample, Sampled
-from .started import Started
 from .testing import World, given, run
 
 type DoublingMessage = Sample[Time, Tick] | Poke | Doubled

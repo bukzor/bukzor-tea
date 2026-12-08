@@ -14,14 +14,15 @@ import book
 import canvas
 import counter
 import web
-from tea import browser, fixtures, loop, par, tea
-from tea.host import NOBODY, Performer, Performs
-from tea.machine import Give, Machine
-from tea.monitor import Monitor, Record, monitoring
-from tea.run import Running
-from tea.testing import Script, play
-from tea.trace import Divergence, as_json, replay
-from tea.wire import Vocabulary, vocabulary
+from tea import browser, tea
+from tea.core import fixtures, loop, par
+from tea.core.machine import Give, Machine
+from tea.core.run import Running
+from tea.host.hosting import NOBODY, Performer, Performs
+from tea.host.testing import Script, play
+from tea.record.monitor import Monitor, Record, monitoring
+from tea.record.trace import Divergence, as_json, replay
+from tea.record.wire import Vocabulary, vocabulary
 
 SPEC = Path(__file__).parent.parent / "spec"
 
