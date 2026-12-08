@@ -26,8 +26,10 @@ view is refused at run time, in every run, traced or not.
 - **Whole numbers in every run.** `python-rationalize` takes the one
   equality. `tea/core` grows by 76 lines, since the encoding moves into it
   from `tea/record`; replaying all the traces takes 6.1 ms where it took 2.3;
-  no trace changes. A program keeps time in milliseconds and zoom in steps,
-  and makes floats of them where it draws, as the canvas does today.
+  no trace changes. A program keeps time in whole milliseconds and zoom in
+  steps, as the canvas does today: its view hands the shader
+  `time: Duration`, whole ms (`python/canvas.py`). The host makes floats
+  of them where it draws.
 - **A program may carry a fraction.** `==` stays, with the two faults above,
   and a program that carries a fraction can be neither traced nor replayed.
 
