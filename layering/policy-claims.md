@@ -1,0 +1,60 @@
+# The layering policy, as claims
+
+> [!DRAFT] agent-authored 2026-12-08 by the session `python-layering`, in the
+> notation of `Skill(llm-claims)`. A trailing `!` records the owner's ruling,
+> sensatim; `+` is the agent's choice, in force unless vetoed; `?` is open
+> (`?+` and `?!` while the agent or the owner works from an answer); a bare
+> claim follows from what its `<-` names. [The prose][policy] is older: where
+> the two differ, this file is the newer, and the prose is folded into it when
+> the pass closes.
+
+The owner rules by editing a sigil in place, or in chat by label.
+
+* LAYERING+: a layering policy apart from any language -- ontology: layer, edge, role, representation, capability, root, facade, request
+  * GOAL!: layers are type universes with restricted access to one another's types, such that reasoning per universe is simplified and a ball of hair can't form, by construction ([the brief][brief], Context)
+  * FRICTION!: a rule's friction must buy more than it costs; the test is "what goes wrong under a lower-friction policy?"
+  * NEUTRAL!: the policy is a spec apart from any language, lowered to Rust, Lean 4, TypeScript, Python and more
+  * LISTED!: a consequence is listed where its derivation takes work a reader is unlikely to do readily
+  * ACYCLIC <- GOAL: edges ("may name") between layers form no cycle. Two layers that name each other can't be reasoned about one at a time
+    * KNOT <- ACYCLIC: a higher layer may define recursion among lower layers' types as members (`X = Sequence[X] | B.a | B.c`). A lower type needs a parameter only where it must itself contain the recursion, since it can't name the higher type
+    * MERGE <- ACYCLIC: types that must name each other sit in one layer
+    * SIZE+ <- MERGE: the policy puts no pressure on a layer's size or a graph's density; one fat layer and a flat dense graph are both legal, and [the scorer][scorer] is what weighs them
+    * SKIP?! <- FRICTION: every transitive relation is explicit, with no edge skipping a layer, since softening later is easy and hardening is hard. A lowering with a change event, counting what the change touches under each policy, would close it
+  * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
+    * ONLY_LAYERS <- PRELUDE: a layer names only layers
+  * EDGE_PLACE+: each edge has exactly one place in the upper layer, which alone names the lower layer and says what the lower layer's values mean here (from the owner's image, "a gesture at")
+    * HIDING? <- FRICTION: how much that place hides of the lower layer's types, and where an alias is wanted; held open by the owner, to be decided on evidence
+    * INTERPRET?+ <- HIDING: it hides a lower type exactly where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes through). [Kids' finance][finance] supports it; a lowering with a change event would test it
+  * GRADES <- ACYCLIC: what a layer may do with a value follows from how it holds it: carry an unbounded type parameter; a protocol's operations on a bounded one; public operations on an opaque type from below; full inspection of its own closed sum. Inspecting a higher layer's value by its class is the breach, since that names the class
+  * ROLE_PER_INVARIANT+: one role per invariant relied on (a parent is three roles at school: may collect, may be called, may see records)
+  * REQUESTS!: a layer performs no effect; it emits values of a request type it declares, and the layer above interprets them, purely or as requests of its own
+    * ROOT <- REQUESTS ACYCLIC: every layer is the root of the tree below it; only a layer no other names does real effects
+    * TEST_ROOT <- REQUESTS: a test is a root that answers requests purely, so each layer's tests run without the layers above
+    * NO_EXCEPTION?+ <- REQUESTS: no exception to ACYCLIC needs declaring. Both cases had none; a debugger, or a middlebox that reads several layers, is the untested counterexample
+  * NESTING!: layers nest; "sub-layer" and "super-layer" are outside the ontology, and "below" is an edge's direction
+  * CASES+: how the policy is tested -- ontology: case, change event
+    * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
+    * CHANGE_EVENT+ <- FRICTION: each case gains a change event (the family moves to a country with other coins; pickup moves from a list to an app), since a static case prices strictness's cost and never its benefit
+    * THIRD+ <- TWO: a third case, nested address translation, is taken up only if the two cases with change events leave SKIP or HIDING undecided
+  * PYTHON+ <- NEUTRAL: the lowering into Python -- ontology: distribution, module, submodule, namespace, stub
+    * DIST+ <- GOAL: a layer is a distribution (the `pip install` sense), Python's only boundary where an undeclared import fails with no checker run. It follows from GOAL if "by construction" excludes a lint; that reading is the owner's
+      * DEPS <- DIST: a layer's declared dependencies are its edges, and installing one layer alone makes an undeclared import fail
+      * EDGE_SUBMODULE <- EDGE_PLACE DIST: an edge's place is a submodule named for the lower layer, so `ls` shows the wiring
+      * NEST_LOWER+ <- DIST NESTING: a nested layer is a distribution under its parent's namespace, and a lint holds that only the parent depends on it, since distributions don't nest
+    * STDLIB! <- REQUESTS: tentatively, effectful standard-library parts are layers named `stdlib.*`, which conforming layers must use
+      * POOL! <- STDLIB: one distribution holding every adapter is rejected: amending one module's details would pass through it
+      * PAIR <- POOL ROOT DEPS: each effectful `stdlib.*` module is a pair of distributions, its requests and its world adapter, and only roots depend on the adapter
+      * SINGLETON <- PAIR: a `stdlib.*` module with no requests is one distribution with no adapter
+      * PURE_EACH+ <- POOL: each pure standard-library module is its own distribution; the prelude holds only what every layer wants (`typing`, `dataclasses`, `enum`, `collections.abc`)
+      * NO_STDLIB <- ONLY_LAYERS STDLIB: no layer imports a standard-library module directly; a check needs no allowlist, only `sys.stdlib_module_names`
+    * BUILTINS_CAN: the effectful builtins can be withheld per distribution for the type checker, per module at run time, and both from one definition -- certified([`python-builtins.d/check.sh`][check], Python 3.13.14, basedpyright 1.40.2)
+      * BUILTINS+ <- BUILTINS_CAN ONLY_LAYERS: a layer's `__builtins__.pyi` star-imports the prelude's replacements, so calling an effectful builtin is a type error in that layer alone; a check holds that each layer has that one stub
+      * BUILTINS_RUNTIME+ <- BUILTINS_CAN: nothing withholds builtins at run time for now; under a strict checker the hook catches only what the checker never saw, and it can be added later without changing a layer
+  * LEAN!: the second language for lowering is Lean 4
+  * BLIND_CUT?: when this session cuts the frozen `python/tea` (`e6049de`) blind, and against which state of the policy. `python-rationalize` has landed its own cut from [the prose][policy] as it stood on 2026-12-08, before DIST and STDLIB were said and while REQUESTS was a candidate; the coordinator compares the two
+
+[policy]: policy.md
+[brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
+[scorer]: ../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md
+[finance]: kids-finance.md
+[check]: python-builtins.d/check.sh

@@ -1,0 +1,10 @@
+{
+  "typeCheckingMode": "all",
+  "reportUnusedCallResult": "none",
+  "include": ["packages"],
+  "executionEnvironments": [
+    { "root": "packages/layer-stdlib-time/src" },
+    { "root": "packages/layer-stdlib-world-time/src" },
+    { "root": "packages/layer-app/src" }
+  ]
+}

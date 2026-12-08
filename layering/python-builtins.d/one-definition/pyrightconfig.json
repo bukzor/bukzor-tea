@@ -1,0 +1,1 @@
+{"typeCheckingMode":"all","executionEnvironments":[{"root":"src/purelayer","extraPaths":["src"]},{"root":"src/rootlayer","extraPaths":["src"]}],"include":["src/purelayer","src/rootlayer"]}

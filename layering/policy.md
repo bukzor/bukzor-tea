@@ -6,6 +6,10 @@
 > rulings that shape it are quoted in [the brief][brief]: friction must buy
 > more than it costs, and the policy is a spec lowered to each language. To be
 > worked against the [case studies][cases].
+>
+> Newer than this prose, and governing where the two differ: [the policy as
+> claims][claims], which marks each line as the owner's, the agent's, open or
+> derived.
 
 ## Applying it now
 
@@ -168,5 +172,6 @@ language for lowering is Lean 4.
 
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [cases]: case-studies.md
+[claims]: policy-claims.md
 [home]: school-and-home.md
 [finance]: kids-finance.md
