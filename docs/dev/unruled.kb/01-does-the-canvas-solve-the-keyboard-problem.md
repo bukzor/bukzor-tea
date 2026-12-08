@@ -56,6 +56,17 @@ checkbox.
 > of the library seems good." Then they asked the aide whether it agrees,
 > about the code. Evidence, not yet the verdict.
 
+> [!@bukzor] 2026-12-08, asked whether a program written this way solves what
+> `keys.ts` leaves undone: "yes". Asked whether their milestone 0.4 (no
+> generic app abstraction until a third use; the plain loop first) stands
+> against it: "yes but i overrode it, my fault, my prerogative". Asked whether
+> a key-down should carry what `KeyInput` picks: "meh, don't care much.
+> does't matter for now. It'sw Good Enough if it *can* carry repeat/altgr".
+
+So a key-down stays `key` alone. It can carry more: `repeat` and the
+modifiers are fields added to `KeyDown`, and AltGr is the browser host's
+`isChord`, which today takes Ctrl+Alt for a chord.
+
 [keys]: ../../../../my-own-shadertoy/apps/bukzor-shadertoy/src/pages/canvas/keys.ts
 [canvas]: ../../../spec/canvas/README.md
 [canvaspy]: ../../../python/canvas.py

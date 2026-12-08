@@ -59,5 +59,18 @@ fails.
 > integers." Then they asked what "carry" denotes, and what the problem is
 > if they say yes. Not yet the ruling.
 
+> [!@bukzor] 2026-12-08, on a float: "may carry a float? yes. is it wise? no.
+> for reproducibility, comparability, recommend rounding to a precision lower
+> than the actual support." On a ratio: "may carry a ratio? obviously yes.
+> this was in fact never in question. no there's no "MUST reduce" policy --
+> unreduced ratios arrived via the same path are well comparable, should carry
+> the same un-reduction".
+
+So this file asked the wrong question: by "fraction" it meant a float. A
+ratio of whole numbers, a dataclass of two `int`s, is a value the wire
+writes today. A float may be carried, so the one equality as probe 064
+built it, which refuses a float in every run, is ruled out; an equality
+that admits one, as the TypeScript core's does, is not.
+
 [spec]: ../../../spec/README.md
 [probe]: ../../../python/.claude/rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md

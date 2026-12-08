@@ -79,12 +79,23 @@ below; scratch in `/trash/bridge-026/`.
 - [x] Checked 02 against the tree: probe 064's hard cases rerun on a clean
       export of `c3f854b` (`/trash/bridge-026/head/`). Both silent faults
       stand; the two class-on-wire cases fail, as `3cab9bb` mended them.
-- [~] 01: the owner's first look at the page, then their verdict.
-- [ ] 02: the owner's ruling, after the case against.
+- [x] 01: the owner looked at the page first, then ruled, with the case
+      against before them (their milestone 0.4 among it): "yes".
+- [x] 02: ruled. A ratio was never in question; a float may be carried, so
+      probe 064's equality, which refuses one, is out.
+- [x] 03, new, for the ledger's LEVEL_OUTPUT_NAME: ruled, level and edge go.
 
 ## Decisions
 
+- 02's case against, as the aide gave it: the file fused two choices. The
+  TypeScript core's `equal` tells `true` from `1` and admits `1.25`, so
+  righting `==` does not need floats refused.
+
 ## Open Questions
+
+- 02: does the 2026-12-04 ruling, whole numbers only in traces, still stand?
+  If so a run that carries a float cannot be traced, and rounding does not
+  change that: a rounded float is still a float, which the wire refuses.
 
 ## Final report
 
