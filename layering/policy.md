@@ -21,13 +21,14 @@ benefit is [a ledger of its own](benefits.md).
   named.
 - **Edge**: "may name", from one layer to another.
 - **Request**: a value a layer emits in place of performing an effect.
+- **Binding**: the layer that holds one non-strict system for strict code.
 - **Root**: what interprets a layer's requests; a layer no other names.
 - **Capability**: an authority in the domain (an entry on the pickup list, a
   phone number), passed as a value, never held by name.
 
 ## The claims
 
-* LAYERING+: a layering policy apart from any language -- ontology: layer, edge, role, representation, capability, root, facade, request
+* LAYERING+: a layering policy apart from any language -- ontology: layer, edge, role, representation, capability, root, facade, request, binding
   * GOAL!: layers are type universes with restricted access to one another's types, such that reasoning per universe is simplified and a ball of hair can't form, by construction ([the brief][brief], Context)
   * FRICTION!: a rule's friction must buy more than it costs; the test is "what goes wrong under a lower-friction policy?"
   * READS_TRUE!: every line of a layering reads true: a declared edge is one the layer's own code uses, and a name a facade gives out is that layer's to give. A rule that forces a false line is indicted by it (the owner, of a facade that would carry another layer's names: "'reads false' is an indictment against the design that I take seriously")
@@ -49,11 +50,15 @@ benefit is [a ledger of its own](benefits.md).
       * REIFY? <- CHEAP: how far a test layer or a test-support layer is reified: a named group within the tested layer's unit suffices under the policy; a unit of its own is the same idea taken all the way. Which to choose in the end is open
     * TEST_EDGE <- TEST_LAYER READS_TRUE: an edge that only a layer's tests use is the test layer's, declared apart from the layer's own (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
-    * ONLY_LAYERS <- PRELUDE: a layer names only layers
-  * STRICTIFY!: a non-strict system SHOULD get a single-purpose strict layer to hold it: the one place that names it and says what its values mean in strict terms. Between strict layers the declaration is the edge, and no layer keeps a module per edge
+    * ONLY_LAYERS <- PRELUDE: a layer names only layers; a binding names one thing more, the system it binds (BINDINGS)
+  * STRICTIFY!: a non-strict system SHOULD get a single-purpose layer to hold it, its binding: the one place that names it and says what its values mean in strict terms. Between strict layers the declaration is the edge, and no layer keeps a module per edge
+    * BINDINGS!: a binding lives in a namespace of its own, where the last part of its name is the system it binds, as the host imports it. It binds and does not make nice: it is that system's face to strict code, so the system's names are its to give (READS_TRUE), and no other layer's. Making nice is for a strict layer above it
+      * BINDINGS_NAME+ <- NAMESPACE: the namespace is `bkz.bindings.X`, a sibling of `bkz.strict` and `bkz.world`. A sibling claims no inheritance, where a subtree of `bkz.strict` would read as its rules and more; and the name is the longest of the three, so the most-used is the shortest
+      * MAY_NAME+ <- BINDINGS ONLY_LAYERS STRICT_ONLY: a binding may name its system and other bindings; a strict layer may name strict layers and bindings; the world side may name anything. A binding that named a strict layer could grow nice by leaning on it
+      * FEW!: modules under `bkz.bindings` and `bkz.world` are kept few; they are the code no checker fully holds, so each is one a person must read. CHEAP is for strict layers
     * STRICTIFY_MUST?! <- TENTATIVE CHEAP: tentatively that SHOULD is a MUST, in both parts below: a ban is easier to lift than to impose. Plenty of evidence would close it, such as the first ten strictifying layers written; the cheaper a layer, the less the ban costs
-      * STRICTIFY_ONLY?!: a layer that strictifies a non-strict system adds nothing to its semantics and changes nothing of them. Against it would be a strictifying layer that can't be written so; and no checker can tell the two apart, so this one is held by review
-      * STRICTIFY_ONE?!: a layer strictifies one thing. Against it would be a layer that honestly wants two; and "one thing" wants a definition (`os` and `os.path` are two modules and one thing)
+      * STRICTIFY_ONLY?!: a layer that strictifies a non-strict system adds nothing to its semantics and changes nothing of them. Against it would be a strictifying layer that can't be written so; and no checker can tell the two apart, so this one is held by review, of `bkz.bindings` alone
+      * STRICTIFY_ONE?! <- BINDINGS: a binding binds one thing, the system its name ends in (so `os` and `os.path` are one), and a system has one binding; the namespace has no way to say otherwise. Against it would be a binding that honestly wants two systems
   * HIDING? <- FRICTION: how much a layer hides of a lower layer's types, and where an alias is wanted; held open by the owner, to be decided on evidence
     * INTERPRET?+ <- HIDING: it hides a lower type exactly where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes through). [Kids' finance][finance] supports it; a lowering with a change event would test it
     * ALIAS?+ <- HIDING: an alias only where one type holds several roles on one side (a price, a payment and change are all amounts at the store). It serves a reader and a checker sees through it, so the scorer of what a reader must resolve is its evidence
@@ -67,7 +72,7 @@ benefit is [a ledger of its own](benefits.md).
     * TEST_ROOT <- REQUESTS TEST_LAYER: a test layer is a root that answers the tested layer's requests purely, so it is strict itself, and each layer's tests run without the layers above
     * NO_EXCEPTION?+ <- REQUESTS: no exception to ACYCLIC needs declaring. Both cases had none; a debugger, or a middlebox that reads several layers, is the untested counterexample
   * NAMESPACE!: layers are named `bkz.strict.X`, with X's effects, if any, in a sister namespace, `bkz.world.X`. Whether the two are separate, or even separable, is left undefined
-    * NAMES?: whether `bkz.*`, `bkz.strict.*` and `bkz.world.*` are the best-fitting names; to be revisited once the rest is more settled (the owner's note)
+    * NAMES?: whether `bkz.*`, `bkz.strict.*`, `bkz.bindings.*` and `bkz.world.*` are the best-fitting names; to be revisited once the rest is more settled (the owner's note)
     * REFERENCE+ <- NAMESPACE REQUESTS: what `bkz.world.X` holds is X's reference interpreter: it performs X's requests for real (the term is the owner's suggestion)
       * ROOM!: the policy leaves room for other interpreters: users write their own for their own purposes, and maintainers may ship more than one
       * COMPOSED <- REFERENCE ROOT: X's reference interpreter can be built from those of the lower layers whose requests X passes on, since performing X's requests includes performing theirs. A possibility that follows, and no rule: an interpreter may answer them any other way

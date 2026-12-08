@@ -15,8 +15,10 @@ The owner's ideals for any host's lowering ([!@bukzor] 2026-12-08, sensatim;
 All three can be met. Every result below is rerun by
 [`python-strict.d/check.sh`][check], on Python 3.13.14 and basedpyright 1.40.2
 (pyright 1.1.414). The fixtures are a strict layer `c` that declares only `a`,
-which declares the wrapper `bkz.strict.stdlib.time`; a second wrapper for
-`os`; and an unrestricted root.
+which declares the binding of `time`; a second binding, of `os`; and an
+unrestricted root. The fixtures call a binding a wrapper and name it
+`bkz.strict.stdlib.X`, where [the policy][policy] has `bkz.bindings.X`
+(BINDINGS_NAME); the mechanisms key on a prefix either way.
 
 | Violation in a strict layer | Run time, with the runtime package | basedpyright alone |
 | --- | --- | --- |

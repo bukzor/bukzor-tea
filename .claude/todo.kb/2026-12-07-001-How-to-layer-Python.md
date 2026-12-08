@@ -138,7 +138,7 @@ up):
   declares, reports an undeclared import with no new tool:
   `/layering/python-strict.d/configure.py`, findings in
   `/layering/python-strict.md`.
-- **Parked by the owner, unowned.** The Python `bkz.strict.stdlib`: a strict
+- **Parked by the owner, unowned.** The bindings of Python's standard library: a strict
   standard library, with a runtime package and a typing package, shown
   possible by probes.
 - **For the scorer.** The policy puts no pressure on a layer's size or a
