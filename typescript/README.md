@@ -7,30 +7,41 @@ only where the TypeScript differs, and why.
 
 ## Layout
 
-- `src/tea/core/`, `src/tea/record/`: the Python's `tea/core/` and
-  `tea/record/`, module for module, each with one facade named for it
-  (`core.ts`, `record.ts`). `src/tea/record/core.ts` is the record's one edge
-  to the core.
+- `src/tea/core/`, `src/tea/record/`, `src/tea/host/`: the Python's
+  `tea/core/`, `tea/record/` and `tea/host/`, module for module, each with one
+  facade named for it (`core.ts`, `record.ts`, `host.ts`).
+  `src/tea/record/core.ts` is the record's one edge to the core;
+  `src/tea/host/core.ts` and `src/tea/host/record.ts` are the host's.
+- `src/tea/host/browsing.ts`: the browser's world, of any program, with no
+  Python counterpart; `host.ts` exports it whole, `browsing`. A page hands its
+  host these modules: `keyDowns`, the source of `KeyDown`, which gives each
+  key-down not typed into an editable element and not pressed with Ctrl, Meta
+  or Alt, and prevents the default of a key the page says has a command;
+  `frames`, the source of `Frame`, one animation frame requested at a time
+  while it is held; `CLOCK`, a sync module of `Read`, `performance.now()` in
+  whole ms; and `drawing`, of `Show`.
 - `src/tea/tea.ts`: what a program is written with, `import * as tea from
   "./tea/tea.ts"`; `src/tea/browser.ts`: a browser host's events.
 - `src/ask.ts`, `src/canvas.ts`, `src/counter.ts`, `src/book.ts`, `src/web.ts`:
   the programs, and what the book causes.
 - `src/traces.ts`: the traces under `spec/*/traces/`, each with the program it
   records, its monitor's name and its vocabulary.
+- `page/`: the canvas in a browser, a host of its run with the browser's
+  world, and its headless check. [Its README][page] is for the author of
+  `my-own-shadertoy`.
 - Each module's test is beside it, `x.test.ts` for `x.ts`.
 
-Not here yet: `tea/host/`, the pump and the host, and so no way to write a
-trace; `layering.py`'s check of the imports. `page/` is the canvas page of
-2026-12-04, written against modules since removed; it is rewritten once the
-host is.
+Not here: `layering.py`'s check of the imports.
 
 ## Checks
 
 From `typescript/`:
 
     pnpm install
-    pnpm check   # tsc --noEmit, strict, over src/
-    pnpm test    # every test, among them the replay of each trace under spec/
+    pnpm check        # tsc --noEmit, strict, over src/ and page/
+    pnpm test         # every test, among them the replay of each trace under spec/
+    pnpm page         # serves the page and opens it (Chrome: WebGPU)
+    pnpm page:check   # drives the page in headless Chromium
 
 The traces are the Python's, read from `spec/` in the working tree and never
 written here. `pnpm test` replays each against this binding's run of its
@@ -41,8 +52,9 @@ that the traces are what it writes, and that replay catches a run that is wrong
 
 ## Where the TypeScript differs
 
-- **Names.** Functions and locals are camelCase (`asJson`, `fromJson`,
-  `knownAs`, `isValue`, `keymap`). A value class's fields keep the Python's
+- **Names.** Functions, methods and locals are camelCase (`asJson`,
+  `fromJson`, `knownAs`, `isValue`, `keymap`, `refuseIfFailed`,
+  `refuseUnserved`, `syncModules`). A value class's fields keep the Python's
   names (`full_text`, `step_ms`): the wire writes a field by its name, so a
   record of one binding reads in the other.
 - **Values.** A value is a primitive (not `undefined` or `NaN`), a readonly
@@ -75,6 +87,25 @@ that the traces are what it writes, and that replay catches a run that is wrong
 - **`monitoring(names, into, body)` takes a body**, and scopes its sink to that
   call, as a context variable scopes a `with`: a run is synchronous, and an
   `await` inside the body would escape it.
+- **A sum of modules is `Performers`**, and `p.plus(q)` is Python's `p + q`.
+  Python's `Performer` is both the one module and the sum, made past the
+  constructor by `__new__`, which TypeScript has no way to do; so `Performer`
+  and `SyncPerformer` are each one module, below `Performers`, and `NOBODY` is
+  a `Performers`.
+- **`run` and `play` take the program's performer always**, `NOBODY` if it
+  causes nothing: a default of `NOBODY` does not type as a performer of every
+  `Caused`.
+- **`Read` carries a private brand**, as a class with no fields would admit
+  any value, and a world with a reader would pass as a performer of `Hold` and
+  `Show`. It is erased at run time, so `equal` and `repr` never see it. The
+  programs' classes carry none, as above.
+- **`host.ts` exports `SyncPerformer` and `Read`**, which the Python's host
+  facade does not, though its README has a reader add a
+  `SyncPerformer(Read, read)`. Neither exports `Running`: a page imports it
+  from the core's facade.
+- **`Failed`'s first error is its `cause`**, Python's `__cause__`.
+- **The test world's `hold`, `show` and `read` are arrow properties**
+  (`src/tea/host/testing.ts`), so they can be handed unbound.
 - **Vocabularies.** `new Vocabulary({ Point })` names its classes in an
   object. `vocabulary(ask, tea)` reads every class a module exports, as
   TypeScript has no `is_dataclass`.
@@ -82,3 +113,4 @@ that the traces are what it writes, and that replay catches a run that is wrong
 [spec]: ../spec/README.md
 [python]: ../python/README.md
 [unruled]: ../docs/dev/unruled.kb/
+[page]: page/README.md
