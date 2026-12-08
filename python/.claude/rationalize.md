@@ -63,7 +63,7 @@ worth a unit.
 - [x] [070](rationalize.kb/2026-12-08-070-equal-tells-true-from-one.md): the
       run's equality tells `True` from `1` and admits a float, on the owner's
       ruling that a program may carry one.
-- [ ] [071](rationalize.kb/2026-12-08-071-a-parent-landed.md): `tea.Parent`
+- [x] [071](rationalize.kb/2026-12-08-071-a-parent-landed.md): `tea.Parent`
       landed as tentative, on the owner's word, with the canvas written by it.
 - [ ] [071](rationalize.kb/2026-12-08-071-a-parent-as-a-constructor.md): a
       parent as a constructor above the core, on the owner's two questions
@@ -658,6 +658,17 @@ items 'waiting for you'").
     the six traces is 1.25x slower. Kept, against the unit's question: its
     branches for a set and a dict, since a view may hold either and without
     them `{True}` and `{1}` are one.
+32. `tea.Parent` (`tea/core/parent.py`, 071 as landed): a tea machine that
+    holds a row behind messages of its own, by three functions of its
+    author's (`handed`, `own_subscriptions`, `view_of`); the canvas is
+    written with it, its places named `CLOCK` and `HELP`. Tentative, in the
+    owner's words: "i think add it, but mark it as tentative due to no
+    second use yet" (2026-12-08). They then withdrew that message for a
+    question, "seems like it should be representable as an outer Machine?
+    ... or have tea.parent as a higher-order constructor?"; the unit they
+    had started ran on and landed the class. It is an outer machine, by
+    `Machine`'s public interface alone. The constructor form is the second
+    071, which replaces this if it is plainly better. [!DRAFT] 2026-12-08.
 
 ## From the reconciled account, 2026-12-08
 
