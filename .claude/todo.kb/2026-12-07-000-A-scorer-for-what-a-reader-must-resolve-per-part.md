@@ -33,8 +33,8 @@ status: open
 >       git is checked without the package's `.venv` (unit 004), so its
 >       `names` may differ from the same tree read from its directory.
 > - [ ] The wiring term against a declared layering. The layering
->       session's claims, unruled (`layering/policy-claims.md`, governing the
->       prose, at 34368fa): DECLARED_ONCE, a layer's edges are written once,
+>       session's claims, unruled (`layering/policy.md`, the claims since
+>       2161cbe): DECLARED_ONCE, a layer's edges are written once,
 >       in its dependency list (DIST in `layering/python-claims.md`: a
 >       distribution's), and every enforcement reads that; EDGE_SUBMODULE
 >       keeps a submodule per edge. SIZE leaves a layer's size and a graph's
