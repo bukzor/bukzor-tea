@@ -48,7 +48,7 @@ worth a unit.
       account" and not yet briefed.)
 - [x] [067](rationalize.kb/2026-12-08-067-a-run-witnessed-landed.md): 062's
       form landed on the row: the spec's traces are of a monitor of the run.
-- [ ] [068](rationalize.kb/2026-12-08-068-cut-into-packages.md): `tea/` cut
+- [x] [068](rationalize.kb/2026-12-08-068-cut-into-packages.md): `tea/` cut
       into packages, each a layer, with a check that fails on an import
       against the layering. Before the commit the ports start from.
 
@@ -587,6 +587,20 @@ items 'waiting for you'").
     example, `spec/held-again/`, is the one trace that catches a
     subscription's machine not started again: the canvas cannot, since its
     only stateful subscription samples the time. [!DRAFT] 2026-12-08.
+27. `tea/` is three packages, each a layer with one facade: `tea/core`
+    (what the Lean formalizes and a binding ports), `tea/record` (what a
+    binding implements to be checked), `tea/host`; `tea/tea.py` above them
+    is what a program is written with. Each edge is a submodule of the
+    upper package named for the lower, and `layering.py`, among the checks,
+    fails on any other import (068). [!DRAFT] 2026-12-08, on the owner's
+    tentative suggestion of packages, by `/layering/policy.md` as it read.
+    Its choices: `clock` and `Started` are the core's and `browser.py` is
+    in no layer; the host names the core by an edge of its own beside the
+    record's, a skip declared, which the unit read as against the owner's
+    lean and this session reads as that lean ("require transitive relations
+    to be explicit"). What the policy did not answer for this tree is five
+    items in 068's record, held for the layering sprint until its own cut
+    of this tree exists.
 
 ## From the reconciled account, 2026-12-08
 

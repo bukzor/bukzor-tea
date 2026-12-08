@@ -24,5 +24,5 @@ frozen dataclass: immutable all through, hashable, compared by `==`.
 > strawman stood.
 
 `Command`, `Reply`, `Request` and `Response` folded into it. The pump asserts
-that each event it is given is a value, naming the event (`tea/machine.py`,
+that each event it is given is a value, naming the event (`tea/core/machine.py`,
 `is_value`).
