@@ -773,9 +773,13 @@ The Python tests these, and proves none:
    the machine of a subscription that names no class `D`'s events are of, or of
    `Sampled(D, at=X)` for any `X`, started at its first state just after the
    same event of both streams, or at their heads, gives the same messages at
-   `ys` as at `xs`; and `Each(D)`'s does not. It follows from 1, as `ys` thins
-   `xs` for `D` and every `X`, and from a machine's giving nothing and keeping
-   its state at an event of none of its sources; the Python tests each of
+   `ys` as at `xs`; and `Each(D)`'s does not. `ys` is no thinning of
+   `xs` where two events of `xs` have none of `D` between them: it repeats the
+   reading (`D1, A, B` is given as `D1, A, D1, B`). It is a thinning of `xs`
+   for `D` and every `X`, with readings repeated, each before any later one. So
+   it follows from 1; from `Sampled`'s machine keeping its state and giving
+   nothing at a reading equal to its latest; and from a machine's giving
+   nothing and keeping its state at an event of none of its sources; the Python tests each of
    those, not this.
 
 [python]: ../python/README.md
