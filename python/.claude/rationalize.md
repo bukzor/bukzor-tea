@@ -600,7 +600,7 @@ items 'waiting for you'").
     is what a program is written with. Each edge is a submodule of the
     upper package named for the lower, and `layering.py`, among the checks,
     fails on any other import (068). [!DRAFT] 2026-12-08, on the owner's
-    tentative suggestion of packages, by `/layering/policy.md` as it read.
+    tentative suggestion of packages, by `/layering/policy.md` as it read at `a4cca78`.
     Its choices: `clock` and `Started` are the core's and `browser.py` is
     in no layer; the host names the core by an edge of its own beside the
     record's, a skip declared, which the unit read as against the owner's
