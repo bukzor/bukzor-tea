@@ -54,6 +54,11 @@ sections below.
 
 ## Steps
 
+- [x] `row_update_at`, `row_update_other`
+- [x] `route`, `merge`, `pair_term`, `pair_congr`; `import Tea.RowLaws`
+- [~] `row_succ`, `row_one`
+- [ ] `row_congr`; axioms checked
+
 ## Decisions
 
 ## Open Questions

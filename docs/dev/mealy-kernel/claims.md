@@ -140,9 +140,13 @@ so a claim that goes stale here misleads its readers there.
   at its place and in no place (`run_placing`), is a congruence
   (`placing_congr`), does nothing where its machine does nothing
   (`placing_noop`), and in a place `Sampled` gives the same at a thinning
-  (`placing_sampled_thins`) (`Tea/PlacingLaws.lean`). Not built: the laws of the
-  row and of `MachinePair`, the programs under `/spec/`, the wire, and replay of
-  a trace (`tea-port.md`, stages 2 and 3). The library of 2026-12-04 was removed
-  (D-019); commit `6751a4c` holds it last -- certified(`lake build` and
-  `lake test`, Lean 4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`: each
-  theorem named at most `propext`, `Quot.sound`)
+  (`placing_sampled_thins`) (`Tea/PlacingLaws.lean`). In a row a message at `i`
+  steps part `i` alone (`row_update_at`, `row_update_other`), and `MachinePair`
+  is the kernel's `par` of its parts between two pure functions (`pair_term`),
+  so a part of a pair may be replaced by an equivalent one (`pair_congr`)
+  (`Tea/RowLaws.lean`). Not built: the row as a tree of pairs, the programs
+  under `/spec/`, the wire, and replay of a trace (`tea-port.md`, stages 2 and
+  3). The library of 2026-12-04 was removed (D-019); commit `6751a4c` holds it
+  last -- certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass,
+  no `sorry`; `#print axioms`: each theorem named at most `propext`,
+  `Quot.sound`)
