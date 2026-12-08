@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-08 by the kernel session, vetoable. The work
 > is the bridge plan's unit 023,
-> `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-023-tea-follows-the-python.md`;
+> `63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-023-tea-follows-the-python.md`;
 > this file is how the kernel session carries it out.
 
 The Python settled on 2026-12-07, and `/docs/dev/formalization.md` is the

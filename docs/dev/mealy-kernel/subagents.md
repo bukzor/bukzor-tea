@@ -13,23 +13,23 @@ coordinator's brief.
 
 - [x] [fix the random seed of the law tests](subagents.kb/2026-12-07-001-fixed-test-seed.md)
 - For bridge unit 015
-  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md`),
+  (`63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md`),
   in parallel:
   - [x] [prove the run's congruence in scratch Lean](subagents.kb/2026-12-07-002-run-congruence-proved.md)
   - [x] [test the run of a `Par` against its parts' runs](subagents.kb/2026-12-07-003-run-of-par-tested.md)
 - For bridge unit 016
-  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md`),
+  (`63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md`),
   in parallel:
   - [x] [prove the skipping lemma in scratch Lean](subagents.kb/2026-12-07-004-skipping-lemma-proved.md)
   - [x] [test three suspected faults](subagents.kb/2026-12-07-005-three-faults-tested.md)
 - For bridge unit 017
-  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md`):
+  (`63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md`):
   - [x] [sketch the place beside the event](subagents.kb/2026-12-07-006-place-beside-the-event-sketched.md)
 - For bridge unit 021
-  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md`):
+  (`63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md`):
   - [x] [sketch four ways to place an input a view names](subagents.kb/2026-12-07-007-view-inputs-placed-four-ways.md)
 - For bridge unit 022
-  (`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md`):
+  (`63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md`):
   - [x] [prove a row of machines is a pair of its first and the rest](subagents.kb/2026-12-08-008-row-of-machines-proved.md)
 
 ## Success criteria

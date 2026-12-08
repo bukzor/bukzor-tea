@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-07 by the kernel session, vetoable. An answer
 > to
-> `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md`.
+> `63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-016-does-thinning-hold-through-places.md`.
 > It follows `tea-run.md`.
 
 The general premise is true and its lemma is proved. Three sentences are not

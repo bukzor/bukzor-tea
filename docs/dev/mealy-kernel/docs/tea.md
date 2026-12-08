@@ -16,10 +16,12 @@ Python were rerun at `7876410`.
 
 - **Equality is Lean's.** The Lean has one equality, which tells apart
   everything that differs. The Python's run compares by `key`
-  (`/python/tea/core/machine.py`, since `8329ddb`), which does the same but for
-  holding a tuple and a list of equal items one sequence; the Lean has the list
-  alone. The account's premise FAITHFUL_EQ is not a hypothesis of any theorem
-  here: it is what it costs to read a theorem as a statement about the Python.
+  (`/python/tea/core/machine.py`, since `8329ddb`), which does the same of every
+  value the Lean has. Of values it has not, `key` holds a tuple and a list of
+  equal items one sequence, and `0.0` equal to `-0.0`: the Lean has the list
+  alone, and no float. The account's premise FAITHFUL_EQ is not a hypothesis of
+  any theorem here: it is what it costs to read a theorem as a statement about
+  the Python.
 - **Functions are pure and total** by construction (the account's PURE).
 - **A class of events is a test.** Where the Python names a class (`Tick`), the
   Lean takes a function that says of each event whether it is of the class.

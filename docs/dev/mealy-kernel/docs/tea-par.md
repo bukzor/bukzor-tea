@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-07 by the kernel session, vetoable. An answer
 > to
-> `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md`.
+> `63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-014-is-par-the-kernels-par.md`.
 
 Yes. The probe's `Par` is the kernel's `par` with one pure function before it
 and one after, so its congruence is inherited and nobody has to prove a new law.

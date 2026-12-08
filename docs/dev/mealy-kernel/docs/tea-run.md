@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-07 by the kernel session, vetoable. An answer
 > to
-> `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md`.
+> `63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-015-are-the-landed-par-and-run-still-the-kernels.md`.
 > It follows `tea-par.md`.
 
 `Par`: yes, exactly as the spec states it. `Run`: the congruence holds and is

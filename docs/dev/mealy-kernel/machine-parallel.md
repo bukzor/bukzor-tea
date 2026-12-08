@@ -35,7 +35,7 @@ The last ruling is tentative, in the owner's own words.
 ## Is a row of machines a tree of pairs?
 
 An answer to
-`/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md`.
+`63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md`.
 Read: `/python/` and `/spec/` at `32573d3`, blind to the Python's session's
 probe (nothing of its plan above 060 was opened). The Lean is
 `Tea/RowLaws.lean`, in the build since 2026-12-08: `row_succ`, `row_one` and

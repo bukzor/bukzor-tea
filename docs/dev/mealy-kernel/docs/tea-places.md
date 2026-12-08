@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-07 by the kernel session, vetoable. An answer
 > to
-> `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md`.
+> `63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-017-which-premises-hold-if-a-place-is-a-type.md`.
 > It follows `tea-thinning.md`.
 
 A place cannot affordably be a type in Python. It can stop being a value: hold
@@ -120,7 +120,8 @@ These stay premises in any form found:
   become a machine with no state and three empty functions, its messages would
   nest one deeper and its traces would change. For one canvas that is a worse
   trade than two sentences.
-- **`==`.** Python has no equality that is strict and structural.
+- **`==`.** Python has no equality that is strict and structural. Since
+  `8329ddb` the run has its own, `key` (`/python/tea/core/machine.py`).
 - **Purity, totality, values.** Python.
 
 ## Recommendation

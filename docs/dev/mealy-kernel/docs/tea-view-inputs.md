@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-07 by the kernel session, vetoable. An answer
 > to
-> `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md`.
+> `63c3c3e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md`.
 > It follows `tea-places.md`.
 
 Not today. The view is the one output of a part that `Par` does not place, so
