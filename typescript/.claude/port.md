@@ -1,7 +1,7 @@
 # `typescript/` follows the Python
 
 The session `typescript-port`'s plan for its brief,
-[`024`][brief]: a TypeScript binding the Python's traces check, a browser host,
+`024` (in git: `git show 006367e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md`): a TypeScript binding the Python's traces check, a browser host,
 and the canvas page the owner reads beside their `keys.ts`. The brief holds the
 goal, the checks and what each stage owes; this file holds the route.
 
@@ -74,4 +74,3 @@ sample dropped and taken up again within an event, in `run.test.ts`. The trace
 `held-again-within-an-event.jsonl` already fails, naming the record, when
 that rule breaks; a test would add only a faster pointer to the cause.
 
-[brief]: ../../docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md
