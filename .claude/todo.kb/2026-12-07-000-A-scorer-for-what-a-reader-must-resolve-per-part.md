@@ -32,11 +32,12 @@ status: open
 >       hand are few. If it imports third-party packages: a tree read from
 >       git is checked without the package's `.venv` (unit 004), so its
 >       `names` may differ from the same tree read from its directory.
-> - [ ] The wiring term against a declared layering. A draft format exists,
->       unruled: `layering/policy.md`, "Declaring a layering" (b0c63e2); a
->       second case, with a diamond, left it unchanged (5f382df,
->       `layering/kids-finance.md`). Meanwhile `names` counts direct edges;
->       the term waits for the TypeScript port.
+> - [ ] The wiring term against a declared layering. The draft, unruled:
+>       `layering/policy.md`, "Declaring a layering" (c0f0121): the tree
+>       declares it, each edge a submodule `U/V` of the upper universe, the
+>       only importer of `V`; the one-line-per-universe listing is read off
+>       the tree. With the checker in place, the term can read the same
+>       edges from the program. Meanwhile `names` counts direct edges.
 > - [ ] The core on basedpyright's evaluator, in-process, in TypeScript
 >       ([!@bukzor] 2026-12-07: "i'd want to use pyright for the core";
 >       "Why would we not be in typescript at that point?"). Two spikes, on
