@@ -31,7 +31,9 @@ Effectful parts of the standard library and effectful builtins (`open`,
 composition root, which is outside the DAG and hands capabilities in. A lower
 universe that handles a higher one's values takes them as type parameters, and
 reaches a higher one only through a value it was given, so no exception to the
-DAG is ever declared ([school and home][home], finding 1).
+DAG is ever declared ([school and home][home], finding 1). Peers that exchange
+values without naming each other meet through a universe both name, and the
+composition root wires them.
 
 **Meaning.** What a universe may do with a value it holds, by its type:
 
@@ -43,11 +45,16 @@ DAG is ever declared ([school and home][home], finding 1).
 | a closed sum of its own roles | inspect it fully, exhaustively |
 | `object`, told apart at run time | anything: the breach |
 
-A value from another universe crosses a boundary under a name of this side's:
-an alias at least. A distinct type is required where the role carries an
-invariant the code relies on (an open fd, an escaped string, a value in
-range), since there a bare value slipping in breaks something silently: one
-role per invariant, so one value may hold several roles on one side.
+An edge's submodule hides the other universe's type exactly where this side
+interprets it. Where this side relies on an invariant that the other's type
+doesn't carry (an open fd, an escaped string, a debt owed to me), the
+submodule gives a distinct type, constructed only there, so the check happens
+once ([kids' finance][finance], finding 1). One role per invariant, so one
+value may hold several roles on one side. Elsewhere the other's type passes
+through under its own name. An alias is added only where one type holds
+several roles on this side (a price, a payment, change), and it serves the
+reader, since a checker sees through it. Invariants between values (payment ≥
+price) are left to run-time checks, except in a dependently typed language.
 
 Layering restricts between universes, not within one. Two parties that must be
 told apart are two universes, or one holds a capability the other lacks.
@@ -80,9 +87,8 @@ instance search.
 ## Open
 
 - A strict chain or a relaxed DAG. The agent's lean: relaxed, since strictness
-  buys re-exports and no simplicity; a dense DAG is then measured, not
-  forbidden.
-- How much an edge's submodule must hide of the other universe's types.
+  buys re-exports and no simplicity ([kids' finance][finance], finding 5); a
+  dense DAG is then measured, not forbidden.
 - Whether "sub-layer" and "super-layer" belong in the ontology. The agent's
   lean, from [school and home][home]: no. Nesting and an edge's direction say
   it all.
@@ -91,3 +97,4 @@ instance search.
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [cases]: case-studies.md
 [home]: school-and-home.md
+[finance]: kids-finance.md

@@ -60,6 +60,7 @@ Bounded to what a seven-year-old does: earning (allowance, chores), keeping
   level and the child's money at the other.
 - A promise in place of a value: an IOU between siblings.
 - Depth: place value, by pennies, dimes, dollars and tens, in making change.
+  (Modelled, it is not a layering case: [finding 7][finance].)
 - Capabilities: the piggy bank is the child's to open; a bank account opens
   only through a parent.
 
@@ -118,3 +119,4 @@ sandwich, the zoo, animals and kids' biology, kids' science.
 
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [home]: school-and-home.md
+[finance]: kids-finance.md
