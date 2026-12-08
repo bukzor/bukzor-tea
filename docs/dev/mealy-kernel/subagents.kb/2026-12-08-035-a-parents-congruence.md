@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -37,8 +37,34 @@ it; `/trash/035k/`; this file's sections below.
 
 ## Steps
 
+- [x] `updates_agree` (and `update_agree`, its one-message case, from
+      `obs_step_agree`) beside `updates`
+- [x] `parent_shown`, `parent_update_agree`, `parent_calls` beside `parent`
+- [x] `parent_congr` by `Machine.equiv_iff` both ways
+- [x] `lake build`, `lake test`, `#print axioms`; `claims.md`
+
 ## Decisions
+
+- The relation is written out in each hypothesis (`hshown`, `hcalls`), as
+  `obs_step_agree` writes it, not named as a new definition (rule 13).
+- `parent_congr` goes through `equiv_iff` rather than `Bisim.sound` on the
+  parent: `equiv_iff` already does the bisimulation, so the parent needs only
+  its first output and its calls.
+- `claims.md`: one sentence for `parent_congr` in the `Tea/` claim, whose
+  certificate says no `sorry`.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+- `Tea/Parent.lean`: `parent_congr` proved, no `sorry` in the file. Helpers:
+  `Machine.update_agree`, `Machine.updates_agree` (beside `updates`),
+  `parent_shown`, `parent_update_agree`, `parent_calls`.
+- Checks, Lean 4.36.0, 2026-12-08: `lake build` passes; `lake test` passes
+  (every law agrees; the seven traces under `/spec/*/traces/` replay).
+- `#print axioms` (`/trash/035k/Axioms.lean`): `Tea.parent_congr` and
+  `Tea.Machine.updates_agree` depend on `[propext]`.
+- `../claims.md`: the `Tea/` claim names `parent_congr`.
+- No deviations from the brief.

@@ -166,11 +166,14 @@ so a claim that goes stale here misleads its readers there.
   pure renaming of places (`row_append`, `Tea/RowAppend.lean`). The run of a row
   is its parts' runs side by side: each part's run stepped at its share of an
   event, each output beside what every part then holds and shows (`Run_row`,
-  `Tea/RowRunLaws.lean`). Each program under `/spec/` is a `Tea.Machine`
-  (TEA_REPLAY). The library of 2026-12-04 was removed (D-019); commit `6751a4c`
-  holds it last -- certified(`lake build` and `lake test`, Lean 4.36.0,
-  2026-12-08: pass, no `sorry`; `#print axioms`: each theorem named at most
-  `propext`, `Quot.sound`, and `Run_row` `Classical.choice` besides)
+  `Tea/RowRunLaws.lean`). A parent of a row (`parent`,
+  `/python/tea/derived/parent.py` at `2fce49f`) of parts that no messages tell
+  apart is not told apart (`parent_congr`, `Tea/Parent.lean`). Each program
+  under `/spec/` is a `Tea.Machine` (TEA_REPLAY). The library of 2026-12-04 was
+  removed (D-019); commit `6751a4c` holds it last -- certified(`lake build` and
+  `lake test`, Lean 4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`: each
+  theorem named at most `propext`, `Quot.sound`, and `Run_row`
+  `Classical.choice` besides)
 - TEA_REPLAY: `TeaTrace/`: the library `TeaTrace` writes what a trace holds as
   `/python/tea/record/wire.py` writes it, and compares two values by what they
   are written as (`Wire`, `same`); it reads a trace's records and replays them
