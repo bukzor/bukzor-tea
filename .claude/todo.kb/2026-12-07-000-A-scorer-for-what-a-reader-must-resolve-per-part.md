@@ -27,8 +27,18 @@ status: open
 >       nested function's paths into its enclosing part, by the properties.
 > - [ ] A second body of code with judgments on record: five pairs of one
 >       hand are few.
-> - [ ] The wiring term against a declared layering, once the layering
->       sprint says what one is. Meanwhile `names` counts direct edges.
+> - [ ] The wiring term against a declared layering. A draft format exists,
+>       unruled and from one case: `layering/policy.md`, "Declaring a
+>       layering" (b0c63e2). Enough to shape the term against, not to fix a
+>       file format on. Meanwhile `names` counts direct edges.
+> - [ ] The core on basedpyright's evaluator, in-process, in TypeScript
+>       ([!@bukzor] 2026-12-07: "i'd want to use pyright for the core";
+>       "Why would we not be in typescript at that point?"). Two spikes, on
+>       `python/tea`: the language server finds 44 edges the syntax resolver
+>       misses, the in-process core the same 252 edges in 0.05 s after a 1.3 s
+>       check, types as data, a deletion experiment in ~30 ms. Waiting on the
+>       owner: all of the scorer in TypeScript (recommended), or a TypeScript
+>       core under the Python driver.
 > - [ ] Rung 2: widths from annotations. A part's interface cost would then
 >       be what it names, weighed by width.
 
