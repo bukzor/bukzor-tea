@@ -57,20 +57,25 @@ list says what is owed; the detail is at each site it points to.
 - [ ] The owner's ruling on fractions, on which the Python's one equality
       waits: `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
 
-- [ ] A blind pair on the package cut of `python/tea`. The first cut is
-      made: by hand, from `layering/policy.md` as it read, by
-      `python-rationalize` (its unit 068, `fe4ccb1`). The second, by method,
-      by `python-layering` on the frozen tree, `e6049de`, is not made, and
-      the pair is weaker than it was set up to be, twice over. The policy
-      has moved: `layering/policy-claims.md` governs, with the owner's
-      rulings since the first cut. And that session has seen the subjects of
-      the first cut's commits, which name its packages. When it cuts, and
-      from which policy, is the owner's (that file's BLIND_CUT). Owed by the
-      coordinator: the comparison when both exist. Held by the coordinator
-      until then, or until the owner ends the blind: what the first cut
-      found the policy did not answer
-      (`python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md`,
-      Decisions 2 and Open Questions).
+- [x] A blind pair on the package cut of `python/tea`: ended by the owner
+      before the second cut was made.
+
+      > [!@bukzor] 2026-12-08: "recommendation(s) accepted", of the
+      > coordinator's recommendation: end the blind; `python-layering` gets
+      > the first cut's record, applies the policy as it is now ruled to
+      > `python/tea`, and argues each difference from the Python's cut by
+      > the claim that forces it.
+
+      The first cut is `python-rationalize`'s unit 068 (`fe4ccb1`), by hand,
+      from `layering/policy.md` as it read. Its record is released to
+      `python-layering`:
+      `python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md`.
+      Why the blind ended: the policy had moved under the pair
+      (`layering/policy-claims.md` governs, with the owner's rulings since
+      the first cut); `python-layering` had seen the subjects of the first
+      cut's commits, which name its packages; and the record holds evidence
+      that the policy's open claims wait for. No comparison is owed: the
+      layering sprint's probe takes its place.
 
 ## Later
 
