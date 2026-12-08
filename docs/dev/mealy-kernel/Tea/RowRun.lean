@@ -73,9 +73,6 @@ theorem row_first (p : ∀ i, Part (σ i)) :
       ⟨[], (List.finRange n).flatMap fun j => ((p j).first).subscriptions.map fun u => ⟨j, u⟩,
        fun j => ((p j).first).view⟩ := rfl
 
-/-- **The run of a row is its parts' runs, side by side.** PAR_RUN. -/
-theorem Run_row (p : ∀ i, Part (σ i)) :
-    (Run (row σ p) : Mealy.Machine E _) ≈ sideBySide σ p := by
-  sorry
+-- `Run_row`, that the run of a row is `sideBySide`, is `Tea/RowRunLaws.lean`.
 
 end Tea
