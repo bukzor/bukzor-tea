@@ -14,11 +14,12 @@ Python were rerun at `7876410`.
 
 ## What differs from the Python on purpose
 
-- **Equality is Lean's.** Where the Python compares by `==` and hashing, the
-  Lean has one equality, which tells apart everything that differs. So the
-  account's premise FAITHFUL_EQ ("nothing tells apart what `==` holds equal") is
-  not a hypothesis of any theorem here: it is what it costs to read a theorem as
-  a statement about the Python.
+- **Equality is Lean's.** The Lean has one equality, which tells apart
+  everything that differs. The Python's run compares by `key`
+  (`/python/tea/core/machine.py`, since `8329ddb`), which does the same but for
+  holding a tuple and a list of equal items one sequence; the Lean has the list
+  alone. The account's premise FAITHFUL_EQ is not a hypothesis of any theorem
+  here: it is what it costs to read a theorem as a statement about the Python.
 - **Functions are pure and total** by construction (the account's PURE).
 - **A class of events is a test.** Where the Python names a class (`Tick`), the
   Lean takes a function that says of each event whether it is of the class.
@@ -300,7 +301,7 @@ compares what it gives with the record, as written on the wire.
   refused by the run as it was before rule 5 changed.
 - Traces generated from the Python (`TeaTrace/generate.py`, seed 0): 200 for
   each of six programs, 1200 files, **66222 of 66222 records agree**
-  (2026-12-08, the Python at `3cab9bb`). Their events include ones a program
+  (2026-12-08, the Python at `8329ddb`). Their events include ones a program
   does not hold, and for a row events at each index, past its end and two deep;
   most files reach the canvas running and its help open, the book failing, and a
   sample dropped and taken up again.

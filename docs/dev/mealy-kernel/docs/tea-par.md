@@ -16,7 +16,7 @@ scratch file, which is the appendix.
 
 The kernel's `par` (`Mealy/Machine.lean`, `Machine.par`) steps both parts on
 every tick. `Par` steps one part per message. They meet through one convention,
-the ledger's EDGE_AS_OPTION: a part's input on a tick is "a message, or none",
+the ledger's EVENT_AS_OPTION: a part's input on a tick is "a message, or none",
 and on "none" a part causes nothing and keeps its state.
 
 In Python terms, give every tea machine one more input:
