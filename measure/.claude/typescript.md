@@ -56,7 +56,7 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
    - [x] [006 examples](typescript.kb/2026-12-08-006-examples.md): synthetic
          packages with their expected diagnostics and rows, for regression
          and for comparing the scorers
-3. - [ ] [004 commands](typescript.kb/2026-12-08-004-commands.md): trees,
+3. - [x] [004 commands](typescript.kb/2026-12-08-004-commands.md): trees,
          `score`, `compare`, `calibrate`, the properties
 4. - [ ] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
          shown, then the Python scorer retired
