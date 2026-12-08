@@ -65,8 +65,8 @@ to you whether the old `Tea/` is ported or written anew; a head note in
 the coordinator at once what you cannot work under, and do not work around it.
 
 **Stage 1, reviewed by the coordinator (2026-12-08, of `3fa0cc7`):** accepted.
-The build and the axioms were rerun, `Run` read against `python/tea/run.py`
-line by line, and the examples compared with `run_test.py`; all hold. Your two
+The build and the axioms were rerun, `Run` read against `python/tea/run.py` line
+by line, and the examples compared with `run_test.py`; all hold. Your two
 questions: yes, the two scratch files may go, since the account cites the build
 since `9a6ab4e`; and no theorem of what is performed is wanted. Four things the
 review found, each yours to take or decline, with the reason in Decisions.
@@ -75,11 +75,11 @@ Scratch for each is `/trash/bridge-023-review/`.
 1. Only reading and ten cases tie `Run` to the Python's. One more case, a
    subscription dropped and taken up again within one event, agrees in both
    (`reheld.py`, `Probe.lean`); the account says no test has it. At stage 3,
-   once the Lean replays a trace, have it replay generated ones too, and say
-   how many: that is the check that every theorem here is about the Python.
-2. `Run_congr` is proved twice. It follows in three lines from
-   `Run_eq_runTerm` and `runTerm_congr` (`Probe.lean`, `Run_congr_short`), so
-   `turn_rel`, `foldl_turn_rel` and `exists_rel_of_equiv` can go.
+   once the Lean replays a trace, have it replay generated ones too, and say how
+   many: that is the check that every theorem here is about the Python.
+2. `Run_congr` is proved twice. It follows in three lines from `Run_eq_runTerm`
+   and `runTerm_congr` (`Probe.lean`, `Run_congr_short`), so `turn_rel`,
+   `foldl_turn_rel` and `exists_rel_of_equiv` can go.
 3. `Run_step_unheld`'s premise is discharged of no subscription. Of the
    examples' `Each` and `Sampled` it takes ten lines (`Probe.lean`,
    `noop_examples`). Of the library's own, with `InPlace` at stage 2, it would
@@ -119,43 +119,42 @@ checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
   the law tests alone until stage 3.
 - What the Lean does otherwise than the Python, on purpose:
   `docs/dev/mealy-kernel/docs/tea.md`, its first section.
+- The review's four findings (2026-12-08):
+  1. Taken, for stage 3: generated traces replayed beside the spec's, with their
+     number. `docs/dev/mealy-kernel/tea-port.md` holds it.
+  2. Taken: `Run_congr` is three lines from `Run_eq_runTerm` and
+     `runTerm_congr`; the direct proof and its three lemmas are gone.
+  3. Taken: `eachOf_noop`, `sampled_noop`, `builtin_noop`, and
+     `Run_step_unheld_builtin`, with no `noop` left. `InPlace`'s is stage 2's.
+  4. Declined: the two stubs are text inside a comment of `Mealy/Opt.lean`, not
+     declarations. `lake build` compiles neither and warns of no `sorry`.
+- The two scratch files are removed; the notes that cited them cite the build.
 
 ## Open Questions
 
-For the coordinator:
-
-1. The account can now cite the build for RUN_CONGR and FILTER (`Tea.Run_congr`,
-   `Mealy.Machine.run_filter`). When it does, may the two scratch files it cites
-   today go (`docs/tea-run.RunCheck.lean`, `docs/tea-thinning.SkipCheck.lean`)?
-   Recommended: yes.
-2. PERFORMED is defined (`effects`) and no theorem is stated of it. The account
-   asks none. Is one wanted, such as that what is performed turns on the events
-   so far alone? Recommended: no, it is the kernel's `run_causal`.
+None open. The coordinator answered both of stage 1's.
 
 ## Final report
 
-Stage 1. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08, with no
+Stage 1, as it stands after the coordinator's review and the kernel session's
+own. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08, with no
 `sorry`; `docs/dev/mealy-kernel/docs/tea.md` gives each theorem as a sentence,
 with its file, name and axioms (at most `propext`, `Quot.sound`).
 
-- Proved, of the account's LEAN_OWES: `opt` and `each` with their congruences;
-  EQUIV; RUN_CONGR; FILTER, and at a run; THINNING, for a `Sampled` in no place;
-  RUN_TERM.
-- **RUN_TERM holds as the account writes it** (`Tea.Run_eq_runTerm`): its `?+`
-  can close. The run's congruence then also follows from the kernel's own
-  (`Tea.runTerm_congr`).
-- `Run` gives what `python/tea/run.py` gives in the ten cases `run_test.py` pins
-  (`Tea/RunExamples.lean`, by `decide`).
-- Nothing of the account was found false. Where the Lean differs from the Python
-  on purpose is the note's first section. Three things a reader of the account
-  should know:
-  - THINNING is stated by a rule applied one event at a time (`Thins`), not by
-    "the latest before each event of `X`". `latestOnly_thins` shows the host
-    that keeps only the latest is one such thinning. That the two wordings agree
-    in general is by hand.
-  - FILTER at a run has one hypothesis, the account's NOOP of each
-    subscription's machine, which the Python does not check.
-  - FAITHFUL_EQ and PURE are not hypotheses: Lean's equality and functions have
-    them by construction.
+- Proved: `opt` and `each` with their congruences; EQUIV; RUN_TERM, and from it
+  RUN_CONGR; FILTER, and at a run; NOOP of `Each` and `Sampled`; THINNING for a
+  `Sampled` in no place, by a rule one event at a time and in the spec's wording
+  (`thins_of_keepsLatest`).
+- **RUN_TERM holds as the account writes it**: its `?+` can close.
+- Checked against the Python, expected values printed by scripts from it: every
+  output of `Run`, whole, for the eight programs `run_test.py` pins; `changes`
+  and `effects` on eleven cases.
+- Nothing of the account was found false. For its reader:
+  - NOOP is no longer "by hand" for `Each` and `Sampled`. It stays a hypothesis
+    of an author's own subscription, unchecked in the Python.
+  - THINNING's two wordings are tied by a theorem. `KeepsLatest` asks a little
+    more than is needed at an event of both `D` and `X`, as the spec's sentence
+    does.
+  - FAITHFUL_EQ and PURE are not hypotheses: Lean has them by construction.
 
 [plan]: ../kernel-to-tea-bridge.md

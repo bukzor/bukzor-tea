@@ -46,7 +46,9 @@ PAR_RUN proved.
 ## Stage 3: the traces
 
 The programs in Lean, the wire, and replay of every file under
-`/spec/*/traces/`, by `lake test`.
+`/spec/*/traces/`, by `lake test`. Then generated traces too, with their number
+said: the check that ties every theorem here to the Python (the coordinator's
+review of stage 1).
 
 ## Success criteria
 
