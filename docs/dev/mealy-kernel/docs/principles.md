@@ -46,9 +46,20 @@ far as it matches. So:
 - What a host does for speed, and the Python's pump holds as state, is the
   Lean's to prove equal to the plain definition ([proved equal][equal]).
 
+## A statement reads as a sentence
+
+By [the reading test][reads]: a definition's name and type, and a theorem's
+statement, can be read aloud as a true sentence about the thing, and for the
+`Tea` library as a sentence the spec could hold. A statement that needs its
+proof read to be understood is restated, or split. `docs/tea.md` already maps
+each definition to its paragraph of the spec; the rule asks the same of each
+theorem. Working rule 10.
+
 <!-- links -->
 
+../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
 ../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
+../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
 ../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
@@ -57,7 +68,6 @@ far as it matches. So:
 ../../../../python/docs/dev/claims.kb/design/principles/the-prior-art-is-honored.md
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
-[class]: [defer]: [equal]:
-../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
-[grouped]: [kinds]: [layers]: [level]: [prior]: [probe]: [pyref]:
-../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
+[class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]: [prior]:
+[probe]: [pyref]: [reads]:
+../../../../python/docs/dev/claims.kb/design/goals/lines-read-into-english.md

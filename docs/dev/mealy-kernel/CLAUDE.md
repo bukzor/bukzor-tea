@@ -153,6 +153,11 @@ here: `docs/principles.md`.
    `docs/decisions.md` in the same change.
 9. **Tool facts go stale.** `docs/tooling.md` records when each claim was
    checked. Recheck before relying on one.
+10. **A statement reads as a sentence.** Read a definition's signature or a
+    theorem's statement aloud: it is a true sentence about the thing, and in
+    `Tea/` one the spec could hold. If it needs its proof read to be understood,
+    restate or split it. ([!DRAFT] 2026-12-08, `python-rationalize`, vetoable;
+    `docs/principles.md`.)
 
 ## Next steps, in order
 
