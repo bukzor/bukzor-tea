@@ -96,15 +96,15 @@ below; scratch in `/trash/bridge-026/`.
 - 02: does the 2026-12-04 ruling, whole numbers only in traces, still stand?
   If so a run that carries a float cannot be traced, and rounding does not
   change that: a rounded float is still a float, which the wire refuses.
-  The ledger's FLOAT_IN_TRACE. Ruled:
+  The ledger's FLOAT_IN_TRACE. Answered:
 
   > [!@bukzor] 2026-12-08, asked whether a trace should be able to hold a
-  > float: "able to: yes. wise: no."
+  > float: "able to: yes. wise: no." and "see above for more words", that is,
+  > their ruling on 02: "for reproducibility, comparability, recommend
+  > rounding to a precision lower than the actual support."
 
-  So the wire needs a written form for a float that the three bindings
-  agree on, and this amends WHOLE_NUMBERS (2026-12-04). Replay of a float
-  computed by `sin` and its kind may still differ between languages in the
-  last bit; "wise: no" stands beside that.
+  So WHOLE_NUMBERS (2026-12-04) is overruled for traces, and the wire owes a
+  written form for a float that the three bindings agree on.
 
 ## Final report
 
