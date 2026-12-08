@@ -51,10 +51,12 @@ worth a unit.
 - [x] [068](rationalize.kb/2026-12-08-068-cut-into-packages.md): `tea/` cut
       into packages, each a layer, with a check that fails on an import
       against the layering. Before the commit the ports start from.
-- [ ] [065](rationalize.kb/2026-12-08-065-held-is-one-notion.md): "held" is
+- [x] [065](rationalize.kb/2026-12-08-065-held-is-one-notion.md): "held" is
       one notion (the account's GATE), with the tests it and ERASE lacked.
 - [ ] [064](rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md):
       a probe: one equality, and a source as a value of the library's own.
+- [ ] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
+      dense sources stated in two layers; a host refuses what it cannot serve.
 
 ## Acceptance criteria
 
@@ -605,6 +607,12 @@ items 'waiting for you'").
     to be explicit"). What the policy did not answer for this tree is five
     items in 068's record, held for the layering sprint until its own cut
     of this tree exists.
+28. A subscription's machine is kept only while it is held at every call of
+    the event (065): "held" is one notion, and one dropped and taken up
+    within an event starts again. [!DRAFT] 2026-12-08. The reconciled
+    account's GATE, at its price of two lines of `run.py`; no existing
+    trace changed, and `spec/held-again/` gained the one that tells the old
+    run from the new.
 
 ## From the reconciled account, 2026-12-08
 
