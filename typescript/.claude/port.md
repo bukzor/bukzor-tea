@@ -29,7 +29,7 @@ coordinator: `e8874fd^..cd0dd6d`. The units' briefs and records are in
   The run keys machines by a value's canonical key, a string.
   As built, the core's `equal` is the Python's `==` (it tells two classes of
   one name apart and admits a fraction) and the wire's `same` is its own, as in
-  the Python; one equality waits on the owner (`/docs/dev/unruled.kb/02-*`).
+  the Python; whether to have one is open (the account's EQUALITIES, `/docs/dev/formalization.kb/from-the-intent.md`).
 - A class of events is its constructor, tested by `instanceof`; a class's
   bare name is `constructor.name`.
 - The checker compares classes by shape, where pyright compares by name: a

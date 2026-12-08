@@ -43,7 +43,9 @@ page hands it `(key) => keymap(BINDINGS, key) !== null`.
 
 A key-down pressed with Ctrl, Meta or Alt is a chord, and is not the page's:
 `keyDowns` neither gives it nor prevents its default (`isChord`), so Ctrl+R
-reloads with `r` bound. Shift is part of the key, so `?` is the page's.
+reloads with `r` bound. Shift is part of the key, so `?` is the page's; so is
+AltGr, which Windows reports as Ctrl+Alt, so `@` typed with AltGr is the
+page's `@`.
 
 ## One key-down, start to finish
 
@@ -106,12 +108,19 @@ clock.
 
 ## What does not carry over
 
-- **A fraction.** Your `Zoom` carries `factor: 1.25`. A run of the TypeScript
-  takes it today, but the wire writes only whole numbers ([`wire.ts`][wire]),
-  so no run that carries it can be recorded or replayed. Whether a program may
-  carry a fraction at all is [your question][fraction]. With whole numbers,
-  zoom is a level `n`, and `1.25 ** n` is computed where it is drawn, as
+- **A float, in a trace.** Your `Zoom` carries `factor: 1.25`. A program may
+  carry a float, by your ruling (PROGRAM_FRACTIONS, in [the ledger][ledger]),
+  and a run of the TypeScript takes it; but the wire writes only whole numbers
+  ([`wire.ts`][wire]), so a run that carries one can be neither recorded nor
+  replayed. Whether a trace may hold a float waits on you (FLOAT_IN_TRACE). A
+  ratio is two whole numbers, which the wire writes today: `factor` as 5 over
+  4. Or zoom is a level `n`, and `1.25 ** n` is computed where it is drawn, as
   `time / 1000` is in `show`.
+- **Chords and a held key.** `KeyDown` carries `key` alone, which you ruled
+  good enough for now, so long as it can carry repeat and AltGr later
+  (CANVAS_ACCEPTED): each is a field of `KeyDown`. So no program can bind
+  Ctrl+S, and a held key repeats, each repeat a `KeyDown` like the first:
+  holding `.` steps on every repeat, and holding Space pauses and runs in turn.
 - **A frame number.** The canvas counts time, not frames. The "frame N" on the
   page counts draws, in `main.ts`, outside the program. To count frames, add a
   field to the clock's state, and one line to each of `update` and `view`.
@@ -128,11 +137,6 @@ clock.
   the program runs, so it must know which keys have a command beforehand; the
   page reads them once, from `BINDINGS`. A dialog with keys of its own would
   need the bindings in the program's view, which is a change to the Python.
-- **Chords and a held key.** `KeyDown` carries `key` alone, so no program can
-  bind Ctrl+S. A held key repeats, and each repeat is a `KeyDown` like the
-  first: holding `.` steps on every repeat, and holding Space pauses and runs
-  in turn. Whether a key-down should carry what your `KeyInput` picks is
-  [your question][keyboard].
 - **Errors.** If the program or a module throws, the error leaves the
   listener or the frame callback, uncaught, and the pump has failed: every
   later give throws `Failed`, whose `cause` is the first error
@@ -183,7 +187,7 @@ asserts, with no console errors:
   not prevented, the input takes it, and nothing is drawn.
 
 It needs Playwright's Chromium (`pnpm exec playwright-core install chromium`).
-That a chord is neither given nor prevented is checked in
+That a chord is neither given nor prevented, and AltGr is no chord, is checked in
 [`browsing.test.ts`][browsing-test], by `pnpm test`.
 
 [spec-canvas]: ../../spec/canvas/README.md
@@ -198,5 +202,4 @@ That a chord is neither given nor prevented is checked in
 [events]: ../src/tea/browser.ts
 [machine]: ../src/tea/core/machine.ts
 [wire]: ../src/tea/record/wire.ts
-[keyboard]: ../../docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md
-[fraction]: ../../docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md
+[ledger]: ../../docs/dev/claims.kb/generalized-mvc.md

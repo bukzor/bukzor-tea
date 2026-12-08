@@ -65,9 +65,10 @@ that the traces are what it writes, and that replay catches a run that is wrong
   does: `new Sampled(Time, Tick)`. The wire checks the instance holds just
   those fields, in that order.
 - **Two equalities, as in the Python.** The core's `equal` tells two classes
-  of one name apart and admits a fraction; the wire's `same` does neither, and
-  `true` is not `1`. Which is the one equality waits on the owner
-  ([`unruled.kb/`][unruled]).
+  of one name apart and admits a float; the wire's `same` does neither, and
+  `true` is not `1`. Whether to have one is open ([the account][account]'s
+  EQUALITIES); the owner has ruled out one that refuses a float in a run
+  ([the ledger][ledger]'s PROGRAM_FRACTIONS).
 - **The checker compares classes by shape, pyright by name.** A class with no
   fields admits any value, and `Tick` and `Double` are one type to the checker.
   Replay catches a wrong class at run time. In return, the checker types a row
@@ -112,5 +113,6 @@ that the traces are what it writes, and that replay catches a run that is wrong
 
 [spec]: ../spec/README.md
 [python]: ../python/README.md
-[unruled]: ../docs/dev/unruled.kb/
+[account]: ../docs/dev/formalization.kb/from-the-intent.md
+[ledger]: ../docs/dev/claims.kb/generalized-mvc.md
 [page]: page/README.md
