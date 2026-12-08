@@ -11,7 +11,8 @@ why:
 
 One kind, the event, is what `update` returns to cause something and what
 a subscription names to be given something. An event is an instance of a
-frozen dataclass: immutable all through, hashable, compared by `==`.
+frozen dataclass: immutable all through, hashable, compared by its key
+(`key`), which tells `True` from `1` from `1.0` as `==` does not.
 
 > [!@bukzor] a6eaef15 line 1033: "proposal, for you to tear down as strawman:
 > Returning Event from update means: I hereby cause this event. Returning

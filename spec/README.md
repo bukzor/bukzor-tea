@@ -13,9 +13,16 @@ each: `held-again/traces/`.
 ## Events and sources
 
 An event is a value, of a frozen dataclass: something that happened, once. A
-value is immutable all through, compared by `==`, and hashable (`is_value`, in
-[`tea/core/machine.py`][machine]), so that a run counts it once and a record of it
-stays true: a frozen dataclass that holds a list is not one. The types say
+value is immutable all through, compared by its key, and hashable (`is_value`
+and `key`, in [`tea/core/machine.py`][machine]), so that a run counts it once and a
+record of it stays true: a frozen dataclass that holds a list is not one. Two
+values are equal when their keys are: when they are of one class and their
+parts are equal, a sequence's items in order, a set's members, a dict's items,
+a dataclass instance's fields; a tuple and a list are both sequences, a set and
+a frozenset both sets. Anything else is equal by its `==`, but that `nan` is
+equal to itself. So `True`, `1` and `1.0` are three values at any depth, as in
+a binding of another language, a class is equal to itself alone, and two
+classes of one bare name are two. The types say
 part of it: a host and a pump take each event as an `Event`, a hashable
 instance of a dataclass, so the checker refuses an event of a class that is
 not hashable, as a dataclass not frozen, and what is no event, as a class given
@@ -120,8 +127,8 @@ would start again at every call. A message that is no value, as a list, is
 refused as its subscription's machine gives it, naming the subscription (`Run`,
 in [`tea/core/run.py`][run];
 `it_refuses_a_message_that_is_no_value_naming_its_subscription` in
-[`tea/core/run_test.py`][run-test]): the run gives each message once, by `==` and
-hashing. The types cannot say it: a bound on what a message is would bound
+[`tea/core/run_test.py`][run-test]): the run gives each message once, by its key
+(`it_gives_each_message_once_telling_classes_apart`). The types cannot say it: a bound on what a message is would bound
 every tea machine's messages, a part's too, and still pass a frozen dataclass
 that holds a list.
 
@@ -253,13 +260,12 @@ the world gives a key, still reaches each part that holds it.
 Two tea machines of the same message, view and cause types are equivalent, `≈`,
 when at their first states they hold equal subscriptions and show equal views,
 and, given any list of messages from their first states, each call of `step`
-gives an equal `Output`. Equal is `==`, with sequences compared as sequences:
-a tuple and a list of equal items are equal. Their states may differ. The
+gives an equal `Output`, equal as [values](#events-and-sources) are. Their
+states may differ. The
 congruence: if each `pi ≈ pi'`, then
 `MachineParallel(p0, ..., pn) ≈ MachineParallel(p0', ..., pn')`. A part may be
-replaced by an equivalent one with no change to its parent's code. Its records
-may still differ: `≈` takes `True` for `1`, which a trace writes apart
-([the wire](#the-wire)).
+replaced by an equivalent one with no change to its parent's code, nor to its
+records: what is equal is written the same ([the wire](#the-wire)).
 
 The law of rows is flattening: a row that holds a row at index `k` is the row of
 all the parts, `Placed(k, Placed(i, x))` becoming `Placed(k + i, x)` and each
@@ -587,23 +593,28 @@ How a value is written as data, and read back, is [`tea/record/wire.py`][wire]:
   [`tea/record/wire_test.py`][wire-test]), and so is a vocabulary of two classes of
   one name, which says what to do.
 - Two values are the same (`same`) when they are written the same. So `True` is
-  not `1`, and a tuple is a list.
+  not `1`, and a tuple is a list. Of values the wire writes, `same` holds equal
+  what the run does, but two classes of one bare name, which it holds the same
+  (`it_agrees_with_the_run_where_the_wire_writes_both` in
+  [`tea/record/wire_test.py`][wire-test]). A float it does not write.
 
 > [!TODO] The owner's ruling of 2026-12-04, sensatim: whole numbers only binds
-> traces and conformance. Whether an end-user's program may carry a fraction is
-> undetermined.
+> traces and conformance. Their ruling of 2026-12-08 (the ledger's
+> PROGRAM_FRACTIONS): an end-user's program may carry a float, and a ratio of
+> whole numbers; the run compares a float as it does any value. Whether a trace
+> may hold a float is undetermined (FLOAT_IN_TRACE).
 
 A record is a dataclass instance, and is written as any other
 (`as_json(record)`, in [`tea/record/trace.py`][trace]), as one JSON object:
 
-    {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Output": {"caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 0}}}}]}}
+    {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Output": {"caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}], "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}], "view": {"View": {"total": 0}}}}]}}
 
 So a trace names the classes and fields of what it holds by the Python's own
-names: a subscription is `{"Each": {"source": "Ask"}}`. A placed value is
+names: a subscription is `{"Each": {"source": {"Ask": null}}}`. A placed value is
 `{"Placed": {"place": 0, "value": {"Ask": {"n": 5}}}}`, a `MachinePair`'s view
 `[{"Placed": {"place": 0, "value": ...}}, {"Placed": {"place": 1, "value": ...}}]`,
 and a placed subscription names its place by index:
-`{"InPlace": {"place": 0, "subscription": {"Each": {"source": "Ask"}}}}`.
+`{"InPlace": {"place": 0, "subscription": {"Each": {"source": {"Ask": null}}}}}`.
 
 ## Traces
 
@@ -727,21 +738,21 @@ The Python tests these, and proves none:
    as in [composition](#composition), if `a ≈ a'` then `begin` gives equal
    first outputs of both, and their runs equal outputs at every list of
    events, as a run touches a program only through its four functions, if
-   nothing tells apart what `==` holds equal, a subscription's machine
+   nothing tells apart what is equal, a subscription's machine
    included, as 5 needs of a parent. The
    kernel session proves it directly, not from its combinators (`runOf_congr`
    in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
    build). [`tea/core/run_test.py`][run-test] pins the run's step.
 5. The congruence of rows ([composition](#composition)) is inherited, not
-   owed: with `≈` as defined there, the kernel's with `==` taken for equality
-   of outputs, [`tea-par.md`][tea-par] shows the pair, given one more input
+   owed: with `≈` as defined there, the kernel's with the run's equality taken
+   for equality of outputs, [`tea-par.md`][tea-par] shows the pair, given one more input
    that changes nothing, equal to the kernel's
    `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`, and the pair's congruence
    follows from `par_congr` and `seq_congr`; the row's follows from the pair's
    by induction (`row_congr`, [`machine-parallel.RowCheck.lean`][row-check]),
    each checked by Lean on a scratch file outside the build. A parent must not
-   tell apart what `==` holds equal, as one written by hand that tells `True`
-   from `1` breaks the law. `InPlace`'s machine is a pure function, the lifted
+   tell apart what is equal, as one written by hand that tells a tuple from a
+   list of the same items breaks the law. `InPlace`'s machine is a pure function, the lifted
    machine of the subscription placed, and a pure wrap, so a placed subscription
    is equivalent whenever the one inside is; its function hands an event in no
    place to the inner machine as itself, an event in its place as the value
@@ -760,7 +771,7 @@ The Python tests these, and proves none:
    placed. So a part takes its turn in a row as it would alone, and is given
    what its own subscriptions give of the events in no place and those at its
    place. Stated by the kernel session ([`tea-run.md`][tea-run]) of the pair;
-   unproven. Tested, outputs equal as sequences, by
+   unproven. Tested by
    `it_is_its_parts_runs_side_by_side` in [`tea/core/par_test.py`][par-test]: rows
    of two and three, lists of events up to two places deep, at parts that
    cause, hold a subscription twice, take one up and drop one within an event,

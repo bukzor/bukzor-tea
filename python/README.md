@@ -32,7 +32,8 @@ The modules, in this order:
 - `tea/core/machine.py`: the two kinds of machine. A tea machine, `Machine`, the
   one shape of a program and of its stateful parts; a mealy machine, `Mealy`,
   which is what a subscription is (`Each(Ask)`, the identity over the source
-  `Ask`). And what an event is (`Event`): a value (`is_value`), of a frozen
+  `Ask`). And what an event is (`Event`): a value (`is_value`), told apart by
+  its key (`key`), which tells `True` from `1` from `1.0` at any depth, of a frozen
   dataclass, in no place or at a part's index (`Placed`); how a module gives one
   (`Give`); what a place holds with `give` in that place (`Placed.within`); and
   what a class named as a source or a cause's class cannot be

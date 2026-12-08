@@ -387,6 +387,21 @@ writer except where said. A formalizer reads it with this list.
       DENSE and ONE_LAYER read as taken; the TypeScript's subscription
       gains `samples` and its host the refusal, with a pump of three
       functions of its host's.
+- [ ] Since unit 070: the run's own equality (the account's EQUALITIES,
+      U_EQUAL, FAITHFUL_EQ). Core change, exactly: `machine.py` gains
+      `key(value)`: two values are equal when their keys are, of one class
+      with equal parts (a sequence's items in order, a set's members, a
+      dict's items, a dataclass instance's fields), a tuple and a list both
+      sequences, a set and a frozenset both sets, anything else by `==`, and
+      `nan` equal to itself. `Run.machines` is keyed by `key(s)` and holds
+      `(s, machine)`; the run counts messages once by `key`; `Changes`
+      compares views by it (sources, classes, as before). So `True`, `1`,
+      `1.0` are three, and a float is carried. No trace changed. Owed: the
+      account's EQUALITIES taken (`≈` is the run's equality; `same` agrees
+      with it on what the wire writes, but two classes of one bare name),
+      U_EQUAL told, FAITHFUL_EQ's example now a tuple beside a list; the
+      TypeScript's `key` already tells `true` from `1`, and differs at a
+      tuple, which it has not, and at `NaN`, which it refuses as a value.
 
 ## Ideas
 
