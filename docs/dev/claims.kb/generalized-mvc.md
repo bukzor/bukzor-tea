@@ -455,10 +455,11 @@ claim was checked by, and when, is in its `certified` note.
         (TEA_ALT_SIZED). Stated as the account's claim of the same label.
         - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: a row shows each part's
           view in its place, and one rule places what follows a view and what
-          follows a cause alike. Chosen by the Python's session (its plan's
-          "Vetoable, not waiting", item 20) over marking each input for the row
-          to map, as Elm's `Html.map` does. The law is the account's VIEW_MAP,
-          and this way of keeping it the account's claim of the same label.
+          follows a cause alike. Chosen by the Python's session over marking
+          each input for the row to map, as Elm's `Html.map` does: the choice
+          and its reasons are the Python's ledger's claim of the same label.
+          The law is the account's VIEW_MAP, and this way of keeping it the
+          account's claim of the same label.
           - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: whoever shows a
             placed view gives what it names through the `give` handed with it,
             which nothing checks past the types. Stated as the account's
