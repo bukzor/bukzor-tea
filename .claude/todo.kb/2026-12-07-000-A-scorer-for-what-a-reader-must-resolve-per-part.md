@@ -32,12 +32,16 @@ status: open
 >       hand are few. If it imports third-party packages: a tree read from
 >       git is checked without the package's `.venv` (unit 004), so its
 >       `names` may differ from the same tree read from its directory.
-> - [ ] The wiring term against a declared layering. The draft, unruled:
->       `layering/policy.md`, "Declaring a layering" (c0f0121): the tree
->       declares it, each edge a submodule `U/V` of the upper universe, the
->       only importer of `V`; the one-line-per-universe listing is read off
->       the tree. With the checker in place, the term can read the same
->       edges from the program. Meanwhile `names` counts direct edges.
+> - [ ] The wiring term against a declared layering. The layering
+>       session's claims, unruled (`layering/policy-claims.md`, governing the
+>       prose, at 34368fa): DECLARED_ONCE, a layer's edges are written once,
+>       in its dependency list (DIST in `layering/python-claims.md`: a
+>       distribution's), and every enforcement reads that; EDGE_SUBMODULE
+>       keeps a submodule per edge. SIZE leaves a layer's size and a graph's
+>       density to this scorer to weigh, so the term must see both. It reads
+>       the declared edges from each distribution's dependencies and the
+>       actual ones from the checked program. Meanwhile `names` counts
+>       direct edges. (Pointer from `generalized-mvc-boss`, 2026-12-08.)
 > - [ ] The core on basedpyright's evaluator, in-process, in TypeScript
 >       ([!@bukzor] 2026-12-07: "i'd want to use pyright for the core";
 >       "Why would we not be in typescript at that point?"). Two spikes, on
