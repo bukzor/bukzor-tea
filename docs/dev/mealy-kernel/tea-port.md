@@ -43,12 +43,14 @@ Released by the coordinator on 2026-12-08: the Python landed the row at
 `aabeb8b`, places as indexes, `MachinePair` the row of two. Read from
 `/trash/aabeb8b/`, a clean export of that commit.
 
-- [ ] [events have sources and places](subagents.kb/2026-12-08-020-events-have-sources-and-places.md)
-- [ ] the definitions: the row, a placed subscription, `MachinePair` (the kernel
-      session)
-- [ ] PAR_TERM and PAR_CONGR: `row_succ`, `row_one`, `row_congr`, moved in
-- [ ] VIEW_MAP: a click in a part's view steps that part alone
-- [ ] NOOP and THINNING in places
+- [x] [events have sources and places](subagents.kb/2026-12-08-020-events-have-sources-and-places.md)
+- [x] the definitions: the row, a placed subscription, `MachinePair` (the kernel
+      session): `Tea/Row.lean`
+- [ ] [the row's laws, in the build](subagents.kb/2026-12-08-021-the-rows-laws-in-the-build.md):
+      PAR_TERM, PAR_CONGR, `row_succ`, `row_one`, `row_congr`
+- [ ] [a subscription in its place](subagents.kb/2026-12-08-022-a-subscription-in-its-place.md):
+      NOOP and THINNING in places
+- [ ] VIEW_MAP: the click law's check joins the build
 - [ ] PAR_RUN: the run of a row is its parts' runs side by side
 - [ ] the row's run checked against the Python's pinned cases
 

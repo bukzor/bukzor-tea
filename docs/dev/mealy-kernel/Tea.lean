@@ -12,3 +12,4 @@ import Tea.Thinning
 import Tea.RunExamples
 import Tea.ChangesExamples
 import Tea.SubscriptionLaws
+import Tea.Row

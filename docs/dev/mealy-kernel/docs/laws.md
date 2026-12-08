@@ -376,7 +376,9 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   of its sources, the machine of `Each`, of `Sampled`, and of either gives `[]`
   and keeps its state. Axioms: `propext`.
 - `Tea.Run_step_unheld_builtin`: `Run_step_unheld` of subscriptions built of the
-  two, with no `noop` hypothesis. Axioms: `propext`, `Quot.sound`.
+  two, with no `noop` hypothesis. It and `builtin_noop` take `of_holds`: an
+  event `holds` says is of a class is of that source. Axioms: `propext`,
+  `Quot.sound`.
 
 ---
 
