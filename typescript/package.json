@@ -4,9 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node --test 'src/**/*.test.ts'",
-    "page": "vite --open /page/",
-    "page:check": "node --test page/page.check.ts"
+    "test": "node --test 'src/**/*.test.ts'"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
