@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -65,8 +65,55 @@ sections other than "Acceptance criteria"; `spec/**`.
 
 ## Steps
 
+Read at `7dab0f8`; `python/` and `spec/` code unchanged since `121de42`, so
+the trees were ported whole. Checks pass at each commit: 104 tests, then 118.
+
+- [x] The rename alone, from `trash/061/base`: 18 files, no trace
+- [x] The row, from `trash/061/row`, its tests moved beside what they test
+- [x] Each overload stated by `assert_type`; every new test seen red by
+      mutation (`trash/066/mutate.py`, and by hand for the overloads)
+- [x] The spec's "Composition", the README, the claims, criteria 3 and 4,
+      the formalization todo
+
 ## Decisions
+
+- No `At0`..`At2` even inside `par.py`: an error then names
+  `Placed[Literal[0], M]`, as an author writes it.
+- `hard_test.py` and `row_refused.py` go. Their cases land in `par_test.py`
+  (run assertions, refusals via `tea/test_par_refused.py` written with the
+  fixtures), `machine_test.py`, `counter_test.py`, `book_test.py`,
+  `ask_test.py` (the law). Dropped as already covered: the key held by five
+  parts, and the arena unwrapping by `.value` in a row of three.
+- `Row` (the state's alias) is `States`; `_check` is
+  `_assert_one_state_per_part`.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+A wrong overload let through anything its signature says. Swapping a
+pair's message types (index 0 typed as part 1's) makes the checker accept a
+part-1 message at index 0, which the run hands to part 0: silently wrong or
+a crash inside the part. Dropping a cause from the union hides an
+unperformed cause from the checker (055's run-time assertion still names
+it). 061 said the property test holds the overloads to the body; it cannot,
+as the runtime never reads a signature. Swapping the row-of-two overload's
+message types, or typing the row of three's index 2 as part 0's, passed
+every test and `test_par_refused.py`. So I added
+`par_test.py::DescribeTheTypeOfARow`, `assert_type` of each overload against
+the exact type; each mutation fails basedpyright at its line. The run tests
+(`counter_test`'s middle of a row of three, `book_test`'s three unlike
+parts) hold the body to the same places.
+
+A plainly typed two-part body: not built. The typed `Par` body it would
+restore was 52 lines against the subclass's 16, so about +35, over twenty;
+and the pair would stop being the row of two by definition, needing a test
+of its own that it equals one.
+
+The wire: `{"Placed": {"place": 0, "value": V}}`, a view a list of those,
+`{"InPlace": {"place": 0, "subscription": S}}`; 61 trace lines change
+(ask two-side-by-side 32, counter-and-book 17, canvas run-pause-step 8,
+key-and-frame-together 4). Deviations: the test layout above; the claim's
+title is now "A row of machines side by side is a machine".
