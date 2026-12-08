@@ -3,9 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit && tsc --noEmit -p page",
-    "test": "node --test test/*.test.ts",
-    "replay": "node src/replay.ts ../spec/*/traces/*.jsonl",
+    "check": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
     "page": "vite --open /page/",
     "page:check": "node --test page/page.check.ts"
   },

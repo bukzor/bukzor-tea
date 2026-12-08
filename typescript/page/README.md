@@ -1,3 +1,5 @@
+> [!NOTE] This page imports the old `src/`, now removed; `pnpm check` leaves it out until stage 3 of `../.claude/port.md` rewrites it.
+
 # Your `run(command)`, filled in
 
 This page runs [the pausable canvas][canvas] in a browser. It is written for
