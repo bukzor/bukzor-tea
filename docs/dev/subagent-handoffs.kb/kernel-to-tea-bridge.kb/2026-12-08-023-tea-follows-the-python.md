@@ -109,11 +109,11 @@ each stage below.
    of `eachOf_fastLayer_differs`, `D1, A, B`, is now outside the premise
    (`D1, D2, A` is inside it, and differs).
 
-   **Received (of `51003fb`): accepted.** `fastLayer_rest` builds, on
-   `propext`, and the witness against `Each` is a dense stream. The account
-   cites it (HOLD_SOUND). It is stated of a start just after an event not of
-   `D`; the spec's "the same event of both streams" also admits a reading the
-   host kept, which is not stated. Yours to take or decline.
+   **Received (of `51003fb`): accepted.** `fastLayer_rest` builds, on `propext`,
+   and the witness against `Each` is a dense stream. The account cites it
+   (HOLD_SOUND). It is stated of a start just after an event not of `D`; the
+   spec's "the same event of both streams" also admits a reading the host kept,
+   which is not stated. Yours to take or decline.
 
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
@@ -184,8 +184,9 @@ The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
   theorem about the test's own fold over JSON text, restating `replay`. What it
   would buy is had by the replay's refusing each changed record.
 - Law 7, offered there too, is taken: `Tea/FastLayer.lean`. Its start anywhere
-  is one theorem about the host's stream of a dense source (`fastLayer_rest`),
-  not one per machine.
+  is one theorem about the host's stream of a dense source (`fastLayer_rest`;
+  and `fastLayer_rest_reading`, a start just after a reading the host kept,
+  taken), not one per machine.
 
 ## Open Questions
 

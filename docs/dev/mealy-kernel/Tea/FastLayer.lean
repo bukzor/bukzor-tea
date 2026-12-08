@@ -194,4 +194,24 @@ theorem fastLayer_rest (D : E → Bool) {pre rest : List E} {e : E}
   rw [fastLayer, hsplit, readFrom_append, readFrom_of_dense D _ (h.rest he)]
   rfl
 
+/-- **Law 7, started just after a reading the host kept.** Of a dense
+    source's stream, the stream the host gives after a reading it kept, the
+    one just before an event not of `D`, is the stream it gives of the rest of
+    the stream of every event after that reading. So a machine started there
+    is again at the heads of two streams of which the law holds. -/
+theorem fastLayer_rest_reading (D : E → Bool) {pre rest : List E} {r e : E}
+    (h : Dense D (pre ++ r :: e :: rest)) (hr : D r = true) (he : D e = false) :
+    fastLayer D (pre ++ r :: e :: rest) = fastLayer D pre ++ r :: fastLayer D (e :: rest) := by
+  have hrest : Dense D rest := by
+    have h' : Dense D ((pre ++ [r]) ++ e :: rest) := by simpa using h
+    exact h'.rest he
+  have hlast : ∀ latest, lastRead D latest [r] = some r := by
+    intro latest; simp [lastRead, hr]
+  have hsplit : pre ++ r :: e :: rest = pre ++ ([r] ++ e :: rest) := by simp
+  have h1 : readFrom D (some r) rest = readFrom D none rest := readFrom_of_dense D _ hrest
+  simp only [fastLayer]
+  rw [hsplit, readFrom_append, readFrom_append, hlast]
+  simp only [readFrom, hr, he, h1, if_true, Bool.false_eq_true, if_false, List.nil_append,
+    List.cons_append]
+
 end Tea

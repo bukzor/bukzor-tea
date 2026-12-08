@@ -412,6 +412,8 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   mid-stream. `Tea.fastLayer_rest`: if `Dense D (pre ++ e :: rest)` and `e` is
   not of `D`, then
   `fastLayer D (pre ++ e :: rest) = fastLayer D (pre ++ [e]) ++ fastLayer D rest`.
+  `Tea.fastLayer_rest_reading`: the same after a reading the host kept:
+  `fastLayer D (pre ++ r :: e :: rest) = fastLayer D pre ++ r :: fastLayer D (e :: rest)`.
   `Tea.eachOf_fastLayer_differs`: `eachOf D` differs on one dense stream.
   Axioms: `propext`; the last, none.
 - `Tea.Run_row`: `Run (row σ p) ≈ sideBySide σ p`. Axioms: `propext`,
