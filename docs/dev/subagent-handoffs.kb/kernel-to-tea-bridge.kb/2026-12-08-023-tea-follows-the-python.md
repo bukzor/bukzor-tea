@@ -95,16 +95,10 @@ sections below.
 
 ## Steps
 
-Stage 1 is done (2026-12-08); stages 2 and 3 are not begun. The plan's
-checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
+The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
 
-- [x] The principles and the amended rules reread. Nothing there that the kernel
-      session cannot work under.
-- [x] The library of 2026-12-04 removed; `lake build` and `lake test` pass.
-- [x] The new library's definitions and stage 1's statements, in the build.
-- [x] Their proofs: six units of sub-agents, in parallel; rerun whole by the
-      kernel session.
-- [x] `docs/tea.md`, each theorem in the spec's words with its axioms.
+- [x] Stage 1 (2026-12-08), reviewed by the coordinator and reopened once by the
+      kernel session for what its first pass left unchecked.
 - [ ] Stage 2, on the coordinator's word.
 - [ ] Stage 3.
 
