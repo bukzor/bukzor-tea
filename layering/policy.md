@@ -152,6 +152,14 @@ instance search.
 - Whether any exception to the DAG must be declarable. Both cases had none;
   untested: tests, debuggers, and middleboxes that read several layers (NAT's
   application-level gateways).
+- Whether the composition root is self-similar (the owner asked, 2026-12-08).
+  The agent's candidate: a universe's effects are values of a request type it
+  declares; the universe above interprets them in its submodule for it, either
+  purely or as requests of its own; the topmost universe's submodule for the
+  world interprets them with real effects. Every universe is then the root of
+  the tree below it, and "the composition root" is only the topmost one. In
+  Python, generators (`t = yield from now()`), whose request-to-reply pairing
+  the checker can't tie; in Lean, an indexed request type ties it exactly.
 - What construction cannot prevent: a flat, dense DAG.
 
 Ruled ([!@bukzor] 2026-12-08): "sub-layer" and "super-layer" are not in the
