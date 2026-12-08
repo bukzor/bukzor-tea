@@ -33,7 +33,7 @@ worth a unit.
   It found no fault in the design, and small things only.
 - [x] [007](rationalize.kb/2026-12-05-007-second-reviews-findings.md): those
       small things.
-- [ ] [061](rationalize.kb/2026-12-08-061-a-row-of-machines-probed.md): a
+- [x] [061](rationalize.kb/2026-12-08-061-a-row-of-machines-probed.md): a
       probe, at the coordinator's request on the owner's words of 2026-12-08:
       `MachineParallel`, a row of N parts with places as indexes, and
       `MachinePair` matching it. The brief's writer had read the first sixty
@@ -42,6 +42,10 @@ worth a unit.
 - [ ] [062](rationalize.kb/2026-12-08-062-a-run-witnessed-by-its-trace.md): a
       probe: a trace that witnesses a run, so that another binding's run and
       host are checked by replay (the reconciled account's WITNESS).
+- [ ] [066](rationalize.kb/2026-12-08-066-the-row-landed.md): 061's `row/`
+      landed: the rename alone, then places as indexes, the row, and the pair
+      as the row of two. (063 to 065 are named in "From the reconciled
+      account" and not yet briefed.)
 
 ## Acceptance criteria
 
@@ -535,6 +539,22 @@ items 'waiting for you'").
     that unwraps by `.value` gives to everyone, silently. The place beside
     the event (item 18) stays declined: it places nothing a view names.
 21. The acceptance criteria above are a draft.
+22. Places are indexes: `Placed(i, value)`; `MachineParallel` is a row of
+    N parts and `MachinePair` the row of two (061 probed, 066 lands).
+    [!DRAFT] 2026-12-08. The names are the owner's ruling; indexes were
+    their "i think", and the kernel session reached the same form blind
+    (`docs/dev/mealy-kernel/machine-parallel.md`), where the law becomes one
+    rule, flattening. Against keeping `First` and `Second` for the pair
+    (061's `pair/`, which changes no trace): two kinds of place, two placed
+    subscriptions and two composites, for one. Its price: 61 trace lines;
+    the checker knows each place exactly only to three unlike parts, and
+    the run asserts the rest; and the pair's exact type rests on overload
+    signatures that a property test, not the checker, holds to the body.
+23. PLACES (the reconciled account's costliest: "an event in no place is
+    for everyone") stays as it is. [!DRAFT] 2026-12-08. The row does not
+    change its cost, which is the place beside the event (item 18), and the
+    canvas's one key held by two parts is the use it serves. To weigh again
+    if the kernel's port finds its five statements dear to prove.
 
 ## From the reconciled account, 2026-12-08
 
@@ -550,7 +570,7 @@ unit that builds before anything lands.
 | --- | --- | --- |
 | WITNESS, U_MOMENTS | Taken: a trace records each event a run is given, so a binding's run and host are checked by replay as its program is. First, since the TypeScript port starts from it. | probe 062 |
 | ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD, KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
-| PLACES | Weighed with the row, when 061 reports. | 061 |
+| PLACES | Kept as it is, weighed with the row: "Vetoable, not waiting", item 23. | none |
 | EQUALITIES, U_EQUAL, CLASS_ON_WIRE, U_ABOVE, TWO_CLASSES, WRITABLE | Probe: one equality, that of the wire; a source as a value of the library's own, with a name. The lean is to take the first and weigh the others. | probe 064 |
 | GATE, U_REHELD | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065, after 061 lands |
 | FIRST_OUTPUT | Accepted as the account reads it: `begin` is the output at nothing. No change. | none |
