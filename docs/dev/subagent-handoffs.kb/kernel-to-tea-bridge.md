@@ -123,9 +123,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       written anew, with EQUIV, RUN_CONGR, FILTER, THINNING and RUN_TERM of
       the account proved in the build. Stage 2 is done the same day, of
       `aabeb8b`: the row and the pair, with PAR_TERM, PAR_CONGR and PAR_RUN.
-- [ ] The TypeScript binding and its page, from the commit at which the
-      Python's session has landed PAIR_AND_PARALLEL and made its choices on
-      the account's NOT_SIMPLE, UNDETERMINED and WITNESS.
+- [ ] [The TypeScript binding and its page][w9s], by a new session,
+      `typescript-port`, as a plan of its own in three stages: the core and
+      the record, checked by replay; the browser's host; the page. From the
+      commit at which the Python's unit 065 is in, the last of its choices
+      on the account that changes the run.
 - [ ] The ledger's one pass (LEDGER_FOLLOWS), after the same commit, so
       that it is made once and in the names the Python then has.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
@@ -197,3 +199,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9v]: kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md
 [w9p]: kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md
 [w9t]: kernel-to-tea-bridge.kb/2026-12-08-023-tea-follows-the-python.md
+[w9s]: kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md

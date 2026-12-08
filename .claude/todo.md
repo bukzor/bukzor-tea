@@ -42,8 +42,9 @@ list says what is owed; the detail is at each site it points to.
     - [~] The Lean, by the kernel session, as a plan of its own in three
           stages (unit 023). Stages 1 and 2 are done and reviewed; stage
           3, the traces, waits for the commit `python-rationalize` names.
-    - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
-          since the traces changed. The page's README then says, for the
+    - [ ] The TypeScript binding and its page, briefed as unit 024 for a
+          new session, `typescript-port`, launched once the Python's unit
+          065 is in. `pnpm test` fails four cases since the traces changed. The page's README then says, for the
           owner, what bringing it into `my-own-shadertoy` would take, and
           how its host decides `preventDefault` and editable targets.
 - [x] Build counter-plus-HTTP, with the size comparison against Elm's
