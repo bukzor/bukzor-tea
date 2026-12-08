@@ -60,7 +60,7 @@ worth a unit.
 - [x] [069](rationalize.kb/2026-12-08-069-the-canvas-wiring-probed.md): a
       probe: the canvas's wiring, on the TypeScript port's note, relayed at
       the owner's request.
-- [ ] [070](rationalize.kb/2026-12-08-070-equal-tells-true-from-one.md): the
+- [x] [070](rationalize.kb/2026-12-08-070-equal-tells-true-from-one.md): the
       run's equality tells `True` from `1` and admits a float, on the owner's
       ruling that a program may carry one.
 
@@ -640,6 +640,18 @@ items 'waiting for you'").
     out: it refuses a float in every run, and the owner ruled that a
     program may carry one (the ledger's PROGRAM_FRACTIONS, 2026-12-08).
     The two silent faults of `==` it fixed are unit 070's.
+31. The run's equality is `key` (`tea/core/machine.py`, 070): two values
+    are equal when they are of one class and their parts are equal, so
+    `True`, `1` and `1.0` are three values at any depth; a float is
+    admitted, and `nan` equals itself; a tuple and a list are one sequence.
+    The run counts messages once and keys a subscription's machine by it,
+    and `Changes` compares views by it. [!DRAFT] 2026-12-08, on the owner's
+    ruling that a program may carry a float. It closes the two silent
+    faults of `==`, folds the spec's `≈` into the run's equality, and
+    agrees with the trace's `same` wherever both speak (tested). Replay of
+    the six traces is 1.25x slower. Kept, against the unit's question: its
+    branches for a set and a dict, since a view may hold either and without
+    them `{True}` and `{1}` are one.
 
 ## From the reconciled account, 2026-12-08
 
