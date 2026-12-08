@@ -2,7 +2,7 @@
 
 2026-12-08, bridge unit 020; notation `Skill(llm-claims)`. Of `/python/` and
 `/spec/` at `3cab9bb`, the ports' reference, and the kernel's build at
-`29e7f2f`. It reconciles the two accounts of [`formalization.kb/`][accounts],
+`51003fb`. It reconciles the two accounts of [`formalization.kb/`][accounts],
 written blind to each other; CORRECTIONS says where one is wrong.
 
 `[X]` is a finite sequence, `X?` an `X` or nothing, `A + B` a sum, `A ⇀ B` a
@@ -186,8 +186,8 @@ owner's words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     `D` is of and does not sample it, in any place: `Each D`, `Each object`
     (S:514-523; `hosting_test`; D:HOLD_SOUND). That it then gives what the
     streams of every event would is S:768-779: proved from the streams' heads,
-    `T:sampled_fastLayer`, `T:fastLayer_of_noop`. Of a later start it needs a
-    reading between each two other events (the spec since `394500c`); unproved.
+    `T:sampled_fastLayer`, `T:fastLayer_of_noop`; and from just after any event
+    not of `D`, given a reading between each two (`T:fastLayer_rest`; S's law 7).
   - PAR_TERM: `obs (MachinePair(a, b)) ≈ arr route ⟫ (obs a ∥ obs b) ⟫ arr
     merge`, `route` and `merge` pure: proved `T:pair_term`. A row of `n + 1` is
     the pair of its first part and the row of the rest, its places renamed, `i +

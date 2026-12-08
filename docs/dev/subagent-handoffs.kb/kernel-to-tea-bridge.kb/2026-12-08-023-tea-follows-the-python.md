@@ -109,6 +109,12 @@ each stage below.
    of `eachOf_fastLayer_differs`, `D1, A, B`, is now outside the premise
    (`D1, D2, A` is inside it, and differs).
 
+   **Received (of `51003fb`): accepted.** `fastLayer_rest` builds, on
+   `propext`, and the witness against `Each` is a dense stream. The account
+   cites it (HOLD_SOUND). It is stated of a start just after an event not of
+   `D`; the spec's "the same event of both streams" also admits a reading the
+   host kept, which is not stated. Yours to take or decline.
+
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
 is false in Lean, that is the finding worth most: stop and send it at once.
