@@ -294,27 +294,30 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     boolean is not convincing.
   - VIEW_IS_LEVEL_OUTPUT <- EDGE_LEVEL: TEA's view and subscriptions are both
     level-outputs. Subscriptions are a view whose audience is the runtime.
-  - SOURCES_NAMED! (todo) <- VIEW_IS_LEVEL_OUTPUT: `subscriptions` defines where
-    a program's edge-inputs come from, and the spec states the rule. Every
-    source of edge-inputs is named by an output of the program: a subscription
-    for an outside source, and a command's reply route for an outcome. No
-    adapter is wired that the program did not ask for, a key adapter included; a
-    canvas whose `subscriptions` returns `[]` reads as one where no key can
-    arrive.
-    - // re-evaluate: it holds in the Python in a new form: a program is given
-      an event only if a subscription it holds matches it. There is no reply
-      route, since what a cause results in is one more event.
+  - SOURCES_NAMED! <- VIEW_IS_LEVEL_OUTPUT: `subscriptions` defines where a
+    program's edge-inputs come from, and the spec states the rule. Every source
+    of edge-inputs is named by an output of the program, a subscription: a
+    program is given an event only while it holds a subscription that gives it,
+    an outside source's and the result of what it caused alike. No adapter is
+    wired that the program did not ask for, a key adapter included; a canvas
+    whose `subscriptions` returns `[]` reads as one where no key can arrive. The
+    rule is the spec's "A program", and the account's RUN, step 3.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
   - REQ_RESP <- PURE_STEP EDGE_LEVEL DATA_PORTS: step-fn cannot wait for an
-    answer, so request/response is an edge-output carrying a correlation-tag,
-    with the result arriving later as an edge-input. The tag is data, since no
-    function crosses a port. gen_server's call and TEA's Cmd Msg tagger are
-    sugar over this.
-    - // re-evaluate: in the Python a cause only causes. If it has a result, the
-      result is one more event, given only where a held subscription matches,
-      and nothing pairs it with its cause: there is no correlation-tag. The
-      owner's own proposal (2026-12-06, the Python plan's unit 012).
+    answer, so a request is an edge-output that only causes, and its result, if
+    it has one, is one more edge-input, given as any other is: where a
+    subscription held gives it (SOURCES_NAMED). Nothing pairs a result with its
+    cause; a machine that must tell two results apart has its cause carry a
+    name, as data, that the result echoes. The owner, to `python-rationalize` on
+    2026-12-06: "I suspect that a command is doing double-duty: causing an event
+    plus a one-time subscription to its result. In other words, subscriptions
+    are 'for commands' that we don't request. If we split these duties ... we
+    don';t need to (necessarily) subscribe to seeing the result of an event we
+    caused." What was decided from it is the Python's ledger's CAUSE_ONLY_CAUSES
+    (`/python/docs/dev/claims.kb/design/architecture/a-cause-only-causes.md`).
+    gen_server's call and TEA's Cmd Msg tagger pair a result with its request
+    for the author.
   - DATA_PORTS <- CHECK_BY_REPLAY EDGE_LEVEL SPEC_FUNCTIONS: every value on a
     port is first-order data, holding no function and no handle to one.
     Recording and replay need equality, hashing and serialization of every such
@@ -322,13 +325,14 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     discipline asked of the author. TEA-style commands that hold a
     reply-building function lack them: a spike found those compare equal only
     while every mapper is a named module-level function, a discipline no type
-    enforces, and they have no hash or JSON form. Costs: a reply needs a
-    declared route back to its sender (ROUTE), and a level-output that offers
-    interactions (a DOM tree with click targets) names each resulting edge-input
-    as data, where Elm's Html holds a function.
-    - // re-evaluate: in the Python an event is an instance of its own class,
-      written in a trace under the class's bare name. The cost named here, a
-      route for each reply, went with replies.
+    enforces, and they have no hash or JSON form. Its cost: a level-output that
+    offers interactions (a DOM tree with click targets) names each resulting
+    edge-input as data, where Elm's Html holds a function. What a value is, and
+    how one is written in a trace, are the account's VALUE and WIRE: an event is
+    an instance of its own class, a frozen dataclass, written under the class's
+    bare name (the Python's ledger, EVENT_IS_A_VALUE). The Python asserts it of
+    each event, message and subscription; of a view or a cause, only the writing
+    of a trace refuses what is no data.
   - ~~LEVEL_INPUT_ENCODING~~ <- REQ_RESP SPEC_D4: replaced by READINGS under
     LEVEL_DROPPED, 2026-12-07. It held a current value as a level-input, sampled
     atomically with each step-fn call, beside the edge round trip for a read
@@ -402,6 +406,15 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       placing. -- certified by the kernel session
       (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed
       `lake env lean` on Lean 4.36.0, 2026-12-07)
+      - ROW_IS_LOCKSTEP <- PAR_IS_KERNEL_PAR LOCKSTEP CLOSURE NEST: the
+        operation the Python has is this theory's lockstep operator with no
+        wiring between its members. A row is the kernel's `par` over ports that
+        are absent or present at each tick (EDGE_AS_OPTION): at a message one
+        part steps, and the rest are given nothing. Of it CLOSURE holds (a row
+        is a tea machine), NEST (a row holds rows) and SUBSTITUTION, as the
+        account's PAR, PAR_ASSOC and PAR_CONGR, and ROUTE is its places.
+        Unbuilt: members wired to each other, which is LOCKSTEP's wiring within
+        a tick and all of INTERLEAVED.
       - PAR_LANDED <- PAR_IS_KERNEL_PAR: the pair as it landed
         (`/python/tea/par.py` at `fce78ca`) keeps that shape, and the congruence
         holds exactly as the spec states it. That a placed subscription hands an
@@ -521,11 +534,6 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
         which is where a host's readings are. Read at any depth it is false: a
         placed reading may be kept for the one the subscription sees (tested).
         Held by the kernel session, by hand; a proof would close it.
-    - // re-evaluate: the Python composes by hand (`canvas.py`), and that plan
-      treats the operation as undesigned. This theory already states one for the
-      design as it stood: WIRING, CLOSURE and NEST, with SUBSTITUTION as its law
-      and ROUTE as how a result finds its part. None of them is built, and the
-      plan cites none.
   - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. Edge-outputs
     are wired to other members' edge-inputs by address, and supervision is the
     runtime's policy when step-fn fails. The group's state holds its members'
@@ -557,15 +565,14 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     networking; a microcontroller control loop alongside interleaved comms.
   - WIRING+: wiring declared once replaces TEA's hand-written wrapping of child
     messages
-  - ROUTE <- WIRING DATA_PORTS REQ_RESP: a reply has to reach its sender at any
-    depth of nesting, and no function crosses a port. So wiring attaches a
-    route, a first-order tag or path, to each edge-output a child emits and
-    strips it from the reply. A spike's recommended carrier is a message
-    constructor the runtime makes; the type system sees a function and the
-    runtime stores its data.
-    - // re-evaluate: the Python has no reply and no route. Two instances of one
-      part that cause the same thing cannot tell their results apart, which is
-      the first probe of COMPOSE_OPERATION's plan.
+  - ROUTE <- WIRING DATA_PORTS REQ_RESP: a result has to reach the part that
+    caused it at any depth of nesting, and no function crosses a port. So wiring
+    attaches a route, a first-order path, to each edge-output a child emits, and
+    what follows that edge-output is given under the same route. In a row the
+    route is the part's index: a cause placed at an index is performed as the
+    cause inside it, and what follows is given at that index, at any depth (the
+    account's OUTPUT_PLACED). A route tells parts apart and no more: two results
+    of one part reach it alike (REQ_RESP).
   - CYCLE_CHECK+ <- LOCKSTEP: Lustre detects cycles in lockstep wiring at
     compile time. Where the wiring language has a single feedback form that
     includes the delay, a cycle without delay cannot be written, and no check is
@@ -699,49 +706,62 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     - SERIAL <- PURE_STEP: step-fn runs serially per machine, never concurrently
       with itself, since each call needs the state that the call before it
       returned
-    - NESTED_REPLY <- SERIAL EDGE_LEVEL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: a
-      reply that arrives while a step-fn call is running (a nested-reply, from
-      an interpreter that answers synchronously) is queued as an edge-input and
-      delivered after the call returns, in arrival order. It is never a nested
-      step-fn call, which would break SERIAL, and never dropped, since every
-      edge-input matters. Reconciliation likewise runs between step-fn calls and
-      never during one; how often is each port's own matter (NAMED_PORTS). TEA's
-      schedule, reconcile only once the queue is empty, is one lawful choice,
-      and it can starve a level-output under a flood of edge-inputs.
-      - // re-evaluate: the Python has no replies. What it keeps of this rule is
-        unchecked.
-    - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs execute in the
-      order emitted, at most once. An edge-output carrying a correlation-tag
-      gets its outcome back as an edge-input, failure included; a
-      fire-and-forget edge-output reports nothing. A runtime restart can leave
+    - NESTED_REPLY <- SERIAL EDGE_LEVEL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: an
+      edge-input that arrives while a step-fn call is running (a nested-reply,
+      from a module that gives before it returns) is queued and delivered after
+      the call returns, in arrival order, behind all that is queued. It is never
+      a nested step-fn call, which would break SERIAL. Reconciliation likewise
+      runs between step-fn calls and never during one; how often is each port's
+      own matter (NAMED_PORTS). TEA's schedule, reconcile only once the queue is
+      empty, is one lawful choice, and it can starve a level-output under a
+      flood of edge-inputs; the Python's pump reconciles after each call. In the
+      Python it is the account's PUMP ("a drain within a drain does nothing, so
+      a result waits behind all queued"), tested by
+      `pump_test::it_queues_a_result_behind_earlier_events`.
+    - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs are performed in
+      the order emitted, none twice, and after the level-outputs of the same
+      call are reconciled, so that a result finds its subscription held. Nothing
+      promises an edge-output a result (REQ_RESP). A runtime restart can leave
       an in-flight edge-output's fate unknown, and NO_REPLAY governs that case.
-      - // re-evaluate: in the Python the pump puts subscriptions in place
-        before it performs what was caused, so that a result finds its
-        subscription held, and nothing carries a correlation-tag.
-    - FAIL_POLICY+ <- SERIAL RESTART_SPLIT SPEC_D3: a step-fn that throws is a
-      defect, and the runtime's response is fail-stop. The machine stops at its
-      last good state, its level-outputs are withdrawn, its queued edge-inputs
-      are dropped, and the error is recorded where an adapter cannot swallow it.
-      Whether to restart is the supervisor's separate decision, and a restart
-      goes through init-fn (RESTART_SPLIT). Dropping the queue is the one place
-      EDGE_LEVEL's exactly-once yields: across a failure an edge-input is
-      delivered at most once, as a BEAM process's mailbox dies with it. An
-      effect that fails expectedly, such as a rejected request, is an edge-input
-      the interpreter makes. The TEA spec's spikes recommend fail-stop for the
-      unexpected throw; it is the only candidate they built in both languages.
-      - // re-evaluate: neither the Python nor the spec says what a pump does
-        when a function stated to be total raises. The owner, 2026-12-07, of
-        settling it: "probably highest priority?" (`/python/.claude/todo.md`).
-        The TypeScript pump fail-stops, as this claim says (read 2026-12-04).
+      In the Python it is the account's PERFORMED and PERFORMER; reconciling
+      first is the choice of the Python's session (its plan's "Vetoable, not
+      waiting", item 2).
+    - FAIL_POLICY! <- SERIAL SPEC_D3: a runtime whose machine raises fails
+      loudly, for good. The owner, to `python-rationalize` on 2026-12-07, of a
+      pump whose function raises: "in python, we model 'total functions' as
+      functions that raise AssertionError when out of supported bounds. ideally
+      our types mean that we don't need such assertions, but if the pump handles
+      assertionerror appropriately, it can treat the rest as 'total'. only
+      non-assertionerror exceptions should count against totality. Pretty
+      sure..." The Python's coordinator read it as: the pump fails loudly and
+      takes nothing more at any exception, and does not drop the message and
+      carry on; the spec states an `AssertionError` as an outcome the model has,
+      and promises nothing after any other. The owner: "the first reading is
+      right; you nailed it". What was decided from it is the Python's ledger's
+      FAILURE and TOTAL_BY_ASSERTION, and the law is the account's FAIL: a
+      failed run stands at a whole event. It is the fail-stop that the TEA
+      spec's spikes recommend for the unexpected throw (SPEC_D3).
+      - FAIL_REST+ <- FAIL_POLICY RESTART_SPLIT: what failing for good leaves to
+        a supervisor, none of it built. The Python's failed pump does nothing
+        more: it withdraws no level-output, keeps its queue untaken, and gives
+        its machine nothing of the failure (its plan's "Vetoable, not waiting",
+        item 8), and past failing for good a binding's behavior is its own (the
+        account's U_FAILED). Whether to restart is the supervisor's separate
+        decision, and a restart goes through init-fn (RESTART_SPLIT). Across a
+        failure an edge-input is delivered at most once, the one place
+        EDGE_LEVEL's exactly-once yields, as a BEAM process's mailbox dies with
+        it. An effect that fails expectedly, such as a rejected request, is an
+        edge-input that its performer gives.
     - LATE_REPLY+ <- EDGE_OUTPUT_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
-      drops a reply that has no live recipient: a second reply to one
-      correlation-tag, a reply to a machine that has stopped, and a reply
-      addressed to an earlier incarnation of a restarted machine. A restart goes
-      through init-fn, so no correlation-tag survives it, and the runtime tells
-      incarnations apart so that an old reply cannot match a new tag. Every loop
-      the TEA spikes built needed such drops, in both languages.
-      - // re-evaluate: the Python has no replies. A result is given only where
-        a subscription that matches it is held at its turn.
+      drops a result that has no live recipient: one that no subscription held
+      at its turn gives, which covers a result that outlives its machine's
+      interest in it, and any result to a machine that has failed. Every loop
+      the TEA spikes built needed such drops, in both languages. In the Python
+      the drop is the run's rule for every event, a result or not: the account's
+      RUN, step 3, and FAIL. What keeps an earlier incarnation's result from a
+      restarted machine that holds the same subscription waits on a restart
+      being built (SLICE_COVERAGE): nothing pairs a result with its cause
+      (REQ_RESP).
     - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: two questions about an in-flight
       edge-output of a live machine. May the machine cancel it? The TEA spec's
       open decision recommends cancel functions, against a library that runs
@@ -774,15 +794,23 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       from group state.
   - CONFORMANCE+ <- CONTRACT: how an implementation is checked against the rules
     -- ontology: reference-machine, trace-suite
-    - REPLAY_TRACE+ <- DATA_PORTS CHECK_BY_REPLAY: a replay-trace is a
-      language-neutral JSON sequence of (edge-input, [edge-output],
-      level-output) records, one per edge-input. A level-output is recorded as
-      its value, or as its hash where size demands. DATA_PORTS makes every one
-      of these values hashable and serializable.
-      - // re-evaluate: in the Python a trace is the records of a monitor on a
-        machine, `Record(monitor, function, arguments, result)` as JSON lines,
-        and a monitor writes no state. The owner asked for monitors on
-        2026-12-06: "explicit Monitors inserted just where we want".
+    - MONITORS! <- CHECK_BY_REPLAY: a trace is what a monitor wrote, and a
+      monitor is placed where one is wanted: "explicit Monitors inserted just
+      where we want", "to avoid ad-hoc special casas about where/how to tqake
+      traces but isntead allow it to be explicitly denoted/configured", and as
+      "a generic tool for driving, producing data for visualizations/debugging."
+      A monitor writes no state: "perhaps monitors should never write out
+      state", and to "monitors never write state", with its consequences,
+      "agreed." The owner, to `python-rationalize` on 2026-12-06, the second
+      relayed by the session `lean-vs-python`. What was decided from it is the
+      Python's ledger's claim of the same label.
+    - REPLAY_TRACE <- MONITORS DATA_PORTS CHECK_BY_REPLAY: a replay-trace is the
+      records of one monitor on a machine, as language-neutral JSON lines: what
+      the machine was given and what it gave at each call, and never its state.
+      The traces under `spec/` are of a monitor of a program's run, one record
+      for each event the run takes, with the output of each call at it.
+      DATA_PORTS makes every one of these values serializable. Stated as the
+      account's MONITOR, WIRE and TRACE.
     - TRACE_EQUIV <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: equivalence of machines
       is the kernel's relation, read on ports: two machines are equivalent if
       they produce the same edge-outputs and level-outputs on every input
@@ -815,14 +843,13 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
       and edge-outputs are tagged unions. The tagged unions are the type-safety
       loss PORTABLE allows.
-    - CHECKED_MEMBERS! <- PORTABLE: routes as strings are good enough for the
+    - CHECKED_MEMBERS! <- PORTABLE: names as strings are good enough for the
       spec. An end-user wants members a type checker can check: a binding gives
-      a program's author a checked type per kind of message, and the route as a
-      string exists only on the wire. (The level-input as a raw dict, which this
-      ruling also allowed, went with LEVEL_DROPPED.)
-      - // re-evaluate: the Python has no routes. An event is an instance of its
-        own class, written on the wire under the class's bare name (DATA_PORTS's
-        note), so the checked type per kind of message is the class itself.
+      a program's author a checked type per kind of message, and the name as a
+      string exists only on the wire. In the Python the checked type is the
+      event's own class, written on the wire under the class's bare name
+      (DATA_PORTS). (The level-input as a raw dict, which this ruling also
+      allowed, went with LEVEL_DROPPED.)
     - LINEAR: a step-fn that mutates state in place is still a function from old
       state to new, provided nothing keeps a reference to the old one
     - BOUNDED_OUTPUT <- C_BINDING: a cap on edge-outputs per step-fn call means
@@ -916,20 +943,18 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     liveness one. An answer would be a predicate over the infinite runs of a
     record, with a fairness assumption on the schedule, and one such property
     proved for a two-member group.
-  - KERNEL_ORACLE <- KERNEL_EXEC TRACE_EQUIV TEA_PROGRAM: the kernel's
-    executable semantics is the reference for replay-traces. Its executable
-    `TeaTrace` generates the trace files under `spec/*/traces/` from the proved
-    loop, from fixed seeds, and the Python and TypeScript bindings replay every
-    one. Expected values are hand-written in two files only, one per program,
-    and the kernel replays those too. -- certified(lake test, Lean 4.36.0;
-    `uv run python replay.py`; `pnpm replay`; 2026-12-03: all ten traces ok, the
-    eight generated ones regenerated the same)
-    - // re-evaluate: no longer certified. Since 2026-12-06 the three traces
-      under `spec/*/traces/` are written by the Python (`python/traces.py`),
-      `python/replay.py` is gone, and the TypeScript replay fails four cases
-      (run 2026-12-06). `lake test` is reported failing by the Python's session,
-      unrun. By PYTHON_REFERENCE the Lean follows the Python. Whether the kernel
-      then generates the traces again is unruled.
+  - KERNEL_ORACLE <- KERNEL_EXEC TRACE_EQUIV PYTHON_REFERENCE: the reference for
+    replay-traces is the Python, and the kernel's executable semantics replays
+    them. The seven traces under `spec/*/traces/` are written by
+    `python/traces.py`, each of a monitor of a program's run. The kernel's
+    `TeaTrace` replays all seven at each `lake test` (117 of 117 records agree),
+    and 1200 more drawn from the Python when asked (66222 records); the
+    TypeScript's core and record replay the seven. Nothing of the replay is
+    proved in Lean: the account's TRACE_IS_RUN is owed there (its LEAN_OWES). --
+    certified(`lake test` from `docs/dev/mealy-kernel/`, of the Python at
+    `3cab9bb`, and `pnpm test` in `typescript/`: run by their sessions and
+    reviewed by the coordinator on 2026-12-08, the bridge plan's units 023 and
+    024; not rerun by the pass that wrote this)
   - FINITE_CODEGEN? <- EDGE_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
     kernel-term compile mechanically to C_BINDING's shape? The normal form is
     one register around one pure function over finite types, so state is an
@@ -1085,24 +1110,25 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       runtimes and checked with Hypothesis or TLA+ (FORMAL)
     - a reimplementation of Elm's counter-plus-HTTP example (TEA_ALT)
   - V0_BUILT <- V0_PLAN ACCEPTANCE KERNEL_ORACLE: what stands of V0_PLAN's four
-    parts. The build followed ACCEPTANCE, by the plan in
+    parts, on 2026-12-08. The build followed ACCEPTANCE, by the plan in
     `../subagent-handoffs.kb/kernel-to-tea-bridge.md`, so it has TypeScript
-    where V0_PLAN has C, and a pausable canvas beside V0_PLAN's Elm counter,
-    which ACCEPTANCE still owes.
-    - // re-evaluate: stale since 2026-12-06: `spec/trace.schema.json` is
-      deleted, the suite is three traces written by the Python, and the
-      TypeScript binding fails them (KERNEL_ORACLE's note).
-    - For SPECCED: built. `spec/README.md` and `spec/trace.schema.json`.
-    - For PORTABLE: a Python and a TypeScript binding, each with a pump, replay
-      one suite of ten traces. Unbuilt: a C pump, and a group of either kind.
-    - For FORMAL: the loop's invariants are proved in Lean for every program
-      (TEA_PROGRAM). Unbuilt: a machine checked with Hypothesis or TLA+.
-    - For TEA_ALT: two programs, the canvas and an asker that exercises request
-      and reply. Unbuilt: Elm's counter-plus-HTTP, and the size comparison of
-      TEA_ALT_PROOF.
+    where V0_PLAN has C, and a pausable canvas beside V0_PLAN's Elm counter.
+    - For SPECCED: built. `spec/README.md`, and seven traces of four examples,
+      written by the Python.
+    - For PORTABLE: a Python binding with its pump and host; and a TypeScript
+      core and record, and the kernel's `TeaTrace`, each of which replays the
+      seven traces. Unbuilt: the TypeScript's pump, host and page (the bridge
+      plan's unit 024, stages 2 and 3); a C pump; and a group of either kind
+      whose members are wired to each other (ROW_IS_LOCKSTEP).
+    - For FORMAL: the laws that the account marks proved hold in the kernel's
+      `Tea/` for every program (TEA_PROGRAM). Unbuilt: a machine checked with
+      Hypothesis or TLA+.
+    - For TEA_ALT: three programs: the canvas, an asker whose cause has a
+      result, and Elm's counter and HTTP example side by side, sized against
+      Elm's (TEA_ALT_SIZED).
 
-    -- certified(`ls spec python typescript`; KERNEL_ORACLE's checks;
-    2026-12-03)
+    -- certified(`find spec -name '*.jsonl'`; KERNEL_ORACLE's checks;
+    2026-12-08)
 
   - GAPS_LATER! <- GOAL_ORDER V0_BUILT: what stands between the built slice and
     a generalized MVC is recorded as open claims, for later milestones, and is
