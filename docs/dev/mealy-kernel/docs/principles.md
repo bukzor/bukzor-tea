@@ -111,6 +111,18 @@ break one and nothing will say so.
 Until then a citation of one gives the date and toolchain it was last run on
 (working rule 7). `CLAUDE.md`, "Next steps", item 5.
 
+## Nothing kept without a use
+
+By [minimality][minimal] and [incremental cost][cost]: code stays when it is
+useful now or clearly useful once the present case is generalized a little, and
+what it cost to write is no reason. `Tea/` formalizes the spec as it stood
+before `a577375`, a design that no longer exists, and `lake test` fails on it.
+Its proofs are of that design; which of them the port can reuse is not known.
+
+> [!QUESTION] Is `Tea/` ported in place, or deleted and written again from
+> `/docs/dev/formalization.md`? The port's brief decides (O-008). Until it does,
+> nothing is added to the old `Tea/`.
+
 <!-- links -->
 
 ../../../../python/docs/dev/claims.kb/design/architecture/every-premise-is-checked.md
@@ -119,9 +131,11 @@ Until then a citation of one gives the date and toolchain it was last run on
 ../../../../python/docs/dev/claims.kb/design/goals/simpler-not-smaller.md
 ../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
 ../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
+../../../../python/docs/dev/claims.kb/design/principles/a-check-outlives-the-checkers-word.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
 ../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
+../../../../python/docs/dev/claims.kb/design/principles/failure-is-loud.md
 ../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
 ../../../../python/docs/dev/claims.kb/design/principles/one-duty-per-kind.md
 ../../../../python/docs/dev/claims.kb/design/principles/solve-the-class-not-the-case.md
@@ -130,9 +144,9 @@ Until then a citation of one gives the date and toolchain it was last run on
 ../../../../python/docs/dev/claims.kb/design/principles/types-carry-the-bounds.md
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
-[check]:
-../../../../python/docs/dev/claims.kb/design/principles/a-check-outlives-the-checkers-word.md
-[class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]: [prior]:
-[duty]: [loud]:
-../../../../python/docs/dev/claims.kb/design/principles/failure-is-loud.md
+[check]: [class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]:
+[prior]: [cost]:
+../../../../python/docs/dev/claims.kb/design/principles/decide-on-incremental-cost.md
+[duty]: [loud]: [minimal]:
+../../../../python/docs/dev/claims.kb/design/goals/nothing-is-kept-without-a-use.md
 [premises]: [probe]: [pyref]: [reads]: [simpler]: [total]: [types]:
