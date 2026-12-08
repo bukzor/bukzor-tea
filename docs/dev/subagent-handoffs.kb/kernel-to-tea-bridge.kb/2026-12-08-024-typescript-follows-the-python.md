@@ -93,8 +93,10 @@ below.
 
 ## Steps
 
-- [~] Stage 1, the core and the record, checked by replay: units 001 to 004
-      of the plan.
+- [x] Stage 1, the core and the record, checked by replay: units 001 to 004
+      of the plan. `pnpm check` clean, `pnpm test` 39 passed, every trace
+      under `spec/*/traces/` replayed with no divergence, and the table
+      checked against the directory both ways.
 - [ ] Stage 2, the browser's host.
 - [ ] Stage 3, the page.
 
@@ -104,6 +106,10 @@ below.
   `typescript/.claude/port.kb/`. Written anew from the Python at `7876410`,
   not ported from the TypeScript of 2026-12-04, for the kernel's reason
   (D-019): the old one has routes and levels, which the Python does not.
+- The reference moved to `3cab9bb` while the core was written. It cost 20
+  lines of the core, made by hand (`Subscription.samples`), and none of the
+  record, which was briefed on the new wire; no trace written before it was
+  followed.
 - `page/` leaves `pnpm check` during stages 1 and 2, as it imports the old
   `src/`; stage 3 rewrites it and puts it back.
 

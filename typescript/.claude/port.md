@@ -47,7 +47,7 @@ Stage 1, the core and the record, checked by replay:
       wire, the monitor and replay. After 001, beside 003.
 - [x] [003](port.kb/2026-12-08-003-the-programs.md): the programs the traces
       are of. After 001, beside 002.
-- [ ] [004](port.kb/2026-12-08-004-every-trace-replayed.md): `pnpm test`
+- [x] [004](port.kb/2026-12-08-004-every-trace-replayed.md): `pnpm test`
       replays every trace under `spec/*/traces/`; the README. After 002, 003.
 
 Stage 2, the browser's host:
