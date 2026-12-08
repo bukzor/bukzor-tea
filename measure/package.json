@@ -1,0 +1,23 @@
+{
+    "name": "measure",
+    "private": true,
+    "description": "What a reader must resolve, per part of a Python package: a scorer of designs, on basedpyright's evaluator",
+    "scripts": {
+        "build:pyright": "pyright/build.sh",
+        "build": "tsc -p .",
+        "check": "tsc -p . && prettier --check src '*.json' 'pyright/*.json' && node --stack-size=8192 --test --test-reporter=spec 'out/**/*.test.js'"
+    },
+    "imports": {
+        "#pyright/*": "./pyright/basedpyright/packages/pyright-internal/out/packages/pyright-internal/src/*.js"
+    },
+    "devDependencies": {
+        "@types/node": "^22",
+        "prettier": "^3",
+        "typescript": "~6.0.3"
+    },
+    "prettier": {
+        "printWidth": 120,
+        "tabWidth": 4,
+        "singleQuote": true
+    }
+}

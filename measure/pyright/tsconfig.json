@@ -1,0 +1,15 @@
+{
+    "//": "Upstream's build of pyright-internal, with declarations, over what measure/src may import: run by build.sh.",
+    "extends": "./basedpyright/packages/pyright-internal/tsconfig.json",
+    "compilerOptions": {
+        "declaration": true,
+        "types": []
+    },
+    "include": [
+        "./basedpyright/packages/pyright-internal/src/analyzer/**/*.ts",
+        "./basedpyright/packages/pyright-internal/src/common/**/*.ts",
+        "./basedpyright/packages/pyright-internal/src/parser/**/*.ts",
+        "./basedpyright/packages/pyright-internal/src/*FileSystem.ts",
+        "./basedpyright/packages/pyright-internal/src/localization/*.json"
+    ]
+}
