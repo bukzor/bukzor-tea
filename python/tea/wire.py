@@ -85,9 +85,42 @@ def encode(value: object) -> Data:
         )
 
 
+def known_as(name: str, known: Vocabulary) -> Callable[..., object]:
+    """The class `known` reads `name` as: its own of that name, or else the one
+    class its places' vocabularies read it as, at any depth. So what a part
+    defines, in no place, as the world gives a part's event to the whole, is
+    read as that part's class.
+    """
+    match tuple(kinds(name, known)):
+        case (kind,):
+            return kind
+        case ():
+            raise ValueError(
+                f"a trace holds {name}, which is not a known class: "
+                + "add the module that defines it to the vocabulary"
+            )
+        case several:
+            modules = " and ".join(sorted(kind.__module__ for kind in several))
+            raise ValueError(
+                f"a trace holds {name} in no place, which parts define in "
+                + f"{modules}: it cannot be told whose; rename one"
+            )
+
+
+def kinds(name: str, known: Vocabulary) -> set[Callable[..., object]]:
+    """Each class `known` may read `name` as: its own of that name, or else each
+    that its places' vocabularies may, at any depth.
+    """
+    if name in known.classes:
+        return {known.classes[name]}
+    else:
+        return {kind for place in known.places for kind in kinds(name, place)}
+
+
 def decode(data: object, known: Vocabulary) -> object:
     """The value `data` writes, as `encode` writes it; a list is read as a
-    tuple. An instance is built only of a class in `known`, by its constructor
+    tuple. An instance is built only of a class `known` reads its name as
+    (`known_as`), by its constructor
     given every field: one with a field it does not take (`init=False`) is not
     read back. A class is read as the name it is written as: a string cannot say
     that it names one. An instance's fields are read in the vocabulary `known`
@@ -99,13 +132,8 @@ def decode(data: object, known: Vocabulary) -> object:
         return tuple(decode(item, known) for item in data)
     elif is_mapping(data):
         ((name, values),) = data.items()
-        if name not in known.classes:
-            raise ValueError(
-                f"a trace holds {name}, which is not a known class: "
-                + "add the module that defines it to the vocabulary"
-            )
         assert is_mapping(values), data
-        kind = known.classes[name]
+        kind = known_as(name, known)
         inner = known
         if kind is Placed and (place := values["place"]) in range(len(known.places)):
             assert isinstance(place, int), data

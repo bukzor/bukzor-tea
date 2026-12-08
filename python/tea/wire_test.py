@@ -77,3 +77,21 @@ class DescribeVocabulary:
         pair = (Placed(0, Point(1)), Placed(1, Elsewhere.Point(2)))
 
         assert wire.decode(wire.encode(pair), known) == pair
+
+    def it_reads_a_name_in_no_place_as_the_one_class_its_places_read_it_as(self):
+        point, nothing = wire.Vocabulary({"Point": Point}), wire.Vocabulary({})
+        known = wire.Vocabulary({}, (point, wire.Vocabulary({}, (nothing, point))))
+
+        assert wire.decode({"Point": {"x": 1}}, known) == Point(1)
+
+    def it_refuses_a_name_in_no_place_its_places_read_as_two_classes(self):
+        known = wire.Vocabulary(
+            {},
+            (
+                wire.Vocabulary({"Point": Point}),
+                wire.Vocabulary({"Point": Elsewhere.Point}),
+            ),
+        )
+
+        with pytest.raises(ValueError, match="Point in no place.* rename one"):
+            _ = wire.decode({"Point": {"x": 1}}, known)

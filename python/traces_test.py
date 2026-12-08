@@ -89,7 +89,7 @@ class DescribePartsWhoseClassesShareABareName:
     def it_refuses_a_parent_that_shows_them_unplaced(self):
         trace = unwritten(Unwrapping(), beside(ASKER_KNOWN, CANVAS_KNOWN))
 
-        with pytest.raises(ValueError, match="View, which is not a known class"):
+        with pytest.raises(ValueError, match="View in no place.* rename one"):
             _ = divergences(trace)
 
 
