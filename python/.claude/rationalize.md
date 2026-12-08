@@ -57,7 +57,7 @@ worth a unit.
       a probe: one equality, and a source as a value of the library's own.
 - [x] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
       dense sources stated in two layers; a host refuses what it cannot serve.
-- [ ] [069](rationalize.kb/2026-12-08-069-the-canvas-wiring-probed.md): a
+- [x] [069](rationalize.kb/2026-12-08-069-the-canvas-wiring-probed.md): a
       probe: the canvas's wiring, on the TypeScript port's note, relayed at
       the owner's request.
 

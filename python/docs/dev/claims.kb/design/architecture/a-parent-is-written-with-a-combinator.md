@@ -34,3 +34,14 @@ shape is written by hand twice.
 A probe closes it: the canvas written with such a combinator beside the
 canvas as it is, compared by what its author writes, by what the checker then
 refuses, and by size.
+
+The probe is run (`/python/.claude/rationalize.kb/2026-12-08-069-the-canvas-wiring-probed.md`,
+on the TypeScript port's note that the canvas's wiring is where its reader
+stumbles). The combinator, `tea.Parent`, takes the wiring from 69 lines to 61
+and its score from 39 to 27, changes no trace, and makes a parent that forgets
+its parts' subscriptions unwritable. It costs a kind of six type parameters
+with one user, and leaves the parts addressed by position and `Caused` as it
+is. So the question stays open, for the owner: the evidence is in, and it is
+not enough to add a kind unasked.
+
+> [!DRAFT] agent-authored 2026-12-08, `python-rationalize`, vetoable.
