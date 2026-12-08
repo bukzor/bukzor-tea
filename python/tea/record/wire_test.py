@@ -35,10 +35,14 @@ class Keys:
 
 
 class DescribeEncode:
-    def it_writes_a_class_as_its_bare_name(self):
-        assert wire.encode(Sampled(Time, at=Point)) == {
-            "Sampled": {"source": "Time", "at": "Point"}
+    def it_writes_a_class_as_its_bare_name_and_reads_it_back(self):
+        sampled = Sampled(Time, at=Point)
+        known = wire.Vocabulary({"Sampled": Sampled, "Time": Time, "Point": Point})
+
+        assert wire.encode(sampled) == {
+            "Sampled": {"source": {"Time": None}, "at": {"Point": None}}
         }
+        assert wire.decode(wire.encode(sampled), known) == sampled
 
     def it_refuses_what_it_does_not_write_and_says_what_it_writes(self):
         with pytest.raises(AssertionError, match=r"frozenset\(\{'a'\}\).* writes"):

@@ -421,3 +421,8 @@ Unsettled in the Python, so not yet anything to formalize:
 - [x] The traces under `spec/*/traces/` are regenerated, and a replay of each
       against the Python passes. (Unit 025.)
 - [ ] `spec/` is checked against the Lean and the ledger by their writers.
+- [ ] The wire writes a class as `{"Name": null}` and reads it back as the
+      class (plan item 30; `tea/record/wire.py`, `/spec/README.md`, "The
+      wire"). Every trace under `/spec/` that holds a subscription changed. The
+      account's CLASS_ON_WIRE and WRITABLE are closed by it; U_ABOVE (which
+      class is above which is in no vocabulary) is not.

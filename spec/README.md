@@ -562,7 +562,8 @@ How a value is written as data, and read back, is [`tea/record/wire.py`][wire]:
     type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
 - `encode` writes `None`, a boolean, an integer and a string as themselves; a
-  sequence as a list; a class as its bare name; and a dataclass instance as a
+  sequence as a list; a class as a dict of its bare
+  name to `null`; and a dataclass instance as a
   dict of its class's name to a dict of its fields. It writes nothing else: a
   float, a dict or a function is an error. So a machine whose records are
   written is given, causes, shows and holds only values made of these. Its
@@ -571,7 +572,7 @@ How a value is written as data, and read back, is [`tea/record/wire.py`][wire]:
   vocabulary it is given (`vocabulary(*modules)`: the dataclasses of those
   modules, by bare name), by its constructor given every field: so one with a
   field its constructor does not take (`field(init=False)`) is not read back. A
-  list is read as a tuple. A class is read as its name, a string. A
+  list is read as a tuple. A class is read as the class of that name. A
   vocabulary may also name, by index, the vocabulary that what is at each
   place is read in, its part's: `Vocabulary(classes, places=(v0, v1))`. So
   parts whose classes share a bare name, as the asker's and the canvas's

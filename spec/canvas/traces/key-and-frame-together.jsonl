@@ -1,19 +1,19 @@
 {"Began": {"monitor": "canvas"}}
-{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}]}}
+{"Held": {"monitor": "canvas", "subscriptions": [{"Sampled": {"source": {"Time": null}, "at": {"KeyDown": null}}}]}}
 {"Showed": {"monitor": "canvas", "view": {"View": {"shader": {"ShaderUniforms": {"time": 0}}, "help": null}}}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 0}}, "caused": []}}
 {"Updated": {"monitor": "canvas", "message": {"Started": {}}, "caused": []}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5000}}, "caused": []}}
-{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": "r"}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"InPlace": {"place": 0, "subscription": {"Sampled": {"source": "Time", "at": "Frame"}}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 0}}, "help": null}}}}]}}
+{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": "r"}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": {"Time": null}, "at": {"KeyDown": null}}}, {"InPlace": {"place": 0, "subscription": {"Sampled": {"source": {"Time": null}, "at": {"Frame": null}}}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 0}}, "help": null}}}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5016}}, "caused": []}}
-{"Updated": {"monitor": "canvas", "message": {"Frame": {}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"InPlace": {"place": 0, "subscription": {"Sampled": {"source": "Time", "at": "Frame"}}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}]}}
+{"Updated": {"monitor": "canvas", "message": {"Frame": {}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": {"Time": null}, "at": {"KeyDown": null}}}, {"InPlace": {"place": 0, "subscription": {"Sampled": {"source": {"Time": null}, "at": {"Frame": null}}}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5016}}, "caused": []}}
-{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": " "}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}]}}
+{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": " "}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": {"Time": null}, "at": {"KeyDown": null}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5016}}, "caused": []}}
 {"Updated": {"monitor": "canvas", "message": {"Frame": {}}, "caused": []}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5032}}, "caused": []}}
-{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": "r"}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}, {"InPlace": {"place": 0, "subscription": {"Sampled": {"source": "Time", "at": "Frame"}}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}]}}
+{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": "r"}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": {"Time": null}, "at": {"KeyDown": null}}}, {"InPlace": {"place": 0, "subscription": {"Sampled": {"source": {"Time": null}, "at": {"Frame": null}}}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 16}}, "help": null}}}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5032}}, "caused": []}}
-{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": "."}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": "Time", "at": "KeyDown"}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 32}}, "help": null}}}}]}}
+{"Updated": {"monitor": "canvas", "message": {"KeyDown": {"key": "."}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Sampled": {"source": {"Time": null}, "at": {"KeyDown": null}}}], "view": {"View": {"shader": {"ShaderUniforms": {"time": 32}}, "help": null}}}}]}}
 {"Updated": {"monitor": "canvas", "message": {"Time": {"now": 5032}}, "caused": []}}
 {"Updated": {"monitor": "canvas", "message": {"Frame": {}}, "caused": []}}

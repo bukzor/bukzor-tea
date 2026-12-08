@@ -63,15 +63,16 @@ def vocabulary(*modules: ModuleType) -> Vocabulary:
 
 
 def encode(value: object) -> Data:
-    """`value` as data: a sequence as a list, a class as its bare name, and a
-    dataclass's instance as a dict of its class's name to a dict of its fields.
+    """`value` as data: a sequence as a list, a class as a dict of its bare
+    name to `None`, and a dataclass's instance as a dict of its class's name to
+    a dict of its fields.
     """
     if value is None or isinstance(value, bool | int | str):
         return value
     elif is_sequence(value):
         return [encode(item) for item in value]
     elif isinstance(value, type):
-        return value.__name__
+        return {value.__name__: None}
     elif is_dataclass(value):
         return {
             type(value).__name__: {
@@ -122,8 +123,8 @@ def decode(data: object, known: Vocabulary) -> object:
     tuple. An instance is built only of a class `known` reads its name as
     (`known_as`), by its constructor
     given every field: one with a field it does not take (`init=False`) is not
-    read back. A class is read as the name it is written as: a string cannot say
-    that it names one. An instance's fields are read in the vocabulary `known`
+    read back. A class is read as the class `known` reads its name as. An
+    instance's fields are read in the vocabulary `known`
     gives for its place, if it is at one.
     """
     if data is None or isinstance(data, bool | int | str):
@@ -132,8 +133,10 @@ def decode(data: object, known: Vocabulary) -> object:
         return tuple(decode(item, known) for item in data)
     elif is_mapping(data):
         ((name, values),) = data.items()
-        assert is_mapping(values), data
         kind = known_as(name, known)
+        if values is None:
+            return kind
+        assert is_mapping(values), data
         inner = known
         if kind is Placed and (place := values["place"]) in range(len(known.places)):
             assert isinstance(place, int), data

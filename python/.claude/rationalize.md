@@ -53,7 +53,7 @@ worth a unit.
       against the layering. Before the commit the ports start from.
 - [x] [065](rationalize.kb/2026-12-08-065-held-is-one-notion.md): "held" is
       one notion (the account's GATE), with the tests it and ERASE lacked.
-- [ ] [064](rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md):
+- [x] [064](rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md):
       a probe: one equality, and a source as a value of the library's own.
 - [x] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
       dense sources stated in two layers; a host refuses what it cannot serve.
@@ -622,6 +622,17 @@ items 'waiting for you'").
     `Each(Time)`, `Each(object)`, and an author's own until it states it.
     [!DRAFT] 2026-12-08. It cost the core 19 lines, after the ports had
     started from `7876410`.
+30. A class is written `{"Tick": null}` and read back as the class (064's
+    third tree): a trace read back holds `Each(Tick)`, which steps, where
+    it held `Each("Tick")`, which raised `TypeError`. [!DRAFT] 2026-12-08.
+    Three lines of `tea/record/wire.py`; 38 trace lines change; classes
+    stay the sources, by the owner's "classes invariantly". Declined with
+    it: a source as a value of the library's own (an author writes
+    `tea.Each(tea.source(Tick))`, and two parts' `Tick`s become one
+    source), and a first state beside the key (TWO_CLASSES: neither tree
+    makes it cheap). One equality (EQUALITIES) is not taken: it refuses a
+    float in every run, traced or not, which is the owner's open question
+    of fractions, and it waits there.
 
 ## From the reconciled account, 2026-12-08
 

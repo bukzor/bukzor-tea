@@ -1,13 +1,13 @@
 {"Began": {"monitor": "asker"}}
-{"Held": {"monitor": "asker", "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}]}}
+{"Held": {"monitor": "asker", "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}]}}
 {"Showed": {"monitor": "asker", "view": {"View": {"total": 0}}}}
 {"Updated": {"monitor": "asker", "message": {"Time": {"now": 0}}, "caused": []}}
-{"Updated": {"monitor": "asker", "message": {"Started": {}}, "caused": [{"Output": {"caused": [{"Hello": {}}], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 0}}}}]}}
+{"Updated": {"monitor": "asker", "message": {"Started": {}}, "caused": [{"Output": {"caused": [{"Hello": {}}], "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}], "view": {"View": {"total": 0}}}}]}}
 {"Updated": {"monitor": "asker", "message": {"Time": {"now": 0}}, "caused": []}}
-{"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Output": {"caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 0}}}}]}}
+{"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Output": {"caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}], "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}], "view": {"View": {"total": 0}}}}]}}
 {"Updated": {"monitor": "asker", "message": {"Time": {"now": 0}}, "caused": []}}
-{"Updated": {"monitor": "asker", "message": {"Ask": {"n": 7}}, "caused": [{"Output": {"caused": [{"Double": {"n": 7}}, {"Log": {"n": 7}}], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 0}}}}]}}
+{"Updated": {"monitor": "asker", "message": {"Ask": {"n": 7}}, "caused": [{"Output": {"caused": [{"Double": {"n": 7}}, {"Log": {"n": 7}}], "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}], "view": {"View": {"total": 0}}}}]}}
 {"Updated": {"monitor": "asker", "message": {"Time": {"now": 0}}, "caused": []}}
-{"Updated": {"monitor": "asker", "message": {"Doubled": {"n": 5, "doubled": 10}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 10}}}}]}}
+{"Updated": {"monitor": "asker", "message": {"Doubled": {"n": 5, "doubled": 10}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}], "view": {"View": {"total": 10}}}}]}}
 {"Updated": {"monitor": "asker", "message": {"Time": {"now": 0}}, "caused": []}}
-{"Updated": {"monitor": "asker", "message": {"Doubled": {"n": 7, "doubled": 14}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 24}}}}]}}
+{"Updated": {"monitor": "asker", "message": {"Doubled": {"n": 7, "doubled": 14}}, "caused": [{"Output": {"caused": [], "subscriptions": [{"Each": {"source": {"Started": null}}}, {"Each": {"source": {"Ask": null}}}, {"Each": {"source": {"Doubled": null}}}], "view": {"View": {"total": 24}}}}]}}
