@@ -20,10 +20,16 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 `trash/basedpyright-spike/report.md` (the language server) and
 `trash/pyright-core-spike/report.md` (in-process; `src/core.ts` is its code).
 
+> [!@bukzor] 2026-12-08, on `python/tea`'s diagnostics comparison passing
+> trivially (0 errors both ways): "you need to start making synthetic test
+> cases, stored in a testdata directory, that can be used for regression
+> testing, and more efficient/useful for comparisons".
+
 **Done when:**
 
 1. Every column but `names` equals the Python scorer's, part by part, on
-   `python/tea` at HEAD and at each revision of `scorer/pairs.tsv`.
+   each package of `measure/testdata/`, and on `python/tea` at HEAD and at
+   each revision of the labelled pairs.
 2. `names` differs from the Python scorer's only by edges the checker finds
    through types, and by the subclass-reassignment edge, which names the base
    class's declaration (the coordinator's ruling, 2026-12-07).
@@ -41,6 +47,9 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
          names each resolves, from the checker
    - [ ] [003 columns](typescript.kb/2026-12-08-003-columns.md): components,
          paths and the columns, over pyright's parse tree
+   - [ ] [006 testdata](typescript.kb/2026-12-08-006-testdata.md): synthetic
+         packages with their expected diagnostics and rows, for regression
+         and for comparing the scorers
 3. - [ ] [004 commands](typescript.kb/2026-12-08-004-commands.md): trees,
          `score`, `compare`, `calibrate`, the properties
 4. - [ ] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
