@@ -289,6 +289,18 @@ writer except where said. A formalizer reads it with this list.
       is made. A subscription's message that is not a value is refused in
       `Run.step`, naming the subscription. No law changes.
 
+- [ ] Since unit 060 (483190f): `Par` shows each part's view in its place,
+      `(First(v1), Second(v2))`, and one rule, `Placed.within(give)`, places
+      what follows a placed view and a placed cause alike. The spec's "each
+      part is given what follows its own causes" reads "its own outputs".
+      A trace's names are read by place. Premises nothing checks: an arena
+      gives what follows a placed view through `within`; a parent held by
+      hand keeps each part's view in its place or routes what follows it.
+      Two traces' views changed, 17 lines (`ask/traces/two-side-by-side`,
+      `counter-and-book/traces/clicked-up-up-down`): the TypeScript's and
+      the Lean's fixtures follow. `tea/host_refused.py` is now
+      `tea/test_host_refused.py`.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

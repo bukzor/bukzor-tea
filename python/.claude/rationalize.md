@@ -305,7 +305,7 @@ looked at the whole.
   hard case where 058's form is right, and on two where it is silently
   wrong (the canvas's on-screen key; an unmarked input). It is silently
   wrong where an arena unwraps a place by `.value` and not by `within`.
-- [ ] [060](rationalize.kb/2026-12-08-060-views-in-their-places.md), to
+- [x] [060](rationalize.kb/2026-12-08-060-views-in-their-places.md), to
       land, on the coordinator's word of 2026-12-08 (both accounts are in): views in their places (vetoable item 20), from
       `trash/059/P/`; with it, whether an arena can be kept from `.value`,
       qualifying on collision for a parent that unwraps two `View`s, and
@@ -511,7 +511,7 @@ items 'waiting for you'").
     refusal has been found false three times (041, 047, 054), and twice the
     assertion had been deleted on its word (044, and 039 before the
     coordinator put it back).
-20. Chosen, not yet landed: `Par` shows each part's view in its place, and
+20. Landed in 060: `Par` shows each part's view in its place, and
     one method, `Placed.within(give)`, is the placing rule for a view and
     for a cause alike; a trace's names are read by place. [!DRAFT]
     2026-12-07. Against marking each input for `Par.view` to map (058's
