@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit",
-    "test": "node --test 'src/**/*.test.ts'"
+    "check": "tsc --noEmit && tsc --noEmit -p page",
+    "test": "node --test 'src/**/*.test.ts'",
+    "page": "vite --open /page/",
+    "page:check": "node --test page/page.check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
