@@ -317,6 +317,10 @@ looked at the whole.
 
 Sensatim, except where quoted.
 
+The principles these rulings add up to, what motivates each and what each
+decided, are a ledger: [`../docs/dev/claims.kb/design.md`](../docs/dev/claims.kb/design.md)
+([!DRAFT] agent-authored 2026-12-08, vetoable).
+
 - `tea/tea.py` is the public interface, and the pattern is the owner's own
   (`rationalize.kb/CLAUDE.md`, "The program is the reader"). Unit 005 deleted
   it against their ruling of 2026-12-04; 008 restores it.
