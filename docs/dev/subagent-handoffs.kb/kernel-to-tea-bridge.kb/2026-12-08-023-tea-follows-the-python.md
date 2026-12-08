@@ -64,6 +64,29 @@ to you whether the old `Tea/` is ported or written anew; a head note in
 `docs/laws.md`. Reread them before you plan. They are yours again to keep. Tell
 the coordinator at once what you cannot work under, and do not work around it.
 
+**Stage 1, reviewed by the coordinator (2026-12-08, of `3fa0cc7`):** accepted.
+The build and the axioms were rerun, `Run` read against `python/tea/run.py`
+line by line, and the examples compared with `run_test.py`; all hold. Your two
+questions: yes, the two scratch files may go, since the account cites the build
+since `9a6ab4e`; and no theorem of what is performed is wanted. Four things the
+review found, each yours to take or decline, with the reason in Decisions.
+Scratch for each is `/trash/bridge-023-review/`.
+
+1. Only reading and ten cases tie `Run` to the Python's. One more case, a
+   subscription dropped and taken up again within one event, agrees in both
+   (`reheld.py`, `Probe.lean`); the account says no test has it. At stage 3,
+   once the Lean replays a trace, have it replay generated ones too, and say
+   how many: that is the check that every theorem here is about the Python.
+2. `Run_congr` is proved twice. It follows in three lines from
+   `Run_eq_runTerm` and `runTerm_congr` (`Probe.lean`, `Run_congr_short`), so
+   `turn_rel`, `foldl_turn_rel` and `exists_rel_of_equiv` can go.
+3. `Run_step_unheld`'s premise is discharged of no subscription. Of the
+   examples' `Each` and `Sampled` it takes ten lines (`Probe.lean`,
+   `noop_examples`). Of the library's own, with `InPlace` at stage 2, it would
+   close the account's "by hand" on NOOP.
+4. Two stubs in `Mealy/Opt.lean` are `sorry` (`toAiger`, `toAlloy`), so "no
+   `sorry`" holds of the proofs and not of the build. Remove them or say so.
+
 **Checks:** at the end of each stage, `lake build` and `lake test` pass with no
 `sorry`, and the note lists `#print axioms` for each theorem the account cites.
 
