@@ -186,8 +186,8 @@ owner's words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     `D` is of and does not sample it, in any place: `Each D`, `Each object`
     (S:514-523; `hosting_test`; D:HOLD_SOUND). That it then gives what the
     streams of every event would is S:768-779: proved from the streams' heads,
-    `T:sampled_fastLayer`, `T:fastLayer_of_noop`. False of a `Sampled` started
-    later: the host's stream tells it the latest reading at once.
+    `T:sampled_fastLayer`, `T:fastLayer_of_noop`. Of a later start it needs a
+    reading between each two other events (the spec since `394500c`); unproved.
   - PAR_TERM: `obs (MachinePair(a, b)) ≈ arr route ⟫ (obs a ∥ obs b) ⟫ arr
     merge`, `route` and `merge` pure: proved `T:pair_term`. A row of `n + 1` is
     the pair of its first part and the row of the rest, its places renamed, `i +

@@ -101,6 +101,15 @@ each stage below.
    theorems and says the clause is false (HOLD_SOUND). Declining TRACE_IS_RUN
    is accepted.
 
+   **The spec's law 7 is restated at `394500c`,** on your note. It takes the
+   premise that an event of `D` comes before the first other event and
+   between each two, as a dense source's do, so the host's stream repeats
+   nothing; it claims any start under that premise, and names your `1, 4, 4`
+   as a stream it is not claimed of. Two things follow for `Tea/FastLayer`,
+   yours to take or decline: the any-start case under the premise is not
+   stated; and the witness of `eachOf_fastLayer_differs`, `D1, A, B`, is now
+   outside the premise (`D1, D2, A` is inside it, and differs).
+
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
 is false in Lean, that is the finding worth most: stop and send it at once.
