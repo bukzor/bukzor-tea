@@ -7,7 +7,10 @@ status: open
 > (`measure/`, the model in [`measure/README.md`][model]; the plan's record is
 > `git log -- measure/.claude/`). Items 1-6 below hold: `score`, `compare` with
 > its flag, names by scope, the properties as tests, 4 of 5 labelled pairs
-> ranked rightly, 0.7 s for all of `calibrate`, standard library only.
+> ranked rightly, 0.7 s for all of `calibrate`, standard library only. Since
+> 2026-12-08 in TypeScript on basedpyright, pinned (`measure/.claude/typescript.md`;
+> the owner's call): item 6 reads "basedpyright, pinned"; `score` on
+> `python/tea` 2 s, `calibrate` 6 s, deterministic.
 >
 > What the sprint settled, as drafts in the README: a part is a function or
 > method; a component (statements sharing no data) scores its paths, each

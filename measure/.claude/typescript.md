@@ -62,10 +62,10 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
          and for comparing the scorers
 3. - [x] [004 commands](typescript.kb/2026-12-08-004-commands.md): trees,
          `score`, `compare`, `calibrate`, the properties
-4. - [ ] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
+4. - [x] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
          shown, then the Python scorer retired
 
-5. - [ ] 007 unreachable names: a name in code the checker judges
-         unreachable resolved by scope (briefed once 005 is accepted)
+5. - [ ] [007 unreachable names](typescript.kb/2026-12-08-007-unreachable-names.md): a name in code the checker judges
+         unreachable, resolved by scope
 
 [model]: ../README.md
