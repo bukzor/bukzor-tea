@@ -91,8 +91,9 @@ claim was checked by, and when, is in its `certified` note.
       2026-12-08 it took what the reconciled account returned to it (its plan's
       units 061 to 068: the row of machines, a run witnessed by its trace,
       "held" as one notion, dense sources in two layers, a class on the wire,
-      and `tea/` cut into three packages), and `3cab9bb` is the commit that the
-      account, the ports and this ledger are of. The account reconciles two
+      and `tea/` cut into three packages), and then the owner's ruling on
+      fractions (its unit 070, the run's equality). `8329ddb` is the commit
+      that the account, the ports and this ledger are of. The account reconciles two
       accounts of the design written blind, one from the code and one from the
       owner's words, the spec and the kernel (the bridge plan's unit 020).
     - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
@@ -807,8 +808,7 @@ claim was checked by, and when, is in its `certified` note.
       support." On a ratio: "may carry a ratio? obviously yes. this was in fact
       never in question. no there's no "MUST reduce" policy -- unreduced ratios
       arrived via the same path are well comparable, should carry the same
-      un-reduction". By "fraction" they mean a ratio of integers; the question
-      as the coordinator put it meant a float. A ratio is two whole numbers,
+      un-reduction". By "fraction" they mean a ratio of integers. A ratio is two whole numbers,
       which the wire writes today. An equality that refuses a float in every
       run, as the Python's probe 064 built it, is ruled out. The run's
       equality tells `True` from `1` and admits a float, in the Python as in

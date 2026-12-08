@@ -69,12 +69,17 @@ list says what is owed; the detail is at each site it points to.
 - [x] The Python's equality tells `True` from `1` from `1.0` and admits a
       float: its unit 070, at `8329ddb` (verified in a clean export: 153
       passed; no trace or wire change). The spec says so.
-- [~] The formalization follows it. Done: the TypeScript (`798d599`,
-      reviewed: 66 tests, and one fails on the old equality) and the Lean
-      (`4d29f0f`, nothing in Lean changed; its session's reruns). In
-      flight: the account, by the bridge plan's unit 028.
-- [ ] Close the bridge plan, once its unit 028 is done: all three success
-      criteria are met.
+- [x] The formalization follows it: the TypeScript (`798d599`, reviewed),
+      the Lean (`4d29f0f`, nothing in Lean changed), and the account (the
+      bridge plan's unit 028, `577543c`, reviewed).
+- [x] The bridge plan is closed, 2026-12-08: all three success criteria are
+      met.
+- [ ] Remove the bridge plan's unit files
+      (`docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/` and its
+      schema), once no live file links them. Today nine of the kernel's docs
+      do, and `typescript/.claude/port.md`, the Python's
+      `todo.kb/2026-12-07-000-Composition-is-an-operation.md`, and the
+      ledger.
 
 - [x] A blind pair on the package cut of `python/tea`: ended by the owner
       before the second cut was made.
@@ -109,6 +114,9 @@ Please read and consider slotting them.
       show it possible (`/layering/python-strict.md`). Parked outside that
       sprint by the owner, 2026-12-08 (`/layering/python-claims.md`,
       PARKED). Nobody owns it.
+- [ ] The account cites the spec by line (`S:n`), and every restatement
+      moves all of them: cite by section name instead? Unit 028's
+      suggestion; the account's check would follow.
 - [ ] What the remaining domains need built, thirty items sorted by how far
       each reaches into the core:
       <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>
