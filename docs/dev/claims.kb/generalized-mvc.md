@@ -348,17 +348,17 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     congruence law", and "the two-asker probe before any composition operator is
     designed". Said to `python-formalized-for-tea` on 2026-12-07. The plan is
     `/python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
-    - PAIR_AND_PARALLEL! <- COMPOSE_OPERATION: `Par` is renamed `MachinePair`,
-      and `MachineParallel` is a row of N parts, proved equal to a tree of
-      pairs. In the Python since `aabeb8b`, 2026-12-08, where the pair is the
-      row of two. The owner, to the kernel session on 2026-12-08: "let's rename
-      it to RunPair (intent, the prefix maches the "run one" function) and plan
-      a RunParallel that extends it to N arguments, with a proof comparing it to
-      a tree of pairs", and then "what's the name of the singular form of Par?
-      Machine? If so, the suggested names would be MachinePair,
-      MachineParallel". The singular is `Machine`. Quoted in
-      `/docs/dev/mealy-kernel/machine-parallel.md`. This ledger says `Par` until
-      its pass.
+    - PAIR_AND_PARALLEL! <- COMPOSE_OPERATION: two machines side by side are a
+      `MachinePair`, and `MachineParallel` is a row of N parts, proved equal to
+      a tree of pairs. In the Python since `aabeb8b`, 2026-12-08, where the pair
+      is the row of two. The owner, to the kernel session on 2026-12-08, of the
+      pair, first named for the kernel's `par`: "let's rename it to RunPair
+      (intent, the prefix maches the "run one" function) and plan a RunParallel
+      that extends it to N arguments, with a proof comparing it to a tree of
+      pairs", and then "what's the name of the singular form of Par? Machine? If
+      so, the suggested names would be MachinePair, MachineParallel". The
+      singular is `Machine`. Quoted in
+      `/docs/dev/mealy-kernel/machine-parallel.md`.
       - PLACES_AS_INDEXES <- PAIR_AND_PARALLEL: places are indexes, of a pair as
         of a row. "places become indexes, i think. it might simplify to make
         MachinePair match that in that aspect?" The owner's, the same day, and
@@ -369,8 +369,8 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
         `par_test.py::DescribeTheTypeOfARow`, since a wrong overload passed
         every other test. And the law stated both ways: as indexes, a reader
         meets one vocabulary of places and one rule for any tree, and the pair
-        needs no definition of its own; as `First` and `Second`, two
-        vocabularies and a law for trees of pairs only. A renaming of places
+        needs no definition of its own; as two places named for the pair alone,
+        two vocabularies and a law for trees of pairs only. A renaming of places
         remains either way. The kernel session recommends indexes
         (`/docs/dev/mealy-kernel/machine-parallel.md`).
       - ROW_IS_TREE <- PAIR_AND_PARALLEL PAR_IS_KERNEL_PAR: a row of n + 1
@@ -392,16 +392,17 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
           tree, and its premise is the host's, of a row as of a pair. --
           certified(cd docs/dev/mealy-kernel && lake build), rerun likewise.
     - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
-      composition by position, as the Python probed it (`Par(a, b)`: messages
-      and causes placed `First` or `Second`, states and views paired), is the
+      composition by position, as the Python probed it (`MachinePair(a, b)`:
+      messages and causes placed at index 0 or 1, states paired), is the
       kernel's `par` between two pure functions, under EDGE_AS_OPTION. Its
-      congruence is therefore inherited: if a ≈ a' and b ≈ b' then Par(a, b) ≈
-      Par(a', b'), with the view and the subscriptions inside ≈, and with no
-      premise about the host. That each part is given its own results does rest
-      on the host: performing commutes with placing. -- certified by the kernel
-      session (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed
+      congruence is therefore inherited: if a ≈ a' and b ≈ b' then
+      MachinePair(a, b) ≈ MachinePair(a', b'), with the view and the
+      subscriptions inside ≈, and with no premise about the host. That each part
+      is given its own results does rest on the host: performing commutes with
+      placing. -- certified by the kernel session
+      (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed
       `lake env lean` on Lean 4.36.0, 2026-12-07)
-      - PAR_LANDED <- PAR_IS_KERNEL_PAR: `Par` as it landed
+      - PAR_LANDED <- PAR_IS_KERNEL_PAR: the pair as it landed
         (`/python/tea/par.py` at `fce78ca`) keeps that shape, and the congruence
         holds exactly as the spec states it. That a placed subscription hands an
         event in no place to its machine as itself does not touch the law. That
@@ -417,14 +418,14 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       - PARENT_CAUSES <- PAR_LANDED: each part is given what follows its own
         causes and those of no part beside it, and, where no parent above it
         causes events of its own, nothing else. A parent written by hand that
-        holds a `Par` and causes events itself has its results handed to every
+        holds a pair and causes events itself has its results handed to every
         part beneath it that holds their class (tested in
         `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). The spec states
         the sentence with that condition, the choice of the Python's session
         (its unit 046, CHOICES_REPORTED). A rule on such parents,
-        `Par(own, Par(a, b))`, which the kernel session and the coordinator
-        recommended, was declined: no type relates a machine's messages to its
-        causes, so the rule would be a premise nothing checks.
+        `MachinePair(own, MachinePair(a, b))`, which the kernel session and the
+        coordinator recommended, was declined: no type relates a machine's
+        messages to its causes, so the rule would be a premise nothing checks.
       - PYTHON_PRICE <- PAR_LANDED: composition in the Python rests on nine
         things nothing checks, where the kernel has each by construction (the
         table in `/docs/dev/mealy-kernel/docs/tea-places.md`). Four stay
@@ -455,25 +456,26 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: a view names the event
         its button gives, as data, in no place, and an event in no place reaches
         every part that holds it. So a pair that shows its parts' views bare
-        gives one click to both parts: at `8eab863`, where `Par` placed
+        gives one click to both parts: at `8eab863`, where the pair placed
         messages, causes and subscriptions and no view,
-        `Par(Counter(), Counter())` showed `(1, 1)` after one click of the
-        first's "+". Found by counter-plus-HTTP, whose own pair escaped it only
-        because one part holds `Increment`
+        `MachinePair(Counter(), Counter())` showed `(1, 1)` after one click of
+        the first's "+". Found by counter-plus-HTTP, whose own pair escaped it
+        only because one part holds `Increment`
         (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
         Elm's answer is `Html.map`. Mended by VIEWS_PLACED.
-        - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: `Par` shows each part's
-          view in its place, `(First(v1), Second(v2))`, and one method is the
-          placing rule for a view and for a cause alike. So the law is one: what
-          follows a part's output, a cause or a view, is given in its place.
-          Chosen by the Python's session on 2026-12-07 (its plan's "Vetoable,
-          not waiting", item 20), over marking each input for `Par` to map: an
-          author marks nothing, the types stay exact, a parent that drops a
-          place is refused by the checker, and it settles VOCABULARY_COLLIDES by
-          reading a trace's names by place. The kernel session reached the same
-          form blind, and checked in scratch Lean that the kernel's `par` cannot
-          have the fault (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`). Two
-          probes weighed it on eleven hard cases
+        - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: a row shows each part's
+          view in its place, a pair's as `(Placed(0, v0), Placed(1, v1))`, and
+          one method is the placing rule for a view and for a cause alike. So
+          the law is one: what follows a part's output, a cause or a view, is
+          given in its place. Chosen by the Python's session on 2026-12-07 (its
+          plan's "Vetoable, not waiting", item 20), over marking each input for
+          the pair to map: an author marks nothing, the types stay exact, a
+          parent that drops a place is refused by the checker, and it settles
+          VOCABULARY_COLLIDES by reading a trace's names by place. The kernel
+          session reached the same form blind, and checked in scratch Lean that
+          the kernel's `par` cannot have the fault
+          (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`). Two probes weighed
+          it on eleven hard cases
           (`/python/.claude/rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md`).
           Landed on 2026-12-08 (`483190f`): 17 lines of two traces changed, in
           views only, and `tea/` reads 355 on the scorer with a fixture renamed
@@ -490,7 +492,7 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts written apart
         cannot share a trace where each defines a class of one bare name:
         `vocabulary(ask, canvas)` raises, both defining `View` (the same probe).
-        VIEWS_PLACED settles it for parts joined by `Par`; where a parent
+        VIEWS_PLACED settles it for parts joined in a row; where a parent
         written by hand unwraps two such views, reading them back is refused.
     - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
       `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
@@ -500,9 +502,9 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       certified(`lake env lean docs/tea-run.RunCheck.lean`, from
       `docs/dev/mealy-kernel/`: no error, and `runOf_congr` depends on `propext`
       alone; rerun by the coordinator 2026-12-07)
-      - RUN_OF_PAR?+ <- RUN_CONGRUENT PAR_LANDED: the run of `Par(a, b)` is its
-        parts' runs side by side, each on its share of the events, with the
-        outputs merged. Held by the kernel session, which tested it on 4000
+      - RUN_OF_PAR?+ <- RUN_CONGRUENT PAR_LANDED: the run of `MachinePair(a, b)`
+        is its parts' runs side by side, each on its share of the events, with
+        the outputs merged. Held by the kernel session, which tested it on 4000
         event lists; a proof would close it. The spec states it as tested
         (`184cf4e`).
     - THINNING <- RUN_CONGRUENT PAR_LANDED: a subscription's machine may be
@@ -1062,9 +1064,10 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       (`8eab863`). In lines of code, by that unit's count and not recounted: the
       counter is 31 to Elm's 24, and the HTTP example 43 to Elm's 45, with
       DATA_PORTS's cost counted (four lines for `Button`). The pair is
-      `tea.Par(counter.Counter(), book.Book())`, where Elm's needs a parent with
-      `Cmd.map` and `Html.map`, and its trace replays with no divergence.
-      VIEW_INPUTS_UNPLACED bounds it. The TypeScript's is owed with its port.
+      `tea.MachinePair(counter.Counter(), book.Book())`, where Elm's needs a
+      parent with `Cmd.map` and `Html.map`, and its trace replays with no
+      divergence. VIEW_INPUTS_UNPLACED bounds it. The TypeScript's is owed with
+      its port.
   - FORMAL_PROOF?+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES
     V0_PLAN: the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
