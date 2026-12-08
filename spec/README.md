@@ -598,11 +598,16 @@ How a value is written as data, and read back, is [`tea/record/wire.py`][wire]:
   (`it_agrees_with_the_run_where_the_wire_writes_both` in
   [`tea/record/wire_test.py`][wire-test]). A float it does not write.
 
-> [!TODO] The owner's ruling of 2026-12-04, sensatim: whole numbers only binds
-> traces and conformance. Their ruling of 2026-12-08 (the ledger's
-> PROGRAM_FRACTIONS): an end-user's program may carry a float, and a ratio of
-> whole numbers; the run compares a float as it does any value. Whether a trace
-> may hold a float is undetermined (FLOAT_IN_TRACE).
+> [!@bukzor] 2026-12-08, sensatim (the ledger's PROGRAM_FRACTIONS and
+> FLOAT_IN_TRACE): an end-user's program may carry a float, and a ratio of
+> whole numbers, and a trace should be able to hold a float; neither is wise,
+> and rounding below the precision actually had is recommended. That rules
+> what must be possible, not what is built here.
+
+So whole numbers are no rule of a trace. This wire writes no float today, and
+a run that carries one is not yet traced: a written form for a float is owed
+by nothing, and may be added without changing a trace that holds none. The run
+compares a float as it does any value.
 
 A record is a dataclass instance, and is written as any other
 (`as_json(record)`, in [`tea/record/trace.py`][trace]), as one JSON object:
