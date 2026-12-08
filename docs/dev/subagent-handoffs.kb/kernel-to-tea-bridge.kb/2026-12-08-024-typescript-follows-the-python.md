@@ -1,8 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - the Python's unit 065, which changes `Run.step`; the coordinator names the commit
+blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md # "Success criteria"
@@ -34,9 +33,10 @@ traces changed. Whether you port it or write it anew is yours to decide; the
 kernel session wrote its library anew, for the reason in
 `docs/dev/mealy-kernel/docs/decisions.md`, D-019.
 
-The reference is the Python and `spec/` at one commit, which the coordinator
-names here once the Python's unit 065 is in: **pending**. Read that commit,
-not a working tree another unit may be changing. `python/README.md` says which
+The reference is the Python and `spec/` at one commit, `7876410` (2026-12-08).
+`/trash/7876410/` is a clean export of its `python/` and `spec/`, where its
+checks pass: pyright 0, ruff clean, 139 passed, the layering holds. Read that
+commit, not the working tree, which another unit is changing now. `python/README.md` says which
 layer is which: you port `tea/core`, you implement `tea/record` to be checked
 by the traces, and the host is your own.
 
@@ -68,9 +68,10 @@ reference. A difference you cannot remove is a finding for the coordinator. A
 fault in the Python or the spec is the finding worth most: send it at once,
 and do not work around it.
 
-The Python still moves under you. Its unit 063 restates dense sources as two
-layers, and may refuse a subscription a host cannot serve; its unit 064 is a
-probe that may later change the wire. When a trace changes, follow it, and say
+The Python still moves under you. Its unit 063, in flight, restates dense
+sources as two layers: it changes the spec's sentences on them and the host,
+adds a refusal in `tea/host/`, and is told to leave `tea/core/` alone or
+nearly. Its unit 064 is a probe that may later change the wire. When a trace changes, follow it, and say
 in Decisions what it cost.
 
 **Checks:** at the end of each stage, `pnpm check` and `pnpm test` pass, and

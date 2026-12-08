@@ -55,7 +55,24 @@ each stage below.
    Final report: three rows of `par_test.py` hold a `Counter` ("counter,
    witness"; "twice, (poked, counter)"; "twice, (counter, witness), twice"),
    where it says two.
-3. Then the traces, once the coordinator names the commit they settle at. The
+3. Now, the traces, of the Python at `7876410` (2026-12-08; `/trash/7876410/`
+   is a clean export, and its checks pass there, 139 tests). Since `aabeb8b`,
+   which stages 1 and 2 are of, three things changed that `Tea/` follows
+   first:
+   - `Run.step` (`ba5020c`, unit 065): a subscription's machine is kept only
+     if it is held at every call of the event, and one dropped and taken up
+     again within an event starts again. The case stage 1's review ran,
+     `/trash/bridge-023-review/reheld.py`, now gives no sample at the tick.
+   - `Running` (unit 067): the run as a tea machine, which the traces are now
+     of, as a monitor's records of it.
+   - `tea/` is cut into `tea/core`, `tea/record` and `tea/host` (unit 068):
+     every module path moved, and no behaviour. The Lean formalizes
+     `tea/core`.
+   There are seven traces now; two are of `HeldAgain`, and
+   `held-again-within-an-event.jsonl` tells the old run from the new. The
+   Python's unit 063 is in flight (dense sources as two layers, in the spec
+   and `tea/host/`), so read the commit and not the working tree. The account
+   is being restated for these now. The
    Python writes them, and the Lean replays every one under `spec/*/traces/`
    exactly: the programs in Lean, the wire, and replay. `lake test` passes. Each
    file of the 2026-12-04 design goes as it is replaced, and none stays in the
