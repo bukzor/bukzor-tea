@@ -1,0 +1,298 @@
+/**
+ * The columns of a part's row, and the composite: the model in `../README.md`.
+ *
+ * A column is a function of a component, summed over the part's components, or of the whole part. Each stands in
+ * for one quantity of the model and may be replaced by a better approximation alone. `measure/scorer/columns.py` is
+ * the reference: each column equals its namesake there on the same function.
+ */
+
+import { type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
+
+import {
+    type Component,
+    type Unit,
+    children,
+    components,
+    isName,
+    isTarget,
+    isOfSelf,
+    roots,
+    scopeNodes,
+    statements,
+    walk,
+} from './components';
+import type { Part } from './part';
+
+/** A part's score: each column's value, summed over its components where the column is per component, by the
+ * column's name in `PER_COMPONENT` or `PER_PART`; and the composite. */
+export interface Row {
+    readonly qualname: string;
+    readonly columns: Readonly<Record<string, number>>;
+    readonly score: number;
+}
+
+/**
+ * The cases the component tells apart: its paths, counted acyclically.
+ *
+ * Branches in sequence that both continue multiply; an exit adds the paths that reach it; an `if`, `match` or `try`
+ * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues); a loop is its body's cases,
+ * where a `continue` or `break` adds like an exit and then continues past the loop (whether the loop runs at all is
+ * no case a reader resolves); an `IfExp` is two; a comprehension counts as the loops it abbreviates, so a rewrite of
+ * one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
+ */
+export function paths(component: Component): number {
+    const flow = block(component.map(unitFlow));
+    return flow.going[0] + flow.exiting[0];
+}
+
+/** What its cases may give besides their exits: summed over its paths, the attributes of `self` each path assigns,
+ * the state it leaves for later calls. An attribute assigned by two statements on one path counts twice. */
+export function selfWrites(component: Component): number {
+    const flow = block(component.map(unitFlow));
+    return flow.going[1] + flow.exiting[1];
+}
+
+/** Where it tells its inputs apart (calibration only): `if`, `IfExp`, `match` arms, handlers, comprehension
+ * filters, `isinstance`. */
+export function branches(component: Component): number {
+    let count = 0;
+    for (const node of nodesOf(component)) {
+        switch (node.nodeType) {
+            case ParseNodeType.If:
+            case ParseNodeType.Ternary:
+            case ParseNodeType.Case:
+            case ParseNodeType.Except:
+            case ParseNodeType.ComprehensionIf:
+                count += 1;
+                break;
+            case ParseNodeType.Call:
+                if (node.d.leftExpr.nodeType === ParseNodeType.Name && node.d.leftExpr.d.value === 'isinstance') {
+                    count += 1;
+                }
+                break;
+        }
+    }
+    return count;
+}
+
+/** Inputs it may tell apart without limit (calibration only): its mentions of `object`. */
+export function objects(component: Component): number {
+    let count = 0;
+    for (const node of nodesOf(component)) {
+        if (node.nodeType === ParseNodeType.Name && isName(node) && node.d.value === 'object') count += 1;
+    }
+    return count;
+}
+
+/** State it tells apart (calibration only): the attributes of `self` it reads. */
+export function selfReads(component: Component): number {
+    return attributesOfSelf(nodesOf(component), 'read').size;
+}
+
+/** The interfaces a reader of the part must resolve: the package's definitions it names directly. */
+export function names(part: Part): number {
+    return part.names.size;
+}
+
+/** The columns per component, by name (as `measure/scorer/columns.py` names them). */
+export const PER_COMPONENT: Readonly<Record<string, (component: Component) => number>> = {
+    paths,
+    self_writes: selfWrites,
+    branches,
+    objects,
+    self_reads: selfReads,
+};
+
+/** The columns per part, by name. */
+export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { names };
+
+/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names`. A value past
+ * `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
+export function row(part: Part): Row {
+    const all = components(part.node);
+    const columns: Record<string, number> = {};
+    for (const [name, column] of Object.entries(PER_COMPONENT)) {
+        columns[name] = all.reduce((sum, component) => sum + column(component), 0);
+    }
+    for (const [name, column] of Object.entries(PER_PART)) columns[name] = column(part);
+    const score = all.reduce((sum, c) => sum + paths(c) + selfWrites(c), 0) + names(part);
+    for (const value of [...Object.values(columns), score]) {
+        if (!Number.isSafeInteger(value)) throw new RangeError(`${part.qualname}: ${value} is past exact arithmetic`);
+    }
+    return { qualname: part.qualname, columns, score };
+}
+
+function nodesOf(component: Component): Iterable<ParseNode> {
+    return walk(component.flatMap(roots));
+}
+
+/** The attributes of `self` these nodes read, or those they assign (or delete). */
+function attributesOfSelf(nodes: Iterable<ParseNode>, which: 'read' | 'written'): Set<string> {
+    const found = new Set<string>();
+    for (const node of nodes) {
+        if (isOfSelf(node) && isTarget(node) === (which === 'written')) found.add(node.d.member.d.value);
+    }
+    return found;
+}
+
+/** Some paths: how many, and the sum over them of the attributes of `self` each assigns. Paths in sequence multiply,
+ * and alternatives add, like a semiring. */
+type Paths = readonly [number, number];
+
+/** Paths through code, by where they go next: on past it, out of the part (`return`, `raise`), or out of the loop
+ * body around it (`continue`, `break`). */
+interface Flow {
+    readonly going: Paths;
+    readonly exiting: Paths;
+    readonly leaving: Paths;
+}
+
+const COMPOUND: ReadonlySet<ParseNodeType> = new Set([
+    ParseNodeType.If,
+    ParseNodeType.While,
+    ParseNodeType.For,
+    ParseNodeType.Try,
+    ParseNodeType.With,
+    ParseNodeType.Match,
+    ParseNodeType.Function,
+    ParseNodeType.Class,
+]);
+const NONE: Paths = [0, 0];
+const THROUGH: Flow = { going: [1, 0], exiting: NONE, leaving: NONE };
+
+function times(first: Paths, second: Paths): Paths {
+    return [first[0] * second[0], first[0] * second[1] + first[1] * second[0]];
+}
+
+function plus(...some: Paths[]): Paths {
+    return [some.reduce((n, p) => n + p[0], 0), some.reduce((n, p) => n + p[1], 0)];
+}
+
+function then(first: Flow, second: Flow): Flow {
+    return {
+        going: times(first.going, second.going),
+        exiting: plus(first.exiting, times(first.going, second.exiting)),
+        leaving: plus(first.leaving, times(first.going, second.leaving)),
+    };
+}
+
+function either(...arms: Flow[]): Flow {
+    return {
+        going: plus(...arms.map((arm) => arm.going)),
+        exiting: plus(...arms.map((arm) => arm.exiting)),
+        leaving: plus(...arms.map((arm) => arm.leaving)),
+    };
+}
+
+function block(flows: Flow[]): Flow {
+    return flows.reduce(then, THROUGH);
+}
+
+function suiteFlow(stmts: ParseNode[]): Flow {
+    return block(stmts.map((stmt) => statementFlow(stmt, header(stmt))));
+}
+
+/** A unit's flow; an element of a split display stands as a `return` or `yield` of it alone. */
+function unitFlow(unit: Unit): Flow {
+    return statementFlow(unit.node, unit.element ? [unit.element.expr] : header(unit.node));
+}
+
+/** A statement's expressions outside the statements, cases and handlers it nests. A simple statement is its own
+ * header: pyright has no node for an expression standing as a statement, where `ast` has `Expr`. */
+function header(stmt: ParseNode): ParseNode[] {
+    if (!COMPOUND.has(stmt.nodeType)) return [stmt];
+    return children(stmt).filter(
+        (c) =>
+            c.nodeType !== ParseNodeType.Suite &&
+            c.nodeType !== ParseNodeType.Case &&
+            c.nodeType !== ParseNodeType.Except &&
+            !(stmt.nodeType === ParseNodeType.If && c === stmt.d.elseSuite),
+    );
+}
+
+/** A statement's flow, each path multiplied by the paths through its header's expressions, and weighted by the
+ * attributes of `self` its header assigns. */
+function statementFlow(stmt: ParseNode, header: ParseNode[]): Flow {
+    const factor = product(header.map(expression));
+    const writes = attributesOfSelf(scopeNodes(header), 'written').size;
+    return then({ going: [factor, factor * writes], exiting: NONE, leaving: NONE }, arms(stmt));
+}
+
+/** The paths through an expression: an `IfExp` doubles them, and a comprehension counts as the loops it
+ * abbreviates. A lambda is one path. */
+function expression(node: ParseNode): number {
+    switch (node.nodeType) {
+        case ParseNodeType.Lambda:
+            return 1;
+        case ParseNodeType.Ternary:
+            return 2 * product(children(node).map(expression));
+        case ParseNodeType.Comprehension:
+            return comprehension(node.d.expr, node.d.forIfNodes);
+        default:
+            return product(children(node).map(expression));
+    }
+}
+
+/** As its nested loops: per generator, its body's cases; per filter, its body or the element skipped. */
+function comprehension(element: ParseNode, forIfs: readonly ParseNode[]): number {
+    let count = expression(element);
+    for (const clause of [...forIfs].reverse()) {
+        if (clause.nodeType === ParseNodeType.ComprehensionIf) count = expression(clause.d.testExpr) * (count + 1);
+        else if (clause.nodeType === ParseNodeType.ComprehensionFor) count = expression(clause.d.iterableExpr) * count;
+    }
+    return count;
+}
+
+function product(counts: number[]): number {
+    return counts.reduce((a, b) => a * b, 1);
+}
+
+function arms(stmt: ParseNode): Flow {
+    switch (stmt.nodeType) {
+        case ParseNodeType.Return:
+        case ParseNodeType.Raise:
+            return { going: NONE, exiting: [1, 0], leaving: NONE };
+        case ParseNodeType.Continue:
+        case ParseNodeType.Break:
+            return { going: NONE, exiting: NONE, leaving: [1, 0] };
+        case ParseNodeType.If: {
+            const orElse = stmt.d.elseSuite;
+            const otherwise =
+                orElse === undefined ? [] : orElse.nodeType === ParseNodeType.If ? [orElse] : statements(orElse);
+            return either(suiteFlow(statements(stmt.d.ifSuite)), suiteFlow(otherwise));
+        }
+        case ParseNodeType.Match: {
+            const cases = stmt.d.cases.map((c) => suiteFlow(statements(c.d.suite)));
+            if (!stmt.d.cases.some(irrefutable)) cases.push(THROUGH);
+            return either(...cases);
+        }
+        case ParseNodeType.Try: {
+            const tried = either(
+                suiteFlow([stmt.d.trySuite, stmt.d.elseSuite].flatMap((s) => (s ? statements(s) : []))),
+                ...stmt.d.exceptClauses.map((handler) => suiteFlow(statements(handler.d.exceptSuite))),
+            );
+            return then(tried, suiteFlow(stmt.d.finallySuite ? statements(stmt.d.finallySuite) : []));
+        }
+        case ParseNodeType.For:
+        case ParseNodeType.While: {
+            const body = suiteFlow(
+                statements(stmt.nodeType === ParseNodeType.For ? stmt.d.forSuite : stmt.d.whileSuite),
+            );
+            const taken: Flow = { going: plus(body.going, body.leaving), exiting: body.exiting, leaving: NONE };
+            return then(taken, suiteFlow(stmt.d.elseSuite ? statements(stmt.d.elseSuite) : []));
+        }
+        case ParseNodeType.With:
+            return suiteFlow(statements(stmt.d.suite));
+        default:
+            return THROUGH;
+    }
+}
+
+/** As `ast` reads `case _:` or `case x:`, unguarded: a bare capture or wildcard. Pyright's own `isIrrefutable` is
+ * finer (`case 1 | _`, `case x as y`), and is not the reference's. */
+function irrefutable(node: ParseNode): boolean {
+    if (node.nodeType !== ParseNodeType.Case || node.d.guardExpr) return false;
+    const pattern = node.d.pattern;
+    const only = pattern.nodeType === ParseNodeType.PatternAs && !pattern.d.target ? pattern.d.orPatterns : [pattern];
+    return only.length === 1 && only[0]!.nodeType === ParseNodeType.PatternCapture && !only[0]!.d.isStar;
+}

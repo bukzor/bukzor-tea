@@ -1,0 +1,215 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { type FunctionNode, ParseNodeType } from '#pyright/parser/parseNodes';
+
+import { branches, names, objects, paths, row, selfReads, selfWrites } from './columns';
+import { type Component, components } from './components';
+import type { Part } from './part';
+import { parseModule } from './testing';
+
+function part(source: string, named: Iterable<string> = []): Part {
+    const node = parseModule(source).d.statements[0];
+    assert.equal(node?.nodeType, ParseNodeType.Function, source);
+    return { qualname: 'm.f', node: node as FunctionNode, names: new Set(named) };
+}
+
+/** The column's value on the one component of the first function in `source`. */
+function one(column: (component: Component) => number, source: string): number {
+    const all = components(part(source).node);
+    assert.equal(all.length, 1, source);
+    return column(all[0]!);
+}
+
+/** The paths of the one component of a function with `body`. */
+function pathsOf(body: string): number {
+    return one(paths, 'def f(a, b, c):\n' + body);
+}
+
+describe('paths', () => {
+    it('is one through straight code', () => {
+        assert.equal(pathsOf(' x = a\n return x'), 1);
+    });
+
+    it('multiplies branches that both continue', () => {
+        assert.equal(pathsOf(' if a: x = 1\n if b: x = 2\n return x'), 4);
+    });
+
+    it('adds the arms of an if', () => {
+        assert.equal(pathsOf(' if a: x = 1\n elif b: x = 2\n else: x = 3\n return x'), 3);
+    });
+
+    it('adds an exit to what continues', () => {
+        assert.equal(pathsOf(' if a: raise E\n return a'), 2);
+    });
+
+    it('weights an exit by the paths that reach it', () => {
+        assert.equal(pathsOf(' if a: x = 1\n if b: raise E(x)\n return x'), 4);
+    });
+
+    it('counts the arms of a match and its fall-through', () => {
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case 2: x = 2\n g(x)'), 3);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case _: x = 2\n g(x)'), 2);
+    });
+
+    it('takes only a bare capture or wildcard, unguarded, as an irrefutable case', () => {
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case y: x = y\n g(x)'), 2);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case y as z: x = z\n g(x)'), 3);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case 2 | _: x = 2\n g(x)'), 3);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case _ if b: x = 2\n g(x)'), 3);
+    });
+
+    it('adds the handlers of a try', () => {
+        assert.equal(pathsOf(' try: x = g(a)\n except E: x = 1\n except F: return\n h(x)'), 3);
+    });
+
+    it("counts a loop as its body's cases", () => {
+        assert.equal(pathsOf(' for x in a:\n  if x: g(x)'), 2);
+    });
+
+    it('counts a search as found or not', () => {
+        assert.equal(pathsOf(' for x in a:\n  if x: return x\n return None'), 2);
+    });
+
+    it('counts a conditional expression as two', () => {
+        assert.equal(pathsOf(' return 1 if a else 2'), 2);
+    });
+
+    it('counts an expression standing as a statement as that expression', () => {
+        assert.equal(pathsOf(' g(a) if b else h(a)'), 2);
+        assert.equal(pathsOf(' (g(x) for x in a if x)'), 2);
+        assert.equal(pathsOf(' lambda: [x for x in a if x]'), 1);
+    });
+
+    it('counts a return once though its display is split', () => {
+        assert.equal(pathsOf(' if a: raise E\n return a, a'), 2);
+    });
+
+    it('adds a continue in a loop like an exit', () => {
+        assert.equal(pathsOf(' for x in a:\n  if x: continue\n  if b: g()'), 3);
+    });
+
+    it('adds a break in a loop like an exit', () => {
+        assert.equal(pathsOf(' while a:\n  if b: break\n  if c: g()\n h(a)'), 3);
+    });
+
+    it('continues after the loop a continue leaves', () => {
+        assert.equal(pathsOf(' for x in a:\n  if x: continue\n if b: g(x)'), 4);
+    });
+
+    it("keeps an inner loop's continue inside it", () => {
+        assert.equal(pathsOf(' for x in a:\n  for y in x:\n   if y: continue\n  if b: g()'), 2 * 2);
+    });
+
+    it('counts a filtered comprehension as the loop it abbreviates', () => {
+        assert.equal(pathsOf(' for x in a:\n  if x: g(x)'), 2);
+        assert.equal(pathsOf(' list(g(x) for x in a if x)'), 2);
+        assert.equal(pathsOf(' return {x: g(x) for x in a if x}'), 2);
+    });
+
+    it("counts a comprehension's generators as nested loops", () => {
+        assert.equal(pathsOf(' for x in a:\n  for y in x: g(y)'), 1);
+        assert.equal(pathsOf(' [g(y) for x in a for y in x]'), 1);
+    });
+
+    it("counts a comprehension in another's element within it", () => {
+        const loop = pathsOf(' for x in a:\n  for y in x:\n   g(y if b else c)');
+        assert.equal(pathsOf(' [[g(y if b else c) for y in x] for x in a]'), loop);
+    });
+
+    it('multiplies by the comprehensions a statement holds', () => {
+        assert.equal(pathsOf(' g([x for x in a if x], {y for y in b if y})'), 2 * 2);
+    });
+
+    it('counts no comprehension inside a lambda', () => {
+        assert.equal(pathsOf(' g(lambda: [x for x in a if x])'), 1);
+    });
+});
+
+describe('the calibration columns', () => {
+    it('count branch points', () => {
+        const source = [
+            'def f(a):',
+            '    if isinstance(a, int):',
+            '        return [x for x in a if x]',
+            '    return 1 if a else 2',
+        ].join('\n');
+        assert.equal(one(branches, source), 4);
+    });
+
+    it('count mentions of object', () => {
+        assert.equal(one(objects, 'def f(a: object, b: object):\n return g(a, b)'), 0);
+        assert.equal(one(objects, 'def f(a):\n return cast(object, a)'), 1);
+    });
+
+    it('count no object in a string annotation or a type comment', () => {
+        assert.equal(one(objects, 'def f(a):\n x: "object" = a\n y = a  # type: object\n return x, y'), 0);
+    });
+
+    it('count attributes of self read', () => {
+        assert.equal(one(selfReads, 'def f(self):\n return self.a + self.a + self.b'), 2);
+    });
+
+    it('count no attribute of self read where it is assigned', () => {
+        assert.equal(one(selfReads, 'def f(self):\n self.a += 1\n self.a, self.c = self.d\n del self.a'), 1);
+    });
+});
+
+describe('selfWrites', () => {
+    it('counts attributes of self assigned', () => {
+        const source = 'def f(self):\n self.a = 1\n self.a += self.b\n self.c: int = 0';
+        assert.equal(components(part(source).node).length, 2);
+        assert.equal(one(selfWrites, 'def f(self, x):\n self.a = self.c = x'), 2);
+    });
+
+    it('counts a write once per path through it', () => {
+        assert.equal(one(selfWrites, 'def f(self, a):\n if a: g()\n self.x = a'), 2);
+    });
+
+    it('weighs only the paths a write is on', () => {
+        assert.equal(one(selfWrites, 'def f(self, a, b):\n if a: g()\n if b: return\n self.x = a'), 2);
+    });
+
+    it('counts a write on an exiting path', () => {
+        assert.equal(one(selfWrites, 'def f(self, a):\n if a:\n  self.x = a\n  return\n g()'), 1);
+    });
+
+    it('counts each write in a statement on its paths', () => {
+        assert.equal(one(selfWrites, 'def f(self, a):\n self.x = 1 if a else 2'), 2);
+    });
+});
+
+describe('names', () => {
+    it('counts what the part names', () => {
+        assert.equal(names(part('def f(): pass', ['m.g', 'm.h'])), 2);
+    });
+});
+
+describe('row', () => {
+    it('sums paths and their writes, plus names', () => {
+        const source = [
+            'def f(self, a, b):',
+            '    if a:',
+            '        self.x = 1',
+            '    self.y = b',
+            '    print("hi")',
+        ].join('\n');
+        const result = row(part(source, ['m.g']));
+        assert.equal(result.qualname, 'm.f');
+        assert.equal(result.columns['paths'], 2 + 1 + 1);
+        assert.equal(result.columns['self_writes'], 2);
+        assert.equal(result.columns['names'], 1);
+        assert.equal(result.score, 2 + 1 + (1 + 1) + (1 + 0) + 1);
+    });
+
+    it('names every column', () => {
+        assert.deepEqual(Object.keys(row(part('def f(): pass')).columns).sort(), [
+            'branches',
+            'names',
+            'objects',
+            'paths',
+            'self_reads',
+            'self_writes',
+        ]);
+    });
+});
