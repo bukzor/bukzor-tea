@@ -67,9 +67,9 @@ child.
    and peers have no edge. That makes the DAG a diamond (child and parent
    above iou, above money), the shape school and home lacked.
 5. **A skip edge.** The child names `money` both directly and through
-   `iou`; forbidding the skip would make `iou` or `store` re-export what the
-   child uses of `money`, names that are not theirs to give. The owner has
-   since ruled that a declared edge may skip ([the policy][policy], SKIP).
+   `iou`. Each edge is declared, and a declared edge may skip ([the
+   policy][policy], SKIP): forbidding it would make `iou` or `store` give out
+   what the child uses of `money`, names that are not theirs to give.
 6. **Pass 1's findings hold.**
    - No exception mechanism: the account opens through a capability.
    - Within one universe, parties are told apart by capability: the three jars

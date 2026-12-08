@@ -5,8 +5,8 @@
 > policy takes from them is in [the Python lowering's claims][claims]. The
 > owner, of the whole: "that sounds workable."
 
-The owner's ideals, first stated of Python and since made a criterion on every
-host's lowering ([!@bukzor] 2026-12-08, sensatim):
+The owner's ideals for any host's lowering ([!@bukzor] 2026-12-08, sensatim;
+[the policy][policy], LOWERING), as they read for Python:
 
 1. A violation fails quickly at run time.
 2. Every such failure, and potentially more, is presented by type checking.
@@ -126,6 +126,7 @@ with it was inconclusive); gating `dataclasses` and checking that a re-exported
 one another, are affected.
 
 [claims]: python-claims.md
+[policy]: policy.md
 [check]: python-strict.d/check.sh
 [builtins]: python-builtins.md
 [runtime]: python-strict.d/runtime/bkzstrict_runtime.py
