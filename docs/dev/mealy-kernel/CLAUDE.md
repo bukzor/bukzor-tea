@@ -129,6 +129,9 @@ The modules under `Mealy/` are the source of truth for names and signatures.
 
 > [!DRAFT] agent-authored 2026-12-02, vetoable.
 
+What the design's principles decide for the Lean, and why rules 10 to 13 are
+here: `docs/principles.md`.
+
 1. **Do not add constructors to `Term`.** Build new features as derived forms
    first. A new constructor is a recorded decision, because every `match` in the
    semantics, normalizer, and generators must grow with it.
