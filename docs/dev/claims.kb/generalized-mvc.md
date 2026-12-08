@@ -1176,7 +1176,7 @@ claim was checked by, and when, is in its `certified` note.
     it by name only.
 - LAYERING_IMPORT: how code is cut into layers is a policy apart from this
   design, which the owner makes with the session `python-layering`. It is
-  stated in `/layering/policy-claims.md`, and lowered into Python in
+  stated in `/layering/policy.md`, and lowered into Python in
   `/layering/python-claims.md`. The lines signed `!` there are the owner's
   rulings, of 2026-12-08, and this ledger states none of them again; read a
   claim there before relying on it. None is applied to `/python/tea` yet:

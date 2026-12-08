@@ -67,12 +67,13 @@ list says what is owed; the detail is at each site it points to.
       > the claim that forces it.
 
       The first cut is `python-rationalize`'s unit 068 (`fe4ccb1`), by hand,
-      from `layering/policy.md` as it read. Its record is released to
+      from `layering/policy.md` as it read at `a4cca78`, in prose. Its
+      record is released to
       `python-layering`:
       `python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md`.
       Why the blind ended: the policy had moved under the pair
-      (`layering/policy-claims.md` governs, with the owner's rulings since
-      the first cut); `python-layering` had seen the subjects of the first
+      (`layering/policy.md` is now its claims, with the owner's rulings
+      since the first cut); `python-layering` had seen the subjects of the first
       cut's commits, which name its packages; and the record holds evidence
       that the policy's open claims wait for. No comparison is owed: the
       layering sprint's probe takes its place.
@@ -84,12 +85,11 @@ Please read and consider slotting them.
 
 - [ ] What stands between the built slice and a generalized MVC: the open
       claims the ledger's GAPS_LATER lists.
-- [ ] A strict standard library for Python (`bkz.strict.stdlib.*`), with a
-      runtime package and a typing package: the layering sprint's probes
-      show it possible, and the sprint does not build it
-      (`/layering/python-claims.md`, STDLIB; `/layering/python-strict.md`).
-      Nobody owns it. `python-layering` recommended to the owner that it be
-      parked outside the sprint; not ruled.
+- [ ] The Python `bkz.strict.stdlib`: a strict standard library, with a
+      runtime package and a typing package. The layering sprint's probes
+      show it possible (`/layering/python-strict.md`). Parked outside that
+      sprint by the owner, 2026-12-08 (`/layering/python-claims.md`,
+      PARKED). Nobody owns it.
 - [ ] What the remaining domains need built, thirty items sorted by how far
       each reaches into the core:
       <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>
