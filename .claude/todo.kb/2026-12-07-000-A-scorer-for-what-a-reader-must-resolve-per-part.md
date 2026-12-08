@@ -26,7 +26,9 @@ status: open
 >       three-way branch adds 0), so a part can hide cases in one. Score each
 >       nested function's paths into its enclosing part, by the properties.
 > - [ ] A second body of code with judgments on record: five pairs of one
->       hand are few.
+>       hand are few. If it imports third-party packages: a tree read from
+>       git is checked without the package's `.venv` (unit 004), so its
+>       `names` may differ from the same tree read from its directory.
 > - [ ] The wiring term against a declared layering. A draft format exists,
 >       unruled: `layering/policy.md`, "Declaring a layering" (b0c63e2); a
 >       second case, with a diamond, left it unchanged (5f382df,
