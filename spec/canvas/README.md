@@ -7,8 +7,8 @@ milliseconds.
 
 Only the clock and the help hold state, so of its parts only they are machines.
 The keymap is a function and the shader's uniforms a dataclass. The canvas puts
-the clock and the help side by side, a [`MachinePair`][composition], behind its
-keymap.
+the clock and the help side by side, a `MachinePair`, behind its keymap: a
+[`Parent`][composition] of the pair.
 
 ## The keymap
 
@@ -49,8 +49,9 @@ key (`Space` for `" "`) and its description; while closed, `None`.
 
 ## The canvas
 
-`Canvas(clock, help, bindings)`'s parts are `MachinePair(clock, help)`: its
-state is theirs, `(clock, help)`, and `init` is theirs. It holds
+`Canvas(clock, help, bindings)` is a `Parent` whose parts are
+`MachinePair(clock, help)`: its state is theirs, `(clock, help)`, and `init` is
+theirs. The clock's place is 0, `CLOCK`, and the help's 1, `HELP`. It holds
 `Sampled(Time, at=KeyDown)`, then what its parts hold: while the clock runs,
 `InPlace(0, Sampled(Time, at=Frame))`.
 

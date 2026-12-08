@@ -402,6 +402,22 @@ writer except where said. A formalizer reads it with this list.
       U_EQUAL told, FAITHFUL_EQ's example now a tuple beside a list; the
       TypeScript's `key` already tells `true` from `1`, and differs at a
       tuple, which it has not, and at `NaN`, which it refuses as a value.
+- [ ] Since unit 071: `tea/core/` gains `parent.py`, `Parent`, exported by
+      `tea.Parent`; tentative (one user, the canvas; a second parent settles
+      it). A tea machine of a row, `parts`, and three functions of its
+      author's: `handed(m)`, the placed messages the row is handed of its own
+      message `m`; `own_subscriptions(s)`; `view_of(views)`. Its state and
+      `init` are the row's; `update(s, m)` is the row's `update` folded over
+      `handed(m)`, causes joined in order, for `m` in no place, and the row's
+      `update` for a placed one; it holds its own subscriptions, then the
+      row's; its view is `view_of` the row's. Its causes are the row's,
+      typed `Placed[int, Caused]`. No law, no trace changed: it is defined
+      from a row, and the spec's "Composition" says so. Unchecked: its own
+      messages are in no place (a placed one goes to the row). The canvas is
+      written with it, its places named `CLOCK` and `HELP`. Owed: the
+      TypeScript's canvas, if it is to read the same; the ledger's
+      PARENT_COMBINATOR (now landed, tentative) and EVERY_PREMISE_CHECKED (one
+      unchecked rule more); the Lean, nothing.
 
 ## Ideas
 

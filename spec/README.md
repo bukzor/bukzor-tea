@@ -285,13 +285,31 @@ induction (`row_congr`): in the kernel's build,
 [`Tea/RowLaws.lean`][row-check]. Flattening at any index is those
 two composed by hand.
 
-A parent may also hold parts by hand, as the canvas holds its `MachinePair`
-behind its keymap. The law reaches through it only if the parent hands a part's
-state to that part's four functions alone and reads nothing else of the part:
-the canvas looks a key up in bindings of its own, not its help's. Such a parent
-must hold what its parts hold, and hand each what that gives; nothing checks
-that it does. It must also show each part's view in that part's place, or hand
-the part what follows that view itself. The checker refuses a view of its own
+A parent of a row, `Parent(parts)` in [`tea/core/parent.py`][parent], holds
+the row behind messages of its own, as the canvas holds its `MachinePair` behind
+its keymap. Its author says three things of it: `handed(m)`, the placed messages
+its parts are handed of its own message `m`; `own_subscriptions(s)`, what it
+holds of its own; and `view_of(views)`, its view of the row's. Its state is the
+row's, and `init()` the row's. Whole:
+
+- `update(s, m)` of its own message `m` is the row's `update` folded over
+  `handed(m)` from `s`, each cause joined in order; of a placed message, the
+  row's `update`.
+- It holds `own_subscriptions(s)`, then what the row holds.
+- `view(s)` is `view_of` the row's `view(s)`.
+
+It adds no law: it is a tea machine written with the row's functions. Its own
+messages are in no place, and nothing checks it: one in a place is handed to the
+row. It is tentative: the canvas is its one user, and a second parent that it
+serves, or fails to, settles it.
+
+A parent may also hold parts by hand. The law reaches through it, as through a
+`Parent`, only if the parent hands a part's state to that part's four functions
+alone and reads nothing else of the part: the canvas looks a key up in bindings
+of its own, not its help's. Such a parent must hold what its parts hold, and
+hand each what that gives, as a `Parent` does by construction; nothing checks
+one written by hand. Either must also show each part's view in that part's
+place, or hand the part what follows that view itself. The checker refuses a view of its own
 that forgets a place (`it_is_refused_by_the_checker_forgetting_a_place` in
 [`python/counter_test.py`][counter-test]), but not one that drops it by
 `.value`, as the canvas drops both its parts', whose views name no input. A
@@ -820,6 +838,7 @@ The Python tests these, and proves none:
 [loop]: ../python/tea/core/loop.py
 [par]: ../python/tea/core/par.py
 [par-test]: ../python/tea/core/par_test.py
+[parent]: ../python/tea/core/parent.py
 [ask-test]: ../python/ask_test.py
 [pump]: ../python/tea/host/pump.py
 [run]: ../python/tea/core/run.py

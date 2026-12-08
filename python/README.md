@@ -49,6 +49,10 @@ The modules, in this order:
   one, each part told apart by its place, its index, its view among them; and
   `MachinePair`, the row of two; `InPlace`, a subscription at a place, and its
   mealy machine; `Anywhere`, a cause in places at any depth
+- `tea/core/parent.py`: `Parent`, a tea machine that holds a row behind
+  messages of its own: its author says what it hands its parts of each, what
+  it holds of its own and what it shows of its parts' views. Tentative: the
+  canvas is its one user, and a second parent settles it
 - `canvas.py`, `ask.py`: the two example programs
 - `counter.py`, `book.py`: the Elm guide's counter and HTTP example, side by
   side in a trace; `web.py`: what the book causes, `Get`, what follows it, and

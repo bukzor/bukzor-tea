@@ -87,7 +87,8 @@ What `python/` must do. Code that none of these needs is deleted
 3. Hold the two example programs, each readable beside `spec/`: `ask.py`, a
    cause whose result is an event it holds, two of them side by side by
    `MachinePair`; and `canvas.py`, a clock and a help by `MachinePair` behind
-   a hand-written keymap, the time read with `Sampled`.
+   a hand-written keymap, a `Parent` of the pair (tentative), the time read
+   with `Sampled`.
 4. A subscription is an object (`Each`, `Sampled`) that says what its holder
    is given, and a mealy machine; a program is given a message only while a
    subscription that gave it is held. A row of programs side by side is one
