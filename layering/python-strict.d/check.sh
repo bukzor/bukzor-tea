@@ -24,6 +24,10 @@ python3 "$here/configure.py" "$scratch"
 grep -E '^(time|os|json):' "$scratch/typeshed/stdlib/VERSIONS"
 typecheck "$scratch/pyrightconfig.json"
 
+section "typing, the same run pointed at an interpreter with nothing installed: third-party imports too"
+bare="$(uv python find --system 3.13)"
+(cd "$here" && basedpyright --pythonpath "$bare" -p "$scratch/pyrightconfig.json" 2>&1 | grep -E 'pytest|errors?,' | sed "s#$here/##") || true
+
 section "negative: an empty time.pyi in the layer's own root shadows nothing"
 typecheck "$here/negative/local-stub.json"
 

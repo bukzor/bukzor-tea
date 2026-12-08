@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"noEmit":true,"module":"nodenext","moduleResolution":"nodenext","allowImportingTsExtensions":true,"lib":["es2022"],"types":[]},"include":["index.ts"]}

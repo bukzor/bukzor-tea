@@ -1,131 +1,93 @@
 # A layering policy, apart from any language
 
-> [!DRAFT] agent-authored 2026-12-07 by the session `python-layering`. The
-> owner skimmed its first form ("smells right"); what they have ruled is
-> marked `[!@bukzor]`. Their
-> rulings that shape it are quoted in [the brief][brief]: friction must buy
-> more than it costs, and the policy is a spec lowered to each language. To be
-> worked against the [case studies][cases].
->
-> Newer than this prose, and governing where the two differ: [the policy as
-> claims][claims], which marks each line as the owner's, the agent's, open or
-> derived.
+> [!DRAFT] agent-authored 2026-12-08 by the session `python-layering`, with
+> the owner, in the notation of `Skill(llm-claims)`. A trailing `!` records
+> the owner's ruling, sensatim; `+` is the agent's choice, in force unless
+> vetoed; `?` is open (`?+` and `?!` while the agent or the owner works from
+> an answer); a bare claim follows from what its `<-` names.
 
-## Applying it now
-
-> [!DRAFT] agent-authored 2026-12-08, for a reader cutting a real tree before
-> the sprint ends.
-
-Not ready as a whole: it has not yet been lowered into any language, and four
-questions are open (below). What is stable enough to apply:
-
-- Each universe is a package with one facade; a nested package is a nested
-  universe.
-- Each edge is a submodule of the upper layer, named for the lower one
-  (`household/school.py`), and only it imports the lower layer. No cycles.
-  Nothing is reached implicitly: every edge is such a submodule.
-- Effectful library parts and builtins only at the composition root, which
-  hands capabilities in.
-- A lower universe takes a higher one's values as type parameters; never
-  `object` told apart by `isinstance` across a boundary.
-- One role per invariant relied on.
-
-Where a question is open, choose and record the choice: skip edges (the
-owner's lean: none), how much an edge's submodule hides, aliases, and
-declared exceptions.
-
-**A public interface that spans layers** is a universe of its own, above
-every layer it draws from. Its facade re-exports what its users need; they
-name only it, and it adds no edges among the layers below.
-
-**Enforcement in Python** is not settled; the lowering pass builds it. Until
-then: import-linter's `layers` and `forbidden` contracts for the naming DAG
-(its `layers` contract allows skips, so "no skips" needs a check over the
-declared file); ruff's banned-API rule (`TID251`) to keep effectful modules
-at the root, though whether it catches builtins such as `open` is unverified;
-pyright for type parameters and `NewType`.
+The owner rules by editing a sigil in place, or in chat by label. A label not
+stated here (RUNTIME_CAN, TYPING_CAN) is stated in [the Python
+lowering][python]. The policy is worked against [the case studies][cases].
 
 ## Terms
 
 - **Representation**: what a value is made of (`int`, `str`, bytes).
 - **Role**: one meaning of a representation; a type of its own.
-- **Universe**: a group of roles and the code over them, with one facade. It
-  may contain universes; outside it, only its facade is named.
-- **Edge**: "may name". The universes and their edges form a DAG. Each edge is
-  declared by its submodule in the upper universe, and nowhere else.
-- **Capability**: an effectful authority (a clock, a file, the network),
-  passed as a value, never imported.
+- **Layer**: a universe of types: a group of roles and the code over them,
+  with one facade. It may contain layers.
+- **Facade**: what a layer gives out; from outside, nothing else of it is
+  named.
+- **Edge**: "may name", from one layer to another.
+- **Request**: a value a layer emits in place of performing an effect.
+- **Root**: what interprets a layer's requests; a layer no other names.
+- **Capability**: an authority in the domain (an entry on the pickup list, a
+  phone number), passed as a value, never held by name.
 
-The owner's image, a gesture rather than a proposal: each layer a package,
-reaching another layer only through a single-purpose submodule for that layer.
-So each edge is one such submodule, `ls` shows the wiring, and the submodule
-is where this layer says what the other's values mean to it. The agent adopted
-it after the owner asked, of one file of edges, "per other-layer, yes?"
-(2026-12-08); unruled.
+## The claims
 
-## Two axes
-
-**Naming.** A universe names only its own code, the facades its edges allow,
-and a prelude of pure representations (`int`, `str`, tuples, dataclasses).
-Effectful parts of the standard library and effectful builtins (`open`,
-`print`, `time.time`, `random`) are universes too, named only by the
-composition root, which is outside the DAG and hands capabilities in. A lower
-universe that handles a higher one's values takes them as type parameters, and
-reaches a higher one only through a value it was given. Whether that leaves
-any need to declare an exception to the DAG is open; both cases had none
-([school and home][home], finding 1). Peers that exchange
-values without naming each other meet through a universe both name, and the
-composition root wires them.
-
-**Meaning.** What a universe may do with a value it holds, by its type:
-
-| Held as | May |
-| --- | --- |
-| a type parameter, unbounded | carry it |
-| a type parameter bounded by a protocol it declares | the protocol's operations |
-| an opaque type from below | carry it, call its public operations |
-| a closed sum of its own roles | inspect it fully, exhaustively |
-| `object`, told apart at run time | anything: the breach |
-
-How much an edge's submodule hides, and where an alias is wanted, are held
-open, to be decided on evidence by friction's cost and benefit ([!@bukzor]
-2026-12-08, sensatim). The agent's candidates, from [kids' finance][finance]
-(findings 1, 2):
-
-- The submodule hides the other universe's type exactly where this side
-  interprets it: where this side relies on an invariant the other's type
-  doesn't carry (an open fd, an escaped string, a debt owed to me), it gives a
-  distinct type, constructed only there, so the check happens once. One role
-  per invariant, so one value may hold several roles on one side. Elsewhere
-  the other's type passes through under its own name.
-- An alias only where one type holds several roles on this side (a price, a
-  payment, change). It serves the reader; a checker sees through it.
-
-The evidence splits. Whether a boundary is a role (does this side interpret
-the value?) is language-neutral, and so is the benefit: the failures are the
-domain's. The cost of a distinct type is per language (a Python `NewType`
-loses its role under arithmetic; a Rust newtype forwards its operations by
-hand; a TypeScript brand needs a cast; a Lean `structure` needs projections),
-so whether a role is lowered distinct or as an alias may differ by language.
-An alias costs about nothing anywhere and helps only a reader, so the scorer
-of what a reader must resolve is its evidence.
-
-Invariants between values (payment ≥ price) are left to run-time checks,
-except in a dependently typed language.
-
-Layering restricts between universes, not within one. Two parties that must be
-told apart are two universes, or one holds a capability the other lacks.
+* LAYERING+: a layering policy apart from any language -- ontology: layer, edge, role, representation, capability, root, facade, request
+  * GOAL!: layers are type universes with restricted access to one another's types, such that reasoning per universe is simplified and a ball of hair can't form, by construction ([the brief][brief], Context)
+  * FRICTION!: a rule's friction must buy more than it costs; the test is "what goes wrong under a lower-friction policy?"
+  * NEUTRAL!: the policy is a spec apart from any language, lowered to Rust, Lean 4, TypeScript, Python and more
+  * LISTED!: a consequence is listed where its derivation takes work a reader is unlikely to do readily
+  * ACYCLIC <- GOAL: edges ("may name") between layers form no cycle. Two layers that name each other can't be reasoned about one at a time
+    * KNOT <- ACYCLIC: a higher layer may define recursion among lower layers' types as members (`X = Sequence[X] | B.a | B.c`). A lower type needs a parameter only where it must itself contain the recursion, since it can't name the higher type
+    * MERGE <- ACYCLIC: types that must name each other sit in one layer
+    * PEERS <- ACYCLIC: peers that exchange values without naming each other meet through a layer both name, and a root wires them (a child and a parent, through `iou` and `money`)
+    * SPAN+ <- ACYCLIC: a public interface that spans layers is a layer of its own, above every layer it draws from; its users name only it, and it adds no edge among the layers below
+    * WITHIN+: the policy restricts between layers, never within one. Two parties that must be told apart are two layers, or one holds a capability the other lacks (a child forging a parent's note is inside the household)
+    * SIZE+ <- MERGE: the policy puts no pressure on a layer's size or a graph's density; one fat layer and a flat dense graph are both legal, and [the scorer][scorer] is what weighs them
+    * SKIP?! <- FRICTION: every transitive relation is explicit, with no edge skipping a layer, since softening later is easy and hardening is hard. A lowering with a change event, counting what the change touches under each policy, would close it
+  * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
+    * ONLY_LAYERS <- PRELUDE: a layer names only layers
+  * EDGE_PLACE+: each edge has exactly one place in the upper layer, which alone names the lower layer and says what the lower layer's values mean here (from the owner's image, "a gesture at")
+    * HIDING? <- FRICTION: how much that place hides of the lower layer's types, and where an alias is wanted; held open by the owner, to be decided on evidence
+    * INTERPRET?+ <- HIDING: it hides a lower type exactly where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes through). [Kids' finance][finance] supports it; a lowering with a change event would test it
+    * ALIAS?+ <- HIDING: an alias only where one type holds several roles on one side (a price, a payment and change are all amounts at the store). It serves a reader and a checker sees through it, so the scorer of what a reader must resolve is its evidence
+    * HIDING_SPLIT+ <- HIDING NEUTRAL: whether a boundary is a role is apart from any language, and so is the benefit, since the failures are the domain's; the cost of a distinct type is per host, so one role may lower to a distinct type in one host and an alias in another
+  * GRADES <- ACYCLIC: what a layer may do with a value follows from how it holds it: carry an unbounded type parameter; a protocol's operations on a bounded one; public operations on an opaque type from below; full inspection of its own closed sum. Inspecting a higher layer's value by its class is the breach, since that names the class
+  * ROLE_PER_INVARIANT+: one role per invariant relied on (a parent is three roles at school: may collect, may be called, may see records)
+    * BETWEEN_VALUES <- ROLE_PER_INVARIANT: an invariant between values (payment is at least price) is no role's; it is a check at run time, except in a dependently typed host
+  * AUTHORITY+: authority is a value handed in, never a name ("your mom sent me" is the breach; schools write the policy down)
+  * REQUESTS!: a layer performs no effect; it emits values of a request type it declares, and the layer above interprets them, purely or as requests of its own
+    * ROOT <- REQUESTS ACYCLIC: every layer is the root of the tree below it; only a layer no other names does real effects
+    * TEST_ROOT <- REQUESTS: a test is a root that answers requests purely, so each layer's tests run without the layers above
+    * NO_EXCEPTION?+ <- REQUESTS: no exception to ACYCLIC needs declaring. Both cases had none; a debugger, or a middlebox that reads several layers, is the untested counterexample
+  * NAMESPACE!: layers are named `bkz.strict.X`, with X's effects, if any, in a sister namespace, `bkz.world.X`. Whether the two are separate, or even separable, is left undefined
+    * NAMES?: whether `bkz.*`, `bkz.strict.*` and `bkz.world.*` are the best-fitting names; to be revisited once the rest is more settled (the owner's note)
+    * REFERENCE+ <- NAMESPACE REQUESTS: what `bkz.world.X` holds is X's reference interpreter: it performs X's requests for real (the term is the owner's suggestion)
+      * ROOM!: the policy leaves room for other interpreters: users write their own for their own purposes, and maintainers may ship more than one
+      * COMPOSED <- REFERENCE ROOT: X's reference interpreter can be built from those of the lower layers whose requests X passes on, since performing X's requests includes performing theirs. A possibility that follows, and no rule: an interpreter may answer them any other way
+    * STRICT_ONLY! <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; roots and tests are outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
+    * SPELLING?: how each host spells the two namespaces (a Rust crate or module path, a Lean namespace, an npm scope), and whether "bkz" carries over unchanged. Accepted by the owner as open; it needs an answer per host and stays open for some while
+    * WORLD_WHERE_TYPED?: whether a world namespace adds more benefit than cost in a host where an effect already shows in the type (Lean's `IO`); to be revisited
+  * NESTING!: layers nest; "sub-layer" and "super-layer" are outside the ontology, and "below" is an edge's direction
+  * CASES+: how the policy is tested -- ontology: case, change event
+    * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
+    * CHANGE_EVENT+ <- FRICTION: each case gains a change event (the family moves to a country with other coins; pickup moves from a list to an app), since a static case prices strictness's cost and never its benefit
+    * THIRD+ <- TWO: a third case, nested address translation, is taken up only if the two cases with change events leave SKIP or HIDING undecided
+  * PLATFORM! <- REQUESTS: tentatively, the platform's own effectful library is layered too, and conforming layers must use those layers
+    * TOGETHER! <- PLATFORM: what changes together ships together: one unit holding every layer's interpreter is rejected, since amending one layer's details would pass through it
+  * LOWERING+ <- NEUTRAL: what any host's lowering must meet -- ontology: host, lowering, checker
+    * BUILD_FAILS!: as an ideal, a violation fails quickly when the code is built or run
+    * CHECKER_REPORTS!: as an ideal, every such failure, and potentially more, is presented by the host's own checker
+    * ONE_TOOL!: as an ideal, liked and not strictly required: no tool beyond that checker
+    * DECLARED_ONCE+: a layer is the host's unit that declares dependencies (a distribution, a crate, a package); its edges are written once, there, and every enforcement reads that declaration
+    * PYTHON_CAN <- RUNTIME_CAN TYPING_CAN: Python, the weakest of the four hosts at this, meets all three but for the gaps its claims list, so no rule here need be weakened for a host's sake ([the Python lowering][python])
+    * LEAN!: the second language for lowering is Lean 4
+    * LEAN_CAN: under Lean's module system an import is private to the importer unless written `public import`, so a layer names only what it imports and a re-export is explicit; with plain imports, whatever an imported module imports is visible too -- certified([`hosts.d/check.sh`][hosts], Lean 4 v4.36.0)
+    * TYPESCRIPT_CAN: `tsc` alone reports an undeclared package (given pnpm's layout, where only declared dependencies are linked), the platform's library (`types: []`) and its globals (`lib` without `dom`) -- certified([`hosts.d/check.sh`][hosts], TypeScript 6.0.3, pnpm 12.26.0)
+    * HOSTS <- PYTHON_CAN LEAN_CAN TYPESCRIPT_CAN: in three hosts a layer sees only what it declares directly, so that transitive relations are explicit costs no extra mechanism; Rust is unprobed
+    * ROLE_LOWERING?+: how a role and a facade lower in each host, on paper and unprobed ([the table][roles])
+  * LISTING+ <- DECLARED_ONCE: a checker reads the layers' declarations and prints the layering, one line per layer, for other tools to read ([the format][listing])
+  * BLIND_CUT?: when this session cuts the frozen `python/tea` (`e6049de`) blind, and against which state of the policy. `python-rationalize` has landed its own cut from this policy's prose as it stood on 2026-12-08 (`a4cca78`), before DIST and STDLIB were said and while REQUESTS was a candidate; the coordinator compares the two
 
 ## Declaring a layering
 
-The tree declares it: within universe U, only `U/V` imports universe V. An
-edge's submodule is named for a universe outside U; a nested universe is a
-subpackage of U, named from outside only through U's facade. (Undecided: how a
-listing tells the two apart when a name could be either.)
-
-A checker reads the tree and prints the layering, one line per universe: its
-path, a colon, the universes it may name. That listing is what other tools
-read.
+A layering is declared in each layer's own list of dependencies
+(DECLARED_ONCE). The listing a checker prints from them has one line per
+layer: its path, a colon, the layers it may name.
 
 ```
 household: school
@@ -134,44 +96,26 @@ school/classroom: school/nurse
 school/nurse:
 ```
 
-## Lowering
+## Roles and facades, per host
 
-| Rule | Python | TypeScript | Rust | Lean 4 |
+On paper; no row is probed.
+
+| | Python | TypeScript | Rust | Lean 4 |
 | --- | --- | --- | --- | --- |
 | Role, transparent | `type Fd = int` | `type Fd = number` | `type Fd = i32` | `abbrev` |
 | Role, distinct | `NewType` | a branded type | `struct Fd(i32)` | `structure` |
-| Facade | `_private`, a lint | `exports`, a lint | `pub(crate)`, the compiler | `private`, the compiler |
-| Capability | a lint over names | a lint | a lint | `IO` in the type |
+| Facade | `_private`, a lint | `exports` | `pub(crate)`, the compiler | `private`, the compiler |
 
-Lean 4's `def` is between the first two rows: unfolded by unification, not by
-instance search.
+What a distinct type costs: a Python `NewType` loses its role under
+arithmetic; a Rust newtype forwards its operations by hand; a TypeScript brand
+needs a cast; a Lean `structure` needs projections. Lean's `def` sits between
+the two role rows: unfolded by unification, not by instance search.
 
-## Open
-
-- Whether a declared edge may skip a layer that another path already reaches.
-  The owner's lean ([!@bukzor] 2026-12-08, sensatim): require transitive
-  relations to be explicit, which is safer if perhaps onerous, since softening
-  later is easy and hardening later is hard; helpers and conventions may ease
-  the burden.
-- Whether any exception to the DAG must be declarable. Both cases had none;
-  untested: tests, debuggers, and middleboxes that read several layers (NAT's
-  application-level gateways).
-- Whether the composition root is self-similar (the owner asked, 2026-12-08).
-  The agent's candidate: a universe's effects are values of a request type it
-  declares; the universe above interprets them in its submodule for it, either
-  purely or as requests of its own; the topmost universe's submodule for the
-  world interprets them with real effects. Every universe is then the root of
-  the tree below it, and "the composition root" is only the topmost one. In
-  Python, generators (`t = yield from now()`), whose request-to-reply pairing
-  the checker can't tie; in Lean, an indexed request type ties it exactly.
-- What construction cannot prevent: a flat, dense DAG.
-
-Ruled ([!@bukzor] 2026-12-08): "sub-layer" and "super-layer" are not in the
-ontology; universes nest, and "below" is an edge's direction. The second
-language for lowering is Lean 4.
-
-[brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
+[listing]: #declaring-a-layering
+[roles]: #roles-and-facades-per-host
+[hosts]: hosts.d/check.sh
 [cases]: case-studies.md
-[claims]: policy-claims.md
-[home]: school-and-home.md
+[brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
+[scorer]: ../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md
 [finance]: kids-finance.md
+[python]: python-claims.md

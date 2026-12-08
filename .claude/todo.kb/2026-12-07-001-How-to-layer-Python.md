@@ -127,9 +127,9 @@ owner's and this session's to decide.
 
 Progress at 2026-12-08, `34368fa` (this session, for the coordinator):
 
-- **Where the policy is.** `/layering/policy-claims.md` is the policy, each
-  line marked the owner's, the agent's, open or derived; it governs over the
-  older prose, `/layering/policy.md`, which `python-rationalize` cut from.
+- **Where the policy is.** `/layering/policy.md` is the policy, each line
+  marked the owner's, the agent's, open or derived. The prose that
+  `python-rationalize` cut from is that file at `a4cca78`.
   `/layering/python-claims.md` is its lowering into Python.
 - **The spec has moved since the blind pair was set up.** Ruled or stated
   since: a layer performs no effect and emits requests that the layer above

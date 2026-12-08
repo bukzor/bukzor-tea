@@ -23,7 +23,7 @@ which declares the wrapper `bkz.strict.stdlib.time`; a second wrapper for
 | Imports a layer it doesn't declare, though one it declares does | `ImportError: bkz.strict.c does not declare bkz.strict.stdlib.time` | `Import "bkz.strict.stdlib.time" could not be resolved` |
 | Imports a standard-library module | `ImportError: ... may import only bkz.strict.*, not 'time'` | `Import "time" could not be resolved` |
 | Calls an effectful builtin | `PermissionError: builtin 'print' is withheld` | an error, by [a builtins stub][builtins] |
-| Imports a third-party module | `ImportError: ... may import only bkz.strict.*, not 'pytest'` | **no error**: see the gaps |
+| Imports a third-party module | `ImportError: ... may import only bkz.strict.*, not 'pytest'` | `Import "pytest" could not be resolved`, given a bare interpreter: see the gaps |
 
 Without the runtime package, each of them runs silently.
 
@@ -104,9 +104,9 @@ drive that list to zero over time.
 
 ### Gaps
 
-- **A third-party import is not reported.** The checker finds whatever the
-  environment it runs in has installed. The typing run would have to be kept
-  from seeing that environment; untested.
+- **A third-party import is reported only when the checker is pointed at an
+  interpreter with nothing installed** (`--pythonpath`). Otherwise it finds
+  whatever its own environment holds, and says nothing.
 - **A withheld module written in Python is reported less plainly.** With its
   stub gated, pyright falls back to the interpreter's own source: `os` gives
   `Stub file not found for "os"`, an error under "all", and its contents stay
@@ -120,7 +120,8 @@ drive that list to zero over time.
 - **The gated typeshed is a copy**, with one file changed, regenerated on each
   release of the checker. Nobody intended this use of the gate.
 
-Untested: plain pyright; gating `dataclasses` and checking that a re-exported
+Untested: plain pyright (the probe's config is basedpyright's, and one try
+with it was inconclusive); gating `dataclasses` and checking that a re-exported
 `@dataclass` keeps its behaviour; whether typeshed's own stubs, which import
 one another, are affected.
 

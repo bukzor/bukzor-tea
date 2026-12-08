@@ -9,6 +9,7 @@ language, can hold a layer to the policy. The findings and their probes are
 [holding a layer to the policy][strict] and [withholding builtins][builtins].
 
 * PYTHON+ <- NEUTRAL: the lowering into Python -- ontology: distribution, module, submodule, stub, strict, wrapper, runtime package, typing package, gate
+  * PARKED!: the Python `bkz.strict.stdlib` is parked outside the layering sprint; `bkz.strict` itself, the policy apart from any language, goes on, to feed live needs
   * DIST+ <- DECLARED_ONCE RUNTIME_CAN TYPING_CAN: a layer is a distribution (the `pip install` sense): its dependency list is the one existing form in which a layer's edges are declared, and both RUNTIME_CAN and TYPING_CAN take such a declaration as their input. Any other grain needs a new format to declare edges in
     * DEPS <- DIST: a layer's declared dependencies are its edges; only direct ones count, so access through a declared layer to what it declares is not implied
     * EDGE_SUBMODULE <- EDGE_PLACE DIST: an edge's place is a submodule named for the lower layer, so `ls` shows the wiring
@@ -26,12 +27,12 @@ language, can hold a layer to the policy. The findings and their probes are
     * RUNTIME_OPTIONAL <- RUNTIME_CAN: the runtime package only withholds, so a program that passes with it behaves the same without it, and may be deployed without it
   * TYPING_CAN: basedpyright alone, in one run, reports an undeclared layer, a standard-library import and an effectful builtin per layer, while a withheld module's types still reach a strict layer through its wrapper -- certified([`python-strict.d/check.sh`][strict-check], basedpyright 1.40.2)
     * TYPING_PACKAGE+ <- TYPING_CAN DIST: a typing-helpers package generates the checker's config and its gated typeshed from the layers' declared dependencies, so the edges are written once
-    * TYPING_GAPS?: what the type checker still misses ([the findings][strict], "Gaps"): a third-party import; a plain report for a withheld module written in Python; a wrapper's own `sys.platform` tests
+    * TYPING_GAPS?: what the type checker still misses ([the findings][strict], "Gaps"): a third-party import, unless the checker is given a bare interpreter; a plain report for a withheld module written in Python; a wrapper's own `sys.platform` tests
   * BUILTINS_CAN: the effectful builtins can be withheld per distribution for the type checker, per module at run time, and both from one definition -- certified([`python-builtins.d/check.sh`][builtins-check], Python 3.13.14, basedpyright 1.40.2)
     * BUILTINS+ <- BUILTINS_CAN ONLY_LAYERS: a layer's `__builtins__.pyi` star-imports the prelude's replacements, so calling an effectful builtin is a type error in that layer alone; a check holds that each layer has that one stub
     * BUILTINS_RUNTIME <- BUILTINS_CAN BUILD_FAILS: the runtime package withholds the effectful builtins too
 
-[policy]: policy-claims.md
+[policy]: policy.md
 [strict]: python-strict.md
 [builtins]: python-builtins.md
 [strict-check]: python-strict.d/check.sh
