@@ -305,8 +305,8 @@ looked at the whole.
   hard case where 058's form is right, and on two where it is silently
   wrong (the canvas's on-screen key; an unmarked input). It is silently
   wrong where an arena unwraps a place by `.value` and not by `within`.
-- [ ] To land, on the coordinator's word that the two formal accounts are
-      reconciled: views in their places (vetoable item 20), from
+- [ ] [060](rationalize.kb/2026-12-08-060-views-in-their-places.md), to
+      land, on the coordinator's word of 2026-12-08 (both accounts are in): views in their places (vetoable item 20), from
       `trash/059/P/`; with it, whether an arena can be kept from `.value`,
       qualifying on collision for a parent that unwraps two `View`s, and
       `host_refused.py` renamed as test support.
