@@ -46,8 +46,11 @@ worth a unit.
       landed: the rename alone, then places as indexes, the row, and the pair
       as the row of two. (063 to 065 are named in "From the reconciled
       account" and not yet briefed.)
-- [ ] [067](rationalize.kb/2026-12-08-067-a-run-witnessed-landed.md): 062's
+- [x] [067](rationalize.kb/2026-12-08-067-a-run-witnessed-landed.md): 062's
       form landed on the row: the spec's traces are of a monitor of the run.
+- [ ] [068](rationalize.kb/2026-12-08-068-cut-into-packages.md): `tea/` cut
+      into packages, each a layer, with a check that fails on an import
+      against the layering. Before the commit the ports start from.
 
 ## Acceptance criteria
 
@@ -457,6 +460,13 @@ decided, are a ledger: [`../docs/dev/claims.kb/design.md`](../docs/dev/claims.kb
   have one unit sweep every parameter for what it admits that the code
   cannot take: "it may be cost-saving to create an agent with that sole
   focus".
+- 2026-12-08, as unit 067 ran: "tentative suggestion: use new, separate
+  packages where you want a strong assertion of separate-ness". And: "the
+  `python-layering` session is working on related concepts, at an abstract
+  level; ask boss whether it would pay off to discuss with them". The
+  coordinator's answer: no, since that sprint ends in its own cut of
+  `python/tea`, and the two are a blind pair only if neither sees the
+  other's first. Unit 068 cuts from `/layering/policy.md` as it reads.
 
 ## Vetoable, not waiting
 
@@ -571,6 +581,12 @@ items 'waiting for you'").
     (`par_test.py::DescribeTheTypeOfARow`), after 066 showed that 061's
     property test could not see a wrong one. A typed two-part body was
     weighed at about 35 lines and not built. [!DRAFT] 2026-12-08.
+26. In 067 an event in no place whose name the top vocabulary lacks is read
+    as the one class its parts' vocabularies give that name, and refused,
+    naming both, where two parts give it different classes. And a new
+    example, `spec/held-again/`, is the one trace that catches a
+    subscription's machine not started again: the canvas cannot, since its
+    only stateful subscription samples the time. [!DRAFT] 2026-12-08.
 
 ## From the reconciled account, 2026-12-08
 

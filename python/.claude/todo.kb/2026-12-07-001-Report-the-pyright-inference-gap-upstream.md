@@ -110,3 +110,6 @@ is always refused.
 - Filed by the owner 2026-12-07 through the AI-assisted form:
   https://github.com/microsoft/pyright/issues/12118 (label `ai-assisted`,
   read back intact). Enrolled in `upstream-replies`.
+- The candidate second report is closed, 2026-12-08: it reproduces, and pyright
+  had closed it as intended (microsoft/pyright#10464, #11011; the coordinator's
+  finding). `python/tea/machine.py`, at `Value`, cites it.

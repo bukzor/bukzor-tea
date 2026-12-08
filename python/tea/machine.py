@@ -50,7 +50,7 @@ Index = TypeVar("Index", bound=int, covariant=True)
 Value = TypeVar("Value", covariant=True)
 """What a place holds. Declared, not inferred: pyright infers a dataclass's own
 parameter invariant from Python 3.13 on, counting `__replace__`'s, and then a
-message placed by hand has to name its type.
+message placed by hand has to name its type (microsoft/pyright#10464: as intended).
 """
 
 
