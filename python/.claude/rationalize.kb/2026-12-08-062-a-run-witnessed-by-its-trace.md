@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -70,8 +70,57 @@ checked by it. Commit this file only; do not push.
 
 ## Steps
 
+- [x] `trash/062/W/` from `14428e1` (HEAD when begun; 066 has since moved
+      HEAD): the run monitored as a machine. Checks pass, 107 tests.
+- [x] Three faulty runs, each named at its first record (`W/python/run_trace_test.py`),
+      each seen red with its fault switched off.
+- [x] No second tree: no contender earned one (Decisions).
+
 ## Decisions
+
+- `Running(program)` (`tea/run.py`): the run as a tea machine, State `Run`,
+  message an event, cause an `Output`; it holds and shows what the program
+  does. So `Monitor` and `replay` take it unchanged: no record kind, no
+  replay code. Host and pump are handed it, so the monitor is placed by
+  whoever makes the host: `Host(Monitor("asker", Running(asker)), ...)`.
+- `Output` declared covariant in its message (as `Placed` is), so the pump
+  takes the first output built of `Running`'s `object`-typed subscriptions.
+- Not built: E, the run with `Changes` as one machine (what the pump
+  performs, per call). It alone witnesses Hold/Show before causes and a
+  dropped `Hold` by `Changes`; cost, a tagged output kind and a pump rewrite.
 
 ## Open Questions
 
+- U_MOMENTS needs a script format; scripts and performers are Python-only.
+
 ## Final report
+
+1. Per event taken, readings included: the event and each call's `Output`
+   (caused, subscriptions, view); `Began Held Showed` first are `begin`'s
+   output. Not the messages. A batch shows only by its consequences:
+   `asked-twice` is `Time Started Time Ask5 Time Ask7 Time Doubled5 Time
+   Doubled7`; the counter-and-book's `Started -> [Second(Get)]`, `Second(Got)`,
+   `Increment` x2, `Decrement`, a `Time` before each. In `W/spec/`.
+2. Yes, `Divergence.record` is the event's `Updated`: reversed messages at
+   `Started` (two-side-by-side); a stale `Hold` at `KeyDown(r)` (canvas);
+   a machine not reset at `Poke`, on a fixture only: no spec trace has it.
+3. Witnessed, on writing: readings before every event, the queue's order
+   (results behind a batch). Unwitnessed: `Changes`, Hold/Show before causes,
+   failing for good. Replay checks a `Run`; a host is checked only by
+   rewriting the trace from the script, which needs a script format (one
+   line per moment; cost: a file kind, performers ported per binding).
+4. The program trace adds the messages, and serves parts (the clock). The
+   run trace checks a whole program's every call, so the spec keeps it alone;
+   monitors of parts stay a library feature.
+5. `tea/`: +119 -32 (run, pump, host, loop, testing), tests +33 -18; scorer 355 -> 379 (+24, `Running` 14,
+   pump/host 6). Traces 111 -> 83 lines, bytes about even. Spec: "each the
+   records of a program's monitor" -> "of a monitor of its run"; "`Updated`,
+   then `Held` and `Showed` at the next state" -> "per event, one `Updated`:
+   the event and each call's output"; host: "a pump and modules" -> handed a
+   run; new: events in no place read in the top vocabulary, so parts' event
+   classes of one bare name cannot share a run trace.
+
+I would take W. Against it: replay checks only `Run`; `Changes`, pump and
+host stay witnessed by Python rewriting. A TypeScript port implements `Run`
+(each/Sampled/InPlace machines, given-by gate, start), `Output`, the wire
+and `replay` over these traces; no pump or host.
