@@ -39,9 +39,18 @@ day on the kernel session's own review, for what that left unchecked:
 
 ## Stage 2: places
 
-Waits for the coordinator's word that the Python has landed `MachinePair` and
-the row. `MachinePair` and the row; PAR_TERM, PAR_CONGR and VIEW_MAP moved in;
-PAR_RUN proved.
+Released by the coordinator on 2026-12-08: the Python landed the row at
+`aabeb8b`, places as indexes, `MachinePair` the row of two. Read from
+`/trash/aabeb8b/`, a clean export of that commit.
+
+- [ ] [events have sources and places](subagents.kb/2026-12-08-020-events-have-sources-and-places.md)
+- [ ] the definitions: the row, a placed subscription, `MachinePair` (the kernel
+      session)
+- [ ] PAR_TERM and PAR_CONGR: `row_succ`, `row_one`, `row_congr`, moved in
+- [ ] VIEW_MAP: a click in a part's view steps that part alone
+- [ ] NOOP and THINNING in places
+- [ ] PAR_RUN: the run of a row is its parts' runs side by side
+- [ ] the row's run checked against the Python's pinned cases
 
 ## Stage 3: the traces
 
