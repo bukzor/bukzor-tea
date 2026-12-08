@@ -127,9 +127,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       `typescript-port`, as a plan of its own in three stages: the core and
       the record, checked by replay; the browser's host; the page. From the
       commit at which the Python's unit 065 is in, the last of its choices
-      on the account that changes the run.
-- [ ] The ledger's one pass (LEDGER_FOLLOWS), after the same commit, so
-      that it is made once and in the names the Python then has.
+      on the account that changes the run: `7876410`. Launched 2026-12-08.
+- [ ] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the same commit,
+      `7876410`, once the account is restated for it: names, the sixteen
+      notes, the owner's rulings, and one home per fact.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
       Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's
       session as a unit of its own plan, 2026-12-07. It found that an input a
@@ -200,3 +201,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9p]: kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md
 [w9t]: kernel-to-tea-bridge.kb/2026-12-08-023-tea-follows-the-python.md
 [w9s]: kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md
+[w9l]: kernel-to-tea-bridge.kb/2026-12-08-025-the-ledger-follows-the-python.md
