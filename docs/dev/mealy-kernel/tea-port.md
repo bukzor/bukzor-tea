@@ -85,7 +85,7 @@ the run became a tea machine (`Running`) that the traces are records of, and
 - [x] [the asker](subagents.kb/2026-12-08-029-the-asker-replayed.md), and two
       side by side
 - [x] [the counter beside the book](subagents.kb/2026-12-08-030-the-counter-beside-the-book-replayed.md)
-- [ ] [the canvas](subagents.kb/2026-12-08-031-the-canvas-replayed.md)
+- [x] [the canvas](subagents.kb/2026-12-08-031-the-canvas-replayed.md)
 - [ ] [generated traces](subagents.kb/2026-12-08-032-generated-traces-replayed.md)
       replayed, their number said
 
