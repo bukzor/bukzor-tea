@@ -33,6 +33,12 @@ worth a unit.
   It found no fault in the design, and small things only.
 - [x] [007](rationalize.kb/2026-12-05-007-second-reviews-findings.md): those
       small things.
+- [ ] [061](rationalize.kb/2026-12-08-061-a-row-of-machines-probed.md): a
+      probe, at the coordinator's request on the owner's words of 2026-12-08:
+      `MachineParallel`, a row of N parts with places as indexes, and
+      `MachinePair` matching it. The brief's writer had read the first sixty
+      lines of the kernel session's answer (the row's definition) before
+      writing it; the sub-agent is blind to it.
 
 ## Acceptance criteria
 
