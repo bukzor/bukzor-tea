@@ -16,7 +16,7 @@ stays true: a frozen dataclass that holds a list is not one. The types say
 part of it: a host and a pump take each event as an `Event`, a hashable
 instance of a dataclass, so the checker refuses an event of a class that is
 not hashable, as a dataclass not frozen, and what is no event, as a class given
-for its instance or `None` ([`tea/host_refused.py`][host-refused]). They
+for its instance or `None` ([`tea/test_host_refused.py`][test-host-refused]). They
 cannot say what an event holds,
 and the pump asserts the rest of each event as it is appended
 ([the pump](#the-pump), rule 1). A program is given messages, what its
@@ -397,7 +397,7 @@ performer does not perform each class of cause its program causes, or whose
 world's does not perform `Hold` and `Show`, the performer made inline too; and
 so a program that causes `Hold` or `Show` with no module of its own of it
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
-[`tea/host_test.py`][host-test], of each call in `tea/host_refused.py`). A
+[`tea/host_test.py`][host-test], of each call in `tea/test_host_refused.py`). A
 `Performs` written otherwise than as a `Performer` must keep what is asked of a
 performer, that performing commutes with placing; nothing checks that it does.
 
@@ -653,7 +653,7 @@ The Python tests these, and proves none:
 [machine]: ../python/tea/machine.py
 [machine-test]: ../python/tea/machine_test.py
 [host]: ../python/tea/host.py
-[host-refused]: ../python/tea/host_refused.py
+[test-host-refused]: ../python/tea/test_host_refused.py
 [host-test]: ../python/tea/host_test.py
 [clock]: ../python/tea/clock.py
 [browser]: ../python/tea/browser.py

@@ -27,7 +27,7 @@ from .par import First, Par, Second
 from .sampling import Sample, Sampled
 from .testing import World, run
 
-REFUSED = Path(__file__).with_name("host_refused.py")
+REFUSED = Path(__file__).with_name("test_host_refused.py")
 """What the checker is expected to refuse."""
 
 
@@ -193,7 +193,7 @@ class DescribeHost:
 
         lines = list(enumerate(REFUSED.read_text().splitlines(), start=1))
         calls = [n for n, line in lines if line.startswith("    _ = ")]
-        refused = [n for n, _ in lines if f"host_refused.py:{n}:" in checked.stdout]
+        refused = [n for n, _ in lines if f"{REFUSED.name}:{n}:" in checked.stdout]
         assert refused == calls, checked.stdout
         assert checked.stdout.count(" - error: ") == len(calls), checked.stdout
 
