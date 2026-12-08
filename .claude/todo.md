@@ -28,7 +28,7 @@ list says what is owed; the detail is at each site it points to.
     - [x] The owner's rulings of 2026-12-08 (the ledger's
           PAIR_AND_PARALLEL): `Par` is `MachinePair`, the row of two of
           `MachineParallel`, with places as indexes. Landed in the Python
-          at `aabeb8b`; the account is being restated for it.
+          at `aabeb8b`; the account is restated for it at `ef6a265`.
     - [x] How an event reaches its part, a view's inputs included: chosen
           by `python-rationalize` with the kernel's answer, and landed
           2026-12-08 at `483190f` (the ledger's VIEWS_PLACED).
@@ -57,9 +57,8 @@ list says what is owed; the detail is at each site it points to.
 - [ ] A blind pair on the package cut of `python/tea`: by hand, from the
       import graph, by `python-rationalize` after its unit 067; and by
       method, from `layering/policy.md`, by `python-layering` on the frozen
-      tree (its sprint's last step). Neither sees the other's first. Owed
-      by the coordinator: the frozen commit to `python-layering`, and the
-      comparison when both exist.
+      tree, `e6049de` (its sprint's last step). Neither sees the other's
+      first. Owed by the coordinator: the comparison when both exist.
 
 ## Later
 
