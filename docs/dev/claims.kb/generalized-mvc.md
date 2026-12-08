@@ -132,8 +132,7 @@ claim was checked by, and when, is in its `certified` note.
       but i overrode it, my fault, my prerogative". Asked whether a key-down
       should carry what their `KeyInput` picks: "meh, don't care much. does't
       matter for now. It'sw Good Enough if it *can* carry repeat/altgr". So a
-      key-down stays `key` alone. (Asked and written down by the session
-      `unruled-aide`, `acb9a2a`.) Of the rest that ACCEPTANCE asks: the Lean
+      key-down stays `key` alone. Of the rest that ACCEPTANCE asks: the Lean
       stands (TEA_REWRITTEN), counter-plus-HTTP is built in the Python
       (TEA_ALT_SIZED), and the TypeScript's page is built (V0_BUILT):
       `/typescript/page/README.md`.
@@ -259,14 +258,13 @@ claim was checked by, and when, is in its `certified` note.
     - LEVEL_OUTPUT_NAME! <- LEVEL_DROPPED: the word goes for outputs too, and
       "edge" with it. The owner, 2026-12-08, asked whether this ledger keeps
       "level" for a view and the subscriptions: "we should remove the obsolete
-      terminology: level (and its converse: edge)" (`acb9a2a`). Done on
-      2026-12-08, by the bridge plan's unit 027: the two words are removed, and
-      no new pair stands in for them. This ledger says each thing in the words
-      the Python, the spec and the account have for it (an event, a message, a
-      cause, a source, a subscription, a reading, a view), and plainly where
-      they have none. The two words stay in the owner's quotes, in the struck
-      claims, and in two terms of other systems: Kubernetes's "level-triggered"
-      and Python's "module-level".
+      terminology: level (and its converse: edge)". So this ledger says each
+      thing in the words the Python, the spec and the account have for it (an
+      event, a message, a cause, a source, a subscription, a reading, a view),
+      and plainly where they have none. No new pair of words stands in for the
+      old pair. The two words stay in the owner's quotes, in the struck claims,
+      and in two terms of other systems: Kubernetes's "level-triggered" and
+      Python's "module-level".
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
       and other, similar prroblems": "a declarative edge configuration",
@@ -799,8 +797,8 @@ claim was checked by, and when, is in its `certified` note.
       conformance requires bit-exact arithmetic (fixed point, or the same
       binary), or hashes taken over quantized values.
     - WHOLE_NUMBERS! <- FLOAT_REPLAY: whole numbers only is fine for the formal
-      side, meaning replay-traces and conformance. Fine, and since 2026-12-08
-      not required of a trace (FLOAT_IN_TRACE).
+      side, meaning replay-traces and conformance. Fine, and not required of a
+      trace (FLOAT_IN_TRACE).
     - PROGRAM_FRACTIONS! <- WHOLE_NUMBERS: an end-user's program may carry a
       float, and a ratio of whole numbers. The owner, 2026-12-08 (`acb9a2a`), on
       a float: "may carry a float? yes. is it wise? no. for reproducibility,
@@ -817,14 +815,11 @@ claim was checked by, and when, is in its `certified` note.
       - FLOAT_IN_TRACE! <- PROGRAM_FRACTIONS WHOLE_NUMBERS: a trace should be
         able to hold a float, and it is not wise to. The owner, 2026-12-08,
         asked whether a trace should be able to hold a float: "able to: yes.
-        wise: no.", and "see above for more words", which is their
-        recommendation of rounding (PROGRAM_FRACTIONS). It rules what must be
-        possible, and not what is built. Of a reading that the wire now owes a
-        written form for a float: "that's a different ruling, about what we
-        will do, here / you asked about what should be possible, rather". So
-        nothing in the design may forbid a float in a trace, WHOLE_NUMBERS
-        included. The wire as built writes none, and nothing is owed. (Asked
-        by `unruled-aide`, `4d1fa31`.)
+        wise: no.", with their recommendation of rounding (PROGRAM_FRACTIONS).
+        The ruling is of "what should be possible", and not of "what we will
+        do, here": nothing in the design may forbid a float in a trace,
+        WHOLE_NUMBERS included, and nothing obliges the wire to write one. As
+        built, it writes none.
     - TRACE_SIZE <- REPLAY_TRACE READINGS: a trace of a run records each event
       the run takes, and a host gives a reading of a dense source only just
       before each other event it gives. So such a source costs a trace one
