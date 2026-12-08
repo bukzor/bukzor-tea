@@ -32,5 +32,6 @@ class DescribeBesideACounter:
 
         world = run(both, ((0, clicks),), loads)
 
-        (_, count, _), text = world.shown[-1]
-        assert (count, text) == (1, TEXT)
+        counted, text = world.shown[-1]
+        (_, count, _) = counted.value
+        assert (count, text.value) == (1, TEXT)

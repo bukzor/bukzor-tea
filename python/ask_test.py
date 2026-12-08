@@ -1,6 +1,7 @@
 import ask
 from tea import tea
-from tea.host import Give, Performer
+from tea.host import Performer
+from tea.machine import Give
 from tea.testing import run
 from traces import ASKED_TWICE, ASKER_PERFORMER
 
@@ -37,11 +38,14 @@ class DescribeAskersSideBySide:
 
         world = run(two, ASKED_TWICE, ASKER_PERFORMER)
 
-        assert world.shown[-1] == (ask.View(24), ask.View(24))
+        assert world.shown[-1] == (tea.First(ask.View(24)), tea.Second(ask.View(24)))
 
     def it_nests(self):
         three = tea.Par(ask.Asker(), tea.Par(ask.Asker(), ask.Asker()))
 
         world = run(three, ASKED_TWICE, ASKER_PERFORMER)
 
-        assert world.shown[-1] == (ask.View(24), (ask.View(24), ask.View(24)))
+        assert world.shown[-1] == (
+            tea.First(ask.View(24)),
+            tea.Second((tea.First(ask.View(24)), tea.Second(ask.View(24)))),
+        )

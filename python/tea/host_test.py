@@ -21,9 +21,9 @@ from .fixtures import (
     doubles,
     time,
 )
-from .host import NOBODY, Give, Host, Performer, Read, Started, SyncPerformer
-from .machine import Each, Machine, Next, Subscription
-from .par import First, Par
+from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
+from .machine import Each, Give, Machine, Next, Subscription
+from .par import First, Par, Second
 from .sampling import Sample, Sampled
 from .testing import World, run
 
@@ -152,7 +152,7 @@ class DescribePerformer:
         world = run(program, (), Performer(Double, double_through_the_first_give))
 
         # Each doubled is given in the first cause's place.
-        assert world.shown[-1] == ((Doubled(5, 10), Doubled(7, 14)), ())
+        assert world.shown[-1] == (First((Doubled(5, 10), Doubled(7, 14))), Second(()))
 
     def it_refuses_a_place_class_as_it_performs_in_any_place(self):
         with pytest.raises(AssertionError, match="First"):

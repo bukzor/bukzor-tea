@@ -6,6 +6,7 @@ import pytest
 
 from . import wire
 from .clock import Time
+from .par import First, Second
 from .sampling import Sampled
 
 
@@ -18,6 +19,14 @@ class DescribeSame:
 @dataclass(frozen=True)
 class Point:
     x: int
+
+
+class Elsewhere:
+    @dataclass(frozen=True)
+    class Point:
+        """A class of the same bare name as `Point`."""
+
+        y: int
 
 
 @dataclass(frozen=True)
@@ -53,5 +62,18 @@ class DescribeVocabulary:
         other = ModuleType("other")
         vars(other)["Point"] = make_dataclass("Point", [("y", int)])
 
-        with pytest.raises(ValueError, match="Point"):
+        with pytest.raises(ValueError, match="Point.* by its place"):
             _ = wire.vocabulary(sys.modules[__name__], other)
+
+    def it_reads_what_is_in_a_place_in_that_places_vocabulary(self):
+        known = wire.Vocabulary(
+            {"First": First, "Second": Second},
+            {
+                First: wire.Vocabulary({"Point": Point}),
+                Second: wire.Vocabulary({"Point": Elsewhere.Point}),
+            },
+        )
+
+        pair = (First(Point(1)), Second(Elsewhere.Point(2)))
+
+        assert wire.decode(wire.encode(pair), known) == pair

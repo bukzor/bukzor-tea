@@ -14,8 +14,8 @@ import canvas
 import counter
 import web
 from tea import browser, par, tea
-from tea.host import NOBODY, Give, Performer
-from tea.machine import Machine
+from tea.host import NOBODY, Performer
+from tea.machine import Give, Machine
 from tea.monitor import Monitor, Record, monitoring
 from tea.par import Anywhere
 from tea.testing import Script, run

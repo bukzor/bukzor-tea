@@ -34,7 +34,7 @@ behind the second ask, so the views drawn are `View(0)`, `View(10)` and
 two askers side by side (`Par(Asker(), Asker())`, a
 [composition][composition]), on the same host and through the same script. Each
 is given both asks, each in its place, and only the doublings it caused: the
-last view drawn is `(View(24), View(24))`.
+last view drawn is `(First(View(24)), Second(View(24)))`.
 
 [program]: ../README.md#a-program
 [py]: ../../python/ask.py

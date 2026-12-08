@@ -17,8 +17,8 @@ from .fixtures import (
     Tick,
     time,
 )
-from .host import NOBODY, Give, Host, Performer, Read, Started, SyncPerformer
-from .machine import Each, Machine, Next, Subscription
+from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
+from .machine import Each, Give, Machine, Next, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Failed
 from .sampling import Sample, Sampled

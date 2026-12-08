@@ -1,5 +1,18 @@
+import subprocess
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Never, override
+
 import counter
-from tea.testing import run
+from tea import tea
+from tea.host import NOBODY, Host
+from tea.testing import World, run
+
+type Counted = tuple[counter.Button, int, counter.Button]
+type Two = tuple[tea.First[Counted], tea.Second[Counted]]
+type TwoMessage = tea.First[counter.Message] | tea.Second[counter.Message]
+type NoCause = tea.First[Never] | tea.Second[Never]
 
 
 class DescribeCounter:
@@ -14,3 +27,200 @@ class DescribeCounter:
             counter.Button("-", counter.Decrement()),
             counter.Button("+", counter.Increment()),
         )
+
+
+def counts(two: Two) -> tuple[int, int]:
+    first, second = two
+    return first.value[1], second.value[1]
+
+
+class DescribeTwoSideBySide:
+    """An arena gives what a view names through the `give` that `within` hands
+    it, at each place it passes on the way to it.
+    """
+
+    def it_counts_a_click_of_the_firsts_plus_in_the_first_alone(self):
+        world = World[Two]()
+        host = Host(
+            tea.Par(counter.Counter(), counter.Counter()), NOBODY, world.performer
+        )
+        first, _ = world.shown[-1]
+
+        (_, _, plus), give = first.within(host.give)
+        give(plus.clicked)
+
+        assert counts(world.shown[-1]) == (1, 0)
+
+    def it_counts_an_input_in_no_place_in_both_as_the_world_gives_it(self):
+        both = tea.Par(counter.Counter(), counter.Counter())
+
+        world = run(both, ((0, (counter.Increment(),)),))
+
+        assert counts(world.shown[-1]) == (1, 1)
+
+    def it_counts_a_click_of_the_middle_of_three_in_it_alone(self):
+        three = tea.Par(
+            counter.Counter(), tea.Par(counter.Counter(), counter.Counter())
+        )
+        world = World[tuple[tea.First[Counted], tea.Second[Two]]]()
+        host = Host(three, NOBODY, world.performer)
+        _, rest = world.shown[-1]
+
+        (middle, _), give = rest.within(host.give)
+        (_, _, plus), give = middle.within(give)
+        give(plus.clicked)
+
+        left, rest = world.shown[-1]
+        assert (left.value[1], *counts(rest.value)) == (0, 1, 0)
+
+
+@dataclass(frozen=True)
+class Board:
+    """Two counters' views, laid out by a parent: the second's on the left."""
+
+    left: tea.Second[Counted]
+    right: tea.First[Counted]
+
+
+@dataclass(frozen=True)
+class Swapped(tea.Machine[tuple[int, int], TwoMessage, Board, NoCause]):
+    """Two counters side by side, held by hand; it shows them swapped."""
+
+    @property
+    def parts(self):
+        return tea.Par(counter.Counter(), counter.Counter())
+
+    @override
+    def init(self) -> tuple[int, int]:
+        return self.parts.init()
+
+    @override
+    def update(
+        self, state: tuple[int, int], message: TwoMessage
+    ) -> tea.Next[tuple[int, int], NoCause]:
+        return self.parts.update(state, message)
+
+    @override
+    def subscriptions(
+        self, state: tuple[int, int]
+    ) -> Sequence[tea.Subscription[TwoMessage]]:
+        return self.parts.subscriptions(state)
+
+    @override
+    def view(self, state: tuple[int, int]) -> Board:
+        first, second = self.parts.view(state)
+        return Board(left=second, right=first)
+
+
+DROPS_THE_PLACES = """
+from dataclasses import dataclass
+
+from counter_test import Counted, Swapped
+
+
+@dataclass(frozen=True)
+class Unplaced:
+    left: Counted
+    right: Counted
+
+
+def view(parent: Swapped, state: tuple[int, int]) -> Unplaced:
+    first, second = parent.parts.view(state)
+    return Unplaced(left=second, right=first)
+"""
+"""A parent's view that forgets its parts' places."""
+
+
+class DescribeAParentThatLaysOutTwo:
+    def it_counts_a_click_of_the_plus_on_the_left_in_that_one_alone(self):
+        world = World[Board]()
+        host = Host(Swapped(), NOBODY, world.performer)
+
+        (_, _, plus), give = world.shown[-1].left.within(host.give)
+        give(plus.clicked)
+
+        board = world.shown[-1]
+        assert (board.left.value[1], board.right.value[1]) == (1, 0)
+
+    def it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked(self):
+        world = World[Board]()
+        host = Host(Swapped(), NOBODY, world.performer)
+
+        host.give(world.shown[-1].left.value[2].clicked)
+
+        board = world.shown[-1]
+        assert (board.left.value[1], board.right.value[1]) == (1, 1)
+
+    def it_is_refused_by_the_checker_forgetting_a_place(self, tmp_path: Path):
+        dropped = tmp_path / "dropped.py"
+        _ = dropped.write_text(DROPS_THE_PLACES)
+        checked = subprocess.run(
+            ("basedpyright", str(dropped)),
+            cwd=Path(__file__).parent,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        assert checked.stdout.count("is not assignable to") == 2, checked.stdout
+
+    def it_counts_it_alone_beside_a_counter(self):
+        world = World[tuple[tea.First[Board], tea.Second[Counted]]]()
+        host = Host(tea.Par(Swapped(), counter.Counter()), NOBODY, world.performer)
+        board, _ = world.shown[-1]
+
+        board, give = board.within(host.give)
+        (_, _, plus), give = board.left.within(give)
+        give(plus.clicked)
+
+        board, beside = world.shown[-1]
+        left, right = board.value.left, board.value.right
+        assert (left.value[1], right.value[1], beside.value[1]) == (1, 0, 0)
+
+
+type MinusPlus = tuple[counter.Button, counter.Button]
+
+
+@dataclass(frozen=True)
+class Buttons(tea.Machine[int, counter.Message, MinusPlus]):
+    """A count shown only on its two buttons: its own view is a pair."""
+
+    @override
+    def init(self) -> int:
+        return counter.Counter().init()
+
+    @override
+    def update(self, count: int, message: counter.Message) -> tea.Next[int]:
+        return counter.Counter().update(count, message)
+
+    @override
+    def subscriptions(self, count: int) -> Sequence[tea.Each[counter.Message]]:
+        return counter.Counter().subscriptions(count)
+
+    @override
+    def view(self, count: int) -> MinusPlus:
+        return (
+            counter.Button(str(count), counter.Decrement()),
+            counter.Button("+", counter.Increment()),
+        )
+
+
+class DescribeAMachineAloneShowingAPair:
+    def it_counts_a_click_of_its_second_button(self):
+        world = World[MinusPlus]()
+        host = Host(Buttons(), NOBODY, world.performer)
+
+        host.give(world.shown[-1][1].clicked)
+
+        assert world.shown[-1][0].label == "1"
+
+    def it_counts_it_alone_beside_a_counter(self):
+        world = World[tuple[tea.First[MinusPlus], tea.Second[Counted]]]()
+        host = Host(tea.Par(Buttons(), counter.Counter()), NOBODY, world.performer)
+        pair, _ = world.shown[-1]
+
+        (_, plus), give = pair.within(host.give)
+        give(plus.clicked)
+
+        pair, beside = world.shown[-1]
+        assert (pair.value[0].label, beside.value[1]) == ("1", 0)

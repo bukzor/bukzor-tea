@@ -1,34 +1,25 @@
 """Two tea machines side by side, as one: `Par`. A part is told apart by its
-place, first or second, and has no name. What it is given, causes and holds is
-placed; its host gives what follows a placed cause in the same place
-(`host.py`), so each part is given what its own subscriptions give.
+place, first or second, and has no name. What it is given, causes, shows and
+holds is placed; whoever performs a placed cause or shows a placed view gives
+what follows it in the same place (`Placed.within`), so each part is given what
+its own subscriptions give.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Generic, TypeVar, override
+from typing import override
 
-from .machine import Machine, Mealy, Next, Placed, Source, Subscription
-
-Value = TypeVar("Value", covariant=True)
-"""What a place holds. Declared, not inferred: pyright infers a dataclass's own
-parameter invariant from Python 3.13 on, counting `__replace__`'s, and then a
-message placed by hand has to name its type.
-"""
+from .machine import Machine, Mealy, Next, Placed, Source, Subscription, Value
 
 
 @dataclass(frozen=True)
-class First(Placed, Generic[Value]):  # noqa: UP046, see `Value`
+class First(Placed[Value]):
     """`value`, of or for the first part."""
 
-    value: Value
-
 
 @dataclass(frozen=True)
-class Second(Placed, Generic[Value]):  # noqa: UP046, see `Value`
+class Second(Placed[Value]):
     """`value`, of or for the second part."""
-
-    value: Value
 
 
 type Anywhere[Cause] = Cause | First[Anywhere[Cause]] | Second[Anywhere[Cause]]
@@ -36,7 +27,7 @@ type Anywhere[Cause] = Cause | First[Anywhere[Cause]] | Second[Anywhere[Cause]]
 
 
 @dataclass(frozen=True)
-class InPlace[Message, Place: Placed](Subscription[Place]):
+class InPlace[Message, Place: Placed[object]](Subscription[Place]):
     """What `subscription` gives, in `place`. Its machine steps the
     subscription's at each event in `place`, as the value it places, and at
     each event in no place.
@@ -56,7 +47,7 @@ class InPlace[Message, Place: Placed](Subscription[Place]):
 
 
 @dataclass(frozen=True)
-class Placing[Message, Place: Placed](Mealy[Place]):
+class Placing[Message, Place: Placed[object]](Mealy[Place]):
     """The mealy machine of an `InPlace`: `machine`, the state the machine of
     its subscription has reached.
     """
@@ -77,12 +68,15 @@ class Placing[Message, Place: Placed](Mealy[Place]):
 @dataclass(frozen=True)
 class Par[S1, M1, V1, C1, S2, M2, V2, C2](
     Machine[
-        tuple[S1, S2], First[M1] | Second[M2], tuple[V1, V2], First[C1] | Second[C2]
+        tuple[S1, S2],
+        First[M1] | Second[M2],
+        tuple[First[V1], Second[V2]],
+        First[C1] | Second[C2],
     ]
 ):
-    """`first` and `second`, side by side. Its state and view are theirs, as a
-    pair; it holds what each holds, and causes what each causes, each in that
-    part's place; and it hands each part what is in its place.
+    """`first` and `second`, side by side. Its state is theirs, as a pair; it
+    shows what each shows, holds what each holds, and causes what each causes,
+    each in that part's place; and it hands each part what is in its place.
     """
 
     first: Machine[S1, M1, V1, C1]
@@ -106,8 +100,8 @@ class Par[S1, M1, V1, C1, S2, M2, V2, C2](
                 return (s1, s2), [Second(c) for c in caused]
 
     @override
-    def view(self, state: tuple[S1, S2]) -> tuple[V1, V2]:
-        return self.first.view(state[0]), self.second.view(state[1])
+    def view(self, state: tuple[S1, S2]) -> tuple[First[V1], Second[V2]]:
+        return First(self.first.view(state[0])), Second(self.second.view(state[1]))
 
     @override
     def subscriptions(

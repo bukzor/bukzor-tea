@@ -148,7 +148,7 @@ name: it is told apart by its place, and what is in a place is a value placed,
 - Its state is `(s1, s2)`, the parts'; `init()` is the pair of theirs.
 - `update((s1, s2), First(m))` is `first.update(s1, m)`, each cause `First(c)`;
   `Second(m)` likewise.
-- `view((s1, s2))` is `(first.view(s1), second.view(s2))`.
+- `view((s1, s2))` is `(First(first.view(s1)), Second(second.view(s2)))`.
 - It holds each of the first's subscriptions `s` as `InPlace(First, s)`, then
   each of the second's as `InPlace(Second, s)`.
 - `InPlace(place, s)`'s machine steps `s`'s at each event in `place`, as the
@@ -160,17 +160,22 @@ as the world addresses one part by giving `First(Tick(1))`.
 Places nest: in `Par(a, Par(b, c))`, `b` is given `m` where the whole is given
 `Second(First(m))`.
 
-Performing commutes with placing. A performer of a class of cause performs it in
-any place, as the cause placed, and gives what follows in the same place:
-following `First(Double(5))`, the doubler gives `First(Doubled(5, 10))`. So what
-follows a cause reaches each part beneath the cause's place that holds its
-class. A part's own causes are in its own place, so each part is given what
-follows its own causes and no part's beside it; and, where no parent above it
-causes events of its own, nothing that follows any cause but its own. A parent
-written by hand that holds a `Par` and causes events itself causes them at its
-own level, so each part beneath it that holds their class is given what follows
-them (found by the kernel session, [`tea-run.md`][tea-run]). A parent whose
-results are its own alone is itself a part: `Par(own, Par(a, b))`.
+Performing commutes with placing, and so does showing. A performer of a class of
+cause performs it in any place, as the cause placed, and gives what follows in
+the same place: following `First(Double(5))`, the doubler gives
+`First(Doubled(5, 10))`. Whoever shows `First(v)`, alone or within a view, shows
+`v` and gives what follows it in the same place: a click of the first's "+" in
+`Par(Counter(), Counter())` is given as `First(Increment())`. One rule does
+both, `Placed.within(give)` (in [`tea/machine.py`][machine]): what the place
+holds, and `give` in that place. So what follows a part's output reaches each
+part beneath the output's place that holds its class. A part's own outputs,
+what it causes and what it shows, are in its own place, so each part is given
+what follows its own outputs and no part's beside it; and, where no parent
+above it causes events of its own, nothing that follows any output but its own.
+A parent written by hand that holds a `Par` and causes events itself causes them
+at its own level, so each part beneath it that holds their class is given what
+follows them (found by the kernel session, [`tea-run.md`][tea-run]). A parent
+whose results are its own alone is itself a part: `Par(own, Par(a, b))`.
 
 That performing commutes with placing is asked of the program's performer. A
 `Performer` (in [`tea/host.py`][host]) keeps it of modules that each give what
@@ -193,6 +198,22 @@ lazily needs ([what the formalization is owed](#what-the-formalization-is-owed),
 1). The host asserts it of each reading (`it_refuses_a_reading_in_a_place` in
 [`tea/host_test.py`][host-test]).
 
+That showing commutes with placing is asked of the arena, whose modules of
+`Show` draw a view and give what its inputs name. The types take it to the
+place: a part's view is reached only through it, as `First[V]` is not `V`. Past
+that, nothing checks it. An arena gives what follows a placed view through
+`within`, at each place it passes on the way to the input:
+
+    (_, _, plus), give = first.within(host.give)
+    give(plus.clicked)
+
+An arena that unwraps a place by `.value` and gives what the view names gives it
+in no place, to every part that holds its class, silently
+(`it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked` in
+[`python/counter_test.py`][counter-test]). `.value` is for a reader that gives
+nothing, and a parent that drops a place on purpose. An event in no place, as
+the world gives a key, still reaches each part that holds it.
+
 Two tea machines of the same message, view and cause types are equivalent, `≈`,
 when at their first states they hold equal subscriptions and show equal views,
 and, given any list of messages from their first states, each call of `step`
@@ -208,6 +229,15 @@ keymap. The law reaches through it only if the parent hands a part's state to
 that part's four functions alone and reads nothing else of the part: the canvas
 looks a key up in bindings of its own, not its help's. Such a parent must hold
 what its parts hold, and hand each what that gives; nothing checks that it does.
+It must also show each part's view in that part's place, or hand the part what
+follows that view itself. The checker refuses a view of its own that forgets a
+place (`it_is_refused_by_the_checker_forgetting_a_place` in
+[`python/counter_test.py`][counter-test]), but not one that drops it by
+`.value`, as the canvas drops both its parts', whose views name no input. A
+parent that drops a part's place says that what the view names is its own or the
+world's: a "?" on the help's screen pressed as the key is, which the canvas's
+keymap reads (`it_opens_the_help_at_a_click_as_the_key_does` in
+[`python/canvas_test.py`][canvas-test]).
 
 ## The loop
 
@@ -450,7 +480,14 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
   modules, by bare name), by its constructor given every field: so one with a
   field its constructor does not take (`field(init=False)`) is not read back. A
   list is read as a tuple. A class is read as its
-  name, a string.
+  name, a string. A vocabulary may also name, for a class, the vocabulary its
+  instances' fields are read in: for a place, its part's,
+  `Vocabulary(classes, within={First: v1, Second: v2})`. So parts whose classes
+  share a bare name, as the asker's and the canvas's `View`, share a trace, each
+  read by its place (`DescribePartsWhoseClassesShareABareName` in
+  [`python/traces_test.py`][traces-test]). What is in no place, as a parent
+  that drops its parts' places shows them, is not told apart: `vocabulary`
+  refuses two classes of one name, and says what to do.
 - Two values are the same (`same`) when they are written the same. So `True` is
   not `1`, and a tuple is a list.
 
@@ -465,9 +502,10 @@ A record is a dataclass instance, and is written as any other
 
 So a trace names the classes and fields of what it holds by the Python's own
 names: a subscription is `{"Each": {"source": "Ask"}}`. A placed value is
-`{"First": {"value": {"Ask": {"n": 5}}}}`, and a placed subscription names its
-place as a class: `{"InPlace": {"place": "First", "subscription": {"Each":
-{"source": "Ask"}}}}`.
+`{"First": {"value": {"Ask": {"n": 5}}}}`, a `Par`'s view
+`[{"First": {"value": ...}}, {"Second": {"value": ...}}]`, and a placed
+subscription names its place as a class:
+`{"InPlace": {"place": "First", "subscription": {"Each": {"source": "Ask"}}}}`.
 
 ## Traces
 
@@ -590,16 +628,18 @@ The Python tests these, and proves none:
    whenever the one inside is; its function hands an event in no place to the
    inner machine as itself, an event in its place as the value placed, and an
    event in another place as none. What rests on
-   performing commuting with placing, and not on the kernel: that each part is
-   given nothing that follows the causes of a part beside it. Tested, with two
-   askers and three nested, in [`python/ask_test.py`][ask-test].
+   performing and showing commuting with placing, and not on the kernel: that
+   each part is given nothing that follows the outputs of a part beside it.
+   Tested of causes, with two askers and three nested, in
+   [`python/ask_test.py`][ask-test]; of views, with two counters, three nested,
+   and a parent that lays two out, in [`python/counter_test.py`][counter-test].
 6. The run of a `Par` is its parts' runs side by side. At each event, the run
    of `Par(a, b)` gives the outputs of `a`'s run stepped at its share of the
    event, then those of `b`'s: a part's share of an event in no place is the
    event, of one in its place the value placed, and of one in the other's
    place nothing. Each output is what its call caused, in its part's place,
-   and both parts' latest subscriptions, placed, and views, paired. So a part
-   takes its turn in a `Par` as it would alone, and is given what its own
+   and both parts' latest subscriptions and views, placed, the views paired. So
+   a part takes its turn in a `Par` as it would alone, and is given what its own
    subscriptions give of the events in no place and those in its place. Stated
    by the kernel session ([`tea-run.md`][tea-run]); unproven. Tested, outputs
    equal as sequences, by `it_is_its_parts_runs_side_by_side` in
@@ -639,6 +679,7 @@ The Python tests these, and proves none:
 [traces]: ../python/traces.py
 [traces-test]: ../python/traces_test.py
 [canvas-test]: ../python/canvas_test.py
+[counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
 [tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md
 [tea-thinning]: ../docs/dev/mealy-kernel/docs/tea-thinning.md

@@ -200,7 +200,7 @@ class Canvas(tea.Machine[State, Message, View, Caused]):
     @override
     def view(self, state: State) -> View:
         clock, help = self.parts.view(state)
-        return View(ShaderUniforms(clock), help)
+        return View(ShaderUniforms(clock.value), help.value)
 
 
 # 16 ms: a frame at 60 Hz

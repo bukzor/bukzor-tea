@@ -1,7 +1,12 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Never, override
+
 import canvas
 from tea import browser, tea
+from tea.host import NOBODY, Host
 from tea.monitor import Showed
-from tea.testing import records, run
+from tea.testing import World, records, run
 from tea.trace import Divergence, replay
 from traces import RUN_PAUSE_STEP, key
 
@@ -54,3 +59,95 @@ class DescribeCanvas:
         assert list(replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)) == [
             Divergence(STEPPED, canvas.Duration(37))
         ]
+
+
+@dataclass(frozen=True)
+class OnScreenKey:
+    """A key drawn on the screen: a click on it gives `pressed`."""
+
+    label: str
+    pressed: browser.KeyDown
+
+
+@dataclass(frozen=True)
+class HelpShown:
+    lines: canvas.Lines | None
+    toggle: OnScreenKey
+
+
+@dataclass(frozen=True)
+class HelpWithAKey(tea.Machine[canvas.HelpState, canvas.Action, HelpShown]):
+    """The canvas's help, with a "?" on the screen beside its lines."""
+
+    help: canvas.Help
+
+    @override
+    def init(self) -> canvas.HelpState:
+        return self.help.init()
+
+    @override
+    def update(
+        self, state: canvas.HelpState, action: canvas.Action
+    ) -> tea.Next[canvas.HelpState]:
+        return self.help.update(state, action)
+
+    @override
+    def subscriptions(
+        self, state: canvas.HelpState
+    ) -> Sequence[tea.Subscription[Never]]:
+        return self.help.subscriptions(state)
+
+    @override
+    def view(self, state: canvas.HelpState) -> HelpShown:
+        return HelpShown(self.help.view(state), OnScreenKey("?", key("?")))
+
+
+@dataclass(frozen=True)
+class ViewWithAKey:
+    shader: canvas.ShaderUniforms
+    help: HelpShown
+
+
+@dataclass(frozen=True)
+class CanvasWithAKey(
+    tea.Machine[canvas.State, canvas.Message, ViewWithAKey, canvas.Caused]
+):
+    """The canvas, its help showing a "?" that is pressed as the key is. The
+    key's meaning is the canvas's keymap's, so the canvas drops the help's
+    place to say so: it is the world's key, not an input of the help's.
+    """
+
+    canvas: canvas.Canvas
+    help: HelpWithAKey
+
+    @override
+    def init(self) -> canvas.State:
+        return self.canvas.init()
+
+    @override
+    def update(
+        self, state: canvas.State, message: canvas.Message
+    ) -> tea.Next[canvas.State, canvas.Caused]:
+        return self.canvas.update(state, message)
+
+    @override
+    def subscriptions(
+        self, state: canvas.State
+    ) -> Sequence[tea.Subscription[canvas.Message]]:
+        return self.canvas.subscriptions(state)
+
+    @override
+    def view(self, state: canvas.State) -> ViewWithAKey:
+        clock, help = tea.Par(self.canvas.clock, self.help).view(state)
+        return ViewWithAKey(canvas.ShaderUniforms(clock.value), help.value)
+
+
+class DescribeAKeyOnTheScreen:
+    def it_opens_the_help_at_a_click_as_the_key_does(self):
+        program = CanvasWithAKey(canvas.CANVAS, HelpWithAKey(canvas.CANVAS.help))
+        world = World[ViewWithAKey]()
+        host = Host(program, NOBODY, world.performer)
+
+        host.give(world.shown[-1].help.toggle.pressed)
+
+        assert world.shown[-1].help.lines == HELP

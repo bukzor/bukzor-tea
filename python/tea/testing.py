@@ -10,9 +10,9 @@ from dataclasses import dataclass, field
 from .changes import Hold, Show
 from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
-from .host import NOBODY, Give, Host, Performer, Read, SyncPerformer
+from .host import NOBODY, Host, Performer, Read, SyncPerformer
 from .loop import step
-from .machine import Event, Machine, Mealy, Source, Subscription
+from .machine import Event, Give, Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .par import Anywhere
 

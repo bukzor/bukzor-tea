@@ -13,8 +13,9 @@ from dataclasses import dataclass
 
 from tea.changes import Hold
 from tea.fixtures import DOUBLER, Counter, Double, Doubled, Poke
-from tea.host import NOBODY, Give, Host, Performer, Read, SyncPerformer
+from tea.host import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host_test import CausesAtTheStart, Seen
+from tea.machine import Give
 from tea.par import Par
 from tea.testing import World, run
 

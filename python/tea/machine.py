@@ -9,9 +9,18 @@ An event is a value, of a frozen dataclass, in no place or in a part's
 source names nothing.
 """
 
-from collections.abc import Hashable, Iterable, Sequence
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import Field, dataclass
-from typing import ClassVar, Never, Protocol, get_origin, is_protocol, override
+from typing import (
+    ClassVar,
+    Generic,
+    Never,
+    Protocol,
+    TypeVar,
+    get_origin,
+    is_protocol,
+    override,
+)
 
 type Next[State, Caused = Never] = tuple[State, Sequence[Caused]]
 """What `update` gives: the next state, and the events it causes."""
@@ -32,11 +41,38 @@ class Event(Hashable, Protocol):
     __dataclass_fields__: ClassVar[dict[str, Field[object]]]
 
 
+type Give = Callable[[Event], None]
+"""A module gives an event: the host gives it to the pump, behind what is queued."""
+
+Value = TypeVar("Value", covariant=True)
+"""What a place holds. Declared, not inferred: pyright infers a dataclass's own
+parameter invariant from Python 3.13 on, counting `__replace__`'s, and then a
+message placed by hand has to name its type.
+"""
+
+
 @dataclass(frozen=True)
-class Placed:
+class Placed(Generic[Value]):  # noqa: UP046, see `Value`
     """`value`, in a part's place: `First` or `Second`, in `par.py`."""
 
-    value: object
+    value: Value
+
+    def within(self, give: Give) -> tuple[Value, Give]:
+        """What it places, and `give` in its place: what is given through that
+        is given in this place. What follows a part's output is given so,
+        whether the output is a cause (`host.py`) or a view (`par.py`).
+
+        `value` is what it places with no `give`: for a reader that gives
+        nothing, or a parent that drops the place on purpose. An arena that
+        reaches a view's input by `value` and gives it gives it in no place,
+        to every part that holds its class; nothing checks that none does.
+        """
+        return self.value, lambda event: give(_placed(type(self), event))
+
+
+def _placed(place: type[Placed[object]], event: Event) -> Placed[object]:
+    """`event`, in `place`. Not inlined: `type(self)` takes only a `Value`."""
+    return place(event)
 
 
 def refuse_unless_class_of_events(form: type[object] | str) -> None:
@@ -139,10 +175,12 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     `AssertionError`.
 
     Machines compose. `Par` puts two side by side, as one (`par.py`). A
-    parent that holds a part by hand has two duties, which nothing checks: its
-    own subscriptions contain each of the part's, and it hands the part what
-    they give. A part is given whatever its parent hands it, which may be more
-    than it holds.
+    parent that holds a part by hand has three duties. Its own subscriptions
+    contain each of the part's, and it hands the part what they give: nothing
+    checks either. And it shows the part's view in the part's place, or hands
+    the part what follows that view itself: the checker refuses a view that
+    forgets the place, not one that drops it by `value`. A part is given
+    whatever its parent hands it, which may be more than it holds.
     """
 
     def init(self) -> State: ...

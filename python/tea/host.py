@@ -11,12 +11,9 @@ from itertools import chain
 from typing import Never, Protocol, final
 
 from .changes import Hold, Show
-from .machine import Event, Machine, Placed, refuse_unless_class_of_events
+from .machine import Event, Give, Machine, Placed, refuse_unless_class_of_events
 from .par import Anywhere
 from .pump import Pump
-
-type Give = Callable[[Event], None]
-"""A module gives an event: the host gives it to the pump, behind what is queued."""
 
 type Performing = Callable[[object, Give], bool]
 """A module performs what is of its class, in any place, and nothing else: and
@@ -82,8 +79,7 @@ class Performer[Cause]:
 
         def performing(caused: object, give: Give) -> bool:
             if isinstance(caused, Placed):
-                place = type(caused)
-                return performing(caused.value, lambda event: give(place(event)))
+                return performing(*caused.within(give))
             elif isinstance(caused, cause):
                 perform(caused, give)
                 return True

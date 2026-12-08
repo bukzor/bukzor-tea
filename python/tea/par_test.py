@@ -27,7 +27,7 @@ from .testing import gives
 
 type Part = Machine[object, object, object, object]
 type InAPlace = First[object] | Second[object]
-type PairOutput = Output[InAPlace, tuple[object, object], InAPlace]
+type PairOutput = Output[InAPlace, tuple[First[object], Second[object]], InAPlace]
 
 
 def of_a_source(event: object, sources: Sequence[Source]) -> bool:
@@ -96,7 +96,7 @@ def par_run(
     return outputs
 
 
-def share(event: object, place: type[Placed]) -> Sequence[object]:
+def share(event: object, place: type[Placed[object]]) -> Sequence[object]:
     """What the part in `place` is given of `event`: one in no place, as itself;
     one in `place`, the value placed; one in another place, nothing.
     """
@@ -120,7 +120,8 @@ def beside(
         *(InPlace[object, First[object]](First, s) for s in first.subscriptions),
         *(InPlace[object, Second[object]](Second, s) for s in second.subscriptions),
     ]
-    return Output(list(caused), subscriptions, (first.view, second.view))
+    view = (First(first.view), Second(second.view))
+    return Output(list(caused), subscriptions, view)
 
 
 def side_by_side(
