@@ -167,6 +167,46 @@ class HeldAgain(Machine[HeldAgainSeen, HeldAgainMessage, HeldAgainSeen]):
         return seen
 
 
+type HeldAgainWithinMessage = Sample[Tick, Poke] | Sample[Tick, Position] | Position
+type HeldAgainWithinSeen = tuple[HeldAgainWithinMessage, ...]
+
+
+@dataclass(frozen=True)
+class HeldAgainWithinAnEvent(
+    Machine[HeldAgainWithinSeen, HeldAgainWithinMessage, HeldAgainWithinSeen]
+):
+    """It holds each position, and the latest tick at each position; and the
+    latest tick at each poke, but not just after a position. So at a position,
+    once it has seen a tick, the position drops the latest tick at each poke,
+    and the tick at that position takes it up again, within one event. Its view
+    is every message it was given.
+    """
+
+    @override
+    def init(self) -> HeldAgainWithinSeen:
+        return ()
+
+    @override
+    def update(
+        self, seen: HeldAgainWithinSeen, message: HeldAgainWithinMessage
+    ) -> Next[HeldAgainWithinSeen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(
+        self, seen: HeldAgainWithinSeen
+    ) -> Sequence[Subscription[HeldAgainWithinMessage]]:
+        at_positions = (Each(Position), Sampled(Tick, at=Position))
+        if seen and isinstance(seen[-1], Position):
+            return at_positions
+        else:
+            return (*at_positions, Sampled(Tick, at=Poke))
+
+    @override
+    def view(self, seen: HeldAgainWithinSeen) -> HeldAgainWithinSeen:
+        return seen
+
+
 @dataclass(frozen=True)
 class Double:
     """That `n` be doubled. Its result is a `Doubled`."""

@@ -7,11 +7,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal, override
 
+import pytest
+
 import ask
 import canvas
 from tea import browser, tea
 from tea.core.core import Machine, Mealy, Next, Output, Run, Running, Subscription, step
-from tea.core.fixtures import HeldAgain, Poke
+from tea.core.fixtures import HeldAgain, HeldAgainWithinAnEvent, Poke
 from tea.record.record import Record, Updated, from_json, replay
 from traces import SPEC, TRACES
 
@@ -56,6 +58,7 @@ class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V,
         if self.fault == "messages reversed":
             turns.reverse()
         state, held = mis.run.state, mis.run.machines.keys()
+        held_throughout = set(held)
         outputs: list[Output[M, V, C]] = []
         for message, givers in turns:
             if givers.isdisjoint(held):
@@ -63,9 +66,14 @@ class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V,
             state, output = step(self.program, state, message)
             outputs.append(output)
             held = output.subscriptions
+            held_throughout.intersection_update(held)
         stepped_machines = {s: m for s, (m, _) in stepped.items()}
         kept = {**mis.kept, **stepped_machines}
-        resumed = kept if self.fault == "machine not reset" else stepped_machines
+        resumed = (
+            kept
+            if self.fault == "machine not reset"
+            else {s: m for s, m in stepped_machines.items() if s in held_throughout}
+        )
         run = Run(self.program, state, {s: resumed.get(s, s) for s in held})
         if self.fault == "hold dropped":
             outputs = [Output(o.caused, mis.first, o.view) for o in outputs]
@@ -107,10 +115,21 @@ class DescribeReplayOfARun:
             tea.Started()
         )
 
-    def it_names_a_run_that_starts_a_subscription_where_it_was_dropped(self):
-        records = on_disk("held-again/traces/a-tick-then-held-again.jsonl")
-
-        assert first_unreproduced(HeldAgain(), "machine not reset", records) == Poke()
+    @pytest.mark.parametrize(
+        ("program", "path"),
+        [
+            (HeldAgain(), "held-again/traces/a-tick-then-held-again.jsonl"),
+            (
+                HeldAgainWithinAnEvent(),
+                "held-again/traces/held-again-within-an-event.jsonl",
+            ),
+        ],
+        ids=["across two events", "within one"],
+    )
+    def it_names_a_run_that_starts_a_subscription_where_it_was_dropped(
+        self, program: Machine[object, object, object, object], path: str
+    ):
+        assert first_unreproduced(program, "machine not reset", on_disk(path)) == Poke()
 
     def it_names_a_run_whose_output_drops_a_hold(self):
         records = on_disk("canvas/traces/run-pause-step.jsonl")

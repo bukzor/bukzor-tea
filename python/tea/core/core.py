@@ -34,6 +34,7 @@ from .par import MachinePair as MachinePair
 from .par import MachineParallel as MachineParallel
 from .run import Run as Run
 from .run import Running as Running
+from .run import begin as begin
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled
 from .started import Started as Started

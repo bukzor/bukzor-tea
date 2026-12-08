@@ -44,6 +44,7 @@ class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
                 given_by.setdefault(message, set()).add(subscription)
         state = self.state
         held: Collection[Subscription[Message]] = self.machines.keys()
+        held_throughout = set(held)
         outputs: list[Output[Message, View, Caused]] = []
         for message, givers in given_by.items():
             if givers.isdisjoint(held):
@@ -51,11 +52,11 @@ class Run[State, Message, View, Caused](Mealy[Output[Message, View, Caused]]):
             state, output = step(self.program, state, message)
             outputs.append(output)
             held = output.subscriptions
+            held_throughout.intersection_update(held)
 
-        # 5. Keep the machine of each subscription still held; start the
-        # machine of each newly held at its first state.
-        next_machine = {s: machine for s, (machine, _) in stepped.items()}
-        machines = {s: next_machine.get(s, s) for s in held}
+        # 5. Keep the machine of each subscription held at every call; start
+        # the machine of each other held at its first state.
+        machines = {s: stepped[s][0] if s in held_throughout else s for s in held}
         return Run(self.program, state, machines), outputs
 
 

@@ -9,7 +9,9 @@ from .clock import Time
 from .fixtures import (
     Doubled,
     FirstDoubled,
+    HeldAgainWithinAnEvent,
     Poke,
+    Position,
     Tick,
     TimesPokesOnceTicked,
     Tock,
@@ -277,6 +279,21 @@ class DescribeRun:
                     Sample(time(200), Tock(10)),
                 ],
                 id="a sample taken at every event, readings among them",
+            ),
+            pytest.param(
+                HeldAgainWithinAnEvent(),
+                (Tick(1), Position(0), Poke()),
+                [Position(0), Sample(Tick(1), Position(0))],
+                id="a sample dropped and taken up again within an event, started again",
+            ),
+            pytest.param(
+                HeldAgainWithinAnEvent(),
+                (Tick(1), Position(0), Position(1)),
+                [
+                    *(Position(0), Sample(Tick(1), Position(0))),
+                    *(Position(1), Sample(Tick(1), Position(1))),
+                ],
+                id="a sample held at every call of an event, kept",
             ),
             pytest.param(
                 FirstDoubled(ns=(1, 2)),

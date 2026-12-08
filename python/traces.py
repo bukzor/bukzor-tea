@@ -144,7 +144,9 @@ poke, at which it gives that tick.
 """
 
 HELD_AGAIN_KNOWN = vocabulary(fixtures, tea, loop)
-"""What a trace of `fixtures.HeldAgain` may hold."""
+"""What a trace of `fixtures.HeldAgain` or `fixtures.HeldAgainWithinAnEvent` may
+hold.
+"""
 
 
 TRACES = (
@@ -190,6 +192,13 @@ TRACES = (
         "held-again/traces/a-tick-then-held-again.jsonl",
         "held-again",
         fixtures.HeldAgain(),
+        HELD_AGAIN,
+        HELD_AGAIN_KNOWN,
+    ),
+    traced(
+        "held-again/traces/held-again-within-an-event.jsonl",
+        "held-again-within-an-event",
+        fixtures.HeldAgainWithinAnEvent(),
         HELD_AGAIN,
         HELD_AGAIN_KNOWN,
     ),
