@@ -8,7 +8,8 @@
 
 The owner rules by editing a sigil in place, or in chat by label. A label not
 stated here (RUNTIME_CAN, TYPING_CAN) is stated in [the Python
-lowering][python]. The policy is worked against [the case studies][cases].
+lowering][python]. The policy is worked against [the case studies][cases]. Which rules bear which
+benefit is [a ledger of its own](benefits.md).
 
 ## Terms
 
