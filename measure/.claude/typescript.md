@@ -37,8 +37,12 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
    each package of `measure/test/examples/`, and on `python/tea` at HEAD and at
    each revision of the labelled pairs.
 2. `names` differs from the Python scorer's only by edges the checker finds
-   through types, and by the subclass-reassignment edge, which names the base
-   class's declaration (the coordinator's ruling, 2026-12-07).
+   through types, by the subclass-reassignment edge, which names the base
+   class's declaration (the coordinator's ruling, 2026-12-07), and by edges
+   a case shows the Python's resolver misses: string annotations, type
+   parameters' bounds, star imports (the coordinator, 2026-12-08, on 005's
+   classes). A name in code the checker judges unreachable is a defect of
+   the port (a reader reads a `not TYPE_CHECKING` branch): unit 007.
 3. The properties hold as tests; `calibrate` ranks at least 4 of 5 rightly.
 4. `score` on `python/tea` runs in seconds, deterministic; basedpyright is
    pinned, and its build fails loudly on a mismatch.
@@ -60,5 +64,8 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
          `score`, `compare`, `calibrate`, the properties
 4. - [ ] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
          shown, then the Python scorer retired
+
+5. - [ ] 007 unreachable names: a name in code the checker judges
+         unreachable resolved by scope (briefed once 005 is accepted)
 
 [model]: ../README.md
