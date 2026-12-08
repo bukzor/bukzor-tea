@@ -123,4 +123,34 @@ theorem latestOnly_thins (D X : E → Bool) (xs : List E) :
     Thins D X false xs (latestOnly D X xs) :=
   latestOnly_thins_from D X xs fun h => absurd h (by decide)
 
+/-! ### The spec's wording
+
+The spec says which events a thinning keeps: every event that is not of `D`,
+and of those of `D` at least the latest before each event of `X`. Here each
+event of a stream is marked kept or left out, and `KeepsLatest` says that of
+the marks. -/
+
+/-- The stream a marking is of. -/
+def Marked.all (marked : List (E × Bool)) : List E := marked.map (·.1)
+
+/-- The events a marking keeps. -/
+def Marked.kept (marked : List (E × Bool)) : List E := (marked.filter (·.2)).map (·.1)
+
+/-- A marking leaves out only events of `D`, and keeps the latest event of `D`
+    before each event of `X`: one of `D` with an event of `X` after it, and no
+    event of `D` between them, is kept. -/
+def KeepsLatest (D X : E → Bool) (marked : List (E × Bool)) : Prop :=
+  (∀ p ∈ marked, p.2 = false → D p.1 = true) ∧
+  ∀ (before : List (E × Bool)) (r : E) (k : Bool) (between : List (E × Bool))
+    (x : E) (kx : Bool) (after : List (E × Bool)),
+    marked = before ++ (r, k) :: between ++ (x, kx) :: after →
+    D r = true → X x = true → (∀ p ∈ between, D p.1 = false) → k = true
+
+/-- **The spec's thinning is a thinning.** What a marking keeps, if it keeps
+    the latest event of `D` before each event of `X`, thins the stream. -/
+theorem thins_of_keepsLatest (D X : E → Bool) (marked : List (E × Bool))
+    (h : KeepsLatest D X marked) :
+    Thins D X false (Marked.all marked) (Marked.kept marked) := by
+  sorry
+
 end Tea

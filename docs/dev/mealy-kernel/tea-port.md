@@ -35,8 +35,7 @@ day on the kernel session's own review, for what that left unchecked:
   - [ ] [each output of `Run` checked whole against the Python's](subagents.kb/2026-12-08-016-run-outputs-agree.md)
   - [ ] [`changes` and `effects` checked against the Python's](subagents.kb/2026-12-08-017-changes-agree.md)
   - [ ] [`Each` and `Sampled` do nothing at an event of none of their sources](subagents.kb/2026-12-08-018-builtin-subscriptions-noop.md)
-- [ ] the thinning rule against the spec's wording, "the latest before each
-      event of `X`"
+  - [ ] [the spec's wording of a thinning is a thinning](subagents.kb/2026-12-08-019-thinning-in-the-specs-words.md)
 
 ## Stage 2: places
 
