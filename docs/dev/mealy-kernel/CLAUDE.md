@@ -167,6 +167,11 @@ here: `docs/principles.md`.
     check in the Python that discharges it; one the Python does not check is a
     finding for the Python's session. ([!DRAFT] 2026-12-08,
     `python-rationalize`, vetoable; `docs/principles.md`.)
+13. **`Tea/` has the Python's kinds, and no other.** A kind the proofs want and
+    `/python/tea/` lacks is tried as a derived form first; failing that it is a
+    finding for the Python's session and an entry in `docs/decisions.md`, before
+    it is a definition. ([!DRAFT] 2026-12-08, `python-rationalize`, vetoable;
+    `docs/principles.md`.)
 
 ## Next steps, in order
 

@@ -84,8 +84,20 @@ counted:
 
 Working rule 12.
 
+## The port adds no kind
+
+By [kinds][kinds] and [one duty per kind][duty]: the Python's kinds were counted
+and folded, and the count is part of the design. The formalization has the same
+ones (an event, a mealy machine, a tea machine, a subscription as a machine, a
+place, a performer), each a definition, and no other. A kind the proofs want and
+the Python lacks, such as an address beside an event, is first tried as a
+derived form (working rule 1); if it cannot be, it is a finding for the Python's
+session and a decision in `decisions.md`, since it claims the Python's count is
+wrong. Working rule 13.
+
 <!-- links -->
 
+../../../../python/docs/dev/claims.kb/design/architecture/every-premise-is-checked.md
 ../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
 ../../../../python/docs/dev/claims.kb/design/goals/lines-read-into-english.md
 ../../../../python/docs/dev/claims.kb/design/goals/simpler-not-smaller.md
@@ -97,12 +109,11 @@ Working rule 12.
 ../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
 ../../../../python/docs/dev/claims.kb/design/principles/solve-the-class-not-the-case.md
 ../../../../python/docs/dev/claims.kb/design/principles/the-prior-art-is-honored.md
+../../../../python/docs/dev/claims.kb/design/principles/total-by-assertion.md
+../../../../python/docs/dev/claims.kb/design/principles/types-carry-the-bounds.md
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
 [class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]: [prior]:
-[premises]:
-../../../../python/docs/dev/claims.kb/design/architecture/every-premise-is-checked.md
-[probe]: [pyref]: [reads]: [simpler]: [total]:
-../../../../python/docs/dev/claims.kb/design/principles/total-by-assertion.md
-[types]:
-../../../../python/docs/dev/claims.kb/design/principles/types-carry-the-bounds.md
+[duty]:
+../../../../python/docs/dev/claims.kb/design/principles/one-duty-per-kind.md
+[premises]: [probe]: [pyref]: [reads]: [simpler]: [total]: [types]:
