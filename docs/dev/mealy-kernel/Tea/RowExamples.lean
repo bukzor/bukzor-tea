@@ -89,26 +89,6 @@ abbrev Sig.pair (σ τ : Sig) : Sig :=
 def pairP {σ τ : Sig} (first : Part σ) (second : Part τ) : Part (Sig.pair σ τ) :=
   pair first second
 
-/-- Each place of a row of two says its part's types (`MachineParallel.__new__`);
-    a part's subscriptions are `Subscription`s of its own. -/
-instance (σ τ : Sig) (i : Fin 2) {E S : Type} [Subscription σ.U E σ.M S]
-    [Subscription τ.U E τ.M S] : Subscription (Sig.two σ τ i).U E (Sig.two σ τ i).M S :=
-  match i with
-  | 0 => inferInstanceAs (Subscription σ.U E σ.M S)
-  | 1 => inferInstanceAs (Subscription τ.U E τ.M S)
-
-instance (σ τ : Sig) (i : Fin 2) [DecidableEq σ.U] [DecidableEq τ.U] :
-    DecidableEq (Sig.two σ τ i).U :=
-  match i with
-  | 0 => inferInstanceAs (DecidableEq σ.U)
-  | 1 => inferInstanceAs (DecidableEq τ.U)
-
-instance (σ τ : Sig) (i : Fin 2) [DecidableEq σ.M] [DecidableEq τ.M] :
-    DecidableEq (Sig.two σ τ i).M :=
-  match i with
-  | 0 => inferInstanceAs (DecidableEq σ.M)
-  | 1 => inferInstanceAs (DecidableEq τ.M)
-
 /-- The views of a row of three: of the types of `witnessP`, `doublerP` and
     `pokedP`. -/
 abbrev View3 : Fin 3 → Type

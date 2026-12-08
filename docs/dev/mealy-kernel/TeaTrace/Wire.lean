@@ -1,7 +1,6 @@
 import Lean.Data.Json
 import Tea.Machine
 import Tea.Row
-import Tea.RowExamples
 import Tea.SubscriptionLaws
 
 /-! ## The wire

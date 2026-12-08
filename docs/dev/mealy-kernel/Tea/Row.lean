@@ -57,6 +57,29 @@ def pair {σ τ : Sig} (first : Part σ) (second : Part τ) :
     | 0 => first
     | 1 => second
 
+/-- Each place of a row of two says its part's types (`MachineParallel.__new__`):
+    a part's subscriptions are `Subscription`s of its own. Lean cannot see
+    through `Sig.two` at an index it does not know, so this says it. -/
+instance (σ τ : Sig) (i : Fin 2) {E S : Type} [Subscription σ.U E σ.M S]
+    [Subscription τ.U E τ.M S] : Subscription (Sig.two σ τ i).U E (Sig.two σ τ i).M S :=
+  match i with
+  | 0 => inferInstanceAs (Subscription σ.U E σ.M S)
+  | 1 => inferInstanceAs (Subscription τ.U E τ.M S)
+
+/-- A subscription of a row of two is compared as its part's are. -/
+instance (σ τ : Sig) (i : Fin 2) [DecidableEq σ.U] [DecidableEq τ.U] :
+    DecidableEq (Sig.two σ τ i).U :=
+  match i with
+  | 0 => inferInstanceAs (DecidableEq σ.U)
+  | 1 => inferInstanceAs (DecidableEq τ.U)
+
+/-- A message of a row of two is compared as its part's are. -/
+instance (σ τ : Sig) (i : Fin 2) [DecidableEq σ.M] [DecidableEq τ.M] :
+    DecidableEq (Sig.two σ τ i).M :=
+  match i with
+  | 0 => inferInstanceAs (DecidableEq σ.M)
+  | 1 => inferInstanceAs (DecidableEq τ.M)
+
 /-- A subscription's machine as a part at index `i` holds it: stepped at each
     event at `i`, as the event placed there, and at each event in no place; at
     an event at another index it gives nothing and keeps its state.
