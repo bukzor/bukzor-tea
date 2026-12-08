@@ -1,0 +1,52 @@
+---
+managed-by: Skill(llm-subtask)
+status: open
+---
+
+# Plan: the scorer agrees with the moves of a change of presentation
+
+> [!@bukzor] 2026-12-08, of the moves in the formalize skill's ledger
+> `claims.kb/presentation.md`: "to me, each of these is a 'simplification' /
+> it would be excellent if our scorer would/could make them quantitative";
+> then: "what i'd like to see is one or more examples per-move that, to a
+> knowledgeable reader, looks 'obviously better/simpler' after the move / and
+> perhaps some counterexamples of badly-applied moves / then we work toward
+> getting our measure to agree on them"; "I'm only describing the end-state,
+> not the next steps".
+
+> [!DRAFT] agent-authored 2026-12-08 by the session `design-scorer`, which
+> runs it; vetoable: everything below.
+
+## The end state
+
+1. For each move of the theory (fold, cut, lift or lower, generalize,
+   restrict, re-represent, drop or defer) and for its degrees (eliminated,
+   localized, checked, restated), at least one example that a knowledgeable
+   reader finds obviously simpler after the move, and at least one
+   counterexample, the move badly applied, obviously worse after.
+2. The owner has read them and agrees with each label. They are labels: the
+   scorer is never tuned against an example the owner has not seen.
+3. The scorer ranks every one rightly by its total, the brief's properties
+   still hold, and `calibrate` has not fallen.
+
+Where the model stands now, and what each move would need: `../README.md`,
+"What counts as simpler".
+
+## Milestones
+
+- [ ] **M1, the examples.** Written as cases under
+      `test/examples/moves/`, each pair's agreement a test, the disagreements
+      todos: [001](moves.kb/2026-12-08-001-examples.md). Then the owner reads
+      them (end state 2), and their verdicts are filed on the cases.
+- [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
+      the package's kinds it names. Units briefed once M1 is ruled on.
+- [ ] **M3, widths** (rung 2): a type parameter free, a `Literal` its cases,
+      a union a sum, a product of fields.
+- [ ] **M4, a reader per layer**, for lift and lower: one layer's parts and
+      the interfaces it imports, the layers as `layering/policy.md` declares
+      them.
+
+M2 to M4 are the model's guesses at what the examples will need. The
+examples decide: a milestone no disagreement calls for is dropped, and one
+they call for that is not listed is added. Each change is kept if the
+agreements do not fall, the properties hold, and `calibrate` does not fall.
