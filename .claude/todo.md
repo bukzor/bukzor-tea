@@ -63,7 +63,8 @@ list says what is owed; the detail is at each site it points to.
     - [x] "level" and "edge" go (the ledger's LEVEL_OUTPUT_NAME).
     - [ ] Asked of the owner by that session: may a trace hold a float (the
           ledger's FLOAT_IN_TRACE)?
-- [ ] The ledger drops "level" and "edge": the bridge plan's unit 027.
+- [x] The ledger drops "level" and "edge": the bridge plan's unit 027
+      (`6865647`, reviewed).
 - [ ] The Python's equality, now that a float may be carried and `True`
       still equals `1`: `python-rationalize`'s to choose (the account's
       EQUALITIES), and to land the ruling in the spec's `[!TODO]`.

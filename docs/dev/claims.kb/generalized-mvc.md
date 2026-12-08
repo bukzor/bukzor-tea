@@ -102,10 +102,11 @@ claim was checked by, and when, is in its `certified` note.
       account's LAWS, and where it states the design otherwise than the Python,
       in the account's BUILD. Its run follows the Python's, and `lake test`
       replays the seven traces of `3cab9bb` (KERNEL_ORACLE). Nothing of the
-      account was found false. Owed, and stated nowhere in Lean (the account's
-      LEAN_OWES): that a trace of a run checks a run (its TRACE_IS_RUN), and
-      that a host which reads before every event gives what the streams of every
-      event would (the spec's seventh law). -- certified(cd
+      account was found false. The spec's seventh law, that a host which reads
+      before every event gives what the streams of every event would, is proved
+      (the account's HOLD_SOUND names the theorems). Owed: nothing; that a
+      trace of a run checks a run (the account's TRACE_IS_RUN) it declines to
+      state (its LEAN_OWES). -- certified(cd
       docs/dev/mealy-kernel && lake build && lake test), by the kernel session
       at `e84d657`, reviewed by the coordinator on 2026-12-08.
   - ACCEPTANCE!: the owner wants to see something resembling
@@ -504,7 +505,7 @@ claim was checked by, and when, is in its `certified` note.
         before each event it is taken at; of placed readings it is false. Stated
         and proved as the account's THINNING. That a host which reads before
         every event thereby gives what the streams of every event would is the
-        account's HOLD_SOUND: by hand, and owed of the Lean.
+        account's HOLD_SOUND, proved in the Lean.
   - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. What one
     member causes is wired to another member, as a message to it, by address,
     and supervision is the runtime's policy when step-fn fails. The group's
@@ -934,9 +935,10 @@ claim was checked by, and when, is in its `certified` note.
     them. The seven traces under `spec/*/traces/` are written by
     `python/traces.py`, each of a monitor of a program's run. The kernel's
     `TeaTrace` replays all seven at each `lake test` (117 of 117 records agree),
-    and 1200 more drawn from the Python when asked (66222 records); the
-    TypeScript's core and record replay the seven. Nothing of the replay is
-    proved in Lean: the account's TRACE_IS_RUN is owed there (its LEAN_OWES). --
+    and traces drawn at random from the Python when asked (the account's
+    LEAN_OWES says how many); the TypeScript's core and record replay the
+    seven. Nothing of the replay is proved in Lean: the kernel declines the
+    account's TRACE_IS_RUN (its LEAN_OWES). --
     certified(`lake test` from `docs/dev/mealy-kernel/`, of the Python at
     `3cab9bb`, and `pnpm test` in `typescript/`: run by their sessions and
     reviewed by the coordinator on 2026-12-08, the bridge plan's units 023 and

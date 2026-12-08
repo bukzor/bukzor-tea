@@ -160,8 +160,12 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       checks what each question says and argues against the coordinator's
       position. The first of the two questions is the third success
       criterion.
-- [ ] [The ledger drops "level" and "edge"][w9d], on the owner's ruling of
-      2026-12-08 in that sitting (the ledger's LEVEL_OUTPUT_NAME).
+- [x] [The ledger drops "level" and "edge"][w9d], on the owner's ruling of
+      2026-12-08 in that sitting (the ledger's LEVEL_OUTPUT_NAME). Done the
+      same day (`6865647`, accepted: coordinator): six labels renamed, the
+      claims from IO to PROOFS restated in the spec's and the account's
+      words, none struck and no `!` changed in sense. The two words stay in
+      the owner's quotes, struck claims, and two terms of other systems.
 
 What is owed, in order, is `/.claude/todo.md`.
 
