@@ -184,9 +184,6 @@ for its key) is mended in `browsing.ts`, its test seen failing first.
 Findings sent: the Python's host facade omits `SyncPerformer` and `Read`
 (`/.claude/postbox/from/typescript-port/2026-12-08-024-host-facade-gap.md`).
 
-For the owner, as the page's README says: a keymap that changes with state,
-chords and key repeat (unruled 01), and fractions (unruled 02).
-
 To remove or simplify: `typescript/.claude/port.kb/` once this is accepted
 (the plan's close); `draw.ts`'s own adapter setup, once the page lives in
 `my-own-shadertoy`; and the wire's byte-exact `dumps`, if no TypeScript trace
