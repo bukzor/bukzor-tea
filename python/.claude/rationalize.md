@@ -620,6 +620,13 @@ items 'waiting for you'").
     to be explicit"). What the policy did not answer for this tree is five
     items in 068's record, held for the layering sprint until its own cut
     of this tree exists.
+    The owner has since ruled the skip as read here (`/layering/policy.md`,
+    SKIP), and two more that the cut does not yet meet
+    (`/layering/python-tea.md`): the host's edge to the record is used only
+    by its tests, so it is to be declared apart (TEST_EDGE), host and record
+    being peers above the core; and a facade gives out only names that are
+    its layer's (READS_TRUE), where two edges re-export the core's fixtures.
+    Owed, when the layering sprint points at the change.
 28. A subscription's machine is kept only while it is held at every call of
     the event (065): "held" is one notion, and one dropped and taken up
     within an event starts again. [!DRAFT] 2026-12-08. The reconciled
