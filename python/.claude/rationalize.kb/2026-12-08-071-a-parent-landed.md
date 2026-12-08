@@ -97,9 +97,6 @@ tentative.
 - Owed in `python/docs/` (out of scope): EVERY_PREMISE_CHECKED gains "a
   `Parent`'s own messages are in no place; a placed one is handed to the row";
   PARENT_COMBINATOR is landed, tentative, and its "six type parameters" is five.
-- `ruff format --check .` fails at `HEAD` on another session's note,
-  `python/.claude/postbox/from/python-reader/001-moves-examples-for-the-scorer.md`;
-  every check passes without `.claude/`.
 
 ## Final report
 
