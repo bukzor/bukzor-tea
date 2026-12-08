@@ -113,7 +113,8 @@ each stage below.
    and the witness against `Each` is a dense stream. The account cites it
    (HOLD_SOUND). It is stated of a start just after an event not of `D`; the
    spec's "the same event of both streams" also admits a reading the host kept,
-   which is not stated. Yours to take or decline.
+   which is not stated. Yours to take or decline. Taken, and accepted of `dea5f7c`:
+   `fastLayer_rest_reading` builds, on `propext`, and the account cites it.
 
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
