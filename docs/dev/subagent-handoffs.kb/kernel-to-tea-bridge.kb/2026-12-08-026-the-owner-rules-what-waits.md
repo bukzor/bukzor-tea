@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -107,6 +107,20 @@ below; scratch in `/trash/bridge-026/`.
   written form for a float that the three bindings agree on.
 
 ## Final report
+
+Nothing waits for the owner. They ruled 01, 02 and 03 in the files, and
+FLOAT_IN_TRACE above; each was pointed to the coordinator as it landed, and
+the first three are filed at `1fef50d`. `llm.kb-validate docs/dev` passes.
+
+Checked against the tree: 02's two faults, rerun at `c3f854b`; the TypeScript
+core's `equal`; the wire's refusal of `Fraction` and `1.25`, and its writing
+of a dataclass ratio. Not checked: the Lean's equality, and 01's 1800 traces.
+
+Deviation: 01's verdict was taken after the case against, not before it, so
+the owner ruled with their milestone 0.4 in view.
+
+To remove: the three files in `docs/dev/unruled.kb/`, once the TypeScript's
+links to 01 and 02 are gone (the coordinator's); `/trash/bridge-026/`.
 
 [plan]: ../kernel-to-tea-bridge.md
 [keys]: ../../../../../my-own-shadertoy/apps/bukzor-shadertoy/src/pages/canvas/keys.ts
