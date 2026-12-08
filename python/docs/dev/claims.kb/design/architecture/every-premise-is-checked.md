@@ -6,6 +6,7 @@ why:
   - ../principles/failure-is-loud.md
   - a-composite-is-a-machine.md
   - a-dense-source-is-sampled.md
+  - ../principles/a-rule-is-removed-by-a-change-of-presentation.md
 ---
 
 # Every rule an author must keep is refused when broken
@@ -31,3 +32,9 @@ silently:
 The last two are the design ("held is one rule"), so what they are owed is an
 aid an author can switch on, not a refusal. They are stated in `Placed.within`'s
 docstring, `Machine`'s, the spec's "Composition" and `/python/README.md`.
+
+Checking is the fallback. A premise that some presentation keeps by
+construction is better removed than checked (PRESENTATION): the second rule
+above is the first candidate ([PARENT_COMBINATOR][]).
+
+[PARENT_COMBINATOR]: a-parent-is-written-with-a-combinator.md

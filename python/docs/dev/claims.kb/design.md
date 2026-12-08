@@ -9,6 +9,9 @@ ontology:
   - method
   - owner-goals
 non-claim-tokens:
+  - TODO
+  - RUN_TERM
+  - PLACES
   - DRAFT
   - README
   - CLAUDE
