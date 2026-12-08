@@ -1,4 +1,5 @@
 ---
+managed-by: Skill(llm-subtask)
 status: done
 blocked-by: []
 required-reading:

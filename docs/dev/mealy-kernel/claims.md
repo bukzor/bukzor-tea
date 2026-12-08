@@ -139,13 +139,13 @@ so a claim that goes stale here misleads its readers there.
   calls, and starts any other then held at its first state (`Run`, rule 5).
   `Run` gives each output `/python/tea/core/run.py` gives, whole, on the nine
   programs its test pins (`Tea/RunExamples.lean`, by `decide`; the Python as
-  exported at `7876410`), and `changes` and `effects` give what
-  `/python/tea/changes.py` and the pump give on eleven cases
+  exported at `3cab9bb`), and `changes` and `effects` give what
+  `/python/tea/core/changes.py` and the pump give on eleven cases
   (`Tea/ChangesExamples.lean`). `Run` of a row gives each output
   `/python/tea/core/par.py` gives, whole, on thirteen cases of six rows of two
   and of three parts, nested ones among them, at events in no place, at each
   index, at two places deep and past the row's end (`Tea/RowExamples.lean`, by
-  `decide`; the Python as exported at `7876410`). The run's law at an event
+  `decide`; the Python as exported at `3cab9bb`). The run's law at an event
   nobody holds has no `noop` hypothesis left for `Each` and `Sampled`, given
   that an event of a class is of that source (`builtin_noop`,
   `Run_step_unheld_builtin`). Whether an event is of a source, and its place,
