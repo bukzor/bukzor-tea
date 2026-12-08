@@ -170,7 +170,12 @@ so a claim that goes stale here misleads its readers there.
   against any `Tea.Machine` with a `Wiring`, as `trace.py`'s `replay` does
   (`TeaTrace/Replay.lean`). The programs of `/spec/held-again/` are
   `Tea.Machine`s, and their runs (`Tea.running`) reproduce every record of its
-  two traces (`TeaTrace/HeldAgain.lean`). `replaySpec` replays each file under
+  two traces (`TeaTrace/HeldAgain.lean`). The counter beside the book
+  (`Tea.pair` of the two) reproduces every record of the trace of
+  `/spec/counter-and-book/`, events in a place and subscriptions `InPlace`
+  included (`TeaTrace/CounterAndBook.lean`: 13 of 13 records agree, against the
+  Python at `3cab9bb`; eight copies with one record changed are refused,
+  scratch in `/trash/030k/`). `replaySpec` replays each file under
   `/spec/*/traces/` against the program the table `traces` names for it, and
   fails at a divergence, at a line it cannot read and at a file the table does
   not name; the table names the five traces of the other programs as not yet

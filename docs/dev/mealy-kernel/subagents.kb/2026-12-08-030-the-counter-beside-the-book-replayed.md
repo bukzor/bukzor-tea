@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -67,8 +67,49 @@ sections below.
 
 ## Steps
 
+- [x] `TeaTrace/CounterAndBook.lean`: events, classes, `counter`, `book`,
+      `counterAndBook`, the wire of the row's causes, subscriptions and views,
+      `running`, `wiring`
+- [x] `TeaTrace/Spec.lean`: `counterAndBook` in `programs` and at its trace
+- [x] `lake test -- /trash/3cab9bb/spec`; the replay refuses changed copies
+      (`/trash/030k/`)
+
 ## Decisions
+
+- The events are `Placeable Event` (`TeaTrace/Wire.lean`): `Got` arrives as
+  `Placed(1, Got)`, `Increment`, `Decrement`, `Time` and `Started` in no place.
+  A part's subscriptions are `Unplaced (Builtin Class.holds)` (`Unplaced.part`),
+  so a part's `Each` does nothing at an event in a place, as `isinstance`.
+- Both machines' messages are `BuiltinMsg Event`, as in `HeldAgain.lean`, so
+  each `update` has a final branch the Python lacks: a message of an event the
+  machine does not hold, which no run gives. It leaves the state as it is and
+  causes nothing; each docstring says so.
+- `Button.clicked` is an `Event`, the Python's `Message` being
+  `Increment | Decrement`; the view `(Button, int, Button)` is the structure
+  `Buttons`.
+- The row's cause, subscription and view types are `Sig.two` applied to an
+  index, which instance search cannot see through, so `CounterAndBook.lean`
+  writes `Wire` instances for the three row types at `Row` (a subscription as
+  `InPlace`, a cause and a view as `Placed`). Nothing was added to `Wire.lean`.
 
 ## Open Questions
 
+- None. No divergence: the Lean's `Run`, `row` and `placing` give each record.
+- `claims.md`, TEA_REPLAY: "the five traces of the other programs as not yet
+  replayed" and "Not built" in TEA_PROGRAM are for the coordinator to reconcile
+  once units 029 to 031 have landed.
+
 ## Final report
+
+- `lake build` passes, Lean 4.36.0, 2026-12-08; no `sorry`, no `axiom` in
+  `TeaTrace/CounterAndBook.lean`. Nothing is proved.
+- `lake test -- /trash/3cab9bb/spec`:
+  `counter-and-book/traces/clicked-up-up-down.jsonl`: 13 records agree with
+  `counter-and-book`; the held-again traces agree (17 each).
+- Refused by `lake exe tea-replay counter-and-book` (`/trash/030k/`, `make.py`
+  writes the copies, `refused.out`): a shown text (line 3), a held class and a
+  held place (line 2), a cause's url and place (line 5), a count and a held
+  subscription inside an output (line 9), each as one divergence, and a message
+  that cannot be read (line 11), by failing.
+- Results: `TeaTrace/CounterAndBook.lean`, `TeaTrace/Spec.lean`, `claims.md`
+  (TEA_REPLAY).
