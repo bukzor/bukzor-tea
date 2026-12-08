@@ -55,7 +55,7 @@ worth a unit.
       one notion (the account's GATE), with the tests it and ERASE lacked.
 - [ ] [064](rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md):
       a probe: one equality, and a source as a value of the library's own.
-- [ ] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
+- [x] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
       dense sources stated in two layers; a host refuses what it cannot serve.
 
 ## Acceptance criteria
@@ -614,6 +614,14 @@ items 'waiting for you'").
     account's GATE, at its price of two lines of `run.py`; no existing
     trace changed, and `spec/held-again/` gained the one that tells the old
     run from the new.
+29. Dense sources are stated in two layers (063): a source is the stream of
+    all its events, and a host may leave out what no held subscription can
+    tell. A subscription states the sources it only samples (`samples`,
+    none by default), and a host that reads a source refuses, at the output
+    that holds it, a subscription of that source that does not say so:
+    `Each(Time)`, `Each(object)`, and an author's own until it states it.
+    [!DRAFT] 2026-12-08. It cost the core 19 lines, after the ports had
+    started from `7876410`.
 
 ## From the reconciled account, 2026-12-08
 

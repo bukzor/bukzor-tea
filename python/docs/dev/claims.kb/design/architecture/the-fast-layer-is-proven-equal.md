@@ -17,6 +17,11 @@ moments.
 > [!@bukzor] a6eaef15 line 1460: "a very formal layer and a less-formal but fast
 > layer, with a (ideally, proven) equivalence relation between them"
 
-The proof is the formalization's to hold
-(`/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`);
-the Python owes it a statement small enough to prove.
+The spec now states it in one sentence small enough to prove
+(`/spec/README.md`, "Events and sources": "A host may leave out any event
+that no subscription held at its turn could tell was left out, and no other:
+the program is then given what the streams of every event would give it"),
+and the
+host refuses a subscription that can tell. The proof is the formalization's to
+hold
+(`/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`).
