@@ -82,11 +82,24 @@ below.
 
 ## Steps
 
+- [~] Stage 1, the core and the record, checked by replay: units 001 to 004
+      of the plan.
+- [ ] Stage 2, the browser's host.
+- [ ] Stage 3, the page.
+
 ## Decisions
+
+- The plan is [`typescript/.claude/port.md`][port], its units in
+  `typescript/.claude/port.kb/`. Written anew from the Python at `7876410`,
+  not ported from the TypeScript of 2026-12-04, for the kernel's reason
+  (D-019): the old one has routes and levels, which the Python does not.
+- `page/` leaves `pnpm check` during stages 1 and 2, as it imports the old
+  `src/`; stage 3 rewrites it and puts it back.
 
 ## Open Questions
 
 ## Final report
 
 [plan]: ../kernel-to-tea-bridge.md
+[port]: ../../../../typescript/.claude/port.md
 [keys]: ../../../../../my-own-shadertoy/apps/bukzor-shadertoy/src/pages/canvas/keys.ts
