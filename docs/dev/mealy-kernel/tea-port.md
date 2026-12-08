@@ -52,9 +52,9 @@ Released by the coordinator on 2026-12-08: the Python landed the row at
       NOOP and THINNING in places
 - [x] VIEW_MAP: the click law's check joins the build, as
       `Checks/ViewInputs.lean` (`docs/decisions.md`, D-020)
-- [ ] [the run of a row](subagents.kb/2026-12-08-023-the-run-of-a-row.md):
+- [x] [the run of a row](subagents.kb/2026-12-08-023-the-run-of-a-row.md):
       PAR_RUN, stated in `Tea/RowRun.lean` as the Python's test states it
-- [ ] the row's run checked against the Python's pinned cases
+- [ ] [a row's run agrees with the Python's](subagents.kb/2026-12-08-024-a-rows-run-agrees-with-the-python.md)
 
 ## Stage 3: the traces
 
