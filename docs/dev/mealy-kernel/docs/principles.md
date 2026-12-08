@@ -29,21 +29,35 @@ Not carried, since they are about Python: the public interface as
 `{package}/{package}.py`, sibling tests, and `AssertionError` as the mark of a
 bound.
 
+## The Lean is the formal layer
+
+By [two layers][layers] and the ledger's [`CARES`][cares] ("formalism is
+rigorous and simple, implementation is useful and usable"), the two halves have
+two homes. The `Tea` library says what `/python/tea/` means, in definitions
+small enough to prove things about; the Python does the work, and is right as
+far as it matches. So:
+
+- The Lean is not asked to be fast, or to run a program. A definition bent
+  toward how the Python computes a thing is a defect here.
+- The Python is the reference for what is meant ([`PYTHON_REFERENCE`][pyref]);
+  the Lean is the reference for whether it holds. Where the two differ, the
+  difference is a finding for the Python's session, sent as a file, before
+  either is changed.
+- What a host does for speed, and the Python's pump holds as state, is the
+  Lean's to prove equal to the plain definition ([proved equal][equal]).
+
 <!-- links -->
 
-[class]:
-  ../../../../python/docs/dev/claims.kb/design/principles/solve-the-class-not-the-case.md
-[defer]:
-  ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
-[grouped]:
-  ../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
-[kinds]:
-  ../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
-[layers]:
-  ../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
-[level]:
-  ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
-[prior]:
-  ../../../../python/docs/dev/claims.kb/design/principles/the-prior-art-is-honored.md
-[probe]:
-  ../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
+../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
+../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
+../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
+../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
+../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
+../../../../python/docs/dev/claims.kb/design/principles/solve-the-class-not-the-case.md
+../../../../python/docs/dev/claims.kb/design/principles/the-prior-art-is-honored.md
+../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
+[cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
+[class]: [defer]: [equal]:
+../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
+[grouped]: [kinds]: [layers]: [level]: [prior]: [probe]: [pyref]:
+../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
