@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
@@ -106,10 +106,61 @@ of.
 
 ## Steps
 
+- [x] Both accounts whole, then the sources; each script and Lean file rerun
+- [x] Every claim of either sorted, each difference and fault shown by a script
+- [x] The account: 1 to 4 of `c3f1f4d`; 5 of what landed; checks; commit
+
 ## Decisions
+
+- Sorted into more kinds than the brief's, as each of its splits lacked an
+  outcome: the spec says it and the intent's account left it out (`code-said`);
+  a corollary of what both make (`code-follows`); true of the code, whose
+  account had no words for it (`intent-holds`). Theory headings and the owner's
+  words are counted apart. `trash/bridge-020/sorting.tsv` has each with why.
+- A standing the brief lacks, **script**: run under untracked `trash/`, by no
+  test. Weaker than tested; each is a test the Python's session may want.
+- A program is one machine, `obs P`, with one more input, "nothing" (OBS), and
+  `≈` is that machine's. It removes the first output stated apart five times,
+  and is what the kernel's scratch files already prove of.
+- 5 is stated as the map of a view's inputs (VIEW_MAP), as the kernel session
+  advises, with the landed form (VIEWS_PLACED) one way to keep it.
+- Tests are cited by file where the whole file is the claim's, to fit 400 lines.
 
 ## Open Questions
 
+- For the owner, the account's OWNER: is the stream of every event the
+  definition, with a host's readings an implementation of it (ONE_LAYER)? How
+  many kinds of module (KINDS_DIFFER)? Must a run and a host be checkable from
+  a trace, as a program is (WITNESS)?
+- Unread: the Python's design ledger (`2cb53ea`, `python/docs/dev/claims.kb/`)
+  landed as I finished, and by its file names bears on these and on PREMISES.
+
 ## Final report
+
+`docs/dev/formalization.md`, 399 lines: 1 to 4 of `c3f1f4d`; 5 of `b585672`,
+whose `/python/` code and `/spec/` are HEAD's (`121de42`). The code's 84: 14
+headings, 43 both make, 11 both make and differ on, 5 the spec says, 3 it is
+silent on, 3 corollaries, 5 accidents. The intent's 71: 9 headings, 5 the
+owner's words, 34 both, 7 differing, 12 that hold of the code, 1 shortfall, 3
+of the spec against the owner.
+
+Checks, all clean: base 0 errors, 90 tests; `b585672` 0 errors, 104 tests;
+`differences.py` (11 sections), `run_term.py` (37448 streams), `check.py`
+(labels, arrows, tests cited, the sorting); both accounts' scripts; the four
+scratch Lean files, each depending on `propext` or nothing. Nothing changed
+under `/python/`, `/spec/`, `docs/dev/mealy-kernel/` or the two accounts.
+
+- The Python's session. What `Each` of a dense source is given turns on events
+  nobody holds (HOLD_SOUND); S:45-52 does not say so. A drain need not end (PUMP), and
+  WRITABLE is a premise of replaying from disk: the spec says neither. ERASE
+  and U_REHELD have no test. S:237 and S:391 pull apart (U_UNHELD).
+- The kernel session. LEAN_OWES: `opt`, `each`, EQUIV's lemma; five theorems
+  proved only in scratch; THINNING, PAR_RUN, RUN_TERM unproven. `par_is_par`'s
+  `merge` pairs the views unplaced, as at `c3f1f4d`.
+- The coordinator. No claim of the ledger I read is contradicted. Its THINNING
+  is this account's FILTER, and its THINNING_SAMPLED this account's THINNING.
+  It lacks HOLD_SOUND, WRITABLE, RUN_TERM and EQUALITIES. CORRECTIONS says
+  where each frozen account is wrong. I would now remove the copies under
+  `trash/bridge-020/base/` and `head/`.
 
 [plan]: ../kernel-to-tea-bridge.md
