@@ -53,8 +53,8 @@ The modules, in this order:
   `MachinePair`, the row of two; `InPlace`, a subscription at a place, and its
   mealy machine; `Anywhere`, a cause in places at any depth
 - `tea/derived/parent.py`: `Parent(parts, holds=..., handed=..., shows=...)`,
-  a tea machine made of a row and three functions of its author's: what it
-  holds of its own, what its parts are handed of each of its own messages, and
+  a tea machine made of a row, the subscriptions it holds of its own, and two
+  functions of its author's: what its parts are handed of each of its own messages, and
   what it shows of its parts' views. Each type is said by its arguments.
   Tentative: the canvas is its one user, and a second parent settles it
 - `canvas.py`, `ask.py`: the two example programs

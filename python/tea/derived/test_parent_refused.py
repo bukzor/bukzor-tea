@@ -23,8 +23,7 @@ from tea.derived.parent import Parent
 ROW = MachinePair(Counter(by=1), FirstDoubled(ns=(5,)))
 
 
-def holds(_: object) -> Sequence[Subscription[Poke]]:
-    return (Each(Poke),)
+holds: Sequence[Subscription[Poke]] = (Each(Poke),)
 
 
 def refused() -> None:

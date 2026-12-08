@@ -22,6 +22,11 @@ class Parent[State, Own, PartMessage: Placed[int, object], Views, View, Caused](
     are handed as it is. It `shows` a function of its parts' views. Its state is
     theirs. Each type is said by the arguments it is made of.
 
+    What it holds of its own is fixed, and neither function is given the
+    parts' state: so it reads of its parts only what their four functions give,
+    and parents of rows that no messages tell apart are not told apart (found
+    by the kernel session, of a `holds` that was given the state).
+
     Tentative: it has one user, the canvas, and a second parent that it serves,
     or fails to, settles it.
 
@@ -32,7 +37,7 @@ class Parent[State, Own, PartMessage: Placed[int, object], Views, View, Caused](
 
     parts: Machine[State, PartMessage, Views, Caused]
     _: KW_ONLY
-    holds: Callable[[State], Sequence[Subscription[Own]]]
+    holds: Sequence[Subscription[Own]]
     handed: Callable[[Own], Sequence[PartMessage]]
     shows: Callable[[Views], View]
 
@@ -61,7 +66,7 @@ class Parent[State, Own, PartMessage: Placed[int, object], Views, View, Caused](
 
     @override
     def subscriptions(self, state: State) -> Sequence[Subscription[Own | PartMessage]]:
-        return (*self.holds(state), *self.parts.subscriptions(state))
+        return (*self.holds, *self.parts.subscriptions(state))
 
     @override
     def view(self, state: State) -> View:

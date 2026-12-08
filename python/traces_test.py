@@ -93,14 +93,14 @@ class DescribePartsWhoseClassesShareABareName:
             _ = divergences(trace)
 
 
-def nothing(_: object) -> Sequence[tea.Subscription[Never]]:
+def nothing() -> Sequence[tea.Subscription[Never]]:
     """What a parent with no messages of its own holds of its own."""
     return ()
 
 
 UNWRAPPING = tea.Parent(
     tea.MachinePair(ask.Asker(), canvas.CANVAS),
-    holds=nothing,
+    holds=nothing(),
     handed=lambda _: (),
     shows=lambda views: (views[0].value, views[1].value),
 )

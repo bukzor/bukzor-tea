@@ -154,7 +154,7 @@ CANVAS = tea.Parent(
         tea.Monitor("clock", Clock(step_ms=Duration(16))),  # 16 ms: a frame at 60 Hz
         Help(BINDINGS),
     ),
-    holds=lambda _: (tea.Sampled(tea.Time, at=browser.KeyDown),),
+    holds=(tea.Sampled(tea.Time, at=browser.KeyDown),),
     handed=lambda sample: (
         (tea.Placed(0, tea.Sample(sample.reading, action)), tea.Placed(1, action))
         if (action := keymap(BINDINGS, sample.at.key)) is not None

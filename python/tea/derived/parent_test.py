@@ -21,7 +21,7 @@ from .parent import Parent
 
 POKED = Parent(
     MachinePair(Counter(by=1), FirstDoubled(ns=(5,))),
-    holds=lambda _: (Each(Poke),),
+    holds=(Each(Poke),),
     handed=lambda _: (Placed(0, Tick(1)), Placed(1, Started()), Placed(0, Tick(2))),
     shows=lambda views: (
         None if views[1].value is None else views[0].value + views[1].value

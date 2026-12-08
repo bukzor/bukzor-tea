@@ -288,12 +288,12 @@ two composed by hand.
 A parent of a row is defined from the row: `Parent(row, holds=h, handed=f,
 shows=g)`, in [`tea/derived/parent.py`][parent], holds the row behind messages
 of its own, as the canvas holds its `MachinePair` behind its keymap. Its author
-gives three functions: `h(s)`, what it holds of its own at the row's state `s`;
+gives `h`, the subscriptions it holds of its own, and two functions:
 `f(m)`, the placed messages the row is handed of its own message `m`; and
 `g(views)`, its view of the row's. Its state is the row's, and `init()` the
 row's. Whole:
 
-- It holds `h(s)`, then what the row holds.
+- It holds `h`, then what the row holds.
 - `update(s, m)` of its own message `m` is the row's `update` folded over `f(m)`
   from `s`, each cause joined in order; of a placed message, the row's `update`.
 - `view(s)` is `g` of the row's `view(s)`.
@@ -304,12 +304,15 @@ canvas the same way. Its own messages are in no place, and nothing checks it:
 one in a place is handed to the row. It is tentative: the canvas is its one
 user, and a second parent that it serves, or fails to, settles it.
 
-A parent may also hold parts by hand. The law reaches through it, as through a
-`Parent`, only if the parent hands a part's state to that part's four functions
+A parent may also hold parts by hand. The law reaches through it
+only if the parent hands a part's state to that part's four functions
 alone and reads nothing else of the part: the canvas looks a key up in bindings
 of its own, not its help's. Such a parent must hold what its parts hold, and
-hand each what that gives, as a `Parent` does by construction; nothing checks
-one written by hand. Either must also show each part's view in that part's
+hand each what that gives; nothing checks one written by hand. A `Parent`
+keeps all three by construction: what it holds of its own is fixed, and `f`
+and `g` are given nothing of the row's state, so the law reaches through it
+(found by the kernel session, of an `h` that was given the state; the proof
+is the formalization's to hold). Either must also show each part's view in that part's
 place, or hand the part what follows that view itself. The checker refuses a view of its own
 that forgets a place (`it_is_refused_by_the_checker_forgetting_a_place` in
 [`python/counter_test.py`][counter-test]), but not one that drops it by
