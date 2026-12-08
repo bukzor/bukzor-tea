@@ -51,7 +51,7 @@ when both hold:
 
 Their state types may differ. This is the kernel's trace equivalence
 (`Machine.TraceEq`) of the lifted machines: the "none" input is what lets it see
-the first state's levels, which no call of `step` returns.
+the first state's subscriptions and view, which no call of `step` returns.
 
 **Law.** If `a ≈ a'` and `b ≈ b'`, then `Par(a, b) ≈ Par(a', b')`.
 
@@ -163,7 +163,7 @@ structure TeaM (M C U V : Type) where
 abbrev Out (C U V : Type) := List C × List U × V
 
 /-- The loop's `step` (`python/tea/loop.py`), with one more input, "no message",
-    which shows the levels and changes nothing. -/
+    which shows the subscriptions and the view, and changes nothing. -/
 def TeaM.lift (T : TeaM M C U V) : Machine (Option M) (Out C U V) :=
   ⟨T.State, T.init, fun x s => match x with
     | none => (([], T.subs s, T.view s), s)
