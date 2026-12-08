@@ -1,6 +1,6 @@
 [
 {"qualname": "lib.helper", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["lib.LIMIT"]},
-{"qualname": "lib.helper", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "lib.helper", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["lib.LIMIT"]},
 {"qualname": "lib.Shape.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["lib.Shape._size"]},
 {"qualname": "lib.Shape.size", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1}, "names": ["lib.Shape._size"]},
 {"qualname": "lib.Shape.size", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["lib.Shape._size"]},

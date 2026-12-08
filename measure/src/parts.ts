@@ -7,7 +7,16 @@ import * as AnalyzerNodeInfo from '#pyright/analyzer/analyzerNodeInfo';
 import { type Declaration, DeclarationType } from '#pyright/analyzer/declaration';
 import * as ParseTreeUtils from '#pyright/analyzer/parseTreeUtils';
 import { ParseTreeWalker } from '#pyright/analyzer/parseTreeWalker';
-import { type FunctionNode, type NameNode, type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
+import type { Symbol } from '#pyright/analyzer/symbol';
+import { lookUpClassMember } from '#pyright/analyzer/typeUtils';
+import { type ClassType, isInstantiableClass, isModule, ModuleType } from '#pyright/analyzer/types';
+import {
+    type ExpressionNode,
+    type FunctionNode,
+    type NameNode,
+    type ParseNode,
+    ParseNodeType,
+} from '#pyright/parser/parseNodes';
 
 import type { Part } from './part';
 import type { CheckedPackage } from './program';
@@ -22,15 +31,20 @@ import type { CheckedPackage } from './program';
  * module, nor anything outside the package. An import is followed to what it imports. An attribute is resolved
  * through the type of what holds it, so an attribute a subclass assigns lands in its base class's declaration of it,
  * and a reference with several declarations (on a union, say) names each.
+ *
+ * In code the checker judges unreachable, where it gives no declarations, a name is looked up by scope, as the binder
+ * sees it, and an attribute only where what holds it is a class or a module by its declarations, never through the
+ * type of a value.
  */
 export function parts(checked: CheckedPackage): Part[] {
     const modules = new Map(checked.modules.map((m) => [m.uri.key, m.name]));
     const land = lander(checked, modules);
+    const declarations = declarer(checked);
     return checked.modules.flatMap((module) =>
         functions(module.tree.d.statements, module.name).map(({ qualname, node }) => {
             const names = new Set<string>();
             for (const name of references(node)) {
-                for (const decl of checked.evaluator.getDeclInfoForNameNode(name)?.decls ?? []) {
+                for (const decl of declarations(name)) {
                     const definition = land(decl);
                     if (definition !== undefined && definition !== qualname) names.add(definition);
                 }
@@ -96,6 +110,59 @@ function isReference(name: NameNode): boolean {
         default:
             return true;
     }
+}
+
+/** The declarations of a reference: the checker's, or, in code it judges unreachable, by scope. */
+function declarer(checked: CheckedPackage) {
+    const { evaluator } = checked;
+    const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
+
+    /** The classes and modules `symbol` is by its declarations, or the module it is if an import implies it. */
+    const holders = (symbol: Symbol): (ClassType | ModuleType)[] => {
+        const implied = symbol.getSynthesizedType()?.type;
+        if (implied) return isModule(implied) ? [implied] : [];
+        return symbol.getDeclarations().flatMap((decl) => {
+            const resolved = evaluator.resolveAliasDeclaration(decl, /* resolveLocalNames */ true, {
+                allowExternallyHiddenAccess: true,
+            });
+            if (resolved?.type !== DeclarationType.Class && resolved?.type !== DeclarationType.Alias) return [];
+            const type = evaluator.getInferredTypeOfDeclaration(symbol, decl);
+            return type && (isInstantiableClass(type) || isModule(type)) ? [type] : [];
+        });
+    };
+
+    /** The symbols `expr` may be, without types: a name's by scope, an attribute's of what holds it. */
+    const symbols = (expr: ExpressionNode): Symbol[] => {
+        switch (expr.nodeType) {
+            case ParseNodeType.Name: {
+                const found = evaluator.lookUpSymbolRecursive(expr, expr.d.value, /* honorCodeFlow */ true);
+                return found ? [found.symbol] : [];
+            }
+            case ParseNodeType.MemberAccess:
+                return symbols(expr.d.leftExpr)
+                    .flatMap(holders)
+                    .flatMap((holder) => {
+                        const name = expr.d.member.d.value;
+                        const member = isModule(holder)
+                            ? ModuleType.getField(holder, name)
+                            : lookUpClassMember(holder, name)?.symbol;
+                        return member ? [member] : [];
+                    });
+            default:
+                return [];
+        }
+    };
+
+    return (name: NameNode): readonly Declaration[] => {
+        if (!AnalyzerNodeInfo.isCodeUnreachable(name, nodeInfo)) {
+            return evaluator.getDeclInfoForNameNode(name)?.decls ?? [];
+        }
+        const parent = name.parent;
+        if (parent?.nodeType === ParseNodeType.MemberAccess && parent.d.member === name) {
+            return symbols(parent).flatMap((symbol) => symbol.getDeclarations());
+        }
+        return evaluator.getDeclInfoForNameNode(name, /* skipUnreachableCode */ false)?.decls ?? [];
+    };
 }
 
 /** Where a declaration lands: the qualname of a definition of the package (a module's by `modules`, uri key to

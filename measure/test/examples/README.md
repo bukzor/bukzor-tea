@@ -72,7 +72,7 @@ through types and by the ruled subclass edge).
 | `names/inheritance` | `C.greet` (by the MRO) | `A.greet` | refuted: bases searched depth-first |
 | `names/imports-and-aliases` | each definition | the same | survived |
 | `names/scope-corners` | {}, {value}, {x} | the same | survived |
-| `names/unreachable-code` | `LIMIT`, each | the same | survived; the TypeScript names nothing in code the checker judges unreachable (unit 005) |
+| `names/unreachable-code` | `LIMIT`, each | the same | survived, by scope (unit 007); there an attribute is named only through a module or a class, never a value's type (`parts.test.ts`) |
 
 **Parts** (the model: a part is a function or method, a class the sum of its
 methods; `Part`: a nested function belongs to its enclosing part).
@@ -133,4 +133,5 @@ it, there.
 | a configured exclusion still checked | unit 001 | open | `checker/excluded-file` |
 | definitions with several locations | the spike | unit 002 | `regression/several-declarations` |
 | UTF-16 against UTF-8 columns | untested | | `regression/non-ascii-positions` |
+| names lost in code the checker judges unreachable | unit 005 | unit 007, by scope | `names/unreachable-code`, `regression/several-declarations` |
 | `KeyError` on dead code after `return ()` | unit 003 | open | `regression/dead-code-after-empty-return` |

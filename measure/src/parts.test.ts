@@ -448,3 +448,62 @@ describe('parts, imports', () => {
         assert.deepEqual(got['use.part'], []);
     });
 });
+
+describe('parts, unreachable code', () => {
+    it('names by scope what code the checker judges unreachable mentions', async () => {
+        const got = await names({
+            'm.py': `
+                import sys
+                from typing import TYPE_CHECKING
+                LIMIT = 1
+                def after_return():
+                    return 0
+                    return LIMIT
+                def under_not_type_checking():
+                    if not TYPE_CHECKING:
+                        return LIMIT
+                if sys.version_info < (3, 0):
+                    def for_python2():
+                        return LIMIT
+                `,
+        });
+        assert.deepEqual(got, {
+            'm.after_return': ['m.LIMIT'],
+            'm.under_not_type_checking': ['m.LIMIT'],
+            'm.for_python2': ['m.LIMIT'],
+        });
+    });
+
+    it('names an attribute of a module, a class or an alias of one there', async () => {
+        const got = await names({
+            'lib.py':
+                'LIMIT = 1\nclass Base:\n    def inherited(self): pass\nclass C(Base):\n    def method(self): pass\n',
+            'sub/n.py': 'def g(): pass\n',
+            'use.py': `
+                import pkg.sub.n
+                from . import lib
+                from .lib import C as D
+                def part():
+                    return 0
+                    return lib.LIMIT, lib.C.method, D.method, D.inherited, pkg.sub.n.g
+                `,
+        });
+        assert.deepEqual(got['use.part'], ['lib.Base.inherited', 'lib.C', 'lib.C.method', 'lib.LIMIT', 'sub.n.g']);
+    });
+
+    it('names no attribute whose base resolves only through types', async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    def method(self) -> int:
+                        return 0
+                        return self.other()
+                    def other(self) -> int: return 1
+                def part(c: C) -> int:
+                    return 0
+                    return c.method()
+                `,
+        });
+        assert.deepEqual(got, { 'm.C.method': [], 'm.C.other': [], 'm.part': ['m.C'] });
+    });
+});
