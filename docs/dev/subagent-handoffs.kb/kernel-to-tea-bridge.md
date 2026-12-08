@@ -106,8 +106,7 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       differing roles (below), at once and blind to each other:
       [from the code][w9c] and [from the intent][w9i]. Then a third
       [reconciles them][w9r] into `../formalization.md`.
-- [ ] Then, each from that account, once the Python's session has landed
-      VIEWS_PLACED: the
+- [ ] Then, each from that account: the
       ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
       TypeScript binding and its page.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against

@@ -392,17 +392,17 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
           (CHOICES_REPORTED), on 2026-12-07: it teaches the run about
           places, and by itself it places nothing a view names
           (VIEWS_PLACED).
-      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: an input a part's view
-        names is not placed. `Par` places messages, causes and subscriptions.
-        A view names the event its button gives, as data, in no place, and an
-        event in no place reaches every part that holds it. So in
-        `Par(Counter(), Counter())` one click of the first's "+" shows
-        `(1, 1)` (`/trash/057/probe.py`, rerun by the coordinator). Found by
-        counter-plus-HTTP, whose pair escapes it only because one part holds
-        `Increment` (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
-        PARENT_CAUSES covers what follows a part's causes, and not what
-        follows its view. Elm's answer is `Html.map`.
-        - VIEWS_PLACED+ (todo) <- VIEW_INPUTS_UNPLACED CARES: `Par` shows each
+      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: a view names the event its
+        button gives, as data, in no place, and an event in no place reaches
+        every part that holds it. So a pair that shows its parts' views bare
+        gives one click to both parts: at `8eab863`, where `Par` placed
+        messages, causes and subscriptions and no view,
+        `Par(Counter(), Counter())` showed `(1, 1)` after one click of the
+        first's "+". Found by counter-plus-HTTP, whose own pair escaped it
+        only because one part holds `Increment`
+        (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
+        Elm's answer is `Html.map`. Mended by VIEWS_PLACED.
+        - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: `Par` shows each
           part's view in its place, `(First(v1), Second(v2))`, and one
           method is the placing rule for a view and for a cause alike. So
           the law is one: what follows a part's output, a cause or a view,
@@ -416,12 +416,17 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
           the fault (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`).
           Two probes weighed it on eleven hard cases
           (`/python/.claude/rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md`).
-          It costs the scorer 360 to 371, and changes 17 lines of two
-          traces, in views only.
+          Landed on 2026-12-08 (`483190f`): 17 lines of two traces changed,
+          in views only, and `tea/` reads 355 on the scorer with a fixture
+          renamed as test support. Pinned by
+          `it_counts_a_click_of_the_firsts_plus_in_the_first_alone` in
+          `/python/counter_test.py`.
           - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: one more
             thing nothing checks: whoever shows a placed view gives what it
             names through the `give` the method handed it. One that unwraps
-            the place by hand gives to every part, silently. No form the
+            the place by hand gives to every part, silently
+            (`it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked`,
+            there). No form the
             kernel session weighed removes one of PYTHON_PRICE's nine; this
             adds one and widens another.
       - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts written apart
