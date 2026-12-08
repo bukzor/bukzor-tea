@@ -28,9 +28,10 @@ status: open
 > - [ ] A second body of code with judgments on record: five pairs of one
 >       hand are few.
 > - [ ] The wiring term against a declared layering. A draft format exists,
->       unruled and from one case: `layering/policy.md`, "Declaring a
->       layering" (b0c63e2). Enough to shape the term against, not to fix a
->       file format on. Meanwhile `names` counts direct edges.
+>       unruled: `layering/policy.md`, "Declaring a layering" (b0c63e2); a
+>       second case, with a diamond, left it unchanged (5f382df,
+>       `layering/kids-finance.md`). Meanwhile `names` counts direct edges;
+>       the term waits for the TypeScript port.
 > - [ ] The core on basedpyright's evaluator, in-process, in TypeScript
 >       ([!@bukzor] 2026-12-07: "i'd want to use pyright for the core";
 >       "Why would we not be in typescript at that point?"). Two spikes, on
