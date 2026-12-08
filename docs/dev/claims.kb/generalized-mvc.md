@@ -1,6 +1,6 @@
 # Claim ledger: generalizing MVC
 
-2026-12-03. Notation: `Skill(llm-claims)`.
+2026-12-03; it followed the Python on 2026-12-08. Notation: `Skill(llm-claims)`.
 
 > [!@bukzor] 2026-12-03, sensatim: ideally every `+` and `!` is a stipulation.
 > My testimony counts as one: it is believed only because I say so. Temporary
@@ -9,27 +9,23 @@
 
 Facts about published systems are held from memory, and marked `?+` until they
 are checked against sources. The facts about the sibling efforts (SIBLING_WORK)
-were read from their prose, decision and finding files in `docs/dev/`. Four
-checks were run on 2026-12-03, and all passed then: the kernel's `lake build`
-and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
-`pnpm replay` in `typescript/`.
+were read from their prose, decision and finding files in `docs/dev/`. What a
+claim was checked by, and when, is in its `certified` note.
 
-> [!WARNING] 2026-12-07, the coordinator. This ledger states the design as it
-> stood on 2026-12-04. Since 2026-12-05 the owner has been reshaping the design
-> in the Python, with the session `python-rationalize`
-> (`/python/.claude/rationalize.md`), and `/spec/` was rewritten on 2026-12-06
-> to follow it. The Python is the reference (PYTHON_REFERENCE), and it settled
-> on 2026-12-07 (PYTHON_SETTLED). Until the one pass that follows it
-> (LEDGER_FOLLOWS), a claim below is revised only where the owner has ruled: so
-> far, that a machine's inputs are events (LEVEL_DROPPED). A claim the Python
-> contradicts carries a note that begins `// re-evaluate`, saying what the
-> Python holds in its place and whether the owner has ruled:
-> `grep -n '// re-evaluate' docs/dev/claims.kb/generalized-mvc.md`. The owner's
-> rulings on the design since 2026-12-05 are quoted in that plan, under "The
-> owner's rulings"; those that change this ledger's goals are filed below, and
-> the rest are filed in that pass. What the Lean, the spec and this ledger are
-> then owed is one list:
-> `/python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`.
+> [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
+> ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
+> `/python/` and `/spec/` at `3cab9bb`, the commit that the formal account,
+> `/docs/dev/formalization.md`, and the ports are of. Since that commit the
+> spec's seventh law is corrected in prose (`4d1b327`), with no code or trace
+> changed. The owner's goals are here in full, and so is what no other file
+> states: the surveys of published systems, the mapping to domains, the relation
+> to the kernel, the sibling efforts and acceptance. A law of the design is
+> stated once, in the account, and the reason for a choice of the Python's once,
+> in the Python's own ledger, `/python/docs/dev/claims.kb/design.md`; a claim
+> here that would state either again is a pointer, which keeps its label and
+> names the label that states it. From COMPOSE to CONTRACT the ledger also holds
+> the design's reach past what is built (groups whose members are wired
+> together, restarts, resources), in its own words: edge, level and port.
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
@@ -76,40 +72,41 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     updates." The spec was rewritten to the Python that day, on their word:
     "let's update, retcon the spec. it will be useful for formalization
     handoff?"
-  - LEDGER_FOLLOWS+ <- PYTHON_REFERENCE: while the Python moves, a claim here
-    that it contradicts is marked `// re-evaluate` and stands unrevised. The
-    Python also holds choices of agents that the owner has not ruled on, which
-    its plan lists under "For the owner", so a contradiction is a question for
-    the owner and no ruling. A claim the owner's ruling settles is revised at
-    once; the rest are revised in one pass, when the Python's session hands
-    over.
+  - LEDGER_FOLLOWS+ <- PYTHON_REFERENCE: this ledger follows the Python, and
+    states no law of the design a second time. It followed in one pass on
+    2026-12-08, of the Python at `3cab9bb`. A claim that the account
+    (`/docs/dev/formalization.md`) or the Python's own ledger
+    (`/python/docs/dev/claims.kb/design.md`) states is a pointer here: its
+    label, one sentence saying what it is, and the label that states it. A claim
+    the owner's ruling settles is revised at once. The Python also holds choices
+    of agents that the owner has not ruled on, which its plan lists under
+    "Vetoable, not waiting", so where the Python contradicts a goal here the
+    contradiction is a question for the owner and no ruling.
     - PYTHON_SETTLED <- PYTHON_REFERENCE: the Python settled on 2026-12-07, at
-      `22d1c79`. Its plan's "done when" is met: a fourteenth review, cold, found
-      nothing worth a unit
-      (`/python/.claude/rationalize.kb/2026-12-07-056-fourteenth-review.md`),
-      and the checks of `/python/README.md` pass there. Its session handed its
-      list to the coordinator that day. The one pass is made from
-      `/docs/dev/formalization.md`, which reconciles two accounts of the design
-      written blind, one from the code and one from the owner's words, the spec
-      and the kernel. Reconciled on 2026-12-08: of the 155 claims of the two, 77
-      both make, 18 both make and differ on, and the rest are sorted in the
-      bridge plan's unit 020. Where this ledger and that account both state a
-      law, the account is current until the pass.
+      `22d1c79`: its plan's "done when" was met, a fourteenth review, cold,
+      finding nothing worth a unit
+      (`/python/.claude/rationalize.kb/2026-12-07-056-fourteenth-review.md`). On
+      2026-12-08 it took what the reconciled account returned to it (its plan's
+      units 061 to 068: the row of machines, a run witnessed by its trace,
+      "held" as one notion, dense sources in two layers, a class on the wire,
+      and `tea/` cut into three packages), and `3cab9bb` is the commit that the
+      account, the ports and this ledger are of. The account reconciles two
+      accounts of the design written blind, one from the code and one from the
+      owner's words, the spec and the kernel (the bridge plan's unit 020).
     - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
-      library of 2026-12-04 is removed, and `Tea/` is written anew from that
-      account, in three stages (the bridge plan's unit 023). Stage 1, what does
-      not turn on places, is in the build since 2026-12-08: a program's
-      equivalence, the run's congruence, that a run gives nothing at an event of
-      no source held, thinning for a `Sampled` in no place, and the run as a
-      term of the kernel. Each is a sentence with its theorem's name in
-      `/docs/dev/mealy-kernel/docs/tea.md`. Stage 2, the row and the pair, the
-      same day: the pair is the kernel's `par`, a row is a tree of pairs, a part
-      of a row may be replaced by an equivalent one, a subscription in its place
-      does nothing at an event of another place, and the run of a row is its
-      parts' runs side by side. Stage 3, the traces replayed, is owed. Nothing
-      of the account was found false. -- certified(cd docs/dev/mealy-kernel &&
-      lake build && lake test), rerun by the coordinator on 2026-12-08 at each
-      stage.
+      library of 2026-12-04 is removed, and `Tea/` is written anew from the
+      account, in three stages (the bridge plan's unit 023), all in the build
+      since 2026-12-08: what does not turn on places, then the row and the pair,
+      then the traces replayed. What it proves is named law by law in the
+      account's LAWS, and where it states the design otherwise than the Python,
+      in the account's BUILD. Its run follows the Python's, and `lake test`
+      replays the seven traces of `3cab9bb` (KERNEL_ORACLE). Nothing of the
+      account was found false. Owed, and stated nowhere in Lean (the account's
+      LEAN_OWES): that a trace of a run checks a run (its TRACE_IS_RUN), and
+      that a host which reads before every event gives what the streams of every
+      event would (the spec's seventh law). -- certified(cd
+      docs/dev/mealy-kernel && lake build && lake test), by the kernel session
+      at `e84d657`, reviewed by the coordinator on 2026-12-08.
   - ACCEPTANCE!: the owner wants to see something resembling
     `my-own-shadertoy`'s keyboard-input problem resolved by one or more
     well-founded instances of this design, rooted in the rigorous Lean and
@@ -215,7 +212,7 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
   - TLA_MAP?+: init-fn and step-fn correspond directly to TLA+'s Init and Next
 - IO+ <- MACHINE: every input port is an edge, and every output port is an edge
   or a level -- ontology: edge, level, edge-input, edge-output, level-output,
-  port, view-fn, reading, correlation-tag
+  port, view-fn, reading
   - CARES!: "What I care about: formalism is rigorous and simple, implementation
     is useful and usable." The owner, to `python-rationalize` on 2026-12-07,
     when it listed four choices about composition as rulings it waited for:
@@ -255,13 +252,13 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       name closes it.
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
-      and other, similar prroblems": "a declarative edge configuration", whose
-      meaning is a machine, while "the engine implements such things 'in
-      hardware' -- think oscilliscope settings pre-processing raw voltage." And
-      of a host's clock: "smells of treating time specially again. 'clock'
-      should be treated as just one of innumerable edge-sources." The owner, to
-      `python-rationalize` on 2026-12-06, sensatim but for the quotes. READINGS
-      is what was built from it.
+      and other, similar prroblems": "a declarative edge configuration",
+      construed as a subscription, whose meaning is a machine, while "the engine
+      implements such things 'in hardware' -- think oscilliscope settings
+      pre-processing raw voltage." And of a host's clock: "smells of treating
+      time specially again. 'clock' should be treated as just one of innumerable
+      edge-sources." The owner, to `python-rationalize` on 2026-12-06, sensatim
+      but for the quotes. READINGS is what was built from it.
     - READINGS+ <- LEVEL_DROPPED SAMPLING_DECLARED PURE_STEP SPEC_D4: a value
       that is always current (the time, a viewport's size, a gamepad's axes)
       reaches a machine as events, its readings, given by a subscription the
