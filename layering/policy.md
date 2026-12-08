@@ -1,7 +1,8 @@
 # A layering policy, apart from any language
 
 > [!DRAFT] agent-authored 2026-12-07 by the session `python-layering`. The
-> owner skimmed its first form ("smells right"); nothing here is ruled. Their
+> owner skimmed its first form ("smells right"); what they have ruled is
+> marked `[!@bukzor]`. Their
 > rulings that shape it are quoted in [the brief][brief]: friction must buy
 > more than it costs, and the policy is a spec lowered to each language. To be
 > worked against the [case studies][cases].
@@ -30,8 +31,9 @@ Effectful parts of the standard library and effectful builtins (`open`,
 `print`, `time.time`, `random`) are universes too, named only by the
 composition root, which is outside the DAG and hands capabilities in. A lower
 universe that handles a higher one's values takes them as type parameters, and
-reaches a higher one only through a value it was given, so no exception to the
-DAG is ever declared ([school and home][home], finding 1). Peers that exchange
+reaches a higher one only through a value it was given. Whether that leaves
+any need to declare an exception to the DAG is open; both cases had none
+([school and home][home], finding 1). Peers that exchange
 values without naming each other meet through a universe both name, and the
 composition root wires them.
 
@@ -45,16 +47,31 @@ composition root wires them.
 | a closed sum of its own roles | inspect it fully, exhaustively |
 | `object`, told apart at run time | anything: the breach |
 
-An edge's submodule hides the other universe's type exactly where this side
-interprets it. Where this side relies on an invariant that the other's type
-doesn't carry (an open fd, an escaped string, a debt owed to me), the
-submodule gives a distinct type, constructed only there, so the check happens
-once ([kids' finance][finance], finding 1). One role per invariant, so one
-value may hold several roles on one side. Elsewhere the other's type passes
-through under its own name. An alias is added only where one type holds
-several roles on this side (a price, a payment, change), and it serves the
-reader, since a checker sees through it. Invariants between values (payment ≥
-price) are left to run-time checks, except in a dependently typed language.
+How much an edge's submodule hides, and where an alias is wanted, are held
+open, to be decided on evidence by friction's cost and benefit ([!@bukzor]
+2026-12-08, sensatim). The agent's candidates, from [kids' finance][finance]
+(findings 1, 2):
+
+- The submodule hides the other universe's type exactly where this side
+  interprets it: where this side relies on an invariant the other's type
+  doesn't carry (an open fd, an escaped string, a debt owed to me), it gives a
+  distinct type, constructed only there, so the check happens once. One role
+  per invariant, so one value may hold several roles on one side. Elsewhere
+  the other's type passes through under its own name.
+- An alias only where one type holds several roles on this side (a price, a
+  payment, change). It serves the reader; a checker sees through it.
+
+The evidence splits. Whether a boundary is a role (does this side interpret
+the value?) is language-neutral, and so is the benefit: the failures are the
+domain's. The cost of a distinct type is per language (a Python `NewType`
+loses its role under arithmetic; a Rust newtype forwards its operations by
+hand; a TypeScript brand needs a cast; a Lean `structure` needs projections),
+so whether a role is lowered distinct or as an alias may differ by language.
+An alias costs about nothing anywhere and helps only a reader, so the scorer
+of what a reader must resolve is its evidence.
+
+Invariants between values (payment ≥ price) are left to run-time checks,
+except in a dependently typed language.
 
 Layering restricts between universes, not within one. Two parties that must be
 told apart are two universes, or one holds a capability the other lacks.
@@ -86,13 +103,19 @@ instance search.
 
 ## Open
 
-- A strict chain or a relaxed DAG. The agent's lean: relaxed, since strictness
-  buys re-exports and no simplicity ([kids' finance][finance], finding 5); a
-  dense DAG is then measured, not forbidden.
-- Whether "sub-layer" and "super-layer" belong in the ontology. The agent's
-  lean, from [school and home][home]: no. Nesting and an edge's direction say
-  it all.
+- Whether a declared edge may skip a layer that another path already reaches.
+  The owner's lean ([!@bukzor] 2026-12-08, sensatim): require transitive
+  relations to be explicit, which is safer if perhaps onerous, since softening
+  later is easy and hardening later is hard; helpers and conventions may ease
+  the burden.
+- Whether any exception to the DAG must be declarable. Both cases had none;
+  untested: tests, debuggers, and middleboxes that read several layers (NAT's
+  application-level gateways).
 - What construction cannot prevent: a flat, dense DAG.
+
+Ruled ([!@bukzor] 2026-12-08): "sub-layer" and "super-layer" are not in the
+ontology; universes nest, and "below" is an edge's direction. The second
+language for lowering is Lean 4.
 
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [cases]: case-studies.md

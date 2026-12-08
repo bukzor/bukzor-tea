@@ -66,9 +66,10 @@ child.
    root wires them. The owner's "a submodule per other layer" holds per edge,
    and peers have no edge. That makes the DAG a diamond (child and parent
    above iou, above money), the shape school and home lacked.
-5. **A relaxed DAG.** The child names `money` both directly and through
-   `iou`. A strict chain would make `iou` re-export Amount, which buys
-   nothing.
+5. **A skip edge.** The child names `money` both directly and through
+   `iou`; forbidding the skip would make `iou` or `store` re-export what the
+   child uses of `money`. Whether that re-export buys anything is open: the
+   owner leans to forbidding skips ([the policy][policy], "Open").
 6. **Pass 1's findings hold.**
    - No exception mechanism: the account opens through a capability.
    - Within one universe, parties are told apart by capability: the three jars
