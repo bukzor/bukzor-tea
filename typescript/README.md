@@ -1,6 +1,6 @@
 # The spec in TypeScript
 
-The Python binding of [the spec][spec], at commit `05e86f1`, written again in
+The Python binding of [the spec][spec], at commit `2fce49f`, written again in
 TypeScript to be read beside it. Read [the Python's README][python] for what
 each module is: the layout is the same, module for module, and this README says
 only where the TypeScript differs, and why.
@@ -90,7 +90,7 @@ that the traces are what it writes, and that replay catches a run that is wrong
   cannot name a class's module, which TypeScript does not keep.
 - **A class of events is its constructor**, tested by `instanceof`. A `match`
   is a chain of `if`s in the Python's order of cases.
-- **A parent's three functions are an options object**, `new tea.Parent(row,
+- **What a parent is made of is an options object**, `new tea.Parent(row,
   { holds, handed, shows })`, for Python's keyword-only arguments. Every type
   is inferred, as in the Python; `handed` may be any function, as the place it
   must return is the row's, so `new Placed(0, ...)` is typed `Placed<0, ...>`

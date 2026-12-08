@@ -22,7 +22,7 @@ import { Parent } from "./parent.ts";
  * and starts the doubler. It shows the sum of what they show.
  */
 const POKED = new Parent(new MachinePair(new Counter(1), new FirstDoubled([5])), {
-  holds: () => [new Each(Poke)],
+  holds: [new Each(Poke)],
   handed: () => [new Placed(0, new Tick(1)), new Placed(1, new Started()), new Placed(0, new Tick(2))],
   shows: ([counted, doubled]) => (doubled.value === null ? null : counted.value + doubled.value),
 });
@@ -72,7 +72,7 @@ describe("Parent", () => {
 /** What the checker refuses of a parent: never run, only checked. */
 export function refused(): void {
   const row = new MachinePair(new Counter(1), new FirstDoubled([5]));
-  const holds = () => [new Each(Poke)];
+  const holds = [new Each(Poke)];
   const shows = <V>(views: V) => views;
   // A message at a place past the row's end.
   // @ts-expect-error

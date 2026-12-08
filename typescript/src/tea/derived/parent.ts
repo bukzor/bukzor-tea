@@ -1,16 +1,16 @@
 /**
- * A parent of a row: a tea machine made of a row of parts and three functions
- * of its author's, written with the core's public interface alone. It adds no
- * law: it is defined from its row.
+ * A parent of a row: a tea machine made of a row of parts, subscriptions of
+ * its own and two functions of its author's, written with the core's public
+ * interface alone. It adds no law: it is defined from its row.
  */
 
 import { AssertionError, Placed, repr } from "./core.ts";
 import type { Machine, Next, Subscription } from "./core.ts";
 
-/** The three functions a parent is made of, besides its row. */
-export interface Of<State, Own, PartMessage, Views, View> {
-  /** The subscriptions of its own it holds at `state`, before its parts'. */
-  readonly holds: (state: State) => readonly Subscription<Own>[];
+/** What a parent is made of, besides its row: its own subscriptions, and two functions. */
+export interface Of<Own, PartMessage, Views, View> {
+  /** The subscriptions of its own it holds, always, before its parts'. */
+  readonly holds: readonly Subscription<Own>[];
   /** The placed messages its parts are handed of one of its own, in order. */
   readonly handed: (own: Own) => readonly PartMessage[];
   /** What it shows of its parts' views. */
@@ -31,18 +31,23 @@ export interface Of<State, Own, PartMessage, Views, View> {
  * Its own messages are in no place, and nothing checks it: a placed one is
  * handed to the parts, never to `handed`. The run gives `update` a message
  * alone, so only a place tells the two apart, and no type says "not placed".
+ *
+ * What it holds of its own is fixed, and neither function is given the parts'
+ * state: so it reads of its parts only what their four functions give, and
+ * parents of rows that no messages tell apart are not told apart (found by the
+ * kernel session, of a `holds` that was given the state).
  */
 export class Parent<State, Own, PartMessage extends Placed<number, unknown>, Views, View, Caused>
   implements Machine<State, Own | PartMessage, View, Caused>
 {
   readonly parts: Machine<State, PartMessage, Views, Caused>;
-  readonly holds: (state: State) => readonly Subscription<Own>[];
+  readonly holds: readonly Subscription<Own>[];
   readonly handed: (own: Own) => readonly PartMessage[];
   readonly shows: (views: Views) => View;
 
   constructor(
     parts: Machine<State, PartMessage, Views, Caused>,
-    { holds, handed, shows }: Of<State, Own, NoInfer<PartMessage>, NoInfer<Views>, View>,
+    { holds, handed, shows }: Of<Own, NoInfer<PartMessage>, NoInfer<Views>, View>,
   ) {
     this.parts = parts;
     this.holds = holds;
@@ -75,7 +80,7 @@ export class Parent<State, Own, PartMessage extends Placed<number, unknown>, Vie
   }
 
   subscriptions(state: State): readonly Subscription<Own | PartMessage>[] {
-    return [...this.holds(state), ...this.parts.subscriptions(state)];
+    return [...this.holds, ...this.parts.subscriptions(state)];
   }
 
   view(state: State): View {

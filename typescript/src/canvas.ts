@@ -171,7 +171,7 @@ export const CANVAS = new tea.Parent(
     new Help(BINDINGS),
   ),
   {
-    holds: () => [new tea.Sampled(tea.Time, browser.KeyDown)],
+    holds: [new tea.Sampled(tea.Time, browser.KeyDown)],
     handed: ({ reading, at }) => {
       const action = keymap(BINDINGS, at.key);
       return action === null ? [] : [new tea.Placed(0, new tea.Sample(reading, action)), new tea.Placed(1, action)];
