@@ -94,11 +94,8 @@ checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
   answers O-008). None of its laws is of the settled design, the new library
   keeps the name `Tea`, and its trace check could not pass. So `lake test` runs
   the law tests alone until stage 3.
-- `opt` and `each` are in `Mealy/Each.lean`, as functions on the record and not
-  constructors of `Term`.
-- A subscription's meaning is a class, `Tea.Subscription`: its machine from its
-  first state, and its sources. A run keeps, for every subscription, the state
-  its machine has reached, and reads it only of those held.
+- What the Lean does otherwise than the Python, on purpose:
+  `docs/dev/mealy-kernel/docs/tea.md`, its first section.
 
 ## Open Questions
 
