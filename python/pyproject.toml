@@ -26,6 +26,8 @@ exclude = [".venv", "__pycache__", "tea/host/test_host_refused.py", "tea/core/te
 
 [tool.ruff]
 target-version = "py314"
+# Notes under `.claude/` are other sessions' and hold code as examples.
+extend-exclude = [".claude"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

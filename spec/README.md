@@ -765,9 +765,10 @@ The Python tests these, and proves none:
    events, as a run touches a program only through its four functions, if
    nothing tells apart what is equal, a subscription's machine
    included, as 5 needs of a parent. The
-   kernel session proves it directly, not from its combinators (`runOf_congr`
-   in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
-   build). [`tea/core/run_test.py`][run-test] pins the run's step.
+   kernel session proves it, inherited: a run is a kernel term around the
+   program, and that term's congruence is the kernel's (`Tea.Run_congr`, in
+   the kernel's build, [`Tea/RunLaws.lean`][run-laws]; the note is
+   [`tea-run.md`][tea-run]). [`tea/core/run_test.py`][run-test] pins the run's step.
 5. The congruence of rows ([composition](#composition)) is inherited, not
    owed: with `≈` as defined there, the kernel's with the run's equality taken
    for equality of outputs, [`tea-par.md`][tea-par] shows the pair, given one more input
@@ -863,5 +864,6 @@ The Python tests these, and proves none:
 [counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
 [row-check]: ../docs/dev/mealy-kernel/Tea/RowLaws.lean
+[run-laws]: ../docs/dev/mealy-kernel/Tea/RunLaws.lean
 [tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md
 [tea-thinning]: ../docs/dev/mealy-kernel/docs/tea-thinning.md
