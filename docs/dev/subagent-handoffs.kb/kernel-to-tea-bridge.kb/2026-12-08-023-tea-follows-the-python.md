@@ -55,36 +55,33 @@ each stage below.
    Final report: three rows of `par_test.py` hold a `Counter` ("counter,
    witness"; "twice, (poked, counter)"; "twice, (counter, witness), twice"),
    where it says two.
-3. Now, the traces, of the Python at `3cab9bb` (2026-12-08; `/trash/3cab9bb/`
-   is a clean export, and its checks pass there, 145 tests). Since `aabeb8b`,
-   which stages 1 and 2 are of, three things changed that `Tea/` follows
-   first:
-   - `Run.step` (`ba5020c`, unit 065): a subscription's machine is kept only
-     if it is held at every call of the event, and one dropped and taken up
-     again within an event starts again. The case stage 1's review ran,
+3. Now, the traces, of the Python at `3cab9bb` (2026-12-08; `/trash/3cab9bb/` is
+   a clean export, and its checks pass there, 145 tests). Since `aabeb8b`, which
+   stages 1 and 2 are of, three things changed that `Tea/` follows first:
+   - `Run.step` (`ba5020c`, unit 065): a subscription's machine is kept only if
+     it is held at every call of the event, and one dropped and taken up again
+     within an event starts again. The case stage 1's review ran,
      `/trash/bridge-023-review/reheld.py`, now gives no sample at the tick.
    - `Running` (unit 067): the run as a tea machine, which the traces are now
      of, as a monitor's records of it.
    - `tea/` is cut into `tea/core`, `tea/record` and `tea/host` (unit 068):
-     every module path moved, and no behaviour. The Lean formalizes
-     `tea/core`.
-   - `Subscription.samples` (`240bbb5`, unit 063, which landed after this
-     stage was released at `7876410`): the sources a subscription only
-     samples. 22 lines of `tea/core`; `Run.step`, the wire and the traces are
-     as they were. The rest of 063 is a refusal in `tea/host/` and the spec's
-     "Events and sources", restated as two layers.
-   - The wire (`3cab9bb`): a class is written `{"Tick": null}` and read back
-     as the class; every trace that holds a subscription changed.
-   There are seven traces now; two are of `HeldAgain`, and
-   `held-again-within-an-event.jsonl` tells the old run from the new. The
-   Nothing else of the Python's is in flight; read a commit all the same. The
-   account is being restated for these. One choice waits for the owner, one
-   equality in place of `==`
-   (`docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`). The
-   Python writes them, and the Lean replays every one under `spec/*/traces/`
-   exactly: the programs in Lean, the wire, and replay. `lake test` passes. Each
-   file of the 2026-12-04 design goes as it is replaced, and none stays in the
-   build.
+     every module path moved, and no behaviour. The Lean formalizes `tea/core`.
+   - `Subscription.samples` (`240bbb5`, unit 063, which landed after this stage
+     was released at `7876410`): the sources a subscription only samples. 22
+     lines of `tea/core`; `Run.step`, the wire and the traces are as they were.
+     The rest of 063 is a refusal in `tea/host/` and the spec's "Events and
+     sources", restated as two layers.
+   - The wire (`3cab9bb`): a class is written `{"Tick": null}` and read back as
+     the class; every trace that holds a subscription changed. There are seven
+     traces now; two are of `HeldAgain`, and `held-again-within-an-event.jsonl`
+     tells the old run from the new. The Nothing else of the Python's is in
+     flight; read a commit all the same. The account is being restated for
+     these. One choice waits for the owner, one equality in place of `==`
+     (`docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`). The Python
+     writes them, and the Lean replays every one under `spec/*/traces/` exactly:
+     the programs in Lean, the wire, and replay. `lake test` passes. Each file
+     of the 2026-12-04 design goes as it is replaced, and none stays in the
+     build.
 
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
@@ -137,24 +134,21 @@ The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
 
 - [x] Stage 1 (2026-12-08), reviewed by the coordinator and reopened once by the
       kernel session for what its first pass left unchecked.
-- [x] Stage 2 (2026-12-08), with what LEAN_OWES listed at `ef6a265`.
-- [ ] Stage 3, once the coordinator names the commit the traces settle at.
+- [x] Stage 2 (2026-12-08), reviewed; with what LEAN_OWES listed at `ef6a265`.
+- [x] Stage 3 (2026-12-08), of the Python at `3cab9bb`.
 
 ## Decisions
 
 - `Tea/` is written anew (`docs/dev/mealy-kernel/docs/decisions.md`, D-019).
-- The review's findings of stage 1: three taken, and the fourth withdrawn by the
-  coordinator. Generated traces are replayed at stage 3, their number said.
-- PAR_RUN is stated of a row of any length, as the Python's test states it
-  (`side_by_side`), and not of a pair first: one theorem, and no lemma that a
-  run commutes with a renaming of places is needed.
-- Whether an event is of a source, and its place, are the events' to say
-  (`Sources`, `Places`), not a type of subscriptions'.
-- The click law stays on a view that names its inputs, a kind the Python lacks,
-  so it is built in a third library, `Checks` (D-020), not in `Tea/`.
-- Flattening at an index is not built as one theorem: its statement needs a cast
-  at each part and would not read as a sentence. `row_append` is the law it
-  follows from, and `docs/tea.md` says how.
+- PAR_RUN is stated of a row of any length, as the Python's `side_by_side`.
+- The click law is built in a third library, `Checks` (D-020).
+- Flattening at an index is not one theorem: `row_append` is the law it follows
+  from, and `docs/tea.md` says how.
+- The replay is a fourth library, `TeaTrace`, and the test driver an executable,
+  so a trace changed alone is replayed (D-021). `lake test -- DIR` replays an
+  export's traces.
+- Rule 5's change touched one expression of `Run` and no theorem's statement.
+- TRACE_IS_RUN is not stated in Lean, and nothing of the replay is proved.
 
 ## Open Questions
 
@@ -162,28 +156,26 @@ None.
 
 ## Final report
 
-Stages 1 and 2. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08,
-with no `sorry`; `docs/dev/mealy-kernel/docs/tea.md` gives each theorem as a
-sentence, with its file, name and axioms. Read of the Python at `aabeb8b`.
+All three stages. `lake build` and `lake test` pass on Lean 4.36.0, 2026-12-08,
+with no `sorry`. `docs/dev/mealy-kernel/docs/tea.md` gives each theorem as a
+sentence, with its file, name and axioms.
 
-- Stage 1 is as reported and reviewed: EQUIV, RUN_TERM and from it RUN_CONGR,
-  FILTER, NOOP of `Each` and `Sampled`, THINNING in both wordings; `Run` and
-  `changes` checked whole against the Python's outputs.
-- Stage 2, proved: PAR_TERM (`pair_term`); PAR_CONGR (`pair_congr`,
-  `row_congr`); `row_succ`, `row_one`, `row_append`; a message at `i` steps part
-  `i` alone; NOOP and THINNING in a place and at depth (`Tea/PlacingLaws.lean`);
-  `placing_congr`; **PAR_RUN (`Run_row`)**; VIEW_MAP of a pair and of a row
-  (`Checks/ViewInputs.lean`).
-- Checked against the Python: the run of a row, whole, on thirteen cases
-  (`Tea/RowExamples.lean`); the three rows of its test that hold a `Counter` are
-  not among them.
-- Every proof a note or the account cites is now built; the scratch checks are
-  gone, and `machine-parallel.RowCheck.lean` with them.
-- For the account's reader:
-  - Nothing of it was found false. PAR_RUN holds as it words it.
-  - `Run_row` alone depends on `Classical.choice`, through a lemma on filtering
-    a list; every other theorem on `propext` and `Quot.sound` at most.
-  - PAR_ASSOC as tea machines is still "by hand", now from `row_append`.
-  - LEAN_OWES can close but for flattening as one theorem, declined above.
+- Stages 1 and 2 are as reported and reviewed. Since then `Run` follows rule 5
+  as of `ba5020c` (a machine is kept only if held at every call of the event),
+  with `Run_eq_runTerm`, `Run_congr`, `Run_step_unheld` and `Run_row` proved
+  again, their statements unchanged; and `Subscription.samples`.
+- Stage 3: `running` (the Python's `Running`); the wire, the records and replay;
+  the asker, the canvas, the counter, the book and the two `held-again` programs
+  transcribed, the Python beside each.
+- **`lake test` replays all seven traces under `/spec/*/traces/`: 117 of 117
+  records agree.** `held-again-within-an-event` is refused by the old rule 5.
+- **Generated traces: 66222 of 66222 records agree**, in 1200 files, 200 for
+  each of six programs, from `TeaTrace/generate.py` at seed 0 against
+  `/trash/3cab9bb/`; rerun by the kernel session. Not in `lake test`.
+- Every example of stages 1 and 2 was rerun against the Python at `7876410`:
+  none changed.
+- For the account's reader: nothing of it was found false. Not covered by any
+  trace: the canvas's help while open is in no spec trace (the generated ones
+  open it); the generator draws no placed event for a program that is no row.
 
 [plan]: ../kernel-to-tea-bridge.md

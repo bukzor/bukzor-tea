@@ -172,7 +172,7 @@ def wiring : Wiring Event (Tea.Output Caused Sub View) Sub View :=
 abbrev sig : Tea.Sig := ⟨Msg, Caused, Unplaced Sub, View⟩
 
 /-- `MachinePair(Asker(), Asker())`. -/
-def askers := Tea.pair (σ := sig) (τ := sig) (Unplaced.part asker) (Unplaced.part asker)
+def askers := Tea.pair (σ := sig) (τ := sig) (Tea.Unplaced.part asker) (Tea.Unplaced.part asker)
 
 /-- The run of two askers, as the machine its trace replays: what `traces.py`
     monitors is `Running(MachinePair(Asker(), Asker()))`. Its events may be
@@ -203,7 +203,7 @@ def Asker.view (v : PairV) : Json :=
 
 /-- How a trace of the run of two askers is read and written. -/
 def wiringAskers : Wiring (Placeable Event) (Tea.Output PairC PairU PairV) PairU PairV where
-  message := Placeable.read Event.read
+  message := Tea.Placeable.read Event.read
   cause o := Wire.ofClass "Output"
     [("caused", Json.arr (o.caused.map Asker.cause).toArray),
      ("subscriptions", Json.arr (o.subscriptions.map Asker.subscription).toArray),

@@ -302,6 +302,21 @@ Consequences:
   a functor in its inputs; in `Tea/` the law of the same fact is `row_update_at`
   and `row_update_other`, on the Python's own kinds.
 
+## D-021 The traces are replayed by a fourth library and a test driver that runs
+
+- **Status:** accepted
+- **Decision:** `TeaTrace` holds the wire, the records, replay and the programs
+  under `/spec/`, and alone may import `Lean.Data.Json`. The test driver is an
+  executable, `mealy_test` (`MealyTestMain.lean`): building it checks the laws
+  of `MealyTest.lean`, and running it replays every file under
+  `/spec/*/traces/`. `lake test -- DIR` replays the traces under `DIR`.
+- **Why:** rule 5 keeps the core free of what it does not need. Lake does not
+  track the traces, so a replay at elaboration reran only when Lean code
+  changed; a driver that runs replays a trace changed alone. `DIR` is for a
+  commit's export while the working tree's `/spec/` is being changed.
+- **Not done:** nothing of the replay is proved, and TRACE_IS_RUN is not stated.
+  The generated traces are not in `lake test`: they are not in the repository.
+
 ## Open questions
 
 These are not decided. Each needs an entry above once it is.

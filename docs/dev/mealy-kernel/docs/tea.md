@@ -44,28 +44,30 @@ Python were rerun at `7876410`.
 
 ## Definitions
 
-| Lean                                                  | Python                                        | What it is                                                                                            |
-| ----------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `Tea.Machine` (`Tea/Machine.lean`)                    | `tea.Machine`                                 | A tea machine: `init`, `update`, `view`, `subscriptions`                                              |
-| `Tea.Output`                                          | `loop.Output`                                 | What one call gives: what it caused, and what the state it left holds and shows                       |
-| `Machine.step`                                        | `loop.step`                                   | One call: a message in, the next state and an output out                                              |
-| `Machine.first`                                       | the output `run.begin` gives                  | What the first state holds and shows, having caused nothing                                           |
-| `Machine.calls`                                       | `loop.step`, down a list                      | The outputs of calling `step` at each of a list of messages                                           |
-| `Machine.obs`                                         | none: `step` and `begin` as one               | The program as one mealy machine: at a message, `step`; at nothing, what its state holds and shows    |
-| `a ≈ b` on tea machines                               | the spec's `≈`                                | `obs a ≈ obs b` in the kernel's sense                                                                 |
-| `Tea.Subscription` (`Tea/Subscription.lean`)          | `machine.Subscription`                        | What a type of subscriptions means                                                                    |
-| `eachOf C`                                            | `Each(C)`                                     | Each event of the class, as itself                                                                    |
-| `sampled D X`                                         | `Sampled(D, at=X)`                            | The latest event of `D`, at each event of `X`                                                         |
-| `Tea.Run P` (`Tea/Run.lean`)                          | `run.Run`, `run.begin`                        | The program with its subscriptions' machines, over events                                             |
-| `offers`, `turn`                                      | rule 2 in `Run.step`                          | The messages given at an event, each once with its givers; and one message's turn                     |
-| `changes`, `effects` (`Tea/Changes.lean`)             | `changes.Changes`; what `pump.py` performs    | `Hold` and `Show` at each output; then what it caused                                                 |
-| `Tea.row σ p` (`Tea/Row.lean`)                        | `MachineParallel(p0, ..., pn)`                | A row of parts side by side, as one tea machine                                                       |
-| `Tea.pair a b`                                        | `MachinePair(a, b)`                           | The row of two                                                                                        |
-| `⟨i, x⟩`                                              | `Placed(i, x)`                                | `x`, in the place of the part at index `i`                                                            |
-| `placing i machine`, and the subscriptions of a row   | `Placing`, `InPlace(i, s)`                    | A part's subscription as its row holds it                                                             |
-| `Places.un`, `Sources.isOf` (`Tea/Subscription.lean`) | `isinstance(event, Placed)`; an event's class | An event as the part at an index is given it; whether an event is of a source                         |
-| `sideBySide σ p`, `beside` (`Tea/RowRun.lean`)        | `side_by_side`, `beside` in `par_test.py`     | The parts' runs, each stepped at its share of an event, each output beside the others' latest         |
-| `Machine.opt`, `Machine.each` (`Mealy/Each.lean`)     | none                                          | A machine with one more input at which nothing happens; a machine stepped down a list within one tick |
+| Lean                                                  | Python                                                           | What it is                                                                                            |
+| ----------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Tea.Machine` (`Tea/Machine.lean`)                    | `tea.Machine`                                                    | A tea machine: `init`, `update`, `view`, `subscriptions`                                              |
+| `Tea.Output`                                          | `loop.Output`                                                    | What one call gives: what it caused, and what the state it left holds and shows                       |
+| `Machine.step`                                        | `loop.step`                                                      | One call: a message in, the next state and an output out                                              |
+| `Machine.first`                                       | the output `run.begin` gives                                     | What the first state holds and shows, having caused nothing                                           |
+| `Machine.calls`                                       | `loop.step`, down a list                                         | The outputs of calling `step` at each of a list of messages                                           |
+| `Machine.obs`                                         | none: `step` and `begin` as one                                  | The program as one mealy machine: at a message, `step`; at nothing, what its state holds and shows    |
+| `a ≈ b` on tea machines                               | the spec's `≈`                                                   | `obs a ≈ obs b` in the kernel's sense                                                                 |
+| `Tea.Subscription` (`Tea/Subscription.lean`)          | `machine.Subscription`                                           | What a type of subscriptions means                                                                    |
+| `eachOf C`                                            | `Each(C)`                                                        | Each event of the class, as itself                                                                    |
+| `sampled D X`                                         | `Sampled(D, at=X)`                                               | The latest event of `D`, at each event of `X`                                                         |
+| `Tea.Run P` (`Tea/Run.lean`)                          | `run.Run`, `run.begin`                                           | The program with its subscriptions' machines, over events                                             |
+| `offers`, `turn`                                      | rule 2 in `Run.step`                                             | The messages given at an event, each once with its givers; and one message's turn                     |
+| `changes`, `effects` (`Tea/Changes.lean`)             | `changes.Changes`; what `pump.py` performs                       | `Hold` and `Show` at each output; then what it caused                                                 |
+| `Tea.row σ p` (`Tea/Row.lean`)                        | `MachineParallel(p0, ..., pn)`                                   | A row of parts side by side, as one tea machine                                                       |
+| `Tea.pair a b`                                        | `MachinePair(a, b)`                                              | The row of two                                                                                        |
+| `⟨i, x⟩`                                              | `Placed(i, x)`                                                   | `x`, in the place of the part at index `i`                                                            |
+| `placing i machine`, and the subscriptions of a row   | `Placing`, `InPlace(i, s)`                                       | A part's subscription as its row holds it                                                             |
+| `Places.un`, `Sources.isOf` (`Tea/Subscription.lean`) | `isinstance(event, Placed)`; an event's class                    | An event as the part at an index is given it; whether an event is of a source                         |
+| `sideBySide σ p`, `beside` (`Tea/RowRun.lean`)        | `side_by_side`, `beside` in `par_test.py`                        | The parts' runs, each stepped at its share of an event, each output beside the others' latest         |
+| `Placeable E`, `Unplaced U` (`Tea/Placed.lean`)       | `Placed(i, e)` as an event; `isinstance` in `Each` and `Sampled` | An event in no place or in places; a part's subscription, which takes no event in a place             |
+| `running P` (`Tea/Running.lean`)                      | `Running(program)`                                               | A program's run, as a tea machine: its messages are events, and what it causes is the run's outputs   |
+| `Machine.opt`, `Machine.each` (`Mealy/Each.lean`)     | none                                                             | A machine with one more input at which nothing happens; a machine stepped down a list within one tick |
 
 ## Theorems
 
@@ -254,6 +256,31 @@ It is the statement of the Python's test
 every stream of events. The account states it for a pair (`un First`,
 `un Second`); a pair is the row of two. Its proof is the one here that uses
 `Classical.choice`.
+
+## Replayed: the traces
+
+`TeaTrace/`, by `lake test`. A trace is the records of a monitor of a program's
+run as a tea machine (`Tea.running P`, the Python's `Running(program)`): what it
+first holds and shows, and at each event the output of each call the run made.
+Each program under `/spec/` is transcribed in `TeaTrace/`, branch for branch,
+the Python beside it; the replay gives the Lean machine each recorded event and
+compares what it gives with the record, as written on the wire.
+
+- All seven traces under `/spec/*/traces/` replay, every record agreeing: the
+  asker (13) and two side by side (17), the canvas (21, 19), the counter beside
+  the book (13), and the two of `held-again` (17, 17). The second of those is
+  refused by the run as it was before rule 5 changed.
+- Traces generated from the Python (`TeaTrace/generate.py`, seed 0): 200 for
+  each of six programs, 1200 files, **66222 of 66222 records agree**
+  (2026-12-08, the Python at `3cab9bb`). Their events include ones a program
+  does not hold, and for a row events at each index, past its end and two deep;
+  most files reach the canvas running and its help open, the book failing, and a
+  sample dropped and taken up again.
+- Not covered: no `Time` is drawn but the host's own readings, and the generator
+  draws no placed event for a program that is not a row.
+
+Nothing of the replay is proved. It is the check that the Lean's `Run`, `row`
+and `placing`, which the theorems above are about, give what the Python gives.
 
 ## Checked against the Python
 

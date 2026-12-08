@@ -47,16 +47,25 @@ If the list below no longer matches the repository, update this section first.
   - What: a second library: what `/python/tea/` means, on the record `Machine`,
     following `/docs/dev/formalization.md`. `docs/tea.md` gives each definition
     its Python and each theorem its sentence; `tea-port.md` is the plan.
-  - Status: stages 1 and 2 of three are built (`lake build`, Lean 4.36.0,
-    2026-12-08), with no `sorry`. Stage 1: the tea machine and `obs`,
-    subscriptions as machines, `Run`, `Changes`; EQUIV, RUN_CONGR, RUN_TERM,
-    FILTER, NOOP of `Each` and `Sampled`, and THINNING proved. Stage 2: the row
-    (`MachineParallel`), `MachinePair` as the row of two, and a subscription in
-    its place; PAR_TERM, PAR_CONGR, that a row is a tree of pairs, NOOP and
-    THINNING in a place and at depth, that a row is the pair of two rows, and
-    PAR_RUN proved; the run of a row checked against the Python's. `Run` and
-    `changes` are checked by `decide` against the Python's own outputs. It
-    replays no trace (stage 3).
+  - Status: all three stages are built (`lake build`, Lean 4.36.0, 2026-12-08),
+    with no `sorry`, of the Python at `3cab9bb`. Stage 1: the tea machine and
+    `obs`, subscriptions as machines, `Run`, `Changes`; EQUIV, RUN_CONGR,
+    RUN_TERM, FILTER, NOOP of `Each` and `Sampled`, and THINNING proved. Stage
+    2: the row (`MachineParallel`), `MachinePair` as the row of two, and a
+    subscription in its place; PAR_TERM, PAR_CONGR, that a row is the pair of
+    two rows, NOOP and THINNING in a place and at depth, and PAR_RUN proved.
+    Stage 3: the run as a tea machine (`running`), which the traces record.
+    `Run`, `changes` and the run of a row are checked by `decide` against the
+    Python's own outputs.
+- `TeaTrace/*.lean`, `MealyTestMain.lean`
+  - What: a fourth library, the only one that reads JSON: the wire, the records
+    of a trace, replay, and each program under `/spec/` transcribed from the
+    Python beside it. `docs/decisions.md`, D-021.
+  - Status: `lake test` replays all seven traces under `/spec/*/traces/`, every
+    record agreeing (117 records, 2026-12-08). Of traces generated from the
+    Python by `TeaTrace/generate.py`, 200 for each of six programs, 66222 of
+    66222 records agreed (2026-12-08; not part of `lake test`). Nothing of it is
+    proved.
 - `Checks/*.lean`
   - What: a third library, in the default build: a proof a note cites, of a kind
     `Tea/` does not have (`docs/decisions.md`, D-020).
@@ -191,9 +200,6 @@ here: `docs/principles.md`.
 3. Add an example that is not a bit-level circuit, to exercise sums.
 4. Agree the trace encoding of `Mealy/Export.lean` with the generalized-MVC
    replay-trace schema, once that exists.
-5. The port is done when `lake test` replays every trace under `/spec/*/traces/`
-   (`docs/principles.md`, "Done is said after the examples replay"). ([!DRAFT]
-   2026-12-08, `python-rationalize`, vetoable.)
 
 ## Commands
 
@@ -201,4 +207,12 @@ here: `docs/principles.md`.
   Verified on Lean 4.36.0, 2026-12-02.
 
 - `lake test`: builds `MealyTest`, which checks every law on random machines and
-  inputs. Fails when any disagrees. Last passed on Lean 4.36.0, 2026-12-08.
+  inputs and fails when any disagrees; then runs `mealy_test`, which replays
+  each trace under `/spec/*/traces/` and fails when one does not replay.
+  `lake test -- DIR` replays the traces under `DIR` instead, for an export of a
+  commit's `spec/`. Last passed on Lean 4.36.0, 2026-12-08.
+- `lake exe tea-replay PROGRAM FILE...`: replays trace files against a program
+  of `TeaTrace/Spec.lean`, and prints how many records agreed.
+- `TeaTrace/generate.py OUT N SEED`, run from an export's `python/` with the
+  repository's `python/.venv`, writes `N` random traces of each program;
+  `TeaTrace/replay-generated.sh OUT` replays them.

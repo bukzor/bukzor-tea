@@ -26,9 +26,9 @@ has no other home; it links to design, code and findings, never copies them.
   `../CLAUDE.md`). If a statement turns out false, say so in Open Questions with
   the counterexample, and stop.
 - Commit in small steps, each leaving `lake build` passing and every law of
-  `lake test` agreeing. `lake test` as a whole fails on its trace check, and
-  that is not yours to fix (`../CLAUDE.md`, "Current state"). One commit does
-  one thing.
+  `lake test` agreeing. `lake test` also replays the traces under `/spec/`,
+  which another session may be changing: `lake test -- DIR` replays an export's.
+  One commit does one thing.
 - A proof that will not close after a fair attempt stays `sorry`, with the
   helper lemmas that did close committed, and the obstacle described in the
   Final report. A partial result honestly reported is a good outcome.

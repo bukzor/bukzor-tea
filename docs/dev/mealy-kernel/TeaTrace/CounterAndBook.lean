@@ -216,7 +216,7 @@ abbrev Row : Fin 2 → Sig := Sig.two counterSig bookSig
     tea.MachinePair(counter.Counter(), book.Book())
     ``` -/
 def counterAndBook : Machine (Σ i, (Row i).M) (Σ i, (Row i).C) (Σ i, (Row i).U) (∀ i, (Row i).V) :=
-  pair (σ := counterSig) (τ := bookSig) (Unplaced.part counter) (Unplaced.part book)
+  pair (σ := counterSig) (τ := bookSig) (Tea.Unplaced.part counter) (Tea.Unplaced.part book)
 
 /-- The messages of the row are written as `Placed`; they are never written
     by a trace, but its causes and subscriptions are. -/
@@ -247,6 +247,6 @@ def running : Machine (Placeable Event)
 def wiring : Wiring (Placeable Event)
     (Output (Σ i, (Row i).C) (Σ i, (Row i).U) (∀ i, (Row i).V))
     (Σ i, (Row i).U) (∀ i, (Row i).V) :=
-  .ofWire (Placeable.read Event.read)
+  .ofWire (Tea.Placeable.read Event.read)
 
 end TeaTrace.CounterAndBook

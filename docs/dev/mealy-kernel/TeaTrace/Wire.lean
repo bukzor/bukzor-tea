@@ -1,6 +1,7 @@
 import Lean.Data.Json
 import Tea.Machine
 import Tea.Row
+import Tea.Placed
 import Tea.SubscriptionLaws
 
 /-! ## The wire
@@ -108,27 +109,17 @@ places, and the subscriptions a row holds, each at its part's index. -/
 def Wire.inPlace (place : Nat) (subscription : Json) : Json :=
   Wire.ofClass "InPlace" [("place", place), ("subscription", subscription)]
 
-/-- An event of a row that may be placed: `e` in no place, or `Placed(i, e)`,
-    `e` in the place of the part at index `i`, to any depth.
-    `python/tea/core/machine.py`, `Placed`. -/
-inductive Placeable (E : Type) where
-  | unplaced (e : E)
-  | placed (i : Nat) (e : Placeable E)
-  deriving DecidableEq
+export Tea (Placeable Unplaced)
 
-/-- A part at index `i` is given an event in no place as itself, an event at
-    `i` as what it places, and one at another index not at all. -/
-instance {E : Type} : Tea.Places (Placeable E) where
-  un i
-    | .unplaced e => some (.unplaced e)
-    | .placed j e => if i = j then some e else none
+end TeaTrace
+
+namespace Tea
+open Lean TeaTrace
 
 /-- An event in no place is written as itself, one in a place as `Placed`. -/
 def Placeable.write {E : Type} [Wire E] : Placeable E → Json
   | .unplaced e => Wire.write e
   | .placed i e => Wire.placed i e.write
-
-instance {E : Type} [Wire E] : Wire (Placeable E) := ⟨Placeable.write⟩
 
 /-- The event of a row that `j` writes, given how an event in no place is read;
     or why `j` writes none. -/
@@ -140,28 +131,15 @@ partial def Placeable.read {E : Type} (read : Json → Except String E) (j : Jso
       (← Placeable.read read (← fields.getObjVal? "value"))
   | _ => return .unplaced (← read j)
 
-/-- A subscription of events `E`, held by a part of a row whose events may be
-    placed. An event in no place gives it what it gives; an event in a place,
-    nothing: `Each` and `Sampled` do nothing at a `Placed` (`isinstance`). A
-    row holds it `InPlace`, which hands it the event its place holds. -/
-structure Unplaced (U : Type) where
-  subscription : U
-  deriving DecidableEq
+end Tea
 
-instance {U E M S : Type} [Tea.Subscription U E M S] :
-    Tea.Subscription (Unplaced U) (Placeable E) M S where
-  machine u :=
-    (Mealy.Machine.arr fun (e : Placeable E) => match e with
-      | .unplaced e => some e
-      | .placed _ _ => none).seq (Tea.Subscription.machine (E := E) u.subscription).opt
-  sources u := Tea.Subscription.sources (E := E) (M := M) u.subscription
-  samples u := Tea.Subscription.samples (E := E) (M := M) u.subscription
+namespace TeaTrace
+open Lean
 
+instance {E : Type} [Wire E] : Wire (Placeable E) := ⟨Tea.Placeable.write⟩
+
+/-- A part's subscription, held where events may be placed, is written as
+    itself. -/
 instance {U : Type} [Wire U] : Wire (Unplaced U) := ⟨fun u => Wire.write u.subscription⟩
-
-/-- A program as a part of a row whose events may be placed. -/
-def Unplaced.part {M C U V : Type} (P : Tea.Machine M C U V) :
-    Tea.Machine M C (Unplaced U) V :=
-  { P with subscriptions := fun s => (P.subscriptions s).map (⟨·⟩) }
 
 end TeaTrace
