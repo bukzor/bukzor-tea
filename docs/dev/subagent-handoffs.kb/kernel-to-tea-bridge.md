@@ -116,13 +116,16 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       checker can still say of a row. The kernel session has answered: yes,
       behind a renaming of places, and indexes state it more simply
       (ROW_IS_TREE).
-- [ ] [`Tea/` follows the Python][w9t], by the kernel session, as a plan of
+- [x] [`Tea/` follows the Python][w9t], by the kernel session, as a plan of
       its own in three stages: what does not turn on places; the pair and
       the row, once the Python has them; then the traces replayed. Stage 1
       is done, 2026-12-08: the library of 2026-12-04 is removed and `Tea/`
       written anew, with EQUIV, RUN_CONGR, FILTER, THINNING and RUN_TERM of
       the account proved in the build. Stage 2 is done the same day, of
       `aabeb8b`: the row and the pair, with PAR_TERM, PAR_CONGR and PAR_RUN.
+      Stage 3 is done the same day, of `3cab9bb`: the run follows 065, and
+      `lake test` replays all seven traces. 1800 traces drawn at random
+      from the Python replay too, 600 of them the coordinator's own draw.
 - [ ] [The TypeScript binding and its page][w9s], by a new session,
       `typescript-port`, as a plan of its own in three stages: the core and
       the record, checked by replay; the browser's host; the page. From the

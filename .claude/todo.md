@@ -40,20 +40,17 @@ list says what is owed; the detail is at each site it points to.
           ledger and the account differ in labels (its Final report). After
           the account's restating for `3cab9bb` (in at `b940238`): unit
           025, launched 2026-12-08.
-    - [ ] The account, by the coordinator, when the kernel's stage 3 is
-          reviewed: LEAN_OWES to what the kernel then has (it replays all
-          seven traces since `f11ecdb`), and HOLD_SOUND to the spec's
-          law 7 as corrected at `4d1b327`.
-    - [~] The Lean, by the kernel session, as a plan of its own in three
-          stages (unit 023). Stages 1 and 2 are done and reviewed; stage
-          3, the traces, is released of `3cab9bb`, where `Run.step` has
-          changed under stage 1.
+    - [x] The Lean, by the kernel session, as a plan of its own in three
+          stages (unit 023), each done and reviewed. It replays the seven
+          traces of `3cab9bb`, and traces drawn at random from the Python.
+          Not stated in Lean: TRACE_IS_RUN, and the spec's law 7.
     - [~] The TypeScript binding and its page, unit 024, by the session
           `typescript-port`, launched 2026-12-08 of the Python at
           `7876410`; its reference is `3cab9bb`, where 063 is in and the
-          wire changed. Stage 1 is done and reviewed (`d7c8d51`). The page's README then says, for the owner, what
-          bringing it into `my-own-shadertoy` would take, and how its host
-          decides `preventDefault` and editable targets.
+          wire changed. Stage 1 is done and reviewed (`d7c8d51`). The
+          page's README then says, for the owner, what bringing it into
+          `my-own-shadertoy` would take, and how its host decides
+          `preventDefault` and editable targets.
 - [x] Build counter-plus-HTTP, with the size comparison against Elm's
       (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
       `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
