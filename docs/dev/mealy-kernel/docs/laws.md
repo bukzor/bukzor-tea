@@ -409,7 +409,10 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   `((sampled D X).run (fastLayer D xs)).flatten = ((sampled D X).run xs).flatten`.
   `Tea.fastLayer_of_noop`: the same of a machine that does nothing at `D`.
   `Tea.sampled_readFrom`, `Tea.runFrom_readFrom_of_noop`: each from a state
-  mid-stream. `Tea.eachOf_fastLayer_differs`: `eachOf D` differs on one stream.
+  mid-stream. `Tea.fastLayer_rest`: if `Dense D (pre ++ e :: rest)` and `e` is
+  not of `D`, then
+  `fastLayer D (pre ++ e :: rest) = fastLayer D (pre ++ [e]) ++ fastLayer D rest`.
+  `Tea.eachOf_fastLayer_differs`: `eachOf D` differs on one dense stream.
   Axioms: `propext`; the last, none.
 - `Tea.Run_row`: `Run (row σ p) ≈ sideBySide σ p`. Axioms: `propext`,
   `Quot.sound`, `Classical.choice`.

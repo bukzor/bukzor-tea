@@ -182,15 +182,16 @@ theorem readFrom_of_dense (D : E → Bool) (latest : Option E) {xs : List E}
       exact h.1
     simp [fastLayer, readFrom, hD]
 
-/-- **Law 7, started anywhere.** Of the stream of a dense source `D`,
-    `Sampled(D, at=X)` started at its first state just after the same event of
-    both streams gives the same samples at the rest of the stream the host
-    gives as at the rest of the stream of every event. -/
-theorem sampled_fastLayer_rest (D X : E → Bool) {pre rest : List E} {e : E}
+/-- **Law 7, started anywhere.** Of a dense source's stream, the stream the
+    host gives after an event not of `D` is the stream it gives of the rest.
+    So a machine started at its first state just after the same event of both
+    streams is a machine at the heads of two streams of which the law holds
+    (`sampled_fastLayer`, `fastLayer_of_noop`). -/
+theorem fastLayer_rest (D : E → Bool) {pre rest : List E} {e : E}
     (h : Dense D (pre ++ e :: rest)) (he : D e = false) :
-    ((sampled D X).run (readFrom D (lastRead D none (pre ++ [e])) rest)).flatten =
-      ((sampled D X).run rest).flatten := by
-  rw [readFrom_of_dense D _ (h.rest he)]
-  exact sampled_fastLayer D X rest
+    fastLayer D (pre ++ e :: rest) = fastLayer D (pre ++ [e]) ++ fastLayer D rest := by
+  have hsplit : pre ++ e :: rest = (pre ++ [e]) ++ rest := by simp
+  rw [fastLayer, hsplit, readFrom_append, readFrom_of_dense D _ (h.rest he)]
+  rfl
 
 end Tea

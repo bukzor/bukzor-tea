@@ -94,7 +94,7 @@ decline:
 
 - [x] [the fast layer](subagents.kb/2026-12-08-033-the-fast-layer.md): the
       spec's law 7, taken
-- [ ] [the fast layer, started anywhere](subagents.kb/2026-12-08-034-the-fast-layer-started-anywhere.md):
+- [x] [the fast layer, started anywhere](subagents.kb/2026-12-08-034-the-fast-layer-started-anywhere.md):
       the law as the spec restated it at `394500c`, under its premise that the
       source is dense
 - TRACE_IS_RUN, declined: it would be a theorem about the test's own fold over

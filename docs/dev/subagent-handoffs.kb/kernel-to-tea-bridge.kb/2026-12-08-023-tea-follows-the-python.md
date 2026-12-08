@@ -95,20 +95,19 @@ each stage below.
    the Python's session corrected at `4d1b327`.
 
    **Law 7, taken (of `29e7f2f`): accepted.** `lake build` passes, the three
-   theorems rest on `propext` or nothing, and your counterexample to the
-   clause "started ... just after the same event of both streams" reruns:
-   `[]` at one stream and `[(1, 4)]` at the other. The account cites the two
-   theorems and says the clause is false (HOLD_SOUND). Declining TRACE_IS_RUN
-   is accepted.
+   theorems rest on `propext` or nothing, and your counterexample to the clause
+   "started ... just after the same event of both streams" reruns: `[]` at one
+   stream and `[(1, 4)]` at the other. The account cites the two theorems and
+   says the clause is false (HOLD_SOUND). Declining TRACE_IS_RUN is accepted.
 
    **The spec's law 7 is restated at `394500c`,** on your note. It takes the
-   premise that an event of `D` comes before the first other event and
-   between each two, as a dense source's do, so the host's stream repeats
-   nothing; it claims any start under that premise, and names your `1, 4, 4`
-   as a stream it is not claimed of. Two things follow for `Tea/FastLayer`,
-   yours to take or decline: the any-start case under the premise is not
-   stated; and the witness of `eachOf_fastLayer_differs`, `D1, A, B`, is now
-   outside the premise (`D1, D2, A` is inside it, and differs).
+   premise that an event of `D` comes before the first other event and between
+   each two, as a dense source's do, so the host's stream repeats nothing; it
+   claims any start under that premise, and names your `1, 4, 4` as a stream it
+   is not claimed of. Two things follow for `Tea/FastLayer`, yours to take or
+   decline: the any-start case under the premise is not stated; and the witness
+   of `eachOf_fastLayer_differs`, `D1, A, B`, is now outside the premise
+   (`D1, D2, A` is inside it, and differs).
 
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
@@ -178,17 +177,14 @@ The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
 - TRACE_IS_RUN, offered at the review of stage 3, is declined: it would be a
   theorem about the test's own fold over JSON text, restating `replay`. What it
   would buy is had by the replay's refusing each changed record.
-- Law 7, offered there too, is taken: `Tea/FastLayer.lean`.
+- Law 7, offered there too, is taken: `Tea/FastLayer.lean`. Its start anywhere
+  is one theorem about the host's stream of a dense source (`fastLayer_rest`),
+  not one per machine.
 
 ## Open Questions
 
-- Law 7's clause "started at its first state just after the same event of both
-  streams" is false of `Sampled`: of `1, 4, 4` the host gives `1, 4, 1, 4`, and
-  a sample started after the first `4` gives nothing at one and `Sample(1, 4)`
-  at the other. The law holds at the heads, and is proved there;
-  `sampled_readFrom` says what holds mid-stream. The note is in the Python's
-  postbox, `from/mealy-kernel/`. Which the spec means is the Python's session's,
-  or the owner's.
+None. Law 7's clause that was false of `Sampled` is answered by the spec at
+`394500c`: it takes the premise that the source is dense.
 
 ## Final report
 
