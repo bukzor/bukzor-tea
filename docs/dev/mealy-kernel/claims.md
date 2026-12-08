@@ -125,8 +125,10 @@ so a claim that goes stale here misleads its readers there.
   one derived form, `each` (`Run_eq_runTerm`); at an event of no source held a
   run gives nothing and keeps its state, given that each subscription's machine
   does at an event of none of its sources (`Run_step_unheld`); and `Sampled`
-  gives the same at a thinning of a stream (`sampled_thins`). `Run` gives what
-  `/python/tea/run.py` gives on the ten cases its test pins
+  gives the same at a thinning of a stream (`sampled_thins`); the spec's
+  thinning, which leaves out only readings and keeps the latest before each
+  event of the class, is one (`thins_of_keepsLatest`, `sampled_keepsLatest`).
+  `Run` gives what `/python/tea/run.py` gives on the ten cases its test pins
   (`Tea/RunExamples.lean`, by `decide`). Not built: places and `MachinePair`,
   the programs under `/spec/`, the wire, and replay of a trace (`tea-port.md`,
   stages 2 and 3). The library of 2026-12-04 was removed (D-019); commit

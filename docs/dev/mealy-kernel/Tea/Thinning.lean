@@ -146,11 +146,100 @@ def KeepsLatest (D X : E → Bool) (marked : List (E × Bool)) : Prop :=
     marked = before ++ (r, k) :: between ++ (x, kx) :: after →
     D r = true → X x = true → (∀ p ∈ between, D p.1 = false) → k = true
 
+/-- A marking that keeps the latest event of `D` before each event of `X` keeps
+    it in any of its tails. -/
+theorem KeepsLatest.drop {D X : E → Bool} {front rest : List (E × Bool)}
+    (h : KeepsLatest D X (front ++ rest)) : KeepsLatest D X rest := by
+  refine ⟨fun p hp => h.1 p (List.mem_append_right _ hp), ?_⟩
+  intro before r k between x kx after hm
+  exact h.2 (front ++ before) r k between x kx after (by simp [hm])
+
+/-- `KeepsReadingFirst D X marked`: the marking keeps an event of `D` before its
+    first event of `X` that is not of `D`, if it has one. -/
+def KeepsReadingFirst (D X : E → Bool) : List (E × Bool) → Prop
+  | [] => True
+  | p :: rest =>
+    if D p.1 = true then p.2 = true ∨ KeepsReadingFirst D X rest
+    else X p.1 = false ∧ KeepsReadingFirst D X rest
+
+/-- If a marking that keeps the latest event of `D` before each event of `X`
+    leaves out an event of `D`, and no event of `D` follows it in `between`,
+    then what follows `between` keeps an event of `D` before its first event
+    of `X` that is not of `D`. -/
+theorem keepsReadingFirst_of_leftOut {D X : E → Bool} {r : E} (hr : D r = true)
+    (between rest : List (E × Bool)) (hb : ∀ p ∈ between, D p.1 = false)
+    (h : KeepsLatest D X ((r, false) :: between ++ rest)) : KeepsReadingFirst D X rest := by
+  induction rest generalizing r between with
+  | nil => trivial
+  | cons p rest ih =>
+    obtain ⟨e, k⟩ := p
+    cases hD : D e with
+    | true =>
+      cases k with
+      | true => simp [KeepsReadingFirst, hD]
+      | false =>
+        have hrest : KeepsReadingFirst D X rest :=
+          ih hD [] (by simp) (by simpa using h.drop (front := (r, false) :: between))
+        simp [KeepsReadingFirst, hD, hrest]
+    | false =>
+      have hX : X e = false := by
+        cases hX : X e with
+        | false => rfl
+        | true =>
+          have := h.2 [] r false between e k rest (by simp) hr hX hb
+          exact absurd this (by decide)
+      have hrest : KeepsReadingFirst D X rest := by
+        refine ih hr (between ++ [(e, k)]) ?_ (by simpa using h)
+        intro p hp
+        simp only [List.mem_append, List.mem_singleton] at hp
+        rcases hp with hp | rfl
+        · exact hb p hp
+        · exact hD
+      simp [KeepsReadingFirst, hD, hX, hrest]
+
+/-- With a reading pending, what a marking keeps thins the stream if the
+    marking keeps the latest event of `D` before each event of `X` and keeps an
+    event of `D` before its first event of `X` that is not of `D`; with none
+    pending, if it keeps the latest event of `D` before each event of `X`. -/
+theorem thins_of_keepsLatest_from (D X : E → Bool) {pending : Bool}
+    (marked : List (E × Bool)) (h : KeepsLatest D X marked)
+    (hp : pending = true → KeepsReadingFirst D X marked) :
+    Thins D X pending (Marked.all marked) (Marked.kept marked) := by
+  induction marked generalizing pending with
+  | nil => exact .nil pending
+  | cons p rest ih =>
+    obtain ⟨e, k⟩ := p
+    have hrest : KeepsLatest D X rest := h.drop (front := [(e, k)])
+    cases k with
+    | true =>
+      simp only [Marked.all, Marked.kept, List.map_cons, List.filter_cons, ite_true] at ih ⊢
+      cases hD : D e with
+      | true => exact .keepReading e hD (ih hrest fun h => absurd h (by decide))
+      | false =>
+        have hfirst : pending = true → X e = false ∧ KeepsReadingFirst D X rest :=
+          fun hp' => by simpa [KeepsReadingFirst, hD] using hp hp'
+        exact .keepOther e hD (fun hp' => (hfirst hp').1) (ih hrest fun hp' => (hfirst hp').2)
+    | false =>
+      simp only [Marked.all, Marked.kept, List.map_cons, List.filter_cons] at ih ⊢
+      simp only [Bool.false_eq_true, ite_false]
+      have hD : D e = true := h.1 (e, false) (by simp) rfl
+      exact .leaveOut e hD
+        (ih hrest fun _ => keepsReadingFirst_of_leftOut hD [] rest (by simp) (by simpa using h))
+
 /-- **The spec's thinning is a thinning.** What a marking keeps, if it keeps
     the latest event of `D` before each event of `X`, thins the stream. -/
 theorem thins_of_keepsLatest (D X : E → Bool) (marked : List (E × Bool))
     (h : KeepsLatest D X marked) :
-    Thins D X false (Marked.all marked) (Marked.kept marked) := by
-  sorry
+    Thins D X false (Marked.all marked) (Marked.kept marked) :=
+  thins_of_keepsLatest_from D X marked h fun h => absurd h (by decide)
+
+/-- **Thinning, in the spec's words.** `Sampled(D, at=X)` gives the same samples
+    at a stream as at what a marking of it keeps, if the marking keeps the
+    latest event of `D` before each event of `X`. -/
+theorem sampled_keepsLatest (D X : E → Bool) (marked : List (E × Bool))
+    (h : KeepsLatest D X marked) :
+    ((sampled D X).run (Marked.all marked)).flatten =
+      ((sampled D X).run (Marked.kept marked)).flatten :=
+  sampled_thins D X (thins_of_keepsLatest D X marked h)
 
 end Tea
