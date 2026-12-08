@@ -74,11 +74,16 @@ list says what is owed; the detail is at each site it points to.
       bridge plan's unit 028, `577543c`, reviewed).
 - [x] The bridge plan is closed, 2026-12-08: all three success criteria are
       met.
-- [~] The account follows the Python past `8329ddb`, to `bf40c3c`: the
-      wire refuses an enum's member, and `tea.Parent` (tentative, the
-      Python's unit 071; verified: 160 passed). By a plan of its own,
-      `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`, unit
-      001, which also has the account cite the spec by section name.
+- [x] The account follows the Python to `bf40c3c`: the wire refuses an
+      enum's member, and `tea.Parent` (tentative), defined from a row. It
+      cites the spec by section. Unit 001 of
+      `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`.
+- [ ] `tea.Parent`'s `holds` reads its row's state, so congruence does not
+      reach through a `Parent` (the kernel's finding; the account's
+      BY_HAND). The mend is `python-rationalize`'s and the owner's. When it
+      lands: the ports are pointed at it, the account follows (the plan's
+      second unit), and the kernel states a `Parent` and proves its
+      congruence.
 - [x] The bridge plan's unit files and schema are removed; they are in git
       at `006367e`. The kernel's docs cite them by that kind of pin.
 

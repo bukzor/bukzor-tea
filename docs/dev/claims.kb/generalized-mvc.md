@@ -408,8 +408,7 @@ claim was checked by, and when, is in its `certified` note.
   lockstep, interleaved, group, member, mailbox, schedule, route
   - COMPOSE_OPERATION!: "make composition of tea machines an operation with a
     congruence law", and "the two-asker probe before any composition operator is
-    designed". Said to `python-formalized-for-tea` on 2026-12-07. The plan is
-    `/python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
+    designed". Said to `python-formalized-for-tea` on 2026-12-07.
     - PAIR_AND_PARALLEL! <- COMPOSE_OPERATION: two machines side by side are a
       `MachinePair`, and `MachineParallel` is a row of N parts, proved equal to
       a tree of pairs. In the Python since `aabeb8b`, 2026-12-08, where the pair
