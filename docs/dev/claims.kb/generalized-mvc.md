@@ -293,19 +293,19 @@ claim was checked by, and when, is in its `certified` note.
       seems to me it can't be minimal.", and was asked on 2026-12-06 whether
       starting as an event differs from it: "I do agree, yes." The Python's
       ledger states it as STARTING_IS_AN_EVENT.
-  - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_AT_STARTED
-    VIEW_IS_LEVEL_OUTPUT: a machine's functions' signatures, each fixed by the
+  - SHAPE <- MACHINE DELIVERY NAMED_PORTS INIT_AT_STARTED
+    SUBS_ARE_A_VIEW: a machine's functions' signatures, each fixed by the
     kinds of its ports. init-fn gives the first state and nothing else
     (INIT_AT_STARTED). step-fn takes a state and one edge-input, and gives a
     state and the edge-outputs of that transition. Each level-output is a
     view-fn of the current state, the subscriptions among them. Stated as the
     account's TEA_IS, where they are `init`, `update`, `view` and `subs`.
-  - EDGE_LEVEL+ <- READINGS: an edge port carries occurrences that each matter,
+  - DELIVERY+ <- READINGS: an edge port carries occurrences that each matter,
     exactly once and in order. A level port carries a current value, where
     intermediate values may be skipped. Every input is an edge-input, a value
     that is always current included (READINGS); every output is an edge-output
     or a level-output.
-  - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit its kind well? A source
+  - DELIVERY_FIT? <- DELIVERY: does every port fit its kind well? A source
     denser than a machine can take is sampled (READINGS). Nothing has tried the
     others that fit poorly, such as pointer movement, where each event matters
     and there are too many, or a stream with backpressure. Such a port written
@@ -325,9 +325,9 @@ claim was checked by, and when, is in its `certified` note.
     turning a raw key-down into a command, and the help lines come out of
     `view`, computed from the keybinds as data. A help overlay that is one
     boolean is not convincing.
-  - VIEW_IS_LEVEL_OUTPUT <- EDGE_LEVEL: TEA's view and subscriptions are both
+  - SUBS_ARE_A_VIEW <- DELIVERY: TEA's view and subscriptions are both
     level-outputs. Subscriptions are a view whose audience is the runtime.
-  - SOURCES_NAMED! <- VIEW_IS_LEVEL_OUTPUT: `subscriptions` defines where a
+  - SOURCES_NAMED! <- SUBS_ARE_A_VIEW: `subscriptions` defines where a
     program's edge-inputs come from, and the spec states the rule. Every source
     of edge-inputs is named by an output of the program, a subscription: a
     program is given an event only while it holds a subscription that gives it,
@@ -337,7 +337,7 @@ claim was checked by, and when, is in its `certified` note.
     rule is the spec's "A program", and the account's RUN, step 3.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
-  - REQ_RESP <- PURE_STEP EDGE_LEVEL DATA_PORTS: step-fn cannot wait for an
+  - REQ_RESP <- PURE_STEP DELIVERY DATA_PORTS: step-fn cannot wait for an
     answer, so a request is an edge-output that only causes, and its result, if
     it has one, is one more edge-input, given as any other is: where a
     subscription held gives it (SOURCES_NAMED). Nothing pairs a result with its
@@ -357,7 +357,7 @@ claim was checked by, and when, is in its `certified` note.
       save it as a future improvement." The owner, to `python-rationalize` on
       2026-12-06, of a result needed within the turn that caused it. The
       Python's ledger holds it under the same label.
-  - DATA_PORTS <- CHECK_BY_REPLAY EDGE_LEVEL SPEC_FUNCTIONS: every value on a
+  - DATA_PORTS <- CHECK_BY_REPLAY DELIVERY SPEC_FUNCTIONS: every value on a
     port is first-order data, holding no function and no handle to one.
     Recording and replay need equality, hashing and serialization of every such
     value, in every language, and first-order data has all three with no
@@ -378,7 +378,7 @@ claim was checked by, and when, is in its `certified` note.
     that is an act. A sampled reading keeps what the level-input gave, the value
     in the same call as the event that needs it, and puts the sampling in a
     subscription, where its settings are the program's to state.
-  - OFFERS+ <- DATA_PORTS EDGE_LEVEL: a machine may expose a level-output port
+  - OFFERS+ <- DATA_PORTS DELIVERY: a machine may expose a level-output port
     named `offers`, listing the edge-inputs it accepts in its current state.
     step-fn stays total (PURE_STEP), and the runtime drops an edge-input that is
     not offered when it would be delivered. Generators of input sequences, for
@@ -417,14 +417,14 @@ claim was checked by, and when, is in its `certified` note.
         PAR_ASSOC.
         - ROW_RUN <- ROW_IS_TREE: the run of a row of any length is its parts'
           runs side by side. Stated as the account's PAR_RUN.
-    - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
+    - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EVENT_AS_OPTION KERNEL_CONGRUENCE:
       composition by position is the kernel's `par` between two pure functions,
-      under EDGE_AS_OPTION, so its congruence is the kernel's. Stated as the
+      under EVENT_AS_OPTION, so its congruence is the kernel's. Stated as the
       account's PAR, PAR_TERM and PAR_CONGR.
       - ROW_IS_LOCKSTEP <- PAR_IS_KERNEL_PAR LOCKSTEP CLOSURE NEST: the
         operation the Python has is this theory's lockstep operator with no
         wiring between its members. A row is the kernel's `par` over ports that
-        are absent or present at each tick (EDGE_AS_OPTION): at a message one
+        are absent or present at each tick (EVENT_AS_OPTION): at a message one
         part steps, and the rest are given nothing. Of it CLOSURE holds (a row
         is a tea machine), NEST (a row holds rows) and SUBSTITUTION, as the
         account's PAR, PAR_ASSOC and PAR_CONGR, and ROUTE is its places.
@@ -536,12 +536,12 @@ claim was checked by, and when, is in its `certified` note.
     group is built.
 - RECONCILIATION+ <- IO COMPOSE: how the runtime keeps a level-output current,
   and what that makes of restarts and resources -- ontology: reconcile
-  - RECONCILE <- EDGE_LEVEL: a level-output is a current value, so the runtime
+  - RECONCILE <- DELIVERY: a level-output is a current value, so the runtime
     realizes it by reconciliation: compare the latest level-output with what is
     currently in place, then apply the difference. Instances: VDOM diffing,
     immediate-mode redraw (the trivial reconciler), GPIO register writes,
     Kubernetes controllers.
-  - LEVEL_IDENTITY+ <- RECONCILE DATA_PORTS ROUTE SPEC_SUB_IDENTITY:
+  - RECONCILE_IDENTITY+ <- RECONCILE DATA_PORTS ROUTE SPEC_SUB_IDENTITY:
     reconciliation needs a decidable sameness on the parts of a level-output, to
     know what to leave running. A part's identity is its value together with its
     route. Both are first-order data, so structural equality decides it and the
@@ -551,19 +551,19 @@ claim was checked by, and when, is in its `certified` note.
     one. The TEA spec's open decision recommends the same answer for
     subscriptions, and leaves open whether equal values on different routes may
     share one underlying resource.
-  - OWNED_RESOURCE+ <- LEVEL_IDENTITY SPEC_RESOURCE: a resource whose lifetime
+  - OWNED_RESOURCE+ <- RECONCILE_IDENTITY SPEC_RESOURCE: a resource whose lifetime
     tracks a level-output (a GPU device behind a render pass, a socket behind a
     subscription) is owned by that level-output's reconciliation: created when
     the level-output first appears, released when it disappears. state holds a
     comparable description of the resource and never the resource itself.
-  - MEMBERSHIP+ <- OWNED_RESOURCE LEVEL_IDENTITY CLOSURE: a member that an
+  - MEMBERSHIP+ <- OWNED_RESOURCE RECONCILE_IDENTITY CLOSURE: a member that an
     interleaved group creates at run time is a resource owned by a level-output
     of the group: the set of members that should be running, each a description
     plus a route. A member starts through init-fn when its description appears
     and stops when it disappears, and a restart re-derives the set. Work that
     runs once and reports back is no member: it is an edge-output whose result
     is one more edge-input (REQ_RESP).
-  - RESTART_SPLIT <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
+  - RESTART_SPLIT <- DELIVERY RECONCILE: edge versus level is a difference in
     meaning, not an optimization. An edge-output happens exactly once and a
     level-output is a current value, so after a restart the runtime re-derives
     and re-applies level-outputs and never replays edge-outputs. BEAM, though
@@ -573,7 +573,7 @@ claim was checked by, and when, is in its `certified` note.
     same reason.
 - MAPPINGS <- IO COMPOSE: the three port kinds, readings, and the two
   compositions applied to each intended domain
-  - DOMAIN_MODELING?+ <- EDGE_LEVEL READINGS LOCKSTEP INTERLEAVED: the modeling
+  - DOMAIN_MODELING?+ <- DELIVERY READINGS LOCKSTEP INTERLEAVED: the modeling
     choices that the mappings below make, each tentative until a machine in its
     domain is built:
     - A fixed-timestep simulation tick is an edge-input, since each tick
@@ -589,16 +589,16 @@ claim was checked by, and when, is in its `certified` note.
       taken at each frame and kept in state.
     - Lockstep fits games, embedded systems and shaders. Interleaved fits UI and
       networking.
-  - MAP_UI <- EDGE_LEVEL READINGS: edge-inputs: clicks, keys, HTTP results.
+  - MAP_UI <- DELIVERY READINGS: edge-inputs: clicks, keys, HTTP results.
     Readings: viewport size, current time. Edge-outputs: HTTP requests,
     navigation. Level-outputs: DOM, timer subscriptions.
-  - MAP_GAME <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: key presses, packets,
+  - MAP_GAME <- DELIVERY DOMAIN_MODELING: edge-inputs: key presses, packets,
     ticks, frames. Readings: gamepad axes, dt, the render time. Edge-outputs:
     one-shot sounds, network sends, saves. Level-outputs: draw list or scene
     graph and audio mix, interpolated at α (the fraction of the way between
     ticks, kept in state from the render time). 3D programming takes the same
     mapping.
-  - MAP_SHADER <- EDGE_LEVEL SHAPE DOMAIN_MODELING: a shader is a machine
+  - MAP_SHADER <- DELIVERY SHAPE DOMAIN_MODELING: a shader is a machine
     stepped once per frame. A fragment shader is a pure view-fn over a state
     that holds its uniforms, and its varyings name the element of the view being
     computed; a compute-shader ping-pong is a step-fn at each frame.
@@ -606,28 +606,28 @@ claim was checked by, and when, is in its `certified` note.
     frames and nothing within one, so no ordering constraint reaches its
     elements. The parallelism itself comes from a level-output computed
     independently per element.
-  - MAP_EMBEDDED <- EDGE_LEVEL READINGS: edge-inputs: interrupts, UART receive.
+  - MAP_EMBEDDED <- DELIVERY READINGS: edge-inputs: interrupts, UART receive.
     Readings: GPIO pins and ADC values, taken at the events that need them, as
     an oscilloscope samples at its trigger. Edge-outputs: UART transmit, flash
     writes. Level-outputs: pin levels, PWM duty cycle.
-  - MAP_CLI <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: argv (one occurrence),
+  - MAP_CLI <- DELIVERY DOMAIN_MODELING: edge-inputs: argv (one occurrence),
     stdin lines, signals. Readings: environment variables, tty size.
     Edge-outputs: stdout lines, file writes, exit code. Level-outputs: TUI
     screen, progress bar. Plain stdout is an edge-output; a TUI screen is a
     level-output.
-  - MAP_BEAM <- EDGE_LEVEL MEMBERSHIP DOMAIN_MODELING: edge-inputs: messages,
+  - MAP_BEAM <- DELIVERY MEMBERSHIP DOMAIN_MODELING: edge-inputs: messages,
     timeouts, DOWN notices. Readings: ETS and persistent_term, which BEAM reads
     inline inside callbacks, so a trace of messages cannot replay them; here
     each is an event, which a trace records. Edge-outputs: sends, and the spawn
     of a one-shot task. Level-outputs: timer and pubsub interest, and a
     supervisor's child specs.
 - TEA_RELATION <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
-  - TEA_VOCAB <- SHAPE VIEW_IS_LEVEL_OUTPUT: TEA's terms, in this design's. The
+  - TEA_VOCAB <- SHAPE SUBS_ARE_A_VIEW: TEA's terms, in this design's. The
     update function is step-fn, Model is state, Msg is edge-input, Cmd is
     edge-output, and view and subscriptions are level-outputs.
   - TEA_INPUTS?+: every value a TEA program reads arrives as a message, from a
     subscription or a task: window size and current time among them.
-  - TEA_SUBSUMED <- SHAPE VIEW_IS_LEVEL_OUTPUT TEA_INPUTS READINGS: TEA is the
+  - TEA_SUBSUMED <- SHAPE SUBS_ARE_A_VIEW TEA_INPUTS READINGS: TEA is the
     one-machine special case of this design: a machine whose inputs are
     messages, as every machine's are here, and whose view and subscriptions are
     level-outputs.
@@ -662,7 +662,7 @@ claim was checked by, and when, is in its `certified` note.
     - SERIAL <- PURE_STEP: step-fn runs serially per machine, never concurrently
       with itself, since each call needs the state that the call before it
       returned
-    - NESTED_REPLY <- SERIAL EDGE_LEVEL NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: an
+    - NESTED_REPLY <- SERIAL DELIVERY NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: an
       edge-input that arrives while a step-fn call is running (a nested-reply,
       from a module that gives before it returns) is queued and delivered after
       the call returns, in arrival order, behind all that is queued. It is never
@@ -674,7 +674,7 @@ claim was checked by, and when, is in its `certified` note.
       Python it is the account's PUMP ("a drain within a drain does nothing, so
       a result waits behind all queued"), tested by
       `pump_test::it_queues_a_result_behind_earlier_events`.
-    - EDGE_OUTPUT_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs are performed in
+    - CAUSE_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs are performed in
       the order emitted, none twice, and after the level-outputs of the same
       call are reconciled, so that a result finds its subscription held. Nothing
       promises an edge-output a result (REQ_RESP). A runtime restart can leave
@@ -705,10 +705,10 @@ claim was checked by, and when, is in its `certified` note.
         account's U_FAILED). Whether to restart is the supervisor's separate
         decision, and a restart goes through init-fn (RESTART_SPLIT). Across a
         failure an edge-input is delivered at most once, the one place
-        EDGE_LEVEL's exactly-once yields, as a BEAM process's mailbox dies with
+        DELIVERY's exactly-once yields, as a BEAM process's mailbox dies with
         it. An effect that fails expectedly, such as a rejected request, is an
         edge-input that its performer gives.
-    - LATE_REPLY+ <- EDGE_OUTPUT_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
+    - LATE_REPLY+ <- CAUSE_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
       drops a result that has no live recipient: one that no subscription held
       at its turn gives, which covers a result that outlives its machine's
       interest in it, and any result to a machine that has failed. Every loop
@@ -724,12 +724,12 @@ claim was checked by, and when, is in its `certified` note.
       machine learns that no result will come is settled by REQ_RESP: nothing
       promises one, so a machine that must know holds a timeout of its own,
       which needs nothing new.
-    - CONVERGE <- EDGE_LEVEL SHAPE RECONCILE LEVEL_IDENTITY READINGS:
+    - CONVERGE <- DELIVERY SHAPE RECONCILE RECONCILE_IDENTITY READINGS:
       level-outputs converge to view-fn applied to the current state, and
       intermediate values may be skipped. A level-output changes only with
       state, so one that moves with time, as time-interpolated rendering does,
       holds the time in state, a reading taken at each frame. Convergence is
-      judged by LEVEL_IDENTITY.
+      judged by RECONCILE_IDENTITY.
     - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
     - RULE_HOMES?+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump,
@@ -738,7 +738,7 @@ claim was checked by, and when, is in its `certified` note.
       exact replay and a proof can cover every machine it wraps:
       - The run of a program wraps it and the machines of its subscriptions (the
         account's RUN). It keeps LATE_REPLY's drop and, with the machine that
-        makes what a pump performs, the order of EDGE_OUTPUT_ORDER, of every
+        makes what a pump performs, the order of CAUSE_ORDER, of every
         program by its definition, which the kernel states (TEA_PROGRAM); and a
         trace of a run checks a binding's by replay (the account's
         TRACE_IS_RUN).
@@ -780,7 +780,7 @@ claim was checked by, and when, is in its `certified` note.
       exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
-      SERIAL, NESTED_REPLY, EDGE_OUTPUT_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE
+      SERIAL, NESTED_REPLY, CAUSE_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE
       and NO_REPLAY. Unmet for a pump and a host, of which no trace records
       anything (the account's WITNESS)
     - FLOAT_REPLAY <- MACHINE_CONF: floating point that differs across platforms
@@ -850,7 +850,7 @@ claim was checked by, and when, is in its `certified` note.
     includes the register, so a cycle without delay cannot be written. A
     lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
     delayed one tick" hold by construction.
-  - EDGE_AS_OPTION <- LOCKSTEP EDGE_LEVEL KERNEL_TYPES KERNEL_ABSENT: in
+  - EVENT_AS_OPTION <- LOCKSTEP DELIVERY KERNEL_TYPES KERNEL_ABSENT: in
     lockstep every port has a value on every tick, so an edge port, every input
     among them, is a sum type, absent or present on each tick, and a
     level-output is a plain value. Machines are then terms over sums and
@@ -884,10 +884,10 @@ claim was checked by, and when, is in its `certified` note.
     congruences are proved on the record. A machine is then checked once and
     holds in every lockstep context. Nothing here shows the same for interleaved
     composition (INTERLEAVED_AS_SCHEDULED).
-  - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EDGE_AS_OPTION CLOSURE SCHEDULE:
+  - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EVENT_AS_OPTION CLOSURE SCHEDULE:
     can an interleaved group over finite types be written as a kernel-term?
     CLOSURE and SCHEDULE make it a machine over host types. The kernel sketch:
-    members sit in a lockstep `par`, each edge port is a sum (EDGE_AS_OPTION),
+    members sit in a lockstep `par`, each edge port is a sum (EVENT_AS_OPTION),
     and the schedule input chooses which member sees its edge-input on a tick
     and which sees an absence. An answer would be a two-member group written
     this way, with the commutation law of two independent members proved. That
@@ -931,7 +931,7 @@ claim was checked by, and when, is in its `certified` note.
     `3cab9bb`, and `pnpm test` in `typescript/`: run by their sessions and
     reviewed by the coordinator on 2026-12-08, the bridge plan's units 023 and
     024; not rerun by the pass that wrote this)
-  - FINITE_CODEGEN? <- EDGE_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
+  - FINITE_CODEGEN? <- EVENT_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
     kernel-term compile mechanically to C_BINDING's shape? The normal form is
     one register around one pure function over finite types, so state is an
     enumeration, step-fn a case analysis, and edge-outputs are bounded by
@@ -939,13 +939,13 @@ claim was checked by, and when, is in its `certified` note.
     C machine that passes the same trace-suite as a hand-written Python one, and
     reports its size, because normalizing multiplies state spaces.
   - RULES_AS_TRACE_PREDICATES? <- RUNTIME_RULES REPLAY_TRACE KERNEL_EXEC: can
-    the runtime rules (SERIAL, NESTED_REPLY, EDGE_OUTPUT_ORDER, NO_REPLAY) be
+    the runtime rules (SERIAL, NESTED_REPLY, CAUSE_ORDER, NO_REPLAY) be
     stated as predicates over replay-traces, in Lean or in a small checker, so
     that the spec's runtime half has a formal checker as well? The rules concern
     a runtime's behavior around machines, which the kernel does not model; a
     trace is a plain list of records, so the predicates are definable. An answer
     would be a record of what a pump performs, which no trace holds today (the
-    account's WITNESS), with SERIAL and EDGE_OUTPUT_ORDER written as predicates
+    account's WITNESS), with SERIAL and CAUSE_ORDER written as predicates
     over it and one runtime's checked against them.
   - TEA_BASIS <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
     FINITE_GAP BASIS_SEMANTIC_LAYER: the formal basis of a design satisfying
@@ -995,7 +995,7 @@ claim was checked by, and when, is in its `certified` note.
       statement over unbounded types, which this basis can state and the kernel
       as it stands cannot. The kernel's proofs stay intact. Building the bridge
       would test it.
-  - BASIS_FIT?+ <- PURE_STEP EDGE_LEVEL NO_REPLAY SCHEDULE TLA_MAP
+  - BASIS_FIT?+ <- PURE_STEP DELIVERY NO_REPLAY SCHEDULE TLA_MAP
     BASIS_SEMANTIC_LAYER: the Mealy record is the basis because it is the
     smallest core that executes, and the neighboring formalisms are layers over
     it. Expressive power does not choose among them, since each encodes the
@@ -1115,7 +1115,7 @@ claim was checked by, and when, is in its `certified` note.
     not worked now. They are V0_PLAN's unbuilt groups and C pump,
     INTERLEAVED_AS_SCHEDULED, FINITE_GAP, TIMING_RELATIONS, LIVENESS,
     RULES_AS_TRACE_PREDICATES, TS_EVIDENCE, DOMAIN_MODELING, CANCEL_FATE,
-    EDGE_LEVEL_FIT, OVERFIT and SLICE_COVERAGE.
+    DELIVERY_FIT, OVERFIT and SLICE_COVERAGE.
   - OVERFIT? <- ACCEPTANCE V0_BUILT: is the design fitted to its own examples?
     The spec, the canvas, the asker and their traces were written together, and
     Elm's counter and HTTP example, which existed first, is a UI as they are
