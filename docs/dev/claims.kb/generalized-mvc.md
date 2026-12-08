@@ -499,14 +499,14 @@ claim was checked by, and when, is in its `certified` note.
         and proved as the account's THINNING. That a host which reads before
         every event thereby gives what the streams of every event would is the
         account's HOLD_SOUND: by hand, and owed of the Lean.
-  - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. Edge-outputs
-    are wired to other members' edge-inputs by address, and supervision is the
-    runtime's policy when step-fn fails. The group's state holds its members'
-    states and one mailbox per member. Its edge-inputs are its members'
-    edge-inputs tagged by route, and its level-output is its members'
-    level-outputs keyed by route. An edge-output that a member addresses to
-    another member is appended to that member's mailbox; any other leaves the
-    group tagged with its route.
+  - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. What one
+    member causes is wired to another member, as a message to it, by address,
+    and supervision is the runtime's policy when step-fn fails. The group's
+    state holds its members' states and one mailbox per member. Its messages are
+    its members' messages tagged by route, and its views are its members' views
+    keyed by route. A cause that a member addresses to another member is
+    appended to that member's mailbox; any other leaves the group tagged with
+    its route.
   - LOCKSTEP+: a group of machines advances together on a shared tick. Wiring
     one member's output to another's input takes effect within the same tick,
     along a graph with no cycles; any cycle passes through state and is delayed
@@ -518,9 +518,9 @@ claim was checked by, and when, is in its `certified` note.
     member's once per tick. An interleaved group is one because INTERLEAVED
     gives it a state and ports, and SCHEDULE makes its step-fn a function.
   - SCHEDULE+ <- INTERLEAVED PURE_STEP CHECK_BY_REPLAY: which member next takes
-    the head of its mailbox is an edge-input to the group, supplied from
-    outside. The group's step-fn is then deterministic, a replay-trace records
-    the schedule, and TRACE_EQUIV, which quantifies over every input sequence,
+    the head of its mailbox is a message to the group, supplied from outside.
+    The group's step-fn is then deterministic, a replay-trace records the
+    schedule, and TRACE_EQUIV, which quantifies over every input sequence,
     covers every schedule, as IOA's interleaving semantics does. Declined
     alternative: a fixed delivery policy inside the group, which hides every
     other schedule from checking. Such a policy is a small machine upstream that
@@ -532,27 +532,28 @@ claim was checked by, and when, is in its `certified` note.
     messages
   - ROUTE <- WIRING DATA_PORTS REQ_RESP: a result has to reach the part that
     caused it at any depth of nesting, and no function crosses a port. So wiring
-    attaches a route, a first-order path, to each edge-output a child emits, and
-    what follows that edge-output is given under the same route. In a row the
-    route is the part's index: a cause placed at an index is performed as the
-    cause inside it, and what follows is given at that index, at any depth (the
-    account's OUTPUT_PLACED). A route tells parts apart and no more: two results
-    of one part reach it alike (REQ_RESP).
+    attaches a route, a first-order path, to each cause of a child, and what
+    follows that cause is given under the same route. In a row the route is the
+    part's index: a cause placed at an index is performed as the cause inside
+    it, and what follows is given at that index, at any depth (the account's
+    OUTPUT_PLACED). A route tells parts apart and no more: two results of one
+    part reach it alike (REQ_RESP).
   - CYCLE_CHECK+ <- LOCKSTEP: Lustre detects cycles in lockstep wiring at
     compile time. Where the wiring language has a single feedback form that
     includes the delay, a cycle without delay cannot be written, and no check is
     needed. Elsewhere, in Python and TS, a binding checks for cycles when the
     group is built.
-- RECONCILIATION+ <- IO COMPOSE: how the runtime keeps a level-output current,
-  and what that makes of restarts and resources -- ontology: reconcile
-  - RECONCILE <- DELIVERY: a level-output is a current value, so the runtime
-    realizes it by reconciliation: compare the latest level-output with what is
-    currently in place, then apply the difference. Instances: VDOM diffing,
-    immediate-mode redraw (the trivial reconciler), GPIO register writes,
-    Kubernetes controllers.
+- RECONCILIATION+ <- IO COMPOSE: how the runtime keeps a view current, and what
+  that makes of restarts and resources -- ontology: reconcile
+  - RECONCILE <- DELIVERY: a view is a current value, so the runtime realizes it
+    by reconciliation: compare the latest view with what is currently in place,
+    then apply the difference. Instances: VDOM diffing, immediate-mode redraw
+    (the trivial reconciler), GPIO register writes, Kubernetes controllers. The
+    Python's is the account's CHANGES: a pump holds and shows what differs from
+    the last.
   - RECONCILE_IDENTITY+ <- RECONCILE DATA_PORTS ROUTE SPEC_SUB_IDENTITY:
-    reconciliation needs a decidable sameness on the parts of a level-output, to
-    know what to leave running. A part's identity is its value together with its
+    reconciliation needs a decidable sameness on the parts of a view, to know
+    what to leave running. A part's identity is its value together with its
     route. Both are first-order data, so structural equality decides it and the
     author supplies no key. Equal values on different routes are distinct parts,
     and a list item carries its id in its route. Declined alternative:
@@ -561,86 +562,83 @@ claim was checked by, and when, is in its `certified` note.
     subscriptions, and leaves open whether equal values on different routes may
     share one underlying resource.
   - OWNED_RESOURCE+ <- RECONCILE_IDENTITY SPEC_RESOURCE: a resource whose
-    lifetime tracks a level-output (a GPU device behind a render pass, a socket
-    behind a subscription) is owned by that level-output's reconciliation:
-    created when the level-output first appears, released when it disappears.
-    state holds a comparable description of the resource and never the resource
+    lifetime tracks a part of a view (a GPU device behind a render pass, a
+    socket behind a subscription) is owned by that view's reconciliation:
+    created when the part first appears, released when it disappears. state
+    holds a comparable description of the resource and never the resource
     itself.
   - MEMBERSHIP+ <- OWNED_RESOURCE RECONCILE_IDENTITY CLOSURE: a member that an
-    interleaved group creates at run time is a resource owned by a level-output
-    of the group: the set of members that should be running, each a description
-    plus a route. A member starts through init-fn when its description appears
-    and stops when it disappears, and a restart re-derives the set. Work that
-    runs once and reports back is no member: it is an edge-output whose result
-    is one more edge-input (REQ_RESP).
-  - RESTART_SPLIT <- DELIVERY RECONCILE: edge versus level is a difference in
-    meaning, not an optimization. An edge-output happens exactly once and a
-    level-output is a current value, so after a restart the runtime re-derives
-    and re-applies level-outputs and never replays edge-outputs. BEAM, though
-    built on edges alone, already makes this split implicitly: a restarted
+    interleaved group creates at run time is a resource owned by a view of the
+    group: the set of members that should be running, each a description plus a
+    route. A member starts through init-fn when its description appears and
+    stops when it disappears, and a restart re-derives the set. Work that runs
+    once and reports back is no member: it is a cause, whose result is one more
+    event (REQ_RESP).
+  - RESTART_SPLIT <- DELIVERY RECONCILE: DELIVERY's two ways differ in meaning,
+    and neither is an optimization of the other. A cause happens exactly once
+    and a view is a current value, so after a restart the runtime derives each
+    view again and applies it, and performs no cause again. BEAM, where
+    everything is a message, already makes this split implicitly: a restarted
     process's init/1 re-creates its monitors, timers and registrations, and no
     message is resent. Kubernetes chose level-triggered reconciliation for the
     same reason.
-- MAPPINGS <- IO COMPOSE: the three port kinds, readings, and the two
-  compositions applied to each intended domain
+- MAPPINGS <- IO COMPOSE: each intended domain as a machine: the events it is
+  given, its readings, its causes and its views, and which of the two
+  compositions fits it
   - DOMAIN_MODELING?+ <- DELIVERY READINGS LOCKSTEP INTERLEAVED: the modeling
     choices that the mappings below make, each tentative until a machine in its
     domain is built:
-    - A fixed-timestep simulation tick is an edge-input, since each tick
-      matters, in order. dt is a reading taken at each tick, and the render time
-      one taken at each frame, so rendering between ticks is a step at each
-      frame.
+    - A fixed-timestep simulation's tick is an event, since each tick matters,
+      in order. dt is a reading taken at each tick, and the render time one
+      taken at each frame, so rendering between ticks is a step at each frame.
     - 3D programming maps as games do.
-    - A CLI's argv is one occurrence of an edge-input. Its environment variables
-      and tty size are readings.
+    - A CLI's argv is one event. Its environment variables and tty size are
+      readings.
     - A BEAM process's reads of ETS and persistent_term are readings, taken at
       the message that needs them.
-    - A shader's frame is its one edge-input, and its uniforms are readings
-      taken at each frame and kept in state.
+    - A shader's frame is the one event it is given, and its uniforms are
+      readings taken at each frame and kept in state.
     - Lockstep fits games, embedded systems and shaders. Interleaved fits UI and
       networking.
-  - MAP_UI <- DELIVERY READINGS: edge-inputs: clicks, keys, HTTP results.
-    Readings: viewport size, current time. Edge-outputs: HTTP requests,
-    navigation. Level-outputs: DOM, timer subscriptions.
-  - MAP_GAME <- DELIVERY DOMAIN_MODELING: edge-inputs: key presses, packets,
-    ticks, frames. Readings: gamepad axes, dt, the render time. Edge-outputs:
-    one-shot sounds, network sends, saves. Level-outputs: draw list or scene
-    graph and audio mix, interpolated at α (the fraction of the way between
-    ticks, kept in state from the render time). 3D programming takes the same
-    mapping.
+  - MAP_UI <- DELIVERY READINGS: events: clicks, keys, HTTP results. Readings:
+    viewport size, current time. Causes: HTTP requests, navigation. Views: the
+    DOM, timer subscriptions.
+  - MAP_GAME <- DELIVERY DOMAIN_MODELING: events: key presses, packets, ticks,
+    frames. Readings: gamepad axes, dt, the render time. Causes: one-shot
+    sounds, network sends, saves. Views: draw list or scene graph and audio mix,
+    interpolated at α (the fraction of the way between ticks, kept in state from
+    the render time). 3D programming takes the same mapping.
   - MAP_SHADER <- DELIVERY SHAPE DOMAIN_MODELING: a shader is a machine stepped
     once per frame. A fragment shader is a pure view-fn over a state that holds
     its uniforms, and its varyings name the element of the view being computed;
     a compute-shader ping-pong is a step-fn at each frame.
-  - SHADER_PARALLEL <- MAP_SHADER: a shader's one edge-input, the frame, orders
-    frames and nothing within one, so no ordering constraint reaches its
-    elements. The parallelism itself comes from a level-output computed
-    independently per element.
-  - MAP_EMBEDDED <- DELIVERY READINGS: edge-inputs: interrupts, UART receive.
+  - SHADER_PARALLEL <- MAP_SHADER: the one event a shader is given, the frame,
+    orders frames and nothing within one, so no ordering constraint reaches its
+    elements. The parallelism itself comes from a view computed independently
+    per element.
+  - MAP_EMBEDDED <- DELIVERY READINGS: events: interrupts, UART receive.
     Readings: GPIO pins and ADC values, taken at the events that need them, as
-    an oscilloscope samples at its trigger. Edge-outputs: UART transmit, flash
-    writes. Level-outputs: pin levels, PWM duty cycle.
-  - MAP_CLI <- DELIVERY DOMAIN_MODELING: edge-inputs: argv (one occurrence),
-    stdin lines, signals. Readings: environment variables, tty size.
-    Edge-outputs: stdout lines, file writes, exit code. Level-outputs: TUI
-    screen, progress bar. Plain stdout is an edge-output; a TUI screen is a
-    level-output.
-  - MAP_BEAM <- DELIVERY MEMBERSHIP DOMAIN_MODELING: edge-inputs: messages,
-    timeouts, DOWN notices. Readings: ETS and persistent_term, which BEAM reads
-    inline inside callbacks, so a trace of messages cannot replay them; here
-    each is an event, which a trace records. Edge-outputs: sends, and the spawn
-    of a one-shot task. Level-outputs: timer and pubsub interest, and a
-    supervisor's child specs.
+    an oscilloscope samples at its trigger. Causes: UART transmit, flash writes.
+    Views: what each output pin is driven to, PWM duty cycle.
+  - MAP_CLI <- DELIVERY DOMAIN_MODELING: events: argv (once), stdin lines,
+    signals. Readings: environment variables, tty size. Causes: stdout lines,
+    file writes, exit code. Views: TUI screen, progress bar. Plain stdout is
+    caused, a line at a time; a TUI screen is a view.
+  - MAP_BEAM <- DELIVERY MEMBERSHIP DOMAIN_MODELING: events: messages, timeouts,
+    DOWN notices. Readings: ETS and persistent_term, which BEAM reads inline
+    inside callbacks, so a trace of messages cannot replay them; here each is an
+    event, which a trace records. Causes: sends, and the spawn of a one-shot
+    task. Views: timer and pubsub interest, and a supervisor's child specs.
 - TEA_RELATION <- IO COMPOSE MAPPINGS: where this design and Elm's TEA meet
   - TEA_VOCAB <- SHAPE SUBS_ARE_A_VIEW: TEA's terms, in this design's. The
-    update function is step-fn, Model is state, Msg is edge-input, Cmd is
-    edge-output, and view and subscriptions are level-outputs.
+    update function is step-fn, Model is state, a Msg is a message, a Cmd is a
+    cause, and view and subscriptions are each a view-fn.
   - TEA_INPUTS?+: every value a TEA program reads arrives as a message, from a
     subscription or a task: window size and current time among them.
   - TEA_SUBSUMED <- SHAPE SUBS_ARE_A_VIEW TEA_INPUTS READINGS: TEA is the
     one-machine special case of this design: a machine whose inputs are
-    messages, as every machine's are here, and whose view and subscriptions are
-    level-outputs.
+    messages, as every machine's are here, and whose views are two, view and
+    subscriptions.
   - TEA_TREE <- TEA_SUBSUMED WIRING SPEC_SERIAL: TEA's nested update, with its
     map and batch over commands and subscriptions, is composition inside one
     machine: the parent's step-fn calls the child's, and there is one queue. It
