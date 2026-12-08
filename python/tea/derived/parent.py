@@ -1,6 +1,6 @@
-"""A parent of a row: a tea machine made of a row of parts and three functions
-of its author's, written with the core's public interface alone. It adds no
-law: it is defined from its row.
+"""A parent of a row: a tea machine made of a row of parts, subscriptions of its
+own and two functions of its author's, written with the core's public interface
+alone. It adds no law: it is defined from its row.
 """
 
 from collections.abc import Callable, Sequence
