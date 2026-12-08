@@ -14,7 +14,6 @@ language, can hold a layer to the policy. The findings and their probes are
     * DEPS <- DIST: a layer's declared dependencies are its edges; only direct ones count, so access through a declared layer to what it declares is not implied
     * TEST_DEPS <- DIST TEST_LAYER: a layer's test layer is a dependency group of its distribution: its edges are that group's entries, not the distribution's dependencies
     * REIFY_PY <- REIFY TYPING_CAN: what bears on REIFY in Python: a dependency group declares a test or test-support layer, and a distribution of its own reifies it fully. A stub or an execution environment covers a directory, so a test that sits beside what it tests is declared apart but can't be checked apart; in a directory of its own it can
-    * EDGE_SUBMODULE <- EDGE_PLACE DIST: an edge's place is a submodule named for the lower layer, so `ls` shows the wiring
     * NEST_LOWER+ <- DIST NESTING: a nested layer is a distribution under its parent's namespace, and a lint holds that only the parent depends on it, since distributions don't nest
   * STDLIB! <- PLATFORM: tentatively, effectful standard-library parts are layers named `stdlib.*`, which conforming layers must use
     * POOL! <- TOGETHER: one distribution holding every adapter is rejected: amending one module's details would pass through it
@@ -22,7 +21,7 @@ language, can hold a layer to the policy. The findings and their probes are
     * SINGLETON <- PAIR: a standard-library module with no requests has no `bkz.world` side
     * PURE_EACH+ <- POOL: each pure standard-library module is its own distribution; the prelude holds only what every layer wants (`typing`, `dataclasses`, `enum`, `collections.abc`)
     * NO_STDLIB <- ONLY_LAYERS STDLIB: no layer imports a standard-library module directly
-    * WRAPPER+ <- STDLIB POOL: `bkz.strict.stdlib.X` is a strict layer with one exception: it may import the standard-library module X. Anything else it gets from the other wrappers, as declared dependencies
+    * WRAPPER+ <- STRICTIFY STDLIB POOL: `bkz.strict.stdlib.X` is the strict layer that holds the standard-library module X: strict, with the one exception that it may import X. Anything else it gets from the other wrappers, as declared dependencies. So for the standard library it takes STRICTIFY_ONE as a rule, which keeps the gate's size linear
       * UNWRAPPED!: the modules that can't be wrapped by going through others stay unrestricted at version zero, and are to be driven to zero over time
   * NAME_SAYS <- NAMESPACE BUILD_FAILS: a module's dotted name says whether it is strict, which is what the runtime package keys on
   * RUNTIME_CAN: a package can make each violation fail at run time for modules in the namespace only: an undeclared layer, a standard-library or third-party import, an effectful builtin -- certified([`python-strict.d/check.sh`][strict-check], Python 3.13.14)

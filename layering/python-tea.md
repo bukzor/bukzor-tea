@@ -61,7 +61,7 @@ Its five Open Questions, each against the policy as it stands:
 
 | What it found | The policy now |
 | --- | --- |
-| An edge's submodule and a nested layer of one name collide: `tea/core.py` beside `tea/core/`. | Open. Two of the agent's choices meet: an edge's place is a submodule named for the lower layer (EDGE_SUBMODULE), and a nested layer sits under its parent (NEST_LOWER). |
+| An edge's submodule and a nested layer of one name collide: `tea/core.py` beside `tea/core/`. | Nothing collides: no layer keeps a module per edge (STRICTIFY). Between strict layers the declaration is the edge, so the five edge files go. |
 | A test-only edge is unexpressed. | A layer's tests are a layer of their own (TEST_LAYER), so the edge is that layer's. |
 | One layer, two audiences (programs; hosts and tests), one facade by rule. | Partly. A public interface that spans layers is a layer of its own (SPAN), which `tea.py` is. The two audiences look like the two namespaces: a program is written against the strict side, and a host is the world side (NAMESPACE). Unprobed. |
 | `Each`, `Sampled`, `Placing` and `Performer` tell events apart by `isinstance` on `object`, the policy's breach (GRADES), by the owner's design of subscriptions. | A difference between the policy and the Python's design, recorded and not settled. The probe is to show what changing it would cost. |

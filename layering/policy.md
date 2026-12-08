@@ -47,8 +47,11 @@ lowering][python]. The policy is worked against [the case studies][cases].
     * TEST_EDGE <- TEST_LAYER READS_TRUE: an edge that only a layer's tests use is the test layer's, declared apart from the layer's own (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
     * ONLY_LAYERS <- PRELUDE: a layer names only layers
-  * EDGE_PLACE+: each edge has exactly one place in the upper layer, which alone names the lower layer and says what the lower layer's values mean here (from the owner's image, "a gesture at")
-    * HIDING? <- FRICTION: how much that place hides of the lower layer's types, and where an alias is wanted; held open by the owner, to be decided on evidence
+  * STRICTIFY!: a non-strict system SHOULD get a single-purpose strict layer to hold it: the one place that names it and says what its values mean in strict terms. Between strict layers the declaration is the edge, and no layer keeps a module per edge
+    * STRICTIFY_MUST?: whether that SHOULD is a MUST
+      * STRICTIFY_ONLY?: is a layer that both strictifies a non-strict system and adds to or changes its semantics unwise; unwise enough to ban?
+      * STRICTIFY_ONE?: is a layer that strictifies more than one thing unwise; unwise enough to ban?
+  * HIDING? <- FRICTION: how much a layer hides of a lower layer's types, and where an alias is wanted; held open by the owner, to be decided on evidence
     * INTERPRET?+ <- HIDING: it hides a lower type exactly where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes through). [Kids' finance][finance] supports it; a lowering with a change event would test it
     * ALIAS?+ <- HIDING: an alias only where one type holds several roles on one side (a price, a payment and change are all amounts at the store). It serves a reader and a checker sees through it, so the scorer of what a reader must resolve is its evidence
     * HIDING_SPLIT+ <- HIDING NEUTRAL: whether a boundary is a role is apart from any language, and so is the benefit, since the failures are the domain's; the cost of a distinct type is per host, so one role may lower to a distinct type in one host and an alias in another
