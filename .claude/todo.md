@@ -43,13 +43,15 @@ list says what is owed; the detail is at each site it points to.
     - [~] The Lean, by the kernel session, as a plan of its own in three
           stages (unit 023). `lake test` fails since the traces changed.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
-          since the traces changed.
+          since the traces changed. The page's README then says, for the
+          owner, what bringing it into `my-own-shadertoy` would take, and
+          how its host decides `preventDefault` and editable targets.
 - [x] Build counter-plus-HTTP, with the size comparison against Elm's
       (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
       `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
       TypeScript's is owed with its port.
 - [ ] The owner's verdict on the canvas, as the Python and the spec now have
-      it: `docs/dev/unruled.kb/01-read-the-spec.md`.
+      it: `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
 
 ## Later
 
@@ -58,12 +60,6 @@ Please read and consider slotting them.
 
 - [ ] What stands between the built slice and a generalized MVC: the open
       claims the ledger's GAPS_LATER lists.
-- [ ] A candidate second report to pyright, unconfirmed: it infers a frozen
-      dataclass's type parameters invariant from Python 3.13 on, counting
-      `__replace__`, which costs the Python two `# noqa: UP046`. Named in
-      `python/.claude/todo.kb/2026-12-07-001-Report-the-pyright-inference-gap-upstream.md`
-      (Progress), whose first report is filed. Confirm it first; filing
-      upstream needs the owner's word.
 - [ ] What the remaining domains need built, thirty items sorted by how far
       each reaches into the core:
       <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>
