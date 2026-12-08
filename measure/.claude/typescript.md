@@ -24,6 +24,9 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 > trivially (0 errors both ways): "you need to start making synthetic test
 > cases, stored in a test/examples/ directory, that can be used for regression
 > testing, and more efficient/useful for comparisons".
+> Then: "use popperian scientific method to generate test/examples -- try
+> your best to falsify the claims / in effect stressing the edges, corners of
+> the design".
 
 **Done when:**
 
