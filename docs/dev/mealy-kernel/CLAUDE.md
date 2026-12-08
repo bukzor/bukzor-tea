@@ -162,6 +162,11 @@ here: `docs/principles.md`.
     simplest form, on the record, and split a dense one into lemmas that each
     say one thing, even at the cost of lines. ([!DRAFT] 2026-12-08,
     `python-rationalize`, vetoable; `docs/principles.md`.)
+12. **A premise is a hypothesis.** What a theorem needs is a named hypothesis or
+    a structure's field, never a comment. In `Tea/`, each hypothesis names the
+    check in the Python that discharges it; one the Python does not check is a
+    finding for the Python's session. ([!DRAFT] 2026-12-08,
+    `python-rationalize`, vetoable; `docs/principles.md`.)
 
 ## Next steps, in order
 

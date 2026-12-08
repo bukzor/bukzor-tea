@@ -67,10 +67,28 @@ where that is more lines. The owner said the same of this formalization:
 
 Working rule 11.
 
+## A premise is a hypothesis
+
+In the Python a bound is carried by a type where a type can carry it, and
+asserted where none can ([types][types], [totality][total]); a few rules are
+only stated, and nothing checks them ([premises][premises]). In Lean every one
+of those is the same thing: a named hypothesis of the theorem that needs it, or
+a field of the structure. So the Lean is where the Python's premises are
+counted:
+
+- A theorem about the Python's behaviour takes as hypotheses exactly what the
+  Python asserts or assumes on that path, each named for the Python's check.
+- A hypothesis the Python neither checks nor states is a finding for the
+  Python's session.
+- A premise never lives in a comment or a docstring alone.
+
+Working rule 12.
+
 <!-- links -->
 
 ../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
 ../../../../python/docs/dev/claims.kb/design/goals/lines-read-into-english.md
+../../../../python/docs/dev/claims.kb/design/goals/simpler-not-smaller.md
 ../../../../python/docs/dev/claims.kb/design/method/contending-forms-are-built-and-compared.md
 ../../../../python/docs/dev/claims.kb/design/owner-goals/python-reference.md
 ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
@@ -82,5 +100,9 @@ Working rule 11.
 ../../../../python/docs/dev/claims.kb/design/principles/what-churns-is-deferred.md
 [cares]: ../../../../python/docs/dev/claims.kb/design/owner-goals/cares.md
 [class]: [defer]: [equal]: [grouped]: [kinds]: [layers]: [level]: [prior]:
-[probe]: [pyref]: [reads]: [simpler]:
-../../../../python/docs/dev/claims.kb/design/goals/simpler-not-smaller.md
+[premises]:
+../../../../python/docs/dev/claims.kb/design/architecture/every-premise-is-checked.md
+[probe]: [pyref]: [reads]: [simpler]: [total]:
+../../../../python/docs/dev/claims.kb/design/principles/total-by-assertion.md
+[types]:
+../../../../python/docs/dev/claims.kb/design/principles/types-carry-the-bounds.md
