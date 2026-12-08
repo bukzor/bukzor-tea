@@ -68,8 +68,8 @@ of `BINDINGS`, and `BINDINGS`.
 
 ## Its traces
 
-Each is the records of the monitor `canvas` while a host with no performers but
-its test world's runs it through a script of [`python/traces.py`][traces]:
+Each is the records of the monitor `canvas` of its run while a host with no
+performers but its test world's runs it through a script of [`python/traces.py`][traces]:
 
 - [`traces/run-pause-step.jsonl`][run-pause-step], `RUN_PAUSE_STEP`: it runs,
   pauses, steps one frame on while paused, and runs again. The shader's times

@@ -6,6 +6,8 @@ formalization or another binding starts here and checks against the Python. Two
 programs are carried the whole way: [the asker][ask], which causes events that
 have results, and [the pausable canvas][canvas], which reads the time.
 Elm's counter and HTTP example, side by side, have one trace: `counter-and-book/traces/`.
+A fixture of the tests that samples a source it drops and takes up again,
+`HeldAgain`, has one: `held-again/traces/`.
 
 ## Events and sources
 
@@ -292,22 +294,27 @@ the pump, which runs them.
   event (rules 2 and 5); it gives the `Output` of each call of `step` it makes,
   in order. `begin(program)` gives the run at the program's first state, each
   subscription's machine at its first state, and the output of that state,
-  which caused nothing.
+  which caused nothing. `Running(program)`, in the same file, is the run as a
+  tea machine: its state a `Run`, its message an event, and what it causes at
+  each the `Output` of each call; it begins as `begin` does, and holds and
+  shows what the program holds and shows. So a monitor wraps a run as it wraps
+  any machine ([traces](#traces)).
 - `Changes` (in [`tea/changes.py`][changes]) is a mealy machine over outputs,
   as a subscription's is over events: at each, `Hold(sources)`, that the
   sources the output's subscriptions name run, and no others, if they differ as
   a set from the last output's; and `Show(view)`, that its view be shown, if it
   differs from the last output's. At the first output, both.
-- A pump (`Pump`, in [`tea/pump.py`][pump]) holds a run; a first-in-first-out
-  queue of events; the outputs the run gave that it has yet to perform;
-  `Changes`; and two functions of its host's: `perform`, of what the program
-  causes, and `change`, of `Hold` and `Show`, which hand each to its
-  performer. What follows, its host appends.
+- A pump (`Pump`, in [`tea/pump.py`][pump]) holds a run as a tea machine,
+  `Running(program)` or a monitor of it, and the state it has reached; a
+  first-in-first-out queue of events; the outputs the run gave that it has yet
+  to perform; `Changes`; and two functions of its host's: `perform`, of what
+  the program causes, and `change`, of `Hold` and `Show`, which hand each to
+  its performer. What follows, its host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
-appends what they give, then calls `drain`. Made, a pump holds the run that
-`begin` gives, and the first state's output, not yet performed; it has caused
-nothing. Its first drain performs that output's `Hold` and `Show` (rule 3)
+appends what they give, then calls `drain`. Made, a pump begins the run, as
+`begin` does, and holds the first state's output, not yet performed; it has
+caused nothing. Its first drain performs that output's `Hold` and `Show` (rule 3)
 before it takes any event, so its host knows what the program holds before the
 program is given anything. Asked to drain while it drains, it does nothing
 more: the drain under way takes what was appended. A pump is given events from
@@ -384,15 +391,17 @@ returned left it, and the event under way is not taken again.
   and those after it are unperformed, in part or whole.
 
 Tested by `it_fails_at_a_whole_event` in [`tea/pump_test.py`][pump-test]. A
-monitor has recorded each call that returned, never the one that raised: so
-when the program raised, the last records may be of calls of an event the run
-did not keep, and a failed run's trace replays without a divergence, but not to
-the failure.
+monitor has recorded each call that returned, never the one that raised. So a
+trace of a run ends at the last event the run kept, and replays without a
+divergence, but not to the failure; a monitor of a program, when the program
+raised, may have recorded calls of an event the run did not keep.
 
 ## The host
 
-A host (`Host`, in [`tea/host.py`][host]) is a pump and modules, and knows no
-program. Every trace runs on it. Its modules are of one kind: a performer
+A host (`Host`, in [`tea/host.py`][host]) is a pump of a run and modules, and
+knows no program: it is handed the run as a tea machine, `Running(program)` or
+a monitor of it, so whoever makes the host places the monitor. Every trace runs
+on it. Its modules are of one kind: a performer
 (`Performer(cause, perform)`) performs each cause of the class `cause`, once,
 and gives what follows as events, whenever it follows. A sync performer
 (`SyncPerformer(cause, gives)`) is a performer whose events follow at once:
@@ -490,10 +499,10 @@ name, as in `MachinePair(canvas, canvas)` each monitoring its clock as `clock`,
 write
 one stream, which replays against neither.
 
-A monitor may wrap any machine, a part as well as a whole: the canvas's traces
-monitor it as `canvas`, and it monitors its clock, inside it, as `clock`. A part's records
-are its run as its parent ran it: each message its parent handed it, and what it
-caused, showed and held.
+A monitor may wrap any machine, a run, a program or a part: the canvas's
+traces monitor its run as `canvas`, and it monitors its clock, inside it, as
+`clock`. A part's records are its run as its parent ran it: each message its
+parent handed it, and what it caused, showed and held.
 
 ## The wire
 
@@ -517,9 +526,14 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
   parts whose classes share a bare name, as the asker's and the canvas's
   `View`, share a trace, each read by its place
   (`DescribePartsWhoseClassesShareABareName` in
-  [`python/traces_test.py`][traces-test]). What is in no place, as a parent
-  that drops its parts' places shows them, is not told apart: `vocabulary`
-  refuses two classes of one name, and says what to do.
+  [`python/traces_test.py`][traces-test]). A name in no place that the
+  vocabulary does not hold is read as the class its places' vocabularies, at
+  any depth, read it as, so a part's event that the world gives to the whole
+  is read as the part's. Two parts' classes of one name are not told apart in
+  no place, as a parent that drops its parts' places shows them: such a name
+  is refused, naming both modules (`known_as`, tested in
+  [`tea/wire_test.py`][wire-test]), and so is a vocabulary of two classes of
+  one name, which says what to do.
 - Two values are the same (`same`) when they are written the same. So `True` is
   not `1`, and a tuple is a list.
 
@@ -530,7 +544,7 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
 A record is a dataclass instance, and is written as any other
 (`as_json(record)`, in [`tea/trace.py`][trace]), as one JSON object:
 
-    {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}]}}
+    {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Output": {"caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 0}}}}]}}
 
 So a trace names the classes and fields of what it holds by the Python's own
 names: a subscription is `{"Each": {"source": "Ask"}}`. A placed value is
@@ -543,8 +557,9 @@ and a placed subscription names its place by index:
 
 A trace is a monitor's records, one per line, in call order, as a UTF-8 file of
 JSON lines. Those of this spec are at `spec/<program>/traces/*.jsonl`: each the
-records of a program's monitor while a host with its performers runs the program
-through a script. [`python/traces.py`][traces] writes them; from `python/`:
+records of a monitor of a program's run, `Monitor(name, Running(program))`,
+while a host with its performers runs it through a script.
+[`python/traces.py`][traces] writes them; from `python/`:
 
     uv run python traces.py
 
@@ -553,16 +568,29 @@ writes, and that each replays read back from disk.
 
 A trace is a claim about a run, not about calls one by one: it holds only of a
 caller that calls each function on the state the latest `update` gave (or
-`init`, before any). A program's run is such a caller, and so is the canvas
-of its clock.
+`init`, before any). A pump is such a caller of a run, a run of its program,
+and the canvas of its clock.
 
-A program's trace, made by a pump, records its calls in this order. Once, as its
-run begins: `Began`, then `Held` and `Showed` at the first state. Then for each
-message given, a call of `step`: `Updated`, then `Held` and `Showed` at the next
-state. So the latest `Held` before an `Updated` is what the program held when
-given its message. A message dropped makes no call. Replay needs only the order
-of `Began` and `Updated`, and where each other record falls among them; a
-binding that writes conforming traces needs all of it.
+A run's trace, made by a pump, records its calls in this order. Once, as the
+run begins: `Began`, then `Held` and `Showed` at the program's first state. Then
+for each event the run takes, readings included, one `Updated`: the event, and
+the `Output` of each call of `step` it made, in order, each what the call
+caused and the program's subscriptions and view after it. An event that gives
+the program no message is recorded with no output. So one event's batch shows
+only by its consequences: the asker given two asks together causes both
+doublings before either result is given it. Replay needs only the order of
+`Began` and `Updated`, and where each other record falls among them; a binding
+that writes conforming traces needs all of it.
+
+A binding is checked by these traces when it implements the run (`Run`,
+`Running`), the wire, and replay: replayed against its run, a trace names each
+record the run does not reproduce, the first at the event where it goes wrong
+([`python/run_trace_test.py`][run-trace-test]: a run that gives an event's
+messages out of order; one that does not start again the machine of a
+subscription taken up again, which only the trace of `HeldAgain`, in
+[`tea/fixtures.py`][fixtures], shows; and one whose output drops a `Hold`). A
+binding's host and pump are not yet checked against anything: no trace records
+what a pump performs, or in what order.
 
 ## Replaying a trace
 
@@ -586,7 +614,8 @@ the clock, given the canvas's messages, shows and holds what it did. Whether the
 parent handed it the right messages is the parent's trace to check.
 
 A trace is read back by `from_json(line, known)`, where `known` is the
-vocabulary of the program it records.
+vocabulary of the program whose run it records, with `Output`'s module,
+`tea/loop.py`.
 
 ## What the formalization is owed
 
@@ -713,6 +742,8 @@ The Python tests these, and proves none:
 [wire]: ../python/tea/wire.py
 [traces]: ../python/traces.py
 [traces-test]: ../python/traces_test.py
+[run-trace-test]: ../python/run_trace_test.py
+[wire-test]: ../python/tea/wire_test.py
 [canvas-test]: ../python/canvas_test.py
 [counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
