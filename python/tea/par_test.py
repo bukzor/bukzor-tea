@@ -30,7 +30,7 @@ from .par import InPlace, MachinePair, MachineParallel
 from .run import begin
 from .sampling import Sample, Sampled
 from .started import Started
-from .testing import gives, run
+from .testing import gives
 
 type Part = Machine[object, object, object, object]
 type RowOutput = Output[
@@ -225,9 +225,11 @@ class DescribeWhatTheRunOfARowAsserts:
     def it_drops_an_event_the_world_gives_past_the_row_as_none_holds_it(self):
         row = MachineParallel(*[Counter(by=1)] * 4)
 
-        world = run(row, ((0, (Placed(4, Tick(1)), Placed(3, Tick(2)))),))
+        run, _ = begin(row)
+        run, _ = run.step(Placed(4, Tick(1)))
+        _, outputs = run.step(Placed(3, Tick(2)))
 
-        assert world.shown[-1] == tuple(
+        assert outputs[-1].view == tuple(
             Placed(i, n) for i, n in enumerate((0, 0, 0, 1))
         )
 

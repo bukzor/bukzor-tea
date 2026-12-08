@@ -1,8 +1,9 @@
 """What the checker refuses: a host none of whose program's modules performs a
 class of cause its program causes, in any place, or none of whose world's
 modules performs `Show`; and so a program that causes `Hold` with no module of
-its own of it; so too where the performer is made inline, of a module that
-takes whatever it is handed. And an event of a dataclass not frozen, which is
+its own of it, and a row of two or three whose part causes what no module
+performs; so too where the performer is made inline, of a module that takes
+whatever it is handed. And an event of a dataclass not frozen, which is
 not hashable, given by the world or returned by a sync module; and what is no
 event, as a class given for its instance, or `None`. Excluded from the checks:
 `host_test.py` has pyright check a copy of it, and expects each call below
@@ -12,11 +13,19 @@ refused, and nothing else.
 from dataclasses import dataclass
 
 from tea.changes import Hold
-from tea.fixtures import DOUBLER, Counter, Double, Doubled, Poke
+from tea.fixtures import (
+    DOUBLER,
+    Counter,
+    Double,
+    Doubled,
+    FirstDoubled,
+    Poke,
+    Witness,
+)
 from tea.host import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host_test import CausesAtTheStart, Seen
 from tea.machine import Give
-from tea.par import MachinePair
+from tea.par import MachinePair, MachineParallel
 from tea.run import Running
 from tea.testing import World, run
 
@@ -39,6 +48,7 @@ def nothing(_caused: object) -> tuple[()]:
 WORLD = World[Seen]().performer
 DOUBLES = Running(CausesAtTheStart((Double(4),)))
 QUIET = Running(CausesAtTheStart(()))
+THREE = MachineParallel(Counter(by=1), FirstDoubled(ns=(1,)), Witness())
 
 
 def refused() -> None:
@@ -50,6 +60,7 @@ def refused() -> None:
     _ = Host(DOUBLES, SyncPerformer(Doubled, nothing), WORLD)
     _ = run(CausesAtTheStart((Hold(()),)), ())
     _ = run(MachinePair(Counter(by=1), CausesAtTheStart((Double(4),))), ())
+    _ = run(THREE, ())
     _ = run(CausesAtTheStart(()), ((0, (Clicked(),)),))
     _ = SyncPerformer(Read, lambda _read: (Clicked(),))
     _ = run(CausesAtTheStart(()), ((0, (Poke,)),))

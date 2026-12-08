@@ -20,24 +20,54 @@ from .fixtures import (
     time,
 )
 from .machine import Each, Machine, Next, Source, Subscription
-from .monitor import Monitor, Record, Updated, monitoring
 from .run import begin
 from .sampling import Sample, Sampled
 from .started import Started
 
 
+@dataclass(frozen=True)
+class Keeping[State, Message, View, Caused](
+    Machine[tuple[State, tuple[Message, ...]], Message, tuple[Message, ...], Caused]
+):
+    """`program`, unchanged, keeping each message it is given, in order, as its
+    view: what a monitor would record, without the layer above the core.
+    """
+
+    program: Machine[State, Message, View, Caused]
+
+    @override
+    def init(self) -> tuple[State, tuple[Message, ...]]:
+        return self.program.init(), ()
+
+    @override
+    def update(
+        self, state: tuple[State, tuple[Message, ...]], message: Message
+    ) -> Next[tuple[State, tuple[Message, ...]], Caused]:
+        inner, kept = state
+        inner, caused = self.program.update(inner, message)
+        return (inner, (*kept, message)), caused
+
+    @override
+    def view(self, state: tuple[State, tuple[Message, ...]]) -> tuple[Message, ...]:
+        return state[1]
+
+    @override
+    def subscriptions(
+        self, state: tuple[State, tuple[Message, ...]]
+    ) -> Sequence[Subscription[Message]]:
+        return self.program.subscriptions(state[0])
+
+
 def given_at[State, Message, View, Caused](
     program: Machine[State, Message, View, Caused], events: Iterable[object]
-) -> list[object]:
+) -> list[Message]:
     """Each message `program` is given, in order, while its run steps at
     `events`.
     """
-    records: list[Record] = []
-    with monitoring("given", into=records.append):
-        run, _ = begin(Monitor("given", program))
-        for event in events:
-            run, _ = run.step(event)
-    return [r.message for r in records if isinstance(r, Updated)]
+    run, _ = begin(Keeping(program))
+    for event in events:
+        run, _ = run.step(event)
+    return list(run.state[1])
 
 
 @dataclass(frozen=True)
