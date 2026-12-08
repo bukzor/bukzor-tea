@@ -187,15 +187,16 @@ so a claim that goes stale here misleads its readers there.
   Python at `bf40c3c`; eight copies with one record changed are refused, scratch
   in `/trash/030k/`). So do the asker, and two of them side by side
   (`Tea.pair`), of the two traces of `/spec/ask/` (`TeaTrace/Ask.lean`); and the
-  canvas, a parent written by hand that holds a `Tea.pair` of its clock and its
-  help, of the two traces of `/spec/canvas/` (`TeaTrace/Canvas.lean`).
-  `replaySpec` replays each file under `/spec/*/traces/` against the program the
-  table `traces` names for it, and fails at a divergence, at a line it cannot
-  read and at a file the table does not name; it lists a trace the table names
-  as not yet replayed, and the table names none (`TeaTrace/Spec.lean`).
-  `lake test` runs it, and `lake exe tea-replay PROGRAM FILE...` replays files
-  given. `TeaTrace/generate.py`, run from an export of the Python, writes traces
-  of each program through scripts drawn at random from a seeded generator, and
+  canvas, a `Tea.parent` of a `Tea.pair` of its clock and its help, as the
+  Python's is at `2fce49f`, of the two traces of `/spec/canvas/`
+  (`TeaTrace/Canvas.lean`). `replaySpec` replays each file under
+  `/spec/*/traces/` against the program the table `traces` names for it, and
+  fails at a divergence, at a line it cannot read and at a file the table does
+  not name; it lists a trace the table names as not yet replayed, and the table
+  names none (`TeaTrace/Spec.lean`). `lake test` runs it, and
+  `lake exe tea-replay PROGRAM FILE...` replays files given.
+  `TeaTrace/generate.py`, run from an export of the Python, writes traces of
+  each program through scripts drawn at random from a seeded generator, and
   `TeaTrace/replay-generated.sh` replays them; neither is in `lake test`.
   Nothing of it is proved, and that a trace is a run (TRACE_IS_RUN) is not
   stated -- certified(`lake test`, Lean 4.36.0, 2026-12-08: 17 of 17 records

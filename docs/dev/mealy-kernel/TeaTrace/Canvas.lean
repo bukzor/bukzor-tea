@@ -1,3 +1,4 @@
+import Tea.Parent
 import Tea.Running
 import TeaTrace.Replay
 
@@ -300,60 +301,48 @@ abbrev helpSig : Tea.Sig := ⟨Action, Empty, HelpSub, Option Lines⟩
 /-- The types of the canvas's parts, the clock at index 0 and the help at 1. -/
 abbrev Parts := Tea.Sig.two clockSig helpSig
 
-/-- ```python
-    type Message = (
-        TimeAtKeyDown
-        | tea.Placed[Literal[0], ClockMessage]
-        | tea.Placed[Literal[1], Action]
-    )
-    ``` -/
-inductive Message where
-  /-- `TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]`. -/
-  | timeAtKeyDown (time : Time) (key : Key)
-  /-- A message of a part, at its index. -/
-  | placed (m : Σ i, (Parts i).M)
+/-- `type TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]`: the
+    canvas's own message, a time taken at a key-down. -/
+structure TimeAtKeyDown where
+  reading : Time
+  key : Key
   deriving DecidableEq
 
-/-- What the canvas holds: `Sampled(Time, at=KeyDown)`, and what its parts
-    hold, each `InPlace` at its part's index. -/
-inductive Sub where
-  /-- `Sampled(Time, at=KeyDown)`. -/
+/-- The subscriptions the canvas holds of its own:
+    `Sampled(Time, at=KeyDown)`, the only one. -/
+inductive OwnSub where
   | timeAtKeyDown
-  /-- `InPlace(i, u)`. -/
-  | inPlace (u : Σ i, (Parts i).U)
   deriving DecidableEq
 
 /-- The `Sampled` the canvas's own subscription is. -/
-def timeAtKeyDown : Builtin := .sampled .time .keyDown
+def OwnSub.sampled : OwnSub → Builtin
+  | .timeAtKeyDown => .sampled .time .keyDown
 
-/-- What `Sampled(Time, at=KeyDown)` gives, as the canvas's message: a time
+/-- What `Sampled(Time, at=KeyDown)` gives, as the canvas's own message: a time
     taken at a key-down. It gives nothing else. -/
-def Message.ofSampled : Tea.BuiltinMsg Event → List Message
-  | .sample (.time time) (.keyDown key) => [.timeAtKeyDown time key]
+def TimeAtKeyDown.ofSampled : Tea.BuiltinMsg Event → List TimeAtKeyDown
+  | .sample (.time time) (.keyDown key) => [⟨time, key⟩]
   | _ => []
 
-/-- The canvas's own subscription gives its samples as the canvas's messages;
-    a part's subscription in its place, as a row holds it (`Tea/Row.lean`),
-    gives its messages each at that part's index. -/
-instance : Tea.Subscription Sub Event Message Class where
-  machine
-    | .timeAtKeyDown => (Tea.Subscription.machine timeAtKeyDown).seq
-        (Mealy.Machine.arr (List.flatMap Message.ofSampled))
-    | .inPlace u => (Tea.Subscription.machine u).seq (Mealy.Machine.arr (List.map .placed))
-  sources
-    | .timeAtKeyDown => Tea.Subscription.sources (E := Event) (M := Tea.BuiltinMsg Event)
-        timeAtKeyDown
-    | .inPlace u => Tea.Subscription.sources (E := Event) (M := Σ i, (Parts i).M) u
-  samples
-    | .timeAtKeyDown => Tea.Subscription.samples (E := Event) (M := Tea.BuiltinMsg Event)
-        timeAtKeyDown
-    | .inPlace u => Tea.Subscription.samples (E := Event) (M := Σ i, (Parts i).M) u
+/-- The canvas's own subscription is its `Sampled`, whose samples it gives as
+    the canvas's own messages. -/
+instance : Tea.Subscription OwnSub Event TimeAtKeyDown Class where
+  machine u := (Tea.Subscription.machine u.sampled).seq
+    (Mealy.Machine.arr (List.flatMap TimeAtKeyDown.ofSampled))
+  sources u := Tea.Subscription.sources (E := Event) (M := Tea.BuiltinMsg Event) u.sampled
+  samples u := Tea.Subscription.samples (E := Event) (M := Tea.BuiltinMsg Event) u.sampled
 
-instance : Wire Sub :=
+instance : Wire OwnSub := ⟨fun u => Wire.write u.sampled⟩
+
+/-- A part's subscription, as a row holds it: `InPlace(i, u)`. -/
+instance : Wire (Σ i, (Parts i).U) :=
   ⟨fun
-    | .timeAtKeyDown => Wire.write timeAtKeyDown
-    | .inPlace ⟨0, u⟩ => Wire.inPlace 0 (Wire.write (α := ClockSub) u)
-    | .inPlace ⟨1, u⟩ => Wire.inPlace 1 (Wire.write (α := HelpSub) u)⟩
+    | ⟨0, u⟩ => Wire.inPlace 0 (Wire.write (α := ClockSub) u)
+    | ⟨1, u⟩ => Wire.inPlace 1 (Wire.write (α := HelpSub) u)⟩
+
+/-- What the canvas holds: `Sampled(Time, at=KeyDown)`, and what its parts
+    hold, each `InPlace` at its part's index. -/
+abbrev Sub := OwnSub ⊕ Σ i, (Parts i).U
 
 /-- `Caused = tea.Placed[Literal[0], Never] | tea.Placed[Literal[1], Never]`. -/
 instance : Wire (Σ i, (Parts i).C) :=
@@ -379,88 +368,44 @@ instance : Wire View :=
        | some lines => Json.arr (lines.map Json.str).toArray)]⟩
 
 /-- ```python
-    @dataclass(frozen=True)
-    class Canvas(tea.Machine[State, Message, View, Caused]):
-        clock: tea.Machine[ClockState, ClockMessage, Duration]
-        help: Help
-        bindings: Bindings
+        handed=lambda sample: (
+            (tea.Placed(0, tea.Sample(sample.reading, action)), tea.Placed(1, action))
+            if (action := keymap(BINDINGS, sample.at.key)) is not None
+            else ()
+        ),
     ```
-    Its clock and its help, side by side; and the bindings its keymap looks
-    each key up in. -/
-structure Canvas where
-  clock : Tea.Part clockSig
-  help : Tea.Part helpSig
-  bindings : Bindings
+    An action goes, with its time, to the clock, then alone to the help. -/
+def handed (sample : TimeAtKeyDown) : List (Σ i, (Parts i).M) :=
+  match keymap bindings sample.key with
+  | some action => [⟨0, ClockMessage.timeAtAction sample.reading action⟩, ⟨1, action⟩]
+  | none => []
 
 /-- ```python
-        @property
-        def parts(self):
-            return tea.MachinePair(self.clock, self.help)
+        shows=lambda views: View(ShaderUniforms(views[0].value), views[1].value),
     ``` -/
-def Canvas.parts (c : Canvas) := Tea.pair c.clock c.help
+def shows (views : ∀ i, (Parts i).V) : View := ⟨⟨views 0⟩, views 1⟩
 
 /-- ```python
-        def init(self) -> State:
-            return self.parts.init()
-
-        def update(self, state: State, message: Message) -> tea.Next[State, Caused]:
-            match message:
-                case tea.Sample(tea.Time() as time, browser.KeyDown(key)):
-                    action = keymap(self.bindings, key)
-                case _:
-                    return self.parts.update(state, message)
-            if action is None:
-                return state, ()
-            else:
-                state, clock_out = self.parts.update(
-                    state, tea.Placed(0, tea.Sample(time, action))
-                )
-                state, help_out = self.parts.update(state, tea.Placed(1, action))
-                return state, (*clock_out, *help_out)
-
-        def subscriptions(self, state: State) -> Sequence[tea.Subscription[Message]]:
-            return (
-                tea.Sampled(tea.Time, at=browser.KeyDown),
-                *self.parts.subscriptions(state),
-            )
-
-        def view(self, state: State) -> View:
-            clock, help = self.parts.view(state)
-            return View(ShaderUniforms(clock.value), help.value)
-    ```
-    It holds the time at each key-down, and whatever its parts hold. An action
-    goes, with its time, to the clock, then alone to the help; any other
-    message goes to its parts. -/
-def Canvas.machine (c : Canvas) : Tea.Machine Message (Σ i, (Parts i).C) Sub View where
-  State := c.parts.State
-  init := c.parts.init
-  update state message :=
-    match message with
-    | .timeAtKeyDown time key =>
-      match keymap c.bindings key with
-      | none => (state, [])
-      | some action =>
-        let (state, clockOut) := c.parts.update state ⟨0, ClockMessage.timeAtAction time action⟩
-        let (state, helpOut) := c.parts.update state ⟨1, action⟩
-        (state, clockOut ++ helpOut)
-    | .placed m => c.parts.update state m
-  subscriptions state := .timeAtKeyDown :: (c.parts.subscriptions state).map .inPlace
-  view state := ⟨⟨c.parts.view state 0⟩, c.parts.view state 1⟩
-
-/-- ```python
-    # 16 ms: a frame at 60 Hz
-    CANVAS = Canvas(
-        tea.Monitor("clock", Clock(step_ms=Duration(16))), Help(BINDINGS), BINDINGS
+    CANVAS = tea.Parent(
+        tea.MachinePair(
+            tea.Monitor("clock", Clock(step_ms=Duration(16))),  # 16 ms: a frame at 60 Hz
+            Help(BINDINGS),
+        ),
+        holds=(tea.Sampled(tea.Time, at=browser.KeyDown),),
+        handed=...,
+        shows=...,
     )
     ```
-    The monitor `clock` changes no result (`python/tea/record/monitor.py`), so
-    the clock is here unmonitored. -/
-def canvas : Canvas := ⟨clock 16, help bindings, bindings⟩
+    The clock and the help side by side, behind the time at each key-down. The
+    monitor `clock` changes no result (`python/tea/record/monitor.py`), so the
+    clock is here unmonitored. -/
+def canvas : Tea.Machine (TimeAtKeyDown ⊕ Σ i, (Parts i).M) (Σ i, (Parts i).C) Sub View :=
+  Tea.parent (Tea.pair (clock 16) (help bindings)) [.timeAtKeyDown] handed shows
 
 /-- The run of `CANVAS`, as the machine its traces replay: what `traces.py`
     monitors is `Running(canvas.CANVAS)`. -/
 abbrev running : Tea.Machine Event (Tea.Output (Σ i, (Parts i).C) Sub View) Sub View :=
-  Tea.running (E := Event) (S := Class) canvas.machine
+  Tea.running (E := Event) (S := Class) canvas
 
 /-- How a trace of its run is read and written. -/
 def wiring : Wiring Event (Tea.Output (Σ i, (Parts i).C) Sub View) Sub View :=

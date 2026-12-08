@@ -58,6 +58,10 @@ instance {C U V : Type} [Wire C] [Wire U] [Wire V] : Wire (Tea.Output C U V) :=
     [("caused", Wire.write o.caused), ("subscriptions", Wire.write o.subscriptions),
      ("view", Wire.write o.view)]⟩
 
+/-- A value of either type is written as itself: Python's `A | B`. -/
+instance {α β : Type} [Wire α] [Wire β] : Wire (α ⊕ β) :=
+  ⟨fun | .inl a => Wire.write a | .inr b => Wire.write b⟩
+
 /-- A value of part `i` of a row is `Placed(i, x)` (`Tea/Row.lean`). -/
 instance {n : Nat} {M : Fin n → Type} [∀ i, Wire (M i)] : Wire (Σ i, M i) :=
   ⟨fun x => Wire.placed x.1 (Wire.write x.2)⟩
