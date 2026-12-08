@@ -55,8 +55,9 @@ pyright for type parameters and `NewType`.
 The owner's image, a gesture rather than a proposal: each layer a package,
 reaching another layer only through a single-purpose submodule for that layer.
 So each edge is one such submodule, `ls` shows the wiring, and the submodule
-is where this layer says what the other's values mean to it. The policy adopts
-it ([!@bukzor] 2026-12-08, asked: "per other-layer, yes?").
+is where this layer says what the other's values mean to it. The agent adopted
+it after the owner asked, of one file of edges, "per other-layer, yes?"
+(2026-12-08); unruled.
 
 ## Two axes
 
