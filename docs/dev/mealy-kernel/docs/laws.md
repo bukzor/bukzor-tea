@@ -405,6 +405,12 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   Axioms: `propext`.
 - `Tea.run_placing_within`: `run_placing` twice, for a place within a place.
   Axioms: `propext`.
+- `Tea.sampled_fastLayer`:
+  `((sampled D X).run (fastLayer D xs)).flatten = ((sampled D X).run xs).flatten`.
+  `Tea.fastLayer_of_noop`: the same of a machine that does nothing at `D`.
+  `Tea.sampled_readFrom`, `Tea.runFrom_readFrom_of_noop`: each from a state
+  mid-stream. `Tea.eachOf_fastLayer_differs`: `eachOf D` differs on one stream.
+  Axioms: `propext`; the last, none.
 - `Tea.Run_row`: `Run (row σ p) ≈ sideBySide σ p`. Axioms: `propext`,
   `Quot.sound`, `Classical.choice`.
 - `click_first` (`Checks/ViewInputs.lean`): a click in the first part's view

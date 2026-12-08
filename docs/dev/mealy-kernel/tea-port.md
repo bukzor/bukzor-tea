@@ -92,7 +92,7 @@ the run became a tea machine (`Running`) that the traces are records of, and
 Offered by the coordinator on accepting the stage (2026-12-08), to take or
 decline:
 
-- [ ] [the fast layer](subagents.kb/2026-12-08-033-the-fast-layer.md): the
+- [x] [the fast layer](subagents.kb/2026-12-08-033-the-fast-layer.md): the
       spec's law 7, taken
 - TRACE_IS_RUN, declined: it would be a theorem about the test's own fold over
   JSON text, restating `replay`'s definition. What it would buy is had by the

@@ -75,25 +75,24 @@ each stage below.
      the class; every trace that holds a subscription changed.
 
    There are seven traces now; two are of `HeldAgain`, and
-   `held-again-within-an-event.jsonl` tells the old run from the new. The
-   Python writes them, and the Lean replays every one under `spec/*/traces/`
-   exactly: the programs in Lean, the wire, and replay. `lake test` passes.
-   Each file of the 2026-12-04 design goes as it is replaced, and none stays
-   in the build. One choice of the Python's waits for the owner, one equality
-   in place of `==`
+   `held-again-within-an-event.jsonl` tells the old run from the new. The Python
+   writes them, and the Lean replays every one under `spec/*/traces/` exactly:
+   the programs in Lean, the wire, and replay. `lake test` passes. Each file of
+   the 2026-12-04 design goes as it is replaced, and none stays in the build.
+   One choice of the Python's waits for the owner, one equality in place of `==`
    (`docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`).
 
    **Reviewed by the coordinator (2026-12-08, of `e84d657`): accepted.**
-   `lake build` and `lake test` pass, and all seven traces replay, 117
-   records. A sample of my own drawing replays whole: `generate.py` at seed
-   7, from `/trash/3cab9bb/`, 100 traces of each of the six programs, 33818
-   of 33818 records (`/trash/bridge-023-review/gen-seed-7/`). One number
-   changed in a copy of `clicked-up-up-down.jsonl` is refused, and the other
-   six still replay. Each of the 35 theorems the account cites builds at
-   this commit. So the Lean is tied to the Python by more than the cases
-   someone chose, which stage 1's review found missing. Not stated in Lean,
-   and yours to take or decline: TRACE_IS_RUN, and the spec's law 7, the
-   fast layer, whose derivation the Python's session corrected at `4d1b327`.
+   `lake build` and `lake test` pass, and all seven traces replay, 117 records.
+   A sample of my own drawing replays whole: `generate.py` at seed 7, from
+   `/trash/3cab9bb/`, 100 traces of each of the six programs, 33818 of 33818
+   records (`/trash/bridge-023-review/gen-seed-7/`). One number changed in a
+   copy of `clicked-up-up-down.jsonl` is refused, and the other six still
+   replay. Each of the 35 theorems the account cites builds at this commit. So
+   the Lean is tied to the Python by more than the cases someone chose, which
+   stage 1's review found missing. Not stated in Lean, and yours to take or
+   decline: TRACE_IS_RUN, and the spec's law 7, the fast layer, whose derivation
+   the Python's session corrected at `4d1b327`.
 
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
@@ -160,11 +159,20 @@ The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.
   so a trace changed alone is replayed (D-021). `lake test -- DIR` replays an
   export's traces.
 - Rule 5's change touched one expression of `Run` and no theorem's statement.
-- TRACE_IS_RUN is not stated in Lean, and nothing of the replay is proved.
+- TRACE_IS_RUN, offered at the review of stage 3, is declined: it would be a
+  theorem about the test's own fold over JSON text, restating `replay`. What it
+  would buy is had by the replay's refusing each changed record.
+- Law 7, offered there too, is taken: `Tea/FastLayer.lean`.
 
 ## Open Questions
 
-None.
+- Law 7's clause "started at its first state just after the same event of both
+  streams" is false of `Sampled`: of `1, 4, 4` the host gives `1, 4, 1, 4`, and
+  a sample started after the first `4` gives nothing at one and `Sample(1, 4)`
+  at the other. The law holds at the heads, and is proved there;
+  `sampled_readFrom` says what holds mid-stream. The note is in the Python's
+  postbox, `from/mealy-kernel/`. Which the spec means is the Python's session's,
+  or the owner's.
 
 ## Final report
 
