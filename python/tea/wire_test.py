@@ -6,7 +6,7 @@ import pytest
 
 from . import wire
 from .clock import Time
-from .par import First, Second
+from .machine import Placed
 from .sampling import Sampled
 
 
@@ -67,13 +67,13 @@ class DescribeVocabulary:
 
     def it_reads_what_is_in_a_place_in_that_places_vocabulary(self):
         known = wire.Vocabulary(
-            {"First": First, "Second": Second},
-            {
-                First: wire.Vocabulary({"Point": Point}),
-                Second: wire.Vocabulary({"Point": Elsewhere.Point}),
-            },
+            {"Placed": Placed},
+            (
+                wire.Vocabulary({"Point": Point}),
+                wire.Vocabulary({"Point": Elsewhere.Point}),
+            ),
         )
 
-        pair = (First(Point(1)), Second(Elsewhere.Point(2)))
+        pair = (Placed(0, Point(1)), Placed(1, Elsewhere.Point(2)))
 
         assert wire.decode(wire.encode(pair), known) == pair

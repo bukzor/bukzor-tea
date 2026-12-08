@@ -2,9 +2,11 @@
 
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass
 from types import ModuleType
 from typing import TypeIs
+
+from .machine import Placed
 
 contents: Callable[[object], Mapping[str, object]] = vars  # typed `object`, not `Any`
 get_field: Callable[[object, str], object] = getattr  # likewise
@@ -30,16 +32,14 @@ def is_dataclass_type(form: object) -> TypeIs[Callable[..., object]]:
 @dataclass(frozen=True)
 class Vocabulary:
     """The classes a trace's values may be built of, each by its bare name; and,
-    for some of them, the vocabulary an instance's fields are read in, which for
-    any other class is this one. So a place names its part's vocabulary
-    (`within={First: ..., Second: ...}`), and two parts' classes of one name
-    are told apart by place.
+    by index, the vocabulary what is at each place is read in, which beyond
+    them is this one. So a place names its part's vocabulary
+    (`places=(first, second)`), and two parts' classes of one name are told
+    apart by place.
     """
 
     classes: Mapping[str, Callable[..., object]]
-    within: Mapping[Callable[..., object], Vocabulary] = field(
-        default_factory=dict[Callable[..., object], "Vocabulary"]
-    )
+    places: Sequence[Vocabulary] = ()
 
 
 def vocabulary(*modules: ModuleType) -> Vocabulary:
@@ -55,8 +55,8 @@ def vocabulary(*modules: ModuleType) -> Vocabulary:
                     raise ValueError(
                         f"two dataclasses are named {kind}, in {seen.__module__} "
                         + f"and in {form.__module__}: read each part's by its "
-                        + "place, `Vocabulary(classes, within={First: ..., "
-                        + "Second: ...})`, which reads only a value kept in its "
+                        + "place, `Vocabulary(classes, places=(first, "
+                        + "second))`, which reads only a value kept in its "
                         + "place; or rename one"
                     )
     return Vocabulary(known)
@@ -91,7 +91,7 @@ def decode(data: object, known: Vocabulary) -> object:
     given every field: one with a field it does not take (`init=False`) is not
     read back. A class is read as the name it is written as: a string cannot say
     that it names one. An instance's fields are read in the vocabulary `known`
-    gives for its class, if any.
+    gives for its place, if it is at one.
     """
     if data is None or isinstance(data, bool | int | str):
         return data
@@ -106,7 +106,10 @@ def decode(data: object, known: Vocabulary) -> object:
             )
         assert is_mapping(values), data
         kind = known.classes[name]
-        inner = known.within.get(kind, known)
+        inner = known
+        if kind is Placed and (place := values["place"]) in range(len(known.places)):
+            assert isinstance(place, int), data
+            inner = known.places[place]
         return kind(**{f: decode(v, inner) for f, v in values.items()})
     else:
         raise AssertionError(data)

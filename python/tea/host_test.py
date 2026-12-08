@@ -22,8 +22,8 @@ from .fixtures import (
     time,
 )
 from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
-from .machine import Each, Give, Machine, Next, Subscription
-from .par import First, MachinePair, Second
+from .machine import Each, Give, Machine, Next, Placed, Subscription
+from .par import MachinePair
 from .sampling import Sample, Sampled
 from .testing import World, run
 
@@ -154,11 +154,14 @@ class DescribePerformer:
         world = run(program, (), Performer(Double, double_through_the_first_give))
 
         # Each doubled is given in the first cause's place.
-        assert world.shown[-1] == (First((Doubled(5, 10), Doubled(7, 14))), Second(()))
+        assert world.shown[-1] == (
+            Placed(0, (Doubled(5, 10), Doubled(7, 14))),
+            Placed(1, ()),
+        )
 
     def it_refuses_a_place_class_as_it_performs_in_any_place(self):
-        with pytest.raises(AssertionError, match="First"):
-            _ = Performer[First[Double]](First, lambda _caused, _give: None)
+        with pytest.raises(AssertionError, match="Placed"):
+            _ = Performer[Placed[int, Double]](Placed, lambda _caused, _give: None)
 
     def it_refuses_to_be_a_plain_performer_of_read_which_is_asked(self):
         with pytest.raises(AssertionError, match=re.escape("SyncPerformer(Read")):
@@ -254,7 +257,7 @@ class DescribeHost:
         assert world.shown == [0, 1]
 
     def it_refuses_a_reading_in_a_place(self):
-        placed = SyncPerformer(Read, lambda _: (First(Position(3)),))
+        placed = SyncPerformer(Read, lambda _: (Placed(0, Position(3)),))
 
         with pytest.raises(AssertionError, match=re.escape(repr(Position(3)))):
             _ = Host(TimesAndTicks(), NOBODY, World[Seen]().performer + placed)

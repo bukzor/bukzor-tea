@@ -12,10 +12,10 @@ from .host import Started as Started
 from .machine import Each as Each
 from .machine import Machine as Machine
 from .machine import Next as Next
+from .machine import Placed as Placed
 from .machine import Subscription as Subscription
 from .monitor import Monitor as Monitor
-from .par import First as First
 from .par import MachinePair as MachinePair
-from .par import Second as Second
+from .par import MachineParallel as MachineParallel
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled

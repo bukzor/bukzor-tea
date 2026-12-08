@@ -145,8 +145,12 @@ class Help(tea.Machine[HelpState, Action, Lines | None]):
 # The wiring: the clock and the help side by side, the keymap before them.
 type TimeAtKeyDown = tea.Sample[tea.Time, browser.KeyDown]
 type State = tuple[ClockState, HelpState]
-type Message = TimeAtKeyDown | tea.First[ClockMessage] | tea.Second[Action]
-type Caused = tea.First[Never] | tea.Second[Never]
+type Message = (
+    TimeAtKeyDown
+    | tea.Placed[Literal[0], ClockMessage]
+    | tea.Placed[Literal[1], Action]
+)
+type Caused = tea.Placed[Literal[0], Never] | tea.Placed[Literal[1], Never]
 
 
 @dataclass(frozen=True)
@@ -184,9 +188,9 @@ class Canvas(tea.Machine[State, Message, View, Caused]):
             return state, ()
         else:
             state, clock_out = self.parts.update(
-                state, tea.First(tea.Sample(time, action))
+                state, tea.Placed(0, tea.Sample(time, action))
             )
-            state, help_out = self.parts.update(state, tea.Second(action))
+            state, help_out = self.parts.update(state, tea.Placed(1, action))
             return state, (*clock_out, *help_out)
 
     @override

@@ -5,8 +5,7 @@ import pytest
 
 from .changes import Show
 from .fixtures import Poke, Tick
-from .machine import Each
-from .par import First
+from .machine import Each, Placed
 from .testing import gives
 
 
@@ -23,8 +22,15 @@ class DescribeEach:
         assert gives(each, events) == [Tick(1), Tick(2)]
 
     @pytest.mark.parametrize(
-        "form", [First, Show[int], Numbered], ids=["place", "generic", "protocol"]
+        "form", [Placed, Show[int], Numbered], ids=["place", "generic", "protocol"]
     )
     def it_refuses_a_class_of_no_events_naming_it(self, form: type[object]):
         with pytest.raises(AssertionError, match=re.escape(repr(form))):
             _ = Each(form)
+
+
+class DescribePlaced:
+    @pytest.mark.parametrize("place", [-1, True], ids=["negative", "a bool"])
+    def it_refuses_a_place_that_is_no_index(self, place: int):
+        with pytest.raises(AssertionError, match="is in no place"):
+            _ = Placed(place, Tick(1))

@@ -44,6 +44,9 @@ class Event(Hashable, Protocol):
 type Give = Callable[[Event], None]
 """A module gives an event: the host gives it to the pump, behind what is queued."""
 
+Index = TypeVar("Index", bound=int, covariant=True)
+"""Which place: a part's index in its row, from 0. Declared, as `Value` is."""
+
 Value = TypeVar("Value", covariant=True)
 """What a place holds. Declared, not inferred: pyright infers a dataclass's own
 parameter invariant from Python 3.13 on, counting `__replace__`'s, and then a
@@ -52,10 +55,21 @@ message placed by hand has to name its type.
 
 
 @dataclass(frozen=True)
-class Placed(Generic[Value]):  # noqa: UP046, see `Value`
-    """`value`, in a part's place: `First` or `Second`, in `par.py`."""
+class Placed(Generic[Index, Value]):  # noqa: UP046, see `Value`
+    """`value`, in the place of the part at `place` in its row (`par.py`). A
+    place's type may name its index exactly (`Placed[Literal[0], V]`), so the
+    checker tells places apart; one that names `int` leaves that to the run,
+    which asserts the index is an `int` from 0, not a `bool`.
+    """
 
+    place: Index
     value: Value
+
+    def __post_init__(self) -> None:
+        assert type(self.place) is int and self.place >= 0, (
+            f"{self!r} is in no place: a place is a part's index in its row, "
+            "an `int` from 0"
+        )
 
     def within(self, give: Give) -> tuple[Value, Give]:
         """What it places, and `give` in its place: what is given through that
@@ -67,12 +81,7 @@ class Placed(Generic[Value]):  # noqa: UP046, see `Value`
         reaches a view's input by `value` and gives it gives it in no place,
         to every part that holds its class; nothing checks that none does.
         """
-        return self.value, lambda event: give(_placed(type(self), event))
-
-
-def _placed(place: type[Placed[object]], event: Event) -> Placed[object]:
-    """`event`, in `place`. Not inlined: `type(self)` takes only a `Value`."""
-    return place(event)
+        return self.value, lambda event: give(Placed(self.place, event))
 
 
 def refuse_unless_class_of_events(form: type[object] | str) -> None:
@@ -86,7 +95,7 @@ def refuse_unless_class_of_events(form: type[object] | str) -> None:
         isinstance(form, type) and (issubclass(form, Placed) or is_protocol(form))
     ), (
         f"{form!r} is no class of events: name the class itself (`Result`, not "
-        "`Result[int]`), never a protocol, and never a place class (`First`): "
+        "`Result[int]`), never a protocol, and never `Placed`: "
         "name what is placed"
     )
 
@@ -174,13 +183,13 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     cannot carry, a function asserts: handed anything else, it raises
     `AssertionError`.
 
-    Machines compose. `MachinePair` puts two side by side, as one (`par.py`). A
-    parent that holds a part by hand has three duties. Its own subscriptions
-    contain each of the part's, and it hands the part what they give: nothing
-    checks either. And it shows the part's view in the part's place, or hands
-    the part what follows that view itself: the checker refuses a view that
-    forgets the place, not one that drops it by `value`. A part is given
-    whatever its parent hands it, which may be more than it holds.
+    Machines compose. `MachineParallel` puts a row of them side by side, as one
+    (`par.py`). A parent that holds a part by hand has three duties. Its own
+    subscriptions contain each of the part's, and it hands the part what they
+    give: nothing checks either. And it shows the part's view in the part's
+    place, or hands the part what follows that view itself: the checker refuses
+    a view that forgets the place, not one that drops it by `value`. A part is
+    given whatever its parent hands it, which may be more than it holds.
     """
 
     def init(self) -> State: ...

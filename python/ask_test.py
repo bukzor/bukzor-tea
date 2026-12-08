@@ -1,9 +1,14 @@
+from dataclasses import replace
+from typing import TypeIs
+
 import ask
 from tea import tea
 from tea.host import Performer
 from tea.machine import Give
-from tea.testing import run
-from traces import ASKED_TWICE, ASKER_PERFORMER
+from tea.monitor import Held, Record, Showed, Updated
+from tea.par import InPlace
+from tea.testing import Script, run
+from traces import ASKED_TWICE, ASKER_KNOWN, ASKER_PERFORMER, traced
 
 
 class DescribeAsker:
@@ -38,7 +43,10 @@ class DescribeAskersSideBySide:
 
         world = run(two, ASKED_TWICE, ASKER_PERFORMER)
 
-        assert world.shown[-1] == (tea.First(ask.View(24)), tea.Second(ask.View(24)))
+        assert world.shown[-1] == (
+            tea.Placed(0, ask.View(24)),
+            tea.Placed(1, ask.View(24)),
+        )
 
     def it_nests(self):
         three = tea.MachinePair(ask.Asker(), tea.MachinePair(ask.Asker(), ask.Asker()))
@@ -46,6 +54,85 @@ class DescribeAskersSideBySide:
         world = run(three, ASKED_TWICE, ASKER_PERFORMER)
 
         assert world.shown[-1] == (
-            tea.First(ask.View(24)),
-            tea.Second((tea.First(ask.View(24)), tea.Second(ask.View(24)))),
+            tea.Placed(0, ask.View(24)),
+            tea.Placed(1, (tea.Placed(0, ask.View(24)), tea.Placed(1, ask.View(24)))),
         )
+
+
+ROW: Script = (
+    (0, (ask.Ask(5),)),
+    (10, (tea.Placed(2, ask.Ask(7)),)),
+    (20, (tea.Placed(0, ask.Ask(1)), tea.Placed(1, ask.Ask(2)))),
+)
+"""Asks: one to every part, one to the third, then to the first and second."""
+
+PAIRS: Script = (
+    (0, (ask.Ask(5),)),
+    (10, (tea.Placed(1, tea.Placed(1, ask.Ask(7))),)),
+    (20, (tea.Placed(0, ask.Ask(1)), tea.Placed(1, tea.Placed(0, ask.Ask(2))))),
+)
+"""`ROW`, as it is given to a pair of pairs."""
+
+
+def in_place(value: object) -> TypeIs[InPlace[object, int]]:
+    return isinstance(value, InPlace)
+
+
+def as_pairs(value: object) -> object:
+    """`value` of a row of three, as it is of a pair of pairs: the row's place
+    `0` is the pair's, and its place `i` beyond is `i - 1` within the pair's `1`.
+    """
+    match value:
+        case tea.Placed(0, inner):
+            return tea.Placed(0, inner)
+        case tea.Placed(i, inner):
+            return tea.Placed(1, tea.Placed(i - 1, inner))
+        case _ if in_place(value) and value.place > 0:
+            return InPlace(1, InPlace(value.place - 1, value.subscription))
+        case _ if in_place(value):
+            return value
+        case (tea.Placed() as first, tea.Placed() as second, tea.Placed() as third):
+            rest = (tea.Placed(0, second.value), tea.Placed(1, third.value))
+            return (first, tea.Placed(1, rest))
+        case _:
+            raise AssertionError(value)
+
+
+def as_of_pairs(record: Record) -> Record:
+    """`record` of a row of three, as it is of a pair of pairs."""
+    match record:
+        case Updated(_, message, caused):
+            caused = [as_pairs(c) for c in caused]
+            return replace(record, message=as_pairs(message), caused=caused)
+        case Showed(_, view):
+            return replace(record, view=as_pairs(view))
+        case Held(_, subscriptions):
+            subscriptions = tuple(as_pairs(s) for s in subscriptions)
+            return replace(record, subscriptions=subscriptions)
+        case _:
+            return record
+
+
+class DescribeARowOfThreeBesideAPairOfPairs:
+    def it_records_the_same_once_its_places_are_renamed(self):
+        asker = ask.Asker()
+        row = tea.MachineParallel(asker, asker, asker)
+        pairs = tea.MachinePair(asker, tea.MachinePair(asker, asker))
+
+        of_the_row = traced("-", "parts", row, ROW, ASKER_KNOWN, ASKER_PERFORMER)
+        of_the_pairs = traced("-", "parts", pairs, PAIRS, ASKER_KNOWN, ASKER_PERFORMER)
+
+        assert [as_of_pairs(r) for r in of_the_row.records()] == of_the_pairs.records()
+        assert len(of_the_pairs.records()) == 48
+
+    def it_has_no_event_for_the_second_of_a_pair_of_pairs_whole(self):
+        """So the renaming is not onto: no event of the row becomes this one,
+        which reaches both parts within the second.
+        """
+        asker = ask.Asker()
+        pairs = tea.MachinePair(asker, tea.MachinePair(asker, asker))
+
+        world = run(pairs, ((0, (tea.Placed(1, ask.Ask(5)),)),), ASKER_PERFORMER)
+
+        _, rest = world.shown[-1]
+        assert [v.value for v in rest.value] == [ask.View(10), ask.View(10)]

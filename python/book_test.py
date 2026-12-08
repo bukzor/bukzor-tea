@@ -1,9 +1,11 @@
+import ask
 import book
 import counter
 import web
 from tea import tea
 from tea.host import Performer
 from tea.testing import run
+from traces import ASKER_PERFORMER
 
 TEXT = "Public Opinion, by Walter Lippmann."
 
@@ -35,3 +37,14 @@ class DescribeBesideACounter:
         counted, text = world.shown[-1]
         (_, count, _) = counted.value
         assert (count, text.value) == (1, TEXT)
+
+    def it_counts_loads_and_asks_in_a_row_with_an_asker(self):
+        loads = Performer(web.Get, web.answering({book.URL: TEXT}))
+        three = tea.MachineParallel(counter.Counter(), book.Book(), ask.Asker())
+        given = (counter.Increment(), ask.Ask(5))
+
+        world = run(three, ((0, given),), loads + ASKER_PERFORMER)
+
+        counted, text, asked = world.shown[-1]
+        (_, count, _) = counted.value
+        assert (count, text.value, asked.value) == (1, TEXT, ask.View(10))

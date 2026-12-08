@@ -5,8 +5,8 @@ import pytest
 
 from .clock import Time
 from .fixtures import Poke, Position, Tick, Tock, time
-from .machine import Subscription
-from .par import First, InPlace, Second
+from .machine import Placed, Subscription
+from .par import InPlace
 from .sampling import Sample, Sampled
 from .testing import gives
 
@@ -72,8 +72,8 @@ class DescribeSampled:
         ]
 
     def it_refuses_a_place_class_taken_at(self):
-        with pytest.raises(AssertionError, match="First"):
-            _ = Sampled[Time, First[Tick]](Time, at=First)
+        with pytest.raises(AssertionError, match="Placed"):
+            _ = Sampled[Time, Placed[int, Tick]](Time, at=Placed)
 
     def it_gives_the_same_at_a_stream_as_at_each_thinning_of_it(self):
         for stream in chain.from_iterable(host_streams(n) for n in range(1, 5)):
@@ -95,16 +95,14 @@ class DescribeSampled:
         [
             pytest.param(
                 Sampled(Time, at=Tick),
-                (time(3), First(time(9)), Tick(1)),
+                (time(3), Placed(0, time(9)), Tick(1)),
                 [Sample(time(3), Tick(1))],
                 id="alone",
             ),
             pytest.param(
-                InPlace[Sample[Time, Tick], Second[Sample[Time, Tick]]](
-                    Second, Sampled(Time, at=Tick)
-                ),
-                (Second(time(3)), First(time(9)), Tick(1)),
-                [Second(Sample(time(3), Tick(1)))],
+                InPlace(1, Sampled(Time, at=Tick)),
+                (Placed(1, time(3)), Placed(0, time(9)), Tick(1)),
+                [Placed(1, Sample(time(3), Tick(1)))],
                 id="in a place",
             ),
         ],

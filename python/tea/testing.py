@@ -10,11 +10,10 @@ from dataclasses import dataclass, field
 from .changes import Hold, Show
 from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
-from .host import NOBODY, Host, Performer, Read, SyncPerformer
+from .host import NOBODY, Host, Performer, Performs, Read, SyncPerformer
 from .loop import step
 from .machine import Event, Give, Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
-from .par import Anywhere
 
 
 @dataclass
@@ -53,10 +52,10 @@ type Script = Sequence[tuple[int, Sequence[Event]]]
 """Moments: the world's time, in ms, and the events that happen then, together."""
 
 
-def run[State, Message, View, Performed](
-    program: Machine[State, Message, View, Anywhere[Performed]],
+def run[State, Message, View, Caused](
+    program: Machine[State, Message, View, Caused],
     script: Script,
-    performer: Performer[Performed] = NOBODY,
+    performer: Performs[Caused] = NOBODY,
 ) -> World[View]:
     """The world of a host with `performer` and the world's, having run
     `program` through `script`. The program may cause what `performer`

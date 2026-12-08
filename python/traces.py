@@ -14,10 +14,9 @@ import canvas
 import counter
 import web
 from tea import browser, par, tea
-from tea.host import NOBODY, Performer
+from tea.host import NOBODY, Performer, Performs
 from tea.machine import Give, Machine
 from tea.monitor import Monitor, Record, monitoring
-from tea.par import Anywhere
 from tea.testing import Script, run
 from tea.trace import Divergence, as_json, replay
 from tea.wire import Vocabulary, vocabulary
@@ -40,13 +39,13 @@ class Trace:
         return "".join(f"{as_json(record)}\n" for record in self.records())
 
 
-def traced[State, Message, View, Performed](
+def traced[State, Message, View, Caused](
     path: str,
     name: str,
-    program: Machine[State, Message, View, Anywhere[Performed]],
+    program: Machine[State, Message, View, Caused],
     script: Script,
     known: Vocabulary,
-    performer: Performer[Performed] = NOBODY,
+    performer: Performs[Caused] = NOBODY,
 ) -> Trace:
     """The trace at `path` under `spec/`: the records of `program`, monitored as
     `name`, while a host with `performer` runs it through `script`.

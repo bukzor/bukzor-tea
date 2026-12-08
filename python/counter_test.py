@@ -2,7 +2,7 @@ import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Never, override
+from typing import Literal, Never, override
 
 import counter
 from tea import tea
@@ -10,9 +10,11 @@ from tea.host import NOBODY, Host
 from tea.testing import World, run
 
 type Counted = tuple[counter.Button, int, counter.Button]
-type Two = tuple[tea.First[Counted], tea.Second[Counted]]
-type TwoMessage = tea.First[counter.Message] | tea.Second[counter.Message]
-type NoCause = tea.First[Never] | tea.Second[Never]
+type Two = tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Counted]]
+type TwoMessage = (
+    tea.Placed[Literal[0], counter.Message] | tea.Placed[Literal[1], counter.Message]
+)
+type NoCause = tea.Placed[Literal[0], Never] | tea.Placed[Literal[1], Never]
 
 
 class DescribeCounter:
@@ -64,7 +66,9 @@ class DescribeTwoSideBySide:
         three = tea.MachinePair(
             counter.Counter(), tea.MachinePair(counter.Counter(), counter.Counter())
         )
-        world = World[tuple[tea.First[Counted], tea.Second[Two]]]()
+        world = World[
+            tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Two]]
+        ]()
         host = Host(three, NOBODY, world.performer)
         _, rest = world.shown[-1]
 
@@ -75,13 +79,32 @@ class DescribeTwoSideBySide:
         left, rest = world.shown[-1]
         assert (left.value[1], *counts(rest.value)) == (0, 1, 0)
 
+    def it_counts_a_click_of_the_middle_of_a_row_of_three_in_it_alone(self):
+        three = tea.MachineParallel(
+            counter.Counter(), counter.Counter(), counter.Counter()
+        )
+        world = World[
+            tuple[
+                tea.Placed[Literal[0], Counted],
+                tea.Placed[Literal[1], Counted],
+                tea.Placed[Literal[2], Counted],
+            ]
+        ]()
+        host = Host(three, NOBODY, world.performer)
+        _, middle, _ = world.shown[-1]
+
+        (_, _, plus), give = middle.within(host.give)
+        give(plus.clicked)
+
+        assert [v.value[1] for v in world.shown[-1]] == [0, 1, 0]
+
 
 @dataclass(frozen=True)
 class Board:
     """Two counters' views, laid out by a parent: the second's on the left."""
 
-    left: tea.Second[Counted]
-    right: tea.First[Counted]
+    left: tea.Placed[Literal[1], Counted]
+    right: tea.Placed[Literal[0], Counted]
 
 
 @dataclass(frozen=True)
@@ -167,7 +190,9 @@ class DescribeAParentThatLaysOutTwo:
         assert checked.stdout.count("is not assignable to") == 2, checked.stdout
 
     def it_counts_it_alone_beside_a_counter(self):
-        world = World[tuple[tea.First[Board], tea.Second[Counted]]]()
+        world = World[
+            tuple[tea.Placed[Literal[0], Board], tea.Placed[Literal[1], Counted]]
+        ]()
         host = Host(
             tea.MachinePair(Swapped(), counter.Counter()), NOBODY, world.performer
         )
@@ -219,7 +244,9 @@ class DescribeAMachineAloneShowingAPair:
         assert world.shown[-1][0].label == "1"
 
     def it_counts_it_alone_beside_a_counter(self):
-        world = World[tuple[tea.First[MinusPlus], tea.Second[Counted]]]()
+        world = World[
+            tuple[tea.Placed[Literal[0], MinusPlus], tea.Placed[Literal[1], Counted]]
+        ]()
         host = Host(
             tea.MachinePair(Buttons(), counter.Counter()), NOBODY, world.performer
         )

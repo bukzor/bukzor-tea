@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import override
+from typing import Literal, override
 
 import pytest
 
@@ -49,9 +49,7 @@ ASK_AND_RUN: Script = ((5000, (ask.Ask(5), key("r"))), (5016, (browser.Frame(),)
 
 def beside(first: Vocabulary, second: Vocabulary) -> Vocabulary:
     """What a `MachinePair` of parts of `first` and `second` vocabularies may hold."""
-    return Vocabulary(
-        vocabulary(tea, par).classes, {tea.First: first, tea.Second: second}
-    )
+    return Vocabulary(vocabulary(tea, par).classes, (first, second))
 
 
 def unwritten[S, M, V](
@@ -95,13 +93,13 @@ class DescribePartsWhoseClassesShareABareName:
             _ = divergences(trace)
 
 
-type Pair = tea.MachinePair[
-    int, ask.Message, ask.View, ask.Caused,
-    canvas.State, canvas.Message, canvas.View, canvas.Caused,
-]  # fmt: skip
 type PairState = tuple[int, canvas.State]
-type PairMessage = tea.First[ask.Message] | tea.Second[canvas.Message]
-type PairCaused = tea.First[ask.Caused] | tea.Second[canvas.Caused]
+type PairMessage = (
+    tea.Placed[Literal[0], ask.Message] | tea.Placed[Literal[1], canvas.Message]
+)
+type PairCaused = (
+    tea.Placed[Literal[0], ask.Caused] | tea.Placed[Literal[1], canvas.Caused]
+)
 
 
 @dataclass(frozen=True)
@@ -111,7 +109,7 @@ class Unwrapping(
     """The asker and the canvas, held by hand; it shows their views unplaced."""
 
     @property
-    def parts(self) -> Pair:
+    def parts(self):
         return tea.MachinePair(ask.Asker(), canvas.CANVAS)
 
     @override

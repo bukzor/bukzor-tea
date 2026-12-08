@@ -10,9 +10,9 @@ from tea.testing import World, records, run
 from tea.trace import Divergence, replay
 from traces import RUN_PAUSE_STEP, key
 
-RUN_THEN_STEP = (
+RUN_THEN_STEP: Sequence[canvas.Message] = (
     tea.Sample(tea.Time(tea.Instant(5000)), browser.KeyDown(browser.Key("r"))),
-    tea.First(tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame())),
+    tea.Placed(0, tea.Sample(tea.Time(tea.Instant(5016)), browser.Frame())),
     tea.Sample(tea.Time(tea.Instant(5020)), browser.KeyDown(browser.Key("."))),
 )
 
