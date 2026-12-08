@@ -159,11 +159,11 @@ so a claim that goes stale here misleads its readers there.
   is its parts' runs side by side: each part's run stepped at its share of an
   event, each output beside what every part then holds and shows (`Run_row`,
   `Tea/RowRunLaws.lean`). Not built: the programs under `/spec/` but those of
-  `held-again` (TEA_REPLAY) (`tea-port.md`, stage 3). The library of 2026-12-04
-  was removed (D-019); commit `6751a4c` holds it last -- certified(`lake build`
-  and `lake test`, Lean 4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`:
-  each theorem named at most `propext`, `Quot.sound`, and `Run_row`
-  `Classical.choice` besides)
+  `held-again` and `ask` (TEA_REPLAY) (`tea-port.md`, stage 3). The library of
+  2026-12-04 was removed (D-019); commit `6751a4c` holds it last --
+  certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass, no
+  `sorry`; `#print axioms`: each theorem named at most `propext`, `Quot.sound`,
+  and `Run_row` `Classical.choice` besides)
 - TEA_REPLAY: `TeaTrace/`: the library `TeaTrace` writes what a trace holds as
   `/python/tea/record/wire.py` writes it, and compares two values by what they
   are written as (`Wire`, `same`); it reads a trace's records and replays them
@@ -174,15 +174,19 @@ so a claim that goes stale here misleads its readers there.
   (`Tea.pair` of the two) reproduces every record of the trace of
   `/spec/counter-and-book/`, events in a place and subscriptions `InPlace`
   included (`TeaTrace/CounterAndBook.lean`: 13 of 13 records agree, against the
-  Python at `3cab9bb`; eight copies with one record changed are refused,
-  scratch in `/trash/030k/`). `replaySpec` replays each file under
-  `/spec/*/traces/` against the program the table `traces` names for it, and
-  fails at a divergence, at a line it cannot read and at a file the table does
-  not name; the table names the five traces of the other programs as not yet
-  replayed (`TeaTrace/Spec.lean`). `lake test` runs it, and
-  `lake exe tea-replay PROGRAM FILE...` replays files given. Nothing of it is
-  proved, and that a trace is a run (TRACE_IS_RUN) is not stated --
+  Python at `3cab9bb`; eight copies with one record changed are refused, scratch
+  in `/trash/030k/`). So do the asker, and two of them side by side
+  (`Tea.pair`), of the two traces of `/spec/ask/` (`TeaTrace/Ask.lean`).
+  `replaySpec` replays each file under `/spec/*/traces/` against the program the
+  table `traces` names for it, and fails at a divergence, at a line it cannot
+  read and at a file the table does not name; the table names the traces of the
+  other programs as not yet replayed (`TeaTrace/Spec.lean`). `lake test` runs
+  it, and `lake exe tea-replay PROGRAM FILE...` replays files given. Nothing of
+  it is proved, and that a trace is a run (TRACE_IS_RUN) is not stated --
   certified(`lake test`, Lean 4.36.0, 2026-12-08: 17 of 17 records agree in each
   trace; a copy of each with one record changed is refused, and
   `held-again-within-an-event` is refused by a run that keeps a machine held
-  before and after an event, scratch in `/trash/028k/`)
+  before and after an event, scratch in `/trash/028k/`; the Python at `3cab9bb`:
+  13 of 13 and 17 of 17 records agree in the two traces of `ask`, and a copy of
+  each with a view, a cause or what is held changed is refused, scratch in
+  `/trash/029k/`)

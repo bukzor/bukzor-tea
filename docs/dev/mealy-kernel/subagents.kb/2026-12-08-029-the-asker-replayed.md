@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -65,14 +65,47 @@ sections below.
 
 ## Steps
 
-- [~] `TeaTrace/Wire.lean`: what a row's records hold (`InPlace`, an event that
-  may be placed, a leaf subscription at such events, a row's view)
-- [ ] `TeaTrace/Ask.lean`: the asker, and the pair of two
-- [ ] `TeaTrace/Spec.lean`: `asker`, `askers`, their two traces
-- [ ] changed records refused (`/trash/029k/`)
+- [x] `TeaTrace/Wire.lean`: what a row's records hold (`Wire.inPlace`,
+      `Placeable`, `Unplaced`; the coordinator committed it with `aClass`)
+- [x] `TeaTrace/Ask.lean`: the asker, and the pair of two
+- [x] `TeaTrace/Spec.lean`: `asker`, `askers`, their two traces
+- [x] changed records refused (`/trash/029k/`)
 
 ## Decisions
 
+- `Msg` is `Tea.BuiltinMsg Event`, as in `HeldAgain.lean`, so `update` has a
+  fourth case (`_`) the Python's `match` lacks: a `Time` or a `Sample`, which
+  `Each(Started | Ask | Doubled)` never gives. Its docstring says so.
+- A row's events may be placed. `Placeable E` (`Wire.lean`) is `Placed(i, e)` to
+  any depth, with `Places`, its wire and its reader. A part's subscription is
+  `Unplaced U`, since `Subscription`'s `E` is an `outParam`: `Builtin` has
+  `Event` for `E`, and a row's parts need `Placeable Event`. `Unplaced.part`
+  lifts a program to a part. Unit 030 reads the same.
+- `Wire.lean` imports `Tea.RowExamples` for the `Sig.two` instances
+  (`Subscription`, `DecidableEq`); the file is built anyway.
+- A row's causes, subscriptions and views are written by hand (`Asker.cause`,
+  `Asker.subscription`, `Asker.view`, `wiringAskers`): the `Σ` instance of
+  `Wire` writes `Placed`, which is wrong for a subscription (`InPlace`), and
+  `(Sig.two sig sig i).C` does not reduce for a variable `i`, so there is no
+  instance to find.
+
 ## Open Questions
 
+None. Both traces agree on every record at the first run.
+
 ## Final report
+
+- `lake build TeaTrace tea-replay` and `lake test -- <repo>/trash/3cab9bb/spec`
+  pass, Lean 4.36.0, 2026-12-08, no `sorry` or `axiom` in `TeaTrace/Ask.lean`.
+  Nothing is proved here.
+- `ask/traces/asked-twice.jsonl`: 13 records agree with `asker`.
+  `ask/traces/two-side-by-side.jsonl`: 17 records agree with `askers`
+  (`Tea.pair` of two). The Python read is `/trash/3cab9bb/python/ask.py`
+  (identical to `234ad32`'s).
+- Refused by `lake exe tea-replay` (`/trash/029k/`, `make.py` makes the copies,
+  a changed record each): a view, a cause, what is held, and a message's
+  `doubled`, in `asked-twice`; a view, a cause and what is held, in
+  `two-side-by-side`. Each names the line and what the machine gave.
+- Results: `TeaTrace/Ask.lean`, `TeaTrace/Spec.lean` (`asker`, `askers`),
+  `TeaTrace/Wire.lean` (committed by the coordinator), `claims.md` (TEA_REPLAY,
+  TEA_PROGRAM's "Not built").
