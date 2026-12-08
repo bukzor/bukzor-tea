@@ -1,5 +1,5 @@
 [
 {"qualname": "use.bare", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Model"]},
-{"qualname": "use.quoted", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "use.checking_only", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
+{"qualname": "use.quoted", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Model"]},
+{"qualname": "use.checking_only", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Model"]}
 ]

@@ -1,21 +1,25 @@
 # What a reader must resolve, per part
 
-A scorer of a Python package's design, from its syntax and the standard library
-alone. What it measures, and the properties it must keep, are the brief's:
+A scorer of a Python package's design, in TypeScript on basedpyright's parser
+and checker (`src/`). What it measures, and the properties it must keep, are the brief's:
 [`../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md`][brief].
 This file holds the model that approximates it.
 
-    uv run python -m scorer score TREE         # a row per part, each column, a summary
-    uv run python -m scorer compare OLD NEW    # each part's change, between two trees
-    uv run python -m scorer calibrate [PAIRS]  # how many labelled pairs each measure ranks rightly
+From here, once `pnpm install` and `pnpm run build:pyright` (the pinned
+basedpyright, `pyright/version`) have run:
+
+    pnpm -s scorer score TREE         # a row per part, each column, a summary
+    pnpm -s scorer compare OLD NEW    # each part's change, between two trees
+    pnpm -s scorer calibrate [PAIRS]  # how many labelled pairs each measure ranks rightly
 
 A tree is a package's directory, or `REV:PATH` read from git (`HEAD:python/tea`,
 or `HEAD:./../python/tea` from here); the package's import name is its last
-component. `PAIRS` defaults to `scorer/pairs.tsv`.
+component. `PAIRS` defaults to `pairs.tsv`.
 
-The checks:
+The checks, and the examples' expectations recorded anew (`test/examples/`):
 
-    uv run basedpyright && uv run ruff check . && uv run ruff format --check . && uv run pytest -q
+    pnpm run check
+    pnpm run record:examples
 
 ## The model
 
@@ -68,7 +72,7 @@ nothing apart), and a comprehension counts as the loop it abbreviates. So:
   with a host's branches is not unchanged when moved: it was entangled, and
   the move is a split.
 
-Each quantity is a column, a function whose docstring names what it stands
+Each quantity is a column, a function whose doc comment names what it stands
 in for; a better approximation replaces one. The composite uses `paths`, the
 attributes assigned, and the names. Columns shown beside them for
 calibration (branch points, mentions of `object`, attributes read) feed
@@ -78,7 +82,7 @@ told apart by `isinstance` already counts in the paths.
 
 ## Labelled pairs
 
-`scorer/pairs.tsv`: two revisions of a package, which the owner judged
+`pairs.tsv`: two revisions of a package, which the owner judged
 simpler, and their words. A pair the scorer ranks wrongly is marked either a
 defect of the scorer or a question for the owner. A change to the scorer is
 kept if `calibrate`'s count does not fall.

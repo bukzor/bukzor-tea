@@ -1,3 +1,4 @@
 [
-{"error": "KeyError: -1"}
+{"qualname": "m.f", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.g", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
 ]

@@ -6,22 +6,27 @@
 Small made-up packages, each an attempt to falsify one claim the design
 makes. A **case** is a directory holding a `pyproject.toml`, whose first line
 names the claim it attacks and what the claim predicts there, and one package,
-its only subdirectory. Beside them, written by `record.py` and never by hand:
-`diagnostics.json` (the basedpyright CLI at the pin) and `rows.json` (the
-Python scorer's rows, with the names each part resolves). A before/after pair
+its only subdirectory. Beside them, written by `../../src/record.ts` and never
+by hand: `diagnostics.json` (the basedpyright CLI at the pin) and `rows.json`
+(the scorer's rows, with the names each part resolves). A before/after pair
 is two cases, `before/` and `after/`.
 
     pnpm run record:examples        # from measure/: every case; a change is reviewed as a diff
 
 `../../src/program.test.ts` checks each case's diagnostics against
-`checkPackage`. A refutation stays as the case that shows it; its recorded
+`checkPackage`, and `../../src/examples.test.ts` its rows against `score`. A refutation stays as the case that shows it; its recorded
 expectation is what the tools give today.
 
 ## The claims
 
 Survived: the tools gave what the claim predicts. Refuted: they did not; the
-case's `rows.json` shows by how much. Paths and names are the Python
-scorer's.
+case's `rows.json` shows by how much. The verdicts are the retired Python
+scorer's, judged in unit 006; `rows.json` is the TypeScript's since unit 005
+(`../../.claude/typescript.kb/2026-12-08-005-parity.md`), which differs in
+`names` only, as that unit classifies (through types, the subclass's and the
+MRO's edges, and edges the Python missed or the port misses), save where the
+Python raised (`regression/dead-code-after-empty-return`, and the message of
+`checker/syntax-error`).
 
 **Paths** (`../../README.md`, "The model"; `columns.paths`): sequential
 branches that both continue multiply, an exit adds the paths that reach it,
@@ -44,7 +49,7 @@ abbreviates.
 | `paths/degenerate-bodies` | 0, 0, 0, 1, 1, 1 | the same | survived |
 | `paths/comprehension-as-loop` | each pair equal | 3/3, 4/4, 2/2 | survived |
 
-**Components** (the model; `components.py`): statements are joined by a
+**Components** (the model; `components.ts`): statements are joined by a
 local, an attribute of `self`, an output, or an earlier exit; a global joins
 nothing.
 
@@ -55,7 +60,7 @@ nothing.
 | `components/global-state` | 4 | 5 | survived, a global joins nothing; but the `global` statement scores a path of its own |
 | `components/self-and-outputs` | 2 + 2, 2 components, 1 | the same | survived |
 
-**Names** (the model: what a part names directly; `parts.Part`: by scope,
+**Names** (the model: what a part names directly; `Part`: by scope,
 through imports and re-exports; the plan: the checker's names differ only
 through types and by the ruled subclass edge).
 
@@ -70,7 +75,7 @@ through types and by the ruled subclass edge).
 | `names/unreachable-code` | `LIMIT`, each | the same | survived; the TypeScript names nothing in code the checker judges unreachable (unit 005) |
 
 **Parts** (the model: a part is a function or method, a class the sum of its
-methods; `parts.Part`: a nested function belongs to its enclosing part).
+methods; `Part`: a nested function belongs to its enclosing part).
 `parts/odd-definitions`: refuted only in that `made` scores 2, not 3, for its
 local class's method; nested classes, conditional definitions, a property's
 getter and setter and overloads are parts as predicted, several under one
