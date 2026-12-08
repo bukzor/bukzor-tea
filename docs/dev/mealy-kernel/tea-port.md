@@ -97,12 +97,11 @@ decline:
 - [x] [the fast layer, started anywhere](subagents.kb/2026-12-08-034-the-fast-layer-started-anywhere.md):
       the law as the spec restated it at `394500c`, under its premise that the
       source is dense
-- [ ] `Parent` (`/python/tea/derived/parent.py`, tentative there): the
-      definition from a row, what it holds and causes, and its congruence. Waits
-      for the mend of `holds`, which is given the row's state at `bf40c3c`, so
-      that the congruence is false
-      (`/python/.claude/postbox/from/mealy-kernel/2026-12-08-a-parents-holds-reads-the-rows-state.md`):
-      a definition stated now would change its type with the mend
+- [ ] [a parent's congruence](subagents.kb/2026-12-08-035-a-parents-congruence.md):
+      `Parent` (`/python/tea/derived/parent.py` at `2fce49f`, tentative there),
+      defined from a row in `Tea/Parent.lean`
+- [ ] the canvas of `TeaTrace/Canvas.lean` written with `Tea.parent`, as the
+      Python's is
 - TRACE_IS_RUN, declined: it would be a theorem about the test's own fold over
   JSON text, restating `replay`'s definition. What it would buy is had by the
   replay's refusing each changed record.
