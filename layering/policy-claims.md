@@ -31,6 +31,10 @@ The owner rules by editing a sigil in place, or in chat by label.
     * ROOT <- REQUESTS ACYCLIC: every layer is the root of the tree below it; only a layer no other names does real effects
     * TEST_ROOT <- REQUESTS: a test is a root that answers requests purely, so each layer's tests run without the layers above
     * NO_EXCEPTION?+ <- REQUESTS: no exception to ACYCLIC needs declaring. Both cases had none; a debugger, or a middlebox that reads several layers, is the untested counterexample
+  * NAMESPACE!: layers are named `bkz.strict.X`, with X's effects, if any, in a sister namespace, `bkz.world.X`. Whether the two are separate or only separable is left undefined
+    * WORLD_MIRROR+ <- NAMESPACE ROOT: `bkz.world.X` performs X's requests for real, through `bkz.world.Y` for each lower layer Y whose requests X passes on; so the world side mirrors the strict graph, and a root is whatever names it
+    * STRICT_ONLY+ <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; roots and tests are outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
+    * SPELLING?: how each host spells the two namespaces (a Rust crate or module path, a Lean namespace, an npm scope), and whether "bkz" carries over unchanged
   * NESTING!: layers nest; "sub-layer" and "super-layer" are outside the ontology, and "below" is an edge's direction
   * CASES+: how the policy is tested -- ontology: case, change event
     * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
@@ -43,8 +47,8 @@ The owner rules by editing a sigil in place, or in chat by label.
       * NEST_LOWER+ <- DIST NESTING: a nested layer is a distribution under its parent's namespace, and a lint holds that only the parent depends on it, since distributions don't nest
     * STDLIB! <- REQUESTS: tentatively, effectful standard-library parts are layers named `stdlib.*`, which conforming layers must use
       * POOL! <- STDLIB: one distribution holding every adapter is rejected: amending one module's details would pass through it
-      * PAIR <- POOL ROOT OUTSIDE: each effectful `stdlib.*` module is a pair of distributions: a wrapper inside the strict namespace holding its requests, and a world adapter outside it that only roots depend on
-      * SINGLETON <- PAIR: a `stdlib.*` module with no requests is one distribution with no adapter
+      * PAIR <- POOL NAMESPACE: an effectful standard-library module X is `bkz.strict.stdlib.X`, holding its requests, and `bkz.world.stdlib.X`, performing them; amending X touches those two and nothing else
+      * SINGLETON <- PAIR: a standard-library module with no requests has no `bkz.world` side
       * PURE_EACH+ <- POOL: each pure standard-library module is its own distribution; the prelude holds only what every layer wants (`typing`, `dataclasses`, `enum`, `collections.abc`)
       * NO_STDLIB <- ONLY_LAYERS STDLIB: no layer imports a standard-library module directly
     * BUILTINS_CAN: the effectful builtins can be withheld per distribution for the type checker, per module at run time, and both from one definition -- certified([`python-builtins.d/check.sh`][check], Python 3.13.14, basedpyright 1.40.2)
@@ -54,8 +58,7 @@ The owner rules by editing a sigil in place, or in chat by label.
       * IDEAL_RUNTIME!: as an ideal, a violation fails quickly at run time too
       * IDEAL_TYPING!: as an ideal, every such failure, and potentially more, is presented by type checking
       * IDEAL_ONE_TOOL!: as an ideal, liked and not strictly required: no linter beyond the type checker
-      * NAMESPACE+ <- IDEAL_RUNTIME: strict layers share one namespace package (`bkz.strict.*`; the name is undecided), so a module's name says whether it is strict (from the owner's gesture)
-      * OUTSIDE+ <- NAMESPACE REQUESTS: world adapters, roots and tests live outside the namespace, unrestricted; a layer that interprets requests purely is ordinary strict code, so the rule "strict imports only strict" needs no weakening for interpreters
+      * NAME_SAYS <- NAMESPACE IDEAL_RUNTIME: in Python a module's dotted name says whether it is strict, which is what the runtime package keys on
       * WRAPPER+ <- STDLIB POOL: `bkz.strict.stdlib.X` is a strict layer with one exception: it may import the standard-library module X. Anything else it gets from the other wrappers, as declared dependencies
         * UNWRAPPED!: the modules that can't be wrapped by going through others stay unrestricted at version zero, and are to be driven to zero over time
       * RUNTIME_CAN: a package can make each violation fail at run time for modules in the namespace only: an undeclared layer, a standard-library or third-party import, an effectful builtin -- certified([`python-strict.d/check.sh`][strict-check], Python 3.13.14)
