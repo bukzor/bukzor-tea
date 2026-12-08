@@ -24,6 +24,7 @@ from .fixtures import (
 from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Give, Machine, Next, Placed, Subscription
 from .par import MachinePair
+from .run import Running
 from .sampling import Sample, Sampled
 from .testing import World, run
 
@@ -183,7 +184,9 @@ class DescribeHost:
 
         with pytest.raises(AssertionError, match=re.escape("Double(n=4)")):
             _ = Host(
-                CausesAtTheStart((Double(4),)), twice_only, World[Seen]().performer
+                Running(CausesAtTheStart((Double(4),))),
+                twice_only,
+                World[Seen]().performer,
             )
 
     def it_is_refused_by_the_checker_a_cause_nobody_performs(self, tmp_path: Path):
@@ -205,7 +208,9 @@ class DescribeHost:
     def it_is_handed_a_program_performer_that_only_performs(self):
         world = World[Seen]()
 
-        _ = Host(CausesAtTheStart((Double(4),)), DoublesByHand(), world.performer)
+        _ = Host(
+            Running(CausesAtTheStart((Double(4),))), DoublesByHand(), world.performer
+        )
 
         assert world.shown[-1] == (Doubled(4, 8),)
 
@@ -213,7 +218,7 @@ class DescribeHost:
         world, mine = World[Seen](), list[object]()
 
         _ = Host(
-            CausesAtTheStart((Hold(()),)),
+            Running(CausesAtTheStart((Hold(()),))),
             Performer(Hold, lambda hold, _: mine.append(hold)),
             world.performer,
         )
@@ -224,7 +229,7 @@ class DescribeHost:
     def it_reads_each_dense_source_a_module_of_its_own(self):
         pointer = SyncPerformer(Read, lambda _: (Position(3),))
         world = World[Seen](now=Instant(100))
-        host = Host(WhereAndWhenPoked(), NOBODY, world.performer + pointer)
+        host = Host(Running(WhereAndWhenPoked()), NOBODY, world.performer + pointer)
 
         host.give(Poke())
 
@@ -237,7 +242,9 @@ class DescribeHost:
         world = World[int]()
 
         _ = Host(
-            Counter(by=1), NOBODY, world.performer + Performer(Hold, ticks_once_started)
+            Running(Counter(by=1)),
+            NOBODY,
+            world.performer + Performer(Hold, ticks_once_started),
         )
 
         assert world.shown == [0, 1]
@@ -246,7 +253,7 @@ class DescribeHost:
         world = World[int]()
         started: list[Give] = []
         _ = Host(
-            Counter(by=1),
+            Running(Counter(by=1)),
             NOBODY,
             world.performer + Performer(Hold, lambda _, give: started.append(give)),
         )
@@ -260,14 +267,16 @@ class DescribeHost:
         placed = SyncPerformer(Read, lambda _: (Placed(0, Position(3)),))
 
         with pytest.raises(AssertionError, match=re.escape(repr(Position(3)))):
-            _ = Host(TimesAndTicks(), NOBODY, World[Seen]().performer + placed)
+            _ = Host(Running(TimesAndTicks()), NOBODY, World[Seen]().performer + placed)
 
     def it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain(
         self,
     ):
         world, pointer = World[Seen](), Pointer(reads=2)  # at the start and a tick
         host = Host(
-            TimesAndTicks(), NOBODY, world.performer + SyncPerformer(Read, pointer.read)
+            Running(TimesAndTicks()),
+            NOBODY,
+            world.performer + SyncPerformer(Read, pointer.read),
         )
 
         with pytest.raises(RuntimeError, match="the pointer is unplugged"):

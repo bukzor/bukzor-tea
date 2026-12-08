@@ -6,6 +6,7 @@ import canvas
 from tea import browser, tea
 from tea.host import NOBODY, Host
 from tea.monitor import Showed
+from tea.run import Running
 from tea.testing import World, records, run
 from tea.trace import Divergence, replay
 from traces import RUN_PAUSE_STEP, key
@@ -146,7 +147,7 @@ class DescribeAKeyOnTheScreen:
     def it_opens_the_help_at_a_click_as_the_key_does(self):
         program = CanvasWithAKey(canvas.CANVAS, HelpWithAKey(canvas.CANVAS.help))
         world = World[ViewWithAKey]()
-        host = Host(program, NOBODY, world.performer)
+        host = Host(Running(program), NOBODY, world.performer)
 
         host.give(world.shown[-1].help.toggle.pressed)
 

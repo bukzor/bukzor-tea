@@ -11,9 +11,11 @@ from itertools import chain
 from typing import Never, Protocol, final
 
 from .changes import Hold, Show
+from .loop import Output
 from .machine import Event, Give, Machine, Placed, refuse_unless_class_of_events
 from .par import Anywhere
 from .pump import Pump
+from .run import Run
 
 type Performing = Callable[[object, Give], bool]
 """A module performs what is of its class, in any place, and nothing else: and
@@ -182,7 +184,8 @@ class SyncPerformer[Cause](Performer[Cause]):
 
 @final
 class Host[State, Message, View, Caused]:
-    """A pump, and two performers: the program's, `performer`, of what the
+    """A pump of a program's run, `running` (`Running(program)`, or a monitor
+    of it), and two performers: the program's, `performer`, of what the
     program causes; and the world's, `world`, of what the pump causes, `Hold`
     and `Show`. Each is handed only its own, so the world's never takes a
     program's cause for the pump's. It asks the world's sync modules of `Read`
@@ -204,13 +207,18 @@ class Host[State, Message, View, Caused]:
 
     def __init__(
         self,
-        program: Machine[State, Message, View, Caused],
+        running: Machine[
+            Run[State, Message, View, Caused],
+            object,
+            View,
+            Output[Message, View, Caused],
+        ],
         performer: Performs[Caused],
         world: PerformsAndReads[Hold | Show[View]],
     ):
         self.performer, self.world = performer, world
         self.pump: Pump[State, Message, View, Caused] = Pump(
-            program, self.perform, self.change
+            running, self.perform, self.change
         )
         self.give(Started())
 

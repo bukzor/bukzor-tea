@@ -3,12 +3,12 @@ from typing import TypeIs
 
 import ask
 from tea import tea
-from tea.host import Performer
+from tea.host import Performer, Performs
 from tea.machine import Give
-from tea.monitor import Held, Record, Showed, Updated
+from tea.monitor import Held, Monitor, Record, Showed, Updated, monitoring
 from tea.par import InPlace
 from tea.testing import Script, run
-from traces import ASKED_TWICE, ASKER_KNOWN, ASKER_PERFORMER, traced
+from traces import ASKED_TWICE, ASKER_PERFORMER
 
 
 class DescribeAsker:
@@ -113,17 +113,29 @@ def as_of_pairs(record: Record) -> Record:
             return record
 
 
+def recorded[S, M, V, C](
+    program: tea.Machine[S, M, V, C], script: Script, performer: Performs[C]
+) -> list[Record]:
+    """What a monitor of `program` records while a host with `performer` runs
+    it through `script`.
+    """
+    records: list[Record] = []
+    with monitoring("parts", into=records.append):
+        _ = run(Monitor("parts", program), script, performer)
+    return records
+
+
 class DescribeARowOfThreeBesideAPairOfPairs:
     def it_records_the_same_once_its_places_are_renamed(self):
         asker = ask.Asker()
         row = tea.MachineParallel(asker, asker, asker)
         pairs = tea.MachinePair(asker, tea.MachinePair(asker, asker))
 
-        of_the_row = traced("-", "parts", row, ROW, ASKER_KNOWN, ASKER_PERFORMER)
-        of_the_pairs = traced("-", "parts", pairs, PAIRS, ASKER_KNOWN, ASKER_PERFORMER)
+        of_the_row = recorded(row, ROW, ASKER_PERFORMER)
+        of_the_pairs = recorded(pairs, PAIRS, ASKER_PERFORMER)
 
-        assert [as_of_pairs(r) for r in of_the_row.records()] == of_the_pairs.records()
-        assert len(of_the_pairs.records()) == 48
+        assert [as_of_pairs(r) for r in of_the_row] == of_the_pairs
+        assert len(of_the_pairs) == 49
 
     def it_has_no_event_for_the_second_of_a_pair_of_pairs_whole(self):
         """So the renaming is not onto: no event of the row becomes this one,

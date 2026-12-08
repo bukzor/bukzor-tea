@@ -7,7 +7,7 @@ import pytest
 import ask
 import canvas
 import counter
-from tea import browser, par, tea
+from tea import browser, loop, par, tea
 from tea.machine import Machine
 from tea.par import Anywhere
 from tea.testing import Script
@@ -48,8 +48,10 @@ ASK_AND_RUN: Script = ((5000, (ask.Ask(5), key("r"))), (5016, (browser.Frame(),)
 
 
 def beside(first: Vocabulary, second: Vocabulary) -> Vocabulary:
-    """What a `MachinePair` of parts of `first` and `second` vocabularies may hold."""
-    return Vocabulary(vocabulary(tea, par).classes, (first, second))
+    """What the run of a `MachinePair` of parts of `first` and `second`
+    vocabularies may hold.
+    """
+    return Vocabulary(vocabulary(tea, par, loop).classes, (first, second))
 
 
 def unwritten[S, M, V](

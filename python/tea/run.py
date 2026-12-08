@@ -8,7 +8,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import override
 
-from .loop import Output, step
+from .loop import Output, refuse_unless_values, step
 from .machine import Machine, Mealy, Subscription, is_value
 
 
@@ -65,8 +65,47 @@ def begin[State, Message, View, Caused](
     """`program` run from its first state, each subscription it holds at its
     machine's first state; and the output of that state, which caused nothing.
     """
-    state = program.init()
-    first = Output[Message, View, Caused](
-        (), program.subscriptions(state), program.view(state)
-    )
-    return Run(program, state, {s: s for s in first.subscriptions}), first
+    running = Running(program)
+    run = running.init()
+    return run, Output((), running.subscriptions(run), running.view(run))
+
+
+@dataclass(frozen=True)
+class Running[State, Message, View, Caused](
+    Machine[
+        Run[State, Message, View, Caused], object, View, Output[Message, View, Caused]
+    ]
+):
+    """`program`'s run, as a tea machine: so a pump steps it as any machine, and
+    a monitor wraps it as any machine. It begins at the program's first state,
+    each subscription held there at its machine's first state. At each event it
+    is given, it gives the output of each call of `step` it made. It holds and
+    shows what the program holds and shows at the state its run has reached.
+    """
+
+    program: Machine[State, Message, View, Caused]
+
+    @override
+    def init(self) -> Run[State, Message, View, Caused]:
+        state = self.program.init()
+        held = self.program.subscriptions(state)
+        refuse_unless_values(held)
+        return Run(self.program, state, {s: s for s in held})
+
+    @override
+    def update(
+        self, run: Run[State, Message, View, Caused], event: object
+    ) -> tuple[
+        Run[State, Message, View, Caused], Sequence[Output[Message, View, Caused]]
+    ]:
+        return run.step(event)
+
+    @override
+    def subscriptions(
+        self, run: Run[State, Message, View, Caused]
+    ) -> Sequence[Subscription[Message]]:
+        return self.program.subscriptions(run.state)
+
+    @override
+    def view(self, run: Run[State, Message, View, Caused]) -> View:
+        return self.program.view(run.state)

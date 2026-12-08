@@ -1,7 +1,7 @@
 """What a test is written with: a test's world, the arena its host runs in; a
-program run on the host through a script, and what the program is given there;
-what monitors record of a program stepped by hand; and what a subscription's
-mealy machine gives.
+program, or its run, played on the host through a script, and what the program
+is given there; what monitors record of a program stepped by hand; and what a
+subscription's mealy machine gives.
 """
 
 from collections.abc import Iterable, Sequence
@@ -11,9 +11,10 @@ from .changes import Hold, Show
 from .clock import Instant, Time
 from .fixtures import DOUBLER, Double
 from .host import NOBODY, Host, Performer, Performs, Read, SyncPerformer
-from .loop import step
+from .loop import Output, step
 from .machine import Event, Give, Machine, Mealy, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
+from .run import Run, Running
 
 
 @dataclass
@@ -61,8 +62,21 @@ def run[State, Message, View, Caused](
     `program` through `script`. The program may cause what `performer`
     performs, in any place.
     """
+    return play(Running(program), script, performer)
+
+
+def play[State, Message, View, Caused](
+    running: Machine[
+        Run[State, Message, View, Caused], object, View, Output[Message, View, Caused]
+    ],
+    script: Script,
+    performer: Performs[Caused] = NOBODY,
+) -> World[View]:
+    """As `run`, of a program's run as a tea machine: `Running(program)`, or a
+    monitor of it.
+    """
     world = World[View]()
-    host = Host(program, performer, world.performer)
+    host = Host(running, performer, world.performer)
     for at, events in script:
         world.now = Instant(at)
         host.give(*events)

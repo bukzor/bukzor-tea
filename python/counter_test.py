@@ -7,6 +7,7 @@ from typing import Literal, Never, override
 import counter
 from tea import tea
 from tea.host import NOBODY, Host
+from tea.run import Running
 from tea.testing import World, run
 
 type Counted = tuple[counter.Button, int, counter.Button]
@@ -44,7 +45,7 @@ class DescribeTwoSideBySide:
     def it_counts_a_click_of_the_firsts_plus_in_the_first_alone(self):
         world = World[Two]()
         host = Host(
-            tea.MachinePair(counter.Counter(), counter.Counter()),
+            Running(tea.MachinePair(counter.Counter(), counter.Counter())),
             NOBODY,
             world.performer,
         )
@@ -69,7 +70,7 @@ class DescribeTwoSideBySide:
         world = World[
             tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Two]]
         ]()
-        host = Host(three, NOBODY, world.performer)
+        host = Host(Running(three), NOBODY, world.performer)
         _, rest = world.shown[-1]
 
         (middle, _), give = rest.within(host.give)
@@ -90,7 +91,7 @@ class DescribeTwoSideBySide:
                 tea.Placed[Literal[2], Counted],
             ]
         ]()
-        host = Host(three, NOBODY, world.performer)
+        host = Host(Running(three), NOBODY, world.performer)
         _, middle, _ = world.shown[-1]
 
         (_, _, plus), give = middle.within(host.give)
@@ -159,7 +160,7 @@ def view(parent: Swapped, state: tuple[int, int]) -> Unplaced:
 class DescribeAParentThatLaysOutTwo:
     def it_counts_a_click_of_the_plus_on_the_left_in_that_one_alone(self):
         world = World[Board]()
-        host = Host(Swapped(), NOBODY, world.performer)
+        host = Host(Running(Swapped()), NOBODY, world.performer)
 
         (_, _, plus), give = world.shown[-1].left.within(host.give)
         give(plus.clicked)
@@ -169,7 +170,7 @@ class DescribeAParentThatLaysOutTwo:
 
     def it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked(self):
         world = World[Board]()
-        host = Host(Swapped(), NOBODY, world.performer)
+        host = Host(Running(Swapped()), NOBODY, world.performer)
 
         host.give(world.shown[-1].left.value[2].clicked)
 
@@ -194,7 +195,9 @@ class DescribeAParentThatLaysOutTwo:
             tuple[tea.Placed[Literal[0], Board], tea.Placed[Literal[1], Counted]]
         ]()
         host = Host(
-            tea.MachinePair(Swapped(), counter.Counter()), NOBODY, world.performer
+            Running(tea.MachinePair(Swapped(), counter.Counter())),
+            NOBODY,
+            world.performer,
         )
         board, _ = world.shown[-1]
 
@@ -237,7 +240,7 @@ class Buttons(tea.Machine[int, counter.Message, MinusPlus]):
 class DescribeAMachineAloneShowingAPair:
     def it_counts_a_click_of_its_second_button(self):
         world = World[MinusPlus]()
-        host = Host(Buttons(), NOBODY, world.performer)
+        host = Host(Running(Buttons()), NOBODY, world.performer)
 
         host.give(world.shown[-1][1].clicked)
 
@@ -248,7 +251,9 @@ class DescribeAMachineAloneShowingAPair:
             tuple[tea.Placed[Literal[0], MinusPlus], tea.Placed[Literal[1], Counted]]
         ]()
         host = Host(
-            tea.MachinePair(Buttons(), counter.Counter()), NOBODY, world.performer
+            Running(tea.MachinePair(Buttons(), counter.Counter())),
+            NOBODY,
+            world.performer,
         )
         pair, _ = world.shown[-1]
 

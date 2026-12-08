@@ -17,6 +17,7 @@ from tea.host import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host_test import CausesAtTheStart, Seen
 from tea.machine import Give
 from tea.par import MachinePair
+from tea.run import Running
 from tea.testing import World, run
 
 
@@ -36,15 +37,17 @@ def nothing(_caused: object) -> tuple[()]:
 
 
 WORLD = World[Seen]().performer
+DOUBLES = Running(CausesAtTheStart((Double(4),)))
+QUIET = Running(CausesAtTheStart(()))
 
 
 def refused() -> None:
     _ = run(CausesAtTheStart((Double(4),)), ())
-    _ = Host(CausesAtTheStart((Double(4),)), NOBODY, WORLD)
-    _ = Host(CausesAtTheStart(()), DOUBLER, Performer(Hold, holds))
-    _ = Host(CausesAtTheStart((Double(4),)), Performer(Doubled, ignores), WORLD)
-    _ = Host(CausesAtTheStart(()), NOBODY, Performer(Hold, ignores))
-    _ = Host(CausesAtTheStart((Double(4),)), SyncPerformer(Doubled, nothing), WORLD)
+    _ = Host(DOUBLES, NOBODY, WORLD)
+    _ = Host(QUIET, DOUBLER, Performer(Hold, holds))
+    _ = Host(DOUBLES, Performer(Doubled, ignores), WORLD)
+    _ = Host(QUIET, NOBODY, Performer(Hold, ignores))
+    _ = Host(DOUBLES, SyncPerformer(Doubled, nothing), WORLD)
     _ = run(CausesAtTheStart((Hold(()),)), ())
     _ = run(MachinePair(Counter(by=1), CausesAtTheStart((Double(4),))), ())
     _ = run(CausesAtTheStart(()), ((0, (Clicked(),)),))

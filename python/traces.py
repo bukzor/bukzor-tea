@@ -1,5 +1,6 @@
-"""The traces under `spec/*/traces/`: each the records of a program's monitor,
-while a host with the program's performers runs it through a script.
+"""The traces under `spec/*/traces/`: each the records of a monitor of a
+program's run, while a host with the program's performers runs it through a
+script.
 
 Run from `python/` to write them: `uv run python traces.py`.
 """
@@ -13,11 +14,12 @@ import book
 import canvas
 import counter
 import web
-from tea import browser, par, tea
+from tea import browser, loop, par, tea
 from tea.host import NOBODY, Performer, Performs
 from tea.machine import Give, Machine
 from tea.monitor import Monitor, Record, monitoring
-from tea.testing import Script, run
+from tea.run import Running
+from tea.testing import Script, play
 from tea.trace import Divergence, as_json, replay
 from tea.wire import Vocabulary, vocabulary
 
@@ -47,15 +49,15 @@ def traced[State, Message, View, Caused](
     known: Vocabulary,
     performer: Performs[Caused] = NOBODY,
 ) -> Trace:
-    """The trace at `path` under `spec/`: the records of `program`, monitored as
-    `name`, while a host with `performer` runs it through `script`.
+    """The trace at `path` under `spec/`: the records of `program`'s run,
+    monitored as `name`, while a host with `performer` runs it through `script`.
     """
-    monitored = Monitor(name, program)
+    monitored = Monitor(name, Running(program))
 
     def records() -> list[Record]:
         records: list[Record] = []
         with monitoring(name, into=records.append):
-            _ = run(monitored, script, performer)
+            _ = play(monitored, script, performer)
         return records
 
     return Trace(SPEC / path, records, known, lambda trace: replay(monitored, trace))
@@ -81,7 +83,7 @@ ASKER_PERFORMER = (
 ASKED_TWICE: Script = ((0, (ask.Ask(5), ask.Ask(7))),)
 """Two asks, together, once the asker has started."""
 
-ASKER_KNOWN = vocabulary(ask, tea, par)
+ASKER_KNOWN = vocabulary(ask, tea, par, loop)
 """What a trace of the asker may hold: the dataclasses of these modules."""
 
 
@@ -106,7 +108,7 @@ KEY_AND_FRAME_TOGETHER: Script = (
     (5032, (key("r"), key("."), browser.Frame())),
 )
 
-CANVAS_KNOWN = vocabulary(canvas, browser, tea, par)
+CANVAS_KNOWN = vocabulary(canvas, browser, tea, par, loop)
 """What a trace of the canvas may hold: the dataclasses of these modules."""
 
 
@@ -121,7 +123,7 @@ CLICKED_UP_UP_DOWN: Script = (
 )
 """Two clicks of "+", together, then one of "-"."""
 
-COUNTER_AND_BOOK_KNOWN = vocabulary(counter, book, web, tea, par)
+COUNTER_AND_BOOK_KNOWN = vocabulary(counter, book, web, tea, par, loop)
 """What a trace of the counter beside the book may hold."""
 
 

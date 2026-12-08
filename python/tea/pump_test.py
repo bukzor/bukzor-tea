@@ -21,6 +21,7 @@ from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Give, Machine, Next, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Failed
+from .run import Running
 from .sampling import Sample, Sampled
 from .testing import World, given, run
 
@@ -282,7 +283,7 @@ class DescribePump:
     def it_holds_and_shows_as_a_call_does_before_it_performs_what_it_caused(self):
         world, screen, bell = World[Seen](), Screen(), Bell()
         host = Host(
-            LooksAndRingsAtAPoke(),
+            Running(LooksAndRingsAtAPoke()),
             Performer(Look, screen.look) + Performer(Ring, bell.ring),
             world.performer
             + Performer[Show[Seen]](Show, screen.show)
@@ -296,7 +297,7 @@ class DescribePump:
 
     def it_refuses_an_event_that_is_not_a_value_as_it_is_appended(self):
         batch, world = Batch([1, 2]), World[int]()
-        host = Host(Counter(by=1), NOBODY, world.performer)
+        host = Host(Running(Counter(by=1)), NOBODY, world.performer)
 
         with pytest.raises(AssertionError, match=re.escape(repr(batch))):
             host.give(Tick(1), batch)
@@ -308,7 +309,7 @@ class DescribePump:
     def it_takes_nothing_once_a_drain_has_raised_and_says_so(self):
         world = World[int]()
         screen = Performer[Show[int]](Show, FlakyScreen().show)
-        host = Host(Counter(by=1), NOBODY, world.performer + screen)
+        host = Host(Running(Counter(by=1)), NOBODY, world.performer + screen)
 
         with pytest.raises(RuntimeError, match="the screen failed once") as first:
             host.give(Tick(1))
@@ -327,7 +328,7 @@ class DescribePump:
 
         screen = Performer[Show[int]](Show, FlakyScreen().show)
         reader = SyncPerformer(Read, read)
-        host = Host(Counter(by=1), NOBODY, world.performer + screen + reader)
+        host = Host(Running(Counter(by=1)), NOBODY, world.performer + screen + reader)
         with pytest.raises(RuntimeError, match="the screen failed once"):
             host.give(Tick(1))
         reads.clear()
@@ -372,7 +373,9 @@ class DescribePump:
         records: list[Record] = []
         with monitoring("p", into=records.append):
             program = Monitor("p", DoublesTicks(samples))
-            host = Host(program, Performer(Double, double), World[int]().performer)
+            host = Host(
+                Running(program), Performer(Double, double), World[int]().performer
+            )
             with pytest.raises(error):
                 host.give(Tick(1))
 

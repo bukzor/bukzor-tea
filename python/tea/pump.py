@@ -7,8 +7,9 @@ from collections.abc import Callable
 from typing import Never, final
 
 from .changes import Changes, Hold, Show
+from .loop import Output
 from .machine import Event, Machine, is_value
-from .run import begin
+from .run import Run
 
 
 class Failed(Exception):
@@ -19,7 +20,8 @@ class Failed(Exception):
 
 @final
 class Pump[State, Message, View, Caused = Never]:
-    """A program's run; a first-in-first-out queue of events; the outputs the
+    """A program's run, as a tea machine (`Running`, or a monitor of it), and the
+    state it has reached; a first-in-first-out queue of events; the outputs the
     run gave whose changes and causes are not yet performed; `Changes`, which
     gives those changes; and what performs what the program causes, and what
     performs `Hold` and `Show`.
@@ -28,15 +30,20 @@ class Pump[State, Message, View, Caused = Never]:
     sources the program's subscriptions name, and its host appends what they
     give, then calls `drain`.
 
-    Made, it holds the program's run from its first state, and that state's
-    output, not yet performed. Its first drain causes `Hold` and `Show` of that
-    state before it takes any event: so its host knows what the program holds
-    before the program is given anything.
+    Made, it begins the run, and holds the output of its first state, what the
+    run holds and shows there, not yet performed. Its first drain causes `Hold`
+    and `Show` of that state before it takes any event: so its host knows what
+    the program holds before the program is given anything.
     """
 
     def __init__(
         self,
-        program: Machine[State, Message, View, Caused],
+        running: Machine[
+            Run[State, Message, View, Caused],
+            object,
+            View,
+            Output[Message, View, Caused],
+        ],
         perform: Callable[[Caused], None],
         change: Callable[[Hold | Show[View]], None],
     ):
@@ -45,8 +52,12 @@ class Pump[State, Message, View, Caused = Never]:
         self.queue: deque[Event] = deque()
         self.draining = False
         self.failure: BaseException | None = None
-        self.run, first = begin(program)
-        self.unperformed = deque((first,))
+        self.running = running
+        self.run = running.init()
+        first = Output[object, View, Caused](
+            (), running.subscriptions(self.run), running.view(self.run)
+        )
+        self.unperformed: deque[Output[object, View, Caused]] = deque((first,))
         self.changes = Changes[View]()
 
     def append(self, *events: Event) -> None:
@@ -100,7 +111,7 @@ class Pump[State, Message, View, Caused = Never]:
         """Step the run at `event` (rules 2 and 5, in `run.py`), and perform
         the output of each call it made.
         """
-        self.run, outputs = self.run.step(event)
+        self.run, outputs = self.running.update(self.run, event)
         self.unperformed.extend(outputs)
         self.perform_unperformed()
 
