@@ -89,6 +89,57 @@ nothing until calibration earns them a place. A mention of `object` costs
 nothing by itself: an input never inspected is like a type parameter, and one
 told apart by `isinstance` already counts in the paths.
 
+## What counts as simpler: changes of presentation
+
+> [!@bukzor] 2026-12-08, of the moves in the formalize skill's ledger
+> `claims.kb/presentation.md` (bukzor-agent-skills `3dc145d`): "to me, each
+> of these is a 'simplification' / it would be excellent if our scorer
+> would/could make them quantitative".
+
+> [!DRAFT] agent-authored 2026-12-08 by the session `design-scorer`,
+> vetoable: the rest of this section.
+
+The theory's cost is a **rule that names several kinds**: "a case in every
+proof about each kind it names, and a thought in every reader of each". Its
+order: eliminated, below localized (stated once, the rest derived), below
+checked, below restated. The model sees a rule only where code tells cases
+apart, and a kind only where a function names it. Where a rule lives in
+types, laws or tests, the model sees the move's costs and none of its gain.
+
+Scored on the theory's own examples (`compare`, total, the scorer at `c3f854b`):
+
+| move | example | total | what the model saw |
+| --- | --- | --- | --- |
+| cut | 043, the pump cut along purity (`82c2b79~1`..`2753cec`) | 282 → 286 | the new parts and seam; the heaviest part fell, 35 → 25 |
+| re-represent | 066, places as indexes (`8532f9b`..`30b92c6`) | 408 → 433 | the asserts and the row of N; not `First`, `Second`, `Anywhere` or eight type parameters gone, which live in types |
+| generalize | 022, Each and Sampled one kind (`pairs.tsv`) | ranked wrongly | `reference.py` added; the kinds folded unseen |
+
+Each move, and what the model would need to weigh it:
+
+| move | its gain | its cost | the model today | needs |
+| --- | --- | --- | --- | --- |
+| fold | the rules telling two kinds apart | a kind doing two jobs | the branches that went, if code; not the kind | kinds as parts |
+| cut | the rules saying which job is meant | the seam, more parts | the seam always; the gain if it was branches | kinds as parts; the split threshold |
+| lift, lower | the rule gone above the layer | the equivalence, proved or tested | zero for a whole move, by the third property; tests unscored | a reader per layer: one layer's parts and the interfaces it imports |
+| generalize | the special case's rules | the rule for instances nobody asked for | the cost | kinds as parts; a type parameter free (rung 2) |
+| restrict | the narrowed-away cases | what they served | the branches that went, if code | widths (rung 2) |
+| re-represent | the rule true by construction | what must now be asserted | the asserts only | kinds as parts; widths |
+| drop, defer | the rule, with its capability | the capability | the gain, as any deletion | nothing; but see below |
+
+So the measure is helpful for a move only where the rules it removes were
+written as branches. In this repository most are written as types and laws.
+
+**Kinds as parts**: each class, protocol and type alias is a part, scored
+by the package's kinds it names, with its signature's rules, as a function
+is. A cross-cutting rule is then a statement naming several kinds,
+eliminated when it is gone, localized when it is named instead of restated.
+
+**Meaning held fixed**: the theory compares presentations of one meaning.
+The score cannot tell a presentation from a redesign, so a dropped
+capability always reads as simpler, and 066's row of N and 063's refusal
+add capability beside their moves. A pair must say whether its meaning
+changed.
+
 ## Labelled pairs
 
 `pairs.tsv`: two revisions of a package, which the owner judged

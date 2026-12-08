@@ -21,6 +21,13 @@ status: open
 >
 > - [ ] For the owner: pair 022 (`measure/scorer/pairs.tsv`) is ranked the
 >       other way; its words judge the formalism. Simpler, or not a pair?
+> - [ ] The moves of a change of presentation, each a simplification
+>       ([!@bukzor] 2026-12-08: "it would be excellent if our scorer
+>       would/could make them quantitative"): the model's blindness, and what
+>       would weigh each, in the model's section "What counts as simpler"
+>       (043 and 066 score higher; 022 ranked wrongly). Proposed, before the
+>       path rules: kinds as parts, then a reader per layer; each move's
+>       example a labelled pair saying whether its meaning changed.
 > - [x] Test support inside the package (`tea/testing.py`, `tea/fixtures.py`)
 >       is excluded with the tests, by name only: decided at the
 >       coordinator's direction, amended by the owner (2026-12-07), the rule
