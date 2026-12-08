@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -48,8 +48,35 @@ sections below.
 
 ## Steps
 
+- [x] Read the Python and the Lean
+- [x] Script `trash/017/cases.py` run from `/python/`:
+      `PYTHONPATH=. .venv/bin/python ../trash/017/cases.py`; output in
+      `trash/017/output.txt`
+- [x] `Tea/ChangesExamples.lean`: 11 examples by `decide`
+- [x] `lake build Tea.ChangesExamples` passes (Lean 4.36.0)
+
 ## Decisions
+
+- `Effect` has no `DecidableEq`, and `Changes.lean` is not mine: the file adds
+  `deriving instance DecidableEq for Effect` locally.
+- `sources` is a concrete `sourcesOf` (flatten, `eraseDups`), as `sources_of`;
+  `Sampled` names its reading, then where it is taken.
+- `show` is a keyword, so the examples write effects as `H`, `Sh`, `Ca`.
+- The pump's order is checked on `effects` alone: a call's hold and show come
+  before its causes (`pump.py` lines 115-121).
 
 ## Open Questions
 
+None. Every case gave the same in the Lean as in the Python.
+
 ## Final report
+
+- Result: all 11 examples pass; the Lean and the Python agree on every case. No
+  `sorry`; no definition changed.
+- Cases: both of `changes_test.py`; the pump's order; and, from the script, the
+  same sources in another order, the same view again, a changed view only, a
+  source named twice (two ways), no subscriptions, a source dropped then named
+  again, and causes at an output that changes nothing.
+- Not added to `Tea.lean`; the kernel session imports `Tea.ChangesExamples`.
+- Files: `Tea/ChangesExamples.lean`; `trash/017/cases.py`,
+  `trash/017/output.txt` (gitignored).
