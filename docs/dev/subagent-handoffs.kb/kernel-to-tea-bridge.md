@@ -109,19 +109,19 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       155 claims, 77 both accounts make and 18 they make differently; the
       account lists eight things that are not simple, six that are
       undetermined, and three where the spec departs from the owner's words.
-- [ ] The owner's rulings of 2026-12-08 (the ledger's PAIR_AND_PARALLEL):
-      `Par` becomes `MachinePair`, and a `MachineParallel` of N parts is
-      planned. [Is a row of machines a tree of pairs][w9p], asked of the
+- [x] The owner's rulings of 2026-12-08 (the ledger's PAIR_AND_PARALLEL):
+      `Par` becomes `MachinePair`, and `MachineParallel` is a row of N
+      parts. Landed in the Python at `aabeb8b`, places as indexes. [Is a row of machines a tree of pairs][w9p], asked of the
       kernel session, while the Python's session probes what the type
       checker can still say of a row. The kernel session has answered: yes,
       behind a renaming of places, and indexes state it more simply
-      (ROW_IS_TREE). Nothing is ported until it lands.
+      (ROW_IS_TREE).
 - [ ] [`Tea/` follows the Python][w9t], by the kernel session, as a plan of
       its own in three stages: what does not turn on places; the pair and
       the row, once the Python has them; then the traces replayed. Stage 1
       is done, 2026-12-08: the library of 2026-12-04 is removed and `Tea/`
       written anew, with EQUIV, RUN_CONGR, FILTER, THINNING and RUN_TERM of
-      the account proved in the build.
+      the account proved in the build. Stage 2 is released, of `aabeb8b`.
 - [ ] The TypeScript binding and its page, from the commit at which the
       Python's session has landed PAIR_AND_PARALLEL and made its choices on
       the account's NOT_SIMPLE, UNDETERMINED and WITNESS.

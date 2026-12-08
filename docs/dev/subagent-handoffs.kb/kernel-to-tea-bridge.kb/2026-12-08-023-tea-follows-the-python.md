@@ -39,11 +39,20 @@ each stage below.
    `Changes`; EQUIV's lemma; RUN_CONGR and FILTER moved in from scratch;
    THINNING proved. RUN_TERM is held open (`?+`): prove it, or show where it is
    false.
-2. When the coordinator says the Python has landed PAIR_AND_PARALLEL, with
-   places as it then has them: `MachinePair` and the row; PAR_TERM, PAR_CONGR
-   and VIEW_MAP moved in from scratch; PAR_RUN proved, with the lemma
-   ROW_RUN_OWED names.
-3. Then the traces. The Python writes them, and the Lean replays every one under
+2. Now: the Python landed PAIR_AND_PARALLEL at `aabeb8b` (2026-12-08). Places
+   are indexes, `MachineParallel` is a row of N, and `MachinePair` is the row
+   of two; the spec's law is flattening. Its record is
+   `python/.claude/rationalize.kb/2026-12-08-066-the-row-landed.md`. So: the
+   row and `MachinePair`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from
+   scratch; PAR_RUN proved, with the lemma ROW_RUN_OWED names; THINNING and
+   NOOP in places. Read the Python of that commit and not the working tree,
+   where another unit is in flight (067: a run as a tea machine, and every
+   trace changes): `/trash/aabeb8b/` is a clean export of its `python/` and
+   `spec/`, and its four checks pass there. The account still says `Par`; it
+   is being restated for the row now, so take its labels for your note when
+   it lands, and say where your statements differ from it.
+3. Then the traces, once the coordinator names the commit they settle at. The
+   Python writes them, and the Lean replays every one under
    `spec/*/traces/` exactly: the programs in Lean, the wire, and replay.
    `lake test` passes. Each file of the 2026-12-04 design goes as it is
    replaced, and none stays in the build.

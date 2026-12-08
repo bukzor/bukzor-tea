@@ -25,11 +25,10 @@ list says what is owed; the detail is at each site it points to.
     - [~] What the account found for the Python: its NOT_SIMPLE (eight),
           UNDETERMINED (six), OWNER (three, WITNESS first) and unit 020's
           Final report. With `python-rationalize`, whose choices they are.
-    - [~] The owner's rulings of 2026-12-08 (the ledger's
-          PAIR_AND_PARALLEL): `Par` becomes `MachinePair`, and a
-          `MachineParallel` of N parts is planned, with places as indexes
-          if the probe and the proof bear it out. By `python-rationalize`
-          and the kernel session (unit 022); nothing is ported before it.
+    - [x] The owner's rulings of 2026-12-08 (the ledger's
+          PAIR_AND_PARALLEL): `Par` is `MachinePair`, the row of two of
+          `MachineParallel`, with places as indexes. Landed in the Python
+          at `aabeb8b`; the account is being restated for it.
     - [x] How an event reaches its part, a view's inputs included: chosen
           by `python-rationalize` with the kernel's answer, and landed
           2026-12-08 at `483190f` (the ledger's VIEWS_PLACED).
@@ -39,9 +38,11 @@ list says what is owed; the detail is at each site it points to.
           (`python/docs/dev/claims.kb/design.md`) now states is cut to a
           pointer, so each fact keeps one home. Unit 020 names where the
           ledger and the account differ in labels (its Final report). After
-          the Python has landed PAIR_AND_PARALLEL.
+          the commit `python-rationalize` names for the ports.
     - [~] The Lean, by the kernel session, as a plan of its own in three
-          stages (unit 023). `lake test` fails since the traces changed.
+          stages (unit 023). Stage 1 is done and reviewed; stage 2, the
+          pair and the row, is released; stage 3, the traces, waits for
+          the commit `python-rationalize` names.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
           since the traces changed. The page's README then says, for the
           owner, what bringing it into `my-own-shadertoy` would take, and
