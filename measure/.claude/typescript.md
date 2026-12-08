@@ -22,13 +22,13 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 
 > [!@bukzor] 2026-12-08, on `python/tea`'s diagnostics comparison passing
 > trivially (0 errors both ways): "you need to start making synthetic test
-> cases, stored in a testdata directory, that can be used for regression
+> cases, stored in a test/examples/ directory, that can be used for regression
 > testing, and more efficient/useful for comparisons".
 
 **Done when:**
 
 1. Every column but `names` equals the Python scorer's, part by part, on
-   each package of `measure/testdata/`, and on `python/tea` at HEAD and at
+   each package of `measure/test/examples/`, and on `python/tea` at HEAD and at
    each revision of the labelled pairs.
 2. `names` differs from the Python scorer's only by edges the checker finds
    through types, and by the subclass-reassignment edge, which names the base
@@ -47,7 +47,7 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
          names each resolves, from the checker
    - [ ] [003 columns](typescript.kb/2026-12-08-003-columns.md): components,
          paths and the columns, over pyright's parse tree
-   - [ ] [006 testdata](typescript.kb/2026-12-08-006-testdata.md): synthetic
+   - [ ] [006 examples](typescript.kb/2026-12-08-006-examples.md): synthetic
          packages with their expected diagnostics and rows, for regression
          and for comparing the scorers
 3. - [ ] [004 commands](typescript.kb/2026-12-08-004-commands.md): trees,
