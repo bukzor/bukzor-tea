@@ -24,6 +24,9 @@ briefed in [`port.kb/`](port.kb/), whose `CLAUDE.md` every unit reads.
   and equal fields, arrays as sequences, primitives by `===`. It is the wire's
   `same` (so `true` is not `1`), the one the Python's probe 064 leans toward.
   The run keys machines by a value's canonical key, a string.
+  As built, the core's `equal` is the Python's `==` (it tells two classes of
+  one name apart and admits a fraction) and the wire's `same` is its own, as in
+  the Python; one equality waits on the owner (`/docs/dev/unruled.kb/02-*`).
 - A class of events is its constructor, tested by `instanceof`; a class's
   bare name is `constructor.name`.
 - The checker compares classes by shape, where pyright compares by name: a
@@ -40,7 +43,7 @@ Stage 1, the core and the record, checked by replay:
       Python's `tea/core/` anew; the old `src/` and `test/` removed. Written
       at `7876410`; the coordinator brought it to `3cab9bb`
       (`Subscription.samples`, `Hold`'s sentence).
-- [ ] [002](port.kb/2026-12-08-002-the-record.md): `src/tea/record/`, the
+- [x] [002](port.kb/2026-12-08-002-the-record.md): `src/tea/record/`, the
       wire, the monitor and replay. After 001, beside 003.
 - [x] [003](port.kb/2026-12-08-003-the-programs.md): the programs the traces
       are of. After 001, beside 002.
