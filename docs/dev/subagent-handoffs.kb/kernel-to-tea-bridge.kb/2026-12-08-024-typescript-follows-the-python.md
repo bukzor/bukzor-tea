@@ -100,6 +100,20 @@ send `done` at the end of each stage.
    bringing it into `my-own-shadertoy` would take. [Their file][keys] is in
    the clone beside this repository; read it, and write nothing there.
 
+   **Reviewed by the coordinator (2026-12-08, of `cd0dd6d`): accepted.** In
+   a clean export `pnpm check` is clean, of `src/` and `page/`; `pnpm test`
+   passes 63; and `pnpm page:check` passes 2, in Chromium with WebGPU on
+   SwiftShader. The chord fault of stage 2 is mended, with its test. The
+   README's account of the owner's app holds wherever I set it against
+   their clone: `main.ts`'s three calls; `app.ts`'s `Command`, `State`,
+   `update`, `view` and `initial`; `Zoom`'s `factor: 1.25`; their policy of
+   the third use. `src/tea/` without its tests is 2,351 lines. Not checked
+   by me: that it passes their `tsconfig.base.json`, which your unit 008
+   records, and what it says of their milestones 0.3 and 0.4. One weakness:
+   a frame source that keeps its pending request after a pause fails
+   `browsing.test.ts` and passes `page:check`, which reads its count too
+   late to see one stray frame.
+
 Where the TypeScript and the Python differ in what they do, the Python is the
 reference. A difference you cannot remove is a finding for the coordinator. A
 fault in the Python or the spec is the finding worth most, and goes straight

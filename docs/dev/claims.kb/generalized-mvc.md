@@ -127,7 +127,7 @@ claim was checked by, and when, is in its `certified` note.
       `/docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
       Of the rest that ACCEPTANCE asks: the Lean stands (TEA_REWRITTEN),
       counter-plus-HTTP is built in the Python (TEA_ALT_SIZED), and the
-      TypeScript's page is owed (V0_BUILT).
+      TypeScript's page is built (V0_BUILT): `/typescript/page/README.md`.
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:
@@ -1076,11 +1076,11 @@ claim was checked by, and when, is in its `certified` note.
     where V0_PLAN has C, and a pausable canvas beside V0_PLAN's Elm counter.
     - For SPECCED: built. `spec/README.md`, and seven traces of four examples,
       written by the Python.
-    - For PORTABLE: a Python binding with its pump and host; and a TypeScript
-      core and record, and the kernel's `TeaTrace`, each of which replays the
-      seven traces. Unbuilt: the TypeScript's pump, host and page (the bridge
-      plan's unit 024, stages 2 and 3); a C pump; and a group of either kind
-      whose members are wired to each other (ROW_IS_LOCKSTEP).
+    - For PORTABLE: a Python binding with its pump and host; a TypeScript
+      binding with its pump, a browser's host and the canvas's page (the
+      bridge plan's unit 024); and the kernel's `TeaTrace`. The TypeScript and
+      the kernel each replay the seven traces. Unbuilt: a C pump; and a group
+      of either kind whose members are wired to each other (ROW_IS_LOCKSTEP).
     - For FORMAL: the laws that the account marks proved hold in the kernel's
       `Tea/` for every program (TEA_PROGRAM). Unbuilt: a machine checked with
       Hypothesis or TLA+.

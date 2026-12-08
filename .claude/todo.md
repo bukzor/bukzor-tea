@@ -43,19 +43,17 @@ list says what is owed; the detail is at each site it points to.
           The spec's law 7 is proved from the streams' heads; its clause on
           a later start is false of `Sampled`, and the spec's to mend
           (`python/.claude/postbox/from/mealy-kernel/`).
-    - [~] The TypeScript binding and its page, unit 024, by the session
-          `typescript-port`, launched 2026-12-08 of the Python at
-          `7876410`; its reference is `3cab9bb`, where 063 is in and the
-          wire changed. Stage 1 is done and reviewed (`d7c8d51`). The
-          page's README then says, for the owner, what bringing it into
-          `my-own-shadertoy` would take, and how its host decides
-          `preventDefault` and editable targets.
+    - [x] The TypeScript binding and its page, unit 024, by the session
+          `typescript-port`, each stage done and reviewed (`cd0dd6d`):
+          `pnpm check`, `pnpm test` (63) and `pnpm page:check` (2) pass
+          in a clean export. `typescript/page/README.md` is for the
+          owner.
 - [x] Build counter-plus-HTTP, with the size comparison against Elm's
       (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
       `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
       TypeScript's is owed with its port.
-- [ ] The owner's verdict on the canvas, as the Python and the spec now have
-      it: `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
+- [ ] The owner's verdict on the canvas, now a page they can run:
+      `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
 - [ ] The owner's ruling on fractions, on which the Python's one equality
       waits: `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
 

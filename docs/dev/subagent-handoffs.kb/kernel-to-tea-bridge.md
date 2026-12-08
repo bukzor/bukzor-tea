@@ -128,13 +128,16 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       from the Python replay too, 600 of them the coordinator's own draw.
       It then proved the spec's law 7, the fast layer, from the streams'
       heads, and found its clause on a later start false of `Sampled`.
-- [ ] [The TypeScript binding and its page][w9s], by a new session,
+- [x] [The TypeScript binding and its page][w9s], by a new session,
       `typescript-port`, as a plan of its own in three stages: the core and
       the record, checked by replay; the browser's host; the page. From the
       commit at which the Python's unit 065 is in, the last of its choices
       on the account that changes the run: `7876410`. Launched 2026-12-08;
       its reference moved to `3cab9bb` within the half hour, where 063 is
-      in and the wire writes a class as `{"Tick": null}`.
+      in and the wire writes a class as `{"Tick": null}`. Done the same
+      day (`cd0dd6d`), each stage reviewed: it replays every trace, its
+      browser host makes the owner's two decisions inside the event, and
+      `typescript/page/` runs the canvas, with a README for the owner.
 - [x] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the Python at
       `3cab9bb`, once the account is restated for it: names, the sixteen
       notes, the owner's rulings, and one home per fact. Done 2026-12-08
