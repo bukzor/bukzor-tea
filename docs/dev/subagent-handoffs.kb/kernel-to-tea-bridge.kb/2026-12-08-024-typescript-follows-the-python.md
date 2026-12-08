@@ -33,8 +33,8 @@ traces changed. Whether you port it or write it anew is yours to decide; the
 kernel session wrote its library anew, for the reason in
 `docs/dev/mealy-kernel/docs/decisions.md`, D-019.
 
-The reference is the Python and `spec/` at one commit, `234ad32` (2026-12-08).
-`/trash/234ad32/` is a clean export of its `python/` and `spec/`, where its
+The reference is the Python and `spec/` at one commit, `3cab9bb` (2026-12-08).
+`/trash/3cab9bb/` is a clean export of its `python/` and `spec/`, where its
 checks pass: pyright 0, ruff clean, 145 passed, the layering holds. Read a
 commit, not the working tree, which a later unit may be changing. `python/README.md` says which
 layer is which: you port `tea/core`, you implement `tea/record` to be checked
@@ -76,7 +76,13 @@ only samples; `Run.step`, the wire and every trace are as they were. In
 leaves out a dense source's events. The spec's "Events and sources" is
 restated, and the unit's record has its old sentences beside the new:
 `python/.claude/rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md`.
-Its unit 064 is a probe that may later change the wire. When a trace changes, follow it, and say
+Then the wire changed, at `3cab9bb`: a class is written `{"Tick": null}` and
+read back as the class, in three lines of `tea/record/wire.py` and the spec's
+"The wire"; every trace that holds a subscription changed. Nothing else of
+the Python's is in flight. One choice waits for the owner: one equality, as
+written, in place of `==`
+(`docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`). If taken, it
+changes `tea/core` and what a run refuses. When a trace changes, follow it, and say
 in Decisions what it cost.
 
 **Checks:** at the end of each stage, `pnpm check` and `pnpm test` pass, and

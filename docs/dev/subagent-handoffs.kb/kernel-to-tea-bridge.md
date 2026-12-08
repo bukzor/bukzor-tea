@@ -128,9 +128,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       the record, checked by replay; the browser's host; the page. From the
       commit at which the Python's unit 065 is in, the last of its choices
       on the account that changes the run: `7876410`. Launched 2026-12-08;
-      its reference moved to `234ad32` minutes later, where 063 is in.
+      its reference moved to `3cab9bb` within the half hour, where 063 is
+      in and the wire writes a class as `{"Tick": null}`.
 - [ ] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the Python at
-      `234ad32`, once the account is restated for it: names, the sixteen
+      `3cab9bb`, once the account is restated for it: names, the sixteen
       notes, the owner's rulings, and one home per fact.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
       Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's

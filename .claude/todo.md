@@ -38,22 +38,25 @@ list says what is owed; the detail is at each site it points to.
           (`python/docs/dev/claims.kb/design.md`) now states is cut to a
           pointer, so each fact keeps one home. Unit 020 names where the
           ledger and the account differ in labels (its Final report). After
-          the account's restating for `234ad32` (unit 025, briefed).
+          the account's restating for `3cab9bb` (unit 025, briefed).
     - [~] The Lean, by the kernel session, as a plan of its own in three
           stages (unit 023). Stages 1 and 2 are done and reviewed; stage
-          3, the traces, is released of `234ad32`, where `Run.step` has
+          3, the traces, is released of `3cab9bb`, where `Run.step` has
           changed under stage 1.
     - [~] The TypeScript binding and its page, unit 024, by the session
           `typescript-port`, launched 2026-12-08 of the Python at
-          `7876410`; its reference is `234ad32` since 063 landed. `pnpm test` fails four cases since the traces changed. The page's README then says, for the
-          owner, what bringing it into `my-own-shadertoy` would take, and
-          how its host decides `preventDefault` and editable targets.
+          `7876410`; its reference is `3cab9bb`, where 063 is in and the
+          wire changed. The page's README then says, for the owner, what
+          bringing it into `my-own-shadertoy` would take, and how its host
+          decides `preventDefault` and editable targets.
 - [x] Build counter-plus-HTTP, with the size comparison against Elm's
       (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
       `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
       TypeScript's is owed with its port.
 - [ ] The owner's verdict on the canvas, as the Python and the spec now have
       it: `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
+- [ ] The owner's ruling on fractions, on which the Python's one equality
+      waits: `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
 
 - [ ] A blind pair on the package cut of `python/tea`: by hand, from the
       import graph, by `python-rationalize` after its unit 067; and by

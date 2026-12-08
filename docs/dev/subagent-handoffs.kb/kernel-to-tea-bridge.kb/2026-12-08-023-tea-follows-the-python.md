@@ -55,7 +55,7 @@ each stage below.
    Final report: three rows of `par_test.py` hold a `Counter` ("counter,
    witness"; "twice, (poked, counter)"; "twice, (counter, witness), twice"),
    where it says two.
-3. Now, the traces, of the Python at `234ad32` (2026-12-08; `/trash/234ad32/`
+3. Now, the traces, of the Python at `3cab9bb` (2026-12-08; `/trash/3cab9bb/`
    is a clean export, and its checks pass there, 145 tests). Since `aabeb8b`,
    which stages 1 and 2 are of, three things changed that `Tea/` follows
    first:
@@ -73,10 +73,14 @@ each stage below.
      samples. 22 lines of `tea/core`; `Run.step`, the wire and the traces are
      as they were. The rest of 063 is a refusal in `tea/host/` and the spec's
      "Events and sources", restated as two layers.
+   - The wire (`3cab9bb`): a class is written `{"Tick": null}` and read back
+     as the class; every trace that holds a subscription changed.
    There are seven traces now; two are of `HeldAgain`, and
    `held-again-within-an-event.jsonl` tells the old run from the new. The
-   Python's unit 064 is a probe in scratch, so its tree is at rest for now;
-   read a commit all the same. The account is being restated for these. The
+   Nothing else of the Python's is in flight; read a commit all the same. The
+   account is being restated for these. One choice waits for the owner, one
+   equality in place of `==`
+   (`docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`). The
    Python writes them, and the Lean replays every one under `spec/*/traces/`
    exactly: the programs in Lean, the wire, and replay. `lake test` passes. Each
    file of the 2026-12-04 design goes as it is replaced, and none stays in the
