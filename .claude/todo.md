@@ -74,6 +74,11 @@ list says what is owed; the detail is at each site it points to.
       bridge plan's unit 028, `577543c`, reviewed).
 - [x] The bridge plan is closed, 2026-12-08: all three success criteria are
       met.
+- [ ] The account follows the Python past `8329ddb`: the wire refuses an
+      enum's member (`006367e`, verified), and its unit 071 is in flight.
+      One unit once 071 lands, under a new plan file, and it cites the spec
+      by section name where it cites by line (`S:n`): three restatings in
+      one day each moved every line reference.
 - [x] The bridge plan's unit files and schema are removed; they are in git
       at `006367e`. The kernel's docs cite them by that kind of pin.
 
@@ -110,9 +115,6 @@ Please read and consider slotting them.
       show it possible (`/layering/python-strict.md`). Parked outside that
       sprint by the owner, 2026-12-08 (`/layering/python-claims.md`,
       PARKED). Nobody owns it.
-- [ ] The account cites the spec by line (`S:n`), and every restatement
-      moves all of them: cite by section name instead? Unit 028's
-      suggestion; the account's check would follow.
 - [ ] What the remaining domains need built, thirty items sorted by how far
       each reaches into the core:
       <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>
