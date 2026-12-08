@@ -10,14 +10,10 @@ proved, but by a direct argument, because at the clock of events `Run` is not a
 `loopD` around the program. One gap was found in "each part is given its own",
 and one law relating a `Par`'s run to its parts' runs is worth stating.
 
-Read: `/python/` and `/spec/` at `fce78ca`. Nothing was added to the Lean
-library. Two checks were run on 2026-12-07, each by a sub-agent
-(`../subagents.md`) and rerun by the kernel session:
+Read: `/python/` and `/spec/` at `fce78ca`. Two checks:
 
-- `tea-run.RunCheck.lean`, beside this note: Lean 4.36.0, run from
-  `docs/dev/mealy-kernel/` as `lake env lean docs/tea-run.RunCheck.lean`. No
-  error; `runOf_congr` depends on the axiom `propext` alone. It is not part of
-  the build.
+- `Tea.Run_congr`, in `Tea/RunLaws.lean`: in the build since 2026-12-08, Lean
+  4.36.0 (`tea.md`). A scratch file held its like when this note was written.
 - `tea-run.par_run_test.py`, beside this note: run as `tea/par_run_test.py` in a
   copy of `/python/` at `469a490`, 5 tests pass. Its mutation checks are in
   `../subagents.kb/2026-12-07-003-run-of-par-tested.md`.
@@ -75,14 +71,12 @@ trace equivalence of two mealy machines over events whose output at each event
 is the list of the calls' `Output`s. `begin`'s first outputs are equal too,
 since `≈` includes the first state's subscriptions and view.
 
-`runOf_congr` in `tea-run.RunCheck.lean` proves more than the Python needs. It
-abstracts everything in `Run.step` that is not the program into four pure
-functions (which messages the machines give at an event and who gave each; which
-machines are kept and started), and holds for any choice of them. So the law
-does not depend on how rules 2 and 5 are written, only on this: the run reads
-the program through `step`'s outputs and hands its state back to nothing else.
-`run.py` does that. The proof rests on `Machine.bisim_iff_traceEq` and
-`Machine.Bisim.sound`.
+`Tea.Run_congr` proves it. It is inherited: a run is a kernel term around the
+program, with one derived form that steps a machine down a list within a tick
+(`Tea.Run_eq_runTerm`), and the congruence of that term is the kernel's own
+(`Tea.runTerm_congr`). So the law depends only on this: the run reads the
+program through `step`'s outputs and hands its state back to nothing else.
+`run.py` does that.
 
 `Changes` is a mealy machine over outputs, and the pump performs what `Changes`
 gives after the run. Equal outputs in give equal `Hold`s and `Show`s out, so

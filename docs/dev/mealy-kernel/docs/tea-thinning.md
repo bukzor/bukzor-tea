@@ -10,13 +10,11 @@ true as written, each shown by a test: the thinning owed for `Sampled`, the
 premise for a source that is a place class, and "performing commutes with
 placing" where a module keeps a `give`. The last corrects `tea-run.md`.
 
-Read: `/python/` and `/spec/` at `a6c0bbb`. Nothing was added to the Lean
-library. Two checks were run on 2026-12-07, each by a sub-agent
-(`../subagents.md`) and rerun by the kernel session:
+Read: `/python/` and `/spec/` at `a6c0bbb`. Two checks:
 
-- `tea-thinning.SkipCheck.lean`, beside this note: Lean 4.36.0, run from
-  `docs/dev/mealy-kernel/` as `lake env lean docs/tea-thinning.SkipCheck.lean`.
-  No error; `run_filter` depends on the axiom `propext` alone. Not in the build.
+- `Mealy.Machine.run_filter`, in `Mealy/Each.lean`: in the build since
+  2026-12-08, Lean 4.36.0 (`tea.md`). A scratch file held it when this note was
+  written.
 - `tea-thinning.faults_test.py`, beside this note: run as `tea/faults_test.py`
   in a copy of `/python/` at `0874f35`, 4 tests pass. Each asserts the fault it
   observed.

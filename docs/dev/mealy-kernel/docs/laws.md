@@ -358,8 +358,8 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   every list of messages gives equal outputs at each call. Axioms: `propext`.
 - `Tea.Machine.first_eq_of_equiv`: if `a ≈ b` then `a.first = b.first`. Axioms:
   `propext`.
-- `Tea.Run_congr`: if `a ≈ b` then `Run a ≈ Run b`. Axioms: `propext`,
-  `Quot.sound`.
+- `Tea.Run_congr`: if `a ≈ b` then `Run a ≈ Run b`, from the two below. Axioms:
+  `propext`, `Quot.sound`.
 - `Tea.Run_eq_runTerm`: `Run P ≈ runTerm P`. Axioms: `propext`, `Quot.sound`.
 - `Tea.runTerm_congr`: if `a ≈ b` then `runTerm a ≈ runTerm b`, from the
   kernel's congruences. Axioms: `propext`.
@@ -369,6 +369,14 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
   same at `xs` as at `ys`. Axioms: `propext`.
 - `Tea.latestOnly_thins`: `Thins D X false xs (latestOnly D X xs)`. Axioms:
   `propext`.
+- `Tea.thins_of_keepsLatest`: if `KeepsLatest D X marked` then
+  `Thins D X false (Marked.all marked) (Marked.kept marked)`. Axioms: `propext`,
+  `Quot.sound`.
+- `Tea.eachOf_noop`, `Tea.sampled_noop`, `Tea.builtin_noop`: at an event of none
+  of its sources, the machine of `Each`, of `Sampled`, and of either gives `[]`
+  and keeps its state. Axioms: `propext`.
+- `Tea.Run_step_unheld_builtin`: `Run_step_unheld` of subscriptions built of the
+  two, with no `noop` hypothesis. Axioms: `propext`, `Quot.sound`.
 
 ---
 

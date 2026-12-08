@@ -53,19 +53,22 @@ Each is in the build, with no `sorry`. `lake build` passes on Lean 4.36.0, run
 2026-12-08. The axioms are what `#print axioms` reports; `propext` and
 `Quot.sound` are Lean's own, and no theorem here adds one.
 
-| Account's claim                        | Theorem                                 | File                | Axioms                  |
-| -------------------------------------- | --------------------------------------- | ------------------- | ----------------------- |
-| EQUIV                                  | `Tea.Machine.equiv_iff`                 | `Tea/Machine.lean`  | `propext`               |
-| RUN_CONGR                              | `Tea.Run_congr`                         | `Tea/RunLaws.lean`  | `propext`, `Quot.sound` |
-| RUN_CONGR, first output                | `Tea.Machine.first_eq_of_equiv`         | `Tea/RunLaws.lean`  | `propext`               |
-| RUN_TERM                               | `Tea.Run_eq_runTerm`                    | `Tea/RunTerm.lean`  | `propext`, `Quot.sound` |
-| RUN_TERM, congruence                   | `Tea.runTerm_congr`                     | `Tea/RunTerm.lean`  | `propext`               |
-| FILTER                                 | `Mealy.Machine.run_filter`              | `Mealy/Each.lean`   | `propext`               |
-| FILTER, at a run                       | `Tea.Run_step_unheld`                   | `Tea/RunLaws.lean`  | `propext`, `Quot.sound` |
-| THINNING                               | `Tea.sampled_thins`                     | `Tea/Thinning.lean` | `propext`               |
-| THINNING, a host that keeps the latest | `Tea.latestOnly_thins`                  | `Tea/Thinning.lean` | `propext`               |
-| `opt`, `each`                          | `Mealy.Machine.opt_congr`, `each_congr` | `Mealy/Each.lean`   | `propext`               |
-| `each`                                 | `Mealy.Machine.run_each`                | `Mealy/Each.lean`   | none                    |
+| Account's claim                        | Theorem                                           | File                        | Axioms                  |
+| -------------------------------------- | ------------------------------------------------- | --------------------------- | ----------------------- |
+| EQUIV                                  | `Tea.Machine.equiv_iff`                           | `Tea/Machine.lean`          | `propext`               |
+| RUN_CONGR                              | `Tea.Run_congr`                                   | `Tea/RunLaws.lean`          | `propext`, `Quot.sound` |
+| NOOP, of `Each` and `Sampled`          | `Tea.eachOf_noop`, `sampled_noop`, `builtin_noop` | `Tea/SubscriptionLaws.lean` | `propext`               |
+| FILTER, at a run of those              | `Tea.Run_step_unheld_builtin`                     | `Tea/SubscriptionLaws.lean` | `propext`, `Quot.sound` |
+| THINNING, in the spec's wording        | `Tea.thins_of_keepsLatest`, `sampled_keepsLatest` | `Tea/Thinning.lean`         | `propext`, `Quot.sound` |
+| RUN_CONGR, first output                | `Tea.Machine.first_eq_of_equiv`                   | `Tea/RunLaws.lean`          | `propext`               |
+| RUN_TERM                               | `Tea.Run_eq_runTerm`                              | `Tea/RunTerm.lean`          | `propext`, `Quot.sound` |
+| RUN_TERM, congruence                   | `Tea.runTerm_congr`                               | `Tea/RunTerm.lean`          | `propext`               |
+| FILTER                                 | `Mealy.Machine.run_filter`                        | `Mealy/Each.lean`           | `propext`               |
+| FILTER, at a run                       | `Tea.Run_step_unheld`                             | `Tea/RunLaws.lean`          | `propext`, `Quot.sound` |
+| THINNING                               | `Tea.sampled_thins`                               | `Tea/Thinning.lean`         | `propext`               |
+| THINNING, a host that keeps the latest | `Tea.latestOnly_thins`                            | `Tea/Thinning.lean`         | `propext`               |
+| `opt`, `each`                          | `Mealy.Machine.opt_congr`, `each_congr`           | `Mealy/Each.lean`           | `propext`               |
+| `each`                                 | `Mealy.Machine.run_each`                          | `Mealy/Each.lean`           | none                    |
 
 ### EQUIV: the spec's two clauses say `≈`
 
@@ -85,7 +88,8 @@ The spec defines `≈` by the two clauses; the account defines it as
 > If `a ≈ a'`, then `begin` gives an equal first output of both, and their runs
 > give equal outputs at every list of events.
 
-It needs nothing of the subscriptions' machines.
+It needs nothing of the subscriptions' machines. It is not proved of runs
+directly: it follows from RUN_TERM, below.
 
 ### RUN_TERM: a run is a kernel term around the program
 
@@ -115,7 +119,10 @@ The second has one hypothesis, `noop`: at an event of none of its sources, a
 subscription's machine gives nothing and keeps its state. It is the spec's
 premise on an author's subscription (`Subscription.sources`, in
 `/python/tea/machine.py`), which nothing in the Python checks (the account's
-NOOP).
+NOOP). For the library's own two it is proved (`eachOf_noop`, `sampled_noop`),
+so of a program that holds only `Each` and `Sampled` the law has no hypothesis
+left (`Run_step_unheld_builtin`). It stays a hypothesis of an author's own
+subscription.
 
 ### THINNING: a host may leave out all but the latest reading
 
@@ -126,11 +133,14 @@ NOOP).
 
 `Thins D X` is the thinning, as a rule applied one event at a time: an event of
 `D` may be left out; once one is, an event of `D` must be kept before the next
-event of `X`. That is the spec's "keep at least the latest reading before each
-event of `X`". `latestOnly` is the host that leaves out every reading but the
-latest before each event of `X`, and the second theorem says what it gives is
-such a thinning: so that host gives `Sampled` the same. This is the statement
-for a `Sampled` in no place; the one in places is stage 2's.
+event of `X`. The spec words it otherwise: keep every event that is not of `D`,
+and of those of `D` at least the latest before each event of `X`. `KeepsLatest`
+states that wording, and `thins_of_keepsLatest` proves that what it keeps is a
+thinning by the rule; so `Sampled` gives the same there (`sampled_keepsLatest`).
+`latestOnly` is the host that leaves out every reading but the latest before
+each event of `X`, and the second theorem says what it gives is such a thinning:
+so that host gives `Sampled` the same. This is the statement for a `Sampled` in
+no place; the one in places is stage 2's.
 
 ### `opt` and `each`
 
@@ -141,8 +151,16 @@ for a `Sampled` in no place; the one in places is stage 2's.
 
 ## Checked against the Python
 
-`Tea/RunExamples.lean` holds the cases `/python/tea/run_test.py` pins, as ten
-examples Lean checks when it builds: in each, `Run` gives the Python's messages
-in the Python's order. The Python's two tests that a value that is no value is
-refused have no counterpart, since every Lean type here has an equality.
-RUN_TERM holds as the account writes it: nothing in it was found false.
+Each is an example Lean checks when it builds, its expected values printed by a
+script from the Python and transcribed.
+
+- `Tea/RunExamples.lean`: the eight programs `/python/tea/run_test.py` pins. At
+  each event, every output of `Run` (what the call caused, what is then held,
+  the view) is the Python's, and so is `begin`'s first output.
+- `Tea/ChangesExamples.lean`: both cases of `/python/tea/changes_test.py`, the
+  order the pump performs in, and eight more that reach every branch of
+  `changes`. Each gives the Python's `Hold`, `Show` and causes, in order.
+
+The Python's two tests that a value that is no value is refused have no
+counterpart, since every Lean type here has an equality. RUN_TERM holds as the
+account writes it: nothing in it was found false.

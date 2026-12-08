@@ -96,13 +96,12 @@ wrong. Working rule 13.
 ## A proof that is cited is built
 
 By [loud failure][loud] and [a check outlives the checker's word][check]: a
-proof is evidence only while something reruns it. Four checks sit beside notes
-and outside the build (`tea-run.RunCheck.lean`, `tea-thinning.SkipCheck.lean`,
-`tea-view-inputs.Check.lean`, `../machine-parallel.RowCheck.lean`), and
-`/docs/dev/formalization.md` cites their theorems. A change to `Mealy/` can
-break one and nothing will say so.
+proof is evidence only while something reruns it. Two checks sit beside notes
+and outside the build (`tea-view-inputs.Check.lean`,
+`../machine-parallel.RowCheck.lean`), and `/docs/dev/formalization.md` cites
+their theorems. A change to `Mealy/` can break one and nothing will say so.
 
-> [!TODO] Every theorem another file cites is built by `lake build`: the four
+> [!TODO] Every theorem another file cites is built by `lake build`: the two
 > checks join a library of their own (D-012: one library per property), or their
 > theorems move into `Tea/` with the port.
 

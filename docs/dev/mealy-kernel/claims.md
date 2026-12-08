@@ -128,10 +128,14 @@ so a claim that goes stale here misleads its readers there.
   gives the same at a thinning of a stream (`sampled_thins`); the spec's
   thinning, which leaves out only readings and keeps the latest before each
   event of the class, is one (`thins_of_keepsLatest`, `sampled_keepsLatest`).
-  `Run` gives what `/python/tea/run.py` gives on the ten cases its test pins
-  (`Tea/RunExamples.lean`, by `decide`). Not built: places and `MachinePair`,
-  the programs under `/spec/`, the wire, and replay of a trace (`tea-port.md`,
-  stages 2 and 3). The library of 2026-12-04 was removed (D-019); commit
-  `6751a4c` holds it last -- certified(`lake build` and `lake test`, Lean
-  4.36.0, 2026-12-08: pass, no `sorry`; `#print axioms`: each theorem named at
-  most `propext`, `Quot.sound`)
+  `Run` gives each output `/python/tea/run.py` gives, whole, on the eight
+  programs its test pins (`Tea/RunExamples.lean`, by `decide`), and `changes`
+  and `effects` give what `/python/tea/changes.py` and the pump give on eleven
+  cases (`Tea/ChangesExamples.lean`). The run's law at an event nobody holds has
+  no hypothesis left for `Each` and `Sampled` (`builtin_noop`,
+  `Run_step_unheld_builtin`). Not built: places and `MachinePair`, the programs
+  under `/spec/`, the wire, and replay of a trace (`tea-port.md`, stages 2 and
+  3). The library of 2026-12-04 was removed (D-019); commit `6751a4c` holds it
+  last -- certified(`lake build` and `lake test`, Lean 4.36.0, 2026-12-08: pass,
+  no `sorry`; `#print axioms`: each theorem named at most `propext`,
+  `Quot.sound`)
