@@ -14,7 +14,7 @@ import book
 import canvas
 import counter
 import web
-from tea import browser, loop, par, tea
+from tea import browser, fixtures, loop, par, tea
 from tea.host import NOBODY, Performer, Performs
 from tea.machine import Give, Machine
 from tea.monitor import Monitor, Record, monitoring
@@ -127,6 +127,19 @@ COUNTER_AND_BOOK_KNOWN = vocabulary(counter, book, web, tea, par, loop)
 """What a trace of the counter beside the book may hold."""
 
 
+HELD_AGAIN: Script = (
+    (0, (fixtures.Tick(1), fixtures.Position(0), fixtures.Position(1))),
+    (10, (fixtures.Poke(), fixtures.Tick(2), fixtures.Poke())),
+)
+"""A tick, and the sample of ticks dropped and taken up again; a poke, at which
+the sample, started again, has seen no tick, and so gives nothing; a tick and a
+poke, at which it gives that tick.
+"""
+
+HELD_AGAIN_KNOWN = vocabulary(fixtures, tea, loop)
+"""What a trace of `fixtures.HeldAgain` may hold."""
+
+
 TRACES = (
     traced(
         "ask/traces/asked-twice.jsonl",
@@ -165,6 +178,13 @@ TRACES = (
         CLICKED_UP_UP_DOWN,
         COUNTER_AND_BOOK_KNOWN,
         BOOK_PERFORMER,
+    ),
+    traced(
+        "held-again/traces/a-tick-then-held-again.jsonl",
+        "held-again",
+        fixtures.HeldAgain(),
+        HELD_AGAIN,
+        HELD_AGAIN_KNOWN,
     ),
 )
 

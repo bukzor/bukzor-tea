@@ -133,6 +133,40 @@ class TimesPokesOnceTicked(Machine[PokedSeen, PokedMessage, PokedSeen]):
         return seen
 
 
+type HeldAgainMessage = Sample[Tick, Poke] | Position
+type HeldAgainSeen = tuple[HeldAgainMessage, ...]
+
+
+@dataclass(frozen=True)
+class HeldAgain(Machine[HeldAgainSeen, HeldAgainMessage, HeldAgainSeen]):
+    """It holds each position; and the latest tick at each poke while it has
+    been given an even number of positions, so that one position drops it and
+    the next takes it up again. Its view is every message it was given.
+    """
+
+    @override
+    def init(self) -> HeldAgainSeen:
+        return ()
+
+    @override
+    def update(
+        self, seen: HeldAgainSeen, message: HeldAgainMessage
+    ) -> Next[HeldAgainSeen]:
+        return (*seen, message), ()
+
+    @override
+    def subscriptions(
+        self, seen: HeldAgainSeen
+    ) -> Sequence[Subscription[HeldAgainMessage]]:
+        positions = sum(isinstance(m, Position) for m in seen)
+        sampled = () if positions % 2 else (Sampled(Tick, at=Poke),)
+        return (Each(Position), *sampled)
+
+    @override
+    def view(self, seen: HeldAgainSeen) -> HeldAgainSeen:
+        return seen
+
+
 @dataclass(frozen=True)
 class Double:
     """That `n` be doubled. Its result is a `Doubled`."""
