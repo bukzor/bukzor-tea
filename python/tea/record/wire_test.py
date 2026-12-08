@@ -1,3 +1,4 @@
+import enum
 import sys
 from dataclasses import dataclass, make_dataclass
 from types import ModuleType
@@ -119,3 +120,25 @@ class DescribeVocabulary:
 
         with pytest.raises(ValueError, match="Point in no place.* rename one"):
             _ = wire.decode({"Point": {"x": 1}}, known)
+
+
+class Colour(enum.StrEnum):
+    RED = "red"
+
+
+class Rank(enum.IntEnum):
+    FIRST = 1
+
+
+class DescribeAnEnumsMember:
+    """The run tells it from its value, so the wire, which could not write the
+    difference, refuses it.
+    """
+
+    @pytest.mark.parametrize("member", [Colour.RED, Rank.FIRST])
+    def it_is_not_written(self, member: Colour | Rank):
+        assert key(member) != key(member.value)
+        with pytest.raises(AssertionError, match="the wire writes"):
+            _ = wire.encode(member)
+        with pytest.raises(AssertionError, match="the wire writes"):
+            _ = wire.same(member, member)

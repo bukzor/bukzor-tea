@@ -4,7 +4,7 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, fields, is_dataclass
 from types import ModuleType
-from typing import TypeIs
+from typing import TypeGuard, TypeIs
 
 from .core import Placed
 
@@ -62,12 +62,22 @@ def vocabulary(*modules: ModuleType) -> Vocabulary:
     return Vocabulary(known)
 
 
+def is_plain(value: object) -> TypeGuard[None | bool | int | str]:
+    """`value` is of just one of the classes the wire writes as themselves, and
+    of no class beneath one: not an enum's member.
+    """
+    return type(value) in (type(None), bool, int, str)
+
+
 def encode(value: object) -> Data:
     """`value` as data: a sequence as a list, a class as a dict of its bare
     name to `None`, and a dataclass's instance as a dict of its class's name to
-    a dict of its fields.
+    a dict of its fields. A plain value is written as itself, and only one of
+    just these classes: an enum's member is a string or an integer to
+    `isinstance`, and is not written, as it would be read back as its value,
+    which the run tells from it.
     """
-    if value is None or isinstance(value, bool | int | str):
+    if is_plain(value):
         return value
     elif is_sequence(value):
         return [encode(item) for item in value]

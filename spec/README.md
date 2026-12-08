@@ -281,8 +281,8 @@ three record the same, once renamed (`DescribeARowOfThreeBesideAPairOfPairs` in
 [`python/ask_test.py`][ask-test]). The Lean proves that a row of a first part
 and the rest is the pair of that part and the row of the rest (`row_succ`), that
 a row of one is its part (`row_one`), and the congruence, from the pair's, by
-induction (`row_congr`): on a scratch file outside the build,
-[`machine-parallel.RowCheck.lean`][row-check]. Flattening at any index is those
+induction (`row_congr`): in the kernel's build,
+[`Tea/RowLaws.lean`][row-check]. Flattening at any index is those
 two composed by hand.
 
 A parent may also hold parts by hand, as the canvas holds its `MachinePair`
@@ -594,7 +594,9 @@ How a value is written as data, and read back, is [`tea/record/wire.py`][wire]:
   one name, which says what to do.
 - Two values are the same (`same`) when they are written the same. So `True` is
   not `1`, and a tuple is a list. Of values the wire writes, `same` holds equal
-  what the run does, but two classes of one bare name, which it holds the same
+  what the run does, but two classes of one bare name, which it holds the same;
+  and it writes a plain value only of just those classes, so an enum's member,
+  which the run tells from its value, is refused
   (`it_agrees_with_the_run_where_the_wire_writes_both` in
   [`tea/record/wire_test.py`][wire-test]). A float it does not write.
 
@@ -754,8 +756,8 @@ The Python tests these, and proves none:
    that changes nothing, equal to the kernel's
    `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`, and the pair's congruence
    follows from `par_congr` and `seq_congr`; the row's follows from the pair's
-   by induction (`row_congr`, [`machine-parallel.RowCheck.lean`][row-check]),
-   each checked by Lean on a scratch file outside the build. A parent must not
+   by induction (`row_congr`, [`Tea/RowLaws.lean`][row-check]),
+   each checked by Lean in the kernel's build. A parent must not
    tell apart what is equal, as one written by hand that tells a tuple from a
    list of the same items breaks the law. `InPlace`'s machine is a pure function, the lifted
    machine of the subscription placed, and a pure wrap, so a placed subscription
@@ -841,6 +843,6 @@ The Python tests these, and proves none:
 [canvas-test]: ../python/canvas_test.py
 [counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
-[row-check]: ../docs/dev/mealy-kernel/machine-parallel.RowCheck.lean
+[row-check]: ../docs/dev/mealy-kernel/Tea/RowLaws.lean
 [tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md
 [tea-thinning]: ../docs/dev/mealy-kernel/docs/tea-thinning.md
