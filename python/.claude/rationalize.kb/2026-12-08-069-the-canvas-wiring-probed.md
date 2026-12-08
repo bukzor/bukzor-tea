@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -80,8 +80,60 @@ this file only; do not push.
 
 ## Steps
 
+- [x] `HEAD` (`bf4b76e`) to `trash/069/base/`; `N/`, `C/`, `B/` beside it pass every check
+- [x] broken (`breaks/run.py`, `breaks/*-two/`); scored, `measure/` read only (`score/`)
+
 ## Decisions
+
+- N's `Never` is for rows of two or three only: an overload of `*parts` gives
+  `test_par_refused.py`'s four-part call two errors, against one per call.
+- C is `HEAD` plus `Parent` (`tea/core/parent.py`) alone; N's changes compose with it.
+- B: the design has it: an event in no place reaches every part that holds it. The
+  action is the parent's value, no event, and a row's `update` takes only
+  `Placed(i, m)`; one message to every part needs a type both take,
+  `Sample[Time, Action] & Action`, which Python cannot say. So B moves the keymap
+  into each part (clock `Sample[Time, KeyDown]`, help `KeyDown`); no library change.
 
 ## Open Questions
 
+- B makes `spec/README.md` lines 29, 282-285 and 293 false; not edited.
+- C's premise, unchecked: an own subscription giving a placed message reaches the parts.
+
 ## Final report
+
+| Break (none is refused at run time) | `HEAD` | N | C | B |
+| --- | --- | --- | --- | --- |
+| third part | checker (12), then not handed the action: silent | checker (11), then silent | checker (1, at `parts`), then silent | checker (7); it holds keys itself |
+| a part causes | checker (2) | checker (2) | checker (1) | checker (1) |
+| forgets a view | silent (`reportUnusedVariable` only; `_` passes) | same | same | same |
+| forgets subscriptions | silent | silent | cannot be written | silent |
+| two helps; place 1 handed twice | silent: the second never opens | silent | silent, in `handed` | nothing handed: both open |
+
+| | `HEAD` | N | C | B |
+| --- | --- | --- | --- | --- |
+| wiring lines / canvas lines | 69 / 213 | 70 / 214 | 61 / 205 | 48 / 204 |
+| `tea/` lines, core/record/host/top (no tests) | 783/385/487/41 | 824/=/=/= | 849/=/=/42 | = |
+| score: `Canvas.*` / canvas / `tea` | 39 / 99 / 497 | 40 / 100 / 504 | 27 / 87 / 524 | 28 / 107 / 497 |
+| trace lines changed, of 40 | | 0 | 0 | 14: one key is two calls |
+| spec | | a sentence of typing | a kind, `Parent`, of three clauses; no law | none; three sentences owed |
+
+Read into English: `HEAD`'s `update` is a procedure ("...the parts update at 0,
+then at 1, and what both caused is caused"), its 0 and 1 wanting a table;
+`Caused` is true and empty. N: "the clock's place is 0"; it causes nothing by
+saying nothing; `update` unchanged. C: `handed` ("of a key's time, the parts are
+handed the action with the time at 0 and alone at 1, or nothing"),
+`own_subscriptions` and `view_of` are statements; its header, "a parent of six
+types", is the worst line of any tree. B: three true, empty pass-throughs; the
+clock "takes, at a key, the action its bindings give it": true, but it knows keys.
+
+I would land C. Usable: three functions that read as statements, types checked
+in one place (one error at `parts`, twelve at `HEAD`); and it eliminates
+(PRESENTATION) a hand parent's unchecked duty to hold and hand what its parts
+hold, closing PARENT_COMBINATOR with no trace changed. Simple: one kind, the
+row's `update` folded over a list, the shape RUN_TERM needs. Not N's `Never`: 41
+lines of unchecked overloads for one line, where `HEAD` already refuses a
+causing part; nor its names, which the types still spell `Literal[0]`. Not B: it
+moves the keymap into each part (score +8), makes a key two calls, and solves
+the case: the next parent with messages of its own is hand-written. Against C,
+at its strongest: a kind more for one user (MINIMAL), six type parameters, an
+unchecked premise; and B shows the canvas needs no messages of its own at all.
