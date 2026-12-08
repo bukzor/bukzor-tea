@@ -103,8 +103,12 @@ below; scratch in `/trash/bridge-026/`.
   > their ruling on 02: "for reproducibility, comparability, recommend
   > rounding to a precision lower than the actual support."
 
-  So WHOLE_NUMBERS (2026-12-04) is overruled for traces, and the wire owes a
-  written form for a float that the three bindings agree on.
+  The aide first read this as a work order: the wire owes a written form for
+  a float. The owner corrected it, 2026-12-08: "that's a different ruling,
+  about what we will do, here / you asked about what should be possible,
+  rather". So the ruling is what the design must permit: nothing in it may
+  forbid a float in a trace. Whether a float's written form is built here is
+  not ruled, and nothing is owed.
 
 ## Final report
 
