@@ -18,3 +18,4 @@ export {
   Time,
 } from "./core/core.ts";
 export type { Instant, Machine, Next, Subscription } from "./core/core.ts";
+export { Monitor } from "./record/record.ts";
