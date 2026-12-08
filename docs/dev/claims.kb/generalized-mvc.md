@@ -293,13 +293,13 @@ claim was checked by, and when, is in its `certified` note.
       seems to me it can't be minimal.", and was asked on 2026-12-06 whether
       starting as an event differs from it: "I do agree, yes." The Python's
       ledger states it as STARTING_IS_AN_EVENT.
-  - SHAPE <- MACHINE DELIVERY NAMED_PORTS INIT_AT_STARTED
-    SUBS_ARE_A_VIEW: a machine's functions' signatures, each fixed by the
-    kinds of its ports. init-fn gives the first state and nothing else
-    (INIT_AT_STARTED). step-fn takes a state and one edge-input, and gives a
-    state and the edge-outputs of that transition. Each level-output is a
-    view-fn of the current state, the subscriptions among them. Stated as the
-    account's TEA_IS, where they are `init`, `update`, `view` and `subs`.
+  - SHAPE <- MACHINE DELIVERY NAMED_PORTS INIT_AT_STARTED SUBS_ARE_A_VIEW: a
+    machine's functions' signatures, each fixed by the kinds of its ports.
+    init-fn gives the first state and nothing else (INIT_AT_STARTED). step-fn
+    takes a state and one edge-input, and gives a state and the edge-outputs of
+    that transition. Each level-output is a view-fn of the current state, the
+    subscriptions among them. Stated as the account's TEA_IS, where they are
+    `init`, `update`, `view` and `subs`.
   - DELIVERY+ <- READINGS: an edge port carries occurrences that each matter,
     exactly once and in order. A level port carries a current value, where
     intermediate values may be skipped. Every input is an edge-input, a value
@@ -327,14 +327,14 @@ claim was checked by, and when, is in its `certified` note.
     boolean is not convincing.
   - SUBS_ARE_A_VIEW <- DELIVERY: TEA's view and subscriptions are both
     level-outputs. Subscriptions are a view whose audience is the runtime.
-  - SOURCES_NAMED! <- SUBS_ARE_A_VIEW: `subscriptions` defines where a
-    program's edge-inputs come from, and the spec states the rule. Every source
-    of edge-inputs is named by an output of the program, a subscription: a
-    program is given an event only while it holds a subscription that gives it,
-    an outside source's and the result of what it caused alike. No adapter is
-    wired that the program did not ask for, a key adapter included; a canvas
-    whose `subscriptions` returns `[]` reads as one where no key can arrive. The
-    rule is the spec's "A program", and the account's RUN, step 3.
+  - SOURCES_NAMED! <- SUBS_ARE_A_VIEW: `subscriptions` defines where a program's
+    edge-inputs come from, and the spec states the rule. Every source of
+    edge-inputs is named by an output of the program, a subscription: a program
+    is given an event only while it holds a subscription that gives it, an
+    outside source's and the result of what it caused alike. No adapter is wired
+    that the program did not ask for, a key adapter included; a canvas whose
+    `subscriptions` returns `[]` reads as one where no key can arrive. The rule
+    is the spec's "A program", and the account's RUN, step 3.
   - NAMED_PORTS+: each level-output port has its own view-fn, so the runtime can
     compute each at its own rate (audio at 48 kHz, video at 60 Hz).
   - REQ_RESP <- PURE_STEP DELIVERY DATA_PORTS: step-fn cannot wait for an
@@ -357,21 +357,21 @@ claim was checked by, and when, is in its `certified` note.
       save it as a future improvement." The owner, to `python-rationalize` on
       2026-12-06, of a result needed within the turn that caused it. The
       Python's ledger holds it under the same label.
-  - DATA_PORTS <- CHECK_BY_REPLAY DELIVERY SPEC_FUNCTIONS: every value on a
-    port is first-order data, holding no function and no handle to one.
-    Recording and replay need equality, hashing and serialization of every such
-    value, in every language, and first-order data has all three with no
-    discipline asked of the author. TEA-style commands that hold a
-    reply-building function lack them: a spike found those compare equal only
-    while every mapper is a named module-level function, a discipline no type
-    enforces, and they have no hash or JSON form. Its cost: a level-output that
-    offers interactions (a DOM tree with click targets) names each resulting
-    edge-input as data, where Elm's Html holds a function. What a value is, and
-    how one is written in a trace, are the account's VALUE and WIRE: an event is
-    an instance of its own class, a frozen dataclass, written under the class's
-    bare name (the Python's ledger, EVENT_IS_A_VALUE). The Python asserts it of
-    each event, message and subscription; of a view or a cause, only the writing
-    of a trace refuses what is no data.
+  - DATA_PORTS <- CHECK_BY_REPLAY DELIVERY SPEC_FUNCTIONS: every value on a port
+    is first-order data, holding no function and no handle to one. Recording and
+    replay need equality, hashing and serialization of every such value, in
+    every language, and first-order data has all three with no discipline asked
+    of the author. TEA-style commands that hold a reply-building function lack
+    them: a spike found those compare equal only while every mapper is a named
+    module-level function, a discipline no type enforces, and they have no hash
+    or JSON form. Its cost: a level-output that offers interactions (a DOM tree
+    with click targets) names each resulting edge-input as data, where Elm's
+    Html holds a function. What a value is, and how one is written in a trace,
+    are the account's VALUE and WIRE: an event is an instance of its own class,
+    a frozen dataclass, written under the class's bare name (the Python's
+    ledger, EVENT_IS_A_VALUE). The Python asserts it of each event, message and
+    subscription; of a view or a cause, only the writing of a trace refuses what
+    is no data.
   - ~~LEVEL_INPUT_ENCODING~~ <- REQ_RESP SPEC_D4: replaced by READINGS under
     LEVEL_DROPPED, 2026-12-07. It held a current value as a level-input, sampled
     atomically with each step-fn call, beside the edge round trip for a read
@@ -551,11 +551,12 @@ claim was checked by, and when, is in its `certified` note.
     one. The TEA spec's open decision recommends the same answer for
     subscriptions, and leaves open whether equal values on different routes may
     share one underlying resource.
-  - OWNED_RESOURCE+ <- RECONCILE_IDENTITY SPEC_RESOURCE: a resource whose lifetime
-    tracks a level-output (a GPU device behind a render pass, a socket behind a
-    subscription) is owned by that level-output's reconciliation: created when
-    the level-output first appears, released when it disappears. state holds a
-    comparable description of the resource and never the resource itself.
+  - OWNED_RESOURCE+ <- RECONCILE_IDENTITY SPEC_RESOURCE: a resource whose
+    lifetime tracks a level-output (a GPU device behind a render pass, a socket
+    behind a subscription) is owned by that level-output's reconciliation:
+    created when the level-output first appears, released when it disappears.
+    state holds a comparable description of the resource and never the resource
+    itself.
   - MEMBERSHIP+ <- OWNED_RESOURCE RECONCILE_IDENTITY CLOSURE: a member that an
     interleaved group creates at run time is a resource owned by a level-output
     of the group: the set of members that should be running, each a description
@@ -598,10 +599,10 @@ claim was checked by, and when, is in its `certified` note.
     graph and audio mix, interpolated at α (the fraction of the way between
     ticks, kept in state from the render time). 3D programming takes the same
     mapping.
-  - MAP_SHADER <- DELIVERY SHAPE DOMAIN_MODELING: a shader is a machine
-    stepped once per frame. A fragment shader is a pure view-fn over a state
-    that holds its uniforms, and its varyings name the element of the view being
-    computed; a compute-shader ping-pong is a step-fn at each frame.
+  - MAP_SHADER <- DELIVERY SHAPE DOMAIN_MODELING: a shader is a machine stepped
+    once per frame. A fragment shader is a pure view-fn over a state that holds
+    its uniforms, and its varyings name the element of the view being computed;
+    a compute-shader ping-pong is a step-fn at each frame.
   - SHADER_PARALLEL <- MAP_SHADER: a shader's one edge-input, the frame, orders
     frames and nothing within one, so no ordering constraint reaches its
     elements. The parallelism itself comes from a level-output computed
@@ -674,9 +675,9 @@ claim was checked by, and when, is in its `certified` note.
       Python it is the account's PUMP ("a drain within a drain does nothing, so
       a result waits behind all queued"), tested by
       `pump_test::it_queues_a_result_behind_earlier_events`.
-    - CAUSE_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs are performed in
-      the order emitted, none twice, and after the level-outputs of the same
-      call are reconciled, so that a result finds its subscription held. Nothing
+    - CAUSE_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs are performed in the
+      order emitted, none twice, and after the level-outputs of the same call
+      are reconciled, so that a result finds its subscription held. Nothing
       promises an edge-output a result (REQ_RESP). A runtime restart can leave
       an in-flight edge-output's fate unknown, and NO_REPLAY governs that case.
       In the Python it is the account's PERFORMED and PERFORMER; reconciling
@@ -708,16 +709,15 @@ claim was checked by, and when, is in its `certified` note.
         DELIVERY's exactly-once yields, as a BEAM process's mailbox dies with
         it. An effect that fails expectedly, such as a rejected request, is an
         edge-input that its performer gives.
-    - LATE_REPLY+ <- CAUSE_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime
-      drops a result that has no live recipient: one that no subscription held
-      at its turn gives, which covers a result that outlives its machine's
-      interest in it, and any result to a machine that has failed. Every loop
-      the TEA spikes built needed such drops, in both languages. In the Python
-      the drop is the run's rule for every event, a result or not: the account's
-      RUN, step 3, and FAIL. What keeps an earlier incarnation's result from a
-      restarted machine that holds the same subscription waits on a restart
-      being built (SLICE_COVERAGE): nothing pairs a result with its cause
-      (REQ_RESP).
+    - LATE_REPLY+ <- CAUSE_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime drops
+      a result that has no live recipient: one that no subscription held at its
+      turn gives, which covers a result that outlives its machine's interest in
+      it, and any result to a machine that has failed. Every loop the TEA spikes
+      built needed such drops, in both languages. In the Python the drop is the
+      run's rule for every event, a result or not: the account's RUN, step 3,
+      and FAIL. What keeps an earlier incarnation's result from a restarted
+      machine that holds the same subscription waits on a restart being built
+      (SLICE_COVERAGE): nothing pairs a result with its cause (REQ_RESP).
     - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: may a live machine cancel an
       in-flight edge-output? The TEA spec's open decision recommends cancel
       functions, against a library that runs every command to completion. How a
@@ -738,10 +738,9 @@ claim was checked by, and when, is in its `certified` note.
       exact replay and a proof can cover every machine it wraps:
       - The run of a program wraps it and the machines of its subscriptions (the
         account's RUN). It keeps LATE_REPLY's drop and, with the machine that
-        makes what a pump performs, the order of CAUSE_ORDER, of every
-        program by its definition, which the kernel states (TEA_PROGRAM); and a
-        trace of a run checks a binding's by replay (the account's
-        TRACE_IS_RUN).
+        makes what a pump performs, the order of CAUSE_ORDER, of every program
+        by its definition, which the kernel states (TEA_PROGRAM); and a trace of
+        a run checks a binding's by replay (the account's TRACE_IS_RUN).
       - The pump keeps SERIAL, NESTED_REPLY and FAIL_POLICY, and performs. No
         trace records what it performs (the account's WITNESS).
       - An interleaved group, which to its members is part of the runtime, keeps
@@ -780,9 +779,9 @@ claim was checked by, and when, is in its `certified` note.
       exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
-      SERIAL, NESTED_REPLY, CAUSE_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE
-      and NO_REPLAY. Unmet for a pump and a host, of which no trace records
-      anything (the account's WITNESS)
+      SERIAL, NESTED_REPLY, CAUSE_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE and
+      NO_REPLAY. Unmet for a pump and a host, of which no trace records anything
+      (the account's WITNESS)
     - FLOAT_REPLAY <- MACHINE_CONF: floating point that differs across platforms
       breaks bit-exact replay, and exact comparison admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
@@ -850,15 +849,15 @@ claim was checked by, and when, is in its `certified` note.
     includes the register, so a cycle without delay cannot be written. A
     lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
     delayed one tick" hold by construction.
-  - EVENT_AS_OPTION <- LOCKSTEP DELIVERY KERNEL_TYPES KERNEL_ABSENT: in
-    lockstep every port has a value on every tick, so an edge port, every input
-    among them, is a sum type, absent or present on each tick, and a
-    level-output is a plain value. Machines are then terms over sums and
-    products, with no new kernel constructor. The kernel's background already
-    builds zero-or-many outputs this way. One occurrence per tick is what a sum
-    carries; several need a list type, which the finite kernel lacks
-    (FINITE_GAP). Sampling adds no port: a subscription that samples is itself a
-    mealy machine (`python/tea/core/sampling.py`).
+  - EVENT_AS_OPTION <- LOCKSTEP DELIVERY KERNEL_TYPES KERNEL_ABSENT: in lockstep
+    every port has a value on every tick, so an edge port, every input among
+    them, is a sum type, absent or present on each tick, and a level-output is a
+    plain value. Machines are then terms over sums and products, with no new
+    kernel constructor. The kernel's background already builds zero-or-many
+    outputs this way. One occurrence per tick is what a sum carries; several
+    need a list type, which the finite kernel lacks (FINITE_GAP). Sampling adds
+    no port: a subscription that samples is itself a mealy machine
+    (`python/tea/core/sampling.py`).
   - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
     unbounded state (pending requests, strings, maps) get what the kernel gives
     a finite one? The record carries any state type, and trace equivalence, the
@@ -939,14 +938,14 @@ claim was checked by, and when, is in its `certified` note.
     C machine that passes the same trace-suite as a hand-written Python one, and
     reports its size, because normalizing multiplies state spaces.
   - RULES_AS_TRACE_PREDICATES? <- RUNTIME_RULES REPLAY_TRACE KERNEL_EXEC: can
-    the runtime rules (SERIAL, NESTED_REPLY, CAUSE_ORDER, NO_REPLAY) be
-    stated as predicates over replay-traces, in Lean or in a small checker, so
-    that the spec's runtime half has a formal checker as well? The rules concern
-    a runtime's behavior around machines, which the kernel does not model; a
-    trace is a plain list of records, so the predicates are definable. An answer
-    would be a record of what a pump performs, which no trace holds today (the
-    account's WITNESS), with SERIAL and CAUSE_ORDER written as predicates
-    over it and one runtime's checked against them.
+    the runtime rules (SERIAL, NESTED_REPLY, CAUSE_ORDER, NO_REPLAY) be stated
+    as predicates over replay-traces, in Lean or in a small checker, so that the
+    spec's runtime half has a formal checker as well? The rules concern a
+    runtime's behavior around machines, which the kernel does not model; a trace
+    is a plain list of records, so the predicates are definable. An answer would
+    be a record of what a pump performs, which no trace holds today (the
+    account's WITNESS), with SERIAL and CAUSE_ORDER written as predicates over
+    it and one runtime's checked against them.
   - TEA_BASIS <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
     FINITE_GAP BASIS_SEMANTIC_LAYER: the formal basis of a design satisfying
     TEA_ALT. A TEA program's model holds unbounded data (strings, lists,
