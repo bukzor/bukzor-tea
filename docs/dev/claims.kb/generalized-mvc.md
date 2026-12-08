@@ -117,14 +117,20 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     than fidelity: if the owner can believe the problem is solved, and then use
     that proof of existence to solve it in fact, that is hearty acceptance. The
     keyboard case is wanted in addition to Elm's counter-plus-HTTP example
-    (V0_PLAN): two demos are evidence against overfitting, so counter-plus-HTTP
-    is owed.
+    (V0_PLAN): two demos are evidence against overfitting, so both are owed.
   - KEYBOARD_PROBLEM! <- ACCEPTANCE: the problem, as read from the code on
     2026-12-02. `apps/bukzor-shadertoy/src/pages/canvas/keys.ts` turns a
     key-down into a command (toggle, resume, step, help) and stops at
     `run(command)`, whose body is a todo. Nothing carries the command to the
     pure `update` and `view` that `./app` exports, and nothing carries their
     result to the frame loop that draws the shader.
+    - CANVAS_ACCEPTED? <- ACCEPTANCE KEYBOARD_PROBLEM: does a program written
+      the way the Python's canvas is written solve what `keys.ts` leaves undone?
+      The owner's answer closes it:
+      `/docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
+      Of the rest that ACCEPTANCE asks: the Lean stands (TEA_REWRITTEN),
+      counter-plus-HTTP is built in the Python (TEA_ALT_SIZED), and the
+      TypeScript's page is owed (V0_BUILT).
 - MACHINE+ <- MVC_GEN: a subsystem is a Mealy machine (output depends on state
   and input) whose effects are data, interpreted by a separate runtime. Declined
   alternative: frameworks whose callbacks perform I/O directly. -- ontology:
@@ -168,8 +174,10 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     components'."
     - PART_DEMAND+ <- PART_NO_WORLD: "superset", made exact by the walk's agent:
       a parent's subscriptions hold each child's, translated to the parent's
-      messages, except what the parent supplies itself. It is a candidate law
-      for the Lean.
+      messages, except what the parent supplies itself. A row keeps it by
+      construction, each part's subscriptions placed at its index (the account's
+      PAR); of a parent written by hand it is a premise that nothing checks (the
+      account's BY_HAND).
   - MACHINE_TERMS!: the owner's two terms. A "mealy machine" is a state and a
     step. A "tea machine" is that with a view and subscriptions, and is what a
     program is: "i'd term those 'mealy machine' versus 'tea machine'". Said to
@@ -220,23 +228,31 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     we've generalized the same idea in our Sampled subscriptions, which the core
     tea system need not know about". The owner, to the coordinator on
     2026-12-07, asked to rule on the Python's having no level-input.
-    - SAMPLED_OUTSIDE_CORE <- LEVEL_DROPPED: in the Python the core names no
-      sampling. `Sampled` is defined in `python/tea/sampling.py` as one
-      subscription among others, and the machine, the loop, the pump and the
-      host hold no mention of it. --
-      certified(`grep -n -E 'Sampled|sampling' python/tea/machine.py python/tea/loop.py python/tea/pump.py python/tea/host.py`:
-      no match, 2026-12-07)
-      - // one part of the core exists for sampling all the same: the host reads
-        each dense source (one with more readings than a program could take)
-        just before every event it gives (`Read`, `spec/README.md`, "The host").
-        That is the agents' choice, unruled: the Python's plan lists it for the
-        owner (`python/.claude/rationalize.md`, "For the owner", 1).
+    - SAMPLED_OUTSIDE_CORE <- LEVEL_DROPPED: in the Python `Sampled` is one
+      subscription among others, defined in `python/tea/core/sampling.py`, and
+      the loop, the run and the pump name no sampling. Two things exist for it
+      all the same. Every subscription states the sources it only samples
+      (`samples`, none unless it says so), and a host reads each dense source
+      just before every event it gives, and refuses a subscription that would
+      need every event of one. Both are the choice of the Python's session (its
+      plan's "Vetoable, not waiting", items 1 and 29), and the owner, of reading
+      before every event: "Sure. I wonder how much work it would take to get
+      these to be lazily evaluated, called upon need. But if it's going to cause
+      complication and churn, save it for later." What a host may leave out is
+      the account's HOLD_SOUND, and its cost the account's DENSE. --
+      certified(of the Python at `3cab9bb`,
+      `grep -n -E 'Sampled|sampling|samples'`: no match in `tea/core/loop.py`,
+      `tea/core/run.py` and `tea/host/pump.py`; `samples` alone in
+      `tea/core/machine.py`; `samples` and the refusal's words in
+      `tea/host/hosting.py`; 2026-12-08)
     - LEVEL_OUTPUT_NAME? <- LEVEL_DROPPED: does the word go for outputs too? The
       ruling answered a question about level-inputs, and its words are wider:
       "'level' as a concept". A view and the subscriptions are still current
       values, functions of state, which this ledger calls level-outputs, and
-      RECONCILIATION is written in that word. The owner saying whether they keep
-      the name closes it.
+      RECONCILIATION is written in that word. The Python, the spec and the
+      account no longer say it: a call's output is what it caused, the
+      subscriptions and the view. The owner saying whether this ledger keeps the
+      name closes it.
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
       and other, similar prroblems": "a declarative edge configuration", whose
@@ -246,20 +262,20 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       should be treated as just one of innumerable edge-sources." The owner, to
       `python-rationalize` on 2026-12-06, sensatim but for the quotes. READINGS
       is what was built from it.
-    - READINGS+ <- LEVEL_DROPPED PURE_STEP SPEC_D4: a value that is always
-      current (the time, a viewport's size, a gamepad's axes) reaches a machine
-      as events, its readings, given by a subscription the machine holds. A
-      subscription that samples hands a reading over in one message with the
-      event it was taken at, so `update` has the key-down and the time at it in
-      one call. A read that is an act (it can fail, takes time, or changes what
-      it reads: a file, an HTTP fetch, a draw of entropy) is a cause instead,
-      and its result is one more event. Sampling is a kind of subscription and
-      no kind of input, because it is not particular to time or to any source.
-      The owner, to `python-formalized-for-tea` on 2026-12-06: "there are in
-      general many events that *can* send edges much more quickly than we care
-      to process them, and so sampling is not particular to time". The mechanism
-      is the spec's: `spec/README.md`, "Events and sources" and "Mealy machines
-      and subscriptions".
+    - READINGS+ <- LEVEL_DROPPED SAMPLING_DECLARED PURE_STEP SPEC_D4: a value
+      that is always current (the time, a viewport's size, a gamepad's axes)
+      reaches a machine as events, its readings, given by a subscription the
+      machine holds. A subscription that samples hands a reading over in one
+      message with the event it was taken at, so `update` has the key-down and
+      the time at it in one call. A read that is an act (it can fail, takes
+      time, or changes what it reads: a file, an HTTP fetch, a draw of entropy)
+      is a cause instead, and its result is one more event. Sampling is a kind
+      of subscription and no kind of input, because it is not particular to time
+      or to any source. The owner, to `python-formalized-for-tea` on 2026-12-06:
+      "there are in general many events that *can* send edges much more quickly
+      than we care to process them, and so sampling is not particular to time".
+      The definitions are the account's SOURCE and SAMPLED, and the Python's
+      ledger states the design as DENSE_SOURCES.
       - This answers the TEA spec's D4 (SPEC_D4) with the "something lighter"
         than a read command: a sampled reading reaches `update` with its event,
         where a read command's reply reaches it one message later.
@@ -277,25 +293,20 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       ledger states it as STARTING_IS_AN_EVENT.
   - SHAPE <- MACHINE EDGE_LEVEL NAMED_PORTS INIT_AT_STARTED
     VIEW_IS_LEVEL_OUTPUT: a machine's functions' signatures, each fixed by the
-    kinds of its ports:
-    - init-fn : () → state. The first state reads nothing and emits nothing;
-      what a machine does at the start, it does at the started event
-      (INIT_AT_STARTED).
-    - step-fn : (state, edge-input) → (state, [edge-output]). Each edge-input
-      matters, in order, so each gets one call. An edge-output is an occurrence,
-      so it belongs to the transition that emits it.
-    - view-fn : state → level-output, one view-fn per level-output port, the
-      subscriptions among them (VIEW_IS_LEVEL_OUTPUT). A level-output is a
-      current value, so it is a function of the current state, computable at any
-      moment.
+    kinds of its ports. init-fn gives the first state and nothing else
+    (INIT_AT_STARTED). step-fn takes a state and one edge-input, and gives a
+    state and the edge-outputs of that transition. Each level-output is a
+    view-fn of the current state, the subscriptions among them. Stated as the
+    account's TEA_IS, where they are `init`, `update`, `view` and `subs`.
   - EDGE_LEVEL+ <- READINGS: an edge port carries occurrences that each matter,
     exactly once and in order. A level port carries a current value, where
     intermediate values may be skipped. Every input is an edge-input, a value
     that is always current included (READINGS); every output is an edge-output
     or a level-output.
-  - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit its kind well? Nothing
-    has tried one that fits poorly, such as pointer movement, a source denser
-    than a machine can take, or a stream with backpressure. Such a port written
+  - EDGE_LEVEL_FIT? <- EDGE_LEVEL: does every port fit its kind well? A source
+    denser than a machine can take is sampled (READINGS). Nothing has tried the
+    others that fit poorly, such as pointer movement, where each event matters
+    and there are too many, or a stream with backpressure. Such a port written
     as a machine, with what each encoding costs, would answer.
   - SOURCE_PORTS <- READINGS: how a machine takes a source is its subscription's
     choice, not the source's. One keyboard can be held both ways: each of its
@@ -392,46 +403,22 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       - PLACES_AS_INDEXES <- PAIR_AND_PARALLEL: places are indexes, of a pair as
         of a row. "places become indexes, i think. it might simplify to make
         MachinePair match that in that aspect?" The owner's, the same day, and
-        tentative in their own words. The two things that would close it are
-        both in, and the Python's session chose indexes on them. The type
-        checker still gives each index of a row its own part's message type:
-        each overload is stated by `assert_type`,
-        `par_test.py::DescribeTheTypeOfARow`, since a wrong overload passed
-        every other test. And the law stated both ways: as indexes, a reader
-        meets one vocabulary of places and one rule for any tree, and the pair
-        needs no definition of its own; as two places named for the pair alone,
-        two vocabularies and a law for trees of pairs only. A renaming of places
-        remains either way. The kernel session recommends indexes
-        (`/docs/dev/mealy-kernel/machine-parallel.md`).
-      - ROW_IS_TREE <- PAIR_AND_PARALLEL PAR_IS_KERNEL_PAR: a row of n + 1
-        parts, placed by index, is equivalent to the pair of its first part and
-        the row of the rest, behind a pure renaming of places before and after
-        (`row_succ`); a row of one part is that part renamed (`row_one`); and a
-        part of a row may be replaced by an equivalent one (`row_congr`, from
-        the pair's congruence by induction). A row of n + m parts is the pair of
-        the row of its first n and the row of its last m (`row_append`);
-        flattening at an index follows from it by hand, and is not one theorem.
-        -- certified(cd docs/dev/mealy-kernel && lake build), `Tea/RowLaws.lean`
-        and `Tea/RowAppend.lean`, rerun by the coordinator on 2026-12-08.
-        - ROW_RUN <- ROW_IS_TREE RUN_OF_PAR: the run of a row is its parts' runs
-          side by side. It is proved of a row of any length as one theorem
-          (`Run_row`, `Tea/RowRunLaws.lean`), stated as the Python's test states
-          it, so no lemma that a run commutes with a renaming of places is
-          needed. It alone rests on Lean's axiom of choice. That what follows a
-          part's output is given in its place (VIEWS_PLACED) is no matter of the
-          tree, and its premise is the host's, of a row as of a pair. --
-          certified(cd docs/dev/mealy-kernel && lake build), rerun likewise.
+        tentative in their own words. The Python's session chose indexes (its
+        plan's "Vetoable, not waiting", items 22 and 25), as the kernel session
+        recommends (`/docs/dev/mealy-kernel/machine-parallel.md`): a reader
+        meets one vocabulary of places and one rule for any tree. What a place
+        is, is the account's PLACE.
+      - ROW_IS_TREE <- PAIR_AND_PARALLEL PAR_IS_KERNEL_PAR: a row is a tree of
+        pairs behind a pure renaming of places, a row of one is its part
+        renamed, and a part of a row may be replaced by an equivalent one.
+        Stated, each with its proof, as the account's PAR_TERM, PAR_CONGR and
+        PAR_ASSOC.
+        - ROW_RUN <- ROW_IS_TREE: the run of a row of any length is its parts'
+          runs side by side. Stated as the account's PAR_RUN.
     - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
-      composition by position, as the Python probed it (`MachinePair(a, b)`:
-      messages and causes placed at index 0 or 1, states paired), is the
-      kernel's `par` between two pure functions, under EDGE_AS_OPTION. Its
-      congruence is therefore inherited: if a ≈ a' and b ≈ b' then
-      MachinePair(a, b) ≈ MachinePair(a', b'), with the view and the
-      subscriptions inside ≈, and with no premise about the host. That each part
-      is given its own results does rest on the host: performing commutes with
-      placing. -- certified by the kernel session
-      (`/docs/dev/mealy-kernel/docs/tea-par.md`, whose appendix passed
-      `lake env lean` on Lean 4.36.0, 2026-12-07)
+      composition by position is the kernel's `par` between two pure functions,
+      under EDGE_AS_OPTION, so its congruence is the kernel's. Stated as the
+      account's PAR, PAR_TERM and PAR_CONGR.
       - ROW_IS_LOCKSTEP <- PAR_IS_KERNEL_PAR LOCKSTEP CLOSURE NEST: the
         operation the Python has is this theory's lockstep operator with no
         wiring between its members. A row is the kernel's `par` over ports that
@@ -441,125 +428,65 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
         account's PAR, PAR_ASSOC and PAR_CONGR, and ROUTE is its places.
         Unbuilt: members wired to each other, which is LOCKSTEP's wiring within
         a tick and all of INTERLEAVED.
-      - PAR_LANDED <- PAR_IS_KERNEL_PAR: the pair as it landed
-        (`/python/tea/par.py` at `fce78ca`) keeps that shape, and the congruence
-        holds exactly as the spec states it. That a placed subscription hands an
-        event in no place to its machine as itself does not touch the law. That
-        each part is given its own rests on a premise about the program's
-        performer, which nothing checks: a module gives what follows a cause
-        through the `give` handed with that cause. A module that keeps a `give`
-        misplaces later results (tested in
-        `/docs/dev/mealy-kernel/docs/tea-thinning.faults_test.py`). Of the
-        world's performer the premise is that what it gives is in no place. --
-        certified by the kernel session
-        (`/docs/dev/mealy-kernel/docs/tea-run.md` and `tea-thinning.md`,
-        2026-12-07)
-      - PARENT_CAUSES <- PAR_LANDED: each part is given what follows its own
-        causes and those of no part beside it, and, where no parent above it
-        causes events of its own, nothing else. A parent written by hand that
-        holds a pair and causes events itself has its results handed to every
-        part beneath it that holds their class (tested in
-        `/docs/dev/mealy-kernel/docs/tea-run.par_run_test.py`). The spec states
-        the sentence with that condition, the choice of the Python's session
-        (its unit 046, CHOICES_REPORTED). A rule on such parents,
-        `MachinePair(own, MachinePair(a, b))`, which the kernel session and the
-        coordinator recommended, was declined: no type relates a machine's
-        messages to its causes, so the rule would be a premise nothing checks.
-      - PYTHON_PRICE <- PAR_LANDED: composition in the Python rests on nine
-        things nothing checks, where the kernel has each by construction (the
-        table in `/docs/dev/mealy-kernel/docs/tea-places.md`). Four stay
-        premises in every form the kernel session found: a module gives what
-        follows a cause through the `give` handed with it, better read as a
-        definition; the two rules on a parent written by hand, unless every
-        parent is an operator, which for one canvas is a worse trade than two
-        sentences; `==`, since Python has no equality both strict and
-        structural; and that functions are pure and total and events are values.
+      - PAR_LANDED <- PAR_IS_KERNEL_PAR: each part of a row is given what
+        follows its own outputs and those of no part beside it, on a premise
+        about the program's performer that nothing checks. Stated as the
+        account's OUTPUT_PLACED, and the premise as its GIVES_THROUGH.
+      - PARENT_CAUSES <- PAR_LANDED: what follows a cause of a parent written by
+        hand reaches every part beneath it that holds its class, so a parent
+        whose results are its own alone is written as one more part of the row.
+        Stated in the account's OUTPUT_PLACED; what a parent written by hand
+        must keep is its BY_HAND.
+      - PYTHON_PRICE <- PAR_LANDED: what composition in the Python rests on that
+        nothing checks, where the kernel has each by construction. Stated as the
+        account's PREMISES, from the kernel session's table in
+        `/docs/dev/mealy-kernel/docs/tea-places.md`.
         - PLACE_NOT_TYPE?+ <- PYTHON_PRICE: a place as a type, as in the kernel,
           is not affordable in the Python: it needs a type per cause for its
           result, which the Python's plan removed early. Held by the kernel
           session, unsketched; a form an author would rather write would refute
           it.
-        - PLACE_BESIDE?+ <- PYTHON_PRICE PARENT_CAUSES: the least form found in
-          which more holds by construction: whom an event is for is held beside
-          it, and no event is wrapped. Then a parent's results are its own, so
-          PARENT_CAUSES loses its condition; no reading can be in a place; and
-          "at any depth" goes. Sketched with the authors' files and the traces
-          unchanged (`/docs/dev/mealy-kernel/docs/tea-places.sketch.patch`; the
-          coordinator reran it: pyright clean, 72 tests). It costs 34 lines net,
-          `run.py` learns of places, and the scorer reads 318 to 334 with the
-          heaviest part no lighter. Held by the kernel session, for when the
-          Python next settles and before the other bindings are ported. Declined
-          by the Python's session, whose choice it is (CHOICES_REPORTED), on
-          2026-12-07: it teaches the run about places, and by itself it places
-          nothing a view names (VIEWS_PLACED).
-      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: a view names the event
-        its button gives, as data, in no place, and an event in no place reaches
-        every part that holds it. So a pair that shows its parts' views bare
-        gives one click to both parts: at `8eab863`, where the pair placed
-        messages, causes and subscriptions and no view,
-        `MachinePair(Counter(), Counter())` showed `(1, 1)` after one click of
-        the first's "+". Found by counter-plus-HTTP, whose own pair escaped it
-        only because one part holds `Increment`
-        (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
-        Elm's answer is `Html.map`. Mended by VIEWS_PLACED.
+        - PLACE_BESIDE <- PYTHON_PRICE PARENT_CAUSES: whom an event is for, held
+          beside it, with no event wrapped: the least form the kernel session
+          found in which more holds by construction. Declined by the Python's
+          session, whose choice it is (CHOICES_REPORTED). What it would buy and
+          cost is the account's claim of the same label.
+      - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: the fault that
+        VIEWS_PLACED mends. A view names the event its button gives, as data,
+        and while a part's view alone was unplaced a click in one part's view
+        reached every part that held its class. Found by counter-plus-HTTP
+        (TEA_ALT_SIZED). Stated as the account's claim of the same label.
         - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: a row shows each part's
-          view in its place, a pair's as `(Placed(0, v0), Placed(1, v1))`, and
-          one method is the placing rule for a view and for a cause alike. So
-          the law is one: what follows a part's output, a cause or a view, is
-          given in its place. Chosen by the Python's session on 2026-12-07 (its
-          plan's "Vetoable, not waiting", item 20), over marking each input for
-          the pair to map: an author marks nothing, the types stay exact, a
-          parent that drops a place is refused by the checker, and it settles
-          VOCABULARY_COLLIDES by reading a trace's names by place. The kernel
-          session reached the same form blind, and checked in scratch Lean that
-          the kernel's `par` cannot have the fault
-          (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`). Two probes weighed
-          it on eleven hard cases
-          (`/python/.claude/rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md`).
-          Landed on 2026-12-08 (`483190f`): 17 lines of two traces changed, in
-          views only, and `tea/` reads 355 on the scorer with a fixture renamed
-          as test support. Pinned by
-          `it_counts_a_click_of_the_firsts_plus_in_the_first_alone` in
-          `/python/counter_test.py`.
-          - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: one more thing
-            nothing checks: whoever shows a placed view gives what it names
-            through the `give` the method handed it. One that unwraps the place
-            by hand gives to every part, silently
-            (`it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked`,
-            there). No form the kernel session weighed removes one of
-            PYTHON_PRICE's nine; this adds one and widens another.
-      - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts written apart
-        cannot share a trace where each defines a class of one bare name:
-        `vocabulary(ask, canvas)` raises, both defining `View` (the same probe).
-        VIEWS_PLACED settles it for parts joined in a row; where a parent
-        written by hand unwraps two such views, reading them back is refused.
-    - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
-      `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
-      machine over events that holds the program's state and its subscriptions'
-      machines. The proof is direct. At one tick per event `Run` is no `loopD`
-      around the program, which is stepped once per message. --
-      certified(`lake env lean docs/tea-run.RunCheck.lean`, from
-      `docs/dev/mealy-kernel/`: no error, and `runOf_congr` depends on `propext`
-      alone; rerun by the coordinator 2026-12-07)
-      - RUN_OF_PAR?+ <- RUN_CONGRUENT PAR_LANDED: the run of `MachinePair(a, b)`
-        is its parts' runs side by side, each on its share of the events, with
-        the outputs merged. Held by the kernel session, which tested it on 4000
-        event lists; a proof would close it. The spec states it as tested
-        (`184cf4e`).
+          view in its place, and one rule places what follows a view and what
+          follows a cause alike. Chosen by the Python's session (its plan's
+          "Vetoable, not waiting", item 20) over marking each input for the row
+          to map, as Elm's `Html.map` does. The law is the account's VIEW_MAP,
+          and this way of keeping it the account's claim of the same label.
+          - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: whoever shows a
+            placed view gives what it names through the `give` handed with it,
+            which nothing checks past the types. Stated as the account's
+            ARENA_WITHIN.
+      - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts whose classes
+        share a bare name share a trace, since a trace's names are read by
+        place. Stated as the account's NAMES_BY_PLACE.
+    - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: equivalent programs have equivalent
+      runs, where a program's run is the pure part of its pump: a mealy machine
+      over events that holds the program's state and its subscriptions'
+      machines. Stated as the account's RUN_CONGR, with the run as its RUN and,
+      as a term of the kernel, its RUN_TERM.
+      - RUN_OF_PAR <- ROW_RUN RUN_CONGRUENT: the run of a pair is its parts'
+        runs side by side: ROW_RUN of the row of two, and proved with it.
     - THINNING <- RUN_CONGRUENT PAR_LANDED: a subscription's machine may be
-      stepped at the events of its sources alone, and its run is the same. An
-      event of a source is an instance of it, in no place or in places at any
-      depth. True of `Each`, `Sampled` and `InPlace` at any nesting, where no
-      source is itself a place class. --
-      certified(`lake env lean docs/tea-thinning.SkipCheck.lean`, from
-      `docs/dev/mealy-kernel/`: no error, and `run_filter` depends on `propext`
-      alone; rerun by the coordinator 2026-12-07)
-      - THINNING_SAMPLED?+ <- THINNING: the lemma the formalization owes for
-        `Sampled` (a run on the full stream equals a run on the stream with only
-        the reading just before each event) holds over readings in no place,
-        which is where a host's readings are. Read at any depth it is false: a
-        placed reading may be kept for the one the subscription sees (tested).
-        Held by the kernel session, by hand; a proof would close it.
+      stepped at the events of its sources alone, and its run is the same, where
+      an event of a source is one of its class in no place or in places at any
+      depth. Stated as the account's NOOP and FILTER. The account's own THINNING
+      is THINNING_SAMPLED here.
+      - THINNING_SAMPLED <- THINNING: `Sampled` gives the same on a stream that
+        keeps, of a dense source's readings in no place, at least the latest
+        before each event it is taken at; of placed readings it is false. Stated
+        and proved as the account's THINNING. That a host which reads before
+        every event thereby gives what the streams of every event would is the
+        account's HOLD_SOUND: by hand, and owed of the Lean.
   - INTERLEAVED+ <- ROUTE: an interleaved group is a set of actors. Edge-outputs
     are wired to other members' edge-inputs by address, and supervision is the
     runtime's policy when step-fn fails. The group's state holds its members'
@@ -631,8 +558,8 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     of the group: the set of members that should be running, each a description
     plus a route. A member starts through init-fn when its description appears
     and stops when it disappears, and a restart re-derives the set. Work that
-    runs once and reports back is no member: it is a tagged edge-output
-    (REQ_RESP).
+    runs once and reports back is no member: it is an edge-output whose result
+    is one more edge-input (REQ_RESP).
   - RESTART_SPLIT <- EDGE_LEVEL RECONCILE: edge versus level is a difference in
     meaning, not an optimization. An edge-output happens exactly once and a
     level-output is a current value, so after a restart the runtime re-derives
@@ -659,7 +586,7 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       taken at each frame and kept in state.
     - Lockstep fits games, embedded systems and shaders. Interleaved fits UI and
       networking.
-  - MAP_UI <- EDGE_LEVEL READINGS: edge-inputs: clicks, keys, HTTP replies.
+  - MAP_UI <- EDGE_LEVEL READINGS: edge-inputs: clicks, keys, HTTP results.
     Readings: viewport size, current time. Edge-outputs: HTTP requests,
     navigation. Level-outputs: DOM, timer subscriptions.
   - MAP_GAME <- EDGE_LEVEL DOMAIN_MODELING: edge-inputs: key presses, packets,
@@ -788,14 +715,12 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       restarted machine that holds the same subscription waits on a restart
       being built (SLICE_COVERAGE): nothing pairs a result with its cause
       (REQ_RESP).
-    - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: two questions about an in-flight
-      edge-output of a live machine. May the machine cancel it? The TEA spec's
-      open decision recommends cancel functions, against a library that runs
-      every command to completion. And how does the machine learn that a
-      correlation-tag will never be answered: by its own timeout, which needs
-      nothing new, or by a runtime guarantee that every tagged edge-output gets
-      an outcome, which EDGE_OUTPUT_ORDER states and no interpreter that hangs
-      can honor?
+    - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: may a live machine cancel an
+      in-flight edge-output? The TEA spec's open decision recommends cancel
+      functions, against a library that runs every command to completion. How a
+      machine learns that no result will come is settled by REQ_RESP: nothing
+      promises one, so a machine that must know holds a timeout of its own,
+      which needs nothing new.
     - CONVERGE <- EDGE_LEVEL SHAPE RECONCILE LEVEL_IDENTITY READINGS:
       level-outputs converge to view-fn applied to the current state, and
       intermediate values may be skipped. A level-output changes only with
@@ -805,14 +730,17 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
       level-outputs and never replays edge-outputs
     - RULE_HOMES?+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump,
-      or by a machine that wraps the machines it serves. The pump keeps SERIAL,
-      NESTED_REPLY, FAIL_POLICY and the at-most-once of EDGE_OUTPUT_ORDER. A
-      wrapping machine keeps its rules inside its own step-fn, where
-      MACHINE_CONF checks them by exact replay and a proof can cover every
-      machine it wraps:
-      - The loop of `spec/README.md` wraps one program. It keeps
-        correlation-tags, the order of EDGE_OUTPUT_ORDER and LATE_REPLY's drop
-        of a reply nobody is owed, each proved for every program (TEA_PROGRAM).
+      or by a machine that wraps the machines it serves. A wrapping machine
+      keeps its rules inside its own step-fn, where MACHINE_CONF checks them by
+      exact replay and a proof can cover every machine it wraps:
+      - The run of a program wraps it and the machines of its subscriptions (the
+        account's RUN). It keeps LATE_REPLY's drop and, with the machine that
+        makes what a pump performs, the order of EDGE_OUTPUT_ORDER, of every
+        program by its definition, which the kernel states (TEA_PROGRAM); and a
+        trace of a run checks a binding's by replay (the account's
+        TRACE_IS_RUN).
+      - The pump keeps SERIAL, NESTED_REPLY and FAIL_POLICY, and performs. No
+        trace records what it performs (the account's WITNESS).
       - An interleaved group, which to its members is part of the runtime, keeps
         routing, mailbox order and LATE_REPLY.
 
@@ -842,14 +770,16 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
       they produce the same edge-outputs and level-outputs on every input
       sequence. A trace-suite samples that relation. For a machine built from
       the sibling kernel's combinators it can be proved; for any other it can be
-      property-tested over generated input sequences (Hypothesis, Plausible).
+      property-tested over generated input sequences (Hypothesis, Plausible). Of
+      a tea machine it is the account's EQUIV.
     - MACHINE_CONF <- CHECK_BY_REPLAY REPLAY_TRACE PURE_STEP: a machine conforms
       if replaying a replay-trace reproduces its edge-outputs and level-outputs
       exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
       SERIAL, NESTED_REPLY, EDGE_OUTPUT_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE
-      and NO_REPLAY
+      and NO_REPLAY. Unmet for a pump and a host, of which no trace records
+      anything (the account's WITNESS)
     - FLOAT_REPLAY <- MACHINE_CONF: floating point that differs across platforms
       breaks bit-exact replay, and exact comparison admits no tolerance. So
       conformance requires bit-exact arithmetic (fixed point, or the same
@@ -857,13 +787,15 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     - WHOLE_NUMBERS! <- FLOAT_REPLAY: whole numbers only is fine for the formal
       side, meaning replay-traces and conformance.
     - PROGRAM_FRACTIONS? <- WHOLE_NUMBERS: may an end-user's program carry a
-      fraction? The owner left it undetermined; their ruling closes it.
-    - TRACE_SIZE <- REPLAY_TRACE READINGS: a replay-trace records the
-      edge-inputs a machine is given, and a reading reaches a machine only as
-      one, so a source with more readings than a machine could take costs a
-      trace only the readings the machine's subscriptions hand it: one per
-      key-down, for the time at each key-down. Replay needs no accessor that
-      watches what a function reads.
+      fraction? The owner left it undetermined, and their ruling closes it:
+      `/docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`. On it waits
+      whether every run compares values as the wire writes them (the account's
+      EQUALITIES and FAITHFUL_EQ).
+    - TRACE_SIZE <- REPLAY_TRACE READINGS: a trace of a run records each event
+      the run takes, and a host gives a reading of a dense source only just
+      before each other event it gives. So such a source costs a trace one
+      reading for each other event, whatever its rate. Replay needs no accessor
+      that watches what a function reads.
   - PORTING <- CONTRACT: what a conforming runtime needs from a host language
     - C_BINDING+: in C, state is a struct and step-fn takes a pointer to it.
       Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
@@ -909,7 +841,7 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     builds zero-or-many outputs this way. One occurrence per tick is what a sum
     carries; several need a list type, which the finite kernel lacks
     (FINITE_GAP). Sampling adds no port: a subscription that samples is itself a
-    mealy machine (`python/tea/sampling.py`).
+    mealy machine (`python/tea/core/sampling.py`).
   - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
     unbounded state (pending requests, strings, maps) get what the kernel gives
     a finite one? The record carries any state type, and trace equivalence, the
@@ -960,15 +892,16 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     proved counterexample, none for `loopD`. The skipping has no relation yet.
     An answer would define one (equality after dropping skipped or repeated
     level values) and show where it is a congruence. One piece exists for the
-    loop of a TEA program: removing a tick with no arrival changes no other
-    record.
+    run of a program: leaving out an event of no source it holds changes no
+    other output (the account's FILTER).
   - LIVENESS? <- KERNEL_EQUIV SCHEDULE: which layer states that something
-    eventually happens (every tagged edge-output is answered, a mailbox drains)?
-    The record's semantics is over finite input lists, so every theorem on it is
-    a safety property, and EDGE_OUTPUT_ORDER's promise of an outcome is a
-    liveness one. An answer would be a predicate over the infinite runs of a
-    record, with a fairness assumption on the schedule, and one such property
-    proved for a two-member group.
+    eventually happens (a drain ends, a mailbox drains, a cause that has a
+    result is given it)? The record's semantics is over finite input lists, so
+    every theorem on it is a safety property, and the Python promises nothing of
+    the kind: a drain need not end (the account's PUMP), and nothing promises a
+    cause a result (REQ_RESP). An answer would be a predicate over the infinite
+    runs of a record, with a fairness assumption on the schedule, and one such
+    property proved for a two-member group.
   - KERNEL_ORACLE <- KERNEL_EXEC TRACE_EQUIV PYTHON_REFERENCE: the reference for
     replay-traces is the Python, and the kernel's executable semantics replays
     them. The seven traces under `spec/*/traces/` are written by
@@ -994,8 +927,9 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     that the spec's runtime half has a formal checker as well? The rules concern
     a runtime's behavior around machines, which the kernel does not model; a
     trace is a plain list of records, so the predicates are definable. An answer
-    would be SERIAL and EDGE_OUTPUT_ORDER written as predicates and one runtime
-    trace checked against them.
+    would be a record of what a pump performs, which no trace holds today (the
+    account's WITNESS), with SERIAL and EDGE_OUTPUT_ORDER written as predicates
+    over it and one runtime's checked against them.
   - TEA_BASIS <- TEA_SUBSUMED TEA_ALT_PROOF KERNEL_TYPES KERNEL_FN_DATA
     FINITE_GAP BASIS_SEMANTIC_LAYER: the formal basis of a design satisfying
     TEA_ALT. A TEA program's model holds unbounded data (strings, lists,
@@ -1072,9 +1006,10 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     MC_TOOLS TEA_PROGRAM: FORMAL's "highly amenable" is met in three grades,
     each cheaper and promising less. A claim about this design says which grade
     it holds at.
-    - Proved: for any machine, the laws and SUBSTITUTION; for the loop of any
-      TEA program, its invariants (TEA_PROGRAM); for kernel-term machines,
-      decided equivalence and SOUND_PASSES as well.
+    - Proved: for any machine, the laws and SUBSTITUTION; for the run of any
+      program, and of any row of them, the laws the account marks proved
+      (TEA_PROGRAM); for kernel-term machines, decided equivalence and
+      SOUND_PASSES as well.
     - Checked: any machine, by exhaustive or property-based exploration against
       a model (MC_TOOLS, TLA+).
     - Sampled: any machine or runtime, by trace-suite conformance
@@ -1112,13 +1047,15 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     size comparison counts it. Replay is as plain as TEA's, since every input is
     a message in both (TRACE_SIZE).
     - TEA_ALT_SIZED <- TEA_ALT_PROOF: shown in the Python on 2026-12-07
-      (`8eab863`). In lines of code, by that unit's count and not recounted: the
-      counter is 31 to Elm's 24, and the HTTP example 43 to Elm's 45, with
-      DATA_PORTS's cost counted (four lines for `Button`). The pair is
+      (`8eab863`;
+      `/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`). In
+      lines of code, by that unit's count and not recounted: the counter is 31
+      to Elm's 24, and the HTTP example 43 to Elm's 45, with DATA_PORTS's cost
+      counted (four lines for `Button`). The pair is
       `tea.MachinePair(counter.Counter(), book.Book())`, where Elm's needs a
       parent with `Cmd.map` and `Html.map`, and its trace replays with no
-      divergence. VIEW_INPUTS_UNPLACED bounds it. The TypeScript's is owed with
-      its port.
+      divergence. The fault it found, VIEW_INPUTS_UNPLACED, is mended. The
+      TypeScript's is owed with its port.
   - FORMAL_PROOF?+ <- TLA_MAP IOA SCADE P_LANG MC_TOOLS ASSURANCE_GRADES
     V0_PLAN: the pattern is amenable to formal methods: IOA covers interleaved
     composition, SCADE lockstep composition, P_LANG production use, and MC_TOOLS
@@ -1163,14 +1100,15 @@ and `lake test` (Lean 4.36.0), `uv run python replay.py` in `python/`, and
     RULES_AS_TRACE_PREDICATES, TS_EVIDENCE, DOMAIN_MODELING, CANCEL_FATE,
     EDGE_LEVEL_FIT, OVERFIT and SLICE_COVERAGE.
   - OVERFIT? <- ACCEPTANCE V0_BUILT: is the design fitted to its own examples?
-    The spec, both programs and the traces were written together. A program that
-    existed first, in a domain other than UI, written as a machine with no
-    change to the spec, would answer.
+    The spec, the canvas, the asker and their traces were written together, and
+    Elm's counter and HTTP example, which existed first, is a UI as they are
+    (TEA_ALT_SIZED). A program that existed first, in a domain other than UI,
+    written as a machine with no change to the spec, would answer.
   - SLICE_COVERAGE? <- V0_BUILT: does the built slice stand for the rest? The
-    spec declares stop, restart, failure and cancellation absent, so
-    RESTART_SPLIT, NO_REPLAY, FAIL_POLICY, OWNED_RESOURCE and MEMBERSHIP have no
-    machine behind them. A runtime that builds them, replaying traces that
-    exercise each, would answer.
+    spec says nothing of stop, restart or cancellation, and of failure only that
+    a pump fails for good (FAIL_POLICY), so RESTART_SPLIT, NO_REPLAY, FAIL_REST,
+    OWNED_RESOURCE and MEMBERSHIP have no machine behind them. A runtime that
+    builds them, replaying traces that exercise each, would answer.
 - LITERATURE: published work this design leans on, proper nouns last --
   ontology: ioa, scade, p-lang, mc-tools, rollback, sans-io, efsm
   - IOA?+: I/O automata (Lynch & Tuttle, 1987) give a compositional theory for
