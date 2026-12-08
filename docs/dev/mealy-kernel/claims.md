@@ -131,9 +131,13 @@ so a claim that goes stale here misleads its readers there.
   `Run` gives each output `/python/tea/run.py` gives, whole, on the eight
   programs its test pins (`Tea/RunExamples.lean`, by `decide`), and `changes`
   and `effects` give what `/python/tea/changes.py` and the pump give on eleven
-  cases (`Tea/ChangesExamples.lean`). The run's law at an event nobody holds has
-  no `noop` hypothesis left for `Each` and `Sampled`, given that an event of a
-  class is of that source (`builtin_noop`, `Run_step_unheld_builtin`). Whether
+  cases (`Tea/ChangesExamples.lean`). `Run` of a row gives each output
+  `/python/tea/par.py` gives, whole, on thirteen cases of six rows of two and of
+  three parts, nested ones among them, at events in no place, at each index, at
+  two places deep and past the row's end (`Tea/RowExamples.lean`, by `decide`;
+  the Python as exported at `aabeb8b`). The run's law at an event nobody holds
+  has no `noop` hypothesis left for `Each` and `Sampled`, given that an event of
+  a class is of that source (`builtin_noop`, `Run_step_unheld_builtin`). Whether
   an event is of a source, and its place, are the events' to say (`Sources`,
   `Places`). A subscription in its place (`placing`) gives nothing and keeps its
   state at an event at another index, gives what its machine gives at the events

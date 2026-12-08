@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -51,8 +51,57 @@ Open Questions, with both values, and its example stays out of the build.
 
 ## Steps
 
+- [x] `/trash/024k/` (`cases.py`, `outputs.py`, `transcribe.py`; output
+      `outputs.txt`, Lean text `expected.lean.txt`): thirteen cases over six
+      rows, from the Python at `/trash/aabeb8b/python/`.
+- [x] `Tea/RowExamples.lean`: `PEv`, its `Places` and `Subscription` instances,
+      the six rows by `row` and `pair`, and per case an example for `begin` and
+      one for `rowRuns`, each by `decide`.
+- [x] A wrong expected value is refused (`/trash/024k/Check.lean`).
+- [x] `import Tea.RowExamples` in `Tea.lean`; `lake build` passes.
+
 ## Decisions
+
+- Rows: `doublerPoked`, `pokedDoubler`, `twiceTwice`, `witnessDoublerPoked` (a
+  `MachineParallel` of three), `witnessThenDoublerPoked` (the brief's
+  `MachinePair(a, MachinePair(b, c))`), `witnessDoublerThenPoked`; the rows of
+  `par_test.py` whose parts the Lean has. The two with a `Counter` are left out.
+- A part's causes are `Double` and its subscriptions `PSub` (`Subscr` over
+  events that may be placed), one type for every part, so `decide` can compare
+  an output as paths and values (`whole`, `see2`, `see3`, `seeRight`,
+  `seeLeft`). `quiet` gives `Witness`, `Twice` and `TimesPokesOnceTicked` the
+  `Double` cause type; they cause nothing.
+- A place in an output is the list of indexes it passes through: `[1, 0]` for
+  `Placed(1, Placed(0, _))`. A row's view, a function of the index, is the tuple
+  of its parts' views at each index (the leaves, in order, for a nested row).
+- Two local instances per `Fin 2` (`DecidableEq` of a place's `U` and `M`) and
+  one `Subscription`, by `match`, say what `Sig.two` leaves stuck at a variable
+  index; `Sig.pair` and `pairP` name a pair as a part of a larger row.
+- `set_option synthInstance.maxSize 1024` in the file: `decide` needs
+  `DecidableEq` of the output's nest of lists, pairs and options.
+- The expected text was appended to the file by `cat` from `expected.lean.txt`,
+  as the script printed it, not retyped.
 
 ## Open Questions
 
+- None: no case differs between the Lean and the Python.
+
 ## Final report
+
+- Result: for thirteen cases, `begin` and every event's outputs of `Run` of a
+  row (caused, subscriptions, views, each with its place) equal the Python's at
+  `/trash/aabeb8b/python/`. Events: in no place; at each index; past the row's
+  end; nested two deep; the same event to parts that hold the same subscription
+  (`twiceTwice`); parts that change what they hold. `lake build` passes on Lean
+  4.36.0 (2026-12-08); no `sorry`; `#print axioms` of each of the 26 examples,
+  made theorems in `/trash/024k/Axioms.lean`: `[propext]`.
+- Wrong values refused: `/trash/024k/Check.lean` (four wrong expectations, each
+  refused by `decide`); a `Places.un` that gives an event at another index
+  breaks 8 examples, and a changed part (`doublerP [2]`) breaks 3
+  (`/trash/024k/Mutant.lean`, `Mutant2.lean`).
+- Script:
+  `cd trash/aabeb8b/python && /…/python/.venv/bin/python ../../024k/outputs.py`
+  (and `transcribe.py`, the same way); output `trash/024k/outputs.txt`.
+- Touched beyond the brief's file list: `claims.md` (TEA_PROGRAM names this
+  check), as the unit rules allow. Not touched: `docs/tea.md`, "Checked against
+  the Python", which could now name rows.
