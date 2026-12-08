@@ -28,7 +28,7 @@ the canvas's help is handed actions.
 A source is a class of events that a host can give (`Source`, in
 [`tea/machine.py`][machine]). An event of a source is an instance of it, in no
 place or in places at any depth ([composition](#composition)):
-`First(Doubled(5, 10))` is an event of `Doubled`. So no event is of a place
+`Placed(0, Doubled(5, 10))` is an event of `Doubled`. So no event is of a place
 class. Where a class of events is named, as a source or as a performer's
 class, a place class is refused as it is named, and so are a subscripted
 generic (`Result[int]`) and a protocol, which `isinstance` refuses or tests by
@@ -83,7 +83,7 @@ There are two:
 Of `object` every value is an instance, a placed one too. So `Each(object)`
 gives a placed event as it is, and a `Sampled` naming `object` keeps or is taken
 at one: the one class of which a placed event is an event in no place. Placed
-events reach a subscription only where a `MachinePair`'s parts are held by hand, or the
+events reach a subscription only where a row's parts are held by hand, or the
 world addresses a part; it is not refused, as a catch-all is useful elsewhere.
 
 A subscription is a value, and so is each message its machine gives: two equal
@@ -140,42 +140,54 @@ library only through it: `from tea import tea`, then `tea.Machine`.
 
 ## Composition
 
-A part with state is a tea machine of its own. `MachinePair(first, second)`, in
-[`tea/par.py`][par], is two side by side, as one tea machine. A part has no
-name: it is told apart by its place, and what is in a place is a value placed,
-`First(value)` or `Second(value)`. Whole:
+A part with state is a tea machine of its own. `MachineParallel(p0, ..., pn)`,
+in [`tea/par.py`][par], is a row of them side by side, as one tea machine;
+`MachinePair(first, second)` is the row of two. A part has no name: it is told
+apart by its place, its index in the row, and what is in a place is a value
+placed, `Placed(i, value)`. Whole:
 
-- Its state is `(s1, s2)`, the parts'; `init()` is the pair of theirs.
-- `update((s1, s2), First(m))` is `first.update(s1, m)`, each cause `First(c)`;
-  `Second(m)` likewise.
-- `view((s1, s2))` is `(First(first.view(s1)), Second(second.view(s2)))`.
-- It holds each of the first's subscriptions `s` as `InPlace(First, s)`, then
-  each of the second's as `InPlace(Second, s)`.
-- `InPlace(place, s)`'s machine steps `s`'s at each event in `place`, as the
-  value placed, and at each event in no place; it gives what that gives, placed.
+- Its state is `(s0, ..., sn)`, the parts'; `init()` is the row of theirs.
+- `update(s, Placed(i, m))` is `pi.update(si, m)`, each cause `Placed(i, c)`.
+- `view(s)` is `(Placed(0, p0.view(s0)), ..., Placed(n, pn.view(sn)))`.
+- It holds each part's subscriptions `s`, in order, as `InPlace(i, s)`.
+- `InPlace(i, s)`'s machine steps `s`'s at each event at `i`, as the value
+  placed, and at each event in no place; it gives what that gives, placed.
 
 So an event in no place, as every reading is, is given to each part that holds
 it, once for each, in its place; and an event in a place only to the part there,
-as the world addresses one part by giving `First(Tick(1))`.
-Places nest: in `MachinePair(a, MachinePair(b, c))`, `b` is given `m` where the whole is given
-`Second(First(m))`.
+as the world addresses one part by giving `Placed(0, Tick(1))`. Places nest: in
+`MachinePair(a, MachinePair(b, c))`, `b` is given `m` where the whole is given
+`Placed(1, Placed(0, m))`; in `MachineParallel(a, b, c)`, `Placed(1, m)`.
+
+For a row of two or three, of any parts, the checker knows each place by its
+index (`Placed[Literal[0], M0] | Placed[Literal[1], M1]`), and refuses a message
+at another index, an `int` or a `bool`, or of another part's type; for a longer
+row it knows only that a place is an `int`, and only of parts of one type
+(`DescribeTheTypeOfARow` and `tea/test_par_refused.py`, checked by
+[`tea/par_test.py`][par-test]). What it cannot say the run asserts: a place is
+an `int` from 0, not a `bool` (`DescribePlaced` in
+[`tea/machine_test.py`][machine-test]), and a part's index; a state has one for
+each part (`DescribeWhatTheRunOfARowAsserts` in [`tea/par_test.py`][par-test]).
+An event the world gives past the row's end is held by no part, and dropped, as
+any event no subscription gives.
 
 Performing commutes with placing, and so does showing. A performer of a class of
 cause performs it in any place, as the cause placed, and gives what follows in
-the same place: following `First(Double(5))`, the doubler gives
-`First(Doubled(5, 10))`. Whoever shows `First(v)`, alone or within a view, shows
-`v` and gives what follows it in the same place: a click of the first's "+" in
-`MachinePair(Counter(), Counter())` is given as `First(Increment())`. One rule does
-both, `Placed.within(give)` (in [`tea/machine.py`][machine]): what the place
-holds, and `give` in that place. So what follows a part's output reaches each
-part beneath the output's place that holds its class. A part's own outputs,
-what it causes and what it shows, are in its own place, so each part is given
-what follows its own outputs and no part's beside it; and, where no parent
-above it causes events of its own, nothing that follows any output but its own.
-A parent written by hand that holds a `MachinePair` and causes events itself causes them
-at its own level, so each part beneath it that holds their class is given what
-follows them (found by the kernel session, [`tea-run.md`][tea-run]). A parent
-whose results are its own alone is itself a part: `MachinePair(own, MachinePair(a, b))`.
+the same place: following `Placed(0, Double(5))`, the doubler gives
+`Placed(0, Doubled(5, 10))`. Whoever shows `Placed(0, v)`, alone or within a
+view, shows `v` and gives what follows it in the same place: a click of the
+first's "+" in `MachinePair(Counter(), Counter())` is given as
+`Placed(0, Increment())`. One rule does both, `Placed.within(give)` (in
+[`tea/machine.py`][machine]): what the place holds, and `give` in that place. So
+what follows a part's output reaches each part beneath the output's place that
+holds its class. A part's own outputs, what it causes and what it shows, are in
+its own place, so each part is given what follows its own outputs and no part's
+beside it; and, where no parent above it causes events of its own, nothing that
+follows any output but its own. A parent written by hand that holds a row and
+causes events itself causes them at its own level, so each part beneath it that
+holds their class is given what follows them (found by the kernel session,
+[`tea-run.md`][tea-run]). A parent whose results are its own alone is itself a
+part: `MachineParallel(own, a, b)`.
 
 That performing commutes with placing is asked of the program's performer. A
 `Performer` (in [`tea/host.py`][host]) keeps it of modules that each give what
@@ -200,9 +212,9 @@ lazily needs ([what the formalization is owed](#what-the-formalization-is-owed),
 
 That showing commutes with placing is asked of the arena, whose modules of
 `Show` draw a view and give what its inputs name. The types take it to the
-place: a part's view is reached only through it, as `First[V]` is not `V`. Past
-that, nothing checks it. An arena gives what follows a placed view through
-`within`, at each place it passes on the way to the input:
+place: a part's view is reached only through it, as `Placed[Literal[0], V]` is
+not `V`. Past that, nothing checks it. An arena gives what follows a placed view
+through `within`, at each place it passes on the way to the input:
 
     (_, _, plus), give = first.within(host.give)
     give(plus.clicked)
@@ -218,20 +230,39 @@ Two tea machines of the same message, view and cause types are equivalent, `≈`
 when at their first states they hold equal subscriptions and show equal views,
 and, given any list of messages from their first states, each call of `step`
 gives an equal `Output`. Equal is `==`, with sequences compared as sequences:
-a tuple and a list of equal items are equal. Their states may differ. The law:
-if `a ≈ a'` and `b ≈ b'`, then `MachinePair(a, b) ≈ MachinePair(a', b')`. A part may be
+a tuple and a list of equal items are equal. Their states may differ. The
+congruence: if each `pi ≈ pi'`, then
+`MachineParallel(p0, ..., pn) ≈ MachineParallel(p0', ..., pn')`. A part may be
 replaced by an equivalent one with no change to its parent's code. Its records
 may still differ: `≈` takes `True` for `1`, which a trace writes apart
 ([the wire](#the-wire)).
 
-A parent may also hold parts by hand, as the canvas holds its `MachinePair` behind its
-keymap. The law reaches through it only if the parent hands a part's state to
-that part's four functions alone and reads nothing else of the part: the canvas
-looks a key up in bindings of its own, not its help's. Such a parent must hold
-what its parts hold, and hand each what that gives; nothing checks that it does.
-It must also show each part's view in that part's place, or hand the part what
-follows that view itself. The checker refuses a view of its own that forgets a
-place (`it_is_refused_by_the_checker_forgetting_a_place` in
+The law of rows is flattening: a row that holds a row at index `k` is the row of
+all the parts, `Placed(k, Placed(i, x))` becoming `Placed(k + i, x)` and each
+later index moving up by the inner row's length less one. So a tree of pairs is
+a row, its places renamed: `MachinePair(a, MachinePair(b, c))` is
+`MachineParallel(a, b, c)`, its `Placed(1, Placed(i, x))` the row's
+`Placed(1 + i, x)`, a subscription `InPlace(1, InPlace(i, s))` the row's
+`InPlace(1 + i, s)`, and the inner row's view spliced into the outer's. The
+renaming is one way: the tree takes an event no event of the row becomes,
+`Placed(1, m)` with `m` in no place, which reaches both `b` and `c`. The Python
+shows it of one script: a row of three askers and a pair of pairs of the same
+three record the same, once renamed (`DescribeARowOfThreeBesideAPairOfPairs` in
+[`python/ask_test.py`][ask-test]). The Lean proves that a row of a first part
+and the rest is the pair of that part and the row of the rest (`row_succ`), that
+a row of one is its part (`row_one`), and the congruence, from the pair's, by
+induction (`row_congr`): on a scratch file outside the build,
+[`machine-parallel.RowCheck.lean`][row-check]. Flattening at any index is those
+two composed by hand.
+
+A parent may also hold parts by hand, as the canvas holds its `MachinePair`
+behind its keymap. The law reaches through it only if the parent hands a part's
+state to that part's four functions alone and reads nothing else of the part:
+the canvas looks a key up in bindings of its own, not its help's. Such a parent
+must hold what its parts hold, and hand each what that gives; nothing checks
+that it does. It must also show each part's view in that part's place, or hand
+the part what follows that view itself. The checker refuses a view of its own
+that forgets a place (`it_is_refused_by_the_checker_forgetting_a_place` in
 [`python/counter_test.py`][counter-test]), but not one that drops it by
 `.value`, as the canvas drops both its parts', whose views name no input. A
 parent that drops a part's place says that what the view names is its own or the
@@ -455,7 +486,8 @@ That write is its one side effect; a sink that raises fails the call, as any
 function a drain calls does ([the pump](#the-pump)). A record holds no state so
 that a machine that behaves the same, its state kept otherwise, is checked by
 the same records. Within a run, a name is one monitor's: two monitors of one
-name, as in `MachinePair(canvas, canvas)` each monitoring its clock as `clock`, write
+name, as in `MachinePair(canvas, canvas)` each monitoring its clock as `clock`,
+write
 one stream, which replays against neither.
 
 A monitor may wrap any machine, a part as well as a whole: the canvas's traces
@@ -479,12 +511,12 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
   vocabulary it is given (`vocabulary(*modules)`: the dataclasses of those
   modules, by bare name), by its constructor given every field: so one with a
   field its constructor does not take (`field(init=False)`) is not read back. A
-  list is read as a tuple. A class is read as its
-  name, a string. A vocabulary may also name, for a class, the vocabulary its
-  instances' fields are read in: for a place, its part's,
-  `Vocabulary(classes, within={First: v1, Second: v2})`. So parts whose classes
-  share a bare name, as the asker's and the canvas's `View`, share a trace, each
-  read by its place (`DescribePartsWhoseClassesShareABareName` in
+  list is read as a tuple. A class is read as its name, a string. A
+  vocabulary may also name, by index, the vocabulary that what is at each
+  place is read in, its part's: `Vocabulary(classes, places=(v0, v1))`. So
+  parts whose classes share a bare name, as the asker's and the canvas's
+  `View`, share a trace, each read by its place
+  (`DescribePartsWhoseClassesShareABareName` in
   [`python/traces_test.py`][traces-test]). What is in no place, as a parent
   that drops its parts' places shows them, is not told apart: `vocabulary`
   refuses two classes of one name, and says what to do.
@@ -502,10 +534,10 @@ A record is a dataclass instance, and is written as any other
 
 So a trace names the classes and fields of what it holds by the Python's own
 names: a subscription is `{"Each": {"source": "Ask"}}`. A placed value is
-`{"First": {"value": {"Ask": {"n": 5}}}}`, a `MachinePair`'s view
-`[{"First": {"value": ...}}, {"Second": {"value": ...}}]`, and a placed
-subscription names its place as a class:
-`{"InPlace": {"place": "First", "subscription": {"Each": {"source": "Ask"}}}}`.
+`{"Placed": {"place": 0, "value": {"Ask": {"n": 5}}}}`, a `MachinePair`'s view
+`[{"Placed": {"place": 0, "value": ...}}, {"Placed": {"place": 1, "value": ...}}]`,
+and a placed subscription names its place by index:
+`{"InPlace": {"place": 0, "subscription": {"Each": {"source": "Ask"}}}}`.
 
 ## Traces
 
@@ -616,36 +648,39 @@ The Python tests these, and proves none:
    kernel session proves it directly, not from its combinators (`runOf_congr`
    in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
    build). [`tea/run_test.py`][run-test] pins the run's step.
-5. `MachinePair`'s law ([composition](#composition)) is inherited, not owed: with `≈` as
-   defined there, the kernel's with `==` taken for equality of outputs,
-   [`tea-par.md`][tea-par] shows `MachinePair`, given one more input that changes
-   nothing, equal to the kernel's `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`,
-   and the law follows from `par_congr` and `seq_congr`, checked by Lean on a
-   scratch file outside the build. A parent must not tell apart what `==` holds
-   equal, as one written by hand that tells `True` from `1` breaks the law.
-   `InPlace`'s machine is a pure function, the lifted machine of the
-   subscription placed, and a pure wrap, so a placed subscription is equivalent
-   whenever the one inside is; its function hands an event in no place to the
-   inner machine as itself, an event in its place as the value placed, and an
-   event in another place as none. What rests on
-   performing and showing commuting with placing, and not on the kernel: that
-   each part is given nothing that follows the outputs of a part beside it.
-   Tested of causes, with two askers and three nested, in
-   [`python/ask_test.py`][ask-test]; of views, with two counters, three nested,
-   and a parent that lays two out, in [`python/counter_test.py`][counter-test].
-6. The run of a `MachinePair` is its parts' runs side by side. At each event, the run
-   of `MachinePair(a, b)` gives the outputs of `a`'s run stepped at its share of the
-   event, then those of `b`'s: a part's share of an event in no place is the
-   event, of one in its place the value placed, and of one in the other's
-   place nothing. Each output is what its call caused, in its part's place,
-   and both parts' latest subscriptions and views, placed, the views paired. So
-   a part takes its turn in a `MachinePair` as it would alone, and is given what its own
-   subscriptions give of the events in no place and those in its place. Stated
-   by the kernel session ([`tea-run.md`][tea-run]); unproven. Tested, outputs
-   equal as sequences, by `it_is_its_parts_runs_side_by_side` in
-   [`tea/par_test.py`][par-test]: lists of events up to two places deep, at
-   parts that cause, hold a subscription twice, take one up and drop one
-   within an event, and nest.
+5. The congruence of rows ([composition](#composition)) is inherited, not
+   owed: with `≈` as defined there, the kernel's with `==` taken for equality
+   of outputs, [`tea-par.md`][tea-par] shows the pair, given one more input
+   that changes nothing, equal to the kernel's
+   `arr route ⟫ (lift a ∥ lift b) ⟫ arr merge`, and the pair's congruence
+   follows from `par_congr` and `seq_congr`; the row's follows from the pair's
+   by induction (`row_congr`, [`machine-parallel.RowCheck.lean`][row-check]),
+   each checked by Lean on a scratch file outside the build. A parent must not
+   tell apart what `==` holds equal, as one written by hand that tells `True`
+   from `1` breaks the law. `InPlace`'s machine is a pure function, the lifted
+   machine of the subscription placed, and a pure wrap, so a placed subscription
+   is equivalent whenever the one inside is; its function hands an event in no
+   place to the inner machine as itself, an event in its place as the value
+   placed, and an event in another place as none. What rests on performing and
+   showing commuting with placing, and not on the kernel: that each part is
+   given nothing that follows the outputs of a part beside it. Tested of causes,
+   with two askers and three nested, in [`python/ask_test.py`][ask-test]; of
+   views, with two counters, three nested, and a parent that lays two out, in
+   [`python/counter_test.py`][counter-test].
+6. The run of a row is its parts' runs side by side. At each event, the run of
+   `MachineParallel(p0, ..., pn)` gives the outputs of `p0`'s run stepped at
+   its share of the event, then those of `p1`'s, and so on: a part's share of
+   an event in no place is the event, of one at its index the value placed,
+   and of one at another index nothing. Each output is what its call caused,
+   at its part's place, and every part's latest subscriptions and views,
+   placed. So a part takes its turn in a row as it would alone, and is given
+   what its own subscriptions give of the events in no place and those at its
+   place. Stated by the kernel session ([`tea-run.md`][tea-run]) of the pair;
+   unproven. Tested, outputs equal as sequences, by
+   `it_is_its_parts_runs_side_by_side` in [`tea/par_test.py`][par-test]: rows
+   of two and three, lists of events up to two places deep, at parts that
+   cause, hold a subscription twice, take one up and drop one within an event,
+   and nest.
 
 [python]: ../python/README.md
 [ask]: ask/README.md
@@ -681,5 +716,6 @@ The Python tests these, and proves none:
 [canvas-test]: ../python/canvas_test.py
 [counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
+[row-check]: ../docs/dev/mealy-kernel/machine-parallel.RowCheck.lean
 [tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md
 [tea-thinning]: ../docs/dev/mealy-kernel/docs/tea-thinning.md

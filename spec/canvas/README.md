@@ -7,7 +7,8 @@ milliseconds.
 
 Only the clock and the help hold state, so of its parts only they are machines.
 The keymap is a function and the shader's uniforms a dataclass. The canvas puts
-the clock and the help side by side, a [`MachinePair`][composition], behind its keymap.
+the clock and the help side by side, a [`MachinePair`][composition], behind its
+keymap.
 
 ## The keymap
 
@@ -48,17 +49,17 @@ key (`Space` for `" "`) and its description; while closed, `None`.
 
 ## The canvas
 
-`Canvas(clock, help, bindings)`'s parts are `MachinePair(clock, help)`: its state is
-theirs, `(clock, help)`, and `init` is theirs. It holds
+`Canvas(clock, help, bindings)`'s parts are `MachinePair(clock, help)`: its
+state is theirs, `(clock, help)`, and `init` is theirs. It holds
 `Sampled(Time, at=KeyDown)`, then what its parts hold: while the clock runs,
-`InPlace(First, Sampled(Time, at=Frame))`.
+`InPlace(0, Sampled(Time, at=Frame))`.
 
 - Given the time at a key-down, it looks the key up in its own `bindings`. A
   key with no action changes nothing. An action goes, with the time, to the
-  clock as `First(Sample(time, action))`, and alone to the help as
-  `Second(action)`.
+  clock as `Placed(0, Sample(time, action))`, and alone to the help as
+  `Placed(1, action)`.
 - Given any other message, the time at a frame in the clock's place,
-  `First(Sample(time, Frame()))`, it hands it to its parts.
+  `Placed(0, Sample(time, Frame()))`, it hands it to its parts.
 
 Its view is `View(ShaderUniforms(time), help)`: the time its clock reads, and
 the help's lines, each taken from its place, as neither names an input.
