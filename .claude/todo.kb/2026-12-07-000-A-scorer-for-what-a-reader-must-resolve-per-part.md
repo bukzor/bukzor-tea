@@ -54,10 +54,11 @@ status: open
 >       reads "basedpyright, pinned" for "the standard library only".
 > - [ ] After the port: the model against its refutations,
 >       `measure/test/examples/README.md` (21 of 51 cases, by unit 006). The
->       properties fail three ways: a composer that calls its 3×3 split pays a
->       name per part (9 = 9); a merge, or a move into a part that already
->       names the same definition, lowers the total (names count once per
->       part). The path rules miss `finally` after a return, `while True`,
+>       properties: done 2026-12-08. A name counts per component, so a merge
+>       or a move between parts naming one definition keeps the total
+>       (`calibrate` unchanged, 5/5 and 4/5); the model's claim that a 3×3
+>       split gains was wrong in its arithmetic, and now reads from 3×4, 3×3
+>       even, until widths price a name. The path rules miss `finally` after a return, `while True`,
 >       exits not spelled `return`/`raise`, a caught `raise`, nested
 >       conditional expressions, a `break` through a loop's `else`, guards'
 >       own branches. Each fix kept if `calibrate` does not fall.

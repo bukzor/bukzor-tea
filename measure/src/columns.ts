@@ -89,9 +89,30 @@ export function selfReads(component: Component): number {
     return attributesOfSelf(nodesOf(component), 'read').size;
 }
 
-/** The interfaces a reader of the part must resolve: the package's definitions it names directly. */
+/**
+ * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for its
+ * signature (decorators, parameters, return), and once more for each component that names one the signature does
+ * not. A component is read apart from the others, so a merge of parts that share nothing, or a component moved
+ * whole, keeps the count.
+ */
 export function names(part: Part): number {
-    return part.names.size;
+    const all = components(part.node);
+    const home = new Map<ParseNode, number>();
+    all.forEach((component, i) => {
+        for (const unit of component) for (const root of roots(unit)) home.set(root, i);
+    });
+    const signature = new Set<string>();
+    const named = all.map(() => new Set<string>());
+    for (const [reference, definitions] of part.references) {
+        let at: number | undefined;
+        for (let node: ParseNode | undefined = reference; node && node !== part.node; node = node.parent) {
+            at = home.get(node);
+            if (at !== undefined) break;
+        }
+        const into = at === undefined ? signature : named[at]!;
+        for (const definition of definitions) into.add(definition);
+    }
+    return named.reduce((sum, set) => sum + [...set].filter((d) => !signature.has(d)).length, signature.size);
 }
 
 /** The columns per component, by name (as `measure/scorer/columns.py` names them). */

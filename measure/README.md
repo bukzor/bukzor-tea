@@ -42,7 +42,12 @@ never judged test code by what it imports.
 A part is scored by what it names **directly**, never transitively. A reader
 of `a` who meets a call to `b` must resolve `b`'s interface, not `b`'s body:
 the body is `b`'s own cost. A transitive count charges `b`'s body to every
-caller, so it rises when a part is split, against the first property.
+caller, so it rises when a part is split, against the first property. A name
+counts once for the signature that names it, and once more for each
+component that names it and the signature does not: components are read
+apart, so a merge of parts that share nothing, or a component moved whole,
+keeps the count (2026-12-08; once per part, two parts that both called `log`
+cost one name less merged).
 
 Within a part, the score is the sum over its **components**: the pieces of
 its body that share no data (no local, parameter, attribute of `self`, or
@@ -62,11 +67,15 @@ case), arms add, a loop is its body's cases (whether it runs at all tells
 nothing apart), and a comprehension counts as the loop it abbreviates. So:
 
 - A split along a cut that little crosses lowers the score: a product of
-  cases becomes a sum, plus the composing part and the names the cut adds.
-  For the smallest product, 2 × 2, those costs equal the saving; the gain
-  is real from 3 × 3 up, or 2 × 2 × 2.
-- A merge of two parts that share nothing leaves two components: the score
-  is unchanged, so never lower.
+  cases becomes a sum, plus the composing part's path and a name for each
+  part it calls. A product of k factors gains where it exceeds their sum by
+  more than k + 1: from 3 × 4, or 3 × 3 × 3. 3 × 3 breaks even (9 against
+  3 + 3 + 1 + 2), and 2 × 2 × 2 gains only where the composer is handed the
+  values rather than calling for them. A name costs a case until widths
+  (rung 2) price it by its signature. (Corrected 2026-12-08: this said the
+  gain began at 3 × 3, which `properties/split-natural-3x3` refuted.)
+- A merge of two parts that share nothing leaves their components, each
+  naming what it named: the score is unchanged, so never lower.
 - A concern moved whole, unchanged, keeps its paths and what they give, and
   as many paths reach it: the score is unchanged. A concern that multiplies
   with a host's branches is not unchanged when moved: it was entangled, and

@@ -93,9 +93,9 @@ split gains from 3 by 3, or 2 by 2 by 2).
 | pair | predicts | gives | |
 | --- | --- | --- | --- |
 | `properties/split-2x2x2` | after < before | 7 < 8 | survived (the composer is given values) |
-| `properties/split-natural-3x3` | after < before | 9 = 9 | refuted: a composer that calls its parts pays a name per part |
-| `properties/merge-shared-name` | after >= before | 6 < 7 | refuted: two parts naming one definition name it once merged |
-| `properties/move-into-a-namer` | after = before | 6 < 7 | refuted: the same, by a move |
+| `properties/split-natural-3x3` | after < before | 9 = 9 | refuted: a composer that calls its parts pays a name per part; the model now claims the gain from 3 × 4 and records 3 × 3 as even |
+| `properties/merge-shared-name` | after >= before | 7 = 7 | survived since names count per component; refuted at 6 < 7 while they counted once per part |
+| `properties/move-into-a-namer` | after = before | 7 = 7 | survived, the same; refuted at 6 < 7 before |
 
 **The checker** (the plan, after unit 001: `checkPackage` reports what the
 CLI reports). Every case is compared. Refuted by `checker/excluded-file`

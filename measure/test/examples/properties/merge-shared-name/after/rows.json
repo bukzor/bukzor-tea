@@ -1,4 +1,4 @@
 [
 {"qualname": "m.log", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.both", "score": 5, "columns": {"paths": 4, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["m.log"]}
+{"qualname": "m.both", "score": 6, "columns": {"paths": 4, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["m.log"]}
 ]

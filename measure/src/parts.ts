@@ -43,13 +43,18 @@ export function parts(checked: CheckedPackage): Part[] {
     return checked.modules.flatMap((module) =>
         functions(module.tree.d.statements, module.name).map(({ qualname, node }) => {
             const names = new Set<string>();
+            const named = new Map<NameNode, Set<string>>();
             for (const name of references(node)) {
                 for (const decl of declarations(name)) {
                     const definition = land(decl);
-                    if (definition !== undefined && definition !== qualname) names.add(definition);
+                    if (definition === undefined || definition === qualname) continue;
+                    names.add(definition);
+                    const at = named.get(name);
+                    if (at) at.add(definition);
+                    else named.set(name, new Set([definition]));
                 }
             }
-            return { qualname, node, names };
+            return { qualname, node, names, references: named };
         }),
     );
 }

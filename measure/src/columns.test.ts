@@ -1,17 +1,28 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type FunctionNode, ParseNodeType } from '#pyright/parser/parseNodes';
+import { ParseTreeWalker } from '#pyright/analyzer/parseTreeWalker';
+import { type FunctionNode, type NameNode, ParseNodeType } from '#pyright/parser/parseNodes';
 
 import { branches, names, objects, paths, row, selfReads, selfWrites } from './columns';
 import { type Component, components } from './components';
 import type { Part } from './part';
 import { parseModule } from './testing';
 
+/** The first function in `source`, naming each of `named` (`m.g`) wherever a name `g` stands in it. */
 function part(source: string, named: Iterable<string> = []): Part {
     const node = parseModule(source).d.statements[0];
     assert.equal(node?.nodeType, ParseNodeType.Function, source);
-    return { qualname: 'm.f', node: node as FunctionNode, names: new Set(named) };
+    const byName = new Map([...named].map((q) => [q.slice(q.lastIndexOf('.') + 1), q]));
+    const references = new Map<NameNode, ReadonlySet<string>>();
+    new (class extends ParseTreeWalker {
+        override visitName(name: NameNode): boolean {
+            const definition = byName.get(name.d.value);
+            if (definition !== undefined && name.parent !== node) references.set(name, new Set([definition]));
+            return true;
+        }
+    })().walk(node as FunctionNode);
+    return { qualname: 'm.f', node: node as FunctionNode, names: new Set(byName.values()), references };
 }
 
 /** The column's value on the one component of the first function in `source`. */
@@ -181,19 +192,25 @@ describe('selfWrites', () => {
 
 describe('names', () => {
     it('counts what the part names', () => {
-        assert.equal(names(part('def f(): pass', ['m.g', 'm.h'])), 2);
+        assert.equal(names(part('def f():\n    return g(h())', ['m.g', 'm.h'])), 2);
+    });
+
+    it('counts a name once per component that names it', () => {
+        assert.equal(names(part('def f(a, b):\n    g(a)\n    g(b)', ['m.g'])), 2);
+        assert.equal(names(part('def f(a):\n    g(a)\n    g(a)', ['m.g'])), 1);
+    });
+
+    it('counts the signature once, and a component only for what it adds', () => {
+        assert.equal(names(part('def f(a: G, b: G) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H'])), 2);
+        assert.equal(names(part('def f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
     });
 });
 
 describe('row', () => {
     it('sums paths and their writes, plus names', () => {
-        const source = [
-            'def f(self, a, b):',
-            '    if a:',
-            '        self.x = 1',
-            '    self.y = b',
-            '    print("hi")',
-        ].join('\n');
+        const source = ['def f(self, a, b):', '    if a:', '        self.x = 1', '    self.y = b', '    g("hi")'].join(
+            '\n',
+        );
         const result = row(part(source, ['m.g']));
         assert.equal(result.qualname, 'm.f');
         assert.equal(result.columns['paths'], 2 + 1 + 1);

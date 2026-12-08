@@ -56,6 +56,31 @@ def compute(
         await assertScoresMore(merged, APART);
     });
 
+    it('does not lower the score where both name one definition', async () => {
+        const apart = `
+def log(message: str) -> None:
+    print(message)
+
+def area(width: int, height: int) -> int:
+    log("area")
+    return width * height
+
+def greeting(name: str) -> str:
+    log("greeting")
+    return "Hello, " + name
+`;
+        const merged = `
+def log(message: str) -> None:
+    print(message)
+
+def both(width: int, height: int, name: str) -> tuple[int, str]:
+    log("area")
+    log("greeting")
+    return width * height, "Hello, " + name
+`;
+        await assertScoresMore(merged, apart);
+    });
+
     it('does not lower the score as one class holding both', async () => {
         const apart = `
 class Counter:
@@ -181,5 +206,34 @@ def greet(name: str) -> str:
 
     it('does not lower the score from the lighter part to the heavier', async () => {
         await assertScoresMore(IN_THE_HEAVIER, IN_THE_LIGHTER);
+    });
+
+    it('does not lower the score into a part that names what the concern names', async () => {
+        const before = `
+def log(message: str) -> None:
+    print(message)
+
+def load(line: str) -> str:
+    log("loading")
+    return line.split(",")[0]
+
+def greet(name: str) -> str:
+    log("greeting")
+    return "Hello, " + name
+`;
+        const after = `
+def log(message: str) -> None:
+    print(message)
+
+def load(line: str) -> str:
+    return line.split(",")[0]
+
+def greet(name: str) -> str:
+    log("loading")
+    log("greeting")
+    return "Hello, " + name
+`;
+        await assertScoresMore(after, before);
+        await assertScoresMore(before, after);
     });
 });
