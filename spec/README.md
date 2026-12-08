@@ -45,14 +45,26 @@ any other: its events are its readings, `Time(now)`
 browser host's are in [`tea/browser.py`][browser]: `KeyDown(key)` and
 `Frame()`. A program may name its own: the asker's `Ask` and `Doubled`.
 
-A dense source is one with more events than a program could be given: the
-clock, whose reading changes every instant. Its host gives some of its events,
-as of any source, and leaves out the rest: just before every event it gives, a
-reading of each dense source, whoever holds what ([the host](#the-host)). So a
-`Sampled` of a dense source is given, at each event of its `at`, the reading
-read for that event, as an oscilloscope samples a voltage at each trigger. An
-`Each` of a dense source gives the program each reading its host gives: one for
-every event that is not itself a reading.
+A source is the stream of all its events, and what a subscription is given is
+defined over the streams of all sources: its machine stepped at every event, in
+order. A dense source is one with more events than a program could be given:
+the clock, whose reading changes every instant. So `Each(Time)` is given a
+reading at every instant: it means that, though no host could give it.
+`Sampled(Time, at=X)` is given, at each event of `X`, the latest reading, as an
+oscilloscope samples a voltage at each trigger.
+
+A host may leave out any event that no subscription held at its turn could tell
+was left out, and no other: the program is then given what the streams of every
+event would give it. Nothing in that definition mentions reading; reading is
+one way a host uses the license. This host reads each dense source just before
+every event it gives, in no place, whoever holds what, and leaves out the
+source's other events ([the host](#the-host)). A subscription that samples the
+source cannot tell (`samples`, in
+[mealy machines and subscriptions](#mealy-machines-and-subscriptions)), so it is
+given what the definition gives it
+([what the formalization is owed](#what-the-formalization-is-owed), 7). One
+that could tell, as `Each(Time)`, is refused as it is held, on a host that reads
+that source.
 
 ## Mealy machines and subscriptions
 
@@ -71,6 +83,12 @@ sources' events alone would give the same: tested of a subscription in places
 by `it_gives_the_same_at_its_sources_events_alone` in
 [`tea/core/par_test.py`][par-test].
 
+A subscription also says which of its sources it samples, `samples`: of the
+events of each, its machine gives the same if it is given only the latest
+before each other event. So it cannot tell that a host left the rest out
+([events and sources](#events-and-sources)). One of an author's own samples
+none unless it says so, and nothing checks that what it says is true.
+
 There are two:
 
 - `Each(source)` (in [`tea/core/machine.py`][machine]): each event of the class
@@ -81,13 +99,16 @@ There are two:
   given as `Sample(reading, event)`. Its sources are `source` and `at`. Its
   machine keeps each reading as the latest; at any other event of the class
   `at` it gives the latest reading, taken at that event. So it is never taken
-  at a reading of `source`. Until it has seen a reading it gives nothing.
+  at a reading of `source`. Until it has seen a reading it gives nothing. It
+  samples `source`, and `Each` samples nothing.
 
 Of `object` every value is an instance, a placed one too. So `Each(object)`
 gives a placed event as it is, and a `Sampled` naming `object` keeps or is taken
 at one: the one class of which a placed event is an event in no place. Placed
 events reach a subscription only where a row's parts are held by hand, or the
 world addresses a part; it is not refused, as a catch-all is useful elsewhere.
+On a host that reads a dense source, though, `Each(object)` is refused as it is
+held, as `Each(Time)` is: it is given every event, the source's among them.
 
 A subscription is a value, and so is each message its machine gives: two equal
 subscriptions are one subscription. A subscription of an author's own class
@@ -302,14 +323,16 @@ the pump, which runs them.
   any machine ([traces](#traces)).
 - `Changes` (in [`tea/core/changes.py`][changes]) is a mealy machine over outputs,
   as a subscription's is over events: at each, `Hold(sources)`, that the
-  sources the output's subscriptions name run, and no others, if they differ as
-  a set from the last output's; and `Show(view)`, that its view be shown, if it
+  sources the output's subscriptions name run, if they differ as a set from the
+  last output's (the others may stop, as no subscription held could tell their
+  events were left out: [events and sources](#events-and-sources)); and `Show(view)`, that its view be shown, if it
   differs from the last output's. At the first output, both.
 - A pump (`Pump`, in [`tea/host/pump.py`][pump]) holds a run as a tea machine,
   `Running(program)` or a monitor of it, and the state it has reached; a
   first-in-first-out queue of events; the outputs the run gave that it has yet
-  to perform; `Changes`; and two functions of its host's: `perform`, of what
-  the program causes, and `change`, of `Hold` and `Show`, which hand each to
+  to perform; `Changes`; and three functions of its host's: `refuse_unserved`,
+  of what an output holds ([the host](#the-host)); `perform`, of what the
+  program causes; and `change`, of `Hold` and `Show`. The last two hand each to
   its performer. What follows, its host appends.
 
 A pump wires no source itself. A `Hold` starts and stops sources, and its host
@@ -331,9 +354,12 @@ one thread: that guard is not a lock.
    empty, and steps the run at each. The machine of each subscription the
    program holds steps. The program is given what they give, in order, each
    once, each by `step`: each only if, at its turn, a subscription that gave it
-   is still held.
-3. Then, for each call's output in order, it performs what `Changes` gives
-   there: `Hold` when the sources the subscriptions held name change, as a
+   is still held. A drain need not end: a program that causes something at
+   each result it is given keeps the queue from emptying, and nothing bounds
+   it.
+3. Then, for each call's output in order, its host refuses what the output
+   holds that it cannot serve ([the host](#the-host)), and it performs what
+   `Changes` gives there: `Hold` when the sources the subscriptions held name change, as a
    set, and `Show` when the view changes. It does so before it performs what
    the call caused (rule 4), so that a cause acts on the world the call's
    output describes: a cause that looks at what is shown sees the view the call
@@ -398,16 +424,27 @@ trace of a run ends at the last event the run kept, and replays without a
 divergence, but not to the failure; a monitor of a program, when the program
 raised, may have recorded calls of an event the run did not keep.
 
+Of a failure, a binding owes that its pump fails for good and says so, whichever
+of the three kinds the error is. Past that its behaviour is its own: where a
+failed run stands, what a monitor has recorded of it, and what a host does with
+a give whose reader raises outside a drain ([the host](#the-host)) are this
+binding's, and another's may differ.
+
 ## The host
 
 A host (`Host`, in [`tea/host/hosting.py`][host]) is a pump of a run and modules, and
 knows no program: it is handed the run as a tea machine, `Running(program)` or
 a monitor of it, so whoever makes the host places the monitor. Every trace runs
-on it. Its modules are of one kind: a performer
-(`Performer(cause, perform)`) performs each cause of the class `cause`, once,
-and gives what follows as events, whenever it follows. A sync performer
+on it. How many kinds of module it has follows from what it asks of them: that
+each cause be performed, and what follows be given. One kind does both, a
+performer (`Performer(cause, perform)`), which performs each cause of the class
+`cause`, once, and gives what follows as events, whenever it follows. One cause
+asks more, `Read`, as the event its readings are taken for waits on them: that
+what follows be given before the performer returns. That is a property of a
+performer, not a second kind: a sync performer
 (`SyncPerformer(cause, gives)`) is a performer whose events follow at once:
 performing a cause, `gives` returns them, so they are given before it returns.
+So there is one kind, and one property, which `Read` alone needs.
 Performers add: `p + q` is the modules of both, in order, a performer of what
 either performs.
 
@@ -461,8 +498,9 @@ host would hand it one
 A host with no dense source has no reading. Then the host has the
 pump drain, so what a performer gives after the drain that performed it has
 ended is taken at once. The host gives all of it: it drops nothing at arrival,
-as the pump judges each event at its turn. It names no source but `Started`, and
-knows no kind of subscription. Its first give is of `Started`, as it is made: so
+as what it may leave out ([events and sources](#events-and-sources)) is judged
+at an event's turn, and a subscription taken up in between could tell. It
+names no source but `Started`, and knows no kind of subscription. Its first give is of `Started`, as it is made: so
 the world's modules are handed the first `Hold` and `Show`, and what the program
 causes at the start is performed, before the constructor returns. A give is
 whole: it reads for each of its events before it appends any. So a sync
@@ -471,6 +509,17 @@ and gives nothing of that give, not even the events and readings before the one
 it raised at: no turn was under way. The error goes to the caller of `give`. So
 too an event the pump refuses (rule 1). Tested by
 `it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain` in
+[`tea/host/hosting_test.py`][host-test].
+
+Each class it has read is a dense source of the host's, every event of which it
+leaves out but the readings. So as the pump performs each output, before its
+`Hold` and `Show` (rule 3), the host refuses each subscription the output holds
+that names a source a dense source's readings are of, at any depth of places,
+and does not sample it: an error that names the subscription and the source.
+`Each(Time)` is refused so, and `Each(object)`; `Sampled(Time, at=X)` is not.
+It is refused as it is held, whatever `Hold` says: taking up `Each(Time)` beside
+`Sampled(Time, at=Poke)` changes no source held. A host with no dense source
+refuses nothing. Tested by `DescribeWhatAHostCannotServe` in
 [`tea/host/hosting_test.py`][host-test].
 
 A test's host has its world's modules ([`tea/host/testing.py`][testing]): of `Hold`
@@ -715,6 +764,18 @@ The Python tests these, and proves none:
    of two and three, lists of events up to two places deep, at parts that
    cause, hold a subscription twice, take one up and drop one within an event,
    and nest.
+7. The fast layer gives what the definition gives
+   ([events and sources](#events-and-sources)). Let `xs` be a stream of
+   events, with events of a dense source `D` in no place among them, and `ys`
+   the stream a host that reads `D` gives of it: each event of `xs` not of `D`,
+   in order, each just after the latest event of `D` before it in `xs`. Then
+   the machine of a subscription that names no class `D`'s events are of, or of
+   `Sampled(D, at=X)` for any `X`, started at its first state just after the
+   same event of both streams, or at their heads, gives the same messages at
+   `ys` as at `xs`; and `Each(D)`'s does not. It follows from 1, as `ys` thins
+   `xs` for `D` and every `X`, and from a machine's giving nothing and keeping
+   its state at an event of none of its sources; the Python tests each of
+   those, not this.
 
 [python]: ../python/README.md
 [ask]: ask/README.md

@@ -13,8 +13,9 @@ from .machine import Source, sources_of
 
 @dataclass(frozen=True)
 class Hold:
-    """That `sources` run, and no others: those the subscriptions the program
-    holds name. They are every class held, whatever gives it, `Started` and the
+    """That `sources` run: those the subscriptions the program holds name. The
+    others may stop, as no subscription held could tell their events were left
+    out. They are every class held, whatever gives it, `Started` and the
     results of causes among them; so a source's module looks among them for
     each class its events are of, its own or one above it.
     """
