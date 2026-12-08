@@ -24,12 +24,12 @@ from .fixtures import (
     Witness,
     time,
 )
-from .host import Started
 from .loop import Output
 from .machine import Each, Machine, Placed, Source, Subscription
 from .par import InPlace, MachinePair, MachineParallel
 from .run import begin
 from .sampling import Sample, Sampled
+from .started import Started
 from .testing import gives, run
 
 type Part = Machine[object, object, object, object]

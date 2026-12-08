@@ -19,11 +19,11 @@ from .fixtures import (
     WitnessMessage,
     time,
 )
-from .host import Started
 from .machine import Each, Machine, Next, Source, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .run import begin
 from .sampling import Sample, Sampled
+from .started import Started
 
 
 def given_at[State, Message, View, Caused](

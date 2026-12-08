@@ -1,8 +1,9 @@
 """A host, generic: a pump, the world's events, and two performers, of modules:
-the program's, and the world's. And what every host gives, the program's
-start; and what it causes before every event, a read of the dense sources.
+the program's, and the world's. And what it causes before every event, a read
+of the dense sources.
 
-Each arena's host gives its own events beside these (`browser.py`).
+Every host gives `Started` first (`started.py`); each arena's host gives its
+own events beside it (`browser.py`).
 """
 
 from collections.abc import Callable, Sequence
@@ -16,6 +17,7 @@ from .machine import Event, Give, Machine, Placed, refuse_unless_class_of_events
 from .par import Anywhere
 from .pump import Pump
 from .run import Run
+from .started import Started
 
 type Performing = Callable[[object, Give], bool]
 """A module performs what is of its class, in any place, and nothing else: and
@@ -26,13 +28,6 @@ type Asking = Callable[[object], Sequence[Event]]
 """A sync module returns what follows of what is of its class, and nothing of
 anything else.
 """
-
-
-@dataclass(frozen=True)
-class Started:
-    """The program started. Its host gives it once, before any other event but
-    the readings it gives just before it, as before every event.
-    """
 
 
 @dataclass(frozen=True)

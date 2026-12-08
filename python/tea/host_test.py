@@ -21,11 +21,12 @@ from .fixtures import (
     doubles,
     time,
 )
-from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
+from .host import NOBODY, Host, Performer, Read, SyncPerformer
 from .machine import Each, Give, Machine, Next, Placed, Subscription
 from .par import MachinePair
 from .run import Running
 from .sampling import Sample, Sampled
+from .started import Started
 from .testing import World, run
 
 REFUSED = Path(__file__).with_name("test_host_refused.py")

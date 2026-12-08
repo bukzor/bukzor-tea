@@ -5,9 +5,10 @@ from dataclasses import dataclass
 from typing import Literal, override
 
 from .clock import Instant, Time
-from .host import Performer, Started
+from .host import Performer
 from .machine import Each, Give, Machine, Next, Subscription
 from .sampling import Sample, Sampled
+from .started import Started
 
 
 @dataclass(frozen=True)

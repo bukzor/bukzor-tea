@@ -8,7 +8,6 @@ host, a test or a tool uses, which each imports from its own module
 
 from .clock import Instant as Instant
 from .clock import Time as Time
-from .host import Started as Started
 from .machine import Each as Each
 from .machine import Machine as Machine
 from .machine import Next as Next
@@ -19,3 +18,4 @@ from .par import MachinePair as MachinePair
 from .par import MachineParallel as MachineParallel
 from .sampling import Sample as Sample
 from .sampling import Sampled as Sampled
+from .started import Started as Started

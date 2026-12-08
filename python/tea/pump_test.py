@@ -17,12 +17,13 @@ from .fixtures import (
     Tick,
     time,
 )
-from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
+from .host import NOBODY, Host, Performer, Read, SyncPerformer
 from .machine import Each, Give, Machine, Next, Subscription
 from .monitor import Monitor, Record, Updated, monitoring
 from .pump import Failed
 from .run import Running
 from .sampling import Sample, Sampled
+from .started import Started
 from .testing import World, given, run
 
 type DoublingMessage = Sample[Time, Tick] | Poke | Doubled
