@@ -671,25 +671,24 @@ claim was checked by, and when, is in its `certified` note.
       with itself, since each call needs the state that the call before it
       returned
     - NESTED_REPLY <- SERIAL DELIVERY NAMED_PORTS SPEC_SERIAL SPEC_DRAIN: an
-      edge-input that arrives while a step-fn call is running (a nested-reply,
-      from a module that gives before it returns) is queued and delivered after
-      the call returns, in arrival order, behind all that is queued. It is never
-      a nested step-fn call, which would break SERIAL. Reconciliation likewise
+      event that arrives while a step-fn call is running (a nested-reply, from a
+      module that gives before it returns) is queued and delivered after the
+      call returns, in arrival order, behind all that is queued. It is never a
+      nested step-fn call, which would break SERIAL. Reconciliation likewise
       runs between step-fn calls and never during one; how often is each port's
       own matter (NAMED_PORTS). TEA's schedule, reconcile only once the queue is
-      empty, is one lawful choice, and it can starve a level-output under a
-      flood of edge-inputs; the Python's pump reconciles after each call. In the
-      Python it is the account's PUMP ("a drain within a drain does nothing, so
-      a result waits behind all queued"), tested by
+      empty, is one lawful choice, and it can starve a view under a flood of
+      events; the Python's pump reconciles after each call. In the Python it is
+      the account's PUMP ("a drain within a drain does nothing, so a result
+      waits behind all queued"), tested by
       `pump_test::it_queues_a_result_behind_earlier_events`.
-    - CAUSE_ORDER+ <- REQ_RESP NO_REPLAY: edge-outputs are performed in the
-      order emitted, none twice, and after the level-outputs of the same call
-      are reconciled, so that a result finds its subscription held. Nothing
-      promises an edge-output a result (REQ_RESP). A runtime restart can leave
-      an in-flight edge-output's fate unknown, and NO_REPLAY governs that case.
-      In the Python it is the account's PERFORMED and PERFORMER; reconciling
-      first is the choice of the Python's session (its plan's "Vetoable, not
-      waiting", item 2).
+    - CAUSE_ORDER+ <- REQ_RESP NO_REPLAY: causes are performed in the order
+      caused, none twice, and after the views of the same call are reconciled,
+      so that a result finds its subscription held. Nothing promises a cause a
+      result (REQ_RESP). A runtime restart can leave an in-flight cause's fate
+      unknown, and NO_REPLAY governs that case. In the Python it is the
+      account's PERFORMED and PERFORMER; reconciling first is the choice of the
+      Python's session (its plan's "Vetoable, not waiting", item 2).
     - FAIL_POLICY! <- SERIAL SPEC_D3: a runtime whose machine raises fails
       loudly, for good. The owner, to `python-rationalize` on 2026-12-07, of a
       pump whose function raises: "in python, we model 'total functions' as
@@ -707,15 +706,15 @@ claim was checked by, and when, is in its `certified` note.
       spec's spikes recommend for the unexpected throw (SPEC_D3).
       - FAIL_REST+ <- FAIL_POLICY RESTART_SPLIT: what failing for good leaves to
         a supervisor, none of it built. The Python's failed pump does nothing
-        more: it withdraws no level-output, keeps its queue untaken, and gives
-        its machine nothing of the failure (its plan's "Vetoable, not waiting",
-        item 8), and past failing for good a binding's behavior is its own (the
-        account's U_FAILED). Whether to restart is the supervisor's separate
-        decision, and a restart goes through init-fn (RESTART_SPLIT). Across a
-        failure an edge-input is delivered at most once, the one place
+        more: it withdraws nothing it holds or shows, keeps its queue untaken,
+        and gives its machine nothing of the failure (its plan's "Vetoable, not
+        waiting", item 8), and past failing for good a binding's behavior is its
+        own (the account's U_FAILED). Whether to restart is the supervisor's
+        separate decision, and a restart goes through init-fn (RESTART_SPLIT).
+        Across a failure a message is delivered at most once, the one place
         DELIVERY's exactly-once yields, as a BEAM process's mailbox dies with
         it. An effect that fails expectedly, such as a rejected request, is an
-        edge-input that its performer gives.
+        event that its performer gives.
     - LATE_REPLY+ <- CAUSE_ORDER FAIL_POLICY SPEC_LATE_REPLY: the runtime drops
       a result that has no live recipient: one that no subscription held at its
       turn gives, which covers a result that outlives its machine's interest in
@@ -726,19 +725,19 @@ claim was checked by, and when, is in its `certified` note.
       machine that holds the same subscription waits on a restart being built
       (SLICE_COVERAGE): nothing pairs a result with its cause (REQ_RESP).
     - CANCEL_FATE? <- LATE_REPLY SPEC_CANCEL: may a live machine cancel an
-      in-flight edge-output? The TEA spec's open decision recommends cancel
-      functions, against a library that runs every command to completion. How a
-      machine learns that no result will come is settled by REQ_RESP: nothing
-      promises one, so a machine that must know holds a timeout of its own,
-      which needs nothing new.
-    - CONVERGE <- DELIVERY SHAPE RECONCILE RECONCILE_IDENTITY READINGS:
-      level-outputs converge to view-fn applied to the current state, and
-      intermediate values may be skipped. A level-output changes only with
+      in-flight cause? The TEA spec's open decision recommends cancel functions,
+      against a library that runs every command to completion. How a machine
+      learns that no result will come is settled by REQ_RESP: nothing promises
+      one, so a machine that must know holds a timeout of its own, which needs
+      nothing new.
+    - CONVERGE <- DELIVERY SHAPE RECONCILE RECONCILE_IDENTITY READINGS: what is
+      in place of each view converges to its view-fn applied to the current
+      state, and intermediate values may be skipped. A view changes only with
       state, so one that moves with time, as time-interpolated rendering does,
       holds the time in state, a reading taken at each frame. Convergence is
       judged by RECONCILE_IDENTITY.
-    - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime re-applies
-      level-outputs and never replays edge-outputs
+    - NO_REPLAY <- RESTART_SPLIT: on restart, the runtime applies each view
+      again and performs no cause again
     - RULE_HOMES?+ <- CLOSURE PUMP TEA_PROGRAM: each rule is kept by the pump,
       or by a machine that wraps the machines it serves. A wrapping machine
       keeps its rules inside its own step-fn, where MACHINE_CONF checks them by
@@ -776,14 +775,13 @@ claim was checked by, and when, is in its `certified` note.
       account's MONITOR, WIRE and TRACE.
     - TRACE_EQUIV <- REPLAY_TRACE KERNEL_EQUIV MC_TOOLS: equivalence of machines
       is the kernel's relation, read on ports: two machines are equivalent if
-      they produce the same edge-outputs and level-outputs on every input
-      sequence. A trace-suite samples that relation. For a machine built from
-      the sibling kernel's combinators it can be proved; for any other it can be
+      they give the same causes and the same views on every input sequence. A
+      trace-suite samples that relation. For a machine built from the sibling
+      kernel's combinators it can be proved; for any other it can be
       property-tested over generated input sequences (Hypothesis, Plausible). Of
       a tea machine it is the account's EQUIV.
     - MACHINE_CONF <- CHECK_BY_REPLAY REPLAY_TRACE PURE_STEP: a machine conforms
-      if replaying a replay-trace reproduces its edge-outputs and level-outputs
-      exactly
+      if replaying a replay-trace reproduces its causes and its views exactly
     - RUNTIME_CONF+ <- REPLAY_TRACE: a runtime conforms if, running a
       trace-suite of reference-machines, it produces replay-traces that satisfy
       SERIAL, NESTED_REPLY, CAUSE_ORDER, FAIL_POLICY, LATE_REPLY, CONVERGE and
@@ -821,21 +819,21 @@ claim was checked by, and when, is in its `certified` note.
       that watches what a function reads.
   - PORTING <- CONTRACT: what a conforming runtime needs from a host language
     - C_BINDING+: in C, state is a struct and step-fn takes a pointer to it.
-      Edge-outputs go into a fixed buffer the caller supplies, and edge-inputs
-      and edge-outputs are tagged unions. The tagged unions are the type-safety
-      loss PORTABLE allows.
+      Causes go into a fixed buffer the caller supplies, and messages and causes
+      are tagged unions. The tagged unions are the type-safety loss PORTABLE
+      allows.
     - CHECKED_MEMBERS! <- PORTABLE: names as strings are good enough for the
       spec. An end-user wants members a type checker can check: a binding gives
       a program's author a checked type per kind of message, and the name as a
       string exists only on the wire. In the Python the checked type is the
       event's own class, written on the wire under the class's bare name
-      (DATA_PORTS). (The level-input as a raw dict, which this ruling also
+      (DATA_PORTS). (A current value given as a raw dict, which this ruling also
       allowed, went with LEVEL_DROPPED.)
     - LINEAR: a step-fn that mutates state in place is still a function from old
       state to new, provided nothing keeps a reference to the old one
-    - BOUNDED_OUTPUT <- C_BINDING: a cap on edge-outputs per step-fn call means
-      no heap allocation and analyzable worst-case execution time, which
-      embedded systems need
+    - BOUNDED_OUTPUT <- C_BINDING: a cap on causes per step-fn call means no
+      heap allocation and analyzable worst-case execution time, which embedded
+      systems need
     - SNAPSHOT_OPT+ <- LINEAR: large state forces in-place updates, which
       conflicts with rollback and time-travel debugging, so the spec names
       snapshotting as an optional capability
