@@ -10,7 +10,8 @@
 
 - **Representation**: what a value is made of (`int`, `str`, bytes).
 - **Role**: one meaning of a representation; a type of its own.
-- **Universe**: a group of roles and the code over them, with one facade.
+- **Universe**: a group of roles and the code over them, with one facade. It
+  may contain universes; outside it, only its facade is named.
 - **Edge**: "may name". The universes and their edges form a DAG, declared in
   one file.
 - **Capability**: an effectful authority (a clock, a file, the network),
@@ -28,7 +29,9 @@ and a prelude of pure representations (`int`, `str`, tuples, dataclasses).
 Effectful parts of the standard library and effectful builtins (`open`,
 `print`, `time.time`, `random`) are universes too, named only by the
 composition root, which is outside the DAG and hands capabilities in. A lower
-universe that handles a higher one's values takes them as type parameters.
+universe that handles a higher one's values takes them as type parameters, and
+reaches a higher one only through a value it was given, so no exception to the
+DAG is ever declared ([school and home][home], finding 1).
 
 **Meaning.** What a universe may do with a value it holds, by its type:
 
@@ -43,7 +46,24 @@ universe that handles a higher one's values takes them as type parameters.
 A value from another universe crosses a boundary under a name of this side's:
 an alias at least. A distinct type is required where the role carries an
 invariant the code relies on (an open fd, an escaped string, a value in
-range), since there a bare value slipping in breaks something silently.
+range), since there a bare value slipping in breaks something silently: one
+role per invariant, so one value may hold several roles on one side.
+
+Layering restricts between universes, not within one. Two parties that must be
+told apart are two universes, or one holds a capability the other lacks.
+
+## Declaring a layering
+
+One file, one line per universe: its path, a colon, the universes it may name.
+A path is a package path; a nested universe is named from outside its parent
+only through the parent's facade.
+
+```
+household: school
+school: school/classroom school/nurse
+school/classroom: school/nurse
+school/nurse:
+```
 
 ## Lowering
 
@@ -63,10 +83,11 @@ instance search.
   buys re-exports and no simplicity; a dense DAG is then measured, not
   forbidden.
 - How much an edge's submodule must hide of the other universe's types.
-- Whether "sub-layer" and "super-layer" belong in the ontology. Roles may make
-  them unneeded: one lower layer used two ways is two roles over one
-  representation.
+- Whether "sub-layer" and "super-layer" belong in the ontology. The agent's
+  lean, from [school and home][home]: no. Nesting and an edge's direction say
+  it all.
 - What construction cannot prevent: a flat, dense DAG.
 
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [cases]: case-studies.md
+[home]: school-and-home.md

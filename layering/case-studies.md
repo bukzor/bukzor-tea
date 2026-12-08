@@ -38,12 +38,12 @@ criterion 2.
 - One name, many meanings: "Mom" in each household; two Sams in one class
   become "Sam B." at the school's level.
 - The same layer used twice: at grandma's, "Mom" said by your mom means
-  grandma.
+  grandma. (Modelled, it is not a layering case: [finding 5][home].)
 - Capabilities: who may collect a child is decided by the pickup list or the
   family's code word, never by a name. The breach: "your mom sent me".
   Schools write this down as policy.
-- Carry without inspecting: a sealed note in the backpack. The sanctioned
-  breach: the nurse phones a parent directly.
+- Carry without inspecting: a sealed note in the backpack. The nurse phones a
+  parent directly (modelled, a capability and no breach: [finding 1][home]).
 - Shape: classes in a school, siblings in different classes sharing parents.
 
 ### Kids' finance
@@ -117,3 +117,4 @@ every brick: how a ball of hair forms), sports, the library, making a
 sandwich, the zoo, animals and kids' biology, kids' science.
 
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
+[home]: school-and-home.md
