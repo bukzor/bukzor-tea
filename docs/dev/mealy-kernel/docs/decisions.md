@@ -269,6 +269,26 @@ All entries so far date from 2026-12-02. The code builds on Lean 4.36.0 and
 
 ---
 
+## D-019 `Tea/` is written anew
+
+> [!DRAFT] agent-authored 2026-12-08 by the kernel session, vetoable. It answers
+> what was O-008.
+
+The `Tea` library of 2026-12-04 formalized a ports machine and a loop with tags
+and replies. The design the Python settled on has neither: a program is a tea
+machine fed by the machines of the subscriptions it holds
+(`/docs/dev/formalization.md`, BASIS). None of `Tea/LoopLaws.lean` states a law
+of that design, and its traces no longer exist, so the old library is removed
+whole and the new one is written from the account. What it cost is no reason to
+keep it (`principles.md`, "Nothing kept without a use"). It stays in git: its
+last commit is the parent of the one that removes it.
+
+Consequences:
+
+- `lake test` runs the law tests alone until the new library replays the traces
+  under `/spec/*/traces/` (`../tea-port.md`, stage 3).
+- The new library keeps the name `Tea`.
+
 ## Open questions
 
 These are not decided. Each needs an entry above once it is.
@@ -291,9 +311,3 @@ These are not decided. Each needs an entry above once it is.
   shrinker that returns small machines are both undesigned.
 - **O-007 Enforcing the dependency-free core.** Convention, or separate
   packages? (See the caveat on D-012.)
-- **O-008 The old `Tea/`.** It formalizes a spec that was rewritten on
-  2026-12-06. Port it in place, or delete it and write the reshaped design anew?
-  What it cost is no reason to keep it (`principles.md`, "Nothing kept without a
-  use"); what decides is how much of `Tea/LoopLaws.lean` survives the reshaping.
-  The port's brief answers this. ([!DRAFT] 2026-12-08, `python-rationalize`,
-  vetoable.)
