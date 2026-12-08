@@ -44,17 +44,17 @@ each stage below.
    two; the spec's law is flattening. Its record is
    `python/.claude/rationalize.kb/2026-12-08-066-the-row-landed.md`. So: the row
    and `MachinePair`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from scratch;
-   PAR_RUN proved (the ledger's ROW_RUN); THINNING and NOOP in
-   places. Read the Python of that commit and not the working tree, where
-   another unit is in flight (067: a run as a tea machine, and every trace
-   changes): `/trash/aabeb8b/` is a clean export of its `python/` and `spec/`,
-   and its four checks pass there. The account has the row since `ef6a265`.
-   **Reviewed by the coordinator (2026-12-08, of `fec15ff`):** accepted. The
-   build and the axioms were rerun, `row`, `pair` and `placing` read against
-   `par.py` at `aabeb8b`, and `Run_row` against `side_by_side`. One count to
-   check in your Final report: three rows of `par_test.py` hold a `Counter`
-   ("counter, witness"; "twice, (poked, counter)"; "twice, (counter,
-   witness), twice"), where it says two.
+   PAR_RUN proved (the ledger's ROW_RUN); THINNING and NOOP in places. Read the
+   Python of that commit and not the working tree, where another unit is in
+   flight (067: a run as a tea machine, and every trace changes):
+   `/trash/aabeb8b/` is a clean export of its `python/` and `spec/`, and its
+   four checks pass there. The account has the row since `ef6a265`. **Reviewed
+   by the coordinator (2026-12-08, of `fec15ff`):** accepted. The build and the
+   axioms were rerun, `row`, `pair` and `placing` read against `par.py` at
+   `aabeb8b`, and `Run_row` against `side_by_side`. One count to check in your
+   Final report: three rows of `par_test.py` hold a `Counter` ("counter,
+   witness"; "twice, (poked, counter)"; "twice, (counter, witness), twice"),
+   where it says two.
 3. Then the traces, once the coordinator names the commit they settle at. The
    Python writes them, and the Lean replays every one under `spec/*/traces/`
    exactly: the programs in Lean, the wire, and replay. `lake test` passes. Each
@@ -150,7 +150,7 @@ sentence, with its file, name and axioms. Read of the Python at `aabeb8b`.
   `placing_congr`; **PAR_RUN (`Run_row`)**; VIEW_MAP of a pair and of a row
   (`Checks/ViewInputs.lean`).
 - Checked against the Python: the run of a row, whole, on thirteen cases
-  (`Tea/RowExamples.lean`); the two rows of its test that hold a `Counter` are
+  (`Tea/RowExamples.lean`); the three rows of its test that hold a `Counter` are
   not among them.
 - Every proof a note or the account cites is now built; the scratch checks are
   gone, and `machine-parallel.RowCheck.lean` with them.
