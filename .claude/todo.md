@@ -32,14 +32,11 @@ list says what is owed; the detail is at each site it points to.
     - [x] How an event reaches its part, a view's inputs included: chosen
           by `python-rationalize` with the kernel's answer, and landed
           2026-12-08 at `483190f` (the ledger's VIEWS_PLACED).
-    - [ ] The ledger: each `// re-evaluate` note resolved, and the owner's
-          rulings in the Python plan filed. A design claim that
-          `docs/dev/formalization.md` or the Python's own ledger
-          (`python/docs/dev/claims.kb/design.md`) now states is cut to a
-          pointer, so each fact keeps one home. Unit 020 names where the
-          ledger and the account differ in labels (its Final report). After
-          the account's restating for `3cab9bb` (in at `b940238`): unit
-          025, launched 2026-12-08.
+    - [x] The ledger followed the Python, of `3cab9bb` (unit 025,
+          `3185e84`, reviewed): no `// re-evaluate` note is left, five of
+          the owner's claims are amended on their quoted words, and twenty
+          claims the account or the Python's own ledger states are
+          pointers. Left open in it: LEVEL_OUTPUT_NAME.
     - [x] The Lean, by the kernel session, as a plan of its own in three
           stages (unit 023), each done and reviewed. It replays the seven
           traces of `3cab9bb`, and traces drawn at random from the Python.

@@ -161,6 +161,12 @@ Scratch for each is `/trash/bridge-023-review/`.
 **Scope (only these files):** `docs/dev/mealy-kernel/`, yours; this file's
 sections below.
 
+**Upkeep, found by the ledger's pass (unit 025), yours to mend:**
+`claims.md`'s TEA_PROGRAM names `7876410` and `/python/tea/changes.py`, a
+path that moved under `tea/core/` at the Python's unit 068; and
+`llm.kb-validate docs/dev/mealy-kernel` fails on 38 files that have
+frontmatter and no schema (`subagents.kb/`, 34; `tea.kb/`, 4).
+
 ## Steps
 
 The plan's checkboxes are the record: `docs/dev/mealy-kernel/tea-port.md`.

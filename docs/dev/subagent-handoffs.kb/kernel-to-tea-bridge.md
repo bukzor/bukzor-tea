@@ -135,9 +135,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       on the account that changes the run: `7876410`. Launched 2026-12-08;
       its reference moved to `3cab9bb` within the half hour, where 063 is
       in and the wire writes a class as `{"Tick": null}`.
-- [ ] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the Python at
+- [x] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the Python at
       `3cab9bb`, once the account is restated for it: names, the sixteen
-      notes, the owner's rulings, and one home per fact.
+      notes, the owner's rulings, and one home per fact. Done 2026-12-08
+      (`3185e84`): no note is left, five of the owner's claims are amended
+      on their quoted words, and twenty claims are pointers.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
       Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's
       session as a unit of its own plan, 2026-12-07. It found that an input a

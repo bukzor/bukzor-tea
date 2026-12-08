@@ -72,5 +72,5 @@ From 2026-12-05 the owner reshaped the design in the Python, with the session
 `python-rationalize`: its plan, its todo list and its peers' notes are under
 `python/.claude/`. It settled on 2026-12-07, and the formalization now follows
 it: `docs/dev/formalization.md`, from the accounts in
-`docs/dev/formalization.kb/`. The ledger's head note says how to read the
-ledger until it has followed, and `.claude/todo.md` lists what is owed.
+`docs/dev/formalization.kb/`. The ledger followed on 2026-12-08, as its head
+note says, and `.claude/todo.md` lists what is owed.
