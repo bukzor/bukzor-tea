@@ -75,6 +75,13 @@ below; scratch in `/trash/bridge-026/`.
 
 ## Steps
 
+- [x] Read the brief and its required reading, at `c3f854b`.
+- [x] Checked 02 against the tree: probe 064's hard cases rerun on a clean
+      export of `c3f854b` (`/trash/bridge-026/head/`). Both silent faults
+      stand; the two class-on-wire cases fail, as `3cab9bb` mended them.
+- [~] 01: the owner's first look at the page, then their verdict.
+- [ ] 02: the owner's ruling, after the case against.
+
 ## Decisions
 
 ## Open Questions
