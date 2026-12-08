@@ -68,8 +68,8 @@ child.
    above iou, above money), the shape school and home lacked.
 5. **A skip edge.** The child names `money` both directly and through
    `iou`; forbidding the skip would make `iou` or `store` re-export what the
-   child uses of `money`. Whether that re-export buys anything is open: the
-   owner leans to forbidding skips ([the policy][policy], "Open").
+   child uses of `money`, names that are not theirs to give. The owner has
+   since ruled that a declared edge may skip ([the policy][policy], SKIP).
 6. **Pass 1's findings hold.**
    - No exception mechanism: the account opens through a capability.
    - Within one universe, parties are told apart by capability: the three jars

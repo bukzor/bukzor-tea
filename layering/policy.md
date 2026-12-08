@@ -29,6 +29,7 @@ lowering][python]. The policy is worked against [the case studies][cases].
 * LAYERING+: a layering policy apart from any language -- ontology: layer, edge, role, representation, capability, root, facade, request
   * GOAL!: layers are type universes with restricted access to one another's types, such that reasoning per universe is simplified and a ball of hair can't form, by construction ([the brief][brief], Context)
   * FRICTION!: a rule's friction must buy more than it costs; the test is "what goes wrong under a lower-friction policy?"
+  * READS_TRUE!: every line of a layering reads true: a declared edge is one the layer's own code uses, and a name a facade gives out is that layer's to give. A rule that forces a false line is indicted by it (the owner, of a facade that would carry another layer's names: "'reads false' is an indictment against the design that I take seriously")
   * NEUTRAL!: the policy is a spec apart from any language, lowered to Rust, Lean 4, TypeScript, Python and more
   * LISTED!: a consequence is listed where its derivation takes work a reader is unlikely to do readily
   * ACYCLIC <- GOAL: edges ("may name") between layers form no cycle. Two layers that name each other can't be reasoned about one at a time
@@ -38,7 +39,9 @@ lowering][python]. The policy is worked against [the case studies][cases].
     * SPAN+ <- ACYCLIC: a public interface that spans layers is a layer of its own, above every layer it draws from; its users name only it, and it adds no edge among the layers below
     * WITHIN+: the policy restricts between layers, never within one. Two parties that must be told apart are two layers, or one holds a capability the other lacks (a child forging a parent's note is inside the household)
     * SIZE+ <- MERGE: the policy puts no pressure on a layer's size or a graph's density; one fat layer and a flat dense graph are both legal, and [the scorer][scorer] is what weighs them
-    * SKIP?! <- FRICTION: every transitive relation is explicit, with no edge skipping a layer, since softening later is easy and hardening is hard. A lowering with a change event, counting what the change touches under each policy, would close it
+    * SKIP! <- READS_TRUE: every edge is declared, and a declared edge may skip a layer that another path reaches; nothing is reached without a declaration. Forbidding the skip would have the layer between give out names that are not its own
+      * SKIP_OR_HIDE <- SKIP READS_TRUE: an upper layer needs a lower layer's type directly exactly where the layer between passes it through unchanged; where that layer interprets it, the upper one gets its type and needs no edge. So whether an edge skips and how much an edge hides (HIDING) are one question
+    * TEST_EDGE! <- READS_TRUE: an edge that only a layer's tests use is declared apart from the layer's own, in the host's existing form for it (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
     * ONLY_LAYERS <- PRELUDE: a layer names only layers
   * EDGE_PLACE+: each edge has exactly one place in the upper layer, which alone names the lower layer and says what the lower layer's values mean here (from the owner's image, "a gesture at")
@@ -66,7 +69,7 @@ lowering][python]. The policy is worked against [the case studies][cases].
   * CASES+: how the policy is tested -- ontology: case, change event
     * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
     * CHANGE_EVENT+ <- FRICTION: each case gains a change event (the family moves to a country with other coins; pickup moves from a list to an app), since a static case prices strictness's cost and never its benefit
-    * THIRD+ <- TWO: a third case, nested address translation, is taken up only if the two cases with change events leave SKIP or HIDING undecided
+    * THIRD+ <- TWO: a third case, nested address translation, is taken up only if the two cases with change events leave HIDING undecided
   * PLATFORM! <- REQUESTS: tentatively, the platform's own effectful library is layered too, and conforming layers must use those layers
     * TOGETHER! <- PLATFORM: what changes together ships together: one unit holding every layer's interpreter is rejected, since amending one layer's details would pass through it
   * LOWERING+ <- NEUTRAL: what any host's lowering must meet -- ontology: host, lowering, checker
@@ -115,6 +118,7 @@ the two role rows: unfolded by unification, not by instance search.
 [roles]: #roles-and-facades-per-host
 [hosts]: hosts.d/check.sh
 [first-cut]: ../python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md
+[probe]: python-tea.md
 [cases]: case-studies.md
 [brief]: ../.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md
 [scorer]: ../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md
