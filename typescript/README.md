@@ -1,16 +1,17 @@
 # The spec in TypeScript
 
-The Python binding of [the spec][spec], at commit `8329ddb`, written again in
+The Python binding of [the spec][spec], at commit `05e86f1`, written again in
 TypeScript to be read beside it. Read [the Python's README][python] for what
 each module is: the layout is the same, module for module, and this README says
 only where the TypeScript differs, and why.
 
 ## Layout
 
-- `src/tea/core/`, `src/tea/record/`, `src/tea/host/`: the Python's
-  `tea/core/`, `tea/record/` and `tea/host/`, module for module, each with one
-  facade named for it (`core.ts`, `record.ts`, `host.ts`).
-  `src/tea/record/core.ts` is the record's one edge to the core;
+- `src/tea/core/`, `src/tea/derived/`, `src/tea/record/`, `src/tea/host/`:
+  the Python's `tea/core/`, `tea/derived/`, `tea/record/` and `tea/host/`,
+  module for module, each with one facade named for it (`core.ts`,
+  `derived.ts`, `record.ts`, `host.ts`). `src/tea/derived/core.ts` and
+  `src/tea/record/core.ts` are those layers' one edge to the core;
   `src/tea/host/core.ts` and `src/tea/host/record.ts` are the host's.
 - `src/tea/host/browsing.ts`: the browser's world, of any program, with no
   Python counterpart; `host.ts` exports it whole, `browsing`. A page hands its
@@ -74,8 +75,11 @@ that the traces are what it writes, and that replay catches a run that is wrong
   float in a run ([the ledger][ledger]'s PROGRAM_FRACTIONS).
 - **The checker compares classes by shape, pyright by name.** A class with no
   fields admits any value, and `Tick` and `Double` are one type to the checker.
-  Replay catches a wrong class at run time. In return, the checker types a row
-  of parts exactly, at any length (`MachineParallel<[A, B, C]>`).
+  Replay catches a wrong class at run time. So a parent may hand a part a
+  message it does not take, if the part's class has no fields: `Placed(1,
+  new Tick(1))` passes for `FirstDoubled`'s `Started`, which pyright refuses.
+  In return, the checker types a row of parts exactly, at any length
+  (`MachineParallel<[A, B, C]>`).
 - **`readonly` is the checker's alone.** Nothing at run time refuses a mutable
   class, as the Python refuses a dataclass not frozen.
 - **No `NewType`.** `Instant`, `Key`, `Url` and `Duration` are aliases of
@@ -85,9 +89,12 @@ that the traces are what it writes, and that replay catches a run that is wrong
   runs in a browser. The Python's `ValueError` is `Error`, and its message
   cannot name a class's module, which TypeScript does not keep.
 - **A class of events is its constructor**, tested by `instanceof`. A `match`
-  is a chain of `if`s in the Python's order of cases. One case moves:
-  `Canvas.update` takes a `Placed` message first, so the checker narrows the
-  rest.
+  is a chain of `if`s in the Python's order of cases.
+- **A parent's three functions are an options object**, `new tea.Parent(row,
+  { holds, handed, shows })`, for Python's keyword-only arguments. Every type
+  is inferred, as in the Python; `handed` may be any function, as the place it
+  must return is the row's, so `new Placed(0, ...)` is typed `Placed<0, ...>`
+  there.
 - **`monitoring(names, into, body)` takes a body**, and scopes its sink to that
   call, as a context variable scopes a `with`: a run is synchronous, and an
   `await` inside the body would escape it.

@@ -29,8 +29,8 @@ bindings.
 | `const keymap: ReadonlyMap<string, {command, description}>`         | `BINDINGS`, a list of `Binding(key, action, description)`, in `canvas.ts`                              |
 | `Binding<C>`, `lookup(bindings, key)`                               | `Binding` and `keymap(bindings, key)`, the same: the first binding for the key                         |
 | `helpLines(bindings)`                                               | `Help.view`: one line per binding while open, `Space` for `" "`                                        |
-| `resolveKeyInput(keyInput)`                                         | `keymap(this.bindings, keyDown.key)`, in `Canvas.update`                                               |
-| `run(command)`, with no body                                        | the rest of `Canvas.update`: the action, with the time, to the clock; the action alone to the help     |
+| `resolveKeyInput(keyInput)`                                         | `keymap(BINDINGS, at.key)`, in `CANVAS`'s `handed`                                                     |
+| `run(command)`, with no body                                        | the rest of `handed`: the action, with the time, to the clock; the action alone to the help            |
 | `if (isEditable(event.target)) return;`                             | the same, in `keyDowns` ([`browsing.ts`][browsing]); `isEditable` is yours, word for word              |
 | `if (command === "noop") return;`                                   | gone: every other key-down is given, and the canvas, finding no action, changes nothing                |
 | `event.preventDefault()`                                            | in `keyDowns`, for a key that has a command, before the program runs                                   |
@@ -60,8 +60,10 @@ before the listener returns.
    drains.
 3. The canvas holds `Sampled(Time, KeyDown)`. Its machine keeps the reading,
    and at the key-down gives the program `Sample(Time(now), KeyDown(" "))`.
-4. `Canvas.update` looks the key up: `"toggle"`. The clock, `Paused(shows)`,
-   becomes `Running(now - shows, shows)`; the help is unchanged.
+4. `CANVAS`, a `tea.Parent` of the clock and the help, looks the key up in
+   its `handed`: `"toggle"`, handed to the clock with the time and to the help
+   alone. The clock, `Paused(shows)`, becomes `Running(now - shows, shows)`;
+   the help is unchanged.
 5. The pump compares the new output with the last. What the program holds has
    changed, as the running clock holds `Sampled(Time, Frame)`, so it causes
    `Hold`; `frames` (in `browsing.ts`) requests an animation frame. The view is
@@ -112,8 +114,8 @@ clock.
   carry a float, by your ruling (PROGRAM_FRACTIONS, in [the ledger][ledger]),
   and a run of the TypeScript takes it; but the wire writes only whole numbers
   ([`wire.ts`][wire]), so a run that carries one can be neither recorded nor
-  replayed. Whether a trace may hold a float waits on you (FLOAT_IN_TRACE). A
-  ratio is two whole numbers, which the wire writes today: `factor` as 5 over
+  replayed. By your ruling a trace should be able to hold one; no wire writes
+  one yet. A ratio is two whole numbers, which the wire writes today: `factor` as 5 over
   4. Or zoom is a level `n`, and `1.25 ** n` is computed where it is drawn, as
   `time / 1000` is in `show`.
 - **Chords and a held key.** `KeyDown` carries `key` alone, which you ruled
@@ -151,7 +153,7 @@ app. And by your ruling there, 0.3's plain loop comes first, as what this is
 judged against.
 
 1. Copy `typescript/src/tea/` without its `*.test.ts` into your app, as
-   `src/lib/tea/`: 2,350 lines. It imports with `.ts` extensions, so add
+   `src/lib/tea/`: 2,450 lines. It imports with `.ts` extensions, so add
    `"allowImportingTsExtensions": true` to the app's `tsconfig.json`. With
    that, it, `canvas.ts` and this page's `main.ts` and `draw.ts` pass your
    `tsconfig.base.json`, `noUnusedLocals` and the rest.
@@ -163,8 +165,10 @@ judged against.
    `getCanvasContext("webgpu", device)`. Add the help's `<pre id="help">` and
    the status line to your `index.html`, or draw them as you like in `show`.
 4. Bring in `app.ts`'s pan and zoom as a third part beside the clock and the
-   help, whose view the shader reads. Its `Pan` and `Zoom` are message classes;
-   its keys join `BINDINGS`.
+   help: `CANVAS`'s row becomes `tea.MachineParallel(clock, help, panZoom)`,
+   `handed` hands it its commands at place 2, and `shows` reads its view for
+   the shader. Its `Pan` and `Zoom` are message classes; its keys join
+   `BINDINGS`.
 5. Delete `keys.ts`: its parts are in `canvas.ts` and `browsing.ts`, by the
    table above, and `app.ts` no longer imports its `Binding` and `helpLines`.
 

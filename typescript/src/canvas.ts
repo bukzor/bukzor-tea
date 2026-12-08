@@ -155,14 +155,6 @@ export class Help implements tea.Machine<HelpState, Action, Lines | null> {
 }
 
 // The wiring: the clock and the help side by side, the keymap before them.
-export type TimeAtKeyDown = tea.Sample<tea.Time, browser.KeyDown>;
-export type State = readonly [ClockState, HelpState];
-export type Message =
-  | TimeAtKeyDown
-  | tea.Placed<0, ClockMessage>
-  | tea.Placed<1, Action>;
-export type Caused = tea.Placed<0, never> | tea.Placed<1, never>;
-
 export class View {
   readonly shader: ShaderUniforms;
   readonly help: Lines | null;
@@ -173,61 +165,17 @@ export class View {
   }
 }
 
-/**
- * Its clock and its help, side by side; and the bindings its keymap looks each
- * key up in.
- */
-export class Canvas implements tea.Machine<State, Message, View, Caused> {
-  readonly clock: tea.Machine<ClockState, ClockMessage, Duration>;
-  readonly help: Help;
-  readonly bindings: Bindings;
-
-  constructor(
-    clock: tea.Machine<ClockState, ClockMessage, Duration>,
-    help: Help,
-    bindings: Bindings,
-  ) {
-    this.clock = clock;
-    this.help = help;
-    this.bindings = bindings;
-  }
-
-  get parts() {
-    return new tea.MachinePair(this.clock, this.help);
-  }
-
-  init(): State {
-    return this.parts.init();
-  }
-
-  update(state: State, message: Message): tea.Next<State, Caused> {
-    if (message instanceof tea.Placed) return this.parts.update(state, message);
-    const { reading: time, at: keyDown } = message;
-    const action = keymap(this.bindings, keyDown.key);
-    if (action === null) {
-      return [state, []];
-    } else {
-      const atClock = new tea.Placed(0, new tea.Sample(time, action));
-      const [clocked, clockOut] = this.parts.update(state, atClock);
-      const [helped, helpOut] = this.parts.update(clocked, new tea.Placed(1, action));
-      return [helped, [...clockOut, ...helpOut]];
-    }
-  }
-
-  /** The time at each key-down, and whatever its parts hold. */
-  subscriptions(state: State): readonly tea.Subscription<Message>[] {
-    return [new tea.Sampled(tea.Time, browser.KeyDown), ...this.parts.subscriptions(state)];
-  }
-
-  view(state: State): View {
-    const [clock, help] = this.parts.view(state);
-    return new View(new ShaderUniforms(clock.value), help.value);
-  }
-}
-
-// 16 ms: a frame at 60 Hz
-export const CANVAS = new Canvas(
-  new tea.Monitor("clock", new Clock(16)),
-  new Help(BINDINGS),
-  BINDINGS,
+export const CANVAS = new tea.Parent(
+  new tea.MachinePair(
+    new tea.Monitor("clock", new Clock(16)), // 16 ms: a frame at 60 Hz
+    new Help(BINDINGS),
+  ),
+  {
+    holds: () => [new tea.Sampled(tea.Time, browser.KeyDown)],
+    handed: ({ reading, at }) => {
+      const action = keymap(BINDINGS, at.key);
+      return action === null ? [] : [new tea.Placed(0, new tea.Sample(reading, action)), new tea.Placed(1, action)];
+    },
+    shows: ([clock, help]) => new View(new ShaderUniforms(clock.value), help.value),
+  },
 );

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { createServer, type ViteDevServer } from "vite";
 
-import { CANVAS } from "../src/canvas.ts";
+import { BINDINGS, Help } from "../src/canvas.ts";
 
 declare global {
   interface Window {
@@ -92,7 +92,7 @@ test("a key-down reaches a drawn frame, and frames run only while running", asyn
   await page.keyboard.press("?");
   await settle();
   assert.ok(await page.locator("#help").isVisible(), "help opens while paused");
-  assert.equal(await page.locator("#help").textContent(), CANVAS.help.view("open")?.join("\n"));
+  assert.equal(await page.locator("#help").textContent(), new Help(BINDINGS).view("open")?.join("\n"));
   assert.equal(await drawn(), paused + 2, "and draws one frame");
 
   assert.deepEqual(errors, []);
