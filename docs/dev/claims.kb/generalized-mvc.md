@@ -1174,3 +1174,11 @@ claim was checked by, and when, is in its `certified` note.
     resource is recommended (agent-signed): it is the only one coded that leaks
     nothing on `stop`, and its one cost is that a user of the resource reaches
     it by name only.
+- LAYERING_IMPORT: how code is cut into layers is a policy apart from this
+  design, which the owner makes with the session `python-layering`. It is
+  stated in `/layering/policy-claims.md`, and lowered into Python in
+  `/layering/python-claims.md`. The lines signed `!` there are the owner's
+  rulings, of 2026-12-08, and this ledger states none of them again; read a
+  claim there before relying on it. None is applied to `/python/tea` yet:
+  that waits for the sprint's probe, and the owner's ruling on it
+  (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`).

@@ -57,11 +57,20 @@ list says what is owed; the detail is at each site it points to.
 - [ ] The owner's ruling on fractions, on which the Python's one equality
       waits: `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
 
-- [ ] A blind pair on the package cut of `python/tea`: by hand, from the
-      import graph, by `python-rationalize` after its unit 067; and by
-      method, from `layering/policy.md`, by `python-layering` on the frozen
-      tree, `e6049de` (its sprint's last step). Neither sees the other's
-      first. Owed by the coordinator: the comparison when both exist.
+- [ ] A blind pair on the package cut of `python/tea`. The first cut is
+      made: by hand, from `layering/policy.md` as it read, by
+      `python-rationalize` (its unit 068, `fe4ccb1`). The second, by method,
+      by `python-layering` on the frozen tree, `e6049de`, is not made, and
+      the pair is weaker than it was set up to be, twice over. The policy
+      has moved: `layering/policy-claims.md` governs, with the owner's
+      rulings since the first cut. And that session has seen the subjects of
+      the first cut's commits, which name its packages. When it cuts, and
+      from which policy, is the owner's (that file's BLIND_CUT). Owed by the
+      coordinator: the comparison when both exist. Held by the coordinator
+      until then, or until the owner ends the blind: what the first cut
+      found the policy did not answer
+      (`python/.claude/rationalize.kb/2026-12-08-068-cut-into-packages.md`,
+      Decisions 2 and Open Questions).
 
 ## Later
 
@@ -70,6 +79,12 @@ Please read and consider slotting them.
 
 - [ ] What stands between the built slice and a generalized MVC: the open
       claims the ledger's GAPS_LATER lists.
+- [ ] A strict standard library for Python (`bkz.strict.stdlib.*`), with a
+      runtime package and a typing package: the layering sprint's probes
+      show it possible, and the sprint does not build it
+      (`/layering/python-claims.md`, STDLIB; `/layering/python-strict.md`).
+      Nobody owns it. `python-layering` recommended to the owner that it be
+      parked outside the sprint; not ruled.
 - [ ] What the remaining domains need built, thirty items sorted by how far
       each reaches into the core:
       <https:ideas.kb/2026-12-04-000-what-the-remaining-domains-need-built.md>
