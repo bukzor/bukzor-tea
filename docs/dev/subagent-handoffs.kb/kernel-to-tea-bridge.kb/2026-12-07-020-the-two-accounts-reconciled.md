@@ -109,19 +109,15 @@ of.
 - [x] Both accounts whole, then the sources; each script and Lean file rerun
 - [x] Every claim of either sorted, each difference and fault shown by a script
 - [x] The account: 1 to 4 of `c3f1f4d`; 5 of what landed; checks; commit
+- [x] The account brought up to the kernel's build (the addition below)
 
 ## Decisions
 
 - Sorted into more kinds than the brief's, as each of its splits lacked an
-  outcome: the spec says it and the intent's account left it out (`code-said`);
-  a corollary of what both make (`code-follows`); true of the code, whose
-  account had no words for it (`intent-holds`). Theory headings and the owner's
-  words are counted apart. `trash/bridge-020/sorting.tsv` has each with why.
-- A standing the brief lacks, **script**: run under untracked `trash/`, by no
-  test. Weaker than tested; each is a test the Python's session may want.
-- A program is one machine, `obs P`, with one more input, "nothing" (OBS), and
-  `≈` is that machine's. It removes the first output stated apart five times,
-  and is what the kernel's scratch files already prove of.
+  outcome: the spec says it and the intent's account left it out; a corollary;
+  true of the code, unsaid by its account. `trash/bridge-020/sorting.tsv`.
+- A standing the brief lacks: **script**, run by no test, under `trash/`.
+- A program is one machine, `obs P`, with one more input, "nothing" (OBS).
 - 5 is stated as the map of a view's inputs (VIEW_MAP), as the kernel session
   advises, with the landed form (VIEWS_PLACED) one way to keep it.
 - Tests are cited by file where the whole file is the claim's, to fit 400 lines.
@@ -132,35 +128,40 @@ of.
   definition, with a host's readings an implementation of it (ONE_LAYER)? How
   many kinds of module (KINDS_DIFFER)? Must a run and a host be checkable from
   a trace, as a program is (WITNESS)?
-- Unread: the Python's design ledger (`2cb53ea`, `python/docs/dev/claims.kb/`)
-  landed as I finished, and by its file names bears on these and on PREMISES.
+- Unread: the Python's design ledger (`2cb53ea`, `python/docs/dev/claims.kb/`),
+  which by its file names bears on these and on PREMISES.
 
 ## Final report
 
-`docs/dev/formalization.md`, 399 lines: 1 to 4 of `c3f1f4d`; 5 of `b585672`,
-whose `/python/` code and `/spec/` are HEAD's (`121de42`). The code's 84: 14
-headings, 43 both make, 11 both make and differ on, 5 the spec says, 3 it is
-silent on, 3 corollaries, 5 accidents. The intent's 71: 9 headings, 5 the
-owner's words, 34 both, 7 differing, 12 that hold of the code, 1 shortfall, 3
-of the spec against the owner.
+`docs/dev/formalization.md`: 1 to 4 of `c3f1f4d`, 5 of `b585672`. The code's 84:
+14 headings, 43 both make, 11 both differ on, 5 the spec says, 3 it is silent
+on, 3 corollaries, 5 accidents. The intent's 71: 9 headings, 5 the owner's, 34
+both, 7 differing, 12 true of the code, 1 shortfall, 3 for the owner.
 
 Checks, all clean: base 0 errors, 90 tests; `b585672` 0 errors, 104 tests;
-`differences.py` (11 sections), `run_term.py` (37448 streams), `check.py`
-(labels, arrows, tests cited, the sorting); both accounts' scripts; the four
-scratch Lean files, each depending on `propext` or nothing. Nothing changed
-under `/python/`, `/spec/`, `docs/dev/mealy-kernel/` or the two accounts.
+`differences.py`, `run_term.py`, `check.py`; both accounts' scripts. Nothing of
+mine is under `/python/`, `/spec/`, `docs/dev/mealy-kernel/` or the accounts.
 
 - The Python's session. What `Each` of a dense source is given turns on events
-  nobody holds (HOLD_SOUND); S:45-52 does not say so. A drain need not end (PUMP), and
-  WRITABLE is a premise of replaying from disk: the spec says neither. ERASE
-  and U_REHELD have no test. S:237 and S:391 pull apart (U_UNHELD).
-- The kernel session. LEAN_OWES: `opt`, `each`, EQUIV's lemma; five theorems
-  proved only in scratch; THINNING, PAR_RUN, RUN_TERM unproven. `par_is_par`'s
-  `merge` pairs the views unplaced, as at `c3f1f4d`.
+  nobody holds (HOLD_SOUND); S:45-52 does not say so. A drain need not end
+  (PUMP), and WRITABLE is a premise of replaying from disk: the spec says
+  neither. ERASE and U_REHELD have no test. S:237 and S:391 pull apart.
 - The coordinator. No claim of the ledger I read is contradicted. Its THINNING
-  is this account's FILTER, and its THINNING_SAMPLED this account's THINNING.
-  It lacks HOLD_SOUND, WRITABLE, RUN_TERM and EQUALITIES. CORRECTIONS says
-  where each frozen account is wrong. I would now remove the copies under
-  `trash/bridge-020/base/` and `head/`.
+  is this account's FILTER, its THINNING_SAMPLED this THINNING. It lacks
+  HOLD_SOUND, WRITABLE and EQUALITIES. `trash/bridge-020/base/`, `head/` can go.
+
+**2026-12-08, brought up to the kernel's build** (`3fa0cc7`, its `tea.md`); 399
+lines. EQUIV, RUN_CONGR, FILTER, RUN_TERM and THINNING with no place now say
+proved, and cite the build; `trash/bridge-020/lean/build-cited.lean` prints
+each one's axioms. PAR_TERM, PAR_CONGR and VIEW_MAP stay scratch, rerun today.
+
+- RUN_TERM's `?+` is closed: `Tea.Run_eq_runTerm` is the claim as written, and
+  `Tea.Run` is RUN's four steps. Three wordings now follow the Lean: `≈` for
+  my `=`, `stepAll` for my `offers`, a state kept for every subscription.
+- THINNING is proved of the rule `Thins`. By hand: that the rule is the
+  account's wording. It is, unless an event is of both `D` and `X`, where the
+  rule asks less, rightly: `Sampled` takes no sample at a reading.
+- BUILD is new: where the Lean differs on purpose. Cut to fit: BASIS's list
+  of laws, and the code account's four questions, which `sorting.tsv` keeps.
 
 [plan]: ../kernel-to-tea-bridge.md

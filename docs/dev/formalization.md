@@ -1,20 +1,20 @@
 # The design, formalized: one account, reconciled from two
 
 2026-12-08, unit 020 of the bridge plan; notation `Skill(llm-claims)`. Of
-`/python/` and `/spec/` at `c3f1f4d`, but for REACH, which is of `b585672`. It
-reconciles the two accounts in [`formalization.kb/`][accounts], each written
-blind to the other; CORRECTIONS says where one is wrong.
+`/python/` and `/spec/` at `c3f1f4d` (REACH: `b585672`) and the kernel's build
+at `3fa0cc7`. It reconciles the two accounts of [`formalization.kb/`][accounts],
+written blind to each other; CORRECTIONS says where one is wrong.
 
-`[X]` is a finite sequence, `X?` an `X` or nothing, `A + B` a tagged sum, `A ⇀
-B` a finite map kept in order. `Machine I O` is the kernel's: states, a first
-state, and `step : I × State -> O × State`; `M ≈ N` is equal outputs at every
-list of inputs. `arr`, `⟫`, `∥`, `loopD` and `mealy` are those of
-`mealy-kernel/Mealy/Machine.lean` and `MachineLaws.lean`, as is each `K:name`.
+`[X]` is a finite sequence, `X?` an `X` or nothing, `A + B` a sum, `A ⇀ B` a
+finite map in order. `Machine I O` is the kernel's: states, a first state, and
+`step : I × State -> O × State`; `M ≈ N` is equal outputs at every list of
+inputs. Its build, `mealy-kernel/`, has `arr`, `⟫`, `∥`, `loopD`, `mealy`,
+`opt`, `each`; `K:name` is its `Mealy.Machine.name`, `T:name` its `Tea.name`.
 
-A claim ends with what holds it. **Proved** `K:name`: in the kernel's build.
-**Scratch** `file: theorem`: proved by Lean 4.36.0 in a file among [the kernel
-session's notes][notes], outside the build, rerun for this account; a note is
-cited by its name there. **Tested** `x_test::it`: in `python/tea/` or
+A claim ends with what holds it. **Proved** `K:name`, `T:name`: in that build,
+on Lean's own axioms alone. **Scratch** `file: theorem`: proved by Lean 4.36.0
+in a file among [the kernel session's notes][notes], outside the build; a note
+is cited by its name there. **Tested** `x_test::it`: in `python/tea/` or
 `python/`. **Script**: run by a script and by no test; `D:NAME` is a section
 of `trash/bridge-020/differences.py`, and `018:`, `019:` are the two accounts'
 own scripts, under `trash/` too: all untracked. **By hand**. **Unchecked**.
@@ -31,14 +31,11 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
 - BASIS+ <- STATE_IN_PROGRAM RUN PERFORMED: Layer 0. A program on a host is one
   kernel machine over events: its tea machine fed by the machines of the
   subscriptions it holds, `Run P`, and then `effects`. The rest chooses the
-  events it is stepped at and performs what it gives. Its laws pair off: which
-  events may be left out (NOOP, THINNING); a part swapped for an equivalent
-  one (PAR_CONGR, RUN_CONGR); a part runs as alone and is given its own
-  (PAR_RUN, OUTPUT_PLACED); a trace is a run, written (TRACE_IS_RUN,
-  ROUND_TRIP). Example: the asker at `Started, Ask(5), Doubled(5, 10)`
-  performs `Hold((Started, Ask, Doubled))`, `Show(View(0))`, `Hello()`,
-  `Double(5)`, `Log(5)`, `Show(View(10))` (D:BASIS). Stale when what a
-  program is given turns on more than the events its pump takes.
+  events it is stepped at and performs what it gives. Example: the asker at
+  `Started, Ask(5), Doubled(5, 10)` performs `Hold((Started, Ask, Doubled))`,
+  `Show(View(0))`, `Hello()`, `Double(5)`, `Log(5)`, `Show(View(10))`
+  (D:BASIS). Stale when what a program is given turns on more than the events
+  its pump takes.
 - THINGS: 1 -- ontology: value, place, path, class, of, source, dense, reading
   - VALUE: `V` is a set with a decidable equality: in the Python, immutable all
     through, hashable, compared by `==`. `Event ⊆ V` is what happened, once.
@@ -79,11 +76,11 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     it gives `(cs, subs s', view s')` and steps to `s'`: the Python's
     `step(program, state, message)`. At nothing it gives `([], subs s, view
     s)` and keeps `s`: at the first state that is `o0`, which `begin` gives.
-    Mine (FIRST_OUTPUT); the kernel's scratch files write it `TeaM.lift`.
+    Mine (FIRST_OUTPUT); in the build, `T:Machine.obs`.
   - EQUIV+ <- OBS: `a ≈ b` when `obs a ≈ obs b`. The spec's two clauses
     (S:196-200: equal first subscriptions and views, and an equal `Output` at
-    each call, at any list of messages) say the same: by hand; owed, the
-    kernel session's, one lemma. The first is needed: machines that differ
+    each call, at any list of messages) say the same: proved
+    `T:Machine.equiv_iff`. The first is needed: machines that differ
     only in `view init` agree at every call, yet a `Par` shows that view.
   - PAR: `Par(a, b)` has `S = Sa × Sb`, `init` the pair; `update ((s1, s2),
     First m) = ((s1', s2), map First cs)` where `(s1', cs) = a.update (s1,
@@ -134,9 +131,8 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
   - PERFORMER: a module of the class `C` performs each cause of `C`, in any
     place, once, and gives what follows as events through the `give` handed
     with the cause, whenever; a sync module, before it returns. A performer is
-    modules in order, joined by `p + q`; a cause none of them performs is an
-    error naming it. A host has two: the program's, and the world's, of
-    `Hold`, `Show` and, asked and never performed, `Read`. S:333-378.
+    modules in order; a cause none performs is an error naming it. A host has
+    two: the program's, and the world's, of `Hold`, `Show`, `Read`. S:333-378.
 - RECORD <- TEA: 1 -- ontology: monitor, record, trace, Data, same, replay
   - MONITOR: `Monitor(name, P)` is `P`, each call also writing one record once
     it returns, while `name` is monitored: `Began`, `Updated(m, cs)`,
@@ -162,15 +158,19 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     author's own subscription: unchecked (S:65-66).
   - FILTER <- NOOP: a machine that gives `[]` and keeps its state at each event
     outside a set gives the same messages stepped at those inside it alone:
-    scratch `tea-thinning.SkipCheck.lean: run_filter`. So at an event of no
-    source held `Run P` gives nothing, and the same after: `018:laws.py` FILTER.
+    proved `K:run_filter`. So at an event of no source held `Run P` gives
+    nothing and keeps its state: proved `T:Run_step_unheld`, whose one
+    hypothesis is NOOP of each subscription; of the code, `018:laws.py` FILTER.
   - THINNING: `ys` thins `xs` for `D` and `X` when it keeps every event of `xs`
     but readings of `D` in no place, and of those at least the latest before
     each event of `X`, in any place. Then `den (Sampled D X)`, alone or placed
-    at any depth, gives the same messages at `xs` as at `ys`. S:525-546.
-    Tested with no event in a place (`sampling_test`); with places, by hand
-    (`tea-thinning.md`, 1) and script (D:THINNING, of the code). Owed, the
-    kernel session's: no Lean states it; `run_filter` shows how, at two lists.
+    at any depth, gives the same messages at `xs` as at `ys`. S:525-546; tested
+    with no place (`sampling_test`), and proved so: `T:sampled_thins`, of a
+    rule applied one event at a time (`Thins`: a reading may be left out, and
+    then one is kept before the next event of `X`); `T:latestOnly_thins`, the
+    host that keeps only the latest reading thins by it. By hand: that the
+    rule is this wording, where no event is of both `D` and `X`; and places
+    (`tea-thinning.md`, 1; script D:THINNING, of the code).
   - HOLD_SOUND <- FILTER THINNING: call `u` feasible for a dense `D` when `den
     u` gives the same at a stream as at each thinning of it for `D` and the
     rest of `src u`: `Sampled D X` is, and `Each D` is not. A host that leaves
@@ -192,18 +192,18 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     machines, by hand from PAR_TERM and `K:par_assoc`; as runs, at each event
     in no place or in one leaf's (script `018:laws.py` ASSOC). An event in
     the place of the pair `(b, c)` has no counterpart.
-  - RUN_CONGR: if `a ≈ a'` then `o0` is equal for both and `Run a ≈ Run a'`.
-    Scratch `tea-run.RunCheck.lean: runOf_congr`, whatever the machines offer
-    and whichever are kept. Its premise is FAITHFUL_EQ.
-  - RUN_TERM?+ <- RUN OBS: with one combinator the kernel lacks, `each M :
-    Machine [I] [O]`, which steps `M` down a list within a tick, the run is a
-    kernel term around `obs P`, and RUN_CONGR is inherited. `Run P = loopD K0
-    (arr offers ⟫ (each G ∥ arr id) ⟫ arr keep)`, with `K0` the first `K`,
-    `offers` and `keep` steps 1, 2 and 4, and the gate `G = loopD [Sub] (subs
-    init) (arr pick ⟫ (obs P ∥ arr id) ⟫ arr note)`: `pick` hands `obs P` a
-    message if a giver of it is held, else nothing, and `note` keeps what is
-    then held. Script `trash/bridge-020/run_term.py`, equal to the Python's
-    `Run` at 37448 streams; a Lean file closes it.
+  - RUN_CONGR: if `a ≈ a'` then `o0` is equal for both and `Run a ≈ Run a'`,
+    whatever the subscriptions' machines. Proved `T:Machine.first_eq_of_equiv`
+    and `T:Run_congr`. Read of the Python, its premise is FAITHFUL_EQ.
+  - RUN_TERM <- RUN OBS: the run is a kernel term around `obs P`: `Run P ≈
+    loopD K0 (arr stepAll ⟫ (each G ∥ arr id) ⟫ arr keep)`. `K0` is the first
+    `K`; `stepAll` and `keep` are steps 1, 2 and 4; `each M` is `M` stepped
+    down a list within a tick; and the gate is `G = loopD [Sub] (subs init)
+    (arr pick ⟫ (obs P ∥ arr id) ⟫ arr note)`: `pick` hands `obs P` a message
+    if a giver of it is held, else nothing, and `note` keeps what is then
+    held. Proved `T:Run_eq_runTerm`; so RUN_CONGR follows from the kernel's
+    congruences too (`T:runTerm_congr`). Of the Python's `Run`: script
+    `trash/bridge-020/run_term.py`, 37448 streams.
   - PAR_RUN: at each event, `Run (Par(a, b))` gives the outputs of `Run a` at
     `un First` of it, then those of `Run b` at `un Second` of it: each with
     its causes placed, and both parts' latest subscriptions, placed, and
@@ -219,8 +219,7 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     sink that returns. Script `018:laws.py` ERASE. Owed, the Python's: a test.
   - ROUND_TRIP: `encode (decode (encode v)) = encode v`, for `v` built of the
     vocabulary's classes, each made by its constructor from every field.
-    Script `018:laws.py` WIRE: the 111 records of the five traces. `decode ∘
-    encode` is no identity: a class reads back as its name, a list as a tuple.
+    Script `018:laws.py` WIRE: the 111 records of the five traces.
   - TRACE_IS_RUN <- TRACE REPLAY ROUND_TRIP: `replay(Q, t)` gives no
     divergence if and only if `o0` of `Q` and each output of `obs Q` at `t`'s
     messages are `same` as `t` records. So a monitor's trace of `P` replays
@@ -295,8 +294,7 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     its subscription is held at every call of the event, so "held" is one
     notion and the turn stands. Cost: two lines of `run.py`, and one dropped
     and taken up within an event starts again. Held judged once, as the event
-    is taken, would make the run `each (obs P)` after a pure function, and
-    break S:134-136: a program is given a message from what it just dropped.
+    is taken, makes the run `each (obs P)` after a function, breaking S:134-136.
   - FAILURE+ <- FAIL: three kinds of error (S:304-313), two places a failed run
     stands, records of calls it did not keep. Simpler: the formal layer has
     none, and a binding owes only that it fails for good. Cost: U_FAILED stays.
@@ -311,10 +309,9 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     "I suspect we might should use our own objects rather than types." Cost:
     U_ABOVE is said some other way.
 - REACH <- LAWS NOT_SIMPLE: 5, of `b585672` -- ontology: names, arena, within
-  - VIEW_INPUTS_UNPLACED: at `c3f1f4d` a view was the one output of a part
-    that `Par` did not place. A view names the event its arena gives when it
-    is acted on, so in `Par(Counter(), Counter())` one click of the first's
-    "+" counted in both (script D:VIEW_INPUTS_UNPLACED).
+  - VIEW_INPUTS_UNPLACED: at `c3f1f4d` `Par` placed every output of a part but
+    its view, which names the events its arena gives: one click of the first
+    "+" of `Par(Counter(), Counter())` counted in both: D:VIEW_INPUTS_UNPLACED.
   - VIEW_MAP+: the law, as the map of a view's inputs. `W` is a functor in
     what a view names: `map f w` renames each input and changes nothing else.
     `Par`'s view is `(map First v1, map Second v2)`, and an arena gives only
@@ -380,18 +377,21 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     `Hold` does not name": only of feasible subscriptions (HOLD_SOUND).
     READER, "of each dense source held": held or not (HOST_STREAM).
     READ_AS_CAUSE's cut is declined by the owner's words: "What's wrong with
-    'a call disguised as a cause'? The intent is to cause a call." Of its
-    questions, the owner answers THINNING_MEANT (ONE_LAYER), REACH answers
-    VIEW_EVENTS_MEANT, S:83-87 OBJECT_MEANT, and REHELD_MEANT is U_REHELD.
-  - Of the intent's. THINNING, "`Mealy/` cannot state it": `run_filter` states
-    its like. ROUND_TRIP does not give "the same once written and read back":
+    'a call disguised as a cause'? The intent is to cause a call."
+  - Of the intent's. THINNING, "`Mealy/` cannot state it": the build states and
+    proves it. ROUND_TRIP does not give "the same once written and read back":
     WRITABLE is needed too. RUN_TERM's `dyn` and `scan` are one combinator,
-    `each`. U_FIRST_READ and RUN_READING are closed by the code as it read
-    them. PLACES, "simpler, and no change": it is the costliest.
-- LEAN_OWES+ <- LAWS REACH: a file beside `Mealy/`, in the build, would hold
-  `opt` and `each` with their congruences; TEA_IS's record with `obs`, `Par`,
-  `Run` and `Changes`; EQUIV's lemma; PAR_TERM, PAR_CONGR, RUN_CONGR, FILTER
-  and VIEW_MAP, moved in from scratch; THINNING, PAR_RUN and RUN_TERM, proved.
+    `each`. PLACES, "simpler, and no change": it is the costliest.
+- BUILD <- LAWS: what the kernel's `Tea/` states otherwise than the Python, on
+  purpose (`tea.md`). Equality is Lean's, and functions pure and total: so
+  FAITHFUL_EQ and PURE are hypotheses of no theorem, and are what it costs to
+  read one of the Python. A class is its test. A subscription and its machine
+  are two things (SUB's `den`). `Run` keeps a state for every subscription,
+  reads those held, and gives the same: checked in the ten cases `run_test`
+  pins (`Tea/RunExamples.lean`). It has no place yet.
+- LEAN_OWES+ <- BUILD REACH: still owed, with places, the kernel's stage 2:
+  `InPlace` and `Par`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from scratch;
+  PAR_RUN and THINNING in places, proved; that THINNING's two wordings agree.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/
