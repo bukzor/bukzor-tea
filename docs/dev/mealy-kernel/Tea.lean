@@ -10,3 +10,5 @@ import Tea.RunTerm
 import Tea.Changes
 import Tea.Thinning
 import Tea.RunExamples
+import Tea.ChangesExamples
+import Tea.SubscriptionLaws
