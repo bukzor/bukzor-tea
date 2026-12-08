@@ -24,8 +24,8 @@ file holds only what has no other home, and links to the rest.
 
 - Read first: the repository's `/CLAUDE.md`, `../port.md` ("Decisions for
   every unit"), then the brief's `required-reading:`.
-- The reference is the Python and `spec/` at commit `7876410`, exported clean
-  to `/trash/7876410/` (`python/`, `spec/`). Read that, not `/python/` or
+- The reference is the Python and `spec/` at commit `3cab9bb`, exported clean
+  to `/trash/3cab9bb/` (`python/`, `spec/`). Read that, not `/python/` or
   `/spec/` in the working tree, which another session is changing.
 - The owner's standard is `/python/.claude/rationalize.kb/CLAUDE.md`, "The
   standard", "The program is the reader", "Minimality": it holds for

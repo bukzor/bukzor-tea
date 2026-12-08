@@ -46,6 +46,10 @@ export class Sampled<Reading, At> implements Subscription<Sample<Reading, At>> {
     return [this.source, this.at];
   }
 
+  get samples(): readonly Source[] {
+    return [this.source];
+  }
+
   step(event: unknown): readonly [Mealy<Sample<Reading, At>>, readonly Sample<Reading, At>[]] {
     return event instanceof this.source ? [new Latest(this, event), []] : [this, []];
   }

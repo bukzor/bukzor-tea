@@ -11,8 +11,9 @@ import { equal, sourcesOf } from "./machine.ts";
 import type { Source } from "./machine.ts";
 
 /**
- * That `sources` run, and no others: those the subscriptions the program holds
- * name. They are every class held, whatever gives it, `Started` and the results
+ * That `sources` run: those the subscriptions the program holds name. The
+ * others may stop, as no subscription held could tell their events were left
+ * out. They are every class held, whatever gives it, `Started` and the results
  * of causes among them; so a source's module looks among them for each class
  * its events are of, its own or one above it.
  */

@@ -33,6 +33,10 @@ export class InPlace<Message, Index extends number>
     return this.subscription.sources;
   }
 
+  get samples(): readonly Source[] {
+    return this.subscription.samples ?? [];
+  }
+
   step(event: unknown): readonly [Mealy<Placed<Index, Message>>, readonly Placed<Index, Message>[]] {
     return new Placing(this.place, this.subscription).step(event);
   }

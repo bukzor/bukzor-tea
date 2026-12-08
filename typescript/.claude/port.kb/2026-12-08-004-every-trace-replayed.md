@@ -11,10 +11,10 @@ required-reading:
   - typescript/.claude/port.kb/2026-12-08-002-the-record.md # the same
   - typescript/.claude/port.kb/2026-12-08-003-the-programs.md # the same
   - typescript/src/tea/record/record.ts
-  - trash/7876410/spec/README.md # "Traces", and "A binding is checked by these traces when..."
-  - trash/7876410/python/traces.py # the table of traces: path, monitor, program, vocabulary
-  - trash/7876410/python/traces_test.py
-  - trash/7876410/python/run_trace_test.py
+  - trash/3cab9bb/spec/README.md # "Traces", and "A binding is checked by these traces when..."
+  - trash/3cab9bb/python/traces.py # the table of traces: path, monitor, program, vocabulary
+  - trash/3cab9bb/python/traces_test.py
+  - trash/3cab9bb/python/run_trace_test.py
   - typescript/README.md # the design of 2026-12-04, which you replace
 ---
 

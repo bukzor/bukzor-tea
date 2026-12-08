@@ -207,6 +207,14 @@ export interface Subscription<Message> extends Mealy<Message> {
    * gives nothing and keeps its state.
    */
   readonly sources: readonly Source[];
+
+  /**
+   * The sources it samples: of the events of each, its machine gives the same
+   * if it is given only the latest before each other event. So it cannot tell
+   * that a host left the rest out. One of an author's own samples none unless
+   * it says so.
+   */
+  readonly samples?: readonly Source[];
 }
 
 /** Each event of the class `source`: the identity over that source. */

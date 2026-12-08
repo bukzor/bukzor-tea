@@ -1,0 +1,1 @@
+reread docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md (the wire changed at 3cab9bb, now the reference: a class is written {"Tick": null}; every trace that holds a subscription changed)

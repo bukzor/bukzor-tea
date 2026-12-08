@@ -10,7 +10,7 @@ briefed in [`port.kb/`](port.kb/), whose `CLAUDE.md` every unit reads.
 
 ## Decisions for every unit
 
-- Written anew from the Python at `7876410` (`/trash/7876410/python/`), not
+- Written anew from the Python at `3cab9bb` (`/trash/3cab9bb/python/`), not
   ported from the TypeScript of 2026-12-04, whose routes and levels the Python
   no longer has (the kernel session's reason, its D-019). The old `src/` and
   `test/` stay in git.
@@ -26,14 +26,20 @@ briefed in [`port.kb/`](port.kb/), whose `CLAUDE.md` every unit reads.
   The run keys machines by a value's canonical key, a string.
 - A class of events is its constructor, tested by `instanceof`; a class's
   bare name is `constructor.name`.
+- The checker compares classes by shape, where pyright compares by name: a
+  message class with no fields admits any value. No program carries a brand
+  to make its classes nominal; replay catches a wrong class at run time, and
+  the README states the difference. Cheap to reverse.
 - The traces are the Python's: replayed, never written or edited.
 
 ## Route
 
 Stage 1, the core and the record, checked by replay:
 
-- [ ] [001](port.kb/2026-12-08-001-the-core.md): `src/tea/core/`, the
-      Python's `tea/core/` anew; the old `src/` and `test/` removed.
+- [x] [001](port.kb/2026-12-08-001-the-core.md): `src/tea/core/`, the
+      Python's `tea/core/` anew; the old `src/` and `test/` removed. Written
+      at `7876410`; the coordinator brought it to `3cab9bb`
+      (`Subscription.samples`, `Hold`'s sentence).
 - [ ] [002](port.kb/2026-12-08-002-the-record.md): `src/tea/record/`, the
       wire, the monitor and replay. After 001, beside 003.
 - [ ] [003](port.kb/2026-12-08-003-the-programs.md): the programs the traces
