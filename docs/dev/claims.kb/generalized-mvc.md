@@ -14,14 +14,13 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `8329ddb`, the commit that the formal account,
-> `/docs/dev/formalization.md`, and the ports are of. Since that commit the spec
-> says that a trace should be able to hold a float (`dd2aff4`, FLOAT_IN_TRACE),
-> with no code or trace changed. The owner's goals are here in full, and so is
-> what no other file states: the surveys of published systems, the mapping to
-> domains, the relation to the kernel, the sibling efforts and acceptance. A law
-> of the design is stated once, in the account, and the reason for a choice of
-> the Python's once, in the Python's own ledger,
+> `/python/` and `/spec/` at `bf40c3c`, the commit that the formal account,
+> `/docs/dev/formalization.md`, and the ports are of; the kernel has yet to
+> state a `Parent` (the account's LEAN_OWES). The owner's goals are here in
+> full, and so is what no other file states: the surveys of published systems,
+> the mapping to domains, the relation to the kernel, the sibling efforts and
+> acceptance. A law of the design is stated once, in the account, and the reason
+> for a choice of the Python's once, in the Python's own ledger,
 > `/python/docs/dev/claims.kb/design.md`; a claim here that would state either
 > again is a pointer, which keeps its label and names the label that states it.
 > From COMPOSE to CONTRACT the ledger also holds the design's reach past what is
@@ -91,9 +90,12 @@ claim was checked by, and when, is in its `certified` note.
       2026-12-08 it took what the reconciled account returned to it (its plan's
       units 061 to 068: the row of machines, a run witnessed by its trace,
       "held" as one notion, dense sources in two layers, a class on the wire,
-      and `tea/` cut into three packages), and then the owner's ruling on
-      fractions (its unit 070, the run's equality). `8329ddb` is the commit
-      that the account, the ports and this ledger are of. The account reconciles two
+      and `tea/` cut into three packages), then the owner's ruling on
+      fractions (its unit 070, the run's equality), and then `tea.Parent`, a
+      parent made of a row and three functions of its author's, in a fourth
+      package above the core (its unit 071), which the owner has tentative: it
+      has one user, the canvas. `bf40c3c` is the commit that the account, the
+      ports and this ledger are of. The account reconciles two
       accounts of the design written blind, one from the code and one from the
       owner's words, the spec and the kernel (the bridge plan's unit 020).
     - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
@@ -183,8 +185,9 @@ claim was checked by, and when, is in its `certified` note.
       a parent's subscriptions hold each child's, translated to the parent's
       messages, except what the parent supplies itself. A row keeps it by
       construction, each part's subscriptions placed at its index (the account's
-      PAR); of a parent written by hand it is a premise that nothing checks (the
-      account's BY_HAND).
+      PAR), and so does a `Parent`, which holds its own and then its row's (its
+      PARENT); of a parent written by hand it is a premise that nothing checks
+      (its BY_HAND).
   - MACHINE_TERMS!: the owner's two terms. A "mealy machine" is a state and a
     step. A "tea machine" is that with a view and subscriptions, and is what a
     program is: "i'd term those 'mealy machine' versus 'tea machine'". Said to
@@ -453,8 +456,10 @@ claim was checked by, and when, is in its `certified` note.
       - PARENT_CAUSES <- PAR_LANDED: what follows a cause of a parent written by
         hand reaches every part beneath it that holds its class, so a parent
         whose results are its own alone is written as one more part of the row.
-        Stated in the account's OUTPUT_PLACED; what a parent written by hand
-        must keep is its BY_HAND.
+        A `Parent` causes nothing of its own. Stated in the account's
+        OUTPUT_PLACED and PARENT; what a parent must keep, and what of that a
+        `Parent` keeps by construction, is its BY_HAND: not congruence, where
+        the function that says what it holds reads its row's state.
       - PYTHON_PRICE <- PAR_LANDED: what composition in the Python rests on that
         nothing checks, where the kernel has each by construction. Stated as the
         account's PREMISES, from the kernel session's table in
@@ -473,7 +478,8 @@ claim was checked by, and when, is in its `certified` note.
         VIEWS_PLACED mends. A view names the event its button gives, as data,
         and while a part's view alone was unplaced a click in one part's view
         reached every part that held its class. Found by counter-plus-HTTP
-        (TEA_ALT_SIZED). Stated as the account's claim of the same label.
+        (TEA_ALT_SIZED). What stays unchecked of it is the account's
+        ARENA_WITHIN.
         - VIEWS_PLACED+ <- VIEW_INPUTS_UNPLACED CARES: a row shows each part's
           view in its place, and one rule places what follows a view and what
           follows a cause alike. Chosen by the Python's session over marking
