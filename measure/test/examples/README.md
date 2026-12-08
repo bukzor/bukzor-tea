@@ -67,6 +67,7 @@ through types and by the ruled subclass edge).
 | `names/inheritance` | `C.greet` (by the MRO) | `A.greet` | refuted: bases searched depth-first |
 | `names/imports-and-aliases` | each definition | the same | survived |
 | `names/scope-corners` | {}, {value}, {x} | the same | survived |
+| `names/unreachable-code` | `LIMIT`, each | the same | survived; the TypeScript names nothing in code the checker judges unreachable (unit 005) |
 
 **Parts** (the model: a part is a function or method, a class the sum of its
 methods; `parts.Part`: a nested function belongs to its enclosing part).

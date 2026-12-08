@@ -1,0 +1,4 @@
+[
+{"path": "m.py", "range": {"start": {"line": 12, "character": 4}, "end": {"line": 13, "character": 20}}, "rule": "reportUnreachable", "severity": "warning"},
+{"path": "m.py", "range": {"start": {"line": 7, "character": 4}, "end": {"line": 7, "character": 16}}, "rule": "reportUnreachable", "severity": "warning"}
+]

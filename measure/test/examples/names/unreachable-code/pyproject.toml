@@ -1,0 +1,3 @@
+# names, "the checker's names differ from the Python scorer's only through types" (the plan's criterion 2): code the checker judges unreachable still names what it mentions; predicts m.after_return and m.for_older_python each name m.LIMIT.
+[tool.pyright]
+pythonVersion = "3.14"
