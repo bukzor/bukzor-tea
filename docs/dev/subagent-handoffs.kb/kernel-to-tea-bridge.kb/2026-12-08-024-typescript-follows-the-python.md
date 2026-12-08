@@ -33,10 +33,10 @@ traces changed. Whether you port it or write it anew is yours to decide; the
 kernel session wrote its library anew, for the reason in
 `docs/dev/mealy-kernel/docs/decisions.md`, D-019.
 
-The reference is the Python and `spec/` at one commit, `7876410` (2026-12-08).
-`/trash/7876410/` is a clean export of its `python/` and `spec/`, where its
-checks pass: pyright 0, ruff clean, 139 passed, the layering holds. Read that
-commit, not the working tree, which another unit is changing now. `python/README.md` says which
+The reference is the Python and `spec/` at one commit, `234ad32` (2026-12-08).
+`/trash/234ad32/` is a clean export of its `python/` and `spec/`, where its
+checks pass: pyright 0, ruff clean, 145 passed, the layering holds. Read a
+commit, not the working tree, which a later unit may be changing. `python/README.md` says which
 layer is which: you port `tea/core`, you implement `tea/record` to be checked
 by the traces, and the host is your own.
 
@@ -68,10 +68,15 @@ reference. A difference you cannot remove is a finding for the coordinator. A
 fault in the Python or the spec is the finding worth most: send it at once,
 and do not work around it.
 
-The Python still moves under you. Its unit 063, in flight, restates dense
-sources as two layers: it changes the spec's sentences on them and the host,
-adds a refusal in `tea/host/`, and is told to leave `tea/core/` alone or
-nearly. Its unit 064 is a probe that may later change the wire. When a trace changes, follow it, and say
+The Python still moves under you. You started at `7876410`, and its unit 063
+landed minutes later, in `7876410..234ad32`: dense sources in two layers.
+In `tea/core`, 22 lines: `Subscription.samples`, the sources a subscription
+only samples; `Run.step`, the wire and every trace are as they were. In
+`tea/host/`, a host refuses, as it is held, a subscription that could tell it
+leaves out a dense source's events. The spec's "Events and sources" is
+restated, and the unit's record has its old sentences beside the new:
+`python/.claude/rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md`.
+Its unit 064 is a probe that may later change the wire. When a trace changes, follow it, and say
 in Decisions what it cost.
 
 **Checks:** at the end of each stage, `pnpm check` and `pnpm test` pass, and

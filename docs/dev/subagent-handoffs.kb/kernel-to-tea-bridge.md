@@ -127,9 +127,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       `typescript-port`, as a plan of its own in three stages: the core and
       the record, checked by replay; the browser's host; the page. From the
       commit at which the Python's unit 065 is in, the last of its choices
-      on the account that changes the run: `7876410`. Launched 2026-12-08.
-- [ ] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the same commit,
-      `7876410`, once the account is restated for it: names, the sixteen
+      on the account that changes the run: `7876410`. Launched 2026-12-08;
+      its reference moved to `234ad32` minutes later, where 063 is in.
+- [ ] [The ledger's one pass][w9l] (LEDGER_FOLLOWS), of the Python at
+      `234ad32`, once the account is restated for it: names, the sixteen
       notes, the owner's rulings, and one home per fact.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
       Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's

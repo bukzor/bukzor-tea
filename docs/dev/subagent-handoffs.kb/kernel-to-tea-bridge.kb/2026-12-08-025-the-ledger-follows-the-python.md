@@ -2,7 +2,7 @@
 managed-by: Skill(llm-subtask)
 status: open
 blocked-by:
-  - the account restated for the Python at `7876410` (unit 020's third follow-up)
+  - the account restated for the Python at `234ad32` (unit 020's third follow-up)
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
   - docs/dev/claims.kb/generalized-mvc.md # whole: the file you change. Its head note says what each `// re-evaluate` note is
@@ -31,9 +31,9 @@ unit is that pass.
 Load `Skill(llm-claims)` first: the ledger is in its notation, revised in place
 in the present tense, and a retracted claim stays visible, struck.
 
-The reference is the Python and `spec/` at `7876410`. Read that commit and not
-the working tree, which another unit is changing: `/trash/7876410/` is a clean
-export of `python/` and `spec/`. `python/.claude/` and
+The reference is the Python and `spec/` at `234ad32`. Read that commit and not
+the working tree, which another unit may be changing: `/trash/234ad32/` is a
+clean export of `python/` and `spec/`. `python/.claude/` and
 `python/docs/dev/claims.kb/` are read at HEAD.
 
 What the pass does, each a step a reviewer can read alone, committed apart:
