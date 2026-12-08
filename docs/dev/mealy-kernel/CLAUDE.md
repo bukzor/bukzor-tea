@@ -92,11 +92,11 @@ If the list below no longer matches the repository, update this section first.
   checks, and a sketch that holds the place beside the event. Its diff is the
   patch beside it.
 - `docs/tea-view-inputs.md`: why an input a part's view names reaches every
-  part, the law that is missing, and four mends sketched. Its Lean check is the
-  file beside it, outside the build.
+  part, the law that is missing, and four mends sketched. Its Lean check is
+  `Checks/ViewInputs.lean`, in the build.
 - `machine-parallel.md`: the owner on renaming the Python's `Par` and on a row
-  of N machines, and the law that a row is a tree of pairs. Its Lean check is
-  the file beside it, outside the build.
+  of N machines, and the law that a row is a tree of pairs, proved in
+  `Tea/RowLaws.lean`.
 - `Mealy/`: the kernel itself; `Mealy/Example.lean` is one machine running.
 - `MealyTest.lean`: how laws are tested.
 
@@ -181,10 +181,7 @@ here: `docs/principles.md`.
 3. Add an example that is not a bit-level circuit, to exercise sums.
 4. Agree the trace encoding of `Mealy/Export.lean` with the generalized-MVC
    replay-trace schema, once that exists.
-5. Build every proof another file cites: the four checks beside the notes
-   (`docs/principles.md`, "A proof that is cited is built"). ([!DRAFT]
-   2026-12-08, `python-rationalize`, vetoable.)
-6. The port is done when `lake test` replays every trace under `/spec/*/traces/`
+5. The port is done when `lake test` replays every trace under `/spec/*/traces/`
    (`docs/principles.md`, "Done is said after the examples replay"). ([!DRAFT]
    2026-12-08, `python-rationalize`, vetoable.)
 

@@ -46,7 +46,7 @@ Released by the coordinator on 2026-12-08: the Python landed the row at
 - [x] [events have sources and places](subagents.kb/2026-12-08-020-events-have-sources-and-places.md)
 - [x] the definitions: the row, a placed subscription, `MachinePair` (the kernel
       session): `Tea/Row.lean`
-- [ ] [the row's laws, in the build](subagents.kb/2026-12-08-021-the-rows-laws-in-the-build.md):
+- [x] [the row's laws, in the build](subagents.kb/2026-12-08-021-the-rows-laws-in-the-build.md):
       PAR_TERM, PAR_CONGR, `row_succ`, `row_one`, `row_congr`
 - [x] [a subscription in its place](subagents.kb/2026-12-08-022-a-subscription-in-its-place.md):
       NOOP and THINNING in places

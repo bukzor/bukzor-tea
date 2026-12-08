@@ -96,17 +96,11 @@ wrong. Working rule 13.
 ## A proof that is cited is built
 
 By [loud failure][loud] and [a check outlives the checker's word][check]: a
-proof is evidence only while something reruns it. One check sits beside its note
-and outside the build (`../machine-parallel.RowCheck.lean`), and
-`/docs/dev/formalization.md` cites their theorems. A change to `Mealy/` can
-break one and nothing will say so.
-
-> [!TODO] Every theorem another file cites is built by `lake build`: the two
-> checks join a library of their own (D-012: one library per property), or their
-> theorems move into `Tea/` with the port.
-
-Until then a citation of one gives the date and toolchain it was last run on
-(working rule 7). `CLAUDE.md`, "Next steps", item 5.
+proof is evidence only while something reruns it. So every theorem another file
+cites is built by `lake build`: in `Mealy/` or `Tea/`, or, where it is about a
+kind `Tea/` does not have, in `Checks/` (`decisions.md`, D-020). A check beside
+a note and outside the build is scratch until it joins one, and a citation of it
+gives the date and toolchain it was last run on (working rule 7).
 
 ## Nothing kept without a use
 

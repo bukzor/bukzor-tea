@@ -38,11 +38,10 @@ An answer to
 `/docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md`.
 Read: `/python/` and `/spec/` at `32573d3`, blind to the Python's session's
 probe (nothing of its plan above 060 was opened). The Lean is
-`machine-parallel.RowCheck.lean`, beside this file and outside the build. Its
-three theorems, `row_succ`, `row_one` and `row_congr`, were proved by a
-sub-agent (`subagents.kb/2026-12-08-008-row-of-machines-proved.md`) and rerun by
-the kernel session: Lean 4.36.0, no error, axioms `propext` and `Quot.sound`
-alone.
+`Tea/RowLaws.lean`, in the build since 2026-12-08: `row_succ`, `row_one` and
+`row_congr`, on the library's own row with places as indexes (Lean 4.36.0,
+axioms `propext` and `Quot.sound` alone). A scratch file held their like, on a
+pair whose places were a sum, when this note was written.
 
 ### 1. The row, and the law
 
