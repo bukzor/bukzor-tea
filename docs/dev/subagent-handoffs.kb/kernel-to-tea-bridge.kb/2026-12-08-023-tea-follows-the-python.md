@@ -94,6 +94,13 @@ each stage below.
    decline: TRACE_IS_RUN, and the spec's law 7, the fast layer, whose derivation
    the Python's session corrected at `4d1b327`.
 
+   **Law 7, taken (of `29e7f2f`): accepted.** `lake build` passes, the three
+   theorems rest on `propext` or nothing, and your counterexample to the
+   clause "started ... just after the same event of both streams" reruns:
+   `[]` at one stream and `[(1, 4)]` at the other. The account cites the two
+   theorems and says the clause is false (HOLD_SOUND). Declining TRACE_IS_RUN
+   is accepted.
+
 Where the account and the Python at HEAD differ, the Python is the reference,
 and the difference is a finding for the coordinator. Where a law of the account
 is false in Lean, that is the finding worth most: stop and send it at once.

@@ -2,7 +2,7 @@
 
 2026-12-08, bridge unit 020; notation `Skill(llm-claims)`. Of `/python/` and
 `/spec/` at `3cab9bb`, the ports' reference, and the kernel's build at
-`e84d657`. It reconciles the two accounts of [`formalization.kb/`][accounts],
+`29e7f2f`. It reconciles the two accounts of [`formalization.kb/`][accounts],
 written blind to each other; CORRECTIONS says where one is wrong.
 
 `[X]` is a finite sequence, `X?` an `X` or nothing, `A + B` a sum, `A ⇀ B` a
@@ -185,9 +185,9 @@ owner's words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     and refuses, as each output is performed, each `u` held that names a class
     `D` is of and does not sample it, in any place: `Each D`, `Each object`
     (S:514-523; `hosting_test`; D:HOLD_SOUND). That it then gives what the
-    streams of every event would is S:768-779: by hand from THINNING, FILTER,
-    and `Sampled`'s giving nothing at a reading equal to its latest, as its
-    stream repeats a reading (the spec since `4d1b327`); owed of the Lean.
+    streams of every event would is S:768-779: proved from the streams' heads,
+    `T:sampled_fastLayer`, `T:fastLayer_of_noop`. False of a `Sampled` started
+    later: the host's stream tells it the latest reading at once.
   - PAR_TERM: `obs (MachinePair(a, b)) ≈ arr route ⟫ (obs a ∥ obs b) ⟫ arr
     merge`, `route` and `merge` pure: proved `T:pair_term`. A row of `n + 1` is
     the pair of its first part and the row of the rest, its places renamed, `i +
@@ -391,7 +391,7 @@ owner's words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
   flattening as one theorem, which it declines: its statement needs a cast at
   each part, and it follows from `T:row_append`. Of stage 3, `TeaTrace/` replays
   the seven traces of `3cab9bb` at each `lake test`, and 1800 generated ones
-  when asked, proving nothing. Owed: TRACE_IS_RUN, and S:768-779 (063).
+  when asked, proving nothing. Owed: nothing; it declines TRACE_IS_RUN.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/

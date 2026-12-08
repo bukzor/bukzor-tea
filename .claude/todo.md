@@ -43,7 +43,9 @@ list says what is owed; the detail is at each site it points to.
     - [x] The Lean, by the kernel session, as a plan of its own in three
           stages (unit 023), each done and reviewed. It replays the seven
           traces of `3cab9bb`, and traces drawn at random from the Python.
-          Not stated in Lean: TRACE_IS_RUN, and the spec's law 7.
+          The spec's law 7 is proved from the streams' heads; its clause on
+          a later start is false of `Sampled`, and the spec's to mend
+          (`python/.claude/postbox/from/mealy-kernel/`).
     - [~] The TypeScript binding and its page, unit 024, by the session
           `typescript-port`, launched 2026-12-08 of the Python at
           `7876410`; its reference is `3cab9bb`, where 063 is in and the

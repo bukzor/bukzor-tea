@@ -126,6 +126,8 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       Stage 3 is done the same day, of `3cab9bb`: the run follows 065, and
       `lake test` replays all seven traces. 1800 traces drawn at random
       from the Python replay too, 600 of them the coordinator's own draw.
+      It then proved the spec's law 7, the fast layer, from the streams'
+      heads, and found its clause on a later start false of `Sampled`.
 - [ ] [The TypeScript binding and its page][w9s], by a new session,
       `typescript-port`, as a plan of its own in three stages: the core and
       the record, checked by replay; the browser's host; the page. From the
