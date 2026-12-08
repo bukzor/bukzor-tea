@@ -25,7 +25,8 @@ claim was checked by, and when, is in its `certified` note.
 > here that would state either again is a pointer, which keeps its label and
 > names the label that states it. From COMPOSE to CONTRACT the ledger also holds
 > the design's reach past what is built (groups whose members are wired
-> together, restarts, resources), in its own words: edge, level and port.
+> together, restarts, resources), in the words of the spec and the account, and
+> plainly where they have none (LEVEL_OUTPUT_NAME).
 
 - MVC_GEN!: a generalization of MVC that can apply to any subsystem
   - DOMAINS!: intended applications: games, 3D programming, UI, embedded
@@ -254,12 +255,16 @@ claim was checked by, and when, is in its `certified` note.
       `tea/core/run.py` and `tea/host/pump.py`; `samples` alone in
       `tea/core/machine.py`; `samples` and the refusal's words in
       `tea/host/hosting.py`; 2026-12-08)
-    - LEVEL_OUTPUT_NAME! (todo) <- LEVEL_DROPPED: the word goes for outputs too,
-      and "edge" with it. The owner, 2026-12-08, asked whether this ledger keeps
+    - LEVEL_OUTPUT_NAME! <- LEVEL_DROPPED: the word goes for outputs too, and
+      "edge" with it. The owner, 2026-12-08, asked whether this ledger keeps
       "level" for a view and the subscriptions: "we should remove the obsolete
-      terminology: level (and its converse: edge)" (`acb9a2a`). The Python, the
-      spec and the account already say neither. This ledger says them in some
-      120 lines, and the bridge plan's unit 027 restates those.
+      terminology: level (and its converse: edge)" (`acb9a2a`). Done on
+      2026-12-08, by the bridge plan's unit 027: the two words are removed, and
+      no new pair stands in for them. This ledger says each thing in the words
+      the Python, the spec and the account have for it (an event, a message, a
+      cause, a source, a subscription, a reading, a view), and plainly where
+      they have none. The two words stay in the owner's quotes, in the struck
+      claims, and in another system's own term.
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
       and other, similar prroblems": "a declarative edge configuration",
@@ -855,14 +860,14 @@ claim was checked by, and when, is in its `certified` note.
     lockstep wiring language built the same way makes LOCKSTEP's "any cycle is
     delayed one tick" hold by construction.
   - EVENT_AS_OPTION <- LOCKSTEP DELIVERY KERNEL_TYPES KERNEL_ABSENT: in lockstep
-    every port has a value on every tick, so an edge port, every input among
-    them, is a sum type, absent or present on each tick, and a level-output is a
-    plain value. Machines are then terms over sums and products, with no new
-    kernel constructor. The kernel's background already builds zero-or-many
-    outputs this way. One occurrence per tick is what a sum carries; several
-    need a list type, which the finite kernel lacks (FINITE_GAP). Sampling adds
-    no port: a subscription that samples is itself a mealy machine
-    (`python/tea/core/sampling.py`).
+    every port has a value on every tick, so a port of messages or of causes,
+    every input among them, is a sum type, absent or present on each tick, and a
+    view is a plain value. Machines are then terms over sums and products, with
+    no new kernel constructor. The kernel's background already builds
+    zero-or-many outputs this way. One occurrence per tick is what a sum
+    carries; several need a list type, which the finite kernel lacks
+    (FINITE_GAP). Sampling adds no port: a subscription that samples is itself a
+    mealy machine (`python/tea/core/sampling.py`).
   - FINITE_GAP? <- KERNEL_LAWS_GENERIC KERNEL_DECEQ: how does a machine with
     unbounded state (pending requests, strings, maps) get what the kernel gives
     a finite one? The record carries any state type, and trace equivalence, the
@@ -891,13 +896,13 @@ claim was checked by, and when, is in its `certified` note.
   - INTERLEAVED_AS_SCHEDULED? <- KERNEL_SYNC EVENT_AS_OPTION CLOSURE SCHEDULE:
     can an interleaved group over finite types be written as a kernel-term?
     CLOSURE and SCHEDULE make it a machine over host types. The kernel sketch:
-    members sit in a lockstep `par`, each edge port is a sum (EVENT_AS_OPTION),
-    and the schedule input chooses which member sees its edge-input on a tick
-    and which sees an absence. An answer would be a two-member group written
-    this way, with the commutation law of two independent members proved. That
-    law is coarser than TRACE_EQUIV: swapping two adjacent schedule entries of
-    independent members changes the input sequence, so it equates runs up to
-    that swap.
+    members sit in a lockstep `par`, each port of messages or of causes is a sum
+    (EVENT_AS_OPTION), and the schedule input chooses which member sees its
+    message on a tick and which sees an absence. An answer would be a two-member
+    group written this way, with the commutation law of two independent members
+    proved. That law is coarser than TRACE_EQUIV: swapping two adjacent schedule
+    entries of independent members changes the input sequence, so it equates
+    runs up to that swap.
   - CAUSAL_PREFIX <- REPLAY_TRACE KERNEL_CAUSAL: the kernel proves that one
     output is produced per input and that the first k outputs depend only on the
     first k inputs. For a replay-trace this means one record per step-fn call,
@@ -905,14 +910,14 @@ claim was checked by, and when, is in its `certified` note.
     be checked incrementally and a divergence located at its first differing
     record.
   - TIMING_RELATIONS? <- KERNEL_TIMING TEA_PROGRAM: which relation equates two
-    machines that differ only in skipped level values? TRACE_EQUIV equates
-    traces tick by tick. CONVERGE lets a runtime skip intermediate level-output
-    values, and a registered output arrives a tick late, so neither is a
-    TRACE_EQUIV. The late arrival has its relation, the kernel's `Delayed k`: a
-    congruence for `seq` and `par` in the cases KERNEL_TIMING lists and, by a
+    machines that differ only in values of a view that were skipped? TRACE_EQUIV
+    equates traces tick by tick. CONVERGE lets a runtime skip intermediate
+    values of a view, and a registered output arrives a tick late, so neither is
+    a TRACE_EQUIV. The late arrival has its relation, the kernel's `Delayed k`:
+    a congruence for `seq` and `par` in the cases KERNEL_TIMING lists and, by a
     proved counterexample, none for `loopD`. The skipping has no relation yet.
-    An answer would define one (equality after dropping skipped or repeated
-    level values) and show where it is a congruence. One piece exists for the
+    An answer would define one (equality after dropping a view's skipped or
+    repeated values) and show where it is a congruence. One piece exists for the
     run of a program: leaving out an event of no source it holds changes no
     other output (the account's FILTER).
   - LIVENESS? <- KERNEL_EQUIV SCHEDULE: which layer states that something
@@ -938,10 +943,10 @@ claim was checked by, and when, is in its `certified` note.
   - FINITE_CODEGEN? <- EVENT_AS_OPTION KERNEL_CORE KERNEL_LAZY C_BINDING: can a
     kernel-term compile mechanically to C_BINDING's shape? The normal form is
     one register around one pure function over finite types, so state is an
-    enumeration, step-fn a case analysis, and edge-outputs are bounded by
-    construction (BOUNDED_OUTPUT holds for free). An answer would be a generated
-    C machine that passes the same trace-suite as a hand-written Python one, and
-    reports its size, because normalizing multiplies state spaces.
+    enumeration, step-fn a case analysis, and causes are bounded by construction
+    (BOUNDED_OUTPUT holds for free). An answer would be a generated C machine
+    that passes the same trace-suite as a hand-written Python one, and reports
+    its size, because normalizing multiplies state spaces.
   - RULES_AS_TRACE_PREDICATES? <- RUNTIME_RULES REPLAY_TRACE KERNEL_EXEC: can
     the runtime rules (SERIAL, NESTED_REPLY, CAUSE_ORDER, NO_REPLAY) be stated
     as predicates over replay-traces, in Lean or in a small checker, so that the
@@ -979,13 +984,13 @@ claim was checked by, and when, is in its `certified` note.
       state type, an initial state and a step function over arbitrary types)
       sits beneath the kernel's syntax. Trace equivalence, bisimulation,
       congruence and the laws are stated once, on the record, and the kernel's
-      term-level theorems become corollaries through a denotation. TEA_ALT
-      stands on the record, whose types are the host's; ports, interleaving and
-      the runtime rules are sibling libraries over it. It beats
-      BASIS_THIN_BRIDGED by having one definition of equivalence and no bridge
-      proof to owe, and BASIS_KERNEL_GENERAL by leaving the kernel's syntax,
-      D-004 and D-005 untouched. Built: `mealy-kernel/Mealy/`'s `Machine.lean`
-      and `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
+      theorems on terms become corollaries through a denotation. TEA_ALT stands
+      on the record, whose types are the host's; ports, interleaving and the
+      runtime rules are sibling libraries over it. It beats BASIS_THIN_BRIDGED
+      by having one definition of equivalence and no bridge proof to owe, and
+      BASIS_KERNEL_GENERAL by leaving the kernel's syntax, D-004 and D-005
+      untouched. Built: `mealy-kernel/Mealy/`'s `Machine.lean` and
+      `MachineLaws.lean` (KERNEL_EQUIV, KERNEL_CONGRUENCE).
     - ~~BASIS_THIN_BRIDGED~~ <- KERNEL_EQUIV KERNEL_NONDET DATA_PORTS
       TEA_SUBSUMED: rejected for BASIS_SEMANTIC_LAYER. TEA_ALT stands on a
       separate, thin basis: a machine is init-fn, step-fn and view-fn over host
@@ -1006,14 +1011,13 @@ claim was checked by, and when, is in its `certified` note.
     others once a datapath is added. Declined alternatives, each with what
     making it executable and replayable turns it into:
     - A Moore machine (output a function of state alone) emits within the tick
-      when its output is read after the transition, with its edge-outputs held
-      in state. An edge-output then persists as a level does: the runtime must
-      read it exactly once, and a restart that re-derives outputs from state
-      re-emits it, against NO_REPLAY. The Mealy step attaches an edge-output to
-      a transition and a view-fn to a state, so the edge/level split is in the
-      types.
+      when its output is read after the transition, with its causes held in
+      state. A cause then persists as a view does: the runtime must read it
+      exactly once, and a restart that re-derives outputs from state causes it
+      again, against NO_REPLAY. The Mealy step attaches a cause to a transition
+      and a view-fn to a state, so DELIVERY's two ways are apart in the types.
     - An I/O automaton whose every choice is supplied and recorded is a Mealy
-      machine with the choices as an edge-input, which is SCHEDULE.
+      machine with the choices as a message, which is SCHEDULE.
     - A TLA+ specification made executable is an Init and a deterministic Next,
       which are init-fn and step-fn (TLA_MAP). Its implementations are then
       checked by recorded trace, as this design's are.
@@ -1063,10 +1067,10 @@ claim was checked by, and when, is in its `certified` note.
   - TEA_ALT_PROOF+ <- TEA_SUBSUMED DATA_PORTS V0_PLAN TRACE_SIZE: TEA_ALT is
     demonstrated by reimplementing Elm's counter-plus-HTTP example and matching
     Elm's version in size and in replay fidelity. TEA_SUBSUMED alone does not
-    demonstrate it, because this design pays a cost TEA does not: the view names
-    its edge-inputs as data (DATA_PORTS), where Elm's Html holds functions. The
-    size comparison counts it. Replay is as plain as TEA's, since every input is
-    a message in both (TRACE_SIZE).
+    demonstrate it, because this design pays a cost TEA does not: the view
+    names, as data, the events it gives (DATA_PORTS), where Elm's Html holds
+    functions. The size comparison counts it. Replay is as plain as TEA's, since
+    every input is a message in both (TRACE_SIZE).
     - TEA_ALT_SIZED <- TEA_ALT_PROOF: shown in the Python on 2026-12-07
       (`8eab863`;
       `/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`). In
