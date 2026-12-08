@@ -21,11 +21,15 @@ Object.assign(globalThis, {
 });
 
 /** A key-down of `key` at `target`, as the browser dispatches it; whether its default was prevented. */
-function press(target: EventTarget, key: string): boolean {
-  const event = Object.assign(new Event("keydown", { cancelable: true }), { key });
+function press(target: EventTarget, key: string, held: Partial<Chord> = {}): boolean {
+  const chord: Chord = { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...held };
+  const event = Object.assign(new Event("keydown", { cancelable: true }), { key }, chord);
   target.dispatchEvent(event);
   return event.defaultPrevented;
 }
+
+/** The keys a key-down may be pressed with. */
+type Chord = Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey" | "shiftKey">;
 
 /** A scheduler whose frames run when the test says. */
 class FakeScheduler implements FrameScheduler {
@@ -71,6 +75,16 @@ describe("keyDowns", () => {
     keyDowns(window, (key) => key === "r").perform(new Hold([KeyDown]), give);
     assert.deepEqual([press(window, "r"), press(window, "x")], [true, false]);
     assert.deepEqual(given, [new KeyDown("r"), new KeyDown("x")]);
+  });
+
+  it("gives nothing of a chord, and keeps the browser's default", () => {
+    given.length = 0;
+    const window = new EventTarget();
+    keyDowns(window, (key) => key === "r" || key === "?").perform(new Hold([KeyDown]), give);
+    const chords = [{ ctrlKey: true }, { metaKey: true }, { altKey: true }];
+    assert.deepEqual(chords.map((held) => press(window, "r", held)), [false, false, false]);
+    assert.equal(press(window, "?", { shiftKey: true }), true);
+    assert.deepEqual(given, [new KeyDown("?")]);
   });
 
   it("gives nothing of a key typed into an editable element", () => {

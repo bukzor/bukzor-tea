@@ -1,0 +1,1 @@
+reread docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md (stage 2 is reviewed: accepted, with one fault to mend, under item 2: a chord is taken for its key, so Ctrl+R resumes the canvas)

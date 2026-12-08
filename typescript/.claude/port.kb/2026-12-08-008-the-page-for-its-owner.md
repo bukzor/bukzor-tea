@@ -43,6 +43,15 @@ content, which states the design of 2026-12-04. Say plainly what the design
 does not yet answer, the strongest case against included: a keymap that
 changes with the program's state.
 
+Two things the coordinator's review of stage 2 found, which the README says
+(the bridge brief, item 2): a key pressed with Ctrl, Meta or Alt is not the
+page's, and is neither given nor prevented, as the owner's handler would have
+prevented Ctrl+R with `r` bound (`browsing.ts`, `isChord`); and a held key
+repeats, each repeat a `KeyDown` like the first, as `KeyDown` carries `key`
+alone where the owner's `KeyInput` also picks `repeat` and the modifiers.
+Whether it should is the owner's question, in `unruled.kb/01-*`: point there,
+do not answer it.
+
 Then bring `typescript/README.md` up to date with stages 2 and 3: the host
 layer, `browsing.ts` (the TypeScript's own, with no Python counterpart), the
 page, the scripts, and the differences units 005 to 007 listed for it.

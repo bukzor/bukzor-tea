@@ -60,7 +60,7 @@ Stage 2, the browser's host:
 
 Stage 3, the page:
 
-- [ ] [007](port.kb/2026-12-08-007-the-page.md): `page/` runs `CANVAS` on the
+- [x] [007](port.kb/2026-12-08-007-the-page.md): `page/` runs `CANVAS` on the
       host, with the browser's world; `pnpm page:check` asserts it headless.
 - [ ] [008](port.kb/2026-12-08-008-the-page-for-its-owner.md):
       `page/README.md`, for the owner beside their `keys.ts`; and

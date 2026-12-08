@@ -32,12 +32,22 @@ function isEditable(t: unknown): boolean {
   );
 }
 
+/**
+ * Whether a key-down is pressed with Ctrl, Meta or Alt: then it is the browser's
+ * or the system's (Ctrl+R reloads), not the page's. Shift is part of the key:
+ * `?` is Shift+/.
+ */
+function isChord(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.altKey;
+}
+
 /** Where key-downs arrive: `window`, on a page. */
 export type KeyTarget = Pick<Window, "addEventListener" | "removeEventListener">;
 
 /**
  * The source of `KeyDown`: while it is held, each key-down at `target` not in an
- * editable element is given, and its default prevented if `hasCommand(key)`.
+ * editable element and not a chord is given, and its default prevented if
+ * `hasCommand(key)`.
  * The browser decides that inside the event, before the program has run, so
  * the page hands in which keys have a command: the program's bindings, read as
  * data.
@@ -47,7 +57,7 @@ export function keyDowns(target: KeyTarget, hasCommand: (key: Key) => boolean): 
   return new Performer(Hold, (hold: Hold, give: Give) => {
     if (holds(hold, KeyDown) && listening === null) {
       listening = (event) => {
-        if (isEditable(event.target)) return;
+        if (isEditable(event.target) || isChord(event)) return;
         if (hasCommand(event.key)) event.preventDefault();
         give(new KeyDown(event.key));
       };
