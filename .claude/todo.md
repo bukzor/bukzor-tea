@@ -74,11 +74,11 @@ list says what is owed; the detail is at each site it points to.
       bridge plan's unit 028, `577543c`, reviewed).
 - [x] The bridge plan is closed, 2026-12-08: all three success criteria are
       met.
-- [ ] The account follows the Python past `8329ddb`: the wire refuses an
-      enum's member (`006367e`, verified), and its unit 071 is in flight.
-      One unit once 071 lands, under a new plan file, and it cites the spec
-      by section name where it cites by line (`S:n`): three restatings in
-      one day each moved every line reference.
+- [~] The account follows the Python past `8329ddb`, to `bf40c3c`: the
+      wire refuses an enum's member, and `tea.Parent` (tentative, the
+      Python's unit 071; verified: 160 passed). By a plan of its own,
+      `docs/dev/subagent-handoffs.kb/account-follows-the-python.md`, unit
+      001, which also has the account cite the spec by section name.
 - [x] The bridge plan's unit files and schema are removed; they are in git
       at `006367e`. The kernel's docs cite them by that kind of pin.
 
