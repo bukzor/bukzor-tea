@@ -26,3 +26,10 @@ its state. No part of the library takes a trace on its own account.
 
 Meaning is then the visible trace, and two machines are equal when
 their traces are.
+
+> [!DRAFT] agent-authored 2026-12-08, `python-rationalize` unit 067, vetoable.
+
+A run is a machine too (`Running(program)`), and a host is handed it, so
+whoever makes the host places the monitor:
+`Host(Monitor("asker", Running(asker)), ...)`. The traces under `spec/` are of
+runs; a monitor of a program or a part is the library's, not the spec's.

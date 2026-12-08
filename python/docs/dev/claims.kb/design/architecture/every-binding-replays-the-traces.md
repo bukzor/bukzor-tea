@@ -17,3 +17,11 @@ binding replays them and names each call it does not reproduce.
 
 Today only the Python does. The TypeScript binding was broken by the trace
 format's changes and is nobody's until a handoff lists it (`/CLAUDE.md`).
+
+> [!DRAFT] agent-authored 2026-12-08, `python-rationalize` unit 067, vetoable.
+
+Each trace is of a monitor of a program's run (`Running(program)`), so a
+binding is checked when it implements the run, the wire and replay: replayed
+against its run, a trace names each record it does not reproduce. No pump or
+host is implemented to be checked, and none is checked: no trace records what
+a pump performs, or which events a host gives together.

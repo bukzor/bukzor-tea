@@ -35,18 +35,21 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
   back, and `replay`, which checks records against a machine; `tea/wire.py`:
   how a record's values are written as JSON, and read back, each in its place's
-  `Vocabulary` if one is given
+  `Vocabulary` if one is given, and a name in no place in the one part's that
+  holds it
 - `tea/changes.py`: what a host is asked to do when what a program holds or
   shows changes, `Hold(sources)` and `Show(view)`; and `Changes`, the mealy
   machine over a program's outputs that gives them
 - `tea/run.py`: a program's `Run`, the program with the mealy machine of each
   subscription it holds, as one mealy machine over events, which calls `step`:
-  what a subscription means. Pure
+  what a subscription means. Pure. And `Running(program)`, the run as a tea
+  machine, which a pump steps and a monitor wraps as any machine
 - `tea/pump.py`: the pump, the impure caller of a run, which queues events,
   steps the run at each, and performs what each call gives: what `Changes`
   gives at its output, then what it caused. And what it raises once a drain has
   raised, `Failed`
-- `tea/host.py`: the host, which knows no program: a pump, and two performers,
+- `tea/host.py`: the host, which knows no program: a pump of a program's run,
+  `Running(program)` or a monitor of it, and two performers,
   each handed only its own: the program's (`Performs`), of what it causes, and
   the world's (`PerformsAndReads`), of `Hold` and `Show`, which it also asks of
   `Read`. A `Performer` is the sum of modules, each of a class of cause in any
@@ -54,21 +57,24 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   host gives, `Started`, once; and what it causes just before every event,
   `Read`. `tea/browser.py`: the events a browser host gives
 - `tea/testing.py`: what a test is written with: a test's world, the arena that
-  holds, shows and reads its clock; a program run on a host through a script;
+  holds, shows and reads its clock; a program, or its run, played on a host
+  through a script;
   `tea/fixtures.py`: the events, machines and host module (the doubler) several
-  tests share; `tea/test_host_refused.py`: what the checker refuses of a host,
+  tests share, one of which, `HeldAgain`, has a trace in the spec;
+  `tea/test_host_refused.py`: what the checker refuses of a host,
   which `host_test.py` has it check
-- `traces.py`: the spec's traces, each a program, its performer and a script,
-  written to `../spec/`
+- `traces.py`: the spec's traces, each of a monitor of a program's run, with
+  its performer and a script, written to `../spec/`; `run_trace_test.py`: what
+  they catch of a run that is wrong
 
-To run a program, make it a host, of the program, the performer of what it
-causes, and the world's performer of `Hold` and `Show` (`tea/host.py`). Each
+To run a program, make it a host, of its run, the performer of what it causes,
+and the world's performer of `Hold` and `Show` (`tea/host.py`). Each
 performer is a sum of modules, `Performer(cause, perform)`, one for each class
 of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
 `(Show[ask.View], Give)`:
 
     world = Performer(Hold, hold) + Performer[Show[ask.View]](Show, show)
-    host = Host(ask.Asker(), ASKER_PERFORMER, world)
+    host = Host(Running(ask.Asker()), ASKER_PERFORMER, world)
     host.give(ask.Ask(5))
 
 A part's view is shown in its place: a `MachinePair`'s is

@@ -83,8 +83,10 @@ What `python/` must do. Code that none of these needs is deleted
    records as JSON lines and read them back; replay records against a
    machine, naming each call it does not reproduce. A trace names no module,
    and reading one builds only classes in the caller's vocabulary.
-   The traces under `spec/` are written by the Python and checked against
-   it.
+   The traces under `spec/` are of a monitor of a program's run
+   (`Running(program)`), written by the Python and checked against it, and
+   check another run by replay: one that is wrong is named at the event
+   where it goes wrong.
 
 ## Done when
 

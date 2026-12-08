@@ -321,6 +321,30 @@ writer except where said. A formalizer reads it with this list.
       law in place of the scratch file; the ledger's `PAIR_AND_PARALLEL` and
       the names; the TypeScript the names, `Placed` and its fixtures.
 
+- [ ] Since unit 067: the spec's traces are of a monitor of the run, not of
+      the program. `Running(program)` is `Run` as a tea machine (state a
+      `Run`, message an event, cause each call's `Output`), and a host and a
+      pump are handed it, or a monitor of it. A trace is `Began`, `Held` and
+      `Showed` once, then one `Updated` per event taken, readings included,
+      whose `caused` is each call's `Output`. Program-level monitors stay a
+      library feature, not in `spec/`; a monitor of a program inside a run
+      now records `Held` twice at the start. A name in no place is read in
+      the one part's vocabulary that holds it, two being refused. A new
+      trace, `held-again/traces/a-tick-then-held-again`, of the fixture
+      `HeldAgain`, checks that a subscription taken up again starts its
+      machine again. Lines: `ask/traces/asked-twice` 18 to 13,
+      `ask/traces/two-side-by-side` 33 to 17, `canvas/traces/run-pause-step`
+      24 to 21, `canvas/traces/key-and-frame-together` 18 to 19,
+      `counter-and-book/traces/clicked-up-up-down` 18 to 13, the new one 17.
+      Owed: the TypeScript implements `Run`, `Running`, `Output`, the wire
+      (with reading in no place) and `replay`, and `HeldAgain`, to be checked
+      by these traces; no pump or host. The Lean: a trace's statement (the
+      account's RECORD and WITNESS) is of `Running`. The ledger:
+      `BINDINGS_REPLAY` says what a binding implements (done here, in
+      `python/docs/`); the account's WITNESS is met for a run, not for a host
+      or pump, and U_MOMENTS is not met: which events were given together is
+      in no trace.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.
