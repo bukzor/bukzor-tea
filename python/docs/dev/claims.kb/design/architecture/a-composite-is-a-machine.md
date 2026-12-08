@@ -9,20 +9,21 @@ why:
   - ../owner-goals/views-placed.md
 ---
 
-# Two machines side by side are a machine
+# A row of machines side by side is a machine
 
-`tea.MachinePair(a, b)` is a tea machine. Its messages and causes are
-`First[..] | Second[..]`, its subscriptions are placed (`InPlace`), and
-its view is `(First(v1), Second(v2))`. Each part is given what follows
-its own outputs: what it causes and what it shows. One rule,
-`Placed.within(give)`, places what follows a view and what follows a
-cause alike. An event in no place reaches every part that holds it.
+`tea.MachineParallel(p0, ..., pn)` is a tea machine, and `tea.MachinePair(a, b)`
+is the row of two. A part is told apart by its index: its messages, causes and
+view are placed, `Placed(i, ..)`, and its subscriptions are placed
+(`InPlace(i, s)`). Each part is given what follows its own outputs: what it
+causes and what it shows. One rule, `Placed.within(give)`, places what follows
+a view and what follows a cause alike. An event in no place reaches every part
+that holds it.
 
 > [!DRAFT] agent-authored 2026-12-08, `python-rationalize`, vetoable
-> (`/python/.claude/rationalize.md`, "Vetoable, not waiting", items 11, 12 and
-> 20).
+> (`/python/.claude/rationalize.md`, "Vetoable, not waiting", items 11, 12, 20
+> and 22).
 
 It is the prior art's "composition is an operation": the composite is the same
-kind of thing, so a law about parts can be stated. The ledger's
-`PAIR_AND_PARALLEL` names the pair `MachinePair` and plans a row of N parts,
-`MachineParallel`; until the Python has the row this claim says the pair.
+kind of thing, so a law about parts can be stated. With places as indexes the
+law is one rule, flattening: a row that holds a row is the row of all the
+parts, its places renamed (the spec's "Composition").

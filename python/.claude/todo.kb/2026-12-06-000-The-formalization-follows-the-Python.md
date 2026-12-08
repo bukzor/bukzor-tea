@@ -301,6 +301,26 @@ writer except where said. A formalizer reads it with this list.
       the Lean's fixtures follow. `tea/host_refused.py` is now
       `tea/test_host_refused.py`.
 
+- [ ] Since unit 066: places are indexes. `Par` is `MachinePair`, the row of
+      two of `MachineParallel(p0, ..., pn)`; `First` and `Second` are gone.
+      A value placed is `Placed(place, value)`, `place` an `int` from 0
+      (asserted, and not a `bool`); a placed subscription is
+      `InPlace(place, subscription)`; a row's state is one per part, and a
+      message at an index past it is refused (both asserted). An event the
+      world gives past a row's end reaches no part, as any event no
+      subscription gives. A vocabulary reads a place's contents by index,
+      `Vocabulary(classes, places=(v0, v1))`. The law is flattening, in the
+      spec's "Composition": the kernel's `row_succ`, `row_one`, `row_congr`
+      (`docs/dev/mealy-kernel/machine-parallel.RowCheck.lean`, scratch). The
+      wire: `{"Placed": {"place": 0, "value": V}}`, and
+      `{"InPlace": {"place": 0, "subscription": S}}`. Trace lines changed,
+      61: `ask/traces/two-side-by-side` 32,
+      `counter-and-book/traces/clicked-up-up-down` 17,
+      `canvas/traces/run-pause-step` 8,
+      `canvas/traces/key-and-frame-together` 4. Owed: the Lean's `Tea/` the row as its pair, by index, and the build's
+      law in place of the scratch file; the ledger's `PAIR_AND_PARALLEL` and
+      the names; the TypeScript the names, `Placed` and its fixtures.
+
 ## Ideas
 
 Not committed; for the formalization to take or leave.

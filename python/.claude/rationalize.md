@@ -64,12 +64,13 @@ What `python/` must do. Code that none of these needs is deleted
    that a program holds or does not.
 3. Hold the two example programs, each readable beside `spec/`: `ask.py`, a
    cause whose result is an event it holds, two of them side by side by
-   `Par`; and `canvas.py`, a clock and a help by `Par` behind a hand-written
-   keymap, the time read with `Sampled`.
+   `MachinePair`; and `canvas.py`, a clock and a help by `MachinePair` behind
+   a hand-written keymap, the time read with `Sampled`.
 4. A subscription is an object (`Each`, `Sampled`) that says what its holder
    is given, and a mealy machine; a program is given a message only while a
-   subscription that gave it is held. Two programs side by side are one
-   (`Par`), each part given its own. A host is a pump and two performers,
+   subscription that gave it is held. A row of programs side by side is one
+   (`MachineParallel`; the row of two, `MachinePair`), each part told apart by
+   its index and given its own. A host is a pump and two performers,
    the program's and the world's, and knows no program; the checker refuses
    a host that leaves a cause unperformed where its types can see it, a
    `Performer` refuses it always, as it is caused, naming the cause, and a performer of a class that

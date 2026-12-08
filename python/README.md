@@ -12,7 +12,7 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   one shape of a program and of its stateful parts; a mealy machine, `Mealy`,
   which is what a subscription is (`Each(Ask)`, the identity over the source
   `Ask`). And what an event is (`Event`): a value (`is_value`), of a frozen
-  dataclass, in no place or in a part's (`Placed`); how a module gives one
+  dataclass, in no place or at a part's index (`Placed`); how a module gives one
   (`Give`); what a place holds with `give` in that place (`Placed.within`); and
   what a class named as a source or a cause's class cannot be
   (`refuse_unless_class_of_events`)
@@ -22,9 +22,10 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/sampling.py`: `Sample`, a reading and what it was taken at; and
   `Sampled`, the subscription to the latest event of a source taken at each
   event of another, and its mealy machine
-- `tea/par.py`: `MachinePair`, two tea machines side by side as one, each part told
-  apart by its place, `First` or `Second`, its view among them; `InPlace`, a subscription in a
-  place, and its mealy machine; `Anywhere`, a cause in places at any depth
+- `tea/par.py`: `MachineParallel`, a row of tea machines side by side as one,
+  each part told apart by its place, its index, its view among them; and
+  `MachinePair`, the row of two; `InPlace`, a subscription at a place, and its
+  mealy machine; `Anywhere`, a cause in places at any depth
 - `canvas.py`, `ask.py`: the two example programs
 - `counter.py`, `book.py`: the Elm guide's counter and HTTP example, side by
   side in a trace; `web.py`: what the book causes, `Get`, what follows it, and
@@ -70,16 +71,16 @@ of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
     host = Host(ask.Asker(), ASKER_PERFORMER, world)
     host.give(ask.Ask(5))
 
-A part's view is shown in its place: a `MachinePair`'s is `(First(v1), Second(v2))`. A
-module of `Show` gives what a placed view names through the `give` that `within`
-hands it, at each place it passes, so it is given in that place. Of
-`MachinePair(Counter(), Counter())`, whose view is `Two` in `counter_test.py`, a click
-of the first's "+":
+A part's view is shown in its place: a `MachinePair`'s is
+`(Placed(0, v0), Placed(1, v1))`. A module of `Show` gives what a placed view
+names through the `give` that `within` hands it, at each place it passes, so it
+is given in that place. Of `MachinePair(Counter(), Counter())`, whose view is
+`Two` in `counter_test.py`, a click of the first's "+":
 
     def show(show: Show[Two], give: Give) -> None:
         first, _ = show.view
         (_, _, plus), give = first.within(give)
-        give(plus.clicked)  # on a click, as First(Increment())
+        give(plus.clicked)  # on a click, as Placed(0, Increment())
 
 One that takes `first.value` instead gives in no place, to both, and the checker
 cannot tell.
@@ -97,7 +98,8 @@ does it through a script: `run(program, script, performer)` in
 
 A program is given an event, the result of what it caused too, only while it
 holds a subscription that gives it (`Each(Doubled)`): one it does not hold is
-dropped, silently.
+dropped, silently. So is one the world gives at a place past a row's end, which
+no part holds.
 
 The checks:
 
