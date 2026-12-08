@@ -1,0 +1,49 @@
+---
+managed-by: Skill(llm-subtask)
+status: in-progress
+---
+
+# Plan: the scorer in TypeScript, on basedpyright's evaluator
+
+> [!DRAFT] agent-authored 2026-12-08 by the session `design-scorer`, which runs
+> it; vetoable. The owner, 2026-12-07: "i'd want to use pyright for the core";
+> "Why would we not be in typescript at that point?"; 2026-12-08: "i accept all
+> recommendations tentatively, hereafter". The recommendation accepted: all of
+> the scorer in TypeScript, in-process on basedpyright's `pyright-internal`,
+> pinned; the Python scorer retired at parity.
+
+**Goal:** `score`, `compare` and `calibrate` as today ([`../README.md`][model]),
+in TypeScript over basedpyright's program, parse tree and evaluator; `names`
+from the checker's declarations in place of `scorer/parts.py`'s resolver.
+
+**Evidence:** two spikes on `python/tea`, in `trash/` (ignored by git):
+`trash/basedpyright-spike/report.md` (the language server) and
+`trash/pyright-core-spike/report.md` (in-process; `src/core.ts` is its code).
+
+**Done when:**
+
+1. Every column but `names` equals the Python scorer's, part by part, on
+   `python/tea` at HEAD and at each revision of `scorer/pairs.tsv`.
+2. `names` differs from the Python scorer's only by edges the checker finds
+   through types, and by the subclass-reassignment edge, which names the base
+   class's declaration (the coordinator's ruling, 2026-12-07).
+3. The properties hold as tests; `calibrate` ranks at least 4 of 5 rightly.
+4. `score` on `python/tea` runs in seconds, deterministic; basedpyright is
+   pinned, and its build fails loudly on a mismatch.
+5. The Python scorer is gone; the README says how to run and check the new one.
+
+## Waves
+
+1. - [ ] [001 foundation](typescript.kb/2026-12-08-001-foundation.md): the
+         project, the pinned build of `pyright-internal`, a tree's program
+2. Once 001 is accepted, in parallel:
+   - [ ] [002 parts](typescript.kb/2026-12-08-002-parts.md): parts, and the
+         names each resolves, from the checker
+   - [ ] [003 columns](typescript.kb/2026-12-08-003-columns.md): components,
+         paths and the columns, over pyright's parse tree
+3. - [ ] [004 commands](typescript.kb/2026-12-08-004-commands.md): trees,
+         `score`, `compare`, `calibrate`, the properties
+4. - [ ] [005 parity](typescript.kb/2026-12-08-005-parity.md): criteria 1-3
+         shown, then the Python scorer retired
+
+[model]: ../README.md
