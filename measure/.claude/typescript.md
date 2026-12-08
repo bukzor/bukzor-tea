@@ -27,6 +27,9 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 > Then: "use popperian scientific method to generate test/examples -- try
 > your best to falsify the claims / in effect stressing the edges, corners of
 > the design".
+> Then: "also consider adding examples for prior weaknesses. if they're unlike
+> the other exampoles, a subsection test/examples/regression/ may be
+> appropriate".
 
 **Done when:**
 
