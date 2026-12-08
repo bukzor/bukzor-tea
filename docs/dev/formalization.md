@@ -152,15 +152,16 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     each by `same`. S:499-512.
 - LAWS <- THINGS MEALY TEA RUNS WORLD RECORD: 2 -- ontology: thins, feasible
   - NOOP: at an event of none of `src u`, `den u` gives `[]` and keeps its
-    state, as what it gives after and not as `==`. Of `Each`, `Sampled` and
-    `InPlace` of either: by hand (`tea-thinning.md`, 1);
-    tested `par_test::it_gives_the_same_at_its_sources_events_alone`. Of an
+    state, as what it gives after and not as `==`. Of `Each` and `Sampled`:
+    proved `T:builtin_noop`. Of `InPlace` of either: by hand (`tea-thinning.md`,
+    1); tested `par_test::it_gives_the_same_at_its_sources_events_alone`. Of an
     author's own subscription: unchecked (S:65-66).
   - FILTER <- NOOP: a machine that gives `[]` and keeps its state at each event
     outside a set gives the same messages stepped at those inside it alone:
     proved `K:run_filter`. So at an event of no source held `Run P` gives
-    nothing and keeps its state: proved `T:Run_step_unheld`, whose one
-    hypothesis is NOOP of each subscription; of the code, `018:laws.py` FILTER.
+    nothing and keeps its state: proved `T:Run_step_unheld`, of NOOP of each
+    subscription, and with no hypothesis where a program holds only `Each` and
+    `Sampled` (`T:Run_step_unheld_builtin`); of the code, `018:laws.py` FILTER.
   - THINNING: `ys` thins `xs` for `D` and `X` when it keeps every event of `xs`
     but readings of `D` in no place, and of those at least the latest before
     each event of `X`, in any place. Then `den (Sampled D X)`, alone or placed
@@ -168,8 +169,8 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
     with no place (`sampling_test`), and proved so: `T:sampled_thins`, of a
     rule applied one event at a time (`Thins`: a reading may be left out, and
     then one is kept before the next event of `X`); `T:latestOnly_thins`, the
-    host that keeps only the latest reading thins by it. By hand: that the
-    rule is this wording, where no event is of both `D` and `X`; and places
+    host that keeps only the latest reading thins by it; and in this wording,
+    `T:sampled_keepsLatest`, by `T:thins_of_keepsLatest`. By hand: places
     (`tea-thinning.md`, 1; script D:THINNING, of the code).
   - HOLD_SOUND <- FILTER THINNING: call `u` feasible for a dense `D` when `den
     u` gives the same at a stream as at each thinning of it for `D` and the
@@ -391,7 +392,7 @@ bare, a fact; `+` mine, vetoable; `?+` a reading, with what closes it.
   pins (`Tea/RunExamples.lean`). It has no place yet.
 - LEAN_OWES+ <- BUILD REACH: still owed, with places, the kernel's stage 2:
   `InPlace` and `Par`; PAR_TERM, PAR_CONGR and VIEW_MAP moved in from scratch;
-  PAR_RUN and THINNING in places, proved; that THINNING's two wordings agree.
+  PAR_RUN, and THINNING and NOOP in places, proved.
 
 [accounts]: formalization.kb/CLAUDE.md
 [notes]: mealy-kernel/docs/

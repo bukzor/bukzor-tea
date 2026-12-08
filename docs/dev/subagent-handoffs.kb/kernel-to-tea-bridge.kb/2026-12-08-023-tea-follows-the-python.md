@@ -84,8 +84,8 @@ Scratch for each is `/trash/bridge-023-review/`.
    examples' `Each` and `Sampled` it takes ten lines (`Probe.lean`,
    `noop_examples`). Of the library's own, with `InPlace` at stage 2, it would
    close the account's "by hand" on NOOP.
-4. Two stubs in `Mealy/Opt.lean` are `sorry` (`toAiger`, `toAlloy`), so "no
-   `sorry`" holds of the proofs and not of the build. Remove them or say so.
+4. None. The coordinator read two stubs in `Mealy/Opt.lean` as `sorry` in the
+   build; they are text inside a comment (lines 165 to 169), as you answered.
 
 **Checks:** at the end of each stage, `lake build` and `lake test` pass with no
 `sorry`, and the note lists `#print axioms` for each theorem the account cites.
