@@ -56,6 +56,13 @@ Released by the coordinator on 2026-12-08: the Python landed the row at
       PAR_RUN, stated in `Tea/RowRun.lean` as the Python's test states it
 - [ ] [a row's run agrees with the Python's](subagents.kb/2026-12-08-024-a-rows-run-agrees-with-the-python.md)
 
+What the account then listed as owed past these (LEAN_OWES, at `ef6a265`):
+
+- [ ] [flattening](subagents.kb/2026-12-08-025-a-row-is-the-pair-of-two-rows.md):
+      a row is the pair of two rows
+- [x] NOOP and THINNING at depth: `run_placing_within`, from `run_placing` twice
+- [ ] [VIEW_MAP of a row](subagents.kb/2026-12-08-026-a-click-in-a-rows-view.md)
+
 ## Stage 3: the traces
 
 The programs in Lean, the wire, and replay of every file under

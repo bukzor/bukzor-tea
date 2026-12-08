@@ -75,6 +75,15 @@ theorem placing_noop (i : Nat) (machine : Mealy.Machine E (List M)) (inside : E 
   · rw [placing_step_here i machine h s, noop s.2 e' hin]
     rfl
 
+/-- **At depth.** Down a list of events, a subscription in a place within a
+    place gives, joined, what its machine gives down the events that reach it
+    through both: those at the outer index or in no place, and of those, as
+    they are given there, those at the inner index or in no place. -/
+theorem run_placing_within (i j : Nat) (machine : Mealy.Machine E (List M)) (es : List E) :
+    ((placing j (placing i machine)).run es).flatten =
+      (machine.run ((es.filterMap (Places.un j)).filterMap (Places.un i))).flatten := by
+  rw [run_placing, run_placing]
+
 /-- **Thinning, in a place.** If the events at index `i` and in no place of a
     stream are a thinning of those of another, `Sampled(D, at=X)` in its place
     gives the same samples at the one as at the other. -/
