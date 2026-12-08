@@ -11,6 +11,7 @@ source names nothing.
 
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence, Set
 from dataclasses import Field, dataclass, fields, is_dataclass
+from functools import cache
 from math import isnan
 from typing import (
     ClassVar,
@@ -106,8 +107,8 @@ def refuse_unless_class_of_events(form: type[object] | str) -> None:
 
 def is_value(value: object) -> bool:
     """Whether `value` is a value, as far as hashing and its `==` can tell. A
-    value is immutable all through, compared by `==`, and hashable: so a run
-    counts it once, and a record of it stays true. An event is one, and so are
+    value is immutable all through, compared by its key (`key`), and hashable:
+    so a run counts it once, and a record of it stays true. An event is one, and so are
     a subscription and what it gives. Hashing refuses a list, a dict, a set or
     a dataclass not frozen, at any depth, and walks the whole value to do so;
     an object compared by identity is refused at the top only.
@@ -130,18 +131,30 @@ def key(value: object) -> Hashable:
     `1.0` are three values at any depth, as in a binding of another language,
     and a class is equal to itself alone.
     """
-    if is_sequence(value):
+    if type(value) in WHOLE:
+        return (type(value), value)
+    elif is_dataclass(value) and not isinstance(value, type):
+        return (type(value), *(key(get_field(value, f)) for f in names(type(value))))
+    elif is_sequence(value):
         return (tuple, *map(key, value))
     elif is_set(value):
         return (frozenset, frozenset(map(key, value)))
     elif is_dict(value):
         return (dict, frozenset((key(k), key(v)) for k, v in value.items()))
-    elif is_dataclass(value) and not isinstance(value, type):
-        return (type(value), *(key(get_field(value, f.name)) for f in fields(value)))
     elif isinstance(value, float) and isnan(value):
         return (float,)
     else:
         return (type(value), value)
+
+
+WHOLE = frozenset((type(None), bool, int, str, type))
+"""The classes whose instances have no parts: the commonest, tested first."""
+
+
+@cache
+def names(dataclass: type[Event]) -> tuple[str, ...]:
+    """The names of a dataclass's fields, in order."""
+    return tuple(f.name for f in fields(dataclass))
 
 
 def is_sequence(value: object) -> TypeIs[Sequence[object]]:

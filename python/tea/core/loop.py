@@ -38,8 +38,8 @@ def refuse_unless_values(subscriptions: Iterable[Subscription[object]]) -> None:
     """Assert that each of `subscriptions` is a value (`is_value`)."""
     for subscription in subscriptions:
         assert is_value(subscription), (
-            f"{subscription!r} is no value: a subscription is compared by "
-            "`==` and hashed, as a frozen dataclass is"
+            f"{subscription!r} is no value: a subscription is keyed by its "
+            "fields, as a frozen dataclass is"
         )
 
 

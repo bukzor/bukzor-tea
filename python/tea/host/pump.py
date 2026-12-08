@@ -81,8 +81,8 @@ class Pump[State, Message, View, Caused = Never]:
         """
         for event in events:
             assert is_value(event), (
-                f"{event!r} is no value: an event is counted once by `==` and "
-                "hashing, and recorded, so it holds only values, as a frozen "
+                f"{event!r} is no value: an event is counted once by its key, "
+                "and recorded, so it holds only values, as a frozen "
                 "dataclass of frozen dataclasses does"
             )
         self.queue.extend(events)

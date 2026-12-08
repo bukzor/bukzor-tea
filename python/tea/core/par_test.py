@@ -25,7 +25,7 @@ from .fixtures import (
     time,
 )
 from .loop import Output
-from .machine import Each, Machine, Placed, Source, Subscription
+from .machine import Each, Machine, Placed, Source, Subscription, key
 from .par import InPlace, MachinePair, MachineParallel
 from .run import begin
 from .sampling import Sample, Sampled
@@ -86,22 +86,15 @@ class DescribeInPlace:
         assert gives(placed, at_sources) == gives(placed, events)
 
 
-def listed[Message, View, Caused](
-    output: Output[Message, View, Caused],
-) -> Output[Message, View, Caused]:
-    """`output`, its sequences as lists: so outputs equal as sequences are `==`."""
-    return Output(list(output.caused), list(output.subscriptions), output.view)
-
-
 def row_run(parts: Sequence[Part], events: Iterable[object]) -> list[list[RowOutput]]:
     """The first state's output, then each event's outputs, of the run of
     `MachineParallel(*parts)`.
     """
     run, output = begin(MachineParallel(*parts))
-    outputs = [[listed(output)]]
+    outputs = [[output]]
     for event in events:
         run, more = run.step(event)
-        outputs.append([listed(o) for o in more])
+        outputs.append(list(more))
     return outputs
 
 
@@ -201,7 +194,8 @@ class DescribeRunOfARow:
         for _ in range(300):
             events = [an_event(rng) for _ in range(rng.randrange(9))]
 
-            assert row_run(parts, events) == side_by_side(parts, events), events
+            ran, beside = row_run(parts, events), side_by_side(parts, events)
+            assert key(ran) == key(beside), (events, ran, beside)
 
 
 class DescribeWhatTheRunOfARowAsserts:
