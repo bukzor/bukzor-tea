@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -52,8 +52,43 @@ you). `lake build` passes. Report `#print axioms Tea.Run_row`.
 
 ## Steps
 
+- [x] Try to break `Run_row` by `#eval` (`/trash/023k/Break.lean`)
+- [x] Prove `Run_row` (`Tea/RowRunLaws.lean`)
+- [x] Import in `Tea.lean`; `lake build`; `#print axioms`
+
 ## Decisions
+
+- `Run_row` moved, its statement unchanged, from `Tea/RowRun.lean` to the end of
+  `Tea/RowRunLaws.lean`: the lemmas need `RowRun`'s definitions, so they cannot
+  sit in a file `RowRun.lean` imports. A comment in `RowRun.lean` points there.
+  The name is still `Tea.Run_row`.
+- The helpers are in the namespace `Tea.RowRun`, so they cannot collide with
+  names other units add to `Tea` (`Tea/RowLaws.lean` landed `Tea.upd_same` and
+  `Tea.upd_ne` meanwhile, which say what `RowRun.upd_self` and
+  `RowRun.upd_other` say).
+- The scratch rows give each part one signature (causes and views as their
+  `repr`), so outputs compare by `decide`. Placed events are one deep, as the
+  brief asks.
 
 ## Open Questions
 
+None blocking. `claims.md` and `docs/tea.md` do not yet name PAR_RUN; neither is
+in this unit's scope.
+
 ## Final report
+
+- Step 1, `/trash/023k/Break.lean` (Lean 4.36.0): three rows (firstDoubled and
+  timesPokesOnceTicked; untilPoked and twice; witness, firstDoubled and
+  timeAtTickFromAReading) on 12 event lists each: no place, each index, past the
+  row, many in one list. All 36 agree on causes, subscriptions and views. With
+  the parts swapped on the right (`/trash/023k/Mutant.lean`), 9 of the 12 lists
+  differ, so the comparison sees what it compares.
+- Step 2: `Run_row` proved in `Tea/RowRunLaws.lean`, by `Related` and
+  `Mealy.Machine.Bisim.sound`, along the brief's shape. The row's offers at an
+  event are each part's offers at its index, in order (`offers_row`); the row's
+  turns over part `i`'s offers are part `i`'s run's (`foldl_turn_row`); a part's
+  share keeps the invariant `Inv` (`share_inv`, `fold_inv`). No definition in
+  `Tea/RowRun.lean` or `Tea/Run.lean` was changed.
+- `lake build` passes (70 jobs) and `lake test`'s laws all agree, Lean 4.36.0,
+  2026-12-08. `#print axioms Tea.Run_row` (`/trash/023k/Axioms.lean`):
+  `[propext, Classical.choice, Quot.sound]`; no `sorryAx`.
