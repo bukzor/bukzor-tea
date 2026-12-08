@@ -264,7 +264,8 @@ claim was checked by, and when, is in its `certified` note.
       the Python, the spec and the account have for it (an event, a message, a
       cause, a source, a subscription, a reading, a view), and plainly where
       they have none. The two words stay in the owner's quotes, in the struck
-      claims, and in another system's own term.
+      claims, and in two terms of other systems: Kubernetes's "level-triggered"
+      and Python's "module-level".
     - SAMPLING_DECLARED! <- LEVEL_DROPPED: the time on every event is rejected
       "as a special casing workaround". Wanted is "a generic solution for this
       and other, similar prroblems": "a declarative edge configuration",
