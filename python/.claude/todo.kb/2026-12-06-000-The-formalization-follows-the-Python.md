@@ -357,7 +357,7 @@ writer except where said. A formalizer reads it with this list.
       `spec/README.md` is done). Nothing changed in behaviour or traces.
 - [ ] Since unit 065: `Run.step` keeps a subscription's machine only if the
       subscription was held before the event and after each of its calls
-      (the account's GATE, taken); every other one held starts again. So one
+      (the account's GATE, taken, and since dropped from it as landed); every other one held starts again. So one
       dropped and taken up again within one event starts again, as across
       two already did: U_REHELD is closed (the account has since dropped the label), and "held" is one notion. Spec
       rule 5 says so. A second trace,

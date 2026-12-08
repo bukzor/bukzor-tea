@@ -52,7 +52,7 @@ worth a unit.
       into packages, each a layer, with a check that fails on an import
       against the layering. Before the commit the ports start from.
 - [x] [065](rationalize.kb/2026-12-08-065-held-is-one-notion.md): "held" is
-      one notion (the account's GATE), with the tests it and ERASE lacked.
+      one notion (the account's GATE, as it then read), with the tests it and ERASE lacked.
 - [x] [064](rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md):
       a probe: one equality, and a source as a value of the library's own.
 - [x] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
@@ -630,7 +630,7 @@ items 'waiting for you'").
 28. A subscription's machine is kept only while it is held at every call of
     the event (065): "held" is one notion, and one dropped and taken up
     within an event starts again. [!DRAFT] 2026-12-08. The reconciled
-    account's GATE, at its price of two lines of `run.py`; no existing
+    account's GATE (since dropped, as landed), at its price of two lines of `run.py`; no existing
     trace changed, and `spec/held-again/` gained the one that tells the old
     run from the new.
 29. Dense sources are stated in two layers (063): a source is the stream of
@@ -697,7 +697,7 @@ unit that builds before anything lands.
 | ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD (since dropped from the account, as settled), KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
 | PLACES | Kept as it is, weighed with the row: "Vetoable, not waiting", item 23. | none |
 | EQUALITIES, U_EQUAL, CLASS_ON_WIRE, U_ABOVE, TWO_CLASSES, WRITABLE | Probe: one equality, that of the wire; a source as a value of the library's own, with a name. The lean is to take the first and weigh the others. | probe 064 |
-| GATE, U_REHELD (since dropped from the account, as settled) | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065 |
+| GATE, U_REHELD (both since dropped from the account, as settled) | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065 |
 | FIRST_OUTPUT | Accepted as the account reads it: `begin` is the output at nothing. No change. | none |
 | FAILURE, U_FAILED | Declined: the three kinds of error are the owner's ruling of 2026-12-07 ("The owner's rulings"). Past failing for good stays each binding's own, and the spec says so. | with 063 |
 | A drain need not end | A sentence of the spec. | with 063 |

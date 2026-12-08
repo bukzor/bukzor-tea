@@ -311,8 +311,8 @@ of its own, not its help's. Such a parent must hold what its parts hold, and
 hand each what that gives; nothing checks one written by hand. A `Parent`
 keeps all three by construction: what it holds of its own is fixed, and `f`
 and `g` are given nothing of the row's state, so the law reaches through it
-(found by the kernel session, of an `h` that was given the state; the proof
-is the formalization's to hold). Either must also show each part's view in that part's
+(found by the kernel session, of an `h` that was given the state, and proved
+by it: `Tea.parent_congr`, in the kernel's build, [`Tea/Parent.lean`][parent-lean]). Either must also show each part's view in that part's
 place, or hand the part what follows that view itself. The checker refuses a view of its own
 that forgets a place (`it_is_refused_by_the_checker_forgetting_a_place` in
 [`python/counter_test.py`][counter-test]), but not one that drops it by
@@ -868,6 +868,7 @@ The Python tests these, and proves none:
 [counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md
 [row-check]: ../docs/dev/mealy-kernel/Tea/RowLaws.lean
+[parent-lean]: ../docs/dev/mealy-kernel/Tea/Parent.lean
 [run-laws]: ../docs/dev/mealy-kernel/Tea/RunLaws.lean
 [tea-run]: ../docs/dev/mealy-kernel/docs/tea-run.md
 [tea-thinning]: ../docs/dev/mealy-kernel/docs/tea-thinning.md
