@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - typescript/.claude/port.kb/2026-12-08-007-the-page.md
 required-reading:
@@ -67,8 +67,43 @@ page does is one the code or the check bears out; name the file.
 
 ## Steps
 
+- [x] `page/README.md` rewritten for the owner (`f784e04`).
+- [x] `typescript/README.md` brought up to stages 2 and 3 (`4f9158e`).
+- [x] Checks rerun.
+
 ## Decisions
+
+- **Their `keys.ts` as a table**, one row per part of their file, then
+  `main.ts`'s listener in prose: "line for line" without pasting both files.
+- **Their walk is Space while paused**: it shows both `Hold` (frames start)
+  and a view unchanged (nothing drawn) before the first frame's `Show`.
+- **"Bringing it in" was tried, not guessed**: `src/tea/` without tests,
+  `canvas.ts`, `page/main.ts` and `draw.ts` type-check under their
+  `tsconfig.base.json` plus `allowImportingTsExtensions`, and fail without it
+  (`/trash/bridge-024/008/try/`). The README states that, and only that.
+- **Milestone 0.4's `THIRD_USE` and their 0.3-first ruling are named** in
+  the steps: this design is the abstraction 0.4 declines, so the owner should
+  hear it from the page, not find it.
+- **Repeat is claimed from the code** (`keyDowns` reads no `repeat`); no test
+  bears it out. Chord is borne out by `browsing.test.ts`, and the README says
+  that is where.
+- Not answered, only pointed at: unruled 01 (repeat, chords) and 02
+  (fractions), as briefed.
 
 ## Open Questions
 
+- None for the Python or the spec.
+
 ## Final report
+
+`pnpm check` clean; `pnpm test` 63 pass; `pnpm page:check` 2 pass.
+
+Deviations: none from the file list. `typescript/README.md`'s "Not here" no
+longer says "no way to write a trace": the host now exists, and "never
+written here" under Checks already says it.
+
+Where: `typescript/page/README.md` (`f784e04`), `typescript/README.md`
+(`4f9158e`).
+
+To simplify: `draw.ts`'s own adapter setup is what step 3 of the page's
+README replaces; once the page lives in `my-own-shadertoy`, it goes.
