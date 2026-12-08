@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -55,8 +55,53 @@ below.
 
 ## Steps
 
+- [x] Run the Python's own test: `tea/run_test.py`, 11 passed (python commit
+      `fb14f39` last touched `run.py` and `run_test.py`).
+- [x] Concrete types: events `Ev`, classes `Cls`, messages `Msg`, subscriptions
+      `Subscr`, with a `Subscription` instance built from `eachOf` and
+      `sampled`.
+- [x] `monitor`, `stateAfter` and `given_at`, as the test's `Monitor` and
+      `given_at`; the eight programs of the test's cases.
+- [x] One `example` per case that pins `Run.step` or `begin`, checked by
+      `decide`.
+- [x] `lake build Tea.RunExamples` passes; `#print axioms` and a red check on
+      two mutated expectations.
+
 ## Decisions
+
+- Messages are watched by a `monitor` machine, not read from a view, because
+  `FirstDoubled` drops a message its view does not show; every program is
+  watched the same way.
+- `Msg` and `Subscr` are this file's own types, not `Tea.Sample`, since `Sample`
+  has no `DecidableEq`; a `Msg.sample` is a `Sample` of the time at an event.
+- A tock is a tick: `Cls.holds .tick (.tock _) = true`, as `isinstance`.
+- The two `it_refuses_a_*` tests pin assertions on values that are no value
+  (identity-compared, unhashable, list-valued). Every Lean type has equality
+  here, so they have no counterpart, and no example stands for them.
+- Not added to `Tea.lean`, as briefed.
 
 ## Open Questions
 
+None: `Run` gives what the Python gives in every case checked.
+
 ## Final report
+
+- Python: `/python/.venv/bin/pytest tea/run_test.py`, run from `/python/`, 11
+  passed.
+- `Tea/RunExamples.lean` (new): 10 examples by `decide` -- 2 for `begin` (the
+  run's first subscriptions, and the first output's), 8 for the cases: ticks and
+  pokes together; a sample dropped at its turn; dropped though one taken up then
+  gives it; each subscription held twice; a sample held or dropped by the
+  message before; a sample taken at every event; no event of a class it no
+  longer holds; a sampled taken up at a reading having seen none. In every one
+  `Run` gives the Python's messages, in the Python's order.
+- Not covered: the two `it_refuses_a_*` tests (above).
+- `lake build Tea.RunExamples`: passes on Lean 4.36.0 (2026-12-08). A full
+  `lake build` stops at `Tea/RunTerm.lean`, another unit's file in progress.
+- `#print axioms` on the ten examples, named in a scratch file
+  (`/trash/runex/Named2.lean`): `propext` for nine (from `decide`), none for
+  one.
+- Two expectations changed in a scratch copy (`/trash/runex/Mut1.lean`,
+  `Mut2.lean`) make `decide` fail with "proved ... is false", so the examples
+  can fail.
+- `claims.md`: no claim touched.
