@@ -125,6 +125,42 @@ session's unit 067 lands), nor `python/.claude/rationalize.md`, nor its units
 after 067. The coordinator compares the two cuts. When the probe runs is the
 owner's and this session's to decide.
 
+Progress at 2026-12-08, `34368fa` (this session, for the coordinator):
+
+- **Where the policy is.** `/layering/policy-claims.md` is the policy, each
+  line marked the owner's, the agent's, open or derived; it governs over the
+  older prose, `/layering/policy.md`, which `python-rationalize` cut from.
+  `/layering/python-claims.md` is its lowering into Python.
+- **The spec has moved since the blind pair was set up.** Ruled or stated
+  since: a layer performs no effect and emits requests that the layer above
+  interprets (REQUESTS); layers are named `bkz.strict.X`, their effects in
+  `bkz.world.X`, and nothing strict names the world side (NAMESPACE,
+  STRICT_ONLY); the platform's own library is layered too (PLATFORM); a layer
+  is the host's unit that declares dependencies, in Python a distribution
+  (DECLARED_ONCE, DIST, the agent's). So the two cuts would be made from
+  different specs unless this session cuts from the prose as it stood. This
+  session's cut is not made; when, and from which spec, waits on the owner
+  (BLIND_CUT).
+- **A check for `python/README.md`'s line, ready to use.** One pyright run
+  with an execution environment per layer, listing only the layers it
+  declares, reports an undeclared import with no new tool:
+  `/layering/python-strict.d/configure.py`, findings in
+  `/layering/python-strict.md`.
+- **A project the sprint found and does not build.** A strict standard
+  library (`bkz.strict.stdlib.*`), a runtime package and a typing package,
+  shown possible by probes. This session recommended parking it outside the
+  sprint; unruled, and unowned.
+- **For the scorer.** The policy puts no pressure on a layer's size or a
+  graph's density and leaves that to the scorer (SIZE, the agent's). A
+  layering is declared in each layer's dependency list, not in a file of its
+  own.
+- **For the Lean.** No lowering into Lean is started. Open and per host: how
+  the two namespaces are spelled, and whether a world namespace pays where an
+  effect already shows in the type (SPELLING, WORLD_WHERE_TYPED).
+- **Not advanced.** How much an edge hides and whether edges may skip a layer
+  (both wait on a lowering with a change event); how a cut is found from the
+  scorer's evidence.
+
 Meanwhile here, this session's recommendations, unruled: the pump's cut along
 purity can go ahead, since any layering keeps that boundary; the ruling on
 `Par` waits, since where its rule lives is a question of layers.
