@@ -83,7 +83,8 @@ The modules, in this order:
   of a program stepped by hand; the host's, a test's world, the arena that
   holds, shows and reads its clock, and a program, or its run, played on a host
   through a script. `tea/core/fixtures.py`: the events and machines several
-  tests share, one of which, `HeldAgain`, has a trace in the spec;
+  tests share, two of which, `HeldAgain` and `HeldAgainWithinAnEvent`, have
+  a trace in the spec;
   `tea/host/fixtures.py`: the doubler, a host module they share;
   `tea/host/test_host_refused.py`: what the checker refuses of a host,
   which `hosting_test.py` has it check

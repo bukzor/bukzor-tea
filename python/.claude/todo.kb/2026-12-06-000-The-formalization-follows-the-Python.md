@@ -355,6 +355,20 @@ writer except where said. A formalizer reads it with this list.
       `python/tea/<module>.py`, now `python/tea/<layer>/<module>.py`, and
       `host.py` is `host/hosting.py` (`python/README.md` lists them;
       `spec/README.md` is done). Nothing changed in behaviour or traces.
+- [ ] Since unit 065: `Run.step` keeps a subscription's machine only if the
+      subscription was held before the event and after each of its calls
+      (the account's GATE, taken); every other one held starts again. So one
+      dropped and taken up again within one event starts again, as across
+      two already did: U_REHELD is closed, and "held" is one notion. Spec
+      rule 5 says so. A second trace,
+      `held-again/traces/held-again-within-an-event` (17 lines), of the new
+      fixture `HeldAgainWithinAnEvent`
+      through `HeldAgain`'s script, catches a run that keeps the machine; no
+      other trace changed. ERASE now has a test,
+      `monitor_test.py::it_gives_what_its_machine_gives_monitored_or_not`.
+      Owed: the Lean's `Run` step and the account's RUN item 4 (a machine of
+      `K` kept only for `u` held at every turn); the TypeScript's run, and
+      `HeldAgainWithinAnEvent`, to be checked by the new trace.
 
 ## Ideas
 

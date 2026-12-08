@@ -6,8 +6,9 @@ formalization or another binding starts here and checks against the Python. Two
 programs are carried the whole way: [the asker][ask], which causes events that
 have results, and [the pausable canvas][canvas], which reads the time.
 Elm's counter and HTTP example, side by side, have one trace: `counter-and-book/traces/`.
-A fixture of the tests that samples a source it drops and takes up again,
-`HeldAgain`, has one: `held-again/traces/`.
+Two fixtures of the tests that sample a source they drop and take up again,
+`HeldAgain` across two events and `HeldAgainWithinAnEvent` within one, have one
+each: `held-again/traces/`.
 
 ## Events and sources
 
@@ -342,9 +343,10 @@ one thread: that guard is not a lock.
    [`tea/host/pump_test.py`][pump-test].
 4. Then it performs what that call caused, in order, each once. A result is
    appended (rule 1), so it is given after every event already queued.
-5. Once the event's messages are given, each subscription the program no longer
-   holds is dropped with its machine, and each it newly holds starts its machine
-   at its first state.
+5. Once the event's messages are given, the machine of each subscription the
+   program held before the event and after each of its calls is kept; each
+   other the program holds starts its machine at its first state. So one
+   dropped and taken up again starts again, within one event as across two.
 
 Rules 2 and 5 are the run's, tested with no host in
 [`tea/core/run_test.py`][run-test]; what rule 3 causes is `Changes`', tested with no
@@ -587,8 +589,9 @@ A binding is checked by these traces when it implements the run (`Run`,
 record the run does not reproduce, the first at the event where it goes wrong
 ([`python/run_trace_test.py`][run-trace-test]: a run that gives an event's
 messages out of order; one that does not start again the machine of a
-subscription taken up again, which only the trace of `HeldAgain`, in
-[`tea/core/fixtures.py`][fixtures], shows; and one whose output drops a `Hold`). A
+subscription taken up again, which only the traces of `HeldAgain` and
+`HeldAgainWithinAnEvent`, in [`tea/core/fixtures.py`][fixtures], show; and one
+whose output drops a `Hold`). A
 binding's host and pump are not yet checked against anything: no trace records
 what a pump performs, or in what order.
 
@@ -645,8 +648,10 @@ The Python tests these, and proves none:
    [`tea-thinning.md`][tea-thinning]).
 2. A monitor changes nothing: for every function and arguments,
    `Monitor(name, machine)` gives what `machine` gives, monitored or not, of a
-   sink that returns; and its records hold no state. `Monitor` is written so,
-   and no test states it.
+   sink that returns; and its records hold no state. `Monitor` is written so.
+   Tested of the run of one program, which causes and changes what it holds,
+   by `it_gives_what_its_machine_gives_monitored_or_not` in
+   [`tea/record/monitor_test.py`][monitor-test].
 3. A trace replays: the records a monitor makes of a machine, run by a caller
    that calls each function on the latest state, replayed against that machine,
    give no divergence, and the same once written and read back. So do they
@@ -734,6 +739,7 @@ The Python tests these, and proves none:
 [changes]: ../python/tea/core/changes.py
 [changes-test]: ../python/tea/core/changes_test.py
 [monitor]: ../python/tea/record/monitor.py
+[monitor-test]: ../python/tea/record/monitor_test.py
 [trace]: ../python/tea/record/trace.py
 [trace-test]: ../python/tea/record/trace_test.py
 [testing]: ../python/tea/host/testing.py
