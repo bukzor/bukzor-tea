@@ -127,23 +127,27 @@ so a claim that goes stale here misleads its readers there.
   event of none of its sources (`Run_step_unheld`); and `Sampled` gives the same
   at a thinning of a stream (`sampled_thins`); the spec's thinning, which leaves
   out only readings and keeps the latest before each event of the class, is one
-  (`thins_of_keepsLatest`, `sampled_keepsLatest`). After an event a run keeps
-  the machine of a subscription held before it and at each of its calls, and
-  starts any other then held at its first state (`Run`, rule 5). `Run` gives
-  each output `/python/tea/core/run.py` gives, whole, on the nine programs its
-  test pins (`Tea/RunExamples.lean`, by `decide`; the Python as exported at
-  `7876410`), and `changes` and `effects` give what `/python/tea/changes.py` and
-  the pump give on eleven cases (`Tea/ChangesExamples.lean`). `Run` of a row
-  gives each output `/python/tea/core/par.py` gives, whole, on thirteen cases of
-  six rows of two and of three parts, nested ones among them, at events in no
-  place, at each index, at two places deep and past the row's end
-  (`Tea/RowExamples.lean`, by `decide`; the Python as exported at `7876410`).
-  The run's law at an event nobody holds has no `noop` hypothesis left for
-  `Each` and `Sampled`, given that an event of a class is of that source
-  (`builtin_noop`, `Run_step_unheld_builtin`). Whether an event is of a source,
-  and its place, are the events' to say (`Sources`, `Places`). A subscription in
-  its place (`placing`) gives nothing and keeps its state at an event at another
-  index, gives what its machine gives at the events at its place and in no place
+  (`thins_of_keepsLatest`, `sampled_keepsLatest`). At the stream a host that
+  reads `D` gives, `Sampled(D, at=X)` and a machine that does nothing at an
+  event of `D` give the same as at the stream of every event, and `Each(D)` does
+  not (`sampled_fastLayer`, `fastLayer_of_noop`, `eachOf_fastLayer_differs`,
+  `Tea/FastLayer.lean`). After an event a run keeps the machine of a
+  subscription held before it and at each of its calls, and starts any other
+  then held at its first state (`Run`, rule 5). `Run` gives each output
+  `/python/tea/core/run.py` gives, whole, on the nine programs its test pins
+  (`Tea/RunExamples.lean`, by `decide`; the Python as exported at `7876410`),
+  and `changes` and `effects` give what `/python/tea/changes.py` and the pump
+  give on eleven cases (`Tea/ChangesExamples.lean`). `Run` of a row gives each
+  output `/python/tea/core/par.py` gives, whole, on thirteen cases of six rows
+  of two and of three parts, nested ones among them, at events in no place, at
+  each index, at two places deep and past the row's end (`Tea/RowExamples.lean`,
+  by `decide`; the Python as exported at `7876410`). The run's law at an event
+  nobody holds has no `noop` hypothesis left for `Each` and `Sampled`, given
+  that an event of a class is of that source (`builtin_noop`,
+  `Run_step_unheld_builtin`). Whether an event is of a source, and its place,
+  are the events' to say (`Sources`, `Places`). A subscription in its place
+  (`placing`) gives nothing and keeps its state at an event at another index,
+  gives what its machine gives at the events at its place and in no place
   (`run_placing`), is a congruence (`placing_congr`), does nothing where its
   machine does nothing (`placing_noop`), and in a place `Sampled` gives the same
   at a thinning (`placing_sampled_thins`) (`Tea/PlacingLaws.lean`). In a row a

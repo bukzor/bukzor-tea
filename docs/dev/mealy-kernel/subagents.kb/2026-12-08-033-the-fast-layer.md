@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -46,8 +46,49 @@ the two statements, `Tea.lean`, `/trash/033k/`; this file's sections below.
 
 ## Steps
 
+- [x] 1. Try to break both: `/trash/033k/Break.lean`, 15 streams over `Nat`
+      (`D e := e < 3`, `X e := e % 2 == 0`; 0 and 2 of both), `#eval` and
+      `decide`. Both hold on all 15.
+- [x] 2. Prove both, generalized over `readFrom`'s `latest` and the state.
+- [x] 3. `eachOf_fastLayer_differs`, by `decide` on `D := id`,
+      `xs := [true, false, false]`.
+- [x] 4. Where a machine may be started: see Final report.
+- [x] `import Tea.FastLayer` in `Tea.lean`; `lake build`, `lake test`.
+
 ## Decisions
+
+- `Tea/FastLayer.lean` imports `Tea.Thinning` in place of `Tea.Subscription`,
+  for `sampled_step_reading`, rather than restating it. `Tea.Thinning` imports
+  `Tea.Subscription`, so nothing else changes.
+- Both generalized lemmas carry the hypothesis that `latest` is an event of `D`
+  or nothing: `readFrom` repeats `latest` before an event not of `D`, and the
+  proofs need that repeat to be a reading.
 
 ## Open Questions
 
+- The spec's law 7 says the machine may be "started at its first state just
+  after the same event of both streams". For `Sampled` that is false:
+  `xs = [1, 4, 4]` gives `ys = [1, 4, 1, 4]`; just after the first `4`, from
+  `none`, `[4]` gives no sample and `[1, 4]` gives `(1, 4)`
+  (`/trash/033k/Break.lean`, by `decide`). It holds at the heads, and for a
+  machine that does nothing at `D`. A wording that holds: `sampled_readFrom`.
+
 ## Final report
+
+- Proved, no `sorry`, in `Tea/FastLayer.lean`: `sampled_fastLayer`,
+  `fastLayer_of_noop`, `eachOf_fastLayer_differs`; with `sampled_readFrom`,
+  `runFrom_readFrom_of_noop`, `readFrom_filter`, `sampled_step_other_state`.
+  Statements and definitions unchanged.
+- `lake build` passes, no warnings from the file; `lake test` exits 0 (every law
+  agrees, every trace replays). Lean 4.36.0, 2026-12-08.
+- `#print axioms` (`/trash/033k/Axioms.lean`): `sampled_fastLayer`,
+  `fastLayer_of_noop`, `sampled_readFrom`, `runFrom_readFrom_of_noop`:
+  `[propext]`; `eachOf_fastLayer_differs`: none.
+- Step 4: `runFrom_readFrom_of_noop` says the spec's sentence for a machine that
+  does nothing at `D`: from the same state (its first among them) just after the
+  same event of both streams. For `Sampled` the sentence is false (Open
+  Questions); `sampled_readFrom` says what holds: the machine in the stream of
+  every event is started at `latest`, what the host last read, and in the host's
+  stream at any state if the host has read something, at `none` if not. The
+  spec's "at its first state" holds only at the heads.
+- `../claims.md`, TEA_PROGRAM: law 7's three theorems added.
