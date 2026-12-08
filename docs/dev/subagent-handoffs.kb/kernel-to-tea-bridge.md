@@ -166,6 +166,10 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       claims from IO to PROOFS restated in the spec's and the account's
       words, none struck and no `!` changed in sense. The two words stay in
       the owner's quotes, struck claims, and two terms of other systems.
+- [ ] [The account follows the Python's equality][w9e]: the Python's unit
+      070 (`8329ddb`), on the owner's ruling on fractions, makes the run's
+      equality tell `True` from `1` and admit a float. The ports follow it by
+      their own sessions.
 
 What is owed, in order, is `/.claude/todo.md`.
 
@@ -230,3 +234,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9l]: kernel-to-tea-bridge.kb/2026-12-08-025-the-ledger-follows-the-python.md
 [w9u]: kernel-to-tea-bridge.kb/2026-12-08-026-the-owner-rules-what-waits.md
 [w9d]: kernel-to-tea-bridge.kb/2026-12-08-027-the-ledger-drops-level-and-edge.md
+[w9e]: kernel-to-tea-bridge.kb/2026-12-08-028-the-account-follows-the-pythons-equality.md

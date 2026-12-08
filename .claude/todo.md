@@ -65,10 +65,13 @@ list says what is owed; the detail is at each site it points to.
           ledger's FLOAT_IN_TRACE)?
 - [x] The ledger drops "level" and "edge": the bridge plan's unit 027
       (`6865647`, reviewed).
-- [ ] The Python's equality, now that a float may be carried and `True`
-      still equals `1`: `python-rationalize`'s to choose (the account's
-      EQUALITIES), and to land the ruling in the spec's `[!TODO]`.
-- [ ] Close the bridge plan, once its units 026 and 027 are done: all three
+- [x] The Python's equality tells `True` from `1` from `1.0` and admits a
+      float: its unit 070, at `8329ddb` (verified in a clean export: 153
+      passed; no trace or wire change). The spec says so.
+- [ ] The formalization follows it: the account, by the bridge plan's unit
+      028; the TypeScript and the Lean by their sessions, each pointed at
+      the unit's record.
+- [ ] Close the bridge plan, once its units 026 and 028 are done: all three
       success criteria are met.
 
 - [x] A blind pair on the package cut of `python/tea`: ended by the owner
