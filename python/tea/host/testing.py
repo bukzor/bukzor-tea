@@ -1,19 +1,19 @@
-"""What a test is written with: a test's world, the arena its host runs in; a
-program, or its run, played on the host through a script, and what the program
-is given there; what monitors record of a program stepped by hand; and what a
-subscription's mealy machine gives.
+"""What a test of a host is written with: a test's world, the arena its host runs
+in; and a program, or its run, played on the host through a script, and what the
+program is given there.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from ..core.changes import Hold, Show
 from ..core.clock import Instant, Time
-from ..core.fixtures import DOUBLER, Double
-from ..core.loop import Output, step
-from ..core.machine import Event, Give, Machine, Mealy, Source, Subscription
+from ..core.fixtures import Double
+from ..core.loop import Output
+from ..core.machine import Event, Give, Machine, Source
 from ..core.run import Run, Running
 from ..record.monitor import Monitor, Record, Updated, monitoring
+from .fixtures import DOUBLER
 from .hosting import NOBODY, Host, Performer, Performs, Read, SyncPerformer
 
 
@@ -94,33 +94,3 @@ def given[State, Message, View](
     with monitoring("given", into=records.append):
         _ = run(Monitor("given", program), script, DOUBLER)
     return [r.message for r in records if isinstance(r, Updated)]
-
-
-def records[State, Message, View, Caused](
-    program: Machine[State, Message, View, Caused],
-    messages: Iterable[Message],
-    *names: str,
-) -> list[Record]:
-    """What the monitors named `names` record while `program` begins, and is
-    given `messages`.
-    """
-    records: list[Record] = []
-    with monitoring(*names, into=records.append):
-        state = program.init()
-        for message in messages:
-            state, _ = step(program, state, message)
-    return records
-
-
-def gives[Message](
-    subscription: Subscription[Message], events: Iterable[object]
-) -> list[Message]:
-    """What the mealy machine of `subscription` gives at `events`, from its first
-    state.
-    """
-    machine: Mealy[Message] = subscription
-    given: list[Message] = []
-    for event in events:
-        machine, more = machine.step(event)
-        given += more
-    return given

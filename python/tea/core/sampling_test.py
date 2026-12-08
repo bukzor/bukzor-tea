@@ -3,12 +3,12 @@ from itertools import chain, combinations, product
 
 import pytest
 
-from ..host.testing import gives
 from .clock import Time
 from .fixtures import Poke, Position, Tick, Tock, time
 from .machine import Placed, Subscription
 from .par import InPlace
 from .sampling import Sample, Sampled
+from .testing import gives
 
 TICKS_AND_READINGS = (Tick(6), time(100), time(150), Tick(7), Poke(), Tick(8))
 

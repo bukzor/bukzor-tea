@@ -6,8 +6,9 @@ import canvas
 from tea import browser, tea
 from tea.core.run import Running
 from tea.host.hosting import NOBODY, Host
-from tea.host.testing import World, records, run
+from tea.host.testing import World, run
 from tea.record.monitor import Showed
+from tea.record.testing import records
 from tea.record.trace import Divergence, replay
 from traces import RUN_PAUSE_STEP, key
 

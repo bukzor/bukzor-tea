@@ -14,7 +14,6 @@ from dataclasses import dataclass
 
 from tea.core.changes import Hold
 from tea.core.fixtures import (
-    DOUBLER,
     Counter,
     Double,
     Doubled,
@@ -25,6 +24,7 @@ from tea.core.fixtures import (
 from tea.core.machine import Give
 from tea.core.par import MachinePair, MachineParallel
 from tea.core.run import Running
+from tea.host.fixtures import DOUBLER
 from tea.host.hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host.hosting_test import CausesAtTheStart, Seen
 from tea.host.testing import World, run

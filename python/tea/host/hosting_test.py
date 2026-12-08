@@ -11,14 +11,12 @@ import pytest
 from ..core.changes import Hold
 from ..core.clock import Instant, Time
 from ..core.fixtures import (
-    DOUBLER,
     Counter,
     Double,
     Doubled,
     Poke,
     Position,
     Tick,
-    doubles,
     time,
 )
 from ..core.machine import Each, Give, Machine, Next, Placed, Subscription
@@ -26,6 +24,7 @@ from ..core.par import MachinePair
 from ..core.run import Running
 from ..core.sampling import Sample, Sampled
 from ..core.started import Started
+from .fixtures import DOUBLER, doubles
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .testing import World, run
 

@@ -8,7 +8,6 @@ import pytest
 from ..core.changes import Hold, Show
 from ..core.clock import Time
 from ..core.fixtures import (
-    DOUBLER,
     Counter,
     Double,
     Doubled,
@@ -22,6 +21,7 @@ from ..core.run import Running
 from ..core.sampling import Sample, Sampled
 from ..core.started import Started
 from ..record.monitor import Monitor, Record, Updated, monitoring
+from .fixtures import DOUBLER
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .pump import Failed
 from .testing import World, given, run

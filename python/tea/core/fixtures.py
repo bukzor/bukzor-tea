@@ -1,12 +1,11 @@
-"""Events, machines and a host module that several tests share."""
+"""Events and machines that several tests share."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, override
 
-from ..host.hosting import Performer
 from .clock import Instant, Time
-from .machine import Each, Give, Machine, Next, Subscription
+from .machine import Each, Machine, Next, Subscription
 from .sampling import Sample, Sampled
 from .started import Started
 
@@ -181,14 +180,6 @@ class Doubled:
 
     n: int
     doubled: int
-
-
-def doubles(caused: Double, give: Give) -> None:
-    give(Doubled(caused.n, 2 * caused.n))
-
-
-DOUBLER = Performer(Double, doubles)
-"""The host module that doubles."""
 
 
 type Doubling = Literal["unstarted", "started"] | int
