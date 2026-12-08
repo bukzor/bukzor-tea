@@ -10,3 +10,5 @@ from .hosting import NOBODY as NOBODY
 from .hosting import Host as Host
 from .hosting import Performer as Performer
 from .hosting import Performs as Performs
+from .hosting import Read as Read
+from .hosting import SyncPerformer as SyncPerformer
