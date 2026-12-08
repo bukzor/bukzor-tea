@@ -345,8 +345,27 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         aspect?" The owner's, the same day, and tentative in their own
         words. Two things would close it: what the type checker can still
         say of a row's messages, probed by the Python's session; and the
-        law stated both ways in Lean, by the kernel session (the bridge
-        plan's unit 022).
+        law stated both ways, by the kernel session. The second is in: as
+        indexes, a reader meets one vocabulary of places and one rule for
+        any tree, and the pair needs no definition of its own; as `First`
+        and `Second`, two vocabularies and a law for trees of pairs only. A
+        renaming of places remains either way. The kernel session
+        recommends indexes (`/docs/dev/mealy-kernel/machine-parallel.md`).
+      - ROW_IS_TREE <- PAIR_AND_PARALLEL PAR_IS_KERNEL_PAR: a row of n + 1
+        parts, placed by index, is equivalent to the pair of its first part
+        and the row of the rest, behind a pure renaming of places before
+        and after (`row_succ`); a row of one part is that part renamed
+        (`row_one`); and a part of a row may be replaced by an equivalent
+        one (`row_congr`, from the pair's congruence by induction). A tree
+        that leans another way is not proved, and follows by hand from the
+        kernel's `par_assoc`. -- certified(cd docs/dev/mealy-kernel && lake
+        env lean machine-parallel.RowCheck.lean), by the kernel session and
+        rerun by the coordinator on 2026-12-08, outside the build.
+        - ROW_RUN_OWED? <- ROW_IS_TREE RUN_OF_PAR: that the run of a row is
+          its parts' runs side by side is owed, and needs a lemma nobody
+          has: a run commutes with a renaming of places. That what follows
+          a part's output is given in its place (VIEWS_PLACED) is no matter
+          of the tree, and its premise is owed of a row as of a pair.
     - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
       composition by position, as the Python probed it (`Par(a, b)`: messages
       and causes placed `First` or `Second`, states and views paired), is the

@@ -110,7 +110,9 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       `Par` becomes `MachinePair`, and a `MachineParallel` of N parts is
       planned. [Is a row of machines a tree of pairs][w9p], asked of the
       kernel session, while the Python's session probes what the type
-      checker can still say of a row. Nothing is ported until it lands.
+      checker can still say of a row. The kernel session has answered: yes,
+      behind a renaming of places, and indexes state it more simply
+      (ROW_IS_TREE). Nothing is ported until it lands.
 - [ ] Then, each from that account: the
       ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
       TypeScript binding and its page.
