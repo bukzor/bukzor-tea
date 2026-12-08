@@ -42,6 +42,10 @@ status: open
 >       ([!@bukzor] 2026-12-08: "i accept all recommendations tentatively,
 >       hereafter"): the plan `measure/.claude/typescript.md`. Item 6 then
 >       reads "basedpyright, pinned" for "the standard library only".
+> - [ ] A defect: a `match` arm is irrefutable only as an unguarded bare
+>       capture or wildcard, so `case 1 | _:` and `case x as y:` add a
+>       fall-through arm that cannot run. Pyright's `isIrrefutable` is right;
+>       adopt it after the port, kept if `calibrate` does not fall (unit 003).
 > - [ ] Rung 2: widths from annotations. A part's interface cost would then
 >       be what it names, weighed by width.
 

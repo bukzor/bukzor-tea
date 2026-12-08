@@ -51,7 +51,7 @@ from the checker's declarations in place of `scorer/parts.py`'s resolver.
 2. Once 001 is accepted, in parallel:
    - [x] [002 parts](typescript.kb/2026-12-08-002-parts.md): parts, and the
          names each resolves, from the checker
-   - [ ] [003 columns](typescript.kb/2026-12-08-003-columns.md): components,
+   - [x] [003 columns](typescript.kb/2026-12-08-003-columns.md): components,
          paths and the columns, over pyright's parse tree
    - [ ] [006 examples](typescript.kb/2026-12-08-006-examples.md): synthetic
          packages with their expected diagnostics and rows, for regression
