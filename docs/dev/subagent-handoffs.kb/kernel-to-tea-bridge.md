@@ -106,18 +106,19 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       differing roles (below), at once and blind to each other:
       [from the code][w9c] and [from the intent][w9i]. Then a third
       [reconciles them][w9r] into `../formalization.md`.
-- [ ] Then, each from that account: how an event reaches its part, a view's
-      inputs included (the ledger's PLACE_BESIDE, VIEW_INPUTS_MEND), chosen
-      by the Python's session and landed there before anything is ported; the
+- [ ] Then, each from that account, once the Python's session has landed
+      VIEWS_PLACED: the
       ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
       TypeScript binding and its page.
 - [x] Owed from wave 4: counter-plus-HTTP, with the size comparison against
       Elm's (the ledger's ACCEPTANCE, TEA_ALT_SIZED). Built by the Python's
       session as a unit of its own plan, 2026-12-07. It found that an input a
       part's view names is not placed (VIEW_INPUTS_UNPLACED).
-- [ ] Reading only: [is an input a view names given to its part][w9v],
-      asked of the kernel session while the Python's session probes the same
-      forms for what they cost an author.
+- [x] Reading only: [is an input a view names given to its part][w9v],
+      asked of the kernel session while the Python's session probed the same
+      forms for what they cost an author. Answered: once `Par` shows each
+      view in its place. The Python's session chose that form after a second
+      probe (the ledger's VIEWS_PLACED).
 
 What is owed, in order, is `/.claude/todo.md`.
 

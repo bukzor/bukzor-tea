@@ -1,9 +1,7 @@
 ---
 managed-by: Skill(llm-subtask)
 status: open
-blocked-by:
-  - 2026-12-07-018-the-python-formalized-from-its-code.md
-  - 2026-12-07-019-the-design-formalized-from-its-intent.md
+blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
   - docs/dev/formalization.kb/CLAUDE.md
@@ -11,13 +9,14 @@ required-reading:
   - docs/dev/formalization.kb/from-the-intent.md
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-018-the-python-formalized-from-its-code.md # what that agent could and could not open; its Final report
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/2026-12-07-019-the-design-formalized-from-its-intent.md # the same
-  - python/ # the code and its tests: the first account's evidence
-  - spec/ # the second account's evidence, with the two below
+  - trash/bridge-020/base/python/ # the code and its tests as both accounts read them (`c3f1f4d`): the first account's evidence
+  - trash/bridge-020/base/spec/ # the second account's evidence, with the two below
   - python/.claude/rationalize.md # "The owner's rulings, 2026-12-06" and "Vetoable, not waiting"
   - docs/dev/mealy-kernel/Mealy/ # Machine.lean, Equiv.lean, MachineLaws.lean first
-  - docs/dev/mealy-kernel/docs/ # tea-par.md, tea-run.md, tea-thinning.md, tea-places.md: what the kernel session proved of the Python, which neither account opened
+  - docs/dev/mealy-kernel/docs/ # tea-par.md, tea-run.md, tea-thinning.md, tea-places.md, tea-view-inputs.md: what the kernel session proved of the Python, which neither account opened
   - docs/dev/claims.kb/generalized-mvc.md # CARES, COMPOSE_OPERATION and what is under it, PYTHON_PRICE, PLACE_BESIDE, VIEW_INPUTS_UNPLACED
   - python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md # Open Questions: what Elm's counter and HTTP example found, built while the two accounts were written
+  - python/.claude/rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md # Final report: the change chosen from it, which lands while you work
 ---
 
 # The two accounts reconciled into one
@@ -33,6 +32,10 @@ owner's words, `/spec/` and the kernel's `Mealy/` alone. The plan's section
 `docs/dev/formalization.md`, which the ledger, the Lean and the TypeScript are
 then rewritten from. The owner's measure of it: "formalism is rigorous and
 simple, implementation is useful and usable."
+
+Both accounts describe the tree at `c3f1f4d`, which is extracted for you at
+`trash/bridge-020/base/`. Check them against that copy, since the live
+`/python/` and `/spec/` move while you work (5, below).
 
 Read both accounts whole before you open any source, and sort every claim of
 either:
@@ -64,13 +67,22 @@ Then write the one account, as a claim ledger (`Skill(llm-claims)`, with
 4. What is not simple, most costly first: each statement made by cases,
    conditions or exceptions, with the simpler statement there would be and
    what it would cost the Python.
-5. How an event reaches its part. Two things are open: whether an event's
-   place is held beside it (the ledger's PLACE_BESIDE; the kernel's
-   `tea-places.md`), and that an input a part's view names is not placed at
-   all (VIEW_INPUTS_UNPLACED). Say which claims of 1 to 4 each bears on, and
-   what law would cover a view's inputs. The Python's session chooses from
-   this section before anything is ported, so state it as evidence and give
-   your recommendation as your own.
+5. How an event reaches its part. At `c3f1f4d` an input a part's view names
+   is not placed (the ledger's VIEW_INPUTS_UNPLACED). The Python's session
+   has chosen the mend, from two probes and the kernel's answer reached
+   blind: `Par` shows each part's view in its place, and one method is the
+   placing rule for a view and a cause alike (its plan's "Vetoable, not
+   waiting", item 20). It lands in `/python/` and `/spec/` while you work.
+   So when 1 to 4 are written of `c3f1f4d`, read what landed
+   (`git log c3f1f4d..HEAD -- python spec`) and restate the claims it
+   touches as of HEAD: the law ("what follows a part's output is given in
+   its place"), the premise it leaves unchecked, and how a trace's names
+   are read. The kernel session advises stating the law as the map of a
+   view's inputs, of which the landed form is one implementation: say
+   whether the account does. If nothing has landed by then, state those
+   claims from unit 059's record and mark each `(todo)`. The place held
+   beside the event (PLACE_BESIDE) is declined: say in one claim what it
+   would have bought, for a port's author who thinks of it.
 
 Write the mathematics in plain text, not in Lean and not in Python. The owner
 reads Python fluently and does not read Lean. At most 400 lines.
@@ -83,9 +95,11 @@ the ledger this contradicts).
 
 **Checks:** every claim of either account is accounted for, and the Final
 report gives the count of each kind. Every fault claimed of the code has a
-script under `trash/bridge-020/` that shows it. From `python/`,
-`uv run basedpyright && uv run pytest -q` pass as you found them, and nothing
-under `docs/dev/mealy-kernel/` is changed.
+script under `trash/bridge-020/` that shows it. From
+`trash/bridge-020/base/python/`, `uv run basedpyright && uv run pytest -q`
+pass (90 tests). You change nothing under `/python/`, `/spec/` or
+`docs/dev/mealy-kernel/`. The Final report names the commit the account is
+of.
 
 **Scope (only these files):** `docs/dev/formalization.md`; `trash/bridge-020/**`
 (untracked); this file's sections below. The two accounts are frozen.

@@ -387,8 +387,11 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
           coordinator reran it: pyright clean, 72 tests). It costs 34 lines net,
           `run.py` learns of places, and the scorer reads 318 to 334 with the
           heaviest part no lighter. Held by the kernel session, for when the
-          Python next settles and before the other bindings are ported. The
-          choice is the Python's session's (CHOICES_REPORTED).
+          Python next settles and before the other bindings are ported.
+          Declined by the Python's session, whose choice it is
+          (CHOICES_REPORTED), on 2026-12-07: it teaches the run about
+          places, and by itself it places nothing a view names
+          (VIEWS_PLACED).
       - VIEW_INPUTS_UNPLACED <- PAR_LANDED DATA_PORTS: an input a part's view
         names is not placed. `Par` places messages, causes and subscriptions.
         A view names the event its button gives, as data, in no place, and an
@@ -399,18 +402,34 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
         `Increment` (`/python/.claude/rationalize.kb/2026-12-07-057-counter-plus-http.md`).
         PARENT_CAUSES covers what follows a part's causes, and not what
         follows its view. Elm's answer is `Html.map`.
-        - VIEW_INPUTS_MEND? <- VIEW_INPUTS_UNPLACED PLACE_BESIDE: how an input
-          a view names reaches its part only. The Python's session probes
-          what each form costs an author, and the kernel session is asked
-          what each holds by construction (the bridge plan's unit 021),
-          each blind to the other. It is one choice with PLACE_BESIDE, the
-          Python's session's, made before the other bindings are ported:
-          the traces fix the wire for every binding.
+        - VIEWS_PLACED+ (todo) <- VIEW_INPUTS_UNPLACED CARES: `Par` shows each
+          part's view in its place, `(First(v1), Second(v2))`, and one
+          method is the placing rule for a view and for a cause alike. So
+          the law is one: what follows a part's output, a cause or a view,
+          is given in its place. Chosen by the Python's session on
+          2026-12-07 (its plan's "Vetoable, not waiting", item 20), over
+          marking each input for `Par` to map: an author marks nothing, the
+          types stay exact, a parent that drops a place is refused by the
+          checker, and it settles VOCABULARY_COLLIDES by reading a trace's
+          names by place. The kernel session reached the same form blind,
+          and checked in scratch Lean that the kernel's `par` cannot have
+          the fault (`/docs/dev/mealy-kernel/docs/tea-view-inputs.md`).
+          Two probes weighed it on eleven hard cases
+          (`/python/.claude/rationalize.kb/2026-12-07-059-views-in-their-places-with-the-walk-kept-once.md`).
+          It costs the scorer 360 to 371, and changes 17 lines of two
+          traces, in views only.
+          - VIEWS_PLACED_PREMISE <- VIEWS_PLACED PYTHON_PRICE: one more
+            thing nothing checks: whoever shows a placed view gives what it
+            names through the `give` the method handed it. One that unwraps
+            the place by hand gives to every part, silently. No form the
+            kernel session weighed removes one of PYTHON_PRICE's nine; this
+            adds one and widens another.
       - VOCABULARY_COLLIDES <- PAR_LANDED DATA_PORTS: two parts written apart
         cannot share a trace where each defines a class of one bare name:
         `vocabulary(ask, canvas)` raises, both defining `View` (the same
-        probe). Unmended. A mend changes the wire, so it is chosen with
-        VIEW_INPUTS_MEND.
+        probe). VIEWS_PLACED settles it for parts joined by `Par`; where a
+        parent written by hand unwraps two such views, reading them back is
+        refused.
     - RUN_CONGRUENT <- PAR_IS_KERNEL_PAR: if a ≈ a' then Run(a) ≈ Run(a'), where
       `Run(p)` is the pure part of the pump (`/python/tea/run.py`): a mealy
       machine over events that holds the program's state and its subscriptions'

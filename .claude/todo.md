@@ -22,10 +22,10 @@ list says what is owed; the detail is at each site it points to.
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
     - [~] The formal account, `docs/dev/formalization.md`: two accounts
           written blind (units 018, 019), then reconciled.
-    - [~] How an event reaches its part, a view's inputs included (the
-          ledger's PLACE_BESIDE, VIEW_INPUTS_MEND): probed by
-          `python-rationalize`, asked of the kernel (unit 021), chosen and
-          landed in the Python before anything is ported.
+    - [~] How an event reaches its part, a view's inputs included: chosen
+          by `python-rationalize` with the kernel's answer (the ledger's
+          VIEWS_PLACED), and landing in the Python before anything is
+          ported.
     - [ ] The ledger: each `// re-evaluate` note resolved, and the owner's
           rulings in the Python plan filed.
     - [ ] The Lean, by the kernel session. `lake test` is reported failing
