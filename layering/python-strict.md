@@ -2,10 +2,11 @@
 
 > [!DRAFT] agent-authored 2026-12-08 by the session `python-layering`, from
 > probes made with the owner. Findings: what can be done, and how. What the
-> policy takes from them is in [the claims][claims], under STRICT. The owner,
-> of the whole: "that sounds workable."
+> policy takes from them is in [the Python lowering's claims][claims]. The
+> owner, of the whole: "that sounds workable."
 
-The owner's ideals for a strict layer ([!@bukzor] 2026-12-08, sensatim):
+The owner's ideals, first stated of Python and since made a criterion on every
+host's lowering ([!@bukzor] 2026-12-08, sensatim):
 
 1. A violation fails quickly at run time.
 2. Every such failure, and potentially more, is presented by type checking.
@@ -123,7 +124,7 @@ Untested: plain pyright; gating `dataclasses` and checking that a re-exported
 `@dataclass` keeps its behaviour; whether typeshed's own stubs, which import
 one another, are affected.
 
-[claims]: policy-claims.md
+[claims]: python-claims.md
 [check]: python-strict.d/check.sh
 [builtins]: python-builtins.md
 [runtime]: python-strict.d/runtime/bkzstrict_runtime.py

@@ -82,7 +82,7 @@ a layer" on subpackages. The two probes disagree on where the stub sits: at
 the source root for typing, inside the import package for the hook's test. A
 real design picks one marker.
 
-[claims]: policy-claims.md
+[claims]: python-claims.md
 [strict]: python-strict.md
 [check]: python-builtins.d/check.sh
 [hook]: python-builtins.d/runtime-hook/
