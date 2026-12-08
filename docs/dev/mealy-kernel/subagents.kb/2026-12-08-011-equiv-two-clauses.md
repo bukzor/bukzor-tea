@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -37,8 +37,35 @@ Rules for this unit, beside `subagents.kb/CLAUDE.md`:
 
 ## Steps
 
+- [x] Prove `equiv_iff`: forward by running `[none]` and `ms.map some`; backward
+      by a bisimulation on "shows the same, and calls the same from here".
+- [x] `#print axioms` in `trash/`; commit.
+
 ## Decisions
+
+- Backward direction by `Mealy.Machine.Bisim.sound`, not a replay function: the
+  relation "the two states show and hold the same, and call the same at every
+  list" is exactly the theorem's right side, at any state, so no new definition
+  is needed.
 
 ## Open Questions
 
+- `../claims.md` TEA_PROGRAM still says the kernel has no `Tea` library, which
+  is false since `c12eed5`. Not touched here: other units are landing `Tea/`
+  files in parallel, and the claim is the coordinator's to restate once.
+
 ## Final report
+
+- `Tea.Machine.equiv_iff` is proved; `Tea/Machine.lean` holds no `sorry`.
+  Statements and definitions unchanged.
+- Helper lemmas added, in `Tea/Machine.lean`: `shown_step`, `calls_cons`,
+  `runFrom_obs_none`, `runFrom_obs_some`, `obs_step_agree`.
+- `lake build` (Lean 4.36.0, 2026-12-08): completed successfully, 51 jobs; the
+  only `sorry` warnings are in `Tea/Thinning.lean`, `Tea/RunLaws.lean`,
+  `Tea/RunTerm.lean`, other units' files.
+- `#print axioms` (`/trash/011-axioms.lean`, Lean 4.36.0, 2026-12-08):
+  - `Tea.Machine.equiv_iff` depends on axioms: [propext]
+  - `Tea.Machine.obs_step_agree` depends on axioms: [propext]
+  - `Tea.Machine.runFrom_obs_some` does not depend on any axioms
+- `lake test` not run: no law of `MealyTest.lean` depends on this file.
+- No deviations from the brief.
