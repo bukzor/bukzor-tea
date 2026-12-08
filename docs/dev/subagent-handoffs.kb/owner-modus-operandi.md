@@ -73,6 +73,15 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
     Python's `Par` and `Run`: a cold reader and the kernel session each found
     a fault the other did not, and both found the law sound. The reader was
     not told the builder's suspects until its own findings were committed.
+13. **What an agent does by default is not told to it.** An agent changes its
+    own paths on its own judgment, and a peer's note or pointer is input to
+    that judgment. The owner, to the coordinator on 2026-12-08, of a message
+    telling `python-rationalize` to land a peer's note in its own form and on
+    its own judgment of the wording: "this is default behavior. mandating it
+    is counterproductive." So a message to an agent carries the pointer and
+    what the receiver cannot find out, and nothing its license already has it
+    do. (The coordinator's reading, 2026-12-08: an instruction that restates
+    the default puts the sender's judgment where the receiver's belongs.)
 
 ## How this is gathered
 
