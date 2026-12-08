@@ -303,7 +303,7 @@ compares what it gives with the record, as written on the wire.
   refused by the run as it was before rule 5 changed.
 - Traces generated from the Python (`TeaTrace/generate.py`, seed 0): 200 for
   each of six programs, 1200 files, **66222 of 66222 records agree**
-  (2026-12-08, the Python at `8329ddb`). Their events include ones a program
+  (2026-12-08, the Python at `bf40c3c`). Their events include ones a program
   does not hold, and for a row events at each index, past its end and two deep;
   most files reach the canvas running and its help open, the book failing, and a
   sample dropped and taken up again.

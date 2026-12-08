@@ -48,7 +48,7 @@ If the list below no longer matches the repository, update this section first.
     following `/docs/dev/formalization.md`. `docs/tea.md` gives each definition
     its Python and each theorem its sentence; `tea-port.md` is the plan.
   - Status: all three stages are built (`lake build`, Lean 4.36.0, 2026-12-08),
-    with no `sorry`, of the Python at `8329ddb`. Stage 1: the tea machine and
+    with no `sorry`, of the Python at `bf40c3c`. Stage 1: the tea machine and
     `obs`, subscriptions as machines, `Run`, `Changes`; EQUIV, RUN_CONGR,
     RUN_TERM, FILTER, NOOP of `Each` and `Sampled`, and THINNING proved. Stage
     2: the row (`MachineParallel`), `MachinePair` as the row of two, and a
