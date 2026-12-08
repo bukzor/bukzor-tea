@@ -7,6 +7,9 @@ git-caution: personal
 A generalization of MVC that applies to any subsystem, with a TEA-style library
 as its first use. The design is one claim ledger,
 `docs/dev/claims.kb/generalized-mvc.md`; its `!` claims are the owner's goals.
+Why `python/` and `spec/` are shaped as they are is a second ledger, the
+Python's own, `python/docs/dev/claims.kb/design.md`, which cites the first for
+those goals.
 
 ## Licenses on initiative
 

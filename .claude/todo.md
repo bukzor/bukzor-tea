@@ -31,7 +31,10 @@ list says what is owed; the detail is at each site it points to.
           by `python-rationalize` with the kernel's answer, and landed
           2026-12-08 at `483190f` (the ledger's VIEWS_PLACED).
     - [ ] The ledger: each `// re-evaluate` note resolved, and the owner's
-          rulings in the Python plan filed.
+          rulings in the Python plan filed. A design claim that
+          `docs/dev/formalization.md` or the Python's own ledger
+          (`python/docs/dev/claims.kb/design.md`) now states is cut to a
+          pointer, so each fact keeps one home.
     - [ ] The Lean, by the kernel session. `lake test` is reported failing
           since the traces changed.
     - [ ] The TypeScript binding and its page. `pnpm test` fails four cases
