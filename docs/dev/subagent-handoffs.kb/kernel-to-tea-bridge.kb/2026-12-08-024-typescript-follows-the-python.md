@@ -82,8 +82,10 @@ send `done` at the end of each stage.
 
 Where the TypeScript and the Python differ in what they do, the Python is the
 reference. A difference you cannot remove is a finding for the coordinator. A
-fault in the Python or the spec is the finding worth most: send it at once,
-and do not work around it.
+fault in the Python or the spec is the finding worth most, and goes straight
+to the session that mends it, `python-rationalize`: point it at your record
+of the fault, at once, and do not work around it. The coordinator hears of
+the mend from that session.
 
 The Python still moves under you. You started at `7876410`, and its unit 063
 landed minutes later, in `7876410..234ad32`: dense sources in two layers.
