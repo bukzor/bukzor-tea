@@ -139,13 +139,13 @@ so a claim that goes stale here misleads its readers there.
   calls, and starts any other then held at its first state (`Run`, rule 5).
   `Run` gives each output `/python/tea/core/run.py` gives, whole, on the nine
   programs its test pins (`Tea/RunExamples.lean`, by `decide`; the Python as
-  exported at `bf40c3c`), and `changes` and `effects` give what
+  exported at `2fce49f`), and `changes` and `effects` give what
   `/python/tea/core/changes.py` and the pump give on eleven cases
   (`Tea/ChangesExamples.lean`). `Run` of a row gives each output
   `/python/tea/core/par.py` gives, whole, on thirteen cases of six rows of two
   and of three parts, nested ones among them, at events in no place, at each
   index, at two places deep and past the row's end (`Tea/RowExamples.lean`, by
-  `decide`; the Python as exported at `bf40c3c`). The run's law at an event
+  `decide`; the Python as exported at `2fce49f`). The run's law at an event
   nobody holds has no `noop` hypothesis left for `Each` and `Sampled`, given
   that an event of a class is of that source (`builtin_noop`,
   `Run_step_unheld_builtin`). Whether an event is of a source, and its place,
@@ -184,7 +184,7 @@ so a claim that goes stale here misleads its readers there.
   (`Tea.pair` of the two) reproduces every record of the trace of
   `/spec/counter-and-book/`, events in a place and subscriptions `InPlace`
   included (`TeaTrace/CounterAndBook.lean`: 13 of 13 records agree, against the
-  Python at `bf40c3c`; eight copies with one record changed are refused, scratch
+  Python at `2fce49f`; eight copies with one record changed are refused, scratch
   in `/trash/030k/`). So do the asker, and two of them side by side
   (`Tea.pair`), of the two traces of `/spec/ask/` (`TeaTrace/Ask.lean`); and the
   canvas, a `Tea.parent` of a `Tea.pair` of its clock and its help, as the
@@ -202,11 +202,11 @@ so a claim that goes stale here misleads its readers there.
   stated -- certified(`lake test`, Lean 4.36.0, 2026-12-08: 17 of 17 records
   agree in each trace; a copy of each with one record changed is refused, and
   `held-again-within-an-event` is refused by a run that keeps a machine held
-  before and after an event, scratch in `/trash/028k/`; the Python at `bf40c3c`:
+  before and after an event, scratch in `/trash/028k/`; the Python at `2fce49f`:
   13 of 13 and 17 of 17 records agree in the two traces of `ask`, and a copy of
   each with a view, a cause or what is held changed is refused, scratch in
   `/trash/029k/`; 21 of 21 and 19 of 19 in the two traces of `canvas`, and four
   copies with a view, a cause or what is held changed are refused, scratch in
   `/trash/031k/`; 200 generated traces of each of the six programs, seed 0, the
-  Python at `bf40c3c`: 66222 of 66222 records agree, and two copies with one
-  record changed are refused, scratch in `/trash/bf40k/` and `/trash/032k/`)
+  Python at `2fce49f`: 66222 of 66222 records agree, and two copies with one
+  record changed are refused, scratch in `/trash/2fcek/` and `/trash/032k/`)

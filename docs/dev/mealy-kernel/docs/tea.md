@@ -275,6 +275,9 @@ every stream of events. The account states it for a pair (`un First`,
 It was false of the `Parent` of `bf40c3c`, whose `holds` was given the row's
 state; the Python mended it at `2fce49f`, on that finding.
 
+The canvas of `TeaTrace/Canvas.lean` is written with it, as the Python's is, and
+its traces replay as before.
+
 ### Law 7: the fast layer gives what the definition gives
 
 `Tea.sampled_fastLayer`, `fastLayer_of_noop`, `eachOf_fastLayer_differs`,
@@ -317,7 +320,7 @@ compares what it gives with the record, as written on the wire.
   refused by the run as it was before rule 5 changed.
 - Traces generated from the Python (`TeaTrace/generate.py`, seed 0): 200 for
   each of six programs, 1200 files, **66222 of 66222 records agree**
-  (2026-12-08, the Python at `bf40c3c`). Their events include ones a program
+  (2026-12-08, the Python at `2fce49f`). Their events include ones a program
   does not hold, and for a row events at each index, past its end and two deep;
   most files reach the canvas running and its help open, the book failing, and a
   sample dropped and taken up again.

@@ -100,7 +100,7 @@ decline:
 - [x] [a parent's congruence](subagents.kb/2026-12-08-035-a-parents-congruence.md):
       `Parent` (`/python/tea/derived/parent.py` at `2fce49f`, tentative there),
       defined from a row in `Tea/Parent.lean`
-- [ ] [the canvas written with a parent](subagents.kb/2026-12-08-036-the-canvas-written-with-a-parent.md):
+- [x] [the canvas written with a parent](subagents.kb/2026-12-08-036-the-canvas-written-with-a-parent.md):
       `TeaTrace/Canvas.lean` with `Tea.parent`, as the Python's is
 - TRACE_IS_RUN, declined: it would be a theorem about the test's own fold over
   JSON text, restating `replay`'s definition. What it would buy is had by the
