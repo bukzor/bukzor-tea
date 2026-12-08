@@ -74,12 +74,8 @@ list says what is owed; the detail is at each site it points to.
       bridge plan's unit 028, `577543c`, reviewed).
 - [x] The bridge plan is closed, 2026-12-08: all three success criteria are
       met.
-- [ ] Remove the bridge plan's unit files
-      (`docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/` and its
-      schema), once no live file links them. Today nine of the kernel's docs
-      do, and `typescript/.claude/port.md`, the Python's
-      `todo.kb/2026-12-07-000-Composition-is-an-operation.md`, and the
-      ledger.
+- [x] The bridge plan's unit files and schema are removed; they are in git
+      at `006367e`. The kernel's docs cite them by that kind of pin.
 
 - [x] A blind pair on the package cut of `python/tea`: ended by the owner
       before the second cut was made.

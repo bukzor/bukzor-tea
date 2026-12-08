@@ -8,8 +8,8 @@
 > kernel builds and tests with no `sorry`; and the owner, having run the
 > TypeScript's page, says a program written this way solves their keyboard
 > problem (the ledger's CANVAS_ACCEPTED). Its commits are `bdeddc9^..534545d`.
-> The units' files in `kernel-to-tea-bridge.kb/` stay until no live file
-> links them (`/.claude/todo.md`).
+> The units' files, which the lists below link, are removed with the close and
+> are in git: `git show 006367e:docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/`.
 
 > [!WARNING] 2026-12-07: overtaken from wave 4 on. The rungs, the decisions and
 > the first two success criteria describe the route of 2026-12-04: traces
