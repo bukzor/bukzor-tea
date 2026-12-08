@@ -48,9 +48,10 @@ Released by the coordinator on 2026-12-08: the Python landed the row at
       session): `Tea/Row.lean`
 - [ ] [the row's laws, in the build](subagents.kb/2026-12-08-021-the-rows-laws-in-the-build.md):
       PAR_TERM, PAR_CONGR, `row_succ`, `row_one`, `row_congr`
-- [ ] [a subscription in its place](subagents.kb/2026-12-08-022-a-subscription-in-its-place.md):
+- [x] [a subscription in its place](subagents.kb/2026-12-08-022-a-subscription-in-its-place.md):
       NOOP and THINNING in places
-- [ ] VIEW_MAP: the click law's check joins the build
+- [x] VIEW_MAP: the click law's check joins the build, as
+      `Checks/ViewInputs.lean` (`docs/decisions.md`, D-020)
 - [ ] [the run of a row](subagents.kb/2026-12-08-023-the-run-of-a-row.md):
       PAR_RUN, stated in `Tea/RowRun.lean` as the Python's test states it
 - [ ] the row's run checked against the Python's pinned cases

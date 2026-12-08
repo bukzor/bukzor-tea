@@ -289,6 +289,19 @@ Consequences:
   under `/spec/*/traces/` (`../tea-port.md`, stage 3).
 - The new library keeps the name `Tea`.
 
+## D-020 A cited proof of a kind `Tea/` lacks is built in `Checks`
+
+- **Status:** accepted
+- **Decision:** A third library, `Checks`, in the default build. It holds a
+  proof that a note cites and that is about a kind `/python/tea/` does not have,
+  so that working rule 13 keeps it out of `Tea/`. Its first file is
+  `Checks/ViewInputs.lean`: the click law on a view that names its inputs
+  (`click_first`), which `tea-view-inputs.md` and the account's VIEW_MAP cite.
+- **Why:** `principles.md`, "A proof that is cited is built". The Python places
+  a part's view and leaves the renaming to the arena, so it has no view that is
+  a functor in its inputs; in `Tea/` the law of the same fact is `row_update_at`
+  and `row_update_other`, on the Python's own kinds.
+
 ## Open questions
 
 These are not decided. Each needs an entry above once it is.

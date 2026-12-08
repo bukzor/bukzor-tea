@@ -1,5 +1,5 @@
 name = "mealy"
-defaultTargets = ["Mealy", "Tea"]
+defaultTargets = ["Mealy", "Tea", "Checks"]
 # `lake test` builds `MealyTest`: each law is an `#eval`, and a failing law
 # fails the build.
 testDriver = "MealyTest"
@@ -17,3 +17,8 @@ name = "MealyTest"
 
 [[lean_lib]]
 name = "Tea"
+
+# Proofs a note cites of a kind `Tea/` does not have (`docs/decisions.md`, D-020).
+[[lean_lib]]
+name = "Checks"
+globs = ["Checks.+"]

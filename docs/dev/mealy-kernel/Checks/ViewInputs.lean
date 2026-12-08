@@ -1,6 +1,5 @@
 /-
-A scratch check for `tea-view-inputs.md`; not part of the build.
-Run from `docs/dev/mealy-kernel/` as `lake env lean docs/tea-view-inputs.Check.lean`.
+The check of `docs/tea-view-inputs.md`, built by `lake build` (library `Checks`).
 
 A tea machine whose view names inputs: its view type is `V M`, a view that may
 name messages of type `M`. `V` is a functor: `f <$> v` renames each input `v`

@@ -15,8 +15,8 @@ Read: `/python/` and `/spec/` at `e8592fd`. The four forms were sketched by a
 sub-agent (`../subagents.kb/2026-12-07-007-view-inputs-placed-four-ways.md`) in
 `/trash/bridge-021/`; its tests were rerun by the kernel session (92 and 2
 expected failures, 94, 94, 100 pass on its four branches) and its diff of form B
-read. The Lean is `tea-view-inputs.Check.lean`, beside this note, checked by
-Lean 4.36.0 and outside the build.
+read. The Lean is `../Checks/ViewInputs.lean`, built by `lake build` (Lean
+4.36.0).
 
 ## 1. The law that is missing
 
