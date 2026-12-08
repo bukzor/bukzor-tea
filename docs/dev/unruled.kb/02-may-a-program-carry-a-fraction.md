@@ -55,5 +55,9 @@ fails.
 
 **Your answer:**
 
+> [!@bukzor] 2026-12-08: "to me 'fraction' means ratio of
+> integers." Then they asked what "carry" denotes, and what the problem is
+> if they say yes. Not yet the ruling.
+
 [spec]: ../../../spec/README.md
 [probe]: ../../../python/.claude/rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md

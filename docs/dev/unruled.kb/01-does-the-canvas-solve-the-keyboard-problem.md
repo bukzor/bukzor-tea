@@ -25,7 +25,7 @@ TypeScript's core, record and browser host, which replay them too; the
 page's check in a headless Chromium; and [the formal account][formal].
 
 **The strongest case against,** as it now stands. The earlier one is answered
-in [the TypeScript's browser host][host], 95 lines: it ignores a key typed into
+in [the TypeScript's browser host][host], 105 lines: it ignores a key typed into
 an editable element, by your `isEditable`, and prevents the default only for a
 key the program's bindings name, before the program runs. It learns which keys
 those are from the bindings, read as data. What remains:
@@ -50,6 +50,11 @@ built: the bridge plan's work is done, and this answer is all it waits for.
 checkbox.
 
 **Your answer:**
+
+> The owner, 2026-12-08, after their first look at the page, and
+> before reading past "Open:": "the functionality seems lovely, and the ui/ux
+> of the library seems good." Then they asked the aide whether it agrees,
+> about the code. Evidence, not yet the verdict.
 
 [keys]: ../../../../my-own-shadertoy/apps/bukzor-shadertoy/src/pages/canvas/keys.ts
 [canvas]: ../../../spec/canvas/README.md
