@@ -152,6 +152,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       forms for what they cost an author. Answered: once `Par` shows each
       view in its place. The Python's session chose that form after a second
       probe (the ledger's VIEWS_PLACED).
+- [ ] [The owner rules what waits for them][w9u], with a session of their
+      own, `unruled-aide`, whose role differs from the coordinator's: it
+      checks what each question says and argues against the coordinator's
+      position. The first of the two questions is the third success
+      criterion.
 
 What is owed, in order, is `/.claude/todo.md`.
 
@@ -214,3 +219,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9t]: kernel-to-tea-bridge.kb/2026-12-08-023-tea-follows-the-python.md
 [w9s]: kernel-to-tea-bridge.kb/2026-12-08-024-typescript-follows-the-python.md
 [w9l]: kernel-to-tea-bridge.kb/2026-12-08-025-the-ledger-follows-the-python.md
+[w9u]: kernel-to-tea-bridge.kb/2026-12-08-026-the-owner-rules-what-waits.md

@@ -52,10 +52,13 @@ list says what is owed; the detail is at each site it points to.
       (TEA_ALT_PROOF). Built in the Python on 2026-12-07 by the session
       `python-rationalize`, at `8eab863` (the ledger's TEA_ALT_SIZED). The
       TypeScript's is owed with its port.
-- [ ] The owner's verdict on the canvas, now a page they can run:
-      `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
-- [ ] The owner's ruling on fractions, on which the Python's one equality
-      waits: `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
+- [~] The owner rules what waits for them, with the session `unruled-aide`
+      (the bridge plan's unit 026, opened 2026-12-08 at their request).
+    - [ ] The owner's verdict on the canvas, now a page they can run:
+          `docs/dev/unruled.kb/01-does-the-canvas-solve-the-keyboard-problem.md`.
+    - [ ] The owner's ruling on fractions, on which the Python's one
+          equality waits:
+          `docs/dev/unruled.kb/02-may-a-program-carry-a-fraction.md`.
 
 - [x] A blind pair on the package cut of `python/tea`: ended by the owner
       before the second cut was made.
