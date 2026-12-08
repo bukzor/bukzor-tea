@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -46,8 +46,44 @@ below.
 
 ## Steps
 
+- [x] Script `trash/016/outputs.py` (cases in `trash/016/outputs_cases.py`):
+      `begin` and `Run.step` over each case; output `trash/016/outputs.txt`.
+- [x] Script `trash/016/transcribe.py`: the same, as Lean text
+      (`trash/016/expected.lean.txt`), pasted into `Tea/RunExamples.lean`.
+- [x] `Tea/RunExamples.lean`: `whole`, `runs`, and per case an example for
+      `begin` (`whole P.first`) and one for `runs P events`.
+- [x] `lake build`; a deliberately wrong value is refused by `decide`.
+
 ## Decisions
+
+- Eight programs, not ten: the cases of `run_test.py` that pin a run are eight
+  programs, and each program's run is pinned once; two of unit 014's examples
+  are checks of `witness` that are not about a run's outputs.
+- The expected values are printed by a script from the Python and pasted
+  unedited (line wrapping aside), not typed from the Lean programs.
+- `Output` has no `DecidableEq` (`Tea/Machine.lean`, not mine), so `whole`
+  compares an output as the triple (caused, subscriptions, view).
+- `FirstDoubled` caused a bare `Nat`; the fixture's cause is `Double(n)`, so
+  `Double` is a structure here now (`firstDoubled`'s cause type changed; the
+  unit-014 example is unaffected).
 
 ## Open Questions
 
+- None: no case differs between the Lean and the Python.
+
 ## Final report
+
+- Result: every output of `(Run P).run events` (caused, subscriptions, view),
+  and `P.first`, equals the Python's for all eight programs of
+  `/python/tea/run_test.py`, including the events that give nothing and the one
+  that gives two outputs (`timesPokesOnceTicked`, at its first poke after the
+  reading). `lake build` passes on Lean 4.36.0 (2026-12-08); no `sorry`; the new
+  examples are `decide` and `whole` reports no axioms. A wrong expected value is
+  refused by `decide` (checked in `trash/016/check.lean`).
+- Script: `trash/016/outputs.py`, run as
+  `cd python && .venv/bin/python ../trash/016/outputs.py`; output
+  `trash/016/outputs.txt`.
+- Not touched: `claims.md` (its sentence "gives what run.py gives on the ten
+  cases" stays true, and the file has another unit's uncommitted edits) and
+  `docs/tea.md`, "Checked against the Python", which says "messages" and could
+  now say "each output, whole".

@@ -146,14 +146,19 @@ inductive Doubling where
   | started
   | first (doubled : Nat)
 
+/-- `Double`: that `n` be doubled. -/
+structure Double where
+  n : Nat
+  deriving DecidableEq, Repr
+
 /-- `FirstDoubled`: at the start it causes each of `ns` to be doubled, and keeps
     the first doubled. It holds the start until then, and `Doubled` from then
     until it has one. -/
-def firstDoubled (ns : List Nat) : Machine Msg Nat Subscr (Option Nat) where
+def firstDoubled (ns : List Nat) : Machine Msg Double Subscr (Option Nat) where
   State := Doubling
   init := .unstarted
   update s
-    | .event .started => (.started, ns)
+    | .event .started => (.started, ns.map Double.mk)
     | .event (.doubled _ d) => (.first d, [])
     | _ => (s, [])
   view
@@ -221,5 +226,230 @@ example : given_at timeAtTickFromAReading
     [time 0, time 100, at_ 100 (.tick 7), time 100, poke,
      time 100, time 200, poke, time 200, time 200, poke,
      time 200] := by decide
+
+/-! ## Each output of a run, whole
+
+For each case above, what `begin` gives and what each event gives: every output
+of `(Run P).run events`, with what the call caused, the subscriptions then held
+and the view. The values are the Python's, as `trash/016/transcribe.py` prints
+them from `tea.run.begin` and `Run.step` over the same program and events
+(`/python/tea/run_test.py`); a `Subs` is a list of subscriptions that appears
+more than once in a case. -/
+
+/-- An output as a triple, which Lean can compare. -/
+def whole {C U V : Type} (o : Output C U V) : List C × List U × V :=
+  (o.caused, o.subscriptions, o.view)
+
+/-- What a run gives at each event, each output whole: one list of outputs per
+    event. -/
+def runs {C V : Type} (P : Machine Msg C Subscr V) (events : List Ev) :
+    List (List (List C × List Subscr × V)) :=
+  ((Run (E := Ev) (S := Cls) P).run events).map (·.map whole)
+
+-- witness
+def witnessEvents : List Ev :=
+  [(.time 100), (.tick 7), .poke, (.tick 8), (.time 200), .poke, (.tick 9),
+   .poke, (.tock 10)]
+def witnessSubsA : List Subscr :=
+  [.sampled .time .tick, .each .poke]
+
+example : whole witness.first =
+    ([], witnessSubsA, []) := by decide
+
+example : runs witness witnessEvents =
+    [[],
+    [([], witnessSubsA, [at_ 100 (.tick 7)])],
+    [([], witnessSubsA, [at_ 100 (.tick 7), poke])],
+    [([], witnessSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8)])],
+    [],
+    [([], witnessSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke])],
+    [([], witnessSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke,
+                          at_ 200 (.tick 9)])],
+    [([], witnessSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke,
+                          at_ 200 (.tick 9), poke])],
+    [([], witnessSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke,
+                          at_ 200 (.tick 9), poke, at_ 200 (.tock 10)])]] := by decide
+
+-- untilPoked
+def untilPokedEvents : List Ev :=
+  [(.time 100), (.tick 7), .poke, (.tick 8), (.time 200), .poke, (.tick 9),
+   .poke, (.tock 10)]
+def untilPokedSubsA : List Subscr :=
+  [.sampled .time .tick, .each .poke]
+def untilPokedSubsB : List Subscr :=
+  [.each .poke]
+
+example : whole untilPoked.first =
+    ([], untilPokedSubsA, []) := by decide
+
+example : runs untilPoked untilPokedEvents =
+    [[],
+    [([], untilPokedSubsA, [at_ 100 (.tick 7)])],
+    [([], untilPokedSubsB, [at_ 100 (.tick 7), poke])],
+    [],
+    [],
+    [([], untilPokedSubsB, [at_ 100 (.tick 7), poke, poke])],
+    [],
+    [([], untilPokedSubsB, [at_ 100 (.tick 7), poke, poke, poke])],
+    []] := by decide
+
+-- timeAtEveryEventOnceTicked
+def timeAtEveryEventOnceTickedEvents : List Ev :=
+  [(.time 100), (.tick 1)]
+def timeAtEveryEventOnceTickedSubsA : List Subscr :=
+  [.sampled .time .object]
+def timeAtEveryEventOnceTickedSubsB : List Subscr :=
+  [.each .tick, .sampled .time .tick]
+
+example : whole timeAtEveryEventOnceTicked.first =
+    ([], timeAtEveryEventOnceTickedSubsB, []) := by decide
+
+example : runs timeAtEveryEventOnceTicked timeAtEveryEventOnceTickedEvents =
+    [[],
+    [([], timeAtEveryEventOnceTickedSubsA, [tick 1])]] := by decide
+
+-- twice
+def twiceEvents : List Ev :=
+  [(.time 100), (.tick 7), .poke, (.tick 8), (.time 200), .poke, (.tick 9),
+   .poke, (.tock 10)]
+def twiceSubsA : List Subscr :=
+  [.sampled .time .tick, .each .poke, .sampled .time .tick, .each .poke,
+   .sampled .time .tock]
+
+example : whole twice.first =
+    ([], twiceSubsA, []) := by decide
+
+example : runs twice twiceEvents =
+    [[],
+    [([], twiceSubsA, [at_ 100 (.tick 7)])],
+    [([], twiceSubsA, [at_ 100 (.tick 7), poke])],
+    [([], twiceSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8)])],
+    [],
+    [([], twiceSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke])],
+    [([], twiceSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke,
+                        at_ 200 (.tick 9)])],
+    [([], twiceSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke,
+                        at_ 200 (.tick 9), poke])],
+    [([], twiceSubsA, [at_ 100 (.tick 7), poke, at_ 100 (.tick 8), poke,
+                        at_ 200 (.tick 9), poke, at_ 200 (.tock 10)])]] := by decide
+
+-- timesPokesOnceTicked
+def timesPokesOnceTickedEvents : List Ev :=
+  [(.time 100), (.tick 1), (.time 200), .poke, .poke]
+def timesPokesOnceTickedSubsA : List Subscr :=
+  [.sampled .time .tick, .each .poke, .sampled .time .poke]
+def timesPokesOnceTickedSubsB : List Subscr :=
+  [.sampled .time .tick, .each .poke]
+
+example : whole timesPokesOnceTicked.first =
+    ([], timesPokesOnceTickedSubsB, []) := by decide
+
+example : runs timesPokesOnceTicked timesPokesOnceTickedEvents =
+    [[],
+    [([], timesPokesOnceTickedSubsA, [at_ 100 (.tick 1)])],
+    [],
+    [([], timesPokesOnceTickedSubsA, [at_ 100 (.tick 1), poke]),
+     ([], timesPokesOnceTickedSubsA, [at_ 100 (.tick 1), poke, at_ 200 .poke])],
+    [([], timesPokesOnceTickedSubsB, [at_ 100 (.tick 1), poke, at_ 200 .poke,
+                                       poke])]] := by decide
+
+-- timeAtEveryEvent
+def timeAtEveryEventEvents : List Ev :=
+  [(.time 0), .started, (.time 100), (.tick 7), .poke, (.tick 8), (.time 200),
+   .poke, (.tick 9), .poke, (.tock 10)]
+def timeAtEveryEventSubsA : List Subscr :=
+  [.sampled .time .object]
+
+example : whole timeAtEveryEvent.first =
+    ([], timeAtEveryEventSubsA, []) := by decide
+
+example : runs timeAtEveryEvent timeAtEveryEventEvents =
+    [[],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started])],
+    [],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7)])],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7),
+                                   at_ 100 .poke])],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7),
+                                   at_ 100 .poke, at_ 100 (.tick 8)])],
+    [],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7),
+                                   at_ 100 .poke, at_ 100 (.tick 8),
+                                   at_ 200 .poke])],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7),
+                                   at_ 100 .poke, at_ 100 (.tick 8),
+                                   at_ 200 .poke, at_ 200 (.tick 9)])],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7),
+                                   at_ 100 .poke, at_ 100 (.tick 8),
+                                   at_ 200 .poke, at_ 200 (.tick 9),
+                                   at_ 200 .poke])],
+    [([], timeAtEveryEventSubsA, [at_ 0 .started, at_ 100 (.tick 7),
+                                   at_ 100 .poke, at_ 100 (.tick 8),
+                                   at_ 200 .poke, at_ 200 (.tick 9),
+                                   at_ 200 .poke, at_ 200 (.tock 10)])]] := by decide
+
+-- firstDoubled
+def firstDoubledEvents : List Ev :=
+  [.started, (.doubled 1 2), (.doubled 2 4)]
+def firstDoubledSubsA : List Subscr :=
+  [.each .doubled]
+def firstDoubledSubsB : List Subscr :=
+  []
+def firstDoubledSubsC : List Subscr :=
+  [.each .started]
+
+example : whole (firstDoubled [1, 2]).first =
+    ([], firstDoubledSubsC, none) := by decide
+
+example : runs (firstDoubled [1, 2]) firstDoubledEvents =
+    [[([⟨1⟩, ⟨2⟩], firstDoubledSubsA, none)],
+    [([], firstDoubledSubsB, some 2)],
+    []] := by decide
+
+-- timeAtTickFromAReading
+def timeAtTickFromAReadingEvents : List Ev :=
+  [(.time 0), .started, (.time 100), (.tick 7), (.time 100), .poke,
+   (.time 100), (.tick 8), (.time 200), .poke, (.time 200), (.tick 9),
+   (.time 200), .poke, (.time 200), (.tock 10)]
+def timeAtTickFromAReadingSubsA : List Subscr :=
+  [.each .time, .each .poke, .sampled .time .tick]
+def timeAtTickFromAReadingSubsB : List Subscr :=
+  [.each .time, .each .poke]
+
+example : whole timeAtTickFromAReading.first =
+    ([], timeAtTickFromAReadingSubsB, []) := by decide
+
+example : runs timeAtTickFromAReading timeAtTickFromAReadingEvents =
+    [[([], timeAtTickFromAReadingSubsA, [time 0])],
+    [],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100])],
+    [([], timeAtTickFromAReadingSubsB, [time 0, time 100, at_ 100 (.tick 7)])],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100])],
+    [([], timeAtTickFromAReadingSubsB, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke])],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100])],
+    [],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100, time 200])],
+    [([], timeAtTickFromAReadingSubsB, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100, time 200,
+                                         poke])],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100, time 200,
+                                         poke, time 200])],
+    [],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100, time 200,
+                                         poke, time 200, time 200])],
+    [([], timeAtTickFromAReadingSubsB, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100, time 200,
+                                         poke, time 200, time 200, poke])],
+    [([], timeAtTickFromAReadingSubsA, [time 0, time 100, at_ 100 (.tick 7),
+                                         time 100, poke, time 100, time 200,
+                                         poke, time 200, time 200, poke,
+                                         time 200])],
+    []] := by decide
 
 end Tea.RunExamples
