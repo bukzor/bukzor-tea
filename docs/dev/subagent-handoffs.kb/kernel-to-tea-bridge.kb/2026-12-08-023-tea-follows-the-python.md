@@ -4,6 +4,8 @@ status: open
 blocked-by: []
 required-reading:
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.kb/CLAUDE.md
+  - docs/dev/mealy-kernel/CLAUDE.md # yours, amended by `python-rationalize` on 2026-12-08: working rules 10 to 13, next steps 5 and 6
+  - docs/dev/mealy-kernel/docs/principles.md # new, by the same: what the design's principles decide for the Lean
   - docs/dev/formalization.md # whole; LEAN_OWES last, and each law's standing
   - docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md # "Success criteria", as restated on 2026-12-07
   - python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md # the Python's session's list of what changed, and what each touches in `Tea/`
@@ -55,16 +57,21 @@ The owner reads Python fluently and does not read Lean. So each theorem the
 account cites has its statement in the spec's words in a note of yours, with
 its file, its name and its axioms, and the account's "proved" then cites that.
 
-While `python-rationalize` holds its license on your design-process prose
-(the root `CLAUDE.md`), change none of those files. Keep what you would write
-to "Current state" and "Next steps" until the coordinator says it has ended.
+On the owner's instruction, `python-rationalize` amended your design-process
+prose to carry the principles of the Python's design ledger
+(`056d47b..d7c2e67`, under a license that has ended): `docs/principles.md`,
+new; `CLAUDE.md`, working rules 10 to 13 and next steps 5 and 6;
+`docs/decisions.md`, O-008, which leaves to you whether the old `Tea/` is
+ported or written anew; a head note in `docs/laws.md`. Reread them before you
+plan. They are yours again to keep. Tell the coordinator at once what you
+cannot work under, and do not work around it.
 
 **Checks:** at the end of each stage, `lake build` and `lake test` pass with
 no `sorry`, and the note lists `#print axioms` for each theorem the account
 cites.
 
-**Scope (only these files):** `docs/dev/mealy-kernel/`, yours, less the files
-that license names; this file's sections below.
+**Scope (only these files):** `docs/dev/mealy-kernel/`, yours; this file's
+sections below.
 
 ## Steps
 
