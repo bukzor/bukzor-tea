@@ -39,6 +39,9 @@ worth a unit.
       `MachinePair` matching it. The brief's writer had read the first sixty
       lines of the kernel session's answer (the row's definition) before
       writing it; the sub-agent is blind to it.
+- [ ] [062](rationalize.kb/2026-12-08-062-a-run-witnessed-by-its-trace.md): a
+      probe: a trace that witnesses a run, so that another binding's run and
+      host are checked by replay (the reconciled account's WITNESS).
 
 ## Acceptance criteria
 
@@ -532,6 +535,27 @@ items 'waiting for you'").
     that unwraps by `.value` gives to everyone, silently. The place beside
     the event (item 18) stays declined: it places nothing a view names.
 21. The acceptance criteria above are a draft.
+
+## From the reconciled account, 2026-12-08
+
+> [!DRAFT] agent-authored 2026-12-08, vetoable: every choice below. None waits
+> for the owner.
+
+`/docs/dev/formalization.md` (bridge unit 020) returned what is this
+session's to choose, under its labels. Each choice is judged by the
+principles ledger (`../docs/dev/claims.kb/design.md`), and each "probe" is a
+unit that builds before anything lands.
+
+| Its label | Choice | Where |
+| --- | --- | --- |
+| WITNESS, U_MOMENTS | Taken: a trace records each event a run is given, so a binding's run and host are checked by replay as its program is. First, since the TypeScript port starts from it. | probe 062 |
+| ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD, KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
+| PLACES | Weighed with the row, when 061 reports. | 061 |
+| EQUALITIES, U_EQUAL, CLASS_ON_WIRE, U_ABOVE, TWO_CLASSES, WRITABLE | Probe: one equality, that of the wire; a source as a value of the library's own, with a name. The lean is to take the first and weigh the others. | probe 064 |
+| GATE, U_REHELD | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065, after 061 lands |
+| FIRST_OUTPUT | Accepted as the account reads it: `begin` is the output at nothing. No change. | none |
+| FAILURE, U_FAILED | Declined: the three kinds of error are the owner's ruling of 2026-12-07 ("The owner's rulings"). Past failing for good stays each binding's own, and the spec says so. | with 063 |
+| A drain need not end | A sentence of the spec. | with 063 |
 
 Since 2026-12-07 this session's license on initiative is in the
 repository's `CLAUDE.md`, "Licenses on initiative": `python/` and `spec/` on
