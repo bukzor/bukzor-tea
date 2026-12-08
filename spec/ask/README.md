@@ -31,7 +31,7 @@ behind the second ask, so the views drawn are `View(0)`, `View(10)` and
 `View(24)`.
 
 [`traces/two-side-by-side.jsonl`][two] is the records of the monitor `askers`,
-two askers side by side (`Par(Asker(), Asker())`, a
+two askers side by side (`MachinePair(Asker(), Asker())`, a
 [composition][composition]), on the same host and through the same script. Each
 is given both asks, each in its place, and only the doublings it caused: the
 last view drawn is `(First(View(24)), Second(View(24)))`.

@@ -23,7 +23,7 @@ from .fixtures import (
 )
 from .host import NOBODY, Host, Performer, Read, Started, SyncPerformer
 from .machine import Each, Give, Machine, Next, Subscription
-from .par import First, Par, Second
+from .par import First, MachinePair, Second
 from .sampling import Sample, Sampled
 from .testing import World, run
 
@@ -148,7 +148,9 @@ class DescribePerformer:
             gives.append(give)
             doubles(caused, gives[0])
 
-        program = Par(CausesAtTheStart((Double(5),)), CausesAtTheStart((Double(7),)))
+        program = MachinePair(
+            CausesAtTheStart((Double(5),)), CausesAtTheStart((Double(7),))
+        )
         world = run(program, (), Performer(Double, double_through_the_first_give))
 
         # Each doubled is given in the first cause's place.

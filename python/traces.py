@@ -138,7 +138,7 @@ TRACES = (
     traced(
         "ask/traces/two-side-by-side.jsonl",
         "askers",
-        tea.Par(ask.Asker(), ask.Asker()),
+        tea.MachinePair(ask.Asker(), ask.Asker()),
         ASKED_TWICE,
         ASKER_KNOWN,
         ASKER_PERFORMER,
@@ -160,7 +160,7 @@ TRACES = (
     traced(
         "counter-and-book/traces/clicked-up-up-down.jsonl",
         "counter-and-book",
-        tea.Par(counter.Counter(), book.Book()),
+        tea.MachinePair(counter.Counter(), book.Book()),
         CLICKED_UP_UP_DOWN,
         COUNTER_AND_BOOK_KNOWN,
         BOOK_PERFORMER,

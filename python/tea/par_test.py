@@ -20,7 +20,7 @@ from .fixtures import (
 from .host import Started
 from .loop import Output
 from .machine import Each, Machine, Placed, Source, Subscription
-from .par import First, InPlace, Par, Second
+from .par import First, InPlace, MachinePair, Second
 from .run import begin
 from .sampling import Sample, Sampled
 from .testing import gives
@@ -86,9 +86,9 @@ def par_run(
     first: Part, second: Part, events: Iterable[object]
 ) -> list[list[PairOutput]]:
     """The first state's output, then each event's outputs, of the run of
-    `Par(first, second)`.
+    `MachinePair(first, second)`.
     """
-    run, output = begin(Par(first, second))
+    run, output = begin(MachinePair(first, second))
     outputs = [[listed(output)]]
     for event in events:
         run, more = run.step(event)
@@ -175,13 +175,13 @@ class DescribeRunOfPar:
                 TimesPokesOnceTicked(), FirstDoubled(ns=(1,)), id="poked, doubler"
             ),
             pytest.param(
-                Par(Witness(), FirstDoubled(ns=(1,))),
+                MachinePair(Witness(), FirstDoubled(ns=(1,))),
                 TimesPokesOnceTicked(),
                 id="(witness, doubler), poked",
             ),
             pytest.param(
                 Twice(),
-                Par(TimesPokesOnceTicked(), Counter(by=2)),
+                MachinePair(TimesPokesOnceTicked(), Counter(by=2)),
                 id="twice, (poked, counter)",
             ),
         ],

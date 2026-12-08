@@ -174,7 +174,7 @@ class Machine[State, Message, View, Caused = Never](Protocol):
     cannot carry, a function asserts: handed anything else, it raises
     `AssertionError`.
 
-    Machines compose. `Par` puts two side by side, as one (`par.py`). A
+    Machines compose. `MachinePair` puts two side by side, as one (`par.py`). A
     parent that holds a part by hand has three duties. Its own subscriptions
     contain each of the part's, and it hands the part what they give: nothing
     checks either. And it shows the part's view in the part's place, or hands

@@ -1,4 +1,4 @@
-"""Two tea machines side by side, as one: `Par`. A part is told apart by its
+"""Two tea machines side by side, as one: `MachinePair`. A part is told apart by its
 place, first or second, and has no name. What it is given, causes, shows and
 holds is placed; whoever performs a placed cause or shows a placed view gives
 what follows it in the same place (`Placed.within`), so each part is given what
@@ -66,7 +66,7 @@ class Placing[Message, Place: Placed[object]](Mealy[Place]):
 
 
 @dataclass(frozen=True)
-class Par[S1, M1, V1, C1, S2, M2, V2, C2](
+class MachinePair[S1, M1, V1, C1, S2, M2, V2, C2](
     Machine[
         tuple[S1, S2],
         First[M1] | Second[M2],

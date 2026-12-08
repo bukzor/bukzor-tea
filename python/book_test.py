@@ -27,7 +27,7 @@ class DescribeBook:
 class DescribeBesideACounter:
     def it_counts_and_loads_side_by_side(self):
         loads = Performer(web.Get, web.answering({book.URL: TEXT}))
-        both = tea.Par(counter.Counter(), book.Book())
+        both = tea.MachinePair(counter.Counter(), book.Book())
         clicks = (counter.Increment(), counter.Increment(), counter.Decrement())
 
         world = run(both, ((0, clicks),), loads)

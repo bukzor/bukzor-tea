@@ -11,7 +11,7 @@ why:
 
 # Two machines side by side are a machine
 
-`tea.Par(a, b)` is a tea machine. Its messages and causes are
+`tea.MachinePair(a, b)` is a tea machine. Its messages and causes are
 `First[..] | Second[..]`, its subscriptions are placed (`InPlace`), and
 its view is `(First(v1), Second(v2))`. Each part is given what follows
 its own outputs: what it causes and what it shows. One rule,
@@ -24,5 +24,5 @@ cause alike. An event in no place reaches every part that holds it.
 
 It is the prior art's "composition is an operation": the composite is the same
 kind of thing, so a law about parts can be stated. The ledger's
-`PAIR_AND_PARALLEL` renames `Par` and plans a row of N parts; until the Python
-has those names this claim says `Par`.
+`PAIR_AND_PARALLEL` names the pair `MachinePair` and plans a row of N parts,
+`MachineParallel`; until the Python has the row this claim says the pair.

@@ -22,7 +22,7 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
 - `tea/sampling.py`: `Sample`, a reading and what it was taken at; and
   `Sampled`, the subscription to the latest event of a source taken at each
   event of another, and its mealy machine
-- `tea/par.py`: `Par`, two tea machines side by side as one, each part told
+- `tea/par.py`: `MachinePair`, two tea machines side by side as one, each part told
   apart by its place, `First` or `Second`, its view among them; `InPlace`, a subscription in a
   place, and its mealy machine; `Anywhere`, a cause in places at any depth
 - `canvas.py`, `ask.py`: the two example programs
@@ -70,10 +70,10 @@ of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
     host = Host(ask.Asker(), ASKER_PERFORMER, world)
     host.give(ask.Ask(5))
 
-A part's view is shown in its place: a `Par`'s is `(First(v1), Second(v2))`. A
+A part's view is shown in its place: a `MachinePair`'s is `(First(v1), Second(v2))`. A
 module of `Show` gives what a placed view names through the `give` that `within`
 hands it, at each place it passes, so it is given in that place. Of
-`Par(Counter(), Counter())`, whose view is `Two` in `counter_test.py`, a click
+`MachinePair(Counter(), Counter())`, whose view is `Two` in `counter_test.py`, a click
 of the first's "+":
 
     def show(show: Show[Two], give: Give) -> None:

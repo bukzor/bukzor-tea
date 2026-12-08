@@ -16,7 +16,7 @@ from tea.fixtures import DOUBLER, Counter, Double, Doubled, Poke
 from tea.host import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host_test import CausesAtTheStart, Seen
 from tea.machine import Give
-from tea.par import Par
+from tea.par import MachinePair
 from tea.testing import World, run
 
 
@@ -46,7 +46,7 @@ def refused() -> None:
     _ = Host(CausesAtTheStart(()), NOBODY, Performer(Hold, ignores))
     _ = Host(CausesAtTheStart((Double(4),)), SyncPerformer(Doubled, nothing), WORLD)
     _ = run(CausesAtTheStart((Hold(()),)), ())
-    _ = run(Par(Counter(by=1), CausesAtTheStart((Double(4),))), ())
+    _ = run(MachinePair(Counter(by=1), CausesAtTheStart((Double(4),))), ())
     _ = run(CausesAtTheStart(()), ((0, (Clicked(),)),))
     _ = SyncPerformer(Read, lambda _read: (Clicked(),))
     _ = run(CausesAtTheStart(()), ((0, (Poke,)),))

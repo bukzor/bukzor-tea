@@ -167,7 +167,7 @@ class Canvas(tea.Machine[State, Message, View, Caused]):
 
     @property
     def parts(self):
-        return tea.Par(self.clock, self.help)
+        return tea.MachinePair(self.clock, self.help)
 
     @override
     def init(self) -> State:

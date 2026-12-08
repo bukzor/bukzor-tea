@@ -138,7 +138,7 @@ class CanvasWithAKey(
 
     @override
     def view(self, state: canvas.State) -> ViewWithAKey:
-        clock, help = tea.Par(self.canvas.clock, self.help).view(state)
+        clock, help = tea.MachinePair(self.canvas.clock, self.help).view(state)
         return ViewWithAKey(canvas.ShaderUniforms(clock.value), help.value)
 
 

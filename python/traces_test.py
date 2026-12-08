@@ -48,7 +48,7 @@ ASK_AND_RUN: Script = ((5000, (ask.Ask(5), key("r"))), (5016, (browser.Frame(),)
 
 
 def beside(first: Vocabulary, second: Vocabulary) -> Vocabulary:
-    """What a `Par` of parts of `first` and `second` vocabularies may hold."""
+    """What a `MachinePair` of parts of `first` and `second` vocabularies may hold."""
     return Vocabulary(
         vocabulary(tea, par).classes, {tea.First: first, tea.Second: second}
     )
@@ -75,13 +75,15 @@ class DescribePartsWhoseClassesShareABareName:
     def it_reads_each_by_its_place_and_replays(self):
         both = beside(ASKER_KNOWN, CANVAS_KNOWN)
 
-        trace = unwritten(tea.Par(ask.Asker(), canvas.CANVAS), both)
+        trace = unwritten(tea.MachinePair(ask.Asker(), canvas.CANVAS), both)
 
         assert '"shader"' in trace.text()
         assert divergences(trace) == []
 
     def it_reads_them_at_depth_two(self):
-        three = tea.Par(counter.Counter(), tea.Par(ask.Asker(), canvas.CANVAS))
+        three = tea.MachinePair(
+            counter.Counter(), tea.MachinePair(ask.Asker(), canvas.CANVAS)
+        )
         known = beside(vocabulary(counter, tea, par), beside(ASKER_KNOWN, CANVAS_KNOWN))
 
         assert divergences(unwritten(three, known)) == []
@@ -93,7 +95,7 @@ class DescribePartsWhoseClassesShareABareName:
             _ = divergences(trace)
 
 
-type Pair = tea.Par[
+type Pair = tea.MachinePair[
     int, ask.Message, ask.View, ask.Caused,
     canvas.State, canvas.Message, canvas.View, canvas.Caused,
 ]  # fmt: skip
@@ -110,7 +112,7 @@ class Unwrapping(
 
     @property
     def parts(self) -> Pair:
-        return tea.Par(ask.Asker(), canvas.CANVAS)
+        return tea.MachinePair(ask.Asker(), canvas.CANVAS)
 
     @override
     def init(self) -> PairState:

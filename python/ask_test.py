@@ -34,14 +34,14 @@ class DescribeAsker:
 
 class DescribeAskersSideBySide:
     def it_gives_each_only_the_doublings_it_caused(self):
-        two = tea.Par(ask.Asker(), ask.Asker())
+        two = tea.MachinePair(ask.Asker(), ask.Asker())
 
         world = run(two, ASKED_TWICE, ASKER_PERFORMER)
 
         assert world.shown[-1] == (tea.First(ask.View(24)), tea.Second(ask.View(24)))
 
     def it_nests(self):
-        three = tea.Par(ask.Asker(), tea.Par(ask.Asker(), ask.Asker()))
+        three = tea.MachinePair(ask.Asker(), tea.MachinePair(ask.Asker(), ask.Asker()))
 
         world = run(three, ASKED_TWICE, ASKER_PERFORMER)
 

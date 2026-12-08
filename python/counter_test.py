@@ -42,7 +42,9 @@ class DescribeTwoSideBySide:
     def it_counts_a_click_of_the_firsts_plus_in_the_first_alone(self):
         world = World[Two]()
         host = Host(
-            tea.Par(counter.Counter(), counter.Counter()), NOBODY, world.performer
+            tea.MachinePair(counter.Counter(), counter.Counter()),
+            NOBODY,
+            world.performer,
         )
         first, _ = world.shown[-1]
 
@@ -52,15 +54,15 @@ class DescribeTwoSideBySide:
         assert counts(world.shown[-1]) == (1, 0)
 
     def it_counts_an_input_in_no_place_in_both_as_the_world_gives_it(self):
-        both = tea.Par(counter.Counter(), counter.Counter())
+        both = tea.MachinePair(counter.Counter(), counter.Counter())
 
         world = run(both, ((0, (counter.Increment(),)),))
 
         assert counts(world.shown[-1]) == (1, 1)
 
     def it_counts_a_click_of_the_middle_of_three_in_it_alone(self):
-        three = tea.Par(
-            counter.Counter(), tea.Par(counter.Counter(), counter.Counter())
+        three = tea.MachinePair(
+            counter.Counter(), tea.MachinePair(counter.Counter(), counter.Counter())
         )
         world = World[tuple[tea.First[Counted], tea.Second[Two]]]()
         host = Host(three, NOBODY, world.performer)
@@ -88,7 +90,7 @@ class Swapped(tea.Machine[tuple[int, int], TwoMessage, Board, NoCause]):
 
     @property
     def parts(self):
-        return tea.Par(counter.Counter(), counter.Counter())
+        return tea.MachinePair(counter.Counter(), counter.Counter())
 
     @override
     def init(self) -> tuple[int, int]:
@@ -166,7 +168,9 @@ class DescribeAParentThatLaysOutTwo:
 
     def it_counts_it_alone_beside_a_counter(self):
         world = World[tuple[tea.First[Board], tea.Second[Counted]]]()
-        host = Host(tea.Par(Swapped(), counter.Counter()), NOBODY, world.performer)
+        host = Host(
+            tea.MachinePair(Swapped(), counter.Counter()), NOBODY, world.performer
+        )
         board, _ = world.shown[-1]
 
         board, give = board.within(host.give)
@@ -216,7 +220,9 @@ class DescribeAMachineAloneShowingAPair:
 
     def it_counts_it_alone_beside_a_counter(self):
         world = World[tuple[tea.First[MinusPlus], tea.Second[Counted]]]()
-        host = Host(tea.Par(Buttons(), counter.Counter()), NOBODY, world.performer)
+        host = Host(
+            tea.MachinePair(Buttons(), counter.Counter()), NOBODY, world.performer
+        )
         pair, _ = world.shown[-1]
 
         (_, plus), give = pair.within(host.give)
