@@ -93,22 +93,21 @@ below; scratch in `/trash/bridge-026/`.
 
 ## Open Questions
 
-- 02: does the 2026-12-04 ruling, whole numbers only in traces, still stand?
-  If so a run that carries a float cannot be traced, and rounding does not
-  change that: a rounded float is still a float, which the wire refuses.
-  The ledger's FLOAT_IN_TRACE. Answered:
+- 02: should a trace be able to hold a float? The 2026-12-04 ruling, whole
+  numbers only in traces, says no, and rounding does not change that: a
+  rounded float is still a float, which the wire refuses. The ledger's
+  FLOAT_IN_TRACE. Answered:
 
   > [!@bukzor] 2026-12-08, asked whether a trace should be able to hold a
   > float: "able to: yes. wise: no." and "see above for more words", that is,
   > their ruling on 02: "for reproducibility, comparability, recommend
   > rounding to a precision lower than the actual support."
 
-  The aide first read this as a work order: the wire owes a written form for
-  a float. The owner corrected it, 2026-12-08: "that's a different ruling,
-  about what we will do, here / you asked about what should be possible,
-  rather". So the ruling is what the design must permit: nothing in it may
-  forbid a float in a trace. Whether a float's written form is built here is
-  not ruled, and nothing is owed.
+  > [!@bukzor] 2026-12-08: "you asked about what should be possible, rather"
+  > than "what we will do, here".
+
+  So nothing in the design may forbid a float in a trace. Whether a float's
+  written form is built here is not ruled, and nothing is owed.
 
 ## Final report
 
