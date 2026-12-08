@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -67,8 +67,43 @@ sections below.
 
 ## Steps
 
+- [x] `TeaTrace/Canvas.lean`: the events, the clock, the help, the canvas, its
+      wiring
+- [x] `TeaTrace/Spec.lean`: the program, and its two traces turned on
+- [x] the replay refuses a changed record (`/trash/031k/`)
+
 ## Decisions
+
+- Events are plain (`Event`), not `Placeable`: a browser host gives each in no
+  place, so `Places Event` gives every part the event itself.
+- A message is typed as the Python's is (`ClockMessage.timeAtAction`,
+  `.timeAtFrame`; `Message.timeAtKeyDown`, `.placed`). Lean's `sampled` gives
+  `Tea.BuiltinMsg Event`, so the clock's and the canvas's own subscription are
+  types of the file (`ClockSub`, `Sub`) whose machine is their `Sampled`'s,
+  mapped by `ofSampled`; its `_ => []` branch is a sample `Sampled` never gives.
+  Sources and samples are the `Sampled`'s.
+- `HelpSub`, a type with no value, is the help's `Subscription[Never]`: an
+  instance on `Empty` would fix `Empty`'s messages for every importer.
+- `Canvas` is a structure of the dataclass's three fields, `Canvas.parts` the
+  property, `Canvas.machine` its four functions.
+- `CANVAS`'s clock is unmonitored: `Monitor("clock", ...)` changes no result.
+- Nothing was added to `TeaTrace/Wire.lean`: `Wire.inPlace` and `Wire.aClass`
+  were there.
 
 ## Open Questions
 
+- The help's view while open (its lines) is in no trace: no script presses `?`.
+  It is transcribed and unchecked.
+
 ## Final report
+
+- `lake build` passes (Lean 4.36.0, 2026-12-08); no `sorry` or `axiom` in
+  `TeaTrace/Canvas.lean`. Nothing is proved.
+- `lake test -- /trash/3cab9bb/spec`: `run-pause-step` 21 of 21 records agree,
+  `key-and-frame-together` 19 of 19; every other trace agrees too.
+- Refused by `lake exe tea-replay canvas` (`/trash/031k/`, `make.py` makes the
+  copies, `refused.out` the output: 76 of 80 records, 0 of 4 files): a view (a
+  frame's time), a cause (a frame while paused), what is held (the first
+  `Held`), and the help's view, each at the one line changed.
+- Results: `TeaTrace/Canvas.lean`, `TeaTrace/Spec.lean` (`canvas`), `claims.md`
+  (TEA_PROGRAM, TEA_REPLAY).

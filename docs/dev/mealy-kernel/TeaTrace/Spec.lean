@@ -1,5 +1,6 @@
 import TeaTrace.CounterAndBook
 import TeaTrace.Ask
+import TeaTrace.Canvas
 import TeaTrace.HeldAgain
 
 /-! ## The traces under `/spec/`
@@ -40,16 +41,20 @@ def asker : Program := .of "asker" Ask.running Ask.wiring
 /-- `tea.MachinePair(ask.Asker(), ask.Asker())`. -/
 def askers : Program := .of "askers" Ask.runningAskers Ask.wiringAskers
 
+/-- `canvas.CANVAS`. -/
+def canvas : Program := .of "canvas" Canvas.running Canvas.wiring
+
 /-- Each program a trace may be replayed against. -/
-def programs : List Program := [heldAgain, heldAgainWithinAnEvent, counterAndBook, asker, askers]
+def programs : List Program := [heldAgain, heldAgainWithinAnEvent, counterAndBook, asker, askers,
+  canvas]
 
 /-- `traces.py`'s `TRACES`: each trace, by its path under `/spec/`, and the
     program that replays it; `none` for one not yet replayed. -/
 def traces : List (String × Option Program) :=
   [("ask/traces/asked-twice.jsonl", some asker),
    ("ask/traces/two-side-by-side.jsonl", some askers),
-   ("canvas/traces/run-pause-step.jsonl", none),
-   ("canvas/traces/key-and-frame-together.jsonl", none),
+   ("canvas/traces/run-pause-step.jsonl", some canvas),
+   ("canvas/traces/key-and-frame-together.jsonl", some canvas),
    ("counter-and-book/traces/clicked-up-up-down.jsonl", some counterAndBook),
    ("held-again/traces/a-tick-then-held-again.jsonl", some heldAgain),
    ("held-again/traces/held-again-within-an-event.jsonl", some heldAgainWithinAnEvent)]
