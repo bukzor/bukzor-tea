@@ -51,7 +51,8 @@ Released by the coordinator on 2026-12-08: the Python landed the row at
 - [ ] [a subscription in its place](subagents.kb/2026-12-08-022-a-subscription-in-its-place.md):
       NOOP and THINNING in places
 - [ ] VIEW_MAP: the click law's check joins the build
-- [ ] PAR_RUN: the run of a row is its parts' runs side by side
+- [ ] [the run of a row](subagents.kb/2026-12-08-023-the-run-of-a-row.md):
+      PAR_RUN, stated in `Tea/RowRun.lean` as the Python's test states it
 - [ ] the row's run checked against the Python's pinned cases
 
 ## Stage 3: the traces
