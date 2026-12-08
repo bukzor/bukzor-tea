@@ -183,8 +183,11 @@ so a claim that goes stale here misleads its readers there.
   read and at a file the table does not name; it lists a trace the table names
   as not yet replayed, and the table names none (`TeaTrace/Spec.lean`).
   `lake test` runs it, and `lake exe tea-replay PROGRAM FILE...` replays files
-  given. Nothing of it is proved, and that a trace is a run (TRACE_IS_RUN) is
-  not stated -- certified(`lake test`, Lean 4.36.0, 2026-12-08: 17 of 17 records
+  given. `TeaTrace/generate.py`, run from an export of the Python, writes traces
+  of each program through scripts drawn at random from a seeded generator, and
+  `TeaTrace/replay-generated.sh` replays them; neither is in `lake test`.
+  Nothing of it is proved, and that a trace is a run (TRACE_IS_RUN) is not
+  stated -- certified(`lake test`, Lean 4.36.0, 2026-12-08: 17 of 17 records
   agree in each trace; a copy of each with one record changed is refused, and
   `held-again-within-an-event` is refused by a run that keeps a machine held
   before and after an event, scratch in `/trash/028k/`; the Python at `3cab9bb`:
@@ -192,4 +195,6 @@ so a claim that goes stale here misleads its readers there.
   each with a view, a cause or what is held changed is refused, scratch in
   `/trash/029k/`; 21 of 21 and 19 of 19 in the two traces of `canvas`, and four
   copies with a view, a cause or what is held changed are refused, scratch in
-  `/trash/031k/`)
+  `/trash/031k/`; 200 generated traces of each of the six programs, seed 0, the
+  Python at `3cab9bb`: 66222 of 66222 records agree, and two copies with one
+  record changed are refused, scratch in `/trash/032k/`)
