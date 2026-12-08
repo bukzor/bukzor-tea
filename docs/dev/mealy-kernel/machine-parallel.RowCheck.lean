@@ -211,7 +211,30 @@ theorem row_one (σ : Fin 1 → Sig) (p : ∀ i, Part (σ i)) :
           ((o.1.map (fun c => (⟨0, c⟩ : Σ i, (σ i).C)),
             o.2.1.map (fun u => (⟨0, u⟩ : Σ i, (σ i).U)),
             fun i => match i with | 0 => o.2.2) : Out (Σ i, (σ i).C) (Σ i, (σ i).U) (∀ i, (σ i).V)))) := by
-  sorry
+  have hsubs : ∀ t : (∀ i, (p i).State),
+      (row σ p).subs t = ((p 0).subs (t 0)).map (fun u => (⟨0, u⟩ : Σ i, (σ i).U)) := by
+    intro t
+    simp [row, List.finRange_succ]
+  have hview : ∀ t : (∀ i, (p i).State),
+      (row σ p).view t = fun i => match i with | 0 => (p 0).view (t 0) := by
+    intro t
+    funext i
+    refine Fin.cases ?_ (fun i => i.elim0) i
+    rfl
+  refine TraceEq.of_map (fun s => (((), s 0), ())) rfl ?_
+  intro (s : ∀ i, (p i).State) x
+  rcases x with _ | ⟨i, x⟩
+  · simp only [TeaM.lift, Machine.seq, arr, Option.map]
+    rw [hsubs s, hview s]
+    exact ⟨rfl, trivial⟩
+  · revert x
+    refine Fin.cases ?_ (fun i => i.elim0) i
+    intro x
+    have hu : ((row σ p).update s ⟨0, x⟩).1 0 = ((p 0).update (s 0) x).1 :=
+      upd_same (S := fun i => (p i).State) s 0 ((p 0).update (s 0) x).1
+    simp only [TeaM.lift, Machine.seq, arr, Option.map]
+    rw [hsubs ((row σ p).update s ⟨0, x⟩).1, hview ((row σ p).update s ⟨0, x⟩).1, hu]
+    exact ⟨rfl, rfl⟩
 
 /-- **Congruence of a row.** A part may be replaced by an equivalent one. -/
 theorem row_congr {n : Nat} (σ : Fin n → Sig) (p q : ∀ i, Part (σ i))
