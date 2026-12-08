@@ -27,8 +27,16 @@ are handoff files in `subagents.kb/`.
 - [x] `docs/tea.md`: each theorem the account cites, in the spec's words, with
       its file, name and axioms
 
-Closed 2026-12-08: `lake build` and `lake test` pass on Lean 4.36.0, no `sorry`;
-commits `6751a4c..` to the one that adds this line.
+Reported to the coordinator on 2026-12-08 (commits `6751a4c..e8d6a3f`:
+`lake build` and `lake test` pass on Lean 4.36.0, no `sorry`). Reopened the same
+day on the kernel session's own review, for what that left unchecked:
+
+- In parallel:
+  - [ ] [each output of `Run` checked whole against the Python's](subagents.kb/2026-12-08-016-run-outputs-agree.md)
+  - [ ] [`changes` and `effects` checked against the Python's](subagents.kb/2026-12-08-017-changes-agree.md)
+  - [ ] [`Each` and `Sampled` do nothing at an event of none of their sources](subagents.kb/2026-12-08-018-builtin-subscriptions-noop.md)
+- [ ] the thinning rule against the spec's wording, "the latest before each
+      event of `X`"
 
 ## Stage 2: places
 
