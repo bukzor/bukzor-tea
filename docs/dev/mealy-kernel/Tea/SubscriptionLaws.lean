@@ -45,25 +45,38 @@ instance {K E : Type} (holds : K → E → Bool) :
   sources
     | .each c => [c]
     | .sampled d x => [d, x]
-  isOf e c := holds c e
 
 open Subscription in
 /-- Each subscription built of `Each` and `Sampled` gives nothing and keeps its
     state at an event of none of its sources: the `noop` of `Run_step_unheld`. -/
-theorem builtin_noop {K : Type} (holds : K → E → Bool) (u : Builtin holds) (e : E) (q)
-    (h : ∀ s ∈ sources (E := E) (M := BuiltinMsg E) u, isOf (Builtin holds) e s = false) :
+theorem builtin_noop {K : Type} [Sources E K] (holds : K → E → Bool)
+    (of_holds : ∀ k e, holds k e = true → Sources.isOf e k = true)
+    (u : Builtin holds) (e : E) (q)
+    (h : ∀ s ∈ sources (E := E) (M := BuiltinMsg E) u, Sources.isOf e s = false) :
     (machine u).step e q = (([] : List (BuiltinMsg E)), q) := by
   cases u with
   | each c =>
     obtain ⟨q1, q2⟩ := q
-    have hc : holds c e = false := h c (by simp [sources])
+    have hc : holds c e = false := by
+      have := h c (by simp [sources])
+      cases hh : holds c e
+      · rfl
+      · simp [of_holds c e hh] at this
     simp only [machine, Mealy.Machine.seq, eachOf_noop (holds c) e q1 hc,
       Mealy.Machine.arr, List.map_nil]
     rfl
   | sampled d x =>
     obtain ⟨q1, q2⟩ := q
-    have hd : holds d e = false := h d (by simp [sources])
-    have hx : holds x e = false := h x (by simp [sources])
+    have hd : holds d e = false := by
+      have := h d (by simp [sources])
+      cases hh : holds d e
+      · rfl
+      · simp [of_holds d e hh] at this
+    have hx : holds x e = false := by
+      have := h x (by simp [sources])
+      cases hh : holds x e
+      · rfl
+      · simp [of_holds x e hh] at this
     simp only [machine, Mealy.Machine.seq, sampled_noop (holds d) (holds x) e q1 hd hx,
       Mealy.Machine.arr, List.map_nil]
     rfl
@@ -71,12 +84,13 @@ theorem builtin_noop {K : Type} (holds : K → E → Bool) (u : Builtin holds) (
 /-- At an event of no source that a held subscription names, a run of a program
     whose subscriptions are built of `Each` and `Sampled` gives nothing and keeps
     its state. -/
-theorem Run_step_unheld_builtin {K C V : Type} [DecidableEq K] [DecidableEq E]
-    (holds : K → E → Bool) (P : Machine (BuiltinMsg E) C (Builtin holds) V)
+theorem Run_step_unheld_builtin {K C V : Type} [DecidableEq K] [DecidableEq E] [Sources E K]
+    (holds : K → E → Bool)
+    (of_holds : ∀ k e, holds k e = true → Sources.isOf e k = true) (P : Machine (BuiltinMsg E) C (Builtin holds) V)
     (st : (Run P : Mealy.Machine E _).State) (e : E)
     (unheld : ∀ u ∈ st.2.subscriptions, ∀ s ∈ Subscription.sources (E := E)
-      (M := BuiltinMsg E) u, Subscription.isOf (Builtin holds) e s = false) :
+      (M := BuiltinMsg E) u, Sources.isOf e s = false) :
     (Run P).step e st = ([], st) :=
-  Run_step_unheld P (builtin_noop holds) st e unheld
+  Run_step_unheld P (builtin_noop holds of_holds) st e unheld
 
 end Tea

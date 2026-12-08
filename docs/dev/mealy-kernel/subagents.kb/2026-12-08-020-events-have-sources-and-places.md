@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -61,8 +61,27 @@ stop and say which and why.
 
 ## Steps
 
+- [x] Sources and Places classes; `isOf` removed from `Subscription`
+- [x] `Run_step_unheld`, builtin laws, `RunExamples` instance
+- [x] build, test, axioms
+
 ## Decisions
+
+- `builtin_noop` and `Run_step_unheld_builtin` take `of_holds` after `holds`,
+  and `[Sources E K]`. `Run_step_unheld_builtin` has it too, to pass on.
+- `claims.md` line on the builtin laws updated for `of_holds`, `Sources` and
+  `Places`. `docs/laws.md` (line 378, `Run_step_unheld_builtin`) is out of scope
+  and still lacks the `of_holds` hypothesis.
 
 ## Open Questions
 
+- Who updates `docs/laws.md` for `of_holds`?
+
 ## Final report
+
+- `lake build` passes (Lean 4.36.0), no `sorry`. `lake test`: all law tests
+  agree; its trace check is the known failure, not run to completion here.
+- `#print axioms`: `Run_step_unheld` `[propext, Quot.sound]`; `builtin_noop`
+  `[propext]`; `Run_step_unheld_builtin` `[propext, Quot.sound]`.
+- `RunExamples.lean` needed nothing beyond dropping `isOf`.
+- No file outside scope was touched.

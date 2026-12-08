@@ -38,11 +38,11 @@ theorem offers_of_silent (gave : List (U × List M)) (h : ∀ g ∈ gave, g.2 = 
     nothing and keeps its state, if each subscription's machine does so at an
     event of none of its own sources (`noop`: the spec's premise on a
     subscription, `python/tea/machine.py`, `Subscription.sources`). -/
-theorem Run_step_unheld (P : Machine M C U V)
-    (noop : ∀ (u : U) (e : E) q, (∀ s ∈ sources (E := E) (M := M) u, isOf U e s = false) →
+theorem Run_step_unheld [Sources E S] (P : Machine M C U V)
+    (noop : ∀ (u : U) (e : E) q, (∀ s ∈ sources (E := E) (M := M) u, Sources.isOf e s = false) →
       (machine u).step e q = (([] : List M), q))
     (st : (Run P : Mealy.Machine E _).State) (e : E)
-    (unheld : ∀ u ∈ st.2.subscriptions, ∀ s ∈ sources (E := E) (M := M) u, isOf U e s = false) :
+    (unheld : ∀ u ∈ st.2.subscriptions, ∀ s ∈ sources (E := E) (M := M) u, Sources.isOf e s = false) :
     (Run P).step e st = ([], st) := by
   obtain ⟨s, K⟩ := st
   have hkeep : ∀ u ∈ K.subscriptions, (machine u).step e (K.reached u) = ([], K.reached u) :=

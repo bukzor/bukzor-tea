@@ -15,8 +15,17 @@ class Subscription (U : Type) (E M S : outParam Type) where
   machine : U → Mealy.Machine E (List M)
   /-- What it asks its host to give it. -/
   sources : U → List S
-  /-- Whether an event is of a source. -/
+
+/-- Whether an event is of a source, in no place or in any. -/
+class Sources (E S : Type) where
   isOf : E → S → Bool
+
+/-- Events that may be placed. `un i e` is `e` as the part at index `i` of a
+    row is given it: `e` itself if it is in no place, what it places if it is
+    at `i`, and nothing if it is at another index.
+    `python/tea/par.py`, `Placing.step`. -/
+class Places (E : Type) where
+  un : Nat → E → Option E
 
 /-- Each event of a class, as itself. `python/tea/machine.py`, `Each`. -/
 def eachOf {E : Type} (C : E → Bool) : Mealy.Machine E (List E) :=

@@ -57,7 +57,6 @@ instance : Subscription Subscr Ev Msg Cls where
   sources
     | .each c => [c]
     | .sampled d x => [d, x]
-  isOf e c := c.holds e
 
 /-- The program, and every message it was given, in order: `Monitor`. -/
 def monitor {M C U V : Type} (P : Machine M C U V) : Machine M C U V where
