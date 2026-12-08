@@ -7,6 +7,39 @@
 > more than it costs, and the policy is a spec lowered to each language. To be
 > worked against the [case studies][cases].
 
+## Applying it now
+
+> [!DRAFT] agent-authored 2026-12-08, for a reader cutting a real tree before
+> the sprint ends.
+
+Not ready as a whole: it has not yet been lowered into any language, and four
+questions are open (below). What is stable enough to apply:
+
+- Each universe is a package with one facade; a nested package is a nested
+  universe.
+- One declared file of edges, without cycles. Nothing is reached implicitly:
+  every edge is declared.
+- Effectful library parts and builtins only at the composition root, which
+  hands capabilities in.
+- A lower universe takes a higher one's values as type parameters; never
+  `object` told apart by `isinstance` across a boundary.
+- One role per invariant relied on.
+
+Where a question is open, choose and record the choice: skip edges (the
+owner's lean: none), how much an edge's submodule hides, aliases, and
+declared exceptions.
+
+**A public interface that spans layers** is a universe of its own, above
+every layer it draws from. Its facade re-exports what its users need; they
+name only it, and it adds no edges among the layers below.
+
+**Enforcement in Python** is not settled; the lowering pass builds it. Until
+then: import-linter's `layers` and `forbidden` contracts for the naming DAG
+(its `layers` contract allows skips, so "no skips" needs a check over the
+declared file); ruff's banned-API rule (`TID251`) to keep effectful modules
+at the root, though whether it catches builtins such as `open` is unverified;
+pyright for type parameters and `NewType`.
+
 ## Terms
 
 - **Representation**: what a value is made of (`int`, `str`, bytes).

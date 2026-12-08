@@ -117,6 +117,14 @@ What it brings back:
 
 ## Notes
 
+Blind until this session's cut of the frozen tree is written (the
+coordinator, 2026-12-08): `python-rationalize` cuts `python/tea` into
+packages by hand, reading `layering/policy.md` as its spec. Don't read
+`python/` past the frozen commit (the coordinator sends it once that
+session's unit 067 lands), nor `python/.claude/rationalize.md`, nor its units
+after 067. The coordinator compares the two cuts. When the probe runs is the
+owner's and this session's to decide.
+
 Meanwhile here, this session's recommendations, unruled: the pump's cut along
 purity can go ahead, since any layering keeps that boundary; the ruling on
 `Par` waits, since where its rule lives is a question of layers.
