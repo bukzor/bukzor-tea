@@ -4,8 +4,8 @@ import Tea.Subscription
 /-! ## A run
 
 A program with the machine of each subscription it holds, as one mealy machine
-over events: `python/tea/run.py`, and `/spec/README.md`, "The pump", rules 2
-and 5. -/
+over events: `python/tea/core/run.py`, and `/spec/README.md`, "The pump",
+rules 2 and 5. -/
 
 namespace Tea
 
@@ -36,7 +36,10 @@ def turn (P : Machine M C U V) :
 
 /-- A program with the machine of each subscription it holds, as one mealy
     machine over events. At an event it gives the output of each call it
-    makes, in order. `python/tea/run.py`, `Run`. -/
+    makes, in order. After it, rule 5: the machine of a subscription then held
+    is kept as stepped if the subscription was held before the event and at
+    every call of it, and starts at its first state if not; the machine of one
+    not then held is not read. `python/tea/core/run.py`, `Run`. -/
 def Run (P : Machine M C U V) : Mealy.Machine E (List (Output C U V)) where
   State := P.State × Held U (E := E) (M := M) (S := S)
   init := (P.init, ⟨P.subscriptions P.init, fun u => (machine u).init⟩)
@@ -49,7 +52,8 @@ def Run (P : Machine M C U V) : Mealy.Machine E (List (Output C U V)) where
      (after.1,
       ⟨after.2.1, fun u =>
         if u ∈ after.2.1 then
-          (if u ∈ K.subscriptions then ((machine u).step e (K.reached u)).2
+          (if u ∈ K.subscriptions ∧ ∀ o ∈ after.2.2, u ∈ o.subscriptions then
+             ((machine u).step e (K.reached u)).2
            else (machine u).init)
         else K.reached u⟩))
 

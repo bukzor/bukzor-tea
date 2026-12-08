@@ -60,7 +60,8 @@ theorem Run_step_unheld [Sources E S] (P : Machine M C U V)
   funext u
   split
   · rename_i hu
-    simp only [hkeep u hu]
+    simp only [hkeep u hu, List.not_mem_nil, false_implies, implies_true, and_true]
+    exact ite_eq_left hu
   · rfl
 
 end Tea

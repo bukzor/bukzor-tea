@@ -3,12 +3,12 @@ import Tea.RunExamples
 
 /-! ## The run of a row at the Python's cases
 
-Rows of the programs of `Tea/RunExamples.lean`, as `python/tea/par.py` builds
-them (`MachinePair`, `MachineParallel`, one inside another), and each output of
-`Run` of the row, whole: what the call caused, the subscriptions then held and
-the views, each at its place. The values are the Python's, as
-`trash/024k/transcribe.py` prints them from `tea.run.begin` and `Run.step` over
-the same row and events, as exported at `aabeb8b`. -/
+Rows of the programs of `Tea/RunExamples.lean`, as `python/tea/core/par.py`
+builds them (`MachinePair`, `MachineParallel`, one inside another), and each
+output of `Run` of the row, whole: what the call caused, the subscriptions then
+held and the views, each at its place. The values are the Python's, as
+`trash/027k/row_transcribe.py` prints them from `tea.core.run.begin` and
+`Run.step` over the same row and events, as exported at `7876410`. -/
 
 namespace Tea.RowExamples
 open Tea.RunExamples

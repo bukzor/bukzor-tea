@@ -8,7 +8,10 @@ PAR_RUN: `Run_row`, the run of a row is its parts' runs side by side
 (`Related`) and closes by `Mealy.Machine.Bisim.sound`. At an event, the row's
 run offers each part's messages as a block at that part's index, the blocks in
 the parts' order (`offers_row`); its turns over part `i`'s block are part `i`'s
-run's turns, each output given beside the others' latest (`foldl_turn_row`). -/
+run's turns, each output given beside the others' latest (`foldl_turn_row`).
+Part `i`'s subscription is held by each output of the row's event exactly when
+it is held by each of part `i`'s (`fold_thru`), so rule 5 keeps its machine in
+both or in neither. -/
 
 namespace Tea.RowRun
 
@@ -268,6 +271,15 @@ theorem mem_row_subscriptions (p : ∀ i, Part (σ i)) (s : (row σ p).State) (i
   rw [mk_mem_flatMap_iff]
   exact ⟨fun h => h.2, fun h => ⟨List.mem_finRange i, h⟩⟩
 
+/-- An output given beside the others' latest holds a subscription at `j`
+    exactly when the latest output at `j` holds it. -/
+theorem mem_beside_subscriptions (i : Fin n) (L : ∀ j, PartOutput (σ j)) (j : Fin n)
+    (v : (σ j).U) :
+    (⟨j, v⟩ : Σ i, (σ i).U) ∈ (beside σ i L).subscriptions ↔ v ∈ (L j).subscriptions := by
+  simp only [beside]
+  rw [mk_mem_flatMap_iff]
+  exact ⟨fun h => h.2, fun h => ⟨List.mem_finRange j, h⟩⟩
+
 /-- Two rows of outputs that show and hold alike, and of which the outputs at
     `i` caused alike, give alike beside each other at `i`. -/
 theorem beside_congr (i : Fin n) (L L' : ∀ j, PartOutput (σ j))
@@ -428,11 +440,13 @@ theorem Run_step (P : Machine M C U V) (e : E) (y : (Run (E := E) P).State) :
   ⟨rfl, rfl, rfl⟩
 
 /-- After an event, the machine of a subscription a run holds is its machine
-    stepped at the event if it was held before, else its first state. -/
+    stepped at the event if it was held before the event and by each output
+    the event gave, else its first state. Rule 5. -/
 theorem Run_step_reached (P : Machine M C U V) (e : E) (y : (Run (E := E) P).State) (u : U) :
     ((Run P).step e y).2.2.reached u =
       if u ∈ ((Run P).step e y).2.2.subscriptions then
-        (if u ∈ y.2.subscriptions then ((machine u).step e (y.2.reached u)).2
+        (if u ∈ y.2.subscriptions ∧ ∀ o ∈ ((Run P).step e y).1, u ∈ o.subscriptions then
+           ((machine u).step e (y.2.reached u)).2
          else (machine u).init)
       else y.2.reached u := rfl
 
@@ -687,6 +701,78 @@ theorem fold_inv (p : ∀ i, Part (σ i)) (e : E) (st : Beside σ p (E := E) (S 
       simp only [List.foldl_cons]
       rw [hout j hjl, hruns1, upd_other _ _ hij]
 
+/-- What part `j`'s run gives at an event: its outputs at the event placed at
+    `j`, or none if the event is at another index. -/
+def partOutputs (p : ∀ i, Part (σ i)) (e : E) (st : Beside σ p (E := E) (S := S)) (j : Fin n) :
+    List (PartOutput (σ j)) :=
+  match Places.un j.val e with
+  | none => []
+  | some e' => ((Run (p j)).step e' (st.runs j)).1
+
+/-- One part's share of an event gives what was given before, then each of
+    that part's outputs beside the others' latest. -/
+theorem shareOf_outputs (p : ∀ i, Part (σ i)) (e : E) (st : Beside σ p (E := E) (S := S))
+    (b : Beside σ p (E := E) (S := S) × List (RowOutput σ)) (j : Fin n)
+    (hj : b.1.runs j = st.runs j) :
+    (shareOf σ p e b j).2 =
+      b.2 ++ (partOutputs p e st j).map fun o => beside σ j (upd b.1.latest j o) := by
+  unfold shareOf partOutputs
+  cases Places.un j.val e with
+  | none => simp
+  | some e' =>
+    simp only
+    rw [givenBeside_eq, hj]
+
+/-- The parts' shares of an event, in the order of distinct indexes: given a
+    subscription that part `j` holds before them and after, each output they
+    give holds it at `j` exactly when each output given before them did, and,
+    if part `j` shared, each output of part `j`'s run holds it. -/
+theorem fold_thru (p : ∀ i, Part (σ i)) (e : E) (st : Beside σ p (E := E) (S := S)) :
+    ∀ (l : List (Fin n)), l.Nodup →
+      ∀ (r : (row σ p).State × List (Σ i, (σ i).U) × List (RowOutput σ))
+        (b : Beside σ p (E := E) (S := S) × List (RowOutput σ)),
+        Inv p r b → (∀ j ∈ l, b.1.runs j = st.runs j) →
+        ∀ (j : Fin n) (v : (σ j).U),
+          v ∈ (p j).subscriptions (b.1.runs j).1 →
+          v ∈ (p j).subscriptions ((l.foldl (shareOf σ p e) b).1.runs j).1 →
+          ((∀ o ∈ (l.foldl (shareOf σ p e) b).2, (⟨j, v⟩ : Σ i, (σ i).U) ∈ o.subscriptions) ↔
+            (∀ o ∈ b.2, (⟨j, v⟩ : Σ i, (σ i).U) ∈ o.subscriptions) ∧
+              (j ∈ l → ∀ o ∈ partOutputs p e st j, v ∈ o.subscriptions))
+  | [], _, _, _, _, _, _, _, _, _ => by simp
+  | i :: l, hn, r, b, hinv, hl, j, v, hv0, hv1 => by
+    have hn' := List.nodup_cons.1 hn
+    obtain ⟨hinv1, hruns1⟩ := share_inv p e st i r b hinv (hl i List.mem_cons_self)
+    have hl1 : ∀ k ∈ l, (shareOf σ p e b i).1.runs k = st.runs k := by
+      intro k hk
+      have hik : i ≠ k := fun h => hn'.1 (h ▸ hk)
+      rw [hruns1, upd_other _ _ hik]
+      exact hl k (List.mem_cons_of_mem i hk)
+    obtain ⟨-, -, hout⟩ := fold_inv p e st l hn'.2 _ _ hinv1 hl1
+    simp only [List.foldl_cons] at hv1 ⊢
+    by_cases hij : i = j
+    · subst hij
+      have hvmid : v ∈ (p i).subscriptions ((shareOf σ p e b i).1.runs i).1 := by
+        rw [← hout i hn'.1]; exact hv1
+      rw [fold_thru p e st l hn'.2 _ _ hinv1 hl1 i v hvmid hv1,
+        shareOf_outputs p e st b i (hl i List.mem_cons_self), List.forall_mem_append,
+        List.forall_mem_map]
+      simp only [mem_beside_subscriptions, upd_self, List.mem_cons_self, true_implies,
+        hn'.1, false_implies, and_true]
+    · have hvmid : v ∈ (p j).subscriptions ((shareOf σ p e b i).1.runs j).1 := by
+        rw [hruns1, upd_other _ _ hij]; exact hv0
+      rw [fold_thru p e st l hn'.2 _ _ hinv1 hl1 j v hvmid hv1,
+        shareOf_outputs p e st b i (hl i List.mem_cons_self), List.forall_mem_append,
+        List.forall_mem_map]
+      have hblock : ∀ o ∈ partOutputs p e st i,
+          (⟨j, v⟩ : Σ i, (σ i).U) ∈ (beside σ i (upd b.1.latest i o)).subscriptions := by
+        intro o _
+        rw [mem_beside_subscriptions, upd_other _ _ hij, (hinv.latest j).1, ← hinv.state j]
+        exact hv0
+      have hjl : j ∈ i :: l ↔ j ∈ l :=
+        ⟨fun h => (List.mem_cons.1 h).resolve_left fun e => hij e.symm, List.mem_cons_of_mem i⟩
+      rw [hjl]
+      exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, hblock⟩, h.2⟩⟩
+
 end RowRun
 
 end Tea.RowRun
@@ -723,6 +809,14 @@ theorem Run_row (p : ∀ i, Part (σ i)) :
         v ∈ (p j).subscriptions (x.1 j) := by
       rw [hR.held]
       exact mem_row_subscriptions p _ j v
+    have hthru : v ∈ (p j).subscriptions (x.1 j) →
+        ((∀ o ∈ ((Run (row σ p)).step e x).1, (⟨j, v⟩ : Σ i, (σ i).U) ∈ o.subscriptions) ↔
+          ∀ o ∈ partOutputs p e st j, v ∈ o.subscriptions) := by
+      intro hv0
+      rw [h1.trans ho, fold_thru p e st (List.finRange n) (List.nodup_finRange n) _ _ hinv0
+        (fun _ _ => rfl) j v (by rw [hR.state j]; exact hv0) (by rw [hs j]; exact hv)]
+      simp only [List.not_mem_nil, false_implies, implies_true, List.mem_finRange, true_implies,
+        true_and]
     have hrun := hin j (List.mem_finRange j)
     have hsj := hs j
     have hrhj := hrh j
@@ -736,7 +830,9 @@ theorem Run_row (p : ∀ i, Part (σ i)) :
       simp only [hu] at hsj hrhj ⊢
       have hv0 : v ∈ (p j).subscriptions (x.1 j) := by
         rw [← hR.state j, hsj]; exact hv
-      rw [ite_eq_left (hmem0.2 hv0),
+      have hnone : ∀ o ∈ partOutputs p e st j, v ∈ o.subscriptions := by
+        simp only [partOutputs, hu, List.not_mem_nil, false_implies, implies_true]
+      rw [ite_eq_left ⟨hmem0.2 hv0, (hthru hv0).2 hnone⟩,
         inPlace_state_none (U := fun j => (σ j).U) (M := fun j => (σ j).M) j v hu]
       exact hR.reached j v hv0
     | some e' =>
@@ -745,11 +841,17 @@ theorem Run_row (p : ∀ i, Part (σ i)) :
       rw [Run_step_reached (p j) e' (st.runs j) v, ite_eq_left hvj]
       by_cases hv0 : v ∈ (p j).subscriptions (x.1 j)
       · have hvst : v ∈ (st.runs j).2.subscriptions := (hR.runHeld j).symm ▸ hv0
-        rw [ite_eq_left (hmem0.2 hv0), ite_eq_left hvst,
-          inPlace_state_some (U := fun j => (σ j).U) (M := fun j => (σ j).M) j v hu,
-          hR.reached j v hv0]
+        have hpart : partOutputs p e st j = ((Run (p j)).step e' (st.runs j)).1 := by
+          simp only [partOutputs, hu]
+        rw [hpart] at hthru
+        by_cases hc : ∀ o ∈ ((Run (p j)).step e' (st.runs j)).1, v ∈ o.subscriptions
+        · rw [ite_eq_left ⟨hmem0.2 hv0, (hthru hv0).2 hc⟩, ite_eq_left ⟨hvst, hc⟩,
+            inPlace_state_some (U := fun j => (σ j).U) (M := fun j => (σ j).M) j v hu,
+            hR.reached j v hv0]
+        · rw [ite_eq_right (fun h => hc ((hthru hv0).1 h.2)), ite_eq_right (fun h => hc h.2)]
+          rfl
       · have hvst : v ∉ (st.runs j).2.subscriptions := fun h => hv0 ((hR.runHeld j) ▸ h)
-        rw [ite_eq_right (fun h => hv0 (hmem0.1 h)), ite_eq_right hvst]
+        rw [ite_eq_right (fun h => hv0 (hmem0.1 h.1)), ite_eq_right (fun h => hvst h.1)]
         rfl
   · rw [h2]; exact hl j
 

@@ -44,7 +44,7 @@ def stepAll : E × Held U (E := E) (M := M) (S := S) →
 
 /-- Rule 5, after the turns: the outputs given, and the machines kept: of each
     subscription held after the last turn, its stepped machine if it was held
-    before, else its first state. -/
+    before the event and by each output given, else its first state. -/
 def keep : List (Option (Output C U V) × List U) × (E × Held U (E := E) (M := M) (S := S)) →
     List (Output C U V) × Held U (E := E) (M := M) (S := S)
   | (results, (e, K)) =>
@@ -52,7 +52,8 @@ def keep : List (Option (Output C U V) × List U) × (E × Held U (E := E) (M :=
     (results.filterMap (·.1),
      ⟨held, fun u =>
         if u ∈ held then
-          (if u ∈ K.subscriptions then ((machine u).step e (K.reached u)).2
+          (if u ∈ K.subscriptions ∧ ∀ o ∈ results.filterMap (·.1), u ∈ o.subscriptions then
+             ((machine u).step e (K.reached u)).2
            else (machine u).init)
         else K.reached u⟩)
 
@@ -178,7 +179,8 @@ theorem Run_eq_runTerm (P : Machine M C U V) :
   · simp only [Run, runTerm, loopD, Mealy.Machine.seq, par, arr, each, stepAll, keep]
     rw [gate_stepsFrom_outputs P _ s K.subscriptions [], List.nil_append]
   · simp only [Run, runTerm, loopD, Mealy.Machine.seq, par, arr, each, stepAll, keep, id]
-    rw [gate_stepsFrom_held P _ s K.subscriptions [], gate_stepsFrom_state P _ s K.subscriptions []]
+    rw [gate_stepsFrom_held P _ s K.subscriptions [], gate_stepsFrom_state P _ s K.subscriptions [],
+      gate_stepsFrom_outputs P _ s K.subscriptions [], List.nil_append]
 
 /-- So the congruence of a run is inherited from the kernel's: `each_congr`,
     `loopD_congr`, `par_congr` and `seq_congr`. -/

@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -61,8 +61,54 @@ sections below.
 
 ## Steps
 
+- [x] `Run`'s step follows rule 5, its docstrings too (`Tea/Run.lean`)
+- [x] `keep` and `Run_eq_runTerm`; `Run_step_unheld` (`Tea/RunTerm.lean`,
+      `Tea/RunLaws.lean`)
+- [x] `Run_row` (`Tea/RowRunLaws.lean`)
+- [x] `HeldAgainWithinAnEvent` and its two cases (`Tea/RunExamples.lean`); old
+      expected values rerun against the Python at `7876410`; the first new case
+      fails against the old `Run`
+- [x] `lake build`, `lake test`, `#print axioms`
+
 ## Decisions
+
+- Rule 5 is written as the brief words it: kept iff
+  `u ∈ K.subscriptions ∧ ∀ o ∈ after.2.2, u ∈ o.subscriptions`; `keep` says the
+  same of `results.filterMap (·.1)`, the gate's outputs. `turn` is unchanged.
+- Statements changed only where they restate rule 5: `Run_step_reached`
+  (`Tea/RowRunLaws.lean`) and the definition `keep`. `Run_eq_runTerm`,
+  `Run_step_unheld`, `Run_row` keep their statements.
+- `Run_row`: new `mem_beside_subscriptions`, `partOutputs`, `shareOf_outputs`
+  and `fold_thru` (a subscription of part `j`, held before and after, is held by
+  each output of the row's shares exactly when by each of part `j`'s run's). The
+  bisimulation `Related` is unchanged.
+- Examples: `Ev.position`, `Cls.position` and `position` added for the fixture.
+  The two cases share one program and one pair of `Subs` names, which the script
+  prints per case.
+- The scripts of units 016 and 024 are copied to `/trash/027k/`, their imports
+  moved to `tea.core`; the two file headers name them and `7876410`.
 
 ## Open Questions
 
+- None.
+
 ## Final report
+
+- `lake build` passes on Lean 4.36.0 (2026-12-08), no `sorry` in the scope's
+  files. `lake test` passes (the 19 laws agree; the uncommitted replay of unit
+  028 then also agreed on both `held-again` traces).
+- `#print axioms` (`/trash/027k/Axioms.lean`, output `Axioms.out`):
+  `Run_eq_runTerm`, `Run_congr`, `Run_step_unheld`: `[propext, Quot.sound]`;
+  `Run_row`: `[propext, Classical.choice, Quot.sound]`. Unchanged from
+  `docs/tea.md`.
+- Old expected values against the Python at `7876410`: none changed. The eight
+  run programs (`/trash/027k/run_transcribe.py`, output `run_expected.lean.txt`)
+  differ from the Lean only in line wrapping; the thirteen row cases
+  (`row_transcribe.py`, `row_expected.lean.txt`) match verbatim, whitespace
+  aside. Run from `/trash/7876410/python/` with `/python/.venv/bin/python`.
+- The first new case tells the rules apart: the old `Run`
+  (`/trash/027k/OldRun.lean`, output `OldRun.out`) gives the poke a third
+  message, `.sample (.tick 1) .poke`; the second case does not tell them apart.
+- `claims.md`: rule 5 stated; nine programs; the Python at `7876410`.
+- Not mine, now stale: `docs/tea.md` says "eight programs" (line 260) and cites
+  `python/tea/run.py`.

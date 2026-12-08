@@ -2,8 +2,8 @@ import Tea.Run
 
 /-! ## `Run` at the Python's pinned cases
 
-Each case of `DescribeRun` in `python/tea/run_test.py` that pins what a run
-gives, written again over small concrete types, with its program and events
+Each case of `DescribeRun` in `python/tea/core/run_test.py` that pins what a
+run gives, written again over small concrete types, with its program and events
 and the messages the program is given. Each is checked by `decide`. A run is
 watched by `monitor`, as the Python's test watches it with `Monitor`. -/
 
@@ -17,12 +17,13 @@ inductive Ev where
   | poke
   | started
   | doubled (n d : Nat)
+  | position (x : Nat)
   deriving DecidableEq, Repr
 
 /-- The classes of events a subscription names. A tock is a tick; `object` is
     every event. -/
 inductive Cls where
-  | time | tick | tock | poke | started | doubled | object
+  | time | tick | tock | poke | started | doubled | position | object
   deriving DecidableEq, Repr
 
 /-- Whether an event is of a class: `isinstance`. -/
@@ -34,6 +35,7 @@ def Cls.holds : Cls → Ev → Bool
   | .poke, .poke => true
   | .started, .started => true
   | .doubled, .doubled _ _ => true
+  | .position, .position _ => true
   | .object, _ => true
   | _, _ => false
 
@@ -91,6 +93,7 @@ def tick (n : Nat) : Msg := .event (.tick n)
 def tock (n : Nat) : Msg := .event (.tock n)
 def poke : Msg := .event .poke
 def started : Msg := .event .started
+def position (x : Nat) : Msg := .event (.position x)
 /-- The time `ms` taken at the event `e`. -/
 def at_ (ms : Nat) (e : Ev) : Msg := .sample (.time ms) e
 
@@ -137,6 +140,17 @@ def timeAtTickFromAReading : Machine Msg Unit Subscr (List Msg) :=
     match seen.getLast? with
     | some (.event (.time _)) => [.each .time, .each .poke, .sampled .time .tick]
     | _ => [.each .time, .each .poke]
+
+/-- `HeldAgainWithinAnEvent`: each position, and the latest tick at each
+    position; and the latest tick at each poke, but not just after a position.
+    So at a position, once it has seen a tick, the position drops the latest
+    tick at each poke, and the tick at that position takes it up again, within
+    one event. -/
+def heldAgainWithinAnEvent : Machine Msg Unit Subscr (List Msg) :=
+  keeping fun seen =>
+    match seen.getLast? with
+    | some (.event (.position _)) => [.each .position, .sampled .tick .position]
+    | _ => [.each .position, .sampled .tick .position, .sampled .tick .poke]
 
 /-- What `FirstDoubled` has reached: not yet started; started, and waiting; or
     the first doubled. -/
@@ -212,6 +226,15 @@ example : given_at timeAtEveryEvent (.time 0 :: .started :: ticksAndPokesTogethe
      at_ 200 .poke, at_ 200 (.tick 9), at_ 200 .poke,
      at_ 200 (.tock 10)] := by decide
 
+/-- "a sample dropped and taken up again within an event, started again" -/
+example : given_at heldAgainWithinAnEvent [.tick 1, .position 0, .poke] =
+    [position 0, .sample (.tick 1) (.position 0)] := by decide
+
+/-- "a sample held at every call of an event, kept" -/
+example : given_at heldAgainWithinAnEvent [.tick 1, .position 0, .position 1] =
+    [position 0, .sample (.tick 1) (.position 0),
+     position 1, .sample (.tick 1) (.position 1)] := by decide
+
 /-- "no event of a class it no longer holds" -/
 example : given_at (firstDoubled [1, 2]) [.started, .doubled 1 2, .doubled 2 4] =
     [started, .event (.doubled 1 2)] := by decide
@@ -230,10 +253,10 @@ example : given_at timeAtTickFromAReading
 
 For each case above, what `begin` gives and what each event gives: every output
 of `(Run P).run events`, with what the call caused, the subscriptions then held
-and the view. The values are the Python's, as `trash/016/transcribe.py` prints
-them from `tea.run.begin` and `Run.step` over the same program and events
-(`/python/tea/run_test.py`); a `Subs` is a list of subscriptions that appears
-more than once in a case. -/
+and the view. The values are the Python's, as `trash/027k/run_transcribe.py`
+prints them from `tea.core.run.begin` and `Run.step` over the same program and
+events (`/python/tea/core/run_test.py`), as exported at `7876410`; a `Subs` is a
+list of subscriptions that appears more than once in a case. -/
 
 /-- An output as a triple, which Lean can compare. -/
 def whole {C U V : Type} (o : Output C U V) : List C × List U × V :=
@@ -450,5 +473,38 @@ example : runs timeAtTickFromAReading timeAtTickFromAReadingEvents =
                                          poke, time 200, time 200, poke,
                                          time 200])],
     []] := by decide
+
+-- heldAgainWithinAnEvent
+def heldAgainWithinAnEventDroppedEvents : List Ev :=
+  [(.tick 1), (.position 0), .poke]
+def heldAgainWithinAnEventKeptEvents : List Ev :=
+  [(.tick 1), (.position 0), (.position 1)]
+def heldAgainWithinAnEventSubsA : List Subscr :=
+  [.each .position, .sampled .tick .position]
+def heldAgainWithinAnEventSubsB : List Subscr :=
+  [.each .position, .sampled .tick .position, .sampled .tick .poke]
+
+example : whole heldAgainWithinAnEvent.first =
+    ([], heldAgainWithinAnEventSubsB, []) := by decide
+
+example : runs heldAgainWithinAnEvent heldAgainWithinAnEventDroppedEvents =
+    [[],
+    [([], heldAgainWithinAnEventSubsA, [position 0]),
+     ([], heldAgainWithinAnEventSubsB, [position 0,
+                                        .sample (.tick 1) (.position 0)])],
+    []] := by decide
+
+example : runs heldAgainWithinAnEvent heldAgainWithinAnEventKeptEvents =
+    [[],
+    [([], heldAgainWithinAnEventSubsA, [position 0]),
+     ([], heldAgainWithinAnEventSubsB, [position 0,
+                                        .sample (.tick 1) (.position 0)])],
+    [([], heldAgainWithinAnEventSubsA, [position 0,
+                                        .sample (.tick 1) (.position 0),
+                                        position 1]),
+     ([], heldAgainWithinAnEventSubsB, [position 0,
+                                        .sample (.tick 1) (.position 0),
+                                        position 1,
+                                        .sample (.tick 1) (.position 1)])]] := by decide
 
 end Tea.RunExamples
