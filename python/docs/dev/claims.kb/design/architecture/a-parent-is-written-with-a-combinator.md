@@ -1,6 +1,6 @@
 ---
 label: PARENT_COMBINATOR
-standing: open
+standing: agent
 why:
   - ../principles/a-rule-is-removed-by-a-change-of-presentation.md
   - every-premise-is-checked.md
@@ -8,7 +8,7 @@ why:
   - ../method/contending-forms-are-built-and-compared.md
 ---
 
-# Should a parent be written with a library combinator?
+# A parent is written with a library constructor
 
 The canvas is the only parent written by hand (`/python/canvas.py`,
 `Canvas`). It is three functions around a `MachinePair`:
@@ -45,3 +45,28 @@ is. So the question stays open, for the owner: the evidence is in, and it is
 not enough to add a kind unasked.
 
 > [!DRAFT] agent-authored 2026-12-08, `python-rationalize`, vetoable.
+
+Closed, 2026-12-08: `tea.Parent(row, holds=, handed=, shows=)`
+(`/python/tea/derived/parent.py`), a tea machine made of a row and three
+functions, in a layer of its own above the core: it is defined from the row
+and adds no law. The canvas is one expression of 20 lines, where its wiring
+was 69 by hand and 61 as a subclass, and its author writes no type, no place's
+type and no `Caused`: each is said by the arguments. The checker refuses a
+message at a place a part does not take, one in no place, and a view the parts
+do not give.
+
+> [!@bukzor] 2026-12-08, shown the class form and its price: "seems like it
+> should be representable as an outer Machine? No? or have tea.parent as a
+> higher-order constructor?" And, in a message they then withdrew for that
+> question: "i think add it, but mark it as tentative due to no second use
+> yet".
+
+It is tentative as they said: one user. What it costs: `handed` must be a
+lambda, as a `def` loses the places' exact types; a misplaced message is
+reported at the row, not at `handed`; and one rule is unchecked
+([EVERY_PREMISE_CHECKED][]).
+
+> [!DRAFT] agent-authored 2026-12-08, `python-rationalize`, vetoable
+> (`/python/.claude/rationalize.md`, "Vetoable, not waiting", item 32).
+
+[EVERY_PREMISE_CHECKED]: every-premise-is-checked.md

@@ -14,7 +14,7 @@ why:
 No rule of the library rests on its author's care alone: each is refused
 by the checker or by an assertion that names the fault.
 
-Five rules are stated today and checked by nothing, and each fails
+Six rules are stated today and checked by nothing, and each fails
 silently:
 
 - an arena gives what follows a placed view through `within`; unwrapping
@@ -25,7 +25,9 @@ silently:
   sample;
 - a result that the program holds no subscription to is dropped;
 - an event the world gives at a place past a row's end is held by no part,
-  and dropped.
+  and dropped;
+- a parent's own messages are in no place: a placed one is handed to its
+  parts, never to `handed`.
 
 > [!DRAFT] agent-authored 2026-12-08, `python-rationalize`, vetoable.
 

@@ -65,7 +65,7 @@ worth a unit.
       ruling that a program may carry one.
 - [x] [071](rationalize.kb/2026-12-08-071-a-parent-landed.md): `tea.Parent`
       landed as tentative, on the owner's word, with the canvas written by it.
-- [ ] [071](rationalize.kb/2026-12-08-071-a-parent-as-a-constructor.md): a
+- [x] [071](rationalize.kb/2026-12-08-071-a-parent-as-a-constructor.md): a
       parent as a constructor above the core, on the owner's two questions
       of 069's price.
 
@@ -665,17 +665,20 @@ items 'waiting for you'").
     the six traces is 1.25x slower. Kept, against the unit's question: its
     branches for a set and a dict, since a view may hold either and without
     them `{True}` and `{1}` are one.
-32. `tea.Parent` (`tea/core/parent.py`, 071 as landed): a tea machine that
-    holds a row behind messages of its own, by three functions of its
-    author's (`handed`, `own_subscriptions`, `view_of`); the canvas is
-    written with it, its places named `CLOCK` and `HELP`. Tentative, in the
-    owner's words: "i think add it, but mark it as tentative due to no
-    second use yet" (2026-12-08). They then withdrew that message for a
-    question, "seems like it should be representable as an outer Machine?
-    ... or have tea.parent as a higher-order constructor?"; the unit they
-    had started ran on and landed the class. It is an outer machine, by
-    `Machine`'s public interface alone. The constructor form is the second
-    071, which replaces this if it is plainly better. [!DRAFT] 2026-12-08.
+32. `tea.Parent(row, holds=, handed=, shows=)` (`tea/derived/parent.py`,
+    the second 071): a tea machine made of a row and three functions of its
+    author's, in a layer of its own above the core; the canvas is one
+    expression written with it. Tentative, in the owner's words: "i think
+    add it, but mark it as tentative due to no second use yet"
+    (2026-12-08), a message they then withdrew for a question: "seems like
+    it should be representable as an outer Machine? ... or have tea.parent
+    as a higher-order constructor?". The unit their first message started
+    ran on and landed it as a class in the core (`3daeb79..8e89f4a`); the
+    constructor replaced that at `05e86f1`, the wiring going from 61 lines
+    to 20 with no type written. [!DRAFT] 2026-12-08. Its costs: `handed`
+    is a lambda, a misplaced message is reported at the row, and a parent's
+    own messages being in no place is unchecked. Places are by position
+    again: the row is four lines above in the same expression.
 
 ## From the reconciled account, 2026-12-08
 
