@@ -67,6 +67,35 @@ Bounded to what a seven-year-old does: earning (allowance, chores), keeping
 Its actors overlap the first case's (parents, siblings); what each case is
 about does not (names and whom they denote; amounts and what they are worth).
 
+## How the initial two did
+
+> [!DRAFT] agent-authored 2026-12-08, after passes 1 and 2. Unruled.
+
+They forced the rules about authority and roles: capabilities, one role per
+invariant, a carrier's type parameter, nesting, peers meeting below. Two of the
+features they were chosen for dissolved under modelling (grandma's "Mom",
+place value).
+
+They can't decide the questions now open (hiding, aliases, skip edges,
+exceptions). Those are mostly about what a change costs, and both cases are
+static: with no change to propagate, a lowering can count only the cost of
+strictness, never its benefit. The best evidence on skip edges came instead
+from a network stack's history (NAT against FTP and SIP, the IPv6 migration).
+Untested by both: ambient effects such as a clock, and exceptions.
+
+The agent's proposal: keep both, and give each a change event.
+
+- Kids' finance: the family moves to a country with other coins. Independent
+  evidence: Britain's decimalisation (1971), the euro's changeover (2002).
+- School and home: the child changes schools, or pickup moves from a list to
+  an app.
+
+Then a third case, not for children, against overfitting before the open
+questions are ruled: nested address translation. Linux's fifth page-table
+level (`p4d`, 2017) touched every page-table walker (skip edges); `__user`
+checked by `sparse` is an alias with a lint, kept for two decades (hiding,
+aliases); `copy_from_user` is the sanctioned crossing (exceptions).
+
 ## Potential future work
 
 Each was weighed for the initial two and not chosen. ● strong, ◐ partial,
