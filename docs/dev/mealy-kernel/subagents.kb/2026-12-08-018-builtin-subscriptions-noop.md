@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 blocked-by: []
 required-reading:
   - subagents.kb/CLAUDE.md
@@ -44,8 +44,38 @@ below.
 
 ## Steps
 
+- [x] Prove `eachOf_noop` and `sampled_noop`
+- [x] Define `BuiltinMsg E`, `Builtin holds` and its `Tea.Subscription`
+      instance; prove `builtin_noop`
+- [x] Apply `Run_step_unheld` as `Run_step_unheld_builtin`
+- [x] `lake build`, `#print axioms`
+
 ## Decisions
+
+- `Builtin` takes `holds` as a parameter of the type, so that the instance is
+  found with no argument: `Builtin holds`, `BuiltinMsg E`, sources `K`.
+- The instance is the one of `Tea/RunExamples.lean`, over `K`, `E` and `holds`
+  in place of `Cls`, `Ev` and `Cls.holds`.
+- The file imports `Tea.RunLaws` instead of `Tea.Subscription`, for
+  `Run_step_unheld`.
 
 ## Open Questions
 
+None. The Lean and the Python agree on what was checked: `Each` gives nothing at
+an event not of its class, and `Sampled` gives nothing and keeps its latest at
+an event of neither class.
+
 ## Final report
+
+- `Tea/SubscriptionLaws.lean`: `eachOf_noop`, `sampled_noop`, `builtin_noop`
+  (the `noop` hypothesis of `Run_step_unheld`, for every `u`), and
+  `Run_step_unheld_builtin`, `Run_step_unheld` with only `unheld` left. No
+  `sorry`. Not added to `Tea.lean`.
+- `lake build Tea.SubscriptionLaws` and `lake build` pass, Lean 4.36.0,
+  2026-12-08. `lake build` warns of a `sorry` in `Tea/Thinning.lean:151`, a file
+  outside this unit.
+- `#print axioms` (`/trash/018/Axioms.lean`): `eachOf_noop`, `sampled_noop`,
+  `builtin_noop`: `propext`; `Run_step_unheld_builtin`: `propext`, `Quot.sound`.
+- `claims.md` unchanged: the file is outside the library's build, so
+  TEA_PROGRAM's certification does not cover it. Once `Tea.lean` imports it,
+  TEA_PROGRAM can name `builtin_noop` beside `Run_step_unheld`.
