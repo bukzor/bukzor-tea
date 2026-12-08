@@ -70,6 +70,18 @@ The programs in Lean, the wire, and replay of every file under
 said: the check that ties every theorem here to the Python (the coordinator's
 review of stage 1).
 
+Released by the coordinator on 2026-12-08, of the Python at `7876410`
+(`/trash/7876410/`, a clean export). Since `aabeb8b` the run's rule 5 changed,
+the run became a tea machine (`Running`) that the traces are records of, and
+`tea/` was cut in three; `Tea/` formalizes `tea/core`.
+
+- [ ] [a machine is kept if held throughout](subagents.kb/2026-12-08-027-a-machine-is-kept-if-held-throughout.md):
+      `Run` follows the changed rule 5
+- [ ] `Running`: the run as a tea machine
+- [ ] records, the wire and replay, with one program replayed
+- [ ] the other programs, each with its traces replayed
+- [ ] generated traces replayed, their number said
+
 ## Success criteria
 
 - At the end of each stage, `lake build` and `lake test` pass on the pinned
