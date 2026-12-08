@@ -22,6 +22,11 @@ list says what is owed; the detail is at each site it points to.
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
     - [~] The formal account, `docs/dev/formalization.md`: two accounts
           written blind (units 018, 019), then reconciled.
+    - [~] The owner's rulings of 2026-12-08 (the ledger's
+          PAIR_AND_PARALLEL): `Par` becomes `MachinePair`, and a
+          `MachineParallel` of N parts is planned, with places as indexes
+          if the probe and the proof bear it out. By `python-rationalize`
+          and the kernel session (unit 022); nothing is ported before it.
     - [x] How an event reaches its part, a view's inputs included: chosen
           by `python-rationalize` with the kernel's answer, and landed
           2026-12-08 at `483190f` (the ledger's VIEWS_PLACED).

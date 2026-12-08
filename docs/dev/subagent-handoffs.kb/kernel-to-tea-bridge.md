@@ -106,6 +106,11 @@ Agent-signed; each is cheap to reverse before wave 2 lands.
       differing roles (below), at once and blind to each other:
       [from the code][w9c] and [from the intent][w9i]. Then a third
       [reconciles them][w9r] into `../formalization.md`.
+- [ ] The owner's rulings of 2026-12-08 (the ledger's PAIR_AND_PARALLEL):
+      `Par` becomes `MachinePair`, and a `MachineParallel` of N parts is
+      planned. [Is a row of machines a tree of pairs][w9p], asked of the
+      kernel session, while the Python's session probes what the type
+      checker can still say of a row. Nothing is ported until it lands.
 - [ ] Then, each from that account: the
       ledger's one pass (LEDGER_FOLLOWS); `Tea/`, by the kernel session; the
       TypeScript binding and its page.
@@ -176,3 +181,4 @@ and the ledger's design theories and `Tea/` are rewritten from it.
 [w9i]: kernel-to-tea-bridge.kb/2026-12-07-019-the-design-formalized-from-its-intent.md
 [w9r]: kernel-to-tea-bridge.kb/2026-12-07-020-the-two-accounts-reconciled.md
 [w9v]: kernel-to-tea-bridge.kb/2026-12-07-021-is-an-input-a-view-names-given-to-its-part.md
+[w9p]: kernel-to-tea-bridge.kb/2026-12-08-022-is-a-row-of-machines-a-tree-of-pairs.md

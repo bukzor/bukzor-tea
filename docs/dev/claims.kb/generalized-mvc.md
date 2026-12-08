@@ -330,6 +330,23 @@ checks were run on 2026-12-03, and all passed then: the kernel's `lake build` an
     congruence law", and "the two-asker probe before any composition operator is
     designed". Said to `python-formalized-for-tea` on 2026-12-07. The plan is
     `/python/.claude/todo.kb/2026-12-07-000-Composition-is-an-operation.md`.
+    - PAIR_AND_PARALLEL! (todo) <- COMPOSE_OPERATION: `Par` is renamed
+      `MachinePair`, and a `MachineParallel` of N parts is planned, proved
+      equal to a tree of pairs. The owner, to the kernel session on
+      2026-12-08: "let's rename it to RunPair (intent, the prefix maches the
+      "run one" function) and plan a RunParallel that extends it to N
+      arguments, with a proof comparing it to a tree of pairs", and then
+      "what's the name of the singular form of Par? Machine? If so, the
+      suggested names would be MachinePair, MachineParallel". The singular
+      is `Machine`. Quoted in `/docs/dev/mealy-kernel/machine-parallel.md`.
+      Until the Python has the names, this ledger says `Par`.
+      - PLACES_AS_INDEXES?! <- PAIR_AND_PARALLEL: "places become indexes, i
+        think. it might simplify to make MachinePair match that in that
+        aspect?" The owner's, the same day, and tentative in their own
+        words. Two things would close it: what the type checker can still
+        say of a row's messages, probed by the Python's session; and the
+        law stated both ways in Lean, by the kernel session (the bridge
+        plan's unit 022).
     - PAR_IS_KERNEL_PAR <- COMPOSE_OPERATION EDGE_AS_OPTION KERNEL_CONGRUENCE:
       composition by position, as the Python probed it (`Par(a, b)`: messages
       and causes placed `First` or `Second`, states and views paired), is the
