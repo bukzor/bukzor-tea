@@ -344,6 +344,17 @@ writer except where said. A formalizer reads it with this list.
       `python/docs/`); the account's WITNESS is met for a run, not for a host
       or pump, and U_MOMENTS is not met: which events were given together is
       in no trace.
+- [ ] Since unit 068: `python/tea/` is three packages, one per layer, and a
+      binding ports by them. The Lean formalizes `tea/core/` (machine, loop,
+      run, changes, par, sampling; `Time` and `Started` are the core's
+      events, named by no rule). A binding ports `tea/core/` and
+      `tea/record/` (monitor, wire, trace): the traces check those two. It
+      ports no `tea/host/` (pump, host) to be checked: no trace checks one.
+      Owed: the ledger (`docs/dev/claims.kb/generalized-mvc.md`) and the
+      kernel's docs (`docs/dev/mealy-kernel/docs/`) name
+      `python/tea/<module>.py`, now `python/tea/<layer>/<module>.py`, and
+      `host.py` is `host/hosting.py` (`python/README.md` lists them;
+      `spec/README.md` is done). Nothing changed in behaviour or traces.
 
 ## Ideas
 

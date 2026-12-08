@@ -5,10 +5,31 @@ the library only through its public interface, `tea/tea.py`, which re-exports
 what a program is written with and defines nothing: `from tea import tea`, then
 `tea.Machine`. A browser host's events are the exception:
 `from tea import browser`. A host, a test or a tool imports what only it uses
-from that thing's own module: `from tea.pump import Pump`. Each module's test is
-beside it: `x_test.py` for `x.py`. The modules, in this order:
+from the facade of the layer that defines it, `from tea.host.host import Host`,
+or from a module that facade exports whole, `from tea.host.testing import run`.
+Each module's test is beside it: `x_test.py` for `x.py`.
 
-- `tea/machine.py`: the two kinds of machine. A tea machine, `Machine`, the
+`tea/` is cut into three layers, each a package with one facade, named for it
+(`tea/core/core.py`), which re-exports what is named of it from outside. Each
+edge is a module of the upper layer named for the lower one
+(`tea/host/core.py`), and the only module there that imports it. So `ls` shows
+the wiring; `uv run python layering.py` prints it, and `layering_test.py`
+holds every import to it:
+
+    tea: tea/core tea/record
+    tea/core:
+    tea/host: tea/core tea/record
+    tea/record: tea/core
+
+- `tea/core/`: what a tea machine is, and what running one means. Pure: what
+  the Lean formalizes and every binding ports.
+- `tea/record/`: a monitor's records, written as a trace and replayed. What a
+  binding implements beside the core, to be checked by the traces.
+- `tea/host/`: the pump and the host. Effectful, and checked by no trace.
+
+The modules, in this order:
+
+- `tea/core/machine.py`: the two kinds of machine. A tea machine, `Machine`, the
   one shape of a program and of its stateful parts; a mealy machine, `Mealy`,
   which is what a subscription is (`Each(Ask)`, the identity over the source
   `Ask`). And what an event is (`Event`): a value (`is_value`), of a frozen
@@ -16,59 +37,63 @@ beside it: `x_test.py` for `x.py`. The modules, in this order:
   (`Give`); what a place holds with `give` in that place (`Placed.within`); and
   what a class named as a source or a cause's class cannot be
   (`refuse_unless_class_of_events`)
-- `tea/loop.py`: the loop's `step`
-- `tea/clock.py`: the world's clock, a source like any other: its readings,
-  `Time`, each at an `Instant`
-- `tea/sampling.py`: `Sample`, a reading and what it was taken at; and
+- `tea/core/loop.py`: the loop's `step`
+- `tea/core/clock.py`: the world's clock, a source like any other: its readings,
+  `Time`, each at an `Instant`; `tea/core/started.py`: what every host gives
+  first, `Started`
+- `tea/core/sampling.py`: `Sample`, a reading and what it was taken at; and
   `Sampled`, the subscription to the latest event of a source taken at each
   event of another, and its mealy machine
-- `tea/par.py`: `MachineParallel`, a row of tea machines side by side as one,
-  each part told apart by its place, its index, its view among them; and
+- `tea/core/par.py`: `MachineParallel`, a row of tea machines side by side as
+  one, each part told apart by its place, its index, its view among them; and
   `MachinePair`, the row of two; `InPlace`, a subscription at a place, and its
   mealy machine; `Anywhere`, a cause in places at any depth
 - `canvas.py`, `ask.py`: the two example programs
 - `counter.py`, `book.py`: the Elm guide's counter and HTTP example, side by
   side in a trace; `web.py`: what the book causes, `Get`, what follows it, and
   two host modules of it, one over `urllib` and one that answers from a table
-- `tea/monitor.py`: `Monitor`, a machine whose calls are written as records
-  while its name is monitored (`monitoring`)
-- `tea/trace.py`: a trace, a monitor's records written as JSON lines and read
-  back, and `replay`, which checks records against a machine; `tea/wire.py`:
-  how a record's values are written as JSON, and read back, each in its place's
-  `Vocabulary` if one is given, and a name in no place in the one part's that
-  holds it
-- `tea/changes.py`: what a host is asked to do when what a program holds or
-  shows changes, `Hold(sources)` and `Show(view)`; and `Changes`, the mealy
+- `tea/record/monitor.py`: `Monitor`, a machine whose calls are written as
+  records while its name is monitored (`monitoring`)
+- `tea/record/trace.py`: a trace, a monitor's records written as JSON lines and
+  read back, and `replay`, which checks records against a machine;
+  `tea/record/wire.py`: how a record's values are written as JSON, and read
+  back, each in its place's `Vocabulary` if one is given, and a name in no place
+  in the one part's that holds it
+- `tea/core/changes.py`: what a host is asked to do when what a program holds
+  or shows changes, `Hold(sources)` and `Show(view)`; and `Changes`, the mealy
   machine over a program's outputs that gives them
-- `tea/run.py`: a program's `Run`, the program with the mealy machine of each
-  subscription it holds, as one mealy machine over events, which calls `step`:
-  what a subscription means. Pure. And `Running(program)`, the run as a tea
-  machine, which a pump steps and a monitor wraps as any machine
-- `tea/pump.py`: the pump, the impure caller of a run, which queues events,
+- `tea/core/run.py`: a program's `Run`, the program with the mealy machine of
+  each subscription it holds, as one mealy machine over events, which calls
+  `step`: what a subscription means. Pure. And `Running(program)`, the run as a
+  tea machine, which a pump steps and a monitor wraps as any machine
+- `tea/host/pump.py`: the pump, the impure caller of a run, which queues events,
   steps the run at each, and performs what each call gives: what `Changes`
   gives at its output, then what it caused. And what it raises once a drain has
   raised, `Failed`
-- `tea/host.py`: the host, which knows no program: a pump of a program's run,
-  `Running(program)` or a monitor of it, and two performers,
+- `tea/host/hosting.py`: the host, which knows no program: a pump of a
+  program's run, `Running(program)` or a monitor of it, and two performers,
   each handed only its own: the program's (`Performs`), of what it causes, and
   the world's (`PerformsAndReads`), of `Hold` and `Show`, which it also asks of
   `Read`. A `Performer` is the sum of modules, each of a class of cause in any
-  place, and each a `SyncPerformer` if it returns what it gives. And what every
-  host gives, `Started`, once; and what it causes just before every event,
-  `Read`. `tea/browser.py`: the events a browser host gives
-- `tea/testing.py`: what a test is written with: a test's world, the arena that
-  holds, shows and reads its clock; a program, or its run, played on a host
-  through a script;
-  `tea/fixtures.py`: the events, machines and host module (the doubler) several
+  place, and each a `SyncPerformer` if it returns what it gives. And what it
+  causes just before every event, `Read`. `tea/browser.py`: the events a
+  browser host gives
+- `testing.py` in each layer: what its tests are written with. The core's,
+  what a subscription's mealy machine gives; the record's, what monitors record
+  of a program stepped by hand; the host's, a test's world, the arena that
+  holds, shows and reads its clock, and a program, or its run, played on a host
+  through a script. `tea/core/fixtures.py`: the events and machines several
   tests share, one of which, `HeldAgain`, has a trace in the spec;
-  `tea/test_host_refused.py`: what the checker refuses of a host,
-  which `host_test.py` has it check
+  `tea/host/fixtures.py`: the doubler, a host module they share;
+  `tea/host/test_host_refused.py`: what the checker refuses of a host,
+  which `hosting_test.py` has it check
 - `traces.py`: the spec's traces, each of a monitor of a program's run, with
   its performer and a script, written to `../spec/`; `run_trace_test.py`: what
   they catch of a run that is wrong
+- `layering.py`: the layering, read off the tree
 
 To run a program, make it a host, of its run, the performer of what it causes,
-and the world's performer of `Hold` and `Show` (`tea/host.py`). Each
+and the world's performer of `Hold` and `Show` (`tea/host/hosting.py`). Each
 performer is a sum of modules, `Performer(cause, perform)`, one for each class
 of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
 `(Show[ask.View], Give)`:
@@ -99,8 +124,8 @@ Without one the host passes the checker and the program is given no sample.
 Events reach it by `host.give(*events)`: the world's, given by whoever owns the
 host, and each module's, through the `give` it is handed with its cause. A test
 does it through a script: `run(program, script, performer)` in
-`tea/testing.py`, as `ask_test.py` runs the asker with `ASKER_PERFORMER` from
-`traces.py`.
+`tea/host/testing.py`, as `ask_test.py` runs the asker with `ASKER_PERFORMER`
+from `traces.py`.
 
 A program is given an event, the result of what it caused too, only while it
 holds a subscription that gives it (`Each(Doubled)`): one it does not hold is

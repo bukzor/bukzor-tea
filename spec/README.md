@@ -13,12 +13,12 @@ A fixture of the tests that samples a source it drops and takes up again,
 
 An event is a value, of a frozen dataclass: something that happened, once. A
 value is immutable all through, compared by `==`, and hashable (`is_value`, in
-[`tea/machine.py`][machine]), so that a run counts it once and a record of it
+[`tea/core/machine.py`][machine]), so that a run counts it once and a record of it
 stays true: a frozen dataclass that holds a list is not one. The types say
 part of it: a host and a pump take each event as an `Event`, a hashable
 instance of a dataclass, so the checker refuses an event of a class that is
 not hashable, as a dataclass not frozen, and what is no event, as a class given
-for its instance or `None` ([`tea/test_host_refused.py`][test-host-refused]). They
+for its instance or `None` ([`tea/host/test_host_refused.py`][test-host-refused]). They
 cannot say what an event holds,
 and the pump asserts the rest of each event as it is appended
 ([the pump](#the-pump), rule 1). A program is given messages, what its
@@ -28,7 +28,7 @@ part of a program is handed what its parent hands it, which need not be events:
 the canvas's help is handed actions.
 
 A source is a class of events that a host can give (`Source`, in
-[`tea/machine.py`][machine]). An event of a source is an instance of it, in no
+[`tea/core/machine.py`][machine]). An event of a source is an instance of it, in no
 place or in places at any depth ([composition](#composition)):
 `Placed(0, Doubled(5, 10))` is an event of `Doubled`. So no event is of a place
 class. Where a class of events is named, as a source or as a performer's
@@ -36,11 +36,11 @@ class, a place class is refused as it is named, and so are a subscripted
 generic (`Result[int]`) and a protocol, which `isinstance` refuses or tests by
 structure alone: the type `type[...]` says none of these (`refuse_unless_class_of_events`, tested by
 `it_refuses_a_class_of_no_events_naming_it` in
-[`tea/machine_test.py`][machine-test]). Every host gives `Started`
-([`tea/host.py`][host]) once, before any other event but the readings it gives
+[`tea/core/machine_test.py`][machine-test]). Every host gives `Started`
+([`tea/core/started.py`][started]) once, before any other event but the readings it gives
 just before it, as before every event. The world's clock is a source like
 any other: its events are its readings, `Time(now)`
-([`tea/clock.py`][clock]), where `now` is an `Instant` in whole milliseconds. A
+([`tea/core/clock.py`][clock]), where `now` is an `Instant` in whole milliseconds. A
 browser host's are in [`tea/browser.py`][browser]: `KeyDown(key)` and
 `Frame()`. A program may name its own: the asker's `Ask` and `Doubled`.
 
@@ -55,7 +55,7 @@ every event that is not itself a reading.
 
 ## Mealy machines and subscriptions
 
-A mealy machine (`Mealy`, in [`tea/machine.py`][machine]) is a state and a step.
+A mealy machine (`Mealy`, in [`tea/core/machine.py`][machine]) is a state and a step.
 At each event, `step(event)` gives the machine at its next state, and the
 messages it gives its holder. It has no view and holds no subscriptions. Its
 step is pure and total, as a program's functions are ([a program](#a-program)).
@@ -68,14 +68,14 @@ event the pump takes while the subscription is held; at an event of none of its
 sources, the machine gives nothing and keeps its state. So stepping it at its
 sources' events alone would give the same: tested of a subscription in places
 by `it_gives_the_same_at_its_sources_events_alone` in
-[`tea/par_test.py`][par-test].
+[`tea/core/par_test.py`][par-test].
 
 There are two:
 
-- `Each(source)` (in [`tea/machine.py`][machine]): each event of the class
+- `Each(source)` (in [`tea/core/machine.py`][machine]): each event of the class
   `source`. Its machine is the identity: at each event of the class it gives
   that event, and at any other, placed ones among them, it gives nothing.
-- `Sampled(source, at)` (in [`tea/sampling.py`][sampling]): the latest event
+- `Sampled(source, at)` (in [`tea/core/sampling.py`][sampling]): the latest event
   of the class `source`, its reading, read at each event of the class `at`,
   given as `Sample(reading, event)`. Its sources are `source` and `at`. Its
   machine keeps each reading as the latest; at any other event of the class
@@ -91,21 +91,21 @@ world addresses a part; it is not refused, as a catch-all is useful elsewhere.
 A subscription is a value, and so is each message its machine gives: two equal
 subscriptions are one subscription. A subscription of an author's own class
 that is no value, as a plain class compared by identity, or a dataclass not
-frozen, is refused as a call gives it (`Output`, in [`tea/loop.py`][loop];
-`it_refuses_a_subscription_that_is_no_value` in [`tea/run_test.py`][run-test]):
+frozen, is refused as a call gives it (`Output`, in [`tea/core/loop.py`][loop];
+`it_refuses_a_subscription_that_is_no_value` in [`tea/core/run_test.py`][run-test]):
 the run keys each machine by its subscription, so one compared by identity
 would start again at every call. A message that is no value, as a list, is
 refused as its subscription's machine gives it, naming the subscription (`Run`,
-in [`tea/run.py`][run];
+in [`tea/core/run.py`][run];
 `it_refuses_a_message_that_is_no_value_naming_its_subscription` in
-[`tea/run_test.py`][run-test]): the run gives each message once, by `==` and
+[`tea/core/run_test.py`][run-test]): the run gives each message once, by `==` and
 hashing. The types cannot say it: a bound on what a message is would bound
 every tea machine's messages, a part's too, and still pass a frozen dataclass
 that holds a list.
 
 ## A program
 
-A program is a tea machine: `Machine`, in [`tea/machine.py`][machine], a mealy
+A program is a tea machine: `Machine`, in [`tea/core/machine.py`][machine], a mealy
 machine with a view and subscriptions. It is a frozen dataclass that implements
 four functions, each pure and total:
 
@@ -143,7 +143,7 @@ library only through it: `from tea import tea`, then `tea.Machine`.
 ## Composition
 
 A part with state is a tea machine of its own. `MachineParallel(p0, ..., pn)`,
-in [`tea/par.py`][par], is a row of them side by side, as one tea machine;
+in [`tea/core/par.py`][par], is a row of them side by side, as one tea machine;
 `MachinePair(first, second)` is the row of two. A part has no name: it is told
 apart by its place, its index in the row, and what is in a place is a value
 placed, `Placed(i, value)`. Whole:
@@ -165,11 +165,11 @@ For a row of two or three, of any parts, the checker knows each place by its
 index (`Placed[Literal[0], M0] | Placed[Literal[1], M1]`), and refuses a message
 at another index, an `int` or a `bool`, or of another part's type; for a longer
 row it knows only that a place is an `int`, and only of parts of one type
-(`DescribeTheTypeOfARow` and `tea/test_par_refused.py`, checked by
-[`tea/par_test.py`][par-test]). What it cannot say the run asserts: a place is
+(`DescribeTheTypeOfARow` and `tea/core/test_par_refused.py`, checked by
+[`tea/core/par_test.py`][par-test]). What it cannot say the run asserts: a place is
 an `int` from 0, not a `bool` (`DescribePlaced` in
-[`tea/machine_test.py`][machine-test]), and a part's index; a state has one for
-each part (`DescribeWhatTheRunOfARowAsserts` in [`tea/par_test.py`][par-test]).
+[`tea/core/machine_test.py`][machine-test]), and a part's index; a state has one for
+each part (`DescribeWhatTheRunOfARowAsserts` in [`tea/core/par_test.py`][par-test]).
 An event the world gives past the row's end is held by no part, and dropped, as
 any event no subscription gives.
 
@@ -180,7 +180,7 @@ the same place: following `Placed(0, Double(5))`, the doubler gives
 view, shows `v` and gives what follows it in the same place: a click of the
 first's "+" in `MachinePair(Counter(), Counter())` is given as
 `Placed(0, Increment())`. One rule does both, `Placed.within(give)` (in
-[`tea/machine.py`][machine]): what the place holds, and `give` in that place. So
+[`tea/core/machine.py`][machine]): what the place holds, and `give` in that place. So
 what follows a part's output reaches each part beneath the output's place that
 holds its class. A part's own outputs, what it causes and what it shows, are in
 its own place, so each part is given what follows its own outputs and no part's
@@ -192,13 +192,13 @@ holds their class is given what follows them (found by the kernel session,
 part: `MachineParallel(own, a, b)`.
 
 That performing commutes with placing is asked of the program's performer. A
-`Performer` (in [`tea/host.py`][host]) keeps it of modules that each give what
+`Performer` (in [`tea/host/hosting.py`][host]) keeps it of modules that each give what
 follows a cause through the `give` handed with that cause: it performs a placed
 cause as the cause it places, and places what is given through that `give`. A
 module that keeps one `give` and gives a later cause's results through it gives
 them in the first cause's place
 (`it_places_what_a_module_gives_by_the_give_it_gives_through` in
-[`tea/host_test.py`][host-test]); a sync module cannot. Nothing checks it. So a
+[`tea/host/hosting_test.py`][host-test]); a sync module cannot. Nothing checks it. So a
 host's author writes nothing for places, and the type of a performer says what
 it performs: a `Performer[C]` performs `Anywhere[C]`, `C` in places at any
 depth. The checker compares that with what a program causes
@@ -206,11 +206,11 @@ depth. The checker compares that with what a program causes
 unperformed; a performer of a place class, which it would take for one of a
 part's causes, is refused as it is made
 (`it_refuses_a_place_class_as_it_performs_in_any_place` in
-[`tea/host_test.py`][host-test]). Another binding's host keeps the same rule. Of the world's
+[`tea/host/hosting_test.py`][host-test]). Another binding's host keeps the same rule. Of the world's
 performer something else is asked: its readings are in no place, as reading
 lazily needs ([what the formalization is owed](#what-the-formalization-is-owed),
 1). The host asserts it of each reading (`it_refuses_a_reading_in_a_place` in
-[`tea/host_test.py`][host-test]).
+[`tea/host/hosting_test.py`][host-test]).
 
 That showing commutes with placing is asked of the arena, whose modules of
 `Show` draw a view and give what its inputs name. The types take it to the
@@ -275,7 +275,7 @@ keymap reads (`it_opens_the_help_at_a_click_as_the_key_does` in
 ## The loop
 
 The loop is one deterministic function, `step(program, state, message)`, in
-[`tea/loop.py`][loop]. Its state is the program's state. It reads no clock,
+[`tea/core/loop.py`][loop]. Its state is the program's state. It reads no clock,
 performs nothing and draws nothing.
 
 It gives the program `message`, by `update`, and gives the next state and an
@@ -288,7 +288,7 @@ Which messages the program is given is the run's to say, not the loop's
 The pump is cut where it stops being pure: two mealy machines, each pure, and
 the pump, which runs them.
 
-- A run (`Run`, in [`tea/run.py`][run]) is a program with the mealy machine of
+- A run (`Run`, in [`tea/core/run.py`][run]) is a program with the mealy machine of
   each subscription it holds, as one mealy machine over events. Its state is
   the program's with those machines; its step is the program's turn at an
   event (rules 2 and 5); it gives the `Output` of each call of `step` it makes,
@@ -299,12 +299,12 @@ the pump, which runs them.
   each the `Output` of each call; it begins as `begin` does, and holds and
   shows what the program holds and shows. So a monitor wraps a run as it wraps
   any machine ([traces](#traces)).
-- `Changes` (in [`tea/changes.py`][changes]) is a mealy machine over outputs,
+- `Changes` (in [`tea/core/changes.py`][changes]) is a mealy machine over outputs,
   as a subscription's is over events: at each, `Hold(sources)`, that the
   sources the output's subscriptions name run, and no others, if they differ as
   a set from the last output's; and `Show(view)`, that its view be shown, if it
   differs from the last output's. At the first output, both.
-- A pump (`Pump`, in [`tea/pump.py`][pump]) holds a run as a tea machine,
+- A pump (`Pump`, in [`tea/host/pump.py`][pump]) holds a run as a tea machine,
   `Running(program)` or a monitor of it, and the state it has reached; a
   first-in-first-out queue of events; the outputs the run gave that it has yet
   to perform; `Changes`; and two functions of its host's: `perform`, of what
@@ -325,7 +325,7 @@ one thread: that guard is not a lock.
    typed `Event`, and appending asserts the rest of its being a value, what
    it holds: tested by
    `it_refuses_an_event_that_is_not_a_value_as_it_is_appended` in
-   [`tea/pump_test.py`][pump-test].
+   [`tea/host/pump_test.py`][pump-test].
 2. `drain` takes events from the head of the queue, one at a time, until it is
    empty, and steps the run at each. The machine of each subscription the
    program holds steps. The program is given what they give, in order, each
@@ -339,7 +339,7 @@ one thread: that guard is not a lock.
    shows, and a cause that sets off a source the call holds finds it running.
    Tested by
    `it_holds_and_shows_as_a_call_does_before_it_performs_what_it_caused` in
-   [`tea/pump_test.py`][pump-test].
+   [`tea/host/pump_test.py`][pump-test].
 4. Then it performs what that call caused, in order, each once. A result is
    appended (rule 1), so it is given after every event already queued.
 5. Once the event's messages are given, each subscription the program no longer
@@ -347,8 +347,8 @@ one thread: that guard is not a lock.
    at its first state.
 
 Rules 2 and 5 are the run's, tested with no host in
-[`tea/run_test.py`][run-test]; what rule 3 causes is `Changes`', tested with no
-program in [`tea/changes_test.py`][changes-test]; rules 1 and 4, and when rule 3
+[`tea/core/run_test.py`][run-test]; what rule 3 causes is `Changes`', tested with no
+program in [`tea/core/changes_test.py`][changes-test]; rules 1 and 4, and when rule 3
 acts, are the pump's.
 
 That is what a subscription means: what its machine gives, stepped at each event
@@ -367,7 +367,7 @@ whose cause is the first error. Its host's every later give raises it too,
 before it reads or appends anything. Tested by
 `it_takes_nothing_once_a_drain_has_raised_and_says_so` and
 `it_has_its_host_read_and_queue_nothing_once_it_has_failed` in
-[`tea/pump_test.py`][pump-test].
+[`tea/host/pump_test.py`][pump-test].
 
 Of each kind of error:
 
@@ -390,7 +390,7 @@ returned left it, and the event under way is not taken again.
   all of its messages, and of the outputs of its calls, the one being performed
   and those after it are unperformed, in part or whole.
 
-Tested by `it_fails_at_a_whole_event` in [`tea/pump_test.py`][pump-test]. A
+Tested by `it_fails_at_a_whole_event` in [`tea/host/pump_test.py`][pump-test]. A
 monitor has recorded each call that returned, never the one that raised. So a
 trace of a run ends at the last event the run kept, and replays without a
 divergence, but not to the failure; a monitor of a program, when the program
@@ -398,7 +398,7 @@ raised, may have recorded calls of an event the run did not keep.
 
 ## The host
 
-A host (`Host`, in [`tea/host.py`][host]) is a pump of a run and modules, and
+A host (`Host`, in [`tea/host/hosting.py`][host]) is a pump of a run and modules, and
 knows no program: it is handed the run as a tea machine, `Running(program)` or
 a monitor of it, so whoever makes the host places the monitor. Every trace runs
 on it. Its modules are of one kind: a performer
@@ -421,11 +421,11 @@ two sources are two modules. A module of `Hold` is handed every source held,
 sources: a source looks among them for each class its events are of, its own or
 one above it, as `Each(Tick)` holds a source of `Tock`, a kind of tick. A module
 of both a cause and `Hold`, as a bell that rings only while its source runs
-(`Bell`, in [`tea/pump_test.py`][pump-test]), is handed to both performers: of the cause, to
+(`Bell`, in [`tea/host/pump_test.py`][pump-test]), is handed to both performers: of the cause, to
 the program's; of `Hold`, to the world's. A program's cause never reaches the
 world's modules, so none of them takes it for the pump's (tested by
 `it_hands_the_world_only_what_the_pump_causes` in
-[`tea/host_test.py`][host-test]).
+[`tea/host/hosting_test.py`][host-test]).
 
 A performer's type names what it performs, in any place
 ([composition](#composition)). A host is handed each typed by what it uses of
@@ -437,13 +437,13 @@ performer does not perform each class of cause its program causes, or whose
 world's does not perform `Hold` and `Show`, the performer made inline too; and
 so a program that causes `Hold` or `Show` with no module of its own of it
 (`it_is_refused_by_the_checker_a_cause_nobody_performs` in
-[`tea/host_test.py`][host-test], of each call in `tea/test_host_refused.py`). A
+[`tea/host/hosting_test.py`][host-test], of each call in `tea/host/test_host_refused.py`). A
 `Performs` written otherwise than as a `Performer` must keep what is asked of a
 performer, that performing commutes with placing; nothing checks that it does.
 
 Whatever the checker passes, a cause no module of a `Performer` performs, the
 program's or the world's, is an error that names the cause, as it is caused
-(`it_fails_naming_a_cause_no_module_performs` in [`tea/host_test.py`][host-test]):
+(`it_fails_naming_a_cause_no_module_performs` in [`tea/host/hosting_test.py`][host-test]):
 a bound the types carry only in part, as a `type[...]` admits a class below the
 one it names, whose module performs only some of it.
 
@@ -455,7 +455,7 @@ the readings are taken for waits on them, and it gives the readings each
 returns, in order. A plain module of `Read` is refused as it is made, as no
 host would hand it one
 (`it_refuses_to_be_a_plain_performer_of_read_which_is_asked` in
-[`tea/host_test.py`][host-test]); one of a class above it is never handed one.
+[`tea/host/hosting_test.py`][host-test]); one of a class above it is never handed one.
 A host with no dense source has no reading. Then the host has the
 pump drain, so what a performer gives after the drain that performed it has
 ended is taken at once. The host gives all of it: it drops nothing at arrival,
@@ -469,17 +469,17 @@ and gives nothing of that give, not even the events and readings before the one
 it raised at: no turn was under way. The error goes to the caller of `give`. So
 too an event the pump refuses (rule 1). Tested by
 `it_fails_and_queues_nothing_of_a_give_whose_reader_raises_outside_a_drain` in
-[`tea/host_test.py`][host-test].
+[`tea/host/hosting_test.py`][host-test].
 
-A test's host has its world's modules ([`tea/testing.py`][testing]): of `Hold`
+A test's host has its world's modules ([`tea/host/testing.py`][testing]): of `Hold`
 and `Show`, which record what they are handed, and a sync module of `Read`,
 which returns a reading of its clock, the script's time. The program's
 performer is what the test hands it: `given` hands it the doubler, `DOUBLER`
-([`tea/fixtures.py`][fixtures]).
+([`tea/host/fixtures.py`][host-fixtures]).
 
 ## Monitors
 
-A monitor (`Monitor(name, machine)`, in [`tea/monitor.py`][monitor]) is
+A monitor (`Monitor(name, machine)`, in [`tea/record/monitor.py`][monitor]) is
 `machine`, unchanged, under a name. While its name is monitored
 (`monitoring(*names, into=sink)`), each call is written to the sink as a record
 of the monitor's name and what the call was handed and gave, but never the
@@ -506,7 +506,7 @@ parent handed it, and what it caused, showed and held.
 
 ## The wire
 
-How a value is written as data, and read back, is [`tea/wire.py`][wire]:
+How a value is written as data, and read back, is [`tea/record/wire.py`][wire]:
 
     type Data = None | bool | int | str | list[Data] | dict[str, Data]
 
@@ -532,7 +532,7 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
   is read as the part's. Two parts' classes of one name are not told apart in
   no place, as a parent that drops its parts' places shows them: such a name
   is refused, naming both modules (`known_as`, tested in
-  [`tea/wire_test.py`][wire-test]), and so is a vocabulary of two classes of
+  [`tea/record/wire_test.py`][wire-test]), and so is a vocabulary of two classes of
   one name, which says what to do.
 - Two values are the same (`same`) when they are written the same. So `True` is
   not `1`, and a tuple is a list.
@@ -542,7 +542,7 @@ How a value is written as data, and read back, is [`tea/wire.py`][wire]:
 > undetermined.
 
 A record is a dataclass instance, and is written as any other
-(`as_json(record)`, in [`tea/trace.py`][trace]), as one JSON object:
+(`as_json(record)`, in [`tea/record/trace.py`][trace]), as one JSON object:
 
     {"Updated": {"monitor": "asker", "message": {"Ask": {"n": 5}}, "caused": [{"Output": {"caused": [{"Double": {"n": 5}}, {"Log": {"n": 5}}], "subscriptions": [{"Each": {"source": "Started"}}, {"Each": {"source": "Ask"}}, {"Each": {"source": "Doubled"}}], "view": {"View": {"total": 0}}}}]}}
 
@@ -588,13 +588,13 @@ record the run does not reproduce, the first at the event where it goes wrong
 ([`python/run_trace_test.py`][run-trace-test]: a run that gives an event's
 messages out of order; one that does not start again the machine of a
 subscription taken up again, which only the trace of `HeldAgain`, in
-[`tea/fixtures.py`][fixtures], shows; and one whose output drops a `Hold`). A
+[`tea/core/fixtures.py`][fixtures], shows; and one whose output drops a `Hold`). A
 binding's host and pump are not yet checked against anything: no trace records
 what a pump performs, or in what order.
 
 ## Replaying a trace
 
-`replay(machine, records)`, in [`tea/trace.py`][trace], runs `machine` through
+`replay(machine, records)`, in [`tea/record/trace.py`][trace], runs `machine` through
 the records, with a state of its own: begun at each `Began`, and given each
 `Updated`'s message at the state it has reached. At that state it checks each
 record, by `same`: an `Updated`'s `caused`, a `Showed`'s view, a `Held`'s
@@ -602,7 +602,7 @@ subscriptions. It yields a `Divergence`, the record and the result given
 instead, for each that does not match. The records are of one monitor: those of
 several, as one sink takes them (`monitoring("outer", "inner", into=...)`),
 interleave no one machine's calls, and are refused
-(`it_refuses_records_of_two_monitors` in [`tea/trace_test.py`][trace-test]).
+(`it_refuses_records_of_two_monitors` in [`tea/record/trace_test.py`][trace-test]).
 
 A divergence changes no state, so `replay` checks every record. Past the first
 divergence, though, the records may hold what this machine would not have been
@@ -615,7 +615,7 @@ parent handed it the right messages is the parent's trace to check.
 
 A trace is read back by `from_json(line, known)`, where `known` is the
 vocabulary of the program whose run it records, with `Output`'s module,
-`tea/loop.py`.
+`tea/core/loop.py`.
 
 ## What the formalization is owed
 
@@ -638,7 +638,7 @@ The Python tests these, and proves none:
    would give that `Sampled` the same, if it was held when each such event was
    given: the thinning that licenses reading lazily, which no host does.
    Tested by `it_gives_the_same_at_a_stream_as_at_each_thinning_of_it` in
-   [`tea/sampling_test.py`][sampling-test]: every stream a host with two dense
+   [`tea/core/sampling_test.py`][sampling-test]: every stream a host with two dense
    sources gives of up to four events of three classes, `D` each source, `X`
    each of six, every thinning and every start. Those streams hold no event in
    a place; the statement with places is derived by hand (the kernel session,
@@ -652,7 +652,7 @@ The Python tests these, and proves none:
    give no divergence, and the same once written and read back. So do they
    against any machine that, from its first state, given the same messages,
    causes, shows and holds the same, however it keeps its state. Tested in
-   [`tea/trace_test.py`][trace-test] (the second against `Tally`, which keeps
+   [`tea/record/trace_test.py`][trace-test] (the second against `Tally`, which keeps
    each tick where the machine recorded keeps a count),
    [`python/canvas_test.py`][canvas-test] and
    [`python/traces_test.py`][traces-test].
@@ -676,7 +676,7 @@ The Python tests these, and proves none:
    included, as 5 needs of a parent. The
    kernel session proves it directly, not from its combinators (`runOf_congr`
    in [`tea-run.md`][tea-run], checked by Lean on a scratch file outside the
-   build). [`tea/run_test.py`][run-test] pins the run's step.
+   build). [`tea/core/run_test.py`][run-test] pins the run's step.
 5. The congruence of rows ([composition](#composition)) is inherited, not
    owed: with `≈` as defined there, the kernel's with `==` taken for equality
    of outputs, [`tea-par.md`][tea-par] shows the pair, given one more input
@@ -706,7 +706,7 @@ The Python tests these, and proves none:
    what its own subscriptions give of the events in no place and those at its
    place. Stated by the kernel session ([`tea-run.md`][tea-run]) of the pair;
    unproven. Tested, outputs equal as sequences, by
-   `it_is_its_parts_runs_side_by_side` in [`tea/par_test.py`][par-test]: rows
+   `it_is_its_parts_runs_side_by_side` in [`tea/core/par_test.py`][par-test]: rows
    of two and three, lists of events up to two places deep, at parts that
    cause, hold a subscription twice, take one up and drop one within an event,
    and nest.
@@ -714,36 +714,38 @@ The Python tests these, and proves none:
 [python]: ../python/README.md
 [ask]: ask/README.md
 [canvas]: canvas/README.md
-[machine]: ../python/tea/machine.py
-[machine-test]: ../python/tea/machine_test.py
-[host]: ../python/tea/host.py
-[test-host-refused]: ../python/tea/test_host_refused.py
-[host-test]: ../python/tea/host_test.py
-[clock]: ../python/tea/clock.py
+[machine]: ../python/tea/core/machine.py
+[machine-test]: ../python/tea/core/machine_test.py
+[host]: ../python/tea/host/hosting.py
+[test-host-refused]: ../python/tea/host/test_host_refused.py
+[host-test]: ../python/tea/host/hosting_test.py
+[clock]: ../python/tea/core/clock.py
+[started]: ../python/tea/core/started.py
 [browser]: ../python/tea/browser.py
-[sampling]: ../python/tea/sampling.py
+[sampling]: ../python/tea/core/sampling.py
 [tea]: ../python/tea/tea.py
-[loop]: ../python/tea/loop.py
-[par]: ../python/tea/par.py
-[par-test]: ../python/tea/par_test.py
+[loop]: ../python/tea/core/loop.py
+[par]: ../python/tea/core/par.py
+[par-test]: ../python/tea/core/par_test.py
 [ask-test]: ../python/ask_test.py
-[pump]: ../python/tea/pump.py
-[run]: ../python/tea/run.py
-[run-test]: ../python/tea/run_test.py
-[changes]: ../python/tea/changes.py
-[changes-test]: ../python/tea/changes_test.py
-[monitor]: ../python/tea/monitor.py
-[trace]: ../python/tea/trace.py
-[trace-test]: ../python/tea/trace_test.py
-[testing]: ../python/tea/testing.py
-[pump-test]: ../python/tea/pump_test.py
-[fixtures]: ../python/tea/fixtures.py
-[sampling-test]: ../python/tea/sampling_test.py
-[wire]: ../python/tea/wire.py
+[pump]: ../python/tea/host/pump.py
+[run]: ../python/tea/core/run.py
+[run-test]: ../python/tea/core/run_test.py
+[changes]: ../python/tea/core/changes.py
+[changes-test]: ../python/tea/core/changes_test.py
+[monitor]: ../python/tea/record/monitor.py
+[trace]: ../python/tea/record/trace.py
+[trace-test]: ../python/tea/record/trace_test.py
+[testing]: ../python/tea/host/testing.py
+[pump-test]: ../python/tea/host/pump_test.py
+[fixtures]: ../python/tea/core/fixtures.py
+[host-fixtures]: ../python/tea/host/fixtures.py
+[sampling-test]: ../python/tea/core/sampling_test.py
+[wire]: ../python/tea/record/wire.py
 [traces]: ../python/traces.py
 [traces-test]: ../python/traces_test.py
 [run-trace-test]: ../python/run_trace_test.py
-[wire-test]: ../python/tea/wire_test.py
+[wire-test]: ../python/tea/record/wire_test.py
 [canvas-test]: ../python/canvas_test.py
 [counter-test]: ../python/counter_test.py
 [tea-par]: ../docs/dev/mealy-kernel/docs/tea-par.md

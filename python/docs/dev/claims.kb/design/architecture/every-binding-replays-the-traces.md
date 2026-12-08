@@ -25,3 +25,10 @@ binding is checked when it implements the run, the wire and replay: replayed
 against its run, a trace names each record it does not reproduce. No pump or
 host is implemented to be checked, and none is checked: no trace records what
 a pump performs, or which events a host gives together.
+
+> [!DRAFT] agent-authored 2026-12-08, `python-rationalize` unit 068,
+> vetoable.
+
+In the Python's packages: a binding ports `tea/core/` (the run) and
+`tea/record/` (the monitor, the wire and replay), and is checked by them;
+`tea/host/` is the part no trace checks.
