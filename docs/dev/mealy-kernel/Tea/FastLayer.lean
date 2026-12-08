@@ -27,6 +27,19 @@ def readFrom (D : E → Bool) : Option E → List E → List E
     event. So `D1, A, B` is given as `D1, A, D1, B`: the reading is repeated. -/
 def fastLayer (D : E → Bool) (xs : List E) : List E := readFrom D none xs
 
+/-- Whether each event not of `D` comes just after one of `D`, `after` saying
+    whether the stream so far ended in one. -/
+def denseAfter (D : E → Bool) : Bool → List E → Bool
+  | _, [] => true
+  | after, e :: es => (D e || after) && denseAfter D (D e) es
+
+/-- A stream of a dense source `D`: an event of `D` comes before the first
+    other event and between each two. -/
+def Dense (D : E → Bool) (xs : List E) : Prop := denseAfter D false xs = true
+
+instance (D : E → Bool) (xs : List E) : Decidable (Dense D xs) :=
+  inferInstanceAs (Decidable (_ = true))
+
 /-- At an event not of `D`, `sampled D X` keeps its state. -/
 theorem sampled_step_other_state (D X : E → Bool) {e : E} (hD : D e = false)
     (latest : (sampled D X).State) : ((sampled D X).step e latest).2 = latest := by
@@ -111,11 +124,50 @@ theorem fastLayer_of_noop (D : E → Bool) (m : Mealy.Machine E (List M))
     (m.run (fastLayer D xs)).flatten = (m.run xs).flatten :=
   runFrom_readFrom_of_noop D m noop none (fun _ h => nomatch h) m.init xs
 
-/-- **And `Each(D)`'s does not.** On the stream `D1, A, B`, `Each(D)` gives the
-    reading once; at the stream the host gives, `D1, A, D1, B`, twice. -/
+/-- **And `Each(D)`'s does not.** Of the stream `D1, D2, A`, a dense source's,
+    `Each(D)` gives both readings; at the stream the host gives, `D2, A`, one. -/
 theorem eachOf_fastLayer_differs :
-    ∃ (D : Bool → Bool) (xs : List Bool),
+    ∃ (D : Nat → Bool) (xs : List Nat), Dense D xs ∧
       ((eachOf D).run (fastLayer D xs)).flatten ≠ ((eachOf D).run xs).flatten :=
-  ⟨id, [true, false, false], by decide⟩
+  ⟨(· != 0), [1, 2, 0], by decide, by decide⟩
+
+/-! ### Started anywhere, of a dense source's stream
+
+The spec's premise, since `394500c`: as `D` is dense, an event of it comes
+before the first other event and between each two. -/
+
+/-- The latest event of `D` in a stream, having read `latest` before it. -/
+def lastRead (D : E → Bool) : Option E → List E → Option E
+  | latest, [] => latest
+  | latest, e :: es => lastRead D (if D e then some e else latest) es
+
+/-- The stream a host gives of two streams joined is what it gives of the
+    first, then what it gives of the second having read the first. -/
+theorem readFrom_append (D : E → Bool) (latest : Option E) (pre rest : List E) :
+    readFrom D latest (pre ++ rest) =
+      readFrom D latest pre ++ readFrom D (lastRead D latest pre) rest := by
+  sorry
+
+/-- The rest of a dense source's stream, after an event not of `D`, is a
+    dense source's stream. -/
+theorem Dense.rest {D : E → Bool} {pre rest : List E} {e : E}
+    (h : Dense D (pre ++ e :: rest)) (he : D e = false) : Dense D rest := by
+  sorry
+
+/-- Of a dense source's stream a host gives the same whatever it read before:
+    it repeats no reading. -/
+theorem readFrom_of_dense (D : E → Bool) (latest : Option E) {xs : List E}
+    (h : Dense D xs) : readFrom D latest xs = fastLayer D xs := by
+  sorry
+
+/-- **Law 7, started anywhere.** Of the stream of a dense source `D`,
+    `Sampled(D, at=X)` started at its first state just after the same event of
+    both streams gives the same samples at the rest of the stream the host
+    gives as at the rest of the stream of every event. -/
+theorem sampled_fastLayer_rest (D X : E → Bool) {pre rest : List E} {e : E}
+    (h : Dense D (pre ++ e :: rest)) (he : D e = false) :
+    ((sampled D X).run (readFrom D (lastRead D none (pre ++ [e])) rest)).flatten =
+      ((sampled D X).run rest).flatten := by
+  sorry
 
 end Tea
