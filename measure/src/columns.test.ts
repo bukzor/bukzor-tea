@@ -19,7 +19,9 @@ function part(source: string, named: Iterable<string> = []): Part {
     new (class extends ParseTreeWalker {
         override visitName(name: NameNode): boolean {
             const definition = byName.get(name.d.value);
-            if (definition !== undefined && name.parent !== node) references.set(name, new Set([definition]));
+            if (definition !== undefined && name !== (node as FunctionNode).d.name) {
+                references.set(name, new Set([definition]));
+            }
             return true;
         }
     })().walk(node as FunctionNode);
@@ -301,9 +303,23 @@ describe('names', () => {
         assert.equal(names(part('def f(a):\n    g(a)\n    g(a)', ['m.g'])), 1);
     });
 
-    it('counts the signature once, and a component only for what it adds', () => {
-        assert.equal(names(part('def f(a: G, b: G) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H'])), 2);
+    it("counts a parameter's annotation and default in each component that mentions the parameter", () => {
+        assert.equal(names(part('def f(a: G, b: G = g) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H', 'm.g'])), 4);
         assert.equal(names(part('def f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
+    });
+
+    it("counts an unread parameter's annotation and default on their own, as a component's", () => {
+        assert.equal(names(part('def f(a: G, b: G = g):\n    pass', ['m.G', 'm.g'])), 3);
+    });
+
+    it('counts the return annotation in each component that returns or yields', () => {
+        assert.equal(names(part('def f(a, b) -> H:\n    return a, b', ['m.H'])), 2);
+        assert.equal(names(part('def f(a, b) -> H:\n    g(a)\n    yield b', ['m.H'])), 1);
+    });
+
+    it('counts the rest of the signature once, and a component only for what it adds', () => {
+        assert.equal(names(part('@d\ndef f(a) -> G:\n    pass', ['m.d', 'm.G'])), 2);
+        assert.equal(names(part('@G\ndef f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
     });
 });
 

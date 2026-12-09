@@ -1,7 +1,7 @@
 [
 {"qualname": "geometry.norm", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["geometry.X", "geometry.X.value", "geometry.Y", "geometry.Y.value"]},
 {"qualname": "geometry.distance", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["geometry.X", "geometry.X.value", "geometry.Y", "geometry.Y.value"]},
-{"qualname": "geometry.midpoint", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["geometry.X", "geometry.X.value", "geometry.Y", "geometry.Y.value"]},
+{"qualname": "geometry.midpoint", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 6}, "names": ["geometry.X", "geometry.X.value", "geometry.Y", "geometry.Y.value"]},
 {"qualname": "geometry.scale", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["geometry.X", "geometry.X.value", "geometry.Y", "geometry.Y.value"]},
 {"qualname": "geometry.nearest", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["geometry.X", "geometry.Y", "geometry.distance"]}
 ]

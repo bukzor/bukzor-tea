@@ -81,6 +81,65 @@ def both(width: int, height: int, name: str) -> tuple[int, str]:
         await assertScoresMore(merged, apart);
     });
 
+    it("does not lower the score where both parameters' annotations name one definition", async () => {
+        const apart = `
+type Meters = float
+
+def double(length: Meters) -> float:
+    return length * 2
+
+def half(width: Meters) -> float:
+    return width / 2
+`;
+        const merged = `
+type Meters = float
+
+def both(length: Meters, width: Meters) -> tuple[float, float]:
+    return length * 2, width / 2
+`;
+        await assertScoresMore(merged, apart);
+    });
+
+    it('does not lower the score where both return annotations name one definition', async () => {
+        const apart = `
+type Meters = float
+
+def double(length: float) -> Meters:
+    return length * 2
+
+def half(width: float) -> Meters:
+    return width / 2
+`;
+        const merged = `
+type Meters = float
+
+def both(length: float, width: float) -> tuple[Meters, Meters]:
+    return length * 2, width / 2
+`;
+        await assertScoresMore(merged, apart);
+    });
+
+    it("does not lower the score where both parts' unread parameters' annotations name one definition", async () => {
+        const apart = `
+class Config:
+    pass
+
+def area(width: int, height: int, cfg: Config) -> int:
+    return width * height
+
+def greeting(name: str, cfg: Config) -> str:
+    return "Hello, " + name
+`;
+        const merged = `
+class Config:
+    pass
+
+def both(width: int, height: int, name: str, cfg: Config, other: Config) -> tuple[int, str]:
+    return width * height, "Hello, " + name
+`;
+        await assertScoresMore(merged, apart);
+    });
+
     it('does not lower the score as one class holding both', async () => {
         const apart = `
 class Counter:
@@ -231,6 +290,39 @@ def load(line: str) -> str:
 def greet(name: str) -> str:
     log("loading")
     log("greeting")
+    return "Hello, " + name
+`;
+        await assertScoresMore(after, before);
+        await assertScoresMore(before, after);
+    });
+
+    it('does not lower the score into a part whose signature names what the concern names', async () => {
+        const before = `
+from collections.abc import Callable
+
+def log(message: str) -> None:
+    print(message)
+
+def load(line: str) -> str:
+    log("loading")
+    return line.split(",")[0]
+
+def greet(name: str, sink: Callable[[str], None] = log) -> str:
+    sink("greeting")
+    return "Hello, " + name
+`;
+        const after = `
+from collections.abc import Callable
+
+def log(message: str) -> None:
+    print(message)
+
+def load(line: str) -> str:
+    return line.split(",")[0]
+
+def greet(name: str, sink: Callable[[str], None] = log) -> str:
+    log("loading")
+    sink("greeting")
     return "Hello, " + name
 `;
         await assertScoresMore(after, before);

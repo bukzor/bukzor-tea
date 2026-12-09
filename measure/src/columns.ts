@@ -100,29 +100,64 @@ export function selfReads(component: Component): number {
 }
 
 /**
- * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for its
- * signature (decorators, parameters, return), and once more for each component that names one the signature does
- * not. A component is read apart from the others, so a merge of parts that share nothing, or a component moved
- * whole, keeps the count.
+ * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for each
+ * component that names one, and once for the part. The signature's names belong to the components that use them: a
+ * parameter's annotation and default to each component that mentions the parameter, or as a component of their own
+ * where none does; the return annotation to each that returns or yields; the rest (decorators, type parameters, a
+ * return no component makes) to the part, which a component then does not pay again. A component is read apart from
+ * the others, so a merge of parts that share nothing, or a component moved whole, keeps the count, the signature's
+ * names included.
  */
 export function names(part: Part): number {
     const all = components(part.node, part.reach);
-    const home = new Map<ParseNode, number>();
+    const home = new Map<ParseNode, number[]>();
     all.forEach((component, i) => {
-        for (const unit of component) for (const root of roots(unit)) home.set(root, i);
+        for (const unit of component) for (const root of roots(unit)) home.set(root, [i]);
     });
-    const signature = new Set<string>();
     const named = all.map(() => new Set<string>());
+    const returning = all.flatMap((component, i) => (returns(component) ? [i] : []));
+    const { returnAnnotation } = part.node.d;
+    if (returnAnnotation && returning.length) home.set(returnAnnotation, returning);
+    for (const param of part.node.d.params) {
+        const name = param.d.name?.d.value;
+        if (name === undefined) continue;
+        const using = all.flatMap((component, i) => (mentions(component, name) ? [i] : []));
+        home.set(param, using.length ? using : [named.push(new Set()) - 1]);
+    }
+    const whole = new Set<string>();
     for (const [reference, definitions] of part.references) {
-        let at: number | undefined;
+        let at: number[] | undefined;
         for (let node: ParseNode | undefined = reference; node && node !== part.node; node = node.parent) {
             at = home.get(node);
             if (at !== undefined) break;
         }
-        const into = at === undefined ? signature : named[at]!;
-        for (const definition of definitions) into.add(definition);
+        for (const into of at === undefined ? [whole] : at.map((i) => named[i]!)) {
+            for (const definition of definitions) into.add(definition);
+        }
     }
-    return named.reduce((sum, set) => sum + [...set].filter((d) => !signature.has(d)).length, signature.size);
+    return named.reduce((sum, set) => sum + [...set].filter((d) => !whole.has(d)).length, whole.size);
+}
+
+/** Whether a unit of the component returns or yields, outside a nested scope. */
+function returns(component: Component): boolean {
+    return component.some(
+        (unit) =>
+            unit.node.nodeType === ParseNodeType.Return ||
+            [...scopeNodes([unit.node])].some(
+                (node) =>
+                    node.nodeType === ParseNodeType.Return ||
+                    node.nodeType === ParseNodeType.Yield ||
+                    node.nodeType === ParseNodeType.YieldFrom,
+            ),
+    );
+}
+
+/** Whether the component mentions the local `name`, nested scopes included. */
+function mentions(component: Component, name: string): boolean {
+    for (const node of nodesOf(component)) {
+        if (node.nodeType === ParseNodeType.Name && isName(node) && node.d.value === name) return true;
+    }
+    return false;
 }
 
 /** The columns per component, by name. */
