@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -70,8 +70,60 @@ and anything of the probe's page that the tree showed to be wrong.
 
 ## Steps
 
+- [x] The table in `layering.py`; the check by group, and EDGE_USED (item 1)
+- [x] Test support off the facades (item 3)
+- [x] The four edge modules go (item 2)
+- [x] Each layer's tests with the undeclared unimportable; `traces.py`; README
+
 ## Decisions
+
+Each [!DRAFT] agent-authored 2026-12-08, vetoable.
+
+1. A module's group is by its name: `*_test`, `test_*` are `[tests]`;
+   `fixtures`, `testing` are `[support]`; the rest the layer's own code.
+   A convention, as `_test` already was, rather than a list per layer.
+2. Each line lists everything its group may name, its own layer included
+   (`tea/core[tests]: tea/core tea/core[support]`), as the probe's listing
+   does, not TEST_INHERITS's extras only: so the table is the listing, and
+   EDGE_USED holds of every line. Within a layer any module may be named;
+   across layers only the facade, but test support has no facade.
+3. `tea/browser` is declared, a one-module layer that is its own facade:
+   otherwise it falls in the layer `tea`, past `tea.py`.
+4. Outside `tea/`, a module may name any group but tests: as before, when
+   the facades exported test support whole, programs could name it.
+5. One code commit, not three: the old check fails on either half of items
+   2 and 3, and the new one on the tree before both.
 
 ## Open Questions
 
+- Outside `tea/` is undeclared: `ask.py` may name `tea/host[support]`
+  as `traces.py` does. Declaring programs, their tests and tools as groups
+  would close it.
+
 ## Final report
+
+Checks: basedpyright 0, ruff clean, pytest 163 passed (160 before; the
+layering's cases 8 to 11). `traces.py` leaves `spec/` unchanged; no wire
+change; `tea/tea.py` untouched.
+
+`layering.py` printed, before (read off the tree): `tea: core derived
+record`, `core:`, `derived: core`, `host: core record`, `record: core`.
+After, the table: the README's listing, where `tea/host: tea/core` and the
+record is `tea/host[support]`'s and `tea/host[tests]`'s.
+
+The new check failed on the tree before (`trash/072/violations-before.txt`:
+the edge modules and facades naming support or the record; 11 unused edges),
+on each import case and on `tea/derived` declaring the record unused
+(`trash/072/refusals.txt`), and passes after. Each layer's tests pass with
+every group its tests do not reach unimportable (`trash/072/below.py`):
+core 50, derived 5, record 18, host 30; host's fail with the record made
+unreached.
+
+Files: `layering.py`, `layering_test.py`, the three facades, 17 modules'
+imports, four edge modules deleted, `README.md`. No path moved, so no item
+for the bindings; `spec/README.md` links nothing that moved.
+
+The probe's page, against the tree: its listing has no `record[support]`
+(`tea/record/testing.py`, which the record's tests and `canvas_test.py`
+use), nor that edge on `record[tests]`. Row 3's cost was less: tests and
+`traces.py` already imported test support by path; only three facade lines.

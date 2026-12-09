@@ -6,21 +6,32 @@ what a program is written with and defines nothing: `from tea import tea`, then
 `tea.Machine`. A browser host's events are the exception:
 `from tea import browser`. A host, a test or a tool imports what only it uses
 from the facade of the layer that defines it, `from tea.host.host import Host`,
-or from a module that facade exports whole, `from tea.host.testing import run`.
-Each module's test is beside it: `x_test.py` for `x.py`.
+and a test or a tool imports test support by its path,
+`from tea.host.testing import run`. Each module's test is beside it: `x_test.py`
+for `x.py`.
 
 `tea/` is cut into four layers, each a package with one facade, named for it
-(`tea/core/core.py`), which re-exports what is named of it from outside. Each
-edge is a module of the upper layer named for the lower one
-(`tea/host/core.py`), and the only module there that imports it. So `ls` shows
-the wiring; `uv run python layering.py` prints it, and `layering_test.py`
-holds every import to it:
+(`tea/core/core.py`), which re-exports what is named of it from outside. A
+layer's modules are three groups: its own code; its test support,
+`tea/core[support]`, its `fixtures.py` and `testing.py`; and its tests,
+`tea/core[tests]`. `layering.py` declares each group and the groups it may
+name, once; `uv run python layering.py` prints it, and `layering_test.py` holds
+every import to it, and reports a declared edge that no module of its group
+names:
 
     tea: tea/core tea/derived tea/record
+    tea/browser:
     tea/core:
+    tea/core[support]: tea/core
+    tea/core[tests]: tea/core tea/core[support]
     tea/derived: tea/core
-    tea/host: tea/core tea/record
+    tea/derived[tests]: tea/core tea/core[support] tea/derived
+    tea/host: tea/core
+    tea/host[support]: tea/core tea/core[support] tea/host tea/record
+    tea/host[tests]: tea/core tea/core[support] tea/host tea/host[support] tea/record
     tea/record: tea/core
+    tea/record[support]: tea/core tea/record
+    tea/record[tests]: tea/core tea/core[support] tea/record tea/record[support]
 
 - `tea/core/`: what a tea machine is, and what running one means. Pure: what
   the Lean formalizes and every binding ports.
@@ -100,7 +111,7 @@ The modules, in this order:
 - `traces.py`: the spec's traces, each of a monitor of a program's run, with
   its performer and a script, written to `../spec/`; `run_trace_test.py`: what
   they catch of a run that is wrong
-- `layering.py`: the layering, read off the tree
+- `layering.py`: the layering, declared, and each import held to it
 
 To run a program, make it a host, of its run, the performer of what it causes,
 and the world's performer of `Hold` and `Show` (`tea/host/hosting.py`). Each
