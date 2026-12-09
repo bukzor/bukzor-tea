@@ -175,18 +175,34 @@ values, given what the type says:
 | `float` | 64 (Python's is a double) |
 | a product (fields, tuple, parameters) | the sum |
 | a union | log₂ Σ 2^Hᵢ (`bool \| None` is log₂ 3) |
-| an unbounded type (`str`, `int`, `bytes`, `list[T]`) | given a mean size L: the size's entropy, ≈ log₂(e(L+1)), plus L × each element's |
+| an unbounded type (`str`, `int`, `bytes`, `list[T]`) | its unit times each element's width: `str` ≈ 7 `len(str)`; see below |
 | `object` | the largest of the table, a cap |
 
 The renormalization is the mean size. Given only a mean length L, the
 maximum-entropy distribution of lengths is geometric: long strings
 exponentially rare, an infinite one of probability zero, and the entropy
 finite. Over an alphabet of A characters, a `str` is
-log₂(e(L+1)) + L log₂ A bits. L is one scale per unbounded type, set once
-and calibrated: where both sides of a comparison keep the same `str`, it
-cancels; where one narrows it (to a `Literal`, an enum, an `int`), the
-gain grows with L, so a freeform string costs much. An annotation that
-bounds the size (`Annotated[str, MaxLen(n)]`) replaces L.
+log₂(e(L+1)) + L log₂ A bits. Where both sides of a comparison keep the
+same `str`, L cancels; where one narrows it (to a `Literal`, an enum, an
+`int`), the gain grows with L, so a freeform string costs much.
+
+> [!@bukzor] 2026-12-09: "hold the renoramlization factors unset, as a
+> 'unit' of sorts. Your L above would be renamed `len(str)` and your `111`
+> would be expressed `7len(str)`, i'd think. And hold different
+> renormalization factors different."
+
+So each scale is a unit, left unset, one per unbounded type: `len(str)`,
+`len(bytes)`, `len(list)`, `bits(int)`. A width, a part's score and a
+package's are polynomials in the units with nonnegative coefficients: a
+`str` of printable characters is ≈ 7 `len(str)` (log₂ 95 is 6.6; the
+length's own entropy, logarithmic in `len(str)`, is dropped), a
+`list[str]` 7 `len(list)` `len(str)`. A size an annotation bounds is a
+number: `Annotated[str, MaxLen(8)]` is 56, comparable with 7 `len(str)`. A
+comparison is decided at every value of the units when the difference's
+coefficients share a sign, and otherwise reports where it turns
+(`len(str)` > 3). A union of members in different units is their sum, an
+overestimate by at most the narrower member. Rows are ordered, and
+`calibrate` counts, at a nominal value of each unit, beside the forms.
 
 > [!@bukzor] 2026-12-09, on charging each caller the full entropy of every
 > interface it names: "You need to account for the fact that the space of
