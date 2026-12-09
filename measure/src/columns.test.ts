@@ -74,6 +74,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' try: x = g(a)\n except E: x = 1\n except F: return\n h(x)'), 3);
     });
 
+    it('runs a finally after every path of its try, a return or raise among them', () => {
+        assert.equal(pathsOf(' try: return a\n finally:\n  if b: g()'), 2);
+        assert.equal(pathsOf(' try:\n  if a: raise E\n finally:\n  if b: g()\n h()'), 4);
+    });
+
     it("counts a loop as its body's cases", () => {
         assert.equal(pathsOf(' for x in a:\n  if x: g(x)'), 2);
     });

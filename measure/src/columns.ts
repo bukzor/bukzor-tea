@@ -35,7 +35,8 @@ export interface Row {
  * The cases the component tells apart: its paths, counted acyclically.
  *
  * Branches in sequence that both continue multiply; an exit adds the paths that reach it; an `if`, `match` or `try`
- * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues); a loop is its body's cases,
+ * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues), and a `finally` follows every
+ * path of its `try`, those that exit too; a loop is its body's cases,
  * where a `continue` or `break` adds like an exit and then continues past the loop (whether the loop runs at all is
  * no case a reader resolves); an `IfExp` is two; a comprehension counts as the loops it abbreviates, so a rewrite of
  * one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
@@ -197,6 +198,17 @@ function then(first: Flow, second: Flow): Flow {
     };
 }
 
+/** A `finally` after every path of its `try`: a path keeps where it was going where the `finally` goes on, and goes
+ * where the `finally` sends it otherwise. */
+function finallyAfter(tried: Flow, final: Flow): Flow {
+    const all = plus(tried.going, tried.exiting, tried.leaving);
+    return {
+        going: times(tried.going, final.going),
+        exiting: plus(times(tried.exiting, final.going), times(all, final.exiting)),
+        leaving: plus(times(tried.leaving, final.going), times(all, final.leaving)),
+    };
+}
+
 function either(...arms: Flow[]): Flow {
     return {
         going: plus(...arms.map((arm) => arm.going)),
@@ -292,7 +304,7 @@ function arms(stmt: ParseNode): Flow {
                 suiteFlow([stmt.d.trySuite, stmt.d.elseSuite].flatMap((s) => (s ? statements(s) : []))),
                 ...stmt.d.exceptClauses.map((handler) => suiteFlow(statements(handler.d.exceptSuite))),
             );
-            return then(tried, suiteFlow(stmt.d.finallySuite ? statements(stmt.d.finallySuite) : []));
+            return stmt.d.finallySuite ? finallyAfter(tried, suiteFlow(statements(stmt.d.finallySuite))) : tried;
         }
         case ParseNodeType.For:
         case ParseNodeType.While: {
