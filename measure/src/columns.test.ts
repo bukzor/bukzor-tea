@@ -7,6 +7,7 @@ import { type FunctionNode, type NameNode, ParseNodeType } from '#pyright/parser
 import { branches, names, objects, paths, row, selfReads, selfWrites } from './columns';
 import { type Component, components } from './components';
 import type { Part } from './part';
+import { score } from './score';
 import { parseModule } from './testing';
 
 /** The first function in `source`, naming each of `named` (`m.g`) wherever a name `g` stands in it. */
@@ -173,6 +174,47 @@ describe('paths', () => {
 
     it('counts no comprehension inside a lambda', () => {
         assert.equal(pathsOf(' g(lambda: [x for x in a if x])'), 1);
+    });
+});
+
+describe('paths, where the checker finds a statement never completing', () => {
+    /** The paths of each function of a one-module package whose module is `source`, by name. */
+    async function checkedPaths(source: string): Promise<Record<string, number>> {
+        const rows = await score({ package: 'example', modules: { 'example.py': source } });
+        return Object.fromEntries(
+            rows.map((r) => [r.qualname.slice(r.qualname.lastIndexOf('.') + 1), r.columns['paths']!]),
+        );
+    }
+
+    it('takes a call that never returns as an exit, and what it governs', async () => {
+        const source = [
+            'import sys',
+            'from typing import NoReturn',
+            'def fail() -> NoReturn:',
+            '    raise ValueError',
+            'def by_exit(a: int) -> None:',
+            '    if a > 1: print(a)',
+            '    if not a: sys.exit(1)',
+            '    if a > 2: print(a)',
+            'def in_a_loop(xs: list[int], b: bool) -> None:',
+            '    for x in xs:',
+            '        if x: fail()',
+            '    if b: print(b)',
+        ].join('\n');
+        assert.deepEqual(await checkedPaths(source), { fail: 1, by_exit: 2 * 1 * 2 + 2, in_a_loop: 1 * 2 + 1 });
+    });
+
+    it('counts no path past a loop the checker finds never left', async () => {
+        const source = [
+            'def ready() -> bool:',
+            '    return True',
+            'def poll(b: bool) -> int:',
+            '    while True:',
+            '        if ready(): return 1',
+            '    if b: print(b)',
+            '    return 0',
+        ].join('\n');
+        assert.equal((await checkedPaths(source))['poll'], 2);
     });
 });
 

@@ -1,5 +1,7 @@
 import type { FunctionNode, NameNode } from '#pyright/parser/parseNodes';
 
+import type { Reach } from './components';
+
 /**
  * A function or method: the unit scored.
  *
@@ -9,11 +11,13 @@ import type { FunctionNode, NameNode } from '#pyright/parser/parseNodes';
  *
  * `names` holds the qualnames of the package's definitions (functions, methods, classes, type aliases, module-level
  * names) that it names directly. A part does not name itself. `references` holds, for each name node under `node`
- * that names one or more of them, which: their union is `names`.
+ * that names one or more of them, which: their union is `names`. `reach` is what the checker says of its control
+ * flow beyond its syntax; syntax alone where it is absent.
  */
 export interface Part {
     readonly qualname: string;
     readonly node: FunctionNode;
     readonly names: ReadonlySet<string>;
     readonly references: ReadonlyMap<NameNode, ReadonlySet<string>>;
+    readonly reach?: Reach;
 }

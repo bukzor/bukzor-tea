@@ -11,6 +11,8 @@ import { OperatorType } from '#pyright/parser/tokenizerTypes';
 
 import {
     type Component,
+    type Reach,
+    SYNTAX,
     type Unit,
     children,
     components,
@@ -36,24 +38,24 @@ export interface Row {
  * The cases the component tells apart: its paths, counted acyclically.
  *
  * Branches in sequence that both continue multiply; an exit adds the paths that reach it, an `assert` as
- * `if not test: raise`; an `if`, `match` or `try`
- * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues; a case is reached by the paths
- * on which its guard holds), and a `finally` follows every
- * path of its `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit,
- * the one then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a
- * reader resolves); an `IfExp` adds its arms, as an `if`, and `and`/`or` the `IfExp`s they abbreviate; a test reaches
- * each arm by the paths on which it holds or fails (`truth`); a comprehension counts as the loops it abbreviates, so a
+ * `if not test: raise`, and a statement the checker finds never completing (`reach`) as an exit of the paths that
+ * would go on past it; an `if`, `match` or `try` adds its arms (a missing `else`, or no irrefutable case, is one arm
+ * that continues; a case is reached by the paths on which its guard holds), and a `finally` follows every path of its
+ * `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit, the one
+ * then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a reader
+ * resolves); an `IfExp` adds its arms, as an `if`, and `and`/`or` the `IfExp`s they abbreviate; a test reaches each
+ * arm by the paths on which it holds or fails (`truth`); a comprehension counts as the loops it abbreviates, so a
  * rewrite of one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
  */
-export function paths(component: Component): number {
-    const flow = block(component.map(unitFlow));
+export function paths(component: Component, reach: Reach = SYNTAX): number {
+    const flow = block(component.map((unit) => unitFlow(unit, reach)));
     return flow.going[0] + flow.exiting[0];
 }
 
 /** What its cases may give besides their exits: summed over its paths, the attributes of `self` each path assigns,
  * the state it leaves for later calls. An attribute assigned by two statements on one path counts twice. */
-export function selfWrites(component: Component): number {
-    const flow = block(component.map(unitFlow));
+export function selfWrites(component: Component, reach: Reach = SYNTAX): number {
+    const flow = block(component.map((unit) => unitFlow(unit, reach)));
     return flow.going[1] + flow.exiting[1];
 }
 
@@ -101,7 +103,7 @@ export function selfReads(component: Component): number {
  * whole, keeps the count.
  */
 export function names(part: Part): number {
-    const all = components(part.node);
+    const all = components(part.node, part.reach);
     const home = new Map<ParseNode, number>();
     all.forEach((component, i) => {
         for (const unit of component) for (const root of roots(unit)) home.set(root, i);
@@ -121,7 +123,7 @@ export function names(part: Part): number {
 }
 
 /** The columns per component, by name. */
-export const PER_COMPONENT: Readonly<Record<string, (component: Component) => number>> = {
+export const PER_COMPONENT: Readonly<Record<string, (component: Component, reach: Reach) => number>> = {
     paths,
     self_writes: selfWrites,
     branches,
@@ -135,13 +137,14 @@ export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { name
 /** Every column, and the composite: `paths + self_writes` summed over the components, plus `names`. A value past
  * `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
 export function row(part: Part): Row {
-    const all = components(part.node);
+    const reach = part.reach ?? SYNTAX;
+    const all = components(part.node, reach);
     const columns: Record<string, number> = {};
     for (const [name, column] of Object.entries(PER_COMPONENT)) {
-        columns[name] = all.reduce((sum, component) => sum + column(component), 0);
+        columns[name] = all.reduce((sum, component) => sum + column(component, reach), 0);
     }
     for (const [name, column] of Object.entries(PER_PART)) columns[name] = column(part);
-    const score = all.reduce((sum, c) => sum + paths(c) + selfWrites(c), 0) + names(part);
+    const score = all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) + names(part);
     for (const value of [...Object.values(columns), score]) {
         if (!Number.isSafeInteger(value)) throw new RangeError(`${part.qualname}: ${value} is past exact arithmetic`);
     }
@@ -232,13 +235,13 @@ function block(flows: Flow[]): Flow {
     return flows.reduce(then, THROUGH);
 }
 
-function suiteFlow(stmts: ParseNode[]): Flow {
-    return block(stmts.map((stmt) => statementFlow(stmt, header(stmt))));
+function suiteFlow(stmts: ParseNode[], reach: Reach): Flow {
+    return block(stmts.map((stmt) => statementFlow(stmt, header(stmt), reach)));
 }
 
 /** A unit's flow; an element of a split display stands as a `return` or `yield` of it alone. */
-function unitFlow(unit: Unit): Flow {
-    return statementFlow(unit.node, unit.element ? [unit.element.expr] : header(unit.node));
+function unitFlow(unit: Unit, reach: Reach): Flow {
+    return statementFlow(unit.node, unit.element ? [unit.element.expr] : header(unit.node), reach);
 }
 
 /** A statement's expressions outside the statements, cases and handlers it nests. A simple statement is its own
@@ -256,11 +259,12 @@ function header(stmt: ParseNode): ParseNode[] {
 }
 
 /** A statement's flow, each path multiplied by the paths through its header's expressions, and weighted by the
- * attributes of `self` its header assigns. */
-function statementFlow(stmt: ParseNode, header: ParseNode[]): Flow {
+ * attributes of `self` its header assigns; where `reach` finds it never completing, the paths that would go on exit. */
+function statementFlow(stmt: ParseNode, header: ParseNode[], reach: Reach): Flow {
     const factor = product(header.map(expression));
     const writes = attributesOfSelf(scopeNodes(header), 'written').size;
-    return then({ ...THROUGH, going: [factor, factor * writes] }, arms(stmt));
+    const flow = then({ ...THROUGH, going: [factor, factor * writes] }, arms(stmt, reach));
+    return reach.ends(stmt) ? { ...flow, going: NONE, exiting: plus(flow.exiting, flow.going) } : flow;
 }
 
 /** The paths through an expression: an `IfExp` adds its arms, as do the `IfExp`s an `and` or `or` abbreviates
@@ -323,7 +327,7 @@ function product(counts: number[]): number {
     return counts.reduce((a, b) => a * b, 1);
 }
 
-function arms(stmt: ParseNode): Flow {
+function arms(stmt: ParseNode, reach: Reach): Flow {
     switch (stmt.nodeType) {
         case ParseNodeType.Return:
         case ParseNodeType.Raise:
@@ -343,13 +347,13 @@ function arms(stmt: ParseNode): Flow {
                 orElse === undefined ? [] : orElse.nodeType === ParseNodeType.If ? [orElse] : statements(orElse);
             const [holds, fails] = truth(stmt.d.testExpr);
             return either(
-                then(ways(holds), suiteFlow(statements(stmt.d.ifSuite))),
-                then(ways(fails), suiteFlow(otherwise)),
+                then(ways(holds), suiteFlow(statements(stmt.d.ifSuite), reach)),
+                then(ways(fails), suiteFlow(otherwise, reach)),
             );
         }
         case ParseNodeType.Match: {
             const cases = stmt.d.cases.map((c) => {
-                const body = suiteFlow(statements(c.d.suite));
+                const body = suiteFlow(statements(c.d.suite), reach);
                 return c.d.guardExpr ? then(ways(truth(c.d.guardExpr)[0]), body) : body;
             });
             // Irrefutable as PEP 634 has it, by the parser: a capture or wildcard, alone, in an or-pattern or under `as`.
@@ -358,22 +362,26 @@ function arms(stmt: ParseNode): Flow {
         }
         case ParseNodeType.Try: {
             const tried = either(
-                suiteFlow([stmt.d.trySuite, stmt.d.elseSuite].flatMap((s) => (s ? statements(s) : []))),
-                ...stmt.d.exceptClauses.map((handler) => suiteFlow(statements(handler.d.exceptSuite))),
+                suiteFlow(
+                    [stmt.d.trySuite, stmt.d.elseSuite].flatMap((s) => (s ? statements(s) : [])),
+                    reach,
+                ),
+                ...stmt.d.exceptClauses.map((handler) => suiteFlow(statements(handler.d.exceptSuite), reach)),
             );
-            return stmt.d.finallySuite ? finallyAfter(tried, suiteFlow(statements(stmt.d.finallySuite))) : tried;
+            return stmt.d.finallySuite ? finallyAfter(tried, suiteFlow(statements(stmt.d.finallySuite), reach)) : tried;
         }
         case ParseNodeType.For:
         case ParseNodeType.While: {
             const body = suiteFlow(
                 statements(stmt.nodeType === ParseNodeType.For ? stmt.d.forSuite : stmt.d.whileSuite),
+                reach,
             );
             const around = flow(plus(body.going, body.continuing), (w) => (w === 'exiting' ? body.exiting : NONE));
-            const ended = then(around, suiteFlow(stmt.d.elseSuite ? statements(stmt.d.elseSuite) : []));
+            const ended = then(around, suiteFlow(stmt.d.elseSuite ? statements(stmt.d.elseSuite) : [], reach));
             return { ...ended, going: plus(ended.going, body.breaking) };
         }
         case ParseNodeType.With:
-            return suiteFlow(statements(stmt.d.suite));
+            return suiteFlow(statements(stmt.d.suite), reach);
         default:
             return THROUGH;
     }

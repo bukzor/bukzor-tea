@@ -18,6 +18,7 @@ import {
     ParseNodeType,
 } from '#pyright/parser/parseNodes';
 
+import { checkedReach } from './components';
 import type { Part } from './part';
 import type { CheckedPackage } from './program';
 
@@ -40,6 +41,7 @@ export function parts(checked: CheckedPackage): Part[] {
     const modules = new Map(checked.modules.map((m) => [m.uri.key, m.name]));
     const land = lander(checked, modules);
     const declarations = declarer(checked);
+    const reach = checkedReach(checked);
     return checked.modules.flatMap((module) =>
         functions(module.tree.d.statements, module.name).map(({ qualname, node }) => {
             const names = new Set<string>();
@@ -54,7 +56,7 @@ export function parts(checked: CheckedPackage): Part[] {
                     else named.set(name, new Set([definition]));
                 }
             }
-            return { qualname, node, names, references: named };
+            return { qualname, node, names, references: named, reach };
         }),
     );
 }

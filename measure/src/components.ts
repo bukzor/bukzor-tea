@@ -14,7 +14,8 @@
  * - `self`: they mention the same attribute of `self`, read or written. `self.a` and `self.b` share nothing; a bare
  *   `self` is a local like any other.
  * - Governance: an earlier statement may leave the function (a `return`, `raise` or `assert` outside a nested
- *   function), so whether the later one runs is the earlier one's condition.
+ *   function, or a statement the checker finds never completing: `Reach`), so whether the later one runs is the
+ *   earlier one's condition.
  * - Output: they yield to the same output, the same element of a split yield. A return or raise needs no such rule:
  *   of two exits, the earlier governs the later.
  *
@@ -27,6 +28,7 @@
  * which name nodes `ast` shows as a name, and `isTarget` which are assigned.
  */
 
+import * as AnalyzerNodeInfo from '#pyright/analyzer/analyzerNodeInfo';
 import {
     type ExpressionNode,
     type FunctionNode,
@@ -38,6 +40,8 @@ import {
 } from '#pyright/parser/parseNodes';
 import { getChildNodes } from '#pyright/parser/parseTreeUtils';
 import { KeywordType } from '#pyright/parser/tokenizerTypes';
+
+import type { CheckedPackage } from './program';
 
 /** One unit of a body: a top-level statement, or one element of a split tuple display. */
 export interface Unit {
@@ -53,8 +57,86 @@ export type Component = readonly Unit[];
 /** No identifier: a key no local can collide with. */
 const GOVERNED = '<governed>';
 
-/** The components of `function`'s body, ordered by their first unit. */
-export function components(function_: FunctionNode): Component[] {
+/** What the checker says of a part's control flow, beyond its syntax. */
+export interface Reach {
+    /** Whether the checker finds `stmt` reached, and nothing that follows it reached from it, where syntax alone would
+     * have it complete: a call that never returns, a loop never left. */
+    ends(stmt: ParseNode): boolean;
+}
+
+/** Syntax alone: only a `return`, `raise`, `continue` or `break` leaves a statement but by its end. */
+export const SYNTAX: Reach = { ends: () => false };
+
+/**
+ * The checker's code flow in `checked`: a statement ends where the statement that would run after it (`successor`)
+ * is unreachable from it, by `TypeEvaluator.isNodeReachable(node, sourceNode)`, which follows the binder's flow
+ * graph and asks of each call whether it returns. The source is the flow node the binder sets before each statement
+ * of a suite (`AnalyzerNodeInfo.getFlowNode`); a simple statement after the first of its line has none, and is
+ * judged by syntax.
+ */
+export function checkedReach(checked: CheckedPackage): Reach {
+    const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
+    const { evaluator } = checked;
+    return {
+        ends(stmt: ParseNode): boolean {
+            const holder = stmt.parent;
+            if (holder?.nodeType !== ParseNodeType.Suite && holder?.nodeType !== ParseNodeType.StatementList) {
+                return false;
+            }
+            const source = AnalyzerNodeInfo.getFlowNode(stmt, nodeInfo)
+                ? stmt
+                : holder.nodeType === ParseNodeType.StatementList && holder.d.statements[0] === stmt
+                  ? holder
+                  : undefined;
+            const next = successor(stmt);
+            return !!source && !!next && evaluator.isNodeReachable(source) && !evaluator.isNodeReachable(next, source);
+        },
+    };
+}
+
+/** The statement that runs next once `stmt` completes, by syntax: the next of its suite, else what runs after the
+ * statement that holds it; after a loop's body, the body's first, as the loop goes around. None at the end of the
+ * function. */
+function successor(stmt: ParseNode): ParseNode | undefined {
+    const first = (suite: SuiteNode | undefined) => suite?.d.statements[0];
+    for (let node = stmt; ;) {
+        const holder = node.parent;
+        switch (holder?.nodeType) {
+            case ParseNodeType.Suite:
+            case ParseNodeType.StatementList: {
+                const next = holder.d.statements[(holder.d.statements as readonly ParseNode[]).indexOf(node) + 1];
+                if (next) return next;
+                break;
+            }
+            case ParseNodeType.For:
+                if (node === holder.d.forSuite) return first(holder.d.forSuite);
+                break;
+            case ParseNodeType.While:
+                if (node === holder.d.whileSuite) return first(holder.d.whileSuite);
+                break;
+            case ParseNodeType.Try: {
+                const next =
+                    (node === holder.d.trySuite ? first(holder.d.elseSuite) : undefined) ??
+                    (node !== holder.d.finallySuite ? first(holder.d.finallySuite) : undefined);
+                if (next) return next;
+                break;
+            }
+            case ParseNodeType.If:
+            case ParseNodeType.With:
+            case ParseNodeType.Match:
+            case ParseNodeType.Case:
+            case ParseNodeType.Except:
+                break;
+            default:
+                return undefined;
+        }
+        node = holder;
+    }
+}
+
+/** The components of `function`'s body, ordered by their first unit, the checker's `reach` judging which statements
+ * may leave it. */
+export function components(function_: FunctionNode, reach: Reach = SYNTAX): Component[] {
     const local = locals(function_);
     const body = statements(function_.d.suite);
     const split = yieldsSplit(body);
@@ -77,7 +159,7 @@ export function components(function_: FunctionNode): Component[] {
                 root[find(i)] = find(owner.get(key)!);
             }
         }
-        governed ||= mayLeave(stmt);
+        governed ||= mayLeave(stmt, reach);
         if (governed && units.length && !owner.has(GOVERNED)) owner.set(GOVERNED, units.length - 1);
     }
     const grouped = new Map<number, Unit[]>();
@@ -316,7 +398,7 @@ function keys(unit: Unit, local: ReadonlySet<string>, split: boolean): Set<strin
     return found;
 }
 
-function mayLeave(stmt: ParseNode): boolean {
+function mayLeave(stmt: ParseNode, reach: Reach): boolean {
     for (const node of scopeNodes([stmt])) {
         switch (node.nodeType) {
             case ParseNodeType.Return:
@@ -324,6 +406,7 @@ function mayLeave(stmt: ParseNode): boolean {
             case ParseNodeType.Assert:
                 return true;
         }
+        if (reach.ends(node)) return true;
     }
     return false;
 }

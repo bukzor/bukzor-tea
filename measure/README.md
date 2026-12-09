@@ -63,7 +63,9 @@ over the cases it tells apart, of what each case may give. The cases are the
 **paths** through the component, counted acyclically: sequential branches
 that both continue multiply (`if a … if b …` is four cases), a branch that
 exits adds the paths that reach it (a guard first in a part is one more
-case, and `assert c` is the guard `if not c: raise`), arms add, a loop is its body's cases (whether it runs at all tells
+case, and `assert c` is the guard `if not c: raise`; a statement the
+checker finds never completing, as a call that never returns or a loop
+never left, exits the paths that would go on past it), arms add, a loop is its body's cases (whether it runs at all tells
 nothing apart), and a comprehension counts as the loop it abbreviates. A
 conditional expression and `and`/`or` count as the branches they abbreviate,
 and a test reaches each arm by the paths on which it holds or fails: `a or b`

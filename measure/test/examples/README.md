@@ -30,7 +30,8 @@ Python raised (`regression/dead-code-after-empty-return`, and the message of
 
 **Paths** (`../../README.md`, "The model"; `columns.paths`): sequential
 branches that both continue multiply, an exit adds the paths that reach it
-(`assert c` as `if not c: raise`), arms add, a test reaches each arm by the
+(`assert c` as `if not c: raise`, and a statement the checker finds never
+completing exits), arms add, a test reaches each arm by the
 paths on which it holds or fails, a loop is its body's cases, a `continue`
 adds like an exit and goes around and a `break` past the loop's `else`, and
 a conditional expression, `and`/`or` and a comprehension count as what they
@@ -42,8 +43,8 @@ the rules each refuted row below says it survived since.
 | `paths/nested-conditional-expression` | 3, as its if/elif/else | 3 | survived since a conditional expression adds its arms; refuted at 4 before, its arms multiplied |
 | `paths/loop-else-break` | 3 | 3 | survived since a `break` skips the `else`; refuted at 4 before |
 | `paths/finally-after-return` | 2 | 2 | survived since a `finally` follows every path; refuted at 1 before, missing the paths that returned |
-| `paths/while-true` | 2, as without the dead branch | 3 | refuted: code after `while True` without `break` is counted |
-| `paths/exits-not-spelled-return` | 6 each | `raise` 6, `assert` 6, `sys.exit()` 8 | refuted: `sys.exit()` is no exit; `assert` survived since it is a guard, refuted at 4 before |
+| `paths/while-true` | 2, as without the dead branch | 2 | survived since a statement the checker finds never completing exits; refuted at 3 before, counting the code after `while True` |
+| `paths/exits-not-spelled-return` | 6 each | 6 each | survived since an `assert` is a guard (refuted at 4 before) and a call the checker finds never returning an exit (refuted at 8 before) |
 | `paths/caught-raise` | 2 each | `try` 3, `suppress` 1 | refuted: a caught `raise` is counted as an exit |
 | `paths/short-circuit` | 2 each | 2 each | survived since `and`/`or` count as the conditionals they abbreviate; refuted at `or` 1 before |
 | `paths/match-corners` | 3, 2, 2, 3 | the same | survived since a case is reached by the paths on which its guard holds; refuted at 3, 2, 2, 2 before |
