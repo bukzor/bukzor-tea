@@ -62,8 +62,9 @@ Where the model stands now, and what each move would need: `../README.md`,
       accepted: coordinator): WRITES_PER_ATTRIBUTE kept; SIGNATURE_BY_USE and
       LOOKUPS reverted on the gates, waiting on SHARED_NAME and PAIR_022;
       `calibrate` 5 of 5, moves 24 of 26.
-- [ ] **Names retried**, under SHARED_NAME and RETURN_ELEMENTS:
-      [007](moves.kb/2026-12-09-007-names-retried.md).
+- [x] **Names retried**, under SHARED_NAME and RETURN_ELEMENTS:
+      [007](moves.kb/2026-12-09-007-names-retried.md). Done 2026-12-09 (f1abd79..2ead142, accepted:
+      coordinator): both reverted on the gates; both wait on PAIR_022.
 - [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
       lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
