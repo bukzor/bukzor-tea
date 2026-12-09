@@ -46,11 +46,15 @@ A part is scored by what it names **directly**, never transitively. A reader
 of `a` who meets a call to `b` must resolve `b`'s interface, not `b`'s body:
 the body is `b`'s own cost. A transitive count charges `b`'s body to every
 caller, so it rises when a part is split, against the first property. A name
-counts once for the signature that names it, and once more for each
-component that names it and the signature does not: components are read
-apart, so a merge of parts that share nothing, or a component moved whole,
-keeps the count (2026-12-08; once per part, two parts that both called `log`
-cost one name less merged). A **lookup** outside the package is counted as a
+counts once for each component that names it: components are read apart,
+so a merge of parts that share nothing, or a component moved whole, keeps
+the count (2026-12-08; once per part, two parts that both called `log` cost
+one name less merged). The signature's names go to the components that use
+them: a parameter's annotation and default to each component that reads
+the parameter, the return annotation to each that returns, an element of a
+returned tuple paying only its own element's type (`tuple[A, B]` charges `A`
+to the first), and decorators and type parameters to each. What no
+component uses counts on its own. A **lookup** outside the package is counted as a
 name is: an operation a part calls or reads (`str.strip`, `json.loads`,
 `len`), and a constant position in a fixed-length tuple. An outside type in
 an annotation is no lookup; its width prices it (below).

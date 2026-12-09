@@ -313,17 +313,46 @@ describe('names', () => {
         assert.equal(names(part('def f(a):\n    g(a)\n    g(a)', ['m.g'])), 1);
     });
 
-    it('counts the signature once, and a component only for what it adds', () => {
-        assert.equal(names(part('def f(a: G, b: G) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H'])), 2);
+    it("counts a parameter's annotation and default in each component that mentions the parameter", () => {
+        assert.equal(names(part('def f(a: G, b: G = g) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H', 'm.g'])), 4);
         assert.equal(names(part('def f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
+    });
+
+    it("counts an unread parameter's annotation and default on their own, as a component's", () => {
+        assert.equal(names(part('def f(a: G, b: G = g):\n    pass', ['m.G', 'm.g'])), 3);
+    });
+
+    it("charges each element of a returned tuple its own element's annotation", () => {
+        assert.equal(names(part('def f(a, b) -> tuple[G, H]:\n    return g(a), h(b)', ['m.G', 'm.H'])), 2);
+        assert.equal(names(part('def f(a, b) -> tuple[G, ...]:\n    return g(a), h(b)', ['m.G'])), 2);
+        assert.equal(names(part('def f(a, b) -> Sequence[G]:\n    return g(a), h(b)', ['m.G'])), 2);
+        assert.equal(names(part('def f(a, b) -> Iterator[tuple[G, H]]:\n    yield g(a), h(b)', ['m.G', 'm.H'])), 2);
+    });
+
+    it('charges the whole return annotation to a component returning other than a split element', () => {
+        assert.equal(names(part('def f(a: H) -> tuple[G, H]:\n    return a', ['m.G', 'm.H'])), 2);
+    });
+
+    it('counts a return annotation no component returns on its own', () => {
+        assert.equal(names(part('def f(a) -> H:\n    H(a)', ['m.H'])), 2);
+    });
+
+    it('counts decorators and type parameters in each component', () => {
+        assert.equal(names(part('@d\ndef f(a, b):\n    g(a)\n    h(b)', ['m.d'])), 2);
+        assert.equal(names(part('def f[T: G](a, b):\n    g(a)\n    h(b)', ['m.G'])), 2);
+        assert.equal(names(part('@G\ndef f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
+    });
+
+    it('counts decorators once where the body has no component', () => {
+        assert.equal(names(part('@d\ndef f(a) -> G:\n    pass', ['m.d', 'm.G'])), 2);
     });
 });
 
 describe('lookups', () => {
-    it('counts as names do: the signature once, and once more per component that adds one', () => {
-        const source = 'def f(a: str, b) -> str:\n    print(a.strip())\n    print(len(b))';
-        const looked = ['builtins.str', 'builtins.print', 'builtins.str.strip', 'builtins.len'];
-        assert.equal(lookups(part(source, [], looked)), 1 + 2 + 2);
+    it('counts as names do, the signature by use', () => {
+        const source = 'def f(a: str, b: str, c=json.loads) -> None:\n    print(a.strip())\n    print(len(b))';
+        const looked = ['builtins.str', 'builtins.print', 'builtins.str.strip', 'builtins.len', 'json.loads'];
+        assert.equal(lookups(part(source, [], looked)), 3 + 3 + 1);
     });
 });
 

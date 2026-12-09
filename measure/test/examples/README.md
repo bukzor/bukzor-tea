@@ -142,7 +142,7 @@ todo.
 | `lift-or-lower/lift-good-units` | well | after | 28 → 22 | agree | the unit parameter, and the names of `to_mm`, gone from the geometry |
 | `lift-or-lower/lift-bad-stripping` | badly | before | 14 → 16 | agree | the rule restated in each reader, as a lookup of `str.strip` in each; a comprehension tells nothing apart |
 | `generalize/good-one-notify` | well | after | 27 → 23 | agree | three notifiers become one, naming the team's two fields; each event names its team besides, so by 2 |
-| `generalize/bad-registry-of-one` | badly | before | 14 → 21 | agree | the registry's parts and names |
+| `generalize/bad-registry-of-one` | badly | before | 14 → 22 | agree | the registry's parts and names |
 | `restrict/good-ids-as-ints` | well | after | 20 → 14 | agree | the guards on `None` gone |
 | `restrict/bad-durations-in-seconds` | badly | before | 9 → 17 | agree | the units' cases rebuilt in each setting |
 | `re-represent/good-light-as-literal` | well | after | 23 → 10 | agree | the check, and the fields each function named, gone |

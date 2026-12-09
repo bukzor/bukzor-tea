@@ -6,7 +6,7 @@
  * `columns.py` named them; `paths` has since departed from it, where the examples refuted it (`../test/examples/`).
  */
 
-import { type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
+import { type ExpressionNode, type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
 import { OperatorType } from '#pyright/parser/tokenizerTypes';
 
 import {
@@ -101,10 +101,9 @@ export function selfReads(component: Component): number {
 }
 
 /**
- * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for its
- * signature (decorators, parameters, return), and once more for each component that names one the signature does
- * not. A component is read apart from the others, so a merge of parts that share nothing, or a component moved
- * whole, keeps the count.
+ * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for each
+ * component that names one. A component is read apart from the others, so a merge of parts that share nothing, or a
+ * component moved whole, keeps the count, the signature's names included (`perComponent`).
  */
 export function names(part: Part): number {
     return perComponent(part, part.references);
@@ -116,26 +115,117 @@ export function lookups(part: Part): number {
     return perComponent(part, part.lookups);
 }
 
-/** What `found` says the part's nodes resolve, once for its signature, and once more for each component that resolves
- * one the signature does not. */
+/**
+ * What `found` says the part's nodes resolve, once for each component that resolves it. The signature's belong to
+ * the components that use them: a parameter's annotation and default to each component that mentions the parameter;
+ * the return annotation to each component that returns or yields, an element of a split tuple paying only its own
+ * element's annotation (`returnHomes`); decorators and type parameters, which apply to the whole part, to each. What
+ * no component uses counts on its own, as a component's: each unread parameter's, the return annotation where nothing
+ * returns, and decorators and type parameters, once, where the body has no component.
+ */
 function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<string>>): number {
     const all = components(part.node, part.reach);
-    const home = new Map<ParseNode, number>();
+    const home = new Map<ParseNode, readonly number[]>();
     all.forEach((component, i) => {
-        for (const unit of component) for (const root of roots(unit)) home.set(root, i);
+        for (const unit of component) for (const root of roots(unit)) home.set(root, [i]);
     });
-    const signature = new Set<string>();
-    const named = all.map(() => new Set<string>());
-    for (const [reference, resolved] of found) {
-        let at: number | undefined;
+    const resolved = all.map(() => new Set<string>());
+    const own = () => [resolved.push(new Set()) - 1];
+    const each = all.map((_, i) => i);
+    for (const param of part.node.d.params) {
+        const name = param.d.name?.d.value;
+        if (name === undefined) continue;
+        const using = each.filter((i) => mentions(all[i]!, name));
+        home.set(param, using.length ? using : own());
+    }
+    const { returnAnnotation } = part.node.d;
+    if (returnAnnotation) {
+        const homes = returnHomes(returnAnnotation, all);
+        for (const [node, at] of homes) home.set(node, at);
+        if (!homes.size) home.set(returnAnnotation, own());
+    }
+    const rest = each.length ? each : own();
+    for (const [reference, what] of found) {
+        let at: readonly number[] | undefined;
         for (let node: ParseNode | undefined = reference; node && node !== part.node; node = node.parent) {
             at = home.get(node);
             if (at !== undefined) break;
         }
-        const into = at === undefined ? signature : named[at]!;
-        for (const each of resolved) into.add(each);
+        for (const i of at ?? rest) for (const one of what) resolved[i]!.add(one);
     }
-    return named.reduce((sum, set) => sum + [...set].filter((d) => !signature.has(d)).length, signature.size);
+    return resolved.reduce((sum, set) => sum + set.size, 0);
+}
+
+/**
+ * Which components each part of the return annotation goes to; empty where no component returns or yields. An element
+ * of a split tuple display pays its own element's annotation: of `tuple[A, B]`, `A` for the first and `B` for the
+ * second; of `tuple[A, ...]`, `A` for each; a yielded element looks in the first argument (`Iterator[tuple[A, B]]`).
+ * Any other annotation is paid whole by each element, as an outside container names nothing (`Sequence[A]` charges
+ * each `A`), and so is every annotation by a component that returns or yields otherwise. What holds the elements'
+ * annotations goes to every component that pays any of it.
+ */
+function returnHomes(annotation: ExpressionNode, all: readonly Component[]): Map<ParseNode, readonly number[]> {
+    const whole = new Set<number>();
+    const byElement = new Map<ParseNode, Set<number>>();
+    all.forEach((component, i) => {
+        for (const unit of component) {
+            const element = unit.element && elementAnnotation(annotation, unit);
+            if (element) byElement.set(element, (byElement.get(element) ?? new Set()).add(i));
+            else if (unit.element || [...scopeNodes([unit.node])].some(isExit)) whole.add(i);
+        }
+    });
+    const homes = new Map<ParseNode, readonly number[]>();
+    const any = new Set([...whole, ...[...byElement.values()].flatMap((at) => [...at])]);
+    if (!any.size) return homes;
+    homes.set(annotation, [...any]);
+    for (const [element, at] of byElement) homes.set(element, [...new Set([...at, ...whole])]);
+    return homes;
+}
+
+/** Whether the node returns or yields. */
+function isExit(node: ParseNode): boolean {
+    return (
+        node.nodeType === ParseNodeType.Return ||
+        node.nodeType === ParseNodeType.Yield ||
+        node.nodeType === ParseNodeType.YieldFrom
+    );
+}
+
+/** The annotation of a split element's own element, where the return annotation spells a tuple; else undefined. */
+function elementAnnotation(annotation: ExpressionNode, unit: Unit): ExpressionNode | undefined {
+    const { element, node } = unit;
+    if (!element || (node.nodeType !== ParseNodeType.Return && node.nodeType !== ParseNodeType.Yield)) return undefined;
+    const tuple =
+        node.nodeType === ParseNodeType.Yield
+            ? annotation.nodeType === ParseNodeType.Index
+                ? annotation.d.items[0]?.d.valueExpr
+                : undefined
+            : annotation;
+    if (tuple?.nodeType !== ParseNodeType.Index || !isTupleName(tuple.d.leftExpr)) return undefined;
+    const items = tuple.d.items.map((item) => item.d.valueExpr);
+    if (items.length === 2 && items[1]!.nodeType === ParseNodeType.Ellipsis) return items[0];
+    const display = node.d.expr;
+    const length = display?.nodeType === ParseNodeType.Tuple ? display.d.items.length : undefined;
+    return items.length === length ? items[element.position] : undefined;
+}
+
+/** Whether the expression spells `tuple` (or `typing.Tuple`). */
+function isTupleName(expr: ExpressionNode): boolean {
+    const name =
+        expr.nodeType === ParseNodeType.Name
+            ? expr.d.value
+            : expr.nodeType === ParseNodeType.MemberAccess
+              ? expr.d.member.d.value
+              : undefined;
+    return name === 'tuple' || name === 'Tuple';
+}
+
+/** Whether the component mentions the local `name`, nested scopes included. */
+function mentions(component: Component, name: string): boolean {
+    for (const node of nodesOf(component)) {
+        if (node.nodeType === ParseNodeType.Name && isName(node) && node.d.value === name) return true;
+    }
+    return false;
 }
 
 /** The columns per component, by name. */

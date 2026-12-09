@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/.claude/moves.md
@@ -65,9 +65,45 @@ Decisions already made:
       (14 → 16), `cut/good-report-flag` ties 20 = 20 and enters `DISAGREE`,
       `bad-config-as-tuple` 22 = 22. Calibrate, reported: 4 of 5, 022
       349 → 358.
+- [x] SIGNATURE_BY_USE per element (commit "SIGNATURE_BY_USE per
+      element"): 007's per-use homing, without its one-output join; the
+      tuple split kept. columns tests red, then green; each new case also
+      seen red under a mutation of the code it pins. **Gates hold**: check
+      471, 468 pass, 3 todo (the known three); the properties hold, 006's
+      four `BY_USE` tests un-todoed and 007's five merges passing; moves
+      24 of 26, ties 27 = 27, `DISAGREE` unchanged. One row moves:
+      `generalize/bad-registry-of-one` after 21 → 22 (still agrees).
+      Calibrate, reported: 4 of 5, 022 349 → 362 (names 160 → 159, lookups
+      81 → 94).
 
 ## Decisions
 
+- By use applies to lookups as well as names: both are counted by one
+  function, and SHARED_NAME rules a signature's outside operation (a
+  default `json.loads`, a decorator) per component as it does a name.
+- Element types are read from the annotation's syntax: `tuple[A, B]` of a
+  display as long, `tuple[A, ...]`; a split yield looks in the first type
+  argument (`Iterator[tuple[A, B]]`). Any other annotation, and every
+  component returning other than a split element, pays it whole; what
+  holds the elements (`tuple`, `Iterator`) goes to each component paying
+  any of it.
+- Each unread parameter is its own component for names; decorators and
+  type parameters go once on their own where the body has no component.
+
 ## Open Questions
 
+- `bad-registry-of-one`'s move is a COMPONENT defect, exposed by by-use:
+  a nested `def put` does not join the later `return put`, since a
+  definition's name is no mention (`isName`), so the return annotation's
+  `Operation` is paid twice. COMPONENT says a local written joins; a fix
+  is its own unit, gated like these.
+
 ## Final report
+
+Both changes kept, one commit apiece, each revertible alone. Final gates:
+`pnpm run check` 471 tests, 468 pass, 0 fail, 3 todo (`checker/excluded-file`,
+`cut/good-report-flag`, `bad-config-as-tuple`); the properties hold, none
+todo; moves 24 of 26, the 3 ties equal. Calibrate, reported only: 4 of 5,
+022 349 → 362. Model: `measure/README.md` "The model" (lookups; the
+signature by use). Tables: `measure/test/examples/README.md`. Code:
+`measure/src/columns.ts` (`perComponent`, `returnHomes`). Deviation: none. Scratch: `trash/008/`.
