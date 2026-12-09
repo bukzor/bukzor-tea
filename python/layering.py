@@ -15,8 +15,8 @@ for writing a program, `tea/hosting.py` for hosting one and `tea/testing.py`
 for testing one.
 `LAYERING` declares each group and the groups it may name. A module may name
 any module of its own group, or of a group its group declares, but another
-layer's own code only through its facade. Outside `tea/`, a module may name any
-group but a layer's tests.
+layer's own code only through its facade. Outside `tea/`, a module names only
+`tea`'s facades and `tea/browser.py`: the layers `tea` holds are its inside.
 
 Reported: an import against the layering; a module in no declared group; a
 declared edge that no module of its group names; a cycle of edges; a module
@@ -168,18 +168,21 @@ def against(
     importer: str | None, module: Dotted, layering: Layering, sources: Sources
 ) -> str | None:
     """Why a module of the group `importer` may not name `module`, if it may
-    not; `importer` is None outside `tea/`.
+    not; `importer` is None outside `tea/`, where a module names only `tea`'s
+    facades and `tea/browser.py`: a module directly in `tea/` that is its
+    group's facade.
     """
     to = group(module, layering)
-    if importer is None:
-        lowers = [g for g in layering if not g.endswith("[tests]")]
-    else:
-        lowers = layering.get(importer, ())
     if to is None or to == importer:
         return None
-    elif to not in lowers:
-        return f"of {to}, which {importer or 'a module outside tea/'} may not name"
-    elif "[" in to or to == (importer or "").split("[")[0]:
+    elif importer is None:
+        if module[:-1] == ("tea",) and module in doors(to, sources):
+            return None
+        else:
+            return "which a module outside tea/ names only through tea's facades"
+    elif to not in layering.get(importer, ()):
+        return f"of {to}, which {importer} may not name"
+    elif "[" in to or to == importer.split("[")[0]:
         return None  # testing, or its own layer
     elif module not in doors(to, sources):
         return f"past the facade of {to}"
