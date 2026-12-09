@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - layering/followups.kb/CLAUDE.md
   - layering/benefits.md
@@ -59,8 +59,39 @@ Do not edit `benefits.md`; the coordinator re-marks it from your page.
 
 ## Steps
 
+- [x] The project, `check.sh`, and the graph core (`Reaches`)
+- [x] ALONE, with a counter-model per rule
+- [x] CONTAINED, its counter-models, and kids' finance as a model
+- [x] WIRING from SKIP and EDGE_USED
+- [x] The rest that is a graph fact: ONE_FACE, FOREIGN_DECLARED, TESTED_BELOW's graph half
+- [x] The page, `layering/lean/README.md`
+
 ## Decisions
+
+- One model per benefit, each with only the relations that benefit needs. A
+  single shared model would have made each proof carry relations it doesn't
+  use.
+- Where a benefit as worded is false, the model proves a reworded version and
+  a counter-model to the wording. The rules are not strengthened to rescue
+  the wording.
+- No effects or values were modelled. The graph facts filled the hour, and
+  they are where the findings were.
 
 ## Open Questions
 
+- Is TESTED_BELOW's "nothing above the layer present" meant as a guarantee
+  or as a possibility? That decides whether the policy needs the rule
+  proposed in the page's finding 8.
+
 ## Final report
+
+`layering/lean/check.sh` passes: 8 modules, no `sorry`, no warning (the
+lakefile turns warnings into errors). Everything is in
+<https:../lean/README.md>. Its "What the proofs found" section is the result.
+
+Done beyond the brief: FOREIGN_DECLARED and ONE_FACE. TESTED_BELOW got only
+its graph half. DETERMINED, BOUNDED and ROLE_HOLDS were not attempted.
+
+To remove or simplify: `Alone.FOREIGN_NAMES_NO_LAYER` is an assumption, not
+a rule. If the coordinator decides it is obviously true, it can be dropped
+from the page's findings and kept only in the Lean.
