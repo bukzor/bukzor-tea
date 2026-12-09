@@ -2,9 +2,8 @@
  * A function's components: the pieces of its body that share no data.
  *
  * The body's units are its statements at the top level, save those that say nothing (a docstring, `pass`, `...`).
- * A compound statement is one unit: its header governs all it nests. A returned tuple display at the top level is
- * split, each element a unit standing as a `return` of that element alone; so is a yielded one, when every yield is
- * a tuple display (else a yield is one output).
+ * A compound statement is one unit: its header governs all it nests. A returned or yielded tuple is one output, so
+ * one unit joins whatever computes its elements.
  *
  * Two units are in one component when a chain of these joins them:
  *
@@ -16,7 +15,7 @@
  * - Governance: an earlier statement may leave the function (a `return`, `assert` or uncaught `raise` outside a
  *   nested function, or a statement the checker finds never completing: `Reach`), so whether the later one runs is the
  *   earlier one's condition.
- * - Output: they yield to the same output, the same element of a split yield. A return or raise needs no such rule:
+ * - Output: they yield to the same output. A return or raise needs no such rule:
  *   of two exits, the earlier governs the later.
  *
  * A call whose result is dropped is an output of its own, so a unit that mentions no local (`print("x")`) is a
@@ -30,7 +29,6 @@
 
 import * as AnalyzerNodeInfo from '#pyright/analyzer/analyzerNodeInfo';
 import {
-    type ExpressionNode,
     type FunctionNode,
     type MemberAccessNode,
     type NameNode,
@@ -43,16 +41,8 @@ import { KeywordType } from '#pyright/parser/tokenizerTypes';
 
 import type { CheckedPackage } from './program';
 
-/** One unit of a body: a top-level statement, or one element of a split tuple display. */
-export interface Unit {
-    /** The statement; for an element, the `return` or `yield` whose display it was split from. */
-    readonly node: ParseNode;
-    /** For an element of a split display: its position in the display, and its expression. */
-    readonly element?: { readonly position: number; readonly expr: ExpressionNode };
-}
-
-/** A component's units in source order. */
-export type Component = readonly Unit[];
+/** A component's units, each a top-level statement, in source order. */
+export type Component = readonly ParseNode[];
 
 /** No identifier: a key no local can collide with. */
 const GOVERNED = '<governed>';
@@ -165,20 +155,19 @@ function successor(stmt: ParseNode): ParseNode | undefined {
 export function components(function_: FunctionNode, reach: Reach = SYNTAX): Component[] {
     const local = locals(function_);
     const body = statements(function_.d.suite);
-    const split = yieldsSplit(body);
     const root: number[] = [];
     const owner = new Map<string, number>();
-    const units: Unit[] = [];
+    const units: ParseNode[] = [];
     const find = (i: number): number => {
         while (root[i] !== i) i = root[i]!;
         return i;
     };
     let governed = false;
     for (const stmt of body) {
-        for (const unit of unitsOf(stmt, split)) {
-            const i = units.push(unit) - 1;
+        if (!saysNothing(stmt)) {
+            const i = units.push(stmt) - 1;
             root[i] = i;
-            const unitKeys = keys(unit, local, split);
+            const unitKeys = keys(stmt, local);
             if (governed) unitKeys.add(GOVERNED);
             for (const key of unitKeys) {
                 if (!owner.has(key)) owner.set(key, i);
@@ -188,7 +177,7 @@ export function components(function_: FunctionNode, reach: Reach = SYNTAX): Comp
         governed ||= mayLeave(stmt, reach);
         if (governed && units.length && !owner.has(GOVERNED)) owner.set(GOVERNED, units.length - 1);
     }
-    const grouped = new Map<number, Unit[]>();
+    const grouped = new Map<number, ParseNode[]>();
     units.forEach((unit, i) => {
         const group = grouped.get(find(i));
         if (group) group.push(unit);
@@ -235,11 +224,6 @@ export function* scopeNodes(nodes: Iterable<ParseNode>): Generator<ParseNode> {
                 todo.push(...children(node));
         }
     }
-}
-
-/** What a unit is, as nodes to walk: the statement, or the element. */
-export function roots(unit: Unit): ParseNode[] {
-    return [unit.element?.expr ?? unit.node];
 }
 
 /** Whether `ast` shows this name node as an `ast.Name`; else it is an attribute, a keyword, or a name `ast` keeps
@@ -352,21 +336,6 @@ function locals(function_: FunctionNode): ReadonlySet<string> {
     return new Set([...names].filter((name) => !declared.has(name)));
 }
 
-/** The elements of a tuple display, or undefined if `node` is no display. */
-function display(node: ExpressionNode | undefined): readonly ExpressionNode[] | undefined {
-    return node?.nodeType === ParseNodeType.Tuple && !node.d.items.some((e) => e.nodeType === ParseNodeType.Unpack)
-        ? node.d.items
-        : undefined;
-}
-
-function yieldsSplit(body: readonly ParseNode[]): boolean {
-    for (const node of scopeNodes(body)) {
-        if (node.nodeType === ParseNodeType.YieldFrom) return false;
-        if (node.nodeType === ParseNodeType.Yield && !display(node.d.expr)) return false;
-    }
-    return true;
-}
-
 /** Whether a statement says nothing: `pass`, or a constant alone (a docstring, `...`). */
 function saysNothing(stmt: ParseNode): boolean {
     switch (stmt.nodeType) {
@@ -383,22 +352,11 @@ function saysNothing(stmt: ParseNode): boolean {
     }
 }
 
-function unitsOf(stmt: ParseNode, split: boolean): Unit[] {
-    if (saysNothing(stmt)) return [];
-    const elements =
-        stmt.nodeType === ParseNodeType.Return || (split && stmt.nodeType === ParseNodeType.Yield)
-            ? display(stmt.d.expr)
-            : undefined;
-    return elements
-        ? elements.map((expr, position) => ({ node: stmt, element: { position, expr } }))
-        : [{ node: stmt }];
-}
-
 /** What `unit` shares with any other unit that has one of the same keys. */
-function keys(unit: Unit, local: ReadonlySet<string>, split: boolean): Set<string> {
+function keys(unit: ParseNode, local: ReadonlySet<string>): Set<string> {
     const found = new Set<string>();
     const selves = new Set<ParseNode>();
-    const all = [...walk(roots(unit))];
+    const all = [...walk([unit])];
     for (const node of all) {
         if (isOfSelf(node)) {
             found.add(`self.${node.d.member.d.value}`);
@@ -410,16 +368,8 @@ function keys(unit: Unit, local: ReadonlySet<string>, split: boolean): Set<strin
             found.add(node.d.value);
         }
     }
-    const position = unit.element?.position;
-    const yields = [...scopeNodes(roots(unit))];
-    if (unit.element && unit.node.nodeType === ParseNodeType.Yield) yields.push(unit.node);
-    for (const node of yields) {
-        if (node.nodeType === ParseNodeType.Yield && split) {
-            if (position !== undefined) found.add(`yield[${position}]`);
-            else (display(node.d.expr) ?? []).forEach((_, i) => found.add(`yield[${i}]`));
-        } else if (node.nodeType === ParseNodeType.Yield || node.nodeType === ParseNodeType.YieldFrom) {
-            found.add('yield');
-        }
+    for (const node of scopeNodes([unit])) {
+        if (node.nodeType === ParseNodeType.Yield || node.nodeType === ParseNodeType.YieldFrom) found.add('yield');
     }
     return found;
 }

@@ -13,14 +13,12 @@ import {
     type Component,
     type Reach,
     SYNTAX,
-    type Unit,
     catcher,
     children,
     components,
     isName,
     isTarget,
     isOfSelf,
-    roots,
     scopeNodes,
     statements,
     walk,
@@ -51,7 +49,7 @@ export interface Row {
  * rewrite of one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
  */
 export function paths(component: Component, reach: Reach = SYNTAX): number {
-    const flow = block(component.map((unit) => unitFlow(unit, reach)));
+    const flow = suiteFlow(component, reach);
     return flow.going[0] + flow.exiting[0];
 }
 
@@ -59,7 +57,7 @@ export function paths(component: Component, reach: Reach = SYNTAX): number {
  * the state it leaves for later calls. An attribute assigned by two statements on one path counts once: the path
  * leaves one value of it. */
 export function selfWrites(component: Component, reach: Reach = SYNTAX): number {
-    const flow = block(component.map((unit) => unitFlow(unit, reach)));
+    const flow = suiteFlow(component, reach);
     return [...flow.going[1].values(), ...flow.exiting[1].values()].reduce((a, b) => a + b, 0);
 }
 
@@ -101,29 +99,62 @@ export function selfReads(component: Component): number {
 }
 
 /**
- * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for its
- * signature (decorators, parameters, return), and once more for each component that names one the signature does
- * not. A component is read apart from the others, so a merge of parts that share nothing, or a component moved
- * whole, keeps the count.
+ * The interfaces a reader of the part must resolve: the package's definitions it names directly, once for each
+ * component that names one. The signature's names belong to the components that use them: a parameter's annotation
+ * and default to each component that mentions the parameter, the return annotation to the one that returns or yields
+ * (a returned tuple is one output), and decorators and type parameters, which apply to the whole part, to each. An
+ * annotation no component uses counts on its own, as a component's; decorators where the body has none count once.
+ * A component is read apart from the others, so a merge of parts that share nothing, or a component moved whole,
+ * keeps the count, the signature's names included.
  */
 export function names(part: Part): number {
     const all = components(part.node, part.reach);
-    const home = new Map<ParseNode, number>();
+    const home = new Map<ParseNode, number[]>();
     all.forEach((component, i) => {
-        for (const unit of component) for (const root of roots(unit)) home.set(root, i);
+        for (const unit of component) home.set(unit, [i]);
     });
-    const signature = new Set<string>();
     const named = all.map(() => new Set<string>());
+    const each = all.map((_, i) => i);
+    const own = () => [named.push(new Set()) - 1];
+    const { returnAnnotation } = part.node.d;
+    if (returnAnnotation) {
+        const returning = each.filter((i) => returns(all[i]!));
+        home.set(returnAnnotation, returning.length ? returning : own());
+    }
+    for (const param of part.node.d.params) {
+        const name = param.d.name?.d.value;
+        if (name === undefined) continue;
+        const using = each.filter((i) => mentions(all[i]!, name));
+        home.set(param, using.length ? using : own());
+    }
+    const rest = each.length ? each : own();
     for (const [reference, definitions] of part.references) {
-        let at: number | undefined;
+        let at: number[] | undefined;
         for (let node: ParseNode | undefined = reference; node && node !== part.node; node = node.parent) {
             at = home.get(node);
             if (at !== undefined) break;
         }
-        const into = at === undefined ? signature : named[at]!;
-        for (const definition of definitions) into.add(definition);
+        for (const i of at ?? rest) for (const definition of definitions) named[i]!.add(definition);
     }
-    return named.reduce((sum, set) => sum + [...set].filter((d) => !signature.has(d)).length, signature.size);
+    return named.reduce((sum, set) => sum + set.size, 0);
+}
+
+/** Whether the component returns or yields, outside a nested scope. */
+function returns(component: Component): boolean {
+    return [...scopeNodes(component)].some(
+        (node) =>
+            node.nodeType === ParseNodeType.Return ||
+            node.nodeType === ParseNodeType.Yield ||
+            node.nodeType === ParseNodeType.YieldFrom,
+    );
+}
+
+/** Whether the component mentions the local `name`, nested scopes included. */
+function mentions(component: Component, name: string): boolean {
+    for (const node of nodesOf(component)) {
+        if (node.nodeType === ParseNodeType.Name && isName(node) && node.d.value === name) return true;
+    }
+    return false;
 }
 
 /** The columns per component, by name. */
@@ -156,7 +187,7 @@ export function row(part: Part): Row {
 }
 
 function nodesOf(component: Component): Iterable<ParseNode> {
-    return walk(component.flatMap(roots));
+    return walk(component);
 }
 
 /** The attributes of `self` these nodes read, or those they assign (or delete). */
@@ -250,13 +281,8 @@ function block(flows: Flow[]): Flow {
     return flows.reduce(then, THROUGH);
 }
 
-function suiteFlow(stmts: ParseNode[], reach: Reach): Flow {
+function suiteFlow(stmts: readonly ParseNode[], reach: Reach): Flow {
     return block(stmts.map((stmt) => statementFlow(stmt, header(stmt), reach)));
-}
-
-/** A unit's flow; an element of a split display stands as a `return` or `yield` of it alone. */
-function unitFlow(unit: Unit, reach: Reach): Flow {
-    return statementFlow(unit.node, unit.element ? [unit.element.expr] : header(unit.node), reach);
 }
 
 /** A statement's expressions outside the statements, cases and handlers it nests. A simple statement is its own

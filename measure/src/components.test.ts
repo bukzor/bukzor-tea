@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type FunctionNode, type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
 
-import { type Unit, components } from './components';
+import { components } from './components';
 import { parseModule } from './testing';
 
 /** The first statement of `source`, which must be a function. */
@@ -16,9 +16,7 @@ function functionOf(source: string): FunctionNode {
 /** Each component of the first function in `source`, each unit as its source text. */
 function componentsOf(source: string): string[][] {
     const text = (node: ParseNode) => source.slice(node.start, node.start + node.length);
-    const unit = ({ node, element }: Unit) =>
-        element ? `${node.nodeType === ParseNodeType.Return ? 'return' : 'yield'} ${text(element.expr)}` : text(node);
-    return components(functionOf(source)).map((component) => component.map(unit));
+    return components(functionOf(source)).map((component) => component.map(text));
 }
 
 describe('components', () => {
@@ -115,27 +113,14 @@ describe('components', () => {
             assert.deepEqual(componentsOf('def f(a, b):\n yield a\n yield b'), [['yield a', 'yield b']]);
         });
 
-        it('splits a returned tuple display', () => {
-            assert.deepEqual(componentsOf('def f(a, b):\n return g(a), h(b)'), [['return g(a)'], ['return h(b)']]);
+        it('joins the elements of a returned tuple, one output', () => {
+            assert.deepEqual(componentsOf('def f(a, b):\n return g(a), h(b)'), [['return g(a), h(b)']]);
         });
 
-        it('splits a yielded tuple display', () => {
-            assert.deepEqual(componentsOf('def f(a, b):\n yield (g(a), h(b))'), [['yield g(a)'], ['yield h(b)']]);
-        });
-
-        it('joins elements that share data', () => {
-            assert.equal(componentsOf('def f(a):\n return g(a), h(a)').length, 1);
-        });
-
-        it('joins an element to the same element elsewhere', () => {
+        it('joins the elements of a yielded tuple, one output', () => {
             assert.deepEqual(componentsOf('def f(a, b, c, d):\n yield a, b\n yield c, d'), [
-                ['yield a', 'yield c'],
-                ['yield b', 'yield d'],
+                ['yield a, b', 'yield c, d'],
             ]);
-        });
-
-        it('does not split when another yield is whole', () => {
-            assert.equal(componentsOf('def f(a, b, t):\n yield t\n yield a, b').length, 1);
         });
 
         it('keeps each dropped call apart', () => {

@@ -24,12 +24,6 @@ async function assertScoresMore(higher: string, lower: string, strictly = false)
     assert.ok(strictly ? high > low : high >= low, `${high} against ${low}`);
 }
 
-/** Why the cases whose signatures name a definition fail: the signature's names count once per part, so merging two
- * such parts, or moving a concern into one, pays a name once that was paid twice (`../claims.md`, MERGE_SIGNATURE,
- * MOVE_GAPS). Counted by use instead (SIGNATURE_BY_USE), they pass, but `calibrate` falls from 5 to 4 of 5: pair 022's
- * split tuple returns each pay their return annotation's names. */
-const BY_USE = "the signature's names count once per part; by use, `calibrate` falls on pair 022";
-
 const APART = `
 def area(width: int, height: int) -> int:
     return width * height
@@ -87,11 +81,8 @@ def both(width: int, height: int, name: str) -> tuple[int, str]:
         await assertScoresMore(merged, apart);
     });
 
-    it(
-        "does not lower the score where both parameters' annotations name one definition",
-        { todo: BY_USE },
-        async () => {
-            const apart = `
+    it("does not lower the score where both parameters' annotations name one definition", async () => {
+        const apart = `
 type Meters = float
 
 def double(length: Meters) -> float:
@@ -100,17 +91,16 @@ def double(length: Meters) -> float:
 def half(width: Meters) -> float:
     return width / 2
 `;
-            const merged = `
+        const merged = `
 type Meters = float
 
 def both(length: Meters, width: Meters) -> tuple[float, float]:
     return length * 2, width / 2
 `;
-            await assertScoresMore(merged, apart);
-        },
-    );
+        await assertScoresMore(merged, apart);
+    });
 
-    it('does not lower the score where both return annotations name one definition', { todo: BY_USE }, async () => {
+    it('does not lower the score where both return annotations name one definition', async () => {
         const apart = `
 type Meters = float
 
@@ -129,11 +119,8 @@ def both(length: float, width: float) -> tuple[Meters, Meters]:
         await assertScoresMore(merged, apart);
     });
 
-    it(
-        "does not lower the score where both parts' unread parameters' annotations name one definition",
-        { todo: BY_USE },
-        async () => {
-            const apart = `
+    it("does not lower the score where both parts' unread parameters' annotations name one definition", async () => {
+        const apart = `
 class Config:
     pass
 
@@ -143,16 +130,15 @@ def area(width: int, height: int, cfg: Config) -> int:
 def greeting(name: str, cfg: Config) -> str:
     return "Hello, " + name
 `;
-            const merged = `
+        const merged = `
 class Config:
     pass
 
 def both(width: int, height: int, name: str, cfg: Config, other: Config) -> tuple[int, str]:
     return width * height, "Hello, " + name
 `;
-            await assertScoresMore(merged, apart);
-        },
-    );
+        await assertScoresMore(merged, apart);
+    });
 
     it('does not lower the score as one class holding both', async () => {
         const apart = `
@@ -310,11 +296,8 @@ def greet(name: str) -> str:
         await assertScoresMore(before, after);
     });
 
-    it(
-        'does not lower the score into a part whose signature names what the concern names',
-        { todo: BY_USE },
-        async () => {
-            const before = `
+    it('does not lower the score into a part whose signature names what the concern names', async () => {
+        const before = `
 from collections.abc import Callable
 
 def log(message: str) -> None:
@@ -328,7 +311,7 @@ def greet(name: str, sink: Callable[[str], None] = log) -> str:
     sink("greeting")
     return "Hello, " + name
 `;
-            const after = `
+        const after = `
 from collections.abc import Callable
 
 def log(message: str) -> None:
@@ -342,8 +325,7 @@ def greet(name: str, sink: Callable[[str], None] = log) -> str:
     sink("greeting")
     return "Hello, " + name
 `;
-            await assertScoresMore(after, before);
-            await assertScoresMore(before, after);
-        },
-    );
+        await assertScoresMore(after, before);
+        await assertScoresMore(before, after);
+    });
 });
