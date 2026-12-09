@@ -9,6 +9,7 @@ refused a few effectful standard-library modules.
 what it reaches: nothing above it is present.
 """
 
+import difflib
 import json
 import os
 import re
@@ -53,8 +54,8 @@ def src(layers: Mapping[str, Layer], name: str) -> str:
     return str(layers[name].dir / "src")
 
 
-def environments(layers: Mapping[str, Layer]) -> list[dict[str, object]]:
-    envs: list[dict[str, object]] = []
+def environments(layers: Mapping[str, Layer]) -> list[Mapping[str, object]]:
+    envs: list[Mapping[str, object]] = []
     for layer in layers.values():
         platform = {"pythonPlatform": "bkzstrict"} if layer.strict else {}
         envs.append({"root": src(layers, layer.name), "extraPaths": [src(layers, d) for d in layer.declares]} | platform)
@@ -124,8 +125,43 @@ def run_tests(tree: Path) -> int:
     return failed
 
 
+def tree_files(tree: Path) -> dict[str, list[str]]:
+    paths = (p for p in tree.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    return {str(p.relative_to(tree)): p.read_text().splitlines() for p in paths}
+
+
+def diff_counts(old: Path, new: Path) -> list[tuple[str, str, int, int]]:
+    """Per layer and part (src, tests, pyproject.toml): lines removed and added from OLD to NEW."""
+    before, after = tree_files(old), tree_files(new)
+    counts: dict[tuple[str, str], list[int]] = {}
+    for path in sorted(before.keys() | after.keys()):
+        changed = [
+            line[0]
+            for line in difflib.unified_diff(before.get(path, []), after.get(path, []), n=0, lineterm="")
+            if line[:1] in "+-" and line[:3] not in ("+++", "---")
+        ]
+        if changed:
+            layer, part = (path.split("/") + [""])[:2]
+            count = counts.setdefault((layer, part), [0, 0])
+            count[0] += changed.count("-")
+            count[1] += changed.count("+")
+    return [(layer, part, removed, added) for (layer, part), (removed, added) in sorted(counts.items())]
+
+
+def format_counts(old: Path, new: Path) -> str:
+    rows = diff_counts(old, new)
+    lines = [f"{layer:18} {part:15} -{removed:<4} +{added}" for layer, part, removed, added in rows]
+    touched = {layer for layer, *_ in rows}
+    untouched = sorted({layer.dir.name for layer in read_tree(old).values()} - touched)
+    total = f"total: -{sum(r[2] for r in rows)} +{sum(r[3] for r in rows)}; untouched: {' '.join(untouched)}"
+    return "\n".join([*lines, total])
+
+
 def main(argv: Sequence[str]) -> int:
     match argv:
+        case ["diff", old, new]:
+            print(format_counts(Path(old), Path(new)))
+            return 0
         case ["configure", tree, dest]:
             write_config(Path(tree).resolve(), Path(dest).resolve())
             return 0
