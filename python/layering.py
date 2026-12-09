@@ -6,10 +6,13 @@ declared as one, as `tea/browser.py`; `tea/`'s other modules are the layer
 re-exports what is named of it from outside: names, and some of its modules
 whole (`from . import loop as loop`).
 
-A layer's modules fall in three groups, by name: its tests (`tea/core[tests]`),
-`x_test.py` and `test_x.py`; its testing (`tea/core[testing]`), what tests are
-written with, `fixtures.py` and `testing.py`; and its own code (`tea/core`),
-the rest.
+A layer's modules fall in groups, by name: its tests (`tea/core[tests]`),
+`x_test.py` and `test_x.py`; each group it declares, the module named for it,
+as its testing (`tea/core[testing]`), what tests are written with, `testing.py`
+and `fixtures.py`; and its own code (`tea/core`), the rest. A group's module
+named for it is its facade: `tea` gives one per kind of reader, `tea/tea.py`
+for writing a program, `tea/hosting.py` for hosting one and `tea/testing.py`
+for testing one.
 `LAYERING` declares each group and the groups it may name. A module may name
 any module of its own group, or of a group its group declares, but another
 layer's own code only through its facade. Outside `tea/`, a module may name any
@@ -40,6 +43,15 @@ type Layering = Mapping[str, Sequence[str]]
 
 LAYERING: Layering = {
     "tea": ("tea/core", "tea/derived", "tea/record"),
+    "tea[hosting]": ("tea/core", "tea/host"),
+    "tea[testing]": (
+        "tea",
+        "tea/core",
+        "tea/core[testing]",
+        "tea/host[testing]",
+        "tea/record",
+        "tea/record[testing]",
+    ),
     "tea/browser": (),
     "tea/core": (),
     "tea/core[testing]": ("tea/core",),
@@ -73,15 +85,20 @@ def read(root: Path) -> Sources:
 
 
 def group(module: Dotted, layering: Layering) -> str | None:
-    """The group `module` is in, declared or not; None outside `tea/`."""
+    """The group `module` is in; None outside `tea/`. A test is its layer's
+    `[tests]`, declared or not; a module named for a group its layer declares is
+    that group's, as `testing.py` and `fixtures.py` are `[testing]`'s and
+    `tea/hosting.py` is `tea[hosting]`'s; the rest are its layer's own code.
+    """
     if module[0] != "tea":
         return None
     *package, name = module
     layer = "/".join(module if "/".join(module) in layering else package)
+    named = "testing" if name == "fixtures" else name
     if name.endswith("_test") or name.startswith("test_"):
         return f"{layer}[tests]"
-    elif name in ("fixtures", "testing"):
-        return f"{layer}[testing]"
+    elif f"{layer}[{named}]" in layering:
+        return f"{layer}[{named}]"
     else:
         return layer
 
@@ -106,15 +123,17 @@ def imported(
 
 
 def doors(of: str, sources: Sources) -> set[Dotted]:
-    """The modules of the layer `of` named from outside it: its facade, and each
-    module its facade exports whole.
+    """The modules of the layer or group `of` named from outside it: its facade,
+    `tea/core/core.py` of `tea/core` and `tea/testing.py` of `tea[testing]`, and
+    each module its facade exports whole.
     """
-    parts = tuple(of.split("/"))
-    package = Path(*parts, f"{parts[-1]}.py") in sources
-    facade = (*parts, parts[-1]) if package else parts
+    layer, _, name = of.removesuffix("]").partition("[")
+    parts = tuple(layer.split("/"))
+    package = Path(*parts, f"{name or parts[-1]}.py") in sources
+    facade = (*parts, name or parts[-1]) if package else parts
     return {facade} | {
         (*facade[:-1], alias.name)
-        for node in ast.parse(sources[Path(*facade).with_suffix(".py")]).body
+        for node in ast.parse(sources.get(Path(*facade).with_suffix(".py"), "")).body
         if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module is None
         for alias in node.names
     }

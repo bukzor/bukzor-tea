@@ -32,6 +32,11 @@ class DescribeTheLayering:
             pytest.param(
                 "ask.py", "from tea.core.run_test import Keeping", id="a test"
             ),
+            pytest.param(
+                "tea/hosting.py",
+                "from .record.record import Monitor",
+                id="a facade's group",
+            ),
             pytest.param("tea/core/x/y.py", "", id="undeclared"),
             pytest.param(
                 "tea/core/machine.py", "from .run import Run", id="a module cycle"
