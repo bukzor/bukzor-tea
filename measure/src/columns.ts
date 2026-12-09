@@ -2,8 +2,8 @@
  * The columns of a part's row, and the composite: the model in `../README.md`.
  *
  * A column is a function of a component, summed over the part's components, or of the whole part. Each stands in
- * for one quantity of the model and may be replaced by a better approximation alone. `measure/scorer/columns.py` is
- * the reference: each column equals its namesake there on the same function.
+ * for one quantity of the model and may be replaced by a better approximation alone. The retired Python scorer's
+ * `columns.py` named them; `paths` has since departed from it, where the examples refuted it (`../test/examples/`).
  */
 
 import { type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
@@ -119,7 +119,7 @@ export function names(part: Part): number {
     return named.reduce((sum, set) => sum + [...set].filter((d) => !signature.has(d)).length, signature.size);
 }
 
-/** The columns per component, by name (as `measure/scorer/columns.py` names them). */
+/** The columns per component, by name. */
 export const PER_COMPONENT: Readonly<Record<string, (component: Component) => number>> = {
     paths,
     self_writes: selfWrites,
@@ -345,7 +345,8 @@ function arms(stmt: ParseNode): Flow {
                 const body = suiteFlow(statements(c.d.suite));
                 return c.d.guardExpr ? then(ways(truth(c.d.guardExpr)[0]), body) : body;
             });
-            if (!stmt.d.cases.some(irrefutable)) cases.push(THROUGH);
+            // Irrefutable as PEP 634 has it, by the parser: a capture or wildcard, alone, in an or-pattern or under `as`.
+            if (!stmt.d.cases.some((c) => c.d.isIrrefutable && !c.d.guardExpr)) cases.push(THROUGH);
             return either(...cases);
         }
         case ParseNodeType.Try: {
@@ -369,13 +370,4 @@ function arms(stmt: ParseNode): Flow {
         default:
             return THROUGH;
     }
-}
-
-/** As `ast` reads `case _:` or `case x:`, unguarded: a bare capture or wildcard. Pyright's own `isIrrefutable` is
- * finer (`case 1 | _`, `case x as y`), and is not the reference's. */
-function irrefutable(node: ParseNode): boolean {
-    if (node.nodeType !== ParseNodeType.Case || node.d.guardExpr) return false;
-    const pattern = node.d.pattern;
-    const only = pattern.nodeType === ParseNodeType.PatternAs && !pattern.d.target ? pattern.d.orPatterns : [pattern];
-    return only.length === 1 && only[0]!.nodeType === ParseNodeType.PatternCapture && !only[0]!.d.isStar;
 }

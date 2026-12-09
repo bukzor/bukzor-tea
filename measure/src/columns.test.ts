@@ -63,10 +63,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case _: x = 2\n g(x)'), 2);
     });
 
-    it('takes only a bare capture or wildcard, unguarded, as an irrefutable case', () => {
+    it('takes a capture, or an or-pattern or as-pattern holding one, unguarded, as an irrefutable case', () => {
         assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case y: x = y\n g(x)'), 2);
-        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case y as z: x = z\n g(x)'), 3);
-        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case 2 | _: x = 2\n g(x)'), 3);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case y as z: x = z\n g(x)'), 2);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case 2 | _: x = 2\n g(x)'), 2);
+        assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case [_]: x = 2\n g(x)'), 3);
         assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case _ if b: x = 2\n g(x)'), 3);
     });
 
