@@ -33,6 +33,10 @@ would move it again within the hour.
       Python's unit 073) changed no behaviour, and the check passes there
       (`/trash/account-004/`).
 
+- [x] To `fb38b09`, by the coordinator, with no unit: `Running` moved from
+      `testing` to `hosting`, and no test, law or behaviour changed; the check
+      passes there (`/trash/account-005/`).
+
 ## Success criteria
 
 - The account's head names the commit of the last change to `/python/tea/` or

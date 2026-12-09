@@ -14,7 +14,7 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `e049b06`, the commit that the formal account,
+> `/python/` and `/spec/` at `fb38b09`, the commit that the formal account,
 > `/docs/dev/formalization.md`, and the ports are of. The owner's goals are here
 > in full, and so is what no other file states: the surveys of published
 > systems, the mapping to domains, the relation to the kernel, the sibling
@@ -98,8 +98,9 @@ claim was checked by, and when, is in its `certified` note.
       layer's tests and its testing as groups of their own (its unit 072, on
       LAYERING_IMPORT's probe); and then a facade per kind of reader,
       `tea/hosting.py` and `tea/testing.py`, with `layering.py` holding code
-      outside `tea` to them (its unit 073); neither changed behaviour.
-      `e049b06` is the commit that the account, the ports and this ledger are
+      outside `tea` to them (its unit 073), with `Running` the host's
+      (the owner, 2026-12-09); none changed behaviour.
+      `fb38b09` is the commit that the account, the ports and this ledger are
       of. The account
       reconciles two
       accounts of the design written blind, one from the code and one from the
