@@ -14,9 +14,9 @@ list says what is owed; the detail is at each site it points to.
       by the session `design-scorer`. Its next increments, and two questions
       for the owner, are on its entry.
       <https:todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md>
-- [~] How to layer Python: a sprint the owner runs with the session
-      `python-layering`, in `/layering/`, then brought back to `/python/` as
-      one unit. <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
+- [x] How to layer Python: a sprint the owner ran with the session
+      `python-layering`, in `/layering/`, closed 2026-12-09 (`c6cd70f`).
+      <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
   - [x] The policy, its benefits, two small cases, and the probe of
         `/python/tea` (`/layering/python-tea.md`).
   - [x] The probe's first three changes are made in the Python (its unit
@@ -25,10 +25,15 @@ list says what is owed; the detail is at each site it points to.
   - [x] The probe's fourth change gives way: the owner's plan of record is
         the monitor's strict form, which keeps MONITORS (the policy's
         DATA_READ_TWICE; when it is worth building is unsettled).
-  - [ ] What a layer's inside is, which settles OWN_NAMES against the
-        Python ledger's PUBLIC_INTERFACE, and the names "layer" and "strict
-        layer": the session `layers-within-layers`, with the owner, from
-        `/layering/layers-within-layers.brief.md`.
+- [ ] What a layer's inside is, which settles OWN_NAMES against the
+      Python ledger's PUBLIC_INTERFACE, and the names "layer" and "strict
+      layer": the session `layers-within-layers`, with the owner, from
+      `/layering/layers-within-layers.brief.md`.
+- [ ] `python-rationalize`: a check in `layering.py` that no test group
+      declares a layer that reaches its own (TESTS_NAME_NO_DEPENDENT), item 1
+      of `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
+      Waits to wake that session until Fable is refilled or it is moved off
+      Fable.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
@@ -129,6 +134,10 @@ list says what is owed; the detail is at each site it points to.
 
 We haven't (yet) decided where to place these in the task queue.
 Please read and consider slotting them.
+
+- [ ] The monitor's strict form in `/python/tea`, when the owner says it is
+      worth doing (the policy's DATA_READ_TWICE; `/layering/monitor.md`,
+      candidate A′): item 2 of the layering sprint's hand-on note.
 
 - [ ] The TypeScript's layering is checked by nothing: with its record
       importing its host, `check` is clean and all 70 tests pass
