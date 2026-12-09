@@ -16,7 +16,9 @@ layer's own code only through its facade. Outside `tea/`, a module may name any
 group but a layer's tests.
 
 Reported: an import against the layering; a module in no declared group; a
-declared edge that no module of its group names; a cycle of edges; and a
+declared edge that no module of its group names; a cycle of edges; a module
+that imports itself through others (the owner's MODULE: a module is never a
+layer, and within a layer the modules import without a cycle); and a
 layer's tests that declare a group that reaches the layer, so that they could
 not run without a dependent of it (the owner's TESTS_NAME_NO_DEPENDENT,
 `/layering/benefits.md`).
@@ -140,7 +142,7 @@ def violations(sources: Sources, layering: Layering) -> list[str]:
         for lower in lowers
         if lower not in named[g]
     ]
-    return found + unused + cycles(layering) + dependents(layering)
+    return found + unused + cycles(layering) + dependents(layering) + loops(sources)
 
 
 def against(
@@ -180,6 +182,27 @@ def cycles(layering: Layering) -> list[str]:
 
     for upper in layering:
         reach(upper, (upper,))
+    return found
+
+
+def loops(sources: Sources) -> list[str]:
+    """Each module of `tea/` that imports itself, through modules of `tea/`."""
+    packages = {p.parent.parts for p in sources if p.parent.parts}
+    names = {p.with_suffix("").parts: p for p in sources if p.parts[0] == "tea"}
+    imports = {
+        name: {m for _, m in imported(path, sources[path], packages) if m in names}
+        for name, path in names.items()
+    }
+    found: list[str] = []
+    for name, path in sorted(names.items()):
+        seen: set[Dotted] = set()
+        below = [*imports[name]]
+        while below:
+            if (module := below.pop()) not in seen:
+                seen.add(module)
+                below += imports[module]
+        if name in seen:
+            found.append(f"{path}: imports itself, through other modules")
     return found
 
 

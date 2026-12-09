@@ -33,6 +33,9 @@ class DescribeTheLayering:
                 "ask.py", "from tea.core.run_test import Keeping", id="a test"
             ),
             pytest.param("tea/core/x/y.py", "", id="undeclared"),
+            pytest.param(
+                "tea/core/machine.py", "from .run import Run", id="a module cycle"
+            ),
         ],
     )
     def it_refuses_an_import_against_it(self, path: str, line: str):
