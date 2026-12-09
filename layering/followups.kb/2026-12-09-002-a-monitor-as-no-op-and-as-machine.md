@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - layering/followups.kb/CLAUDE.md
   - layering/policy.md
@@ -68,13 +68,43 @@ this file.
 
 - [x] Read the brief's reading at `a1d3014`, and every use of `Monitor` and
       `monitoring` in `python/`
-- [~] Spike the cheapest candidate in `layering/monitor.d/`, rerun by its
+- [x] Spike the cheapest candidate in `layering/monitor.d/`, rerun by its
       `check.sh`
-- [ ] Write `layering/monitor.md`
-- [ ] Final report
+- [x] Write `layering/monitor.md`
+- [x] Final report
 
 ## Decisions
 
+- Spiked two forms of one candidate, not one: the world-side tap (cheapest)
+  and the strict `Recording` (the owner's "strict layer machine"). The second
+  cost about 35 lines more and answers the case where CALLABLE? goes against
+  the first.
+- Measured "traces unchanged" rather than predicting it: the spike remakes all
+  seven traces with the sink handed in, by `traces.py`'s recipe repeated.
+- The walk rebuilds nodes past their constructors, since `MachineParallel`
+  overrides `__new__` and `__init__`; `dataclasses.replace` and `copy.copy`
+  both fail on it.
+- The spike's type check uses its own `pyrightconfig.json`, which sees
+  `python/` and its environment, so `tap` resolves beside it.
+
 ## Open Questions
 
+- Whether `monitored` should refuse a name it finds no marker of. Cheap, and
+  it makes a monitor hidden in a function an error; not built.
+
 ## Final report
+
+Checks: `layering/monitor.d/check.sh` passes at `be19456`: the spike's three
+checks, basedpyright (all) with 0 errors, ruff check and format clean, and a
+mutant that walks no tuple fails as it must.
+
+Answer: yes, cheaply; findings, candidates, costs and the policy gaps are in
+[`layering/monitor.md`](../monitor.md). The spike is
+[`layering/monitor.d/`](../monitor.d/).
+
+Deviations: none from the brief's scope. Costs in `python/` and the
+TypeScript are predicted; the traces' being unchanged is measured.
+
+Would remove or simplify: `spike.py` repeats `traces.py`'s table of seven
+traces, as `traces.traced` gives no way to hand it a sink; under A that table
+would take one, and the repeat goes.
