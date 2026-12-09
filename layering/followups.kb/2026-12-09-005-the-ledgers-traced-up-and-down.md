@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - layering/followups.kb/CLAUDE.md
   - /home/bukzor/.claude/skills/llm-claims/SKILL.md
@@ -85,8 +85,60 @@ leave. Commit in steps small enough to review, one kind of change each.
 
 ## Steps
 
+- [x] Read the conventions, the claims skill's passes, and the three ledgers
+      whole; counted claims by mark and mapped every label cited elsewhere
+- [x] Arrows: every premise a claim leans on, named (no mark changes)
+- [x] Marks: each `+` its premises settle goes bare
+- [x] Duplicates and stale lines: one home each
+- [x] UNCLAIMED and HAIRBALL traced
+- [x] Questions the trace raised, added
+- [x] Walk again over what changed; sweep; final report
+
 ## Decisions
+
+- No label renamed; 102 of the 142 are cited in other files.
+- In `benefits.md` an arrow is entailment, so UNCLAIMED, which is no benefit,
+  cites in its text and has no arrows; a precondition of a benefit
+  (CONTAINED's EXIT, DETERMINED's CALLABLE) goes in text or a `//` note.
+- A `!` got arrows only, never new text or a new mark.
 
 ## Open Questions
 
+- For the owner: GOAL! against SIZE+ and WITHIN+ (HAIRBALL); PLATFORM! and
+  STDLIB! say "tentatively" but are `!`, where TENTATIVE has `?!`; SPAN+
+  against OWN_TYPES! (OWN_NAMES, now with the consequence stated).
+- For the coordinator: `python-tea.md` row 8 cites UNCLAIMED for "no benefit
+  rests on NAMESPACE", now BY_NAME's; TEST_DEPS is `(todo)` until kids'
+  finance's checker inherits (unit 004's files); unit 001 models the
+  benefits as they were, without RECUT, BY_NAME, ROLES_READ.
+
 ## Final report
+
+Claims by mark, before and after (policy, python-claims, benefits together):
+`!` 42 to 42; `+` 29 to 23; `?` 13 to 13; `?!` 6 to 6; `?+` 16 to 20; bare
+36 to 42; 142 to 146 claims. Graph (`trash/layering-005/graph.py`): no dangling
+arrow, no cycle; 78 arrows more; claims with no arrow in or out, 31 to 7 (three
+theories, LISTED, LEAN, PARKED, UNCLAIMED).
+
+Marks changed. `+` to bare, each on the arrows its premises now name:
+SUPPORT_TESTED (MOVE_OR_MAKE_PLAIN already makes the test owed, not a
+condition), NOT_SHIPPED (test support's definition, EDGE_USED, TEST_ROOT),
+HIDING_SPLIT (ROLE_PER_INVARIANT, NEUTRAL, CHEAP, FRICTION), OWN_TYPES_CHECK
+(CONFORMANCE), TYPING_PACKAGE (DECLARED_ONCE), ENFORCED (BEARS).
+UNCLAIMED `?` to `?+`: it now holds an answer.
+
+Added: RECUT, BY_NAME, ROLES_READ (benefits of SPAN, NAMESPACE, ALIAS);
+WORLD_SIDE? (is `bkz.world.X` a layer: ONLY_LAYERS, MAY_NAME and ROOT say no,
+REFERENCE and COMPOSED treat it as one). Folded: TEST_ROOT's last clause, which
+was TESTED_BELOW. Restated: ONE_FACE and WIRING rest on OWN_TYPES; CONTAINED
+stops only without an exit; TEST_DEPS follows TEST_INHERITS; OWN_NAMES,
+HAIRBALL (no tangle crosses a layer; inside one, a way out and no bar),
+UNCLAIMED (NESTING and PLATFORM bear nothing of their own). None split.
+
+Left: `+` choices that decline an alternative (SPAN, WITHIN, SIZE,
+WORLD_TESTS, MAY_NAME, HANDED_IN, DECLARED_ONCE), unsupported rules
+(ROLE_PER_INVARIANT, AUTHORITY), REFERENCE+ (a term), PURE_EACH+ (its prelude
+list); STRICTIFY!'s edge clause, which follows from OWN_TYPES but is a `!`;
+PYTHON_CAN's unsupported "weakest of the four hosts"; PRELUDE!'s
+"unenforceable in practice", which evidence would settle. Would simplify:
+READS_TRUE! split into its edge and facade halves, cited one at a time.
