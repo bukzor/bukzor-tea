@@ -81,14 +81,22 @@ exact: a layer's inside depends on who is reading.
   * // the owner, 2026-12-09, of a declared subpackage as an inner layer: "it
     seems pretty settled"; "it's just that definition hadn't caught up to
     practice"
-* TESTING_FACADE? <- INSIDE REIFY: a layer's testing has one facade, as the layer
-  has: `{pkg}/testing.py`, and another layer's tests and testing name only it.
-  At `723c4c3`, `core` and `host` each hold a `fixtures.py` (shared example
-  machines and events) beside a `testing.py` (what a test is written with),
-  both in the testing group, and other layers name `core.fixtures` directly.
-  The owner: renaming `fixtures.py` to `testing.py` "would provide nice
-  symmetry. or perhaps even a policy". The rename alone collides, since both
-  files exist: the fixtures move behind `testing.py`, or into it
+* GROUP_FACADE? <- INSIDE REIFY DECLARED_ONCE: a layer holds any number of named
+  groups, each with its own edges (DECLARED_ONCE) and one facade, the module
+  named for it: `{pkg}/{group}.py`. Whoever declares a group names only that
+  module. The layer's own code is the group named for the layer, which is why
+  its facade is `{pkg}/{pkg}.py`; `testing` is one more group, and `tests` is a
+  group nobody declares, so it needs no facade. A reader kind that needs more
+  than the layer's own facade (running a program, testing one) gets a group,
+  so FACES may need no word of its own
+  * // the owner, of this claim stated for testing alone: "overfit, no?
+    generalize 'testing' to all N?"
+  * // At `723c4c3`, `core` and `host` each hold a `fixtures.py` (shared example
+    machines and events) beside a `testing.py` (what a test is written with),
+    both in the testing group, and other layers name `core.fixtures` directly.
+    The owner: renaming `fixtures.py` to `testing.py` "would provide nice
+    symmetry. or perhaps even a policy". The rename alone collides, since both
+    files exist: the fixtures move behind `testing.py`, or into it
 * WORLD_IN_UNIT? <- UNIT TOGETHER REFERENCE: X's world side ships in X's unit,
   since the host changes with the core. It is an inner layer whose standing is
   world, and its face is the root's. Its inside is its authors' to cut, and
