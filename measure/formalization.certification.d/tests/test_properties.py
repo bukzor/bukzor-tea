@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import Enum, auto
 from itertools import chain, combinations, product
+from math import prod
 
 type Names = frozenset[str]
 NONE: Names = frozenset()
@@ -82,11 +83,18 @@ def parts(max_components: int) -> Iterator[Part]:
                 yield Part(components, (rest,))
 
 
-def merge_lowers(counting: Counting) -> bool:
+def named(part: Part) -> Names:
+    return part.signature.union(*(c.names for c in part.components))
+
+
+def merge_lowers(counting: Counting, names_shared: bool = False) -> bool:
+    """Where `names_shared`, a definition both parts name is shared, and such
+    pairs are outside MERGE_KEEPS (PREMISES' second reading)."""
     small = list(parts(1))
     return any(
         score(counting, [merge(a, b)]) < score(counting, [a, b])
         for a, b in product(small, repeat=2)
+        if not (names_shared and named(a) & named(b))
     )
 
 
@@ -171,3 +179,90 @@ def test_property_checks():
         Counting.BY_USE: {"MERGE_KEEPS"},
         Counting.BY_USE_REST_EACH: none,
     }
+
+
+# DIRECT: a call graph, each part a body of paths and the parts it calls.
+type Package = dict[str, tuple[int, frozenset[str]]]
+
+
+def reached(package: Package, part: str) -> set[str]:
+    seen: set[str] = set()
+    todo = list(package[part][1])
+    while todo:
+        callee = todo.pop()
+        if callee not in seen:
+            seen.add(callee)
+            todo.extend(package[callee][1])
+    return seen
+
+
+def call_score(transitive: bool, package: Package) -> int:
+    """Each part pays its body and a name per callee; counted transitively, it
+    also pays the body of every part it reaches."""
+    return sum(
+        body
+        + len(callees)
+        + (sum(package[q][0] for q in reached(package, p)) if transitive else 0)
+        for p, (body, callees) in package.items()
+    )
+
+
+def callers(m: int, callee: str) -> Package:
+    return {f"{callee}_caller{i}": (1, frozenset({callee})) for i in range(m)}
+
+
+def split_package(factors: tuple[int, ...], m: int) -> tuple[Package, Package]:
+    """(whole, split): a part of branches in sequence, called by m callers;
+    split, a part per branch and a composer the callers call."""
+    whole: Package = {"P": (prod(factors), frozenset()), **callers(m, "P")}
+    parts = {f"P{i}": (f, frozenset[str]()) for i, f in enumerate(factors)}
+    composer = {"C": (1, frozenset(parts))}
+    return whole, {**parts, **composer, **callers(m, "C")}
+
+
+def split_gains_at(transitive: bool, factors: tuple[int, ...], m: int) -> bool:
+    whole, split = split_package(factors, m)
+    return call_score(transitive, split) < call_score(transitive, whole)
+
+
+def move_package(body: int, m_from: int, m_to: int) -> tuple[Package, Package]:
+    """(before, after): a concern of `body` paths moved whole from A, with
+    m_from callers, to B, with m_to; each keeps one path of its own."""
+    before: Package = {
+        "A": (1 + body, frozenset()),
+        "B": (1, frozenset()),
+        **callers(m_from, "A"),
+        **callers(m_to, "B"),
+    }
+    return before, {**before, "A": (1, frozenset()), "B": (1 + body, frozenset())}
+
+
+def test_direct_by_move():
+    """Counted transitively, a move charges the concern's body to the callers
+    of the part it lands in: moving 1 path from a part with no caller to one
+    with a caller raises the score by 1. Counted directly, no move changes it."""
+    before, after = move_package(1, 0, 1)
+    assert call_score(True, after) - call_score(True, before) == 1
+    for body, m_from, m_to in product(range(1, 4), range(3), range(3)):
+        before, after = move_package(body, m_from, m_to)
+        assert call_score(False, after) == call_score(False, before)
+
+
+def test_direct_by_move__split():
+    """Counted transitively, a split still gains past a threshold that moves
+    with the callers: 3 x 4 loses with no caller and gains with 2; 5 x 5 gains
+    with none. Counted directly, the threshold is SPLIT_ARITH's."""
+    assert not split_gains_at(True, (3, 4), 0)
+    assert split_gains_at(True, (3, 4), 2)
+    assert split_gains_at(True, (5, 5), 0)
+    for m in range(3):
+        for factors in product(range(1, 7), repeat=2):
+            gains = split_gains_at(False, factors, m)
+            assert gains == (prod(factors) > sum(factors) + 3), (factors, m)
+
+
+def test_premise_hinges__names_shared():
+    """Where a definition named in common is shared, every counting meets
+    MERGE_KEEPS, and PER_COMPONENT is no longer derived."""
+    for counting in Counting:
+        assert not merge_lowers(counting, names_shared=True), counting
