@@ -38,7 +38,7 @@ school          roles: PermissionSlip, RecordsGuardian, ReportCard, SignOut
   nurse         roles: HealthRecord, AllergyPlan; requests: Call(Contact, Symptom)
 ```
 
-Declared, in [the policy's format][format], with test layers marked `[test]`:
+Declared, in [the policy's format][format], with test layers marked `[tests]`:
 
 ```
 day: household school
@@ -49,9 +49,9 @@ school/nurse: school/register
 school/pickup: school/register
 school/register:
 school/drill: school/register
-school[test]: school school/drill school/register
-school/nurse[test]: school/nurse school/register
-school/pickup[test]: school/pickup school/drill school/register
+school[tests]: school school/drill school/register
+school/nurse[tests]: school/nurse school/register
+school/pickup[tests]: school/pickup school/drill school/register
 ```
 
 The register is the enrolment form: every layer in the school that names a
@@ -271,7 +271,7 @@ and kids' finance's verdict holds in a second domain.
 - **Who may mint authority.** A foreign system's answer to a request can be a
   capability (an `Authorization`); AUTHORITY says how authority travels, not
   whose answers to trust.
-- **How a test layer is written in the listing.** This page uses `[test]`.
+- **How a test layer is written in the listing.** This page uses `[tests]`.
 
 ## What it doesn't test
 

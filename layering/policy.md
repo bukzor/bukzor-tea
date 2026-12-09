@@ -39,12 +39,13 @@ benefit is [a ledger of its own](benefits.md).
   * CHEAP!: small layers should be cheap; as an ideal, an empty layer costs nothing. How that pays out is inherently a question per host
   * NEUTRAL!: the policy is a spec apart from any language, lowered to Rust, Lean 4, TypeScript, Python and more
   * LISTED!: a consequence is listed where its derivation takes work a reader is unlikely to do readily
+  * PLURAL!: a plural name is reserved for a collection of what is already named in the singular, in every kind of name alike. So a layer's tests are its `[tests]` group, each member a test
   * ACYCLIC <- GOAL: edges ("may name") between layers form no cycle. Two layers that name each other can't be reasoned about one at a time
     * KNOT <- ACYCLIC: a higher layer may define recursion among lower layers' types as members (`X = Sequence[X] | B.a | B.c`). A lower type needs a parameter only where it must itself contain the recursion, since it can't name the higher type
     * MERGE <- ACYCLIC: types that must name each other sit in one layer
     * PEERS <- ACYCLIC: peers that exchange values without naming each other meet through a layer both name, and a root wires them (a child and a parent, through `iou` and `money`)
     * SPAN+ <- ACYCLIC: a public interface that spans layers is a layer of its own, above every layer it draws from; its users name only it, and it adds no edge among the layers below
-    * WITHIN+: the policy restricts between layers, never within one. Two parties that must be told apart are two layers, or one holds a capability the other lacks (a child forging a parent's note is inside the household)
+    * WITHIN+ <- GOAL: the policy restricts between layers, never within one; the goal speaks only of access between universes, and restricting inside one is declined. Two parties that must be told apart are two layers, or one holds a capability the other lacks (a child forging a parent's note is inside the household)
     * SIZE+ <- MERGE: the policy puts no pressure on a layer's size or a graph's density; one fat layer and a flat dense graph are both legal, and [the scorer][scorer] is what weighs them
     * SKIP! <- READS_TRUE: every edge is declared, and a declared edge may skip a layer that another path reaches; nothing is reached without a declaration. Forbidding the skip would have the layer between give out names that are not its own
       * SKIP_TO_OWNER <- SKIP OWN_TYPES: a layer that names a type the layer between passes on declares the type's own layer, since that is the only place the name is
@@ -53,12 +54,12 @@ benefit is [a ledger of its own](benefits.md).
         * TESTS_PLAIN!: tests MUST be plainly correct. A branch or a loop is allowed where it is plainly correct. Which a given piece is, is the judgement of whoever writes the test
         * TESTS_CHECKED <- TEST_LAYER CHECKER_REPORTS TESTS_PLAIN: tests are type checked, as any strict layer is, and how much of a test can be plain depends on it. Where tests go unchecked, as in many Python shops, only casual inspection stands in a breaking change's way, so less is plain and more moves to test support
         * MOVE_OR_MAKE_PLAIN!: code for a test that is not plainly correct SHOULD move to test support, or be replaced by code that is; either meets it. The bar is very low: code that looks innocent can hold the worst bug. Its test is owed after the move, and is no condition of it
-        * CAN_FAIL+ <- TESTS_PLAIN: a test is correct only if it can fail: some fault in what it tests would fail it. The worst bug in a test is one that quietly makes it impossible to fail (the owner's words), and it changes no result
+        * CAN_FAIL!: a test is correct only if it can fail: some fault in what it tests would fail it. This is a fundament of reasoning about test code: most people agree when it is put to them, and few decide by it. The worst bug in a test is one that quietly makes it impossible to fail, and it changes no result
         * SUPPORT_TESTED+ <- TEST_SUPPORT CONFORMANCE: test support with no test of its own is reported, as a debt and not a failure of the move. A tool's test shows that it can fail
         * NOT_SHIPPED+ <- TEST_SUPPORT CONFORMANCE: nothing that ships declares test support, and nothing declares a tests group
       * TEST_INHERITS+ <- TEST_LAYER: a test layer sees what its layer sees, and declares only what it needs beside, as the hosts' mechanisms for test dependencies already have it. Repeating the layer's list bought nothing in [kids' finance][finance]
       * WORLD_TESTS+ <- TEST_LAYER STRICT_ONLY: a test that performs an effect, or that tests world-side code, is world-side itself (in `python/tea`, the host's tests, and four that run the type checker)
-      * REIFY? <- CHEAP: how far a test layer or a test-support layer is reified: a named group within the tested layer's unit suffices under the policy; a unit of its own is the same idea taken all the way. Which to choose in the end is open
+      * REIFY?! <- CHEAP TENTATIVE: a test layer or a test-support layer is a named group within the tested layer's unit, tentatively; a unit of its own is the same idea taken all the way, and moving to one is mechanical once the group's edges are declared apart. A group that outgrows its unit would close it
     * TEST_EDGE <- TEST_LAYER READS_TRUE: an edge that only a layer's tests use is the test layer's, declared apart from the layer's own (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
     * ONLY_LAYERS <- PRELUDE: a layer names only layers; a binding names one thing more, the system it binds (BINDINGS)
@@ -107,7 +108,7 @@ benefit is [a ledger of its own](benefits.md).
       * COMPOSED <- REFERENCE ROOT: X's reference interpreter can be built from those of the lower layers whose requests X passes on, since performing X's requests includes performing theirs. A possibility that follows, and no rule: an interpreter may answer them any other way
     * STRICT_ONLY! <- NAMESPACE REQUESTS: nothing under `bkz.strict` names anything under `bkz.world`; a root that performs effects is outside both. A layer that interprets requests purely is ordinary strict code, so the rule needs no weakening for interpreters
     * SPELLING?: how each host spells the two namespaces (a Rust crate or module path, a Lean namespace, an npm scope), and whether "bkz" carries over unchanged. Accepted by the owner as open; it needs an answer per host and stays open for some while
-    * WORLD_WHERE_TYPED?: whether a world namespace adds more benefit than cost in a host where an effect already shows in the type (Lean's `IO`); to be revisited
+    * WORLD_WHERE_TYPED?! <- TENTATIVE: the world namespace is kept in every host, tentatively, also where an effect already shows in the type (Lean's `IO`): merging two namespaces later is mechanical, and splitting one is not. A lowering into Lean that shows the cost would close it
   * NESTING!: layers nest; "sub-layer" and "super-layer" are outside the ontology, and "below" is an edge's direction
   * CASES+: how the policy is tested -- ontology: case, change event
     * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
@@ -124,7 +125,7 @@ benefit is [a ledger of its own](benefits.md).
     * CONFORMANCE!: what type checking can't report is checked by a second tool, something like a packager's conformance-test helper
       * EDGE_USED! <- READS_TRUE CONFORMANCE: an edge that a layer declares and its own code never uses is reported; no type checker could report it
       * OWN_TYPES_CHECK+ <- OWN_TYPES CONFORMANCE: the same helper reports a layer whose namespace holds another layer's name
-    * DECLARED_ONCE+ <- TEST_LAYER: a layer is declared where the host declares dependencies: a unit's own list (a distribution's, a crate's, a package's) or one of its named groups, so one unit may hold a layer and its test layer. Its edges are written once, there, and every enforcement reads that declaration
+    * DECLARED_ONCE+ <- CHECKER_REPORTS ONE_TOOL TEST_LAYER: a layer is declared where the host declares dependencies: a unit's own list (a distribution's, a crate's, a package's) or one of its named groups, so one unit may hold a layer and its test layer. Its edges are written once, there, and every enforcement reads that declaration
     * PYTHON_CAN <- RUNTIME_CAN TYPING_CAN: Python, the weakest of the four hosts at this, meets all three but for the gaps its claims list, so no rule here need be weakened for a host's sake ([the Python lowering][python])
     * LEAN!: the second language for lowering is Lean 4
     * LEAN_CAN: under Lean's module system an import is private to the importer unless written `public import`, so a layer names only what it imports and a re-export is explicit; with plain imports, whatever an imported module imports is visible too -- certified([`hosts.d/check.sh`][hosts], Lean 4 v4.36.0)
