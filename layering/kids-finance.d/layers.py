@@ -151,9 +151,9 @@ def diff_counts(old: Path, new: Path) -> list[tuple[str, str, int, int]]:
 def format_counts(old: Path, new: Path) -> str:
     rows = diff_counts(old, new)
     lines = [f"{layer:18} {part:15} -{removed:<4} +{added}" for layer, part, removed, added in rows]
-    touched = {layer for layer, *_ in rows}
+    touched = {layer for layer, part, *_ in rows if part == "src"}
     untouched = sorted({layer.dir.name for layer in read_tree(old).values()} - touched)
-    total = f"total: -{sum(r[2] for r in rows)} +{sum(r[3] for r in rows)}; untouched: {' '.join(untouched)}"
+    total = f"total: -{sum(r[2] for r in rows)} +{sum(r[3] for r in rows)}; source untouched: {' '.join(untouched)}"
     return "\n".join([*lines, total])
 
 

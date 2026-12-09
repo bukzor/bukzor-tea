@@ -1,0 +1,15 @@
+[project]
+name = "bkz-strict-bank"
+version = "0"
+requires-python = ">=3.13"
+dependencies = ["bkz-strict-money", "bkz-bindings-toybank"]
+
+[dependency-groups]
+test = ["pytest", "bkz-strict-money", "bkz-bindings-toybank"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bkz"]

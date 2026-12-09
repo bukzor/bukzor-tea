@@ -13,7 +13,7 @@ TREES=(pass/before wrap/before pass/after wrap/after)
 section() { printf '\n== %s\n' "$1"; }
 typecheck() {
   python3 "$here/layers.py" configure "$1" "$2"
-  basedpyright -p "$2/pyrightconfig.json" 2>&1 | grep -v '^+' | sed "s#$(dirname "$here")/##g"
+  basedpyright -p "$2/pyrightconfig.json" 2>&1 | grep -v '^+' | sed "s#$(cd "$here/../.." && pwd)/##g"
 }
 
 [[ ! -d "$scratch" ]] || rm -r "$scratch"
@@ -37,6 +37,15 @@ EOF
 echo 'from bkz.strict.store import store  # not in the test group' >>"$scratch/negative/iou/tests/test_iou.py"
 (typecheck "$scratch/negative" "$scratch/negative.pyright" || : "errors expected") |
   grep -E 'reportMissingImports|errors,'
+
+for variant in pass wrap; do
+  section "$variant: what the checker reports when money alone has moved, errors per file"
+  cp -r "$here/$variant/before" "$scratch/$variant-moved"
+  rm -r "$scratch/$variant-moved/money"
+  cp -r "$here/$variant/after/money" "$scratch/$variant-moved/money"
+  (typecheck "$scratch/$variant-moved" "$scratch/$variant-moved.pyright" || : "errors expected") |
+    grep ' - error' | grep -oE '[a-z]+-moved/[^:]+' | sort | uniq -c
+done
 
 section "the cost of wrapping, before any change: pass/before -> wrap/before"
 python3 "$here/layers.py" diff "$here/pass/before" "$here/wrap/before"
