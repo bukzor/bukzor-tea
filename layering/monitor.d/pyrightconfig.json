@@ -1,0 +1,8 @@
+{
+  "typeCheckingMode": "all",
+  "pythonVersion": "3.14",
+  "venvPath": "../../python",
+  "venv": ".venv",
+  "extraPaths": ["../../python"],
+  "reportUnnecessaryTypeIgnoreComment": "error"
+}

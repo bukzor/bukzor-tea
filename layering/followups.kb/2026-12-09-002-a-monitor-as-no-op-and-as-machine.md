@@ -66,6 +66,13 @@ this file.
 
 ## Steps
 
+- [x] Read the brief's reading at `a1d3014`, and every use of `Monitor` and
+      `monitoring` in `python/`
+- [~] Spike the cheapest candidate in `layering/monitor.d/`, rerun by its
+      `check.sh`
+- [ ] Write `layering/monitor.md`
+- [ ] Final report
+
 ## Decisions
 
 ## Open Questions
