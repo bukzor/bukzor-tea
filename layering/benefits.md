@@ -5,9 +5,9 @@
 > entailment (BEARS). A label not stated here (ACYCLIC, SKIP, REQUESTS) is a
 > rule of [the policy](policy.md).
 
-Every benefit is reasoned on paper and held `?+`. What closes one is a proof
-in a small Lean model (layers, and the four relations below), with a
-counter-model for each rule its arrow names.
+A bare benefit is proved in [a small Lean model](lean/README.md), with a
+counter-model for each rule its arrow names. One held `?+` is reasoned on
+paper, and such a proof is what would close it.
 
 ## Terms
 
@@ -23,27 +23,30 @@ counter-model for each rule its arrow names.
 * BENEFITS+: what the policy buys, each benefit resting on the rules that bear it -- ontology: benefit, bears, counter-model, declares, reaches, names, holds, foreign
   * BEARS+: `B <- R S` says the rules R and S bear the benefit B. B holds in every layering that keeps R and S, and each is needed: some layering keeps the others, drops that one, and loses B (its counter-model). The policy's own arrows say what motivated a rule; these say what a rule delivers
   * ENFORCED <- BEARS BUILD_FAILS CHECKER_REPORTS: a host has a benefit as far as its checker enforces each rule that bears it. A rule held by review alone (STRICTIFY_ONLY) bears its benefits by review alone
-  * ALONE?+ <- ACYCLIC SKIP ONLY_LAYERS: a layer is read, built and checked with the layers it reaches and nothing else, and none of those reaches it back
+  * ALONE <- ACYCLIC SKIP ONLY_LAYERS: a layer is read, built and checked with the layers it reaches, the foreign systems that the bindings among them bind, and nothing else; and none of those reaches it back -- certified([`lean/check.sh`](lean/check.sh), `Policy.Alone.alone` and a counter-model per rule, Lean 4 v4.36.0)
+    * FOREIGN_BLIND?: whether "a foreign system names none of our layers" is a rule. The proof of ALONE assumes it and no rule gives it; a plugin host that imports our code by name would break it
     * // counter-models: with a cycle, a layer reaches the layers above it. Without SKIP's "nothing is reached without a declaration", what a layer needs can't be read from its declaration. Without ONLY_LAYERS, it needs things that are no layer
     * TESTED_BELOW?+ <- ALONE REQUESTS TEST_LAYER: a layer's tests run with nothing above the layer present and no effect performed
+      * TESTS_BELOW_RULE?: whether that is a guarantee or a possibility. No rule bears it as a guarantee (shown in [the Lean](lean/README.md)): a test layer may declare a layer above the one it tests. "A test layer declares nothing that reaches its layer, besides the layer itself" would bear it, with ACYCLIC
       * // counter-models: without REQUESTS, a test performs the effect or patches it out. Without TEST_LAYER, what the tests need is declared as the layer's own, and ALONE's set grows (the Python's first cut: `host: record`)
   * DETERMINED?+ <- REQUESTS ONLY_LAYERS STRICT_ONLY: what a layer does is a function of its inputs and the answers to its requests. So a run replays from its record, and one interpreter can stand in for another (ROOM)
     * // the trusted base: a binding names a foreign system, and no checker holds that its body performs nothing. FEW keeps that base small, and BINDINGS_NAME makes it one listing
     * // open against it: CALLABLE. A performer handed into strict code as an authority makes what the layer does depend on what it performs. OBSERVATION and MEMO ask the same of a write and a cache, which change no result
     * BOUNDED?+ <- DETERMINED SKIP AUTHORITY: the effects a layer can ask for are those whose requests it can construct: of the layers it declares, and of what it is handed as a value
       * // counter-model: without AUTHORITY, an authority is reached by name from anywhere
-  * CONTAINED?+ <- SKIP PASS_OR_WRAP: a change to what a layer gives out can break only the layers that hold its types: those that declare it, and those handed its types by a layer that passes them on. It stops at any layer that gives an opaque type of its own and no way back to the lower type (EXIT)
+  * CONTAINED <- SKIP PASS_OR_WRAP: a change to what a layer gives out can break only the layers that hold its types: those that declare it, and those that declare a layer which declares it and passes its types on. Nothing three edges away can break. It stops at any layer that gives an opaque type of its own and no way back to the lower type (EXIT) -- certified([`lean/check.sh`](lean/check.sh), `Policy.Contained.contained` and a counter-model per rule, Lean 4 v4.36.0)
+    * // PASS_OR_WRAP is needed only where a facade can carry a type it never writes: Python's `def f(): return b.g()` passes on a type from a layer it never names, and then the chain has no limit. Where every type in a signature is written out, SKIP gives PASS_OR_WRAP
     * // `c` declares `a`, and `a` declares `m`. A function of `a` returns a type of `m`, and `c` reads a field of the result: a change to `m` breaks `c`, which never declared `m`. Had `a` wrapped it, the change would stop at `a`
     * // which layers are handed a type is computable from the facades; EXPOSED would have each layer say so
     * // measured in kids' finance: the stop never applied. Every layer above a wrapping one declared the wrapped layer too and took the way back (EXIT), so both variants broke in the same 7 files
   * BY_OPERATIONS?+ <- GRADES: a layer that uses only a lower type's public operations is untouched by a change to its representation, whoever's name the type goes by
     * // measured in kids' finance: the move to yen changed `money`, the one layer that read the field, and the code that names a coin; `iou`, `store`, `child` and `parent` were untouched, wrapped or not
-  * FOREIGN_DECLARED?+ <- BINDINGS STRICTIFY_ONE CONTAINED: a change to a foreign system breaks only the layers that hold its binding's types. The binding gives out the system's own types, so a change to the system is a change to what the binding gives out
+  * FOREIGN_DECLARED <- STRICTIFY STRICTIFY_ONE CONTAINED: among strict layers and bindings, a change to a foreign system breaks only the layers that hold its binding's types: only the system's one binding names it. The world side and a root may name the system itself (MAY_NAME), and break with it -- certified([`lean/check.sh`](lean/check.sh), `Policy.ForeignDeclared`, Lean 4 v4.36.0)
     * // counter-model: with two bindings of one system, declaring one says nothing of who holds the system's types through the other
     * // a layer that wants to outlast the system's changes declares a strict layer above the binding, which gives out types of its own; the binding itself adds nothing (STRICTIFY_ONLY)
-  * ONE_FACE?+ <- OWN_TYPES BINDINGS STRICTIFY_ONE: every type has one name and one home: a facade gives out only types its layer made, and a foreign system's types are given out by its one binding
+  * ONE_FACE <- OWN_TYPES BINDINGS STRICTIFY_ONE: every type has one name and one home: a facade gives out only types its layer made, and a foreign system's types are given out by its one binding. Of STRICTIFY_ONE it uses "a system has one binding", and not "a binding binds one thing" -- certified([`lean/check.sh`](lean/check.sh), `Policy.OneFace`, Lean 4 v4.36.0)
     * // counter-models: without OWN_TYPES, `a` re-exports `m`'s type, which then has two names and reads as `a`'s. Without STRICTIFY_ONE, a system's types have two bindings for homes
-  * WIRING?+ <- SKIP OWN_TYPES TEST_LAYER EDGE_USED: the listing is the naming relation: a layer declares another exactly when its own code names it
+  * WIRING <- SKIP OWN_TYPES TEST_LAYER EDGE_USED: the listing is the naming relation: a layer declares another exactly when its own code names it. A test layer is the exception, since it sees what its layer sees (TEST_INHERITS): what it declares is within what its tests name, which is within what it sees -- certified([`lean/check.sh`](lean/check.sh), `Policy.Wiring`, Lean 4 v4.36.0)
     * // SKIP gives "names, so declares", and each host's checker enforces it. EDGE_USED gives "declares, so names", by a second tool: `host: record` passed every check the Python's first cut ran
     * // counter-model: without OWN_TYPES, `a` re-exports `m`'s type, and `c` names it by importing `a` alone. A checker of imports passes `c`, which names a definition of `m` and doesn't declare it
   * ROLE_HOLDS?+ <- ROLE_PER_INVARIANT GRADES REACH_IN: outside the layer that defines a role and the layers declared to reach into it, every value of that role satisfies its invariant: only that layer's facade makes one, and a value made past the facade never leaves a reaching layer as that role

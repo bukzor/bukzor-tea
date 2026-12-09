@@ -28,11 +28,14 @@ Five pieces of work the owner asked for or accepted, each small and apart:
 
 Wave 1, in parallel:
 
-- [ ] <https:followups.kb/2026-12-09-001-the-policy-modelled-in-lean.md>
+- [x] <https:followups.kb/2026-12-09-001-the-policy-modelled-in-lean.md>
 - [x] <https:followups.kb/2026-12-09-002-a-monitor-as-no-op-and-as-machine.md>
 - [x] <https:followups.kb/2026-12-09-003-the-parked-python-probes-kept-in-step.md>
 - [x] <https:followups.kb/2026-12-09-004-kids-finance-under-a-change-of-operations.md>
 - [x] <https:followups.kb/2026-12-09-005-the-ledgers-traced-up-and-down.md>
+
+Done: the five units' records are in git from `a1d3014` to `43ddb43` and the
+commit after (`git log -- layering/followups.kb/`).
 
 Wave 2, the coordinator's own: the ledgers amended from units 001, 002 and
 004, after 005 has landed; what needs the owner, presented.
