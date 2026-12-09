@@ -14,6 +14,7 @@ import {
     type Reach,
     SYNTAX,
     type Unit,
+    catcher,
     children,
     components,
     isName,
@@ -37,10 +38,12 @@ export interface Row {
 /**
  * The cases the component tells apart: its paths, counted acyclically.
  *
- * Branches in sequence that both continue multiply; an exit adds the paths that reach it, an `assert` as
+ * Branches in sequence that both continue multiply; an exit adds the paths that reach it (a `raise` caught at once is
+ * none: `catcher`), an `assert` as
  * `if not test: raise`, and a statement the checker finds never completing (`reach`) as an exit of the paths that
  * would go on past it; an `if`, `match` or `try` adds its arms (a missing `else`, or no irrefutable case, is one arm
- * that continues; a case is reached by the paths on which its guard holds), and a `finally` follows every path of its
+ * that continues; a case is reached by the paths on which its guard holds; a manager that swallows a `raise` is an
+ * empty handler), and a `finally` follows every path of its
  * `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit, the one
  * then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a reader
  * resolves); an `IfExp` adds its arms, as an `if`, and `and`/`or` the `IfExp`s they abbreviate; a test reaches each
@@ -330,8 +333,10 @@ function product(counts: number[]): number {
 function arms(stmt: ParseNode, reach: Reach): Flow {
     switch (stmt.nodeType) {
         case ParseNodeType.Return:
-        case ParseNodeType.Raise:
             return only('exiting');
+        case ParseNodeType.Raise:
+            // A raise caught is the way into its handler, which counts as its own arm.
+            return catcher(stmt, reach) ? flow(NONE, () => NONE) : only('exiting');
         case ParseNodeType.Assert: {
             const [holds, fails] = truth(stmt.d.testExpr);
             const message = stmt.d.exceptionExpr ? expression(stmt.d.exceptionExpr) : 1;
@@ -380,8 +385,13 @@ function arms(stmt: ParseNode, reach: Reach): Flow {
             const ended = then(around, suiteFlow(stmt.d.elseSuite ? statements(stmt.d.elseSuite) : [], reach));
             return { ...ended, going: plus(ended.going, body.breaking) };
         }
-        case ParseNodeType.With:
-            return suiteFlow(statements(stmt.d.suite), reach);
+        case ParseNodeType.With: {
+            const suite = statements(stmt.d.suite);
+            const swallowing = [...scopeNodes(suite)].some(
+                (node) => node.nodeType === ParseNodeType.Raise && catcher(node, reach) === stmt,
+            );
+            return swallowing ? either(suiteFlow(suite, reach), THROUGH) : suiteFlow(suite, reach);
+        }
         default:
             return THROUGH;
     }

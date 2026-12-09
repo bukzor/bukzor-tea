@@ -93,6 +93,10 @@ describe('components', () => {
             assert.equal(componentsOf("def f(a):\n if a:\n  raise E\n print('x')").length, 1);
         });
 
+        it('does not join what follows a raise a handler catches', () => {
+            assert.equal(componentsOf("def f():\n try:\n  raise E\n except E:\n  pass\n print('x')").length, 2);
+        });
+
         it('joins what follows an assert', () => {
             assert.equal(componentsOf("def f(a):\n assert a\n print('x')").length, 1);
         });

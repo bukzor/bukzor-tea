@@ -82,6 +82,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' match a:\n  case 1 if b and c: x = 1\n  case _: x = 2\n g(x)'), 1 + 1);
     });
 
+    it('takes a raise in a try with a handler as the way into the handler, not an exit', () => {
+        assert.equal(pathsOf(' try: raise E(a)\n except E: pass\n if a: g()'), 2);
+        assert.equal(pathsOf(' try:\n  if a: raise E\n  g(a)\n except E: h()'), 2);
+    });
+
     it('adds the handlers of a try', () => {
         assert.equal(pathsOf(' try: x = g(a)\n except E: x = 1\n except F: return\n h(x)'), 3);
     });
@@ -202,6 +207,21 @@ describe('paths, where the checker finds a statement never completing', () => {
             '    if b: print(b)',
         ].join('\n');
         assert.deepEqual(await checkedPaths(source), { fail: 1, by_exit: 2 * 1 * 2 + 2, in_a_loop: 1 * 2 + 1 });
+    });
+
+    it('takes a raise a manager swallows as an empty handler', async () => {
+        const source = [
+            'from contextlib import suppress',
+            'def f(a: bool) -> None:',
+            '    with suppress(KeyError):',
+            '        raise KeyError(a)',
+            '    if a: print(a)',
+            'def g(a: bool) -> None:',
+            '    with open("x"):',
+            '        raise KeyError(a)',
+            '    if a: print(a)',
+        ].join('\n');
+        assert.deepEqual(await checkedPaths(source), { f: 2, g: 1 });
     });
 
     it('counts no path past a loop the checker finds never left', async () => {

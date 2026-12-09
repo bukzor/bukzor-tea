@@ -31,7 +31,7 @@ Python raised (`regression/dead-code-after-empty-return`, and the message of
 **Paths** (`../../README.md`, "The model"; `columns.paths`): sequential
 branches that both continue multiply, an exit adds the paths that reach it
 (`assert c` as `if not c: raise`, and a statement the checker finds never
-completing exits), arms add, a test reaches each arm by the
+completing exits; a `raise` caught at once is none), arms add, a test reaches each arm by the
 paths on which it holds or fails, a loop is its body's cases, a `continue`
 adds like an exit and goes around and a `break` past the loop's `else`, and
 a conditional expression, `and`/`or` and a comprehension count as what they
@@ -45,7 +45,7 @@ the rules each refuted row below says it survived since.
 | `paths/finally-after-return` | 2 | 2 | survived since a `finally` follows every path; refuted at 1 before, missing the paths that returned |
 | `paths/while-true` | 2, as without the dead branch | 2 | survived since a statement the checker finds never completing exits; refuted at 3 before, counting the code after `while True` |
 | `paths/exits-not-spelled-return` | 6 each | 6 each | survived since an `assert` is a guard (refuted at 4 before) and a call the checker finds never returning an exit (refuted at 8 before) |
-| `paths/caught-raise` | 2 each | `try` 3, `suppress` 1 | refuted: a caught `raise` is counted as an exit |
+| `paths/caught-raise` | 2 each | 2 each | survived since a caught `raise` is the way into its handler, a swallowing manager an empty one; refuted at `try` 3, `suppress` 1 before |
 | `paths/short-circuit` | 2 each | 2 each | survived since `and`/`or` count as the conditionals they abbreviate; refuted at `or` 1 before |
 | `paths/match-corners` | 3, 2, 2, 3 | the same | survived since a case is reached by the paths on which its guard holds; refuted at 3, 2, 2, 2 before |
 | `paths/match-irrefutable-forms` | 2 each | 2 each | survived since the parser's `isIrrefutable`; refuted at 3 each before, only a bare capture irrefutable |
@@ -60,7 +60,7 @@ nothing.
 | case | predicts | gives | |
 | --- | --- | --- | --- |
 | `components/walrus-in-comprehension` | one component, 2 | 3 | refuted: a walrus target in a comprehension is no local |
-| `components/caught-raise-governs` | 7, as `without` | 10 | refuted: a caught `raise` governs what follows |
+| `components/caught-raise-governs` | 7, as `without` | 7 | survived since a caught `raise` governs nothing; refuted at 10 before |
 | `components/global-state` | 4 | 5 | survived, a global joins nothing; but the `global` statement scores a path of its own |
 | `components/self-and-outputs` | 2 + 2, 2 components, 1 | the same | survived |
 

@@ -13,8 +13,8 @@
  *   it.
  * - `self`: they mention the same attribute of `self`, read or written. `self.a` and `self.b` share nothing; a bare
  *   `self` is a local like any other.
- * - Governance: an earlier statement may leave the function (a `return`, `raise` or `assert` outside a nested
- *   function, or a statement the checker finds never completing: `Reach`), so whether the later one runs is the
+ * - Governance: an earlier statement may leave the function (a `return`, `assert` or uncaught `raise` outside a
+ *   nested function, or a statement the checker finds never completing: `Reach`), so whether the later one runs is the
  *   earlier one's condition.
  * - Output: they yield to the same output, the same element of a split yield. A return or raise needs no such rule:
  *   of two exits, the earlier governs the later.
@@ -62,36 +62,62 @@ export interface Reach {
     /** Whether the checker finds `stmt` reached, and nothing that follows it reached from it, where syntax alone would
      * have it complete: a call that never returns, a loop never left. */
     ends(stmt: ParseNode): boolean;
+    /** Whether the checker finds the manager of `with_` swallowing `raise`, which it holds. */
+    swallows(raise: ParseNode, with_: ParseNode): boolean;
 }
 
 /** Syntax alone: only a `return`, `raise`, `continue` or `break` leaves a statement but by its end. */
-export const SYNTAX: Reach = { ends: () => false };
+export const SYNTAX: Reach = { ends: () => false, swallows: () => false };
 
 /**
  * The checker's code flow in `checked`: a statement ends where the statement that would run after it (`successor`)
  * is unreachable from it, by `TypeEvaluator.isNodeReachable(node, sourceNode)`, which follows the binder's flow
  * graph and asks of each call whether it returns. The source is the flow node the binder sets before each statement
  * of a suite (`AnalyzerNodeInfo.getFlowNode`); a simple statement after the first of its line has none, and is
- * judged by syntax.
+ * judged by syntax. A manager swallows a `raise` where what follows its `with` is reachable from the `raise`, which
+ * never completes; this errs where a handler around the `with` leads back to it, in a loop.
  */
 export function checkedReach(checked: CheckedPackage): Reach {
     const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
     const { evaluator } = checked;
+    /** The statement whose flow node stands before `stmt`: itself, or its line where it starts one (`a; b`). */
+    const sourceOf = (stmt: ParseNode): ParseNode | undefined => {
+        const holder = stmt.parent;
+        if (holder?.nodeType !== ParseNodeType.Suite && holder?.nodeType !== ParseNodeType.StatementList)
+            return undefined;
+        if (AnalyzerNodeInfo.getFlowNode(stmt, nodeInfo)) return stmt;
+        return holder.nodeType === ParseNodeType.StatementList && holder.d.statements[0] === stmt ? holder : undefined;
+    };
     return {
         ends(stmt: ParseNode): boolean {
-            const holder = stmt.parent;
-            if (holder?.nodeType !== ParseNodeType.Suite && holder?.nodeType !== ParseNodeType.StatementList) {
-                return false;
-            }
-            const source = AnalyzerNodeInfo.getFlowNode(stmt, nodeInfo)
-                ? stmt
-                : holder.nodeType === ParseNodeType.StatementList && holder.d.statements[0] === stmt
-                  ? holder
-                  : undefined;
-            const next = successor(stmt);
+            const [source, next] = [sourceOf(stmt), successor(stmt)];
             return !!source && !!next && evaluator.isNodeReachable(source) && !evaluator.isNodeReachable(next, source);
         },
+        swallows(raise: ParseNode, with_: ParseNode): boolean {
+            const [source, next] = [sourceOf(raise), successor(with_)];
+            return !!source && !!next && evaluator.isNodeReachable(next, source);
+        },
     };
+}
+
+/** What catches `raise` at once, if anything: the nearest `try` holding it in its body with a handler (the checker,
+ * too, has any handler catch any raise), or `with` whose manager `reach` finds swallowing it. */
+export function catcher(raise: ParseNode, reach: Reach): ParseNode | undefined {
+    for (let node = raise, holder = node.parent; holder; node = holder, holder = holder.parent) {
+        switch (holder.nodeType) {
+            case ParseNodeType.Try:
+                if (node === holder.d.trySuite && holder.d.exceptClauses.length) return holder;
+                break;
+            case ParseNodeType.With:
+                if (reach.swallows(raise, holder)) return holder;
+                break;
+            case ParseNodeType.Function:
+            case ParseNodeType.Lambda:
+            case ParseNodeType.Class:
+                return undefined;
+        }
+    }
+    return undefined;
 }
 
 /** The statement that runs next once `stmt` completes, by syntax: the next of its suite, else what runs after the
@@ -402,9 +428,10 @@ function mayLeave(stmt: ParseNode, reach: Reach): boolean {
     for (const node of scopeNodes([stmt])) {
         switch (node.nodeType) {
             case ParseNodeType.Return:
-            case ParseNodeType.Raise:
             case ParseNodeType.Assert:
                 return true;
+            case ParseNodeType.Raise:
+                if (!catcher(node, reach)) return true;
         }
         if (reach.ends(node)) return true;
     }
