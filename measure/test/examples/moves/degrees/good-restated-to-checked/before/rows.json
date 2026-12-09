@@ -1,6 +1,6 @@
 [
-{"qualname": "signal.stop", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.Light.green", "signal.Light.red"]},
-{"qualname": "signal.go", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["signal.Light", "signal.Light.green", "signal.Light.red", "signal.Light.yellow"]},
-{"qualname": "signal.caution", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.Light.red", "signal.Light.yellow"]},
+{"qualname": "signal.stop", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.Light.green", "signal.Light.red"]},
+{"qualname": "signal.go", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["signal.Light", "signal.Light.green", "signal.Light.red", "signal.Light.yellow"]},
+{"qualname": "signal.caution", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.Light.red", "signal.Light.yellow"]},
 {"qualname": "signal.describe", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.caution", "signal.go"]}
 ]

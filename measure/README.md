@@ -64,7 +64,11 @@ over the cases it tells apart, of what each case may give. The cases are the
 that both continue multiply (`if a … if b …` is four cases), a branch that
 exits adds the paths that reach it (a guard first in a part is one more
 case), arms add, a loop is its body's cases (whether it runs at all tells
-nothing apart), and a comprehension counts as the loop it abbreviates. So:
+nothing apart), and a comprehension counts as the loop it abbreviates. A
+conditional expression and `and`/`or` count as the branches they abbreviate,
+and a test reaches each arm by the paths on which it holds or fails: `a or b`
+is two cases, as `a if a else b`, and `if a or b: … else: …` three, as
+`if a: … elif b: … else: …` (2026-12-08). So:
 
 - A split along a cut that little crosses lowers the score: a product of
   cases becomes a sum, plus the composing part's path and a name for each

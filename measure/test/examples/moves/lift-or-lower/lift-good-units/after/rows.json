@@ -3,6 +3,6 @@
 {"qualname": "geometry.perimeter", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
 {"qualname": "geometry.diagonal", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
 {"qualname": "sheet.to_mm", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1}, "names": ["sheet.Unit"]},
-{"qualname": "sheet.parse", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2}, "names": ["sheet.Sheet", "sheet.to_mm"]},
+{"qualname": "sheet.parse", "score": 5, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2}, "names": ["sheet.Sheet", "sheet.to_mm"]},
 {"qualname": "sheet.describe", "score": 7, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 6}, "names": ["geometry.area", "geometry.diagonal", "geometry.perimeter", "sheet.Sheet.height", "sheet.Sheet.width", "sheet.parse"]}
 ]

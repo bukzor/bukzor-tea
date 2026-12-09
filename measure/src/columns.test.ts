@@ -96,6 +96,19 @@ describe('paths', () => {
         assert.equal(pathsOf(' return g(1 if a else 2) if b else 3'), 3);
     });
 
+    it('counts and/or as the conditional expressions they abbreviate', () => {
+        assert.equal(pathsOf(' return a or b'), pathsOf(' return a if a else b'));
+        assert.equal(pathsOf(' return a or b or c'), 3);
+        assert.equal(pathsOf(' return (a and b) or c'), 3);
+    });
+
+    it('takes a test by the paths on which it holds and those on which it fails', () => {
+        assert.equal(pathsOf(' if a or b: g()'), 2 + 1);
+        assert.equal(pathsOf(' if not (a and b): g()\n else: h()'), 2 + 1);
+        assert.equal(pathsOf(' return 1 if a or b else 2'), 2 + 1);
+        assert.equal(pathsOf(' return [x for x in a if x or b]'), 2 + 1);
+    });
+
     it('counts an expression standing as a statement as that expression', () => {
         assert.equal(pathsOf(' g(a) if b else h(a)'), 2);
         assert.equal(pathsOf(' (g(x) for x in a if x)'), 2);

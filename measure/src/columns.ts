@@ -7,6 +7,7 @@
  */
 
 import { type ParseNode, ParseNodeType } from '#pyright/parser/parseNodes';
+import { OperatorType } from '#pyright/parser/tokenizerTypes';
 
 import {
     type Component,
@@ -38,8 +39,9 @@ export interface Row {
  * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues), and a `finally` follows every
  * path of its `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit,
  * the one then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a
- * reader resolves); an `IfExp` adds its arms, as an `if`; a comprehension counts as the loops it abbreviates, so a rewrite of
- * one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
+ * reader resolves); an `IfExp` adds its arms, as an `if`, and `and`/`or` the `IfExp`s they abbreviate; a test reaches
+ * each arm by the paths on which it holds or fails (`truth`); a comprehension counts as the loops it abbreviates, so a
+ * rewrite of one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
  */
 export function paths(component: Component): number {
     const flow = block(component.map(unitFlow));
@@ -191,6 +193,11 @@ function only(where: keyof Flow): Flow {
     return { going: NONE, exiting: NONE, continuing: NONE, breaking: NONE, [where]: [1, 0] };
 }
 
+/** `count` paths, each going on. */
+function ways(count: number): Flow {
+    return { ...THROUGH, going: [count, 0] };
+}
+
 /** A flow going on as `going`, and away as `away` says of each way. */
 function flow(going: Paths, away: (where: (typeof AWAY)[number]) => Paths): Flow {
     return { going, exiting: away('exiting'), continuing: away('continuing'), breaking: away('breaking') };
@@ -241,7 +248,7 @@ function header(stmt: ParseNode): ParseNode[] {
             c.nodeType !== ParseNodeType.Suite &&
             c.nodeType !== ParseNodeType.Case &&
             c.nodeType !== ParseNodeType.Except &&
-            !(stmt.nodeType === ParseNodeType.If && c === stmt.d.elseSuite),
+            !(stmt.nodeType === ParseNodeType.If && (c === stmt.d.elseSuite || c === stmt.d.testExpr)),
     );
 }
 
@@ -253,14 +260,22 @@ function statementFlow(stmt: ParseNode, header: ParseNode[]): Flow {
     return then({ ...THROUGH, going: [factor, factor * writes] }, arms(stmt));
 }
 
-/** The paths through an expression: an `IfExp` adds its arms, and a comprehension counts as the loops it
- * abbreviates. A lambda is one path. */
+/** The paths through an expression: an `IfExp` adds its arms, as do the `IfExp`s an `and` or `or` abbreviates
+ * (`a or b` is `a if a else b`), and a comprehension counts as the loops it abbreviates. A lambda is one path. */
 function expression(node: ParseNode): number {
     switch (node.nodeType) {
         case ParseNodeType.Lambda:
             return 1;
-        case ParseNodeType.Ternary:
-            return expression(node.d.testExpr) * (expression(node.d.ifExpr) + expression(node.d.elseExpr));
+        case ParseNodeType.Ternary: {
+            const [holds, fails] = truth(node.d.testExpr);
+            return holds * expression(node.d.ifExpr) + fails * expression(node.d.elseExpr);
+        }
+        case ParseNodeType.BinaryOperation: {
+            const [holds, fails] = truth(node.d.leftExpr);
+            if (node.d.operator === OperatorType.Or) return holds + fails * expression(node.d.rightExpr);
+            if (node.d.operator === OperatorType.And) return fails + holds * expression(node.d.rightExpr);
+            return product(children(node).map(expression));
+        }
         case ParseNodeType.Comprehension:
             return comprehension(node.d.expr, node.d.forIfNodes);
         default:
@@ -268,12 +283,35 @@ function expression(node: ParseNode): number {
     }
 }
 
+/** An expression as a test: the paths on which it holds, and those on which it fails. `and`, `or` and `not` combine
+ * their operands' as they short-circuit; any other expression holds or fails on each of its paths. */
+function truth(node: ParseNode): readonly [number, number] {
+    if (node.nodeType === ParseNodeType.UnaryOperation && node.d.operator === OperatorType.Not) {
+        const [holds, fails] = truth(node.d.expr);
+        return [fails, holds];
+    }
+    if (node.nodeType === ParseNodeType.BinaryOperation) {
+        const [left, right] = [truth(node.d.leftExpr), truth(node.d.rightExpr)];
+        if (node.d.operator === OperatorType.Or) return [left[0] + left[1] * right[0], left[1] * right[1]];
+        if (node.d.operator === OperatorType.And) return [left[0] * right[0], left[1] + left[0] * right[1]];
+    }
+    if (node.nodeType === ParseNodeType.Ternary) {
+        const [test, then, otherwise] = [truth(node.d.testExpr), truth(node.d.ifExpr), truth(node.d.elseExpr)];
+        return [test[0] * then[0] + test[1] * otherwise[0], test[0] * then[1] + test[1] * otherwise[1]];
+    }
+    const count = expression(node);
+    return [count, count];
+}
+
 /** As its nested loops: per generator, its body's cases; per filter, its body or the element skipped. */
 function comprehension(element: ParseNode, forIfs: readonly ParseNode[]): number {
     let count = expression(element);
     for (const clause of [...forIfs].reverse()) {
-        if (clause.nodeType === ParseNodeType.ComprehensionIf) count = expression(clause.d.testExpr) * (count + 1);
-        else if (clause.nodeType === ParseNodeType.ComprehensionFor) count = expression(clause.d.iterableExpr) * count;
+        if (clause.nodeType === ParseNodeType.ComprehensionIf) {
+            const [holds, fails] = truth(clause.d.testExpr);
+            count = holds * count + fails;
+        } else if (clause.nodeType === ParseNodeType.ComprehensionFor)
+            count = expression(clause.d.iterableExpr) * count;
     }
     return count;
 }
@@ -295,7 +333,11 @@ function arms(stmt: ParseNode): Flow {
             const orElse = stmt.d.elseSuite;
             const otherwise =
                 orElse === undefined ? [] : orElse.nodeType === ParseNodeType.If ? [orElse] : statements(orElse);
-            return either(suiteFlow(statements(stmt.d.ifSuite)), suiteFlow(otherwise));
+            const [holds, fails] = truth(stmt.d.testExpr);
+            return either(
+                then(ways(holds), suiteFlow(statements(stmt.d.ifSuite))),
+                then(ways(fails), suiteFlow(otherwise)),
+            );
         }
         case ParseNodeType.Match: {
             const cases = stmt.d.cases.map((c) => suiteFlow(statements(c.d.suite)));
