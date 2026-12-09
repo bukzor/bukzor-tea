@@ -52,9 +52,16 @@ Where the model stands now, and what each move would need: `../README.md`,
       [003](moves.kb/2026-12-08-003-paths.md), done (e150f6f..065422d,
       accepted: coordinator, with its `Part.reach` outside the file list):
       all nine fixed; `calibrate` 5 of 5 (022 by one point); moves 20 of 23.
+- [ ] **Names and writes**, the design ledger's `(todo)`s
+      (`../claims.md`): SIGNATURE_BY_USE, WRITES_PER_ATTRIBUTE, LOOKUPS:
+      [006](moves.kb/2026-12-09-006-names-and-writes.md). The second judge,
+      [005](moves.kb/2026-12-09-005-judge-again.md), runs beside it on
+      `fable`, launched by the coordinator.
+- [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
+      lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
-- [ ] **M3, widths** (rung 2): a type parameter free, a `Literal` its cases,
+- [ ] **M3**, folded into "Widths" above: a type parameter free, a `Literal` its cases,
       a union a sum, a product of fields.
 - [ ] **M4, a reader per layer**, for lift and lower: one layer's parts and
       the interfaces it imports, the layers as `layering/policy.md` declares
