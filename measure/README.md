@@ -188,12 +188,26 @@ cancels; where one narrows it (to a `Literal`, an enum, an `int`), the
 gain grows with L, so a freeform string costs much. An annotation that
 bounds the size (`Annotated[str, MaxLen(n)]`) replaces L.
 
-Open: what a part pays. Charging each caller the full entropy of every
-interface it names makes a composer pay its parts' signatures and breaks
-the split property. A caller resolves what it chooses: the bits of
-arguments it supplies of its own (a constant, a flag, a literal), not those
-it passes through from its own inputs, which are counted where they enter.
-To be tested against the properties before it is trusted.
+> [!@bukzor] 2026-12-09, on charging each caller the full entropy of every
+> interface it names: "You need to account for the fact that the space of
+> 'possible calls' is limited. If a caller simply passes its inputs to a
+> sub-interface, the relative entropy is zero."
+
+A call costs its caller the relative entropy of the arguments it passes
+against the callee's interface: D(P_args ‖ U) = H(U) − H(P_args), where U is
+the interface's maximum-entropy distribution. Arguments passed through from
+the caller's own inputs, of the same type, cost 0. A constant costs the
+parameter's full width; a default is the constant it stands for. Conditional
+entropy, H(args | the caller's inputs), was declined: for deterministic code
+it is always 0.
+
+From the checker: H(U) from the declared parameter types, H(P_args) from the
+inferred type of each argument expression (`True` is `Literal[True]`, 0
+bits). So a string literal passed to a `str` parameter costs a freeform
+string's width at every call, and the same call to a `Literal` or enum
+parameter log₂ k. The name itself keeps its 1, for the interface chosen.
+Still unseen: a computed argument of the declared type (`x.strip()` is a
+`str`, 0 bits). To be tested against the properties before it is trusted.
 
 ## Labelled pairs
 
