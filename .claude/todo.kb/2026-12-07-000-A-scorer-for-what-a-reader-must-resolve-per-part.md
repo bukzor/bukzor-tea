@@ -28,6 +28,12 @@ status: open
 >       `measure/.claude/moves.md` holds the scorer's work toward it, in
 >       order; the design ledger `measure/claims.md` its claims and open
 >       questions.
+> - [ ] A cut found from the scorer's evidence, and the scorer's heaviest
+>       part lighter after the cut than before: two criteria moved here from
+>       the layering sprint at its close ([!@bukzor] 2026-12-09: "those look
+>       to me like concerns that 'should have' gone to the scorer";
+>       `.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`, c6cd70f).
+>       The cut it tests against is `python/layering.py`'s table.
 > - [ ] Removability: the owner's reason for more parts ("especially since
 >       it makes extraneous/optional parts easier to remove/optionalize")
 >       has no term. A split between concerns that share no data never
