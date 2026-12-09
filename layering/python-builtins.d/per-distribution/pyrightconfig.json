@@ -3,8 +3,8 @@
   "reportUnusedCallResult": "none",
   "include": ["packages"],
   "executionEnvironments": [
-    { "root": "packages/layer-stdlib-time/src" },
-    { "root": "packages/layer-stdlib-world-time/src" },
+    { "root": "packages/layer-bindings-time/src" },
+    { "root": "packages/layer-world-time/src" },
     { "root": "packages/layer-app/src" }
   ]
 }

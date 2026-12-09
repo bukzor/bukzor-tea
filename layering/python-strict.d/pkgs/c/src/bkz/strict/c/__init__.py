@@ -14,7 +14,7 @@ def direct_stdlib() -> float:
 
 
 def skip() -> object:
-    from bkz.strict.stdlib.time import Now  # VIOLATION: `a` declares it; `c` does not
+    from bkz.bindings.time import Now  # VIOLATION: `a` declares it; `c` does not
 
     return Now()
 

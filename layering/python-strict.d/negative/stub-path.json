@@ -1,1 +1,1 @@
-{"typeCheckingMode":"strict","include":["layer","wrapper"],"stubPath":"stubs","executionEnvironments":[{"root":"layer"},{"root":"wrapper"}]}
+{"typeCheckingMode":"strict","include":["layer","binding"],"stubPath":"stubs","executionEnvironments":[{"root":"layer"},{"root":"binding"}]}

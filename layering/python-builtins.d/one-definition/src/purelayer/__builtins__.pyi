@@ -1,1 +1,1 @@
-from stdlib.prelude.withheld import *
+from bkz.strict.prelude.withheld import *

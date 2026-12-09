@@ -1,6 +1,6 @@
-"""A wrapper: strict, but for the one standard-library module it strictifies."""
+"""A binding: strict, but for the one standard-library module it binds."""
 
-import os  # VIOLATION: not this wrapper's module
+import os  # VIOLATION: not this binding's module
 import time as _time
 from dataclasses import dataclass
 

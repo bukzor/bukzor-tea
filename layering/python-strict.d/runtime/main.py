@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 PKGS = HERE.parent / "pkgs"
-sys.path[:0] = [str(PKGS / name / "src") for name in ("stdlib-time", "a", "c")] + [str(HERE)]
+sys.path[:0] = [str(PKGS / name / "src") for name in ("bindings-time", "a", "c")] + [str(HERE)]
 
 if "--strict" in sys.argv:
     import bkzstrict_runtime  # noqa: F401  (a .pth in the runtime distribution would do this)

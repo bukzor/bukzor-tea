@@ -16,10 +16,10 @@ typecheck() { (cd "$here" && basedpyright -p "$1" 2>&1 | grep -v '^+' | sed "s#$
 section "run time, without the runtime package: every violation runs"
 python3 "$here/runtime/main.py"
 
-section "run time, with it: each violation fails, for bkz.strict.* modules only"
+section "run time, with it: each violation fails, for bkz.strict.* and bkz.bindings.* modules only"
 python3 "$here/runtime/main.py" --strict
 
-section "typing, one run: declared layers only, and one standard-library module per wrapper"
+section "typing, one run: declared layers only, and one standard-library module per binding"
 python3 "$here/configure.py" "$scratch"
 grep -E '^(time|os|json):' "$scratch/typeshed/stdlib/VERSIONS"
 typecheck "$scratch/pyrightconfig.json"
@@ -31,5 +31,5 @@ bare="$(uv python find --system 3.13)"
 section "negative: an empty time.pyi in the layer's own root shadows nothing"
 typecheck "$here/negative/local-stub.json"
 
-section "negative: on stubPath it shadows for every file, the wrapper too"
+section "negative: on stubPath it shadows for every file, the binding too"
 typecheck "$here/negative/stub-path.json"
