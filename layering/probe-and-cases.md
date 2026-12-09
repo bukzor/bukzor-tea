@@ -29,7 +29,7 @@ Wave 1, in parallel; no unit consumes another's result:
 
 - [x] <https:probe-and-cases.kb/2026-12-08-001-the-policy-applied-to-python-tea.md>
 - [x] <https:probe-and-cases.kb/2026-12-08-002-school-and-home-gains-a-foreign-system.md>
-- [ ] <https:probe-and-cases.kb/2026-12-08-003-kids-finance-in-python-with-its-change-event.md>
+- [x] <https:probe-and-cases.kb/2026-12-08-003-kids-finance-in-python-with-its-change-event.md>
 
 Wave 2, the coordinator's own: the policy and the benefits amended from the
 findings; `python-rationalize` pointed at what the probe would change in
