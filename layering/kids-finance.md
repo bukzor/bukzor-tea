@@ -1,25 +1,28 @@
-# Kids' finance, lowered into Python, with its change event run
+# Kids' finance, lowered into Python, with two change events run
 
 > [!DRAFT] agent-authored 2026-12-08 by the session `python-layering` and its
-> sub-agent for unit 003: the second case of [the case studies][cases]
-> against [the policy][policy], lowered into Python (LOWERED,
+> sub-agents for units 003 and 004: the second case of [the case
+> studies][cases] against [the policy][policy], lowered into Python (LOWERED,
 > FOREIGN_IN_CASES). Unruled.
 
 Everything measured here is rerun by [`kids-finance.d/check.sh`][check], on
 Python 3.13.14 and basedpyright 1.40.2.
 
-## What the change event showed
+**Wrapping never paid.** Two change events to money's Amount were each run
+twice from the same start: once with iou and store passing money's Amount on,
+once with each giving opaque types of its own. The first changed Amount's
+representation, the second its operations. In both, the two variants broke
+in the same files and were mended by the same lines; the wrapping had cost
+45 lines and five classes before either came, and saved none.
+
+## The first event: a move to Japan
 
 The family moved to Japan: other coins, other bills, and an Amount counted in
-yen, which have no minor unit. The move was run twice from the same start:
-once with iou and store passing money's Amount on, once with each giving
-opaque types of its own.
+yen, which have no minor unit.
 
 **Wrapping contained nothing.** Both variants broke in the same seven files,
 with the same 70 checker errors, and were mended by the same 87 changed
-lines. The source of iou, store, child and parent was untouched in both. The
-wrapping had cost 45 lines and five classes before the move came, and saved
-none.
+lines. The source of iou, store, child and parent was untouched in both.
 
 **What contained the move was how the layers above hold an Amount, not
 whose type it was.** They use only its operations: add, subtract, compare,
@@ -41,6 +44,47 @@ deposits a note at the bank. So every opaque type needed an exit,
 passing on plus conversions. The benefit CONTAINED ("it stops at any layer
 that gives an opaque type of its own") never applies in this case: no
 layer above iou or store holds their types without declaring money too.
+
+## The second event: two currencies at once
+
+The family still lives on dollars, and Grandma in Japan sends Sam a
+1000-yen bill for his birthday. Dad holds it for him, beside the $20 he
+holds already. So an Amount gains a currency, and dollars and yen don't add
+up: adding or comparing across currencies fails (`CurrencyMismatch`). money
+gains what that needs: a `Currency`, a zero per currency in place of one
+`ZERO`, and a `Purse` that holds several currencies, each counted apart.
+
+**Wrapping contained nothing, again.** Both variants broke in the same seven
+files, and were mended by the same 144 changed lines, 106 of them in money.
+Outside money the repair was one line in the bank (the deposit's currency is
+the Amount's), one in iou (its zero is the payment's currency's), two in the
+child (its worth is a Purse), the root's new scenario, and the tests'
+amounts, which now name their currency. The store, the parent, the binding
+and its interpreter were untouched in both.
+
+**The wrappers forwarded the change.** Each wrapper's operations call
+Amount's, so a wrapper refuses yen exactly where a passed-on Amount does: iou
+refuses a dollar note repaid in yen, and the store yen paid for a dollar
+item, in both variants alike. And `in_money()` handed the child Grandma's yen
+as money's Amount, so the child's worth broke in both alike. An opaque type
+that forwards the lower type's operations contains a change to them no better
+than passing the type on.
+
+**The one change that mattered, the checker didn't see.** Its 18 errors (19
+with wrapping: the same line reported once more) are all names: an Amount
+made without a currency, `ZERO`, `CURRENCY`, `cents`. The child's worth,
+which adds its jars and its claims, type-checks unchanged and fails only at
+run time, once it holds a claim in yen; no test that existed held two
+currencies, so none caught it. The root's new scenario did. This is what an
+operations change is: code above that relied on an operation being total
+(any two Amounts add) is still well typed, and wrong.
+
+**What would have contained it is interpreting, not wrapping.** A layer that
+decided what yen mean on its side (an IOU that converts at the day's rate, a
+child who keeps yen in a jar of their own) would have held the change at
+that layer. That is INTERPRET's case: a layer hides a lower type where it
+relies on an invariant the type doesn't carry. Neither iou nor store relies
+on one here.
 
 ## The model, as lowered
 
@@ -68,35 +112,51 @@ every strict layer that is its own list again. The root, `family`, is outside `b
 child and the parent, mints the guardian's capability and hands it to the
 parent, and performs the bank's requests.
 
-The trees, side by side so the diffs rerun: `pass/before`, `wrap/before`,
-`pass/japan`, `wrap/japan`. [`layers.py`][layers] reads the declarations to
-type-check a tree, run its tests, and count a diff per layer.
+The trees, side by side so the diffs rerun: `pass/before` and `wrap/before`,
+and from each, one tree per event: `japan`, `two-currencies`.
+[`layers.py`][layers] reads the declarations to type-check a tree, run its
+tests, and count a diff per layer. [`across-currencies.py`][across] shows
+what each layer does at run time with yen where it expects dollars.
 
 ## Measured costs
 
 | Measure | Passing on | Wrapping |
 | --- | --- | --- |
 | Cost before any change | none | +72 −27 lines, in iou, store, child, parent and their tests. Five classes (`iou.Sum`; store's private base, `Price`, `Payment`, `Change`), two constructors (`iou.write`, `store.item`), four conversions back (`in_money()`: three in child, one in parent) |
-| Checker errors once money alone has moved | 70, in 7 files: bank, family, and the tests of bank, child, iou, parent, store | the same 70, in the same files |
-| Lines the move changed | −43 +44 | −43 +44, the same lines |
-| Source the move changed | money, bank, family | money, bank, family |
-| Source the move left alone | iou, store, child, parent, the binding, its interpreter, toybank | the same |
+| Japan: checker errors once money alone has changed | 70, in 7 files: bank, family, and the tests of bank, child, iou, parent, store | the same 70, in the same files |
+| Japan: lines the repair changed | −43 +44 | −43 +44, the same lines |
+| Japan: source the repair changed | money, bank, family | money, bank, family |
+| Japan: source left alone | iou, store, child, parent, the binding, its interpreter, toybank | the same |
+| Two currencies: checker errors once money alone has changed | 18, in 7 files: bank, iou, family, and the tests of child, family, iou, store. None in the child's source, which breaks | 19, in the same files: iou's one line reported once more |
+| Two currencies: lines the repair changed | −29 +115; money −14 +92 | −29 +115, the same lines |
+| Two currencies: source the repair changed | money, bank, iou, child, family | money, bank, iou, child, family |
+| Two currencies: source left alone | store, parent, the binding, its interpreter, toybank | the same |
+| Two currencies: yen where dollars are expected, at run time | iou, the store and the child refuse it; the child's worth, unrepaired, refuses it too | the same, through the wrappers |
 | What a layer costs (pass/before) | 10 distributions. 121 non-blank lines of `pyproject.toml`, 8 of each 12 the same everywhere, and 12 more in the workspace root, one per layer; each module 5 directories deep. Against 199 lines of source and 68 of tests | the same |
 
-The checker reported every file whose names the move broke. The one change
-it could not see, a value (the root's test expects ¥1110 where it expected
-$20.35), its test caught.
+In the move to Japan the checker reported every file whose names the move
+broke, and the one change it could not see, a value (the root's test expects
+¥1110 where it expected $20.35), its test caught. With two currencies the
+checker reported every name, and missed the one change in meaning, the
+child's worth.
 
 ## Each claim it bears on
 
-- **PASS_OR_WRAP, HIDING: against wrapping, for this event.** Wrapping cost 45
-  lines and saved none. What would make it pay is a change to Amount's
-  operations (two currencies held at once, where adding across them must
-  fail); even then the exits hand the layers above an Amount. Unmeasured.
+- **PASS_OR_WRAP, HIDING: against wrapping, for both events.** Wrapping cost
+  45 lines and saved none, for a change to Amount's representation and for a
+  change to its operations. The wrappers forward Amount's operations, and
+  their exits hand the layers above an Amount, so either change goes through
+  them unchanged.
+- **EXIT: holds.** Every layer that held a wrapper took its exit, and
+  `in_money()` carried the yen through to the child.
 - **INTERPRET: for.** The one hiding that buys something, the child's Claim
   and Debt from an IOU, guards an invariant (which way the note runs), costs
-  one function, and the move left it alone. An Amount needs no interpreting,
-  and passed on, it cost nothing.
+  one function, and neither event touched it. An Amount needs no
+  interpreting, and passed on, it cost nothing. A change to Amount's
+  operations is contained only by a layer that interprets it.
+- **BETWEEN_VALUES: for.** "Same currency" is an invariant between two
+  values, so it is checked at run time, and the checker can't see code that
+  breaks it.
 - **CONTAINED: holds, and is vacuous here.** It stops a change at a wrapping
   layer only for a layer that holds the wrapper's types without declaring the
   wrapped layer. With SKIP, a layer that wants the lower type declares it,
@@ -104,8 +164,10 @@ $20.35), its test caught.
 - **GRADES: for, and it carried the result.** A layer above that uses only an
   opaque type's operations is untouched by a change to its representation.
   Amount's field is public in Python; nothing above money read it but bank.
-- **ALIAS: for.** The store's aliases cost nothing in the move: an alias of
-  Amount moves with Amount.
+  A change to the operations themselves reaches every layer that uses them,
+  and the checker finds it only where a name changed.
+- **ALIAS: for.** The store's aliases cost nothing in either event: an alias
+  of Amount moves with Amount.
 - **TESTED_BELOW, ALONE: for.** Each layer's tests ran with only the layers
   it reaches on the path, and with no effect: the parent's tests assert the
   requests it emits, and nothing answers them (TEST_ROOT). `uv sync --package
@@ -114,7 +176,8 @@ $20.35), its test caught.
 - **TEST_DEPS, TEST_EDGE: friction with nothing bought.** Every test group
   repeats its layer's dependencies. No test here needed an edge its layer
   lacked, or lacked one its layer had. "A test layer sees what its layer
-  sees, plus its group" would have lost nothing in this case.
+  sees, plus its group" would have lost nothing in this case. The policy
+  says so (TEST_INHERITS); the trees don't follow it yet.
 - **LAYER_COST, CHEAP: a distribution per layer is affordable, and far from
   free.** Ten distributions were written and type-checked inside the hour, so
   there was no fallback. A layer costs about 13 lines of declaration before
@@ -170,13 +233,13 @@ not wired), and unused edges (EDGE_USED; there is no conformance helper).
 
 ## What the policy didn't answer
 
-- **Whether an opaque type may offer a way back to the lower type.** Here it
-  had to. Such an exit passes the lower type on again (PASS_ON), so
-  "an opaque type of its own" contains only what never takes the exit.
+- **Whether an opaque type forwards the lower type's operations.** Here
+  every wrapper did, so it contained no change to them. One that didn't
+  would be interpreting the type (INTERPRET), not wrapping it.
+- **Which layer owns a sum across currencies.** Here money, as `Purse`: it
+  is money's concept, and the child only uses it.
 - **Which layers count as "between" for wrapping.** Here, those that pass on
   the type the change reaches.
-- **Whether a test layer inherits its tested layer's edges.** Here, no, at
-  the cost above.
 - **How a root is tested.** Its test performs effects, on an in-memory
   foreign bank, so it is no strict test layer (TEST_ROOT).
 - **Whether a binding and an interpreter want tests of their own.** Here, none
@@ -190,3 +253,4 @@ not wired), and unused edges (EDGE_USED; there is no conformance helper).
 [policy]: policy.md
 [check]: kids-finance.d/check.sh
 [layers]: kids-finance.d/layers.py
+[across]: kids-finance.d/across-currencies.py
