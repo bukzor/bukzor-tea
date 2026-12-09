@@ -127,6 +127,11 @@ list says what is owed; the detail is at each site it points to.
 We haven't (yet) decided where to place these in the task queue.
 Please read and consider slotting them.
 
+- [ ] The TypeScript's layering is checked by nothing: with its record
+      importing its host, `check` is clean and all 70 tests pass
+      (`d30305a`). The Python's is declared and held by `layering.py`. A
+      check there waits for the layering policy to settle
+      (`/layering/policy.md`), and is `typescript-port`'s to build.
 - [ ] What stands between the built slice and a generalized MVC: the open
       claims the ledger's GAPS_LATER lists.
 - [ ] The Python `bkz.strict.stdlib`: a strict standard library, with a
