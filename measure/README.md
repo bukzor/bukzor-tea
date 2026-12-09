@@ -206,6 +206,12 @@ inferred type of each argument expression (`True` is `Literal[True]`, 0
 bits). So a string literal passed to a `str` parameter costs a freeform
 string's width at every call, and the same call to a `Literal` or enum
 parameter log₂ k. The name itself keeps its 1, for the interface chosen.
+Proposed, against charging a message or a label the width of a freeform
+string: U is what the callee tells apart of a parameter, not its declared
+type. A parameter it only passes on, prints or stores, as it would a type
+parameter, is 0 bits; one it branches on, the log₂ of the cases it splits
+it into; a library callee, whose body is unseen, its finite parameters
+(`bool`, `Literal`, enum) only.
 Still unseen: a computed argument of the declared type (`x.strip()` is a
 `str`, 0 bits). To be tested against the properties before it is trusted.
 
