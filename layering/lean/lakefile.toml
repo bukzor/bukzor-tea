@@ -1,0 +1,6 @@
+name = "policy"
+defaultTargets = ["Policy"]
+
+[[lean_lib]]
+name = "Policy"
+leanOptions = { warningAsError = true, autoImplicit = false }
