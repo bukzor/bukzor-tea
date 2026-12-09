@@ -34,7 +34,9 @@ Where the model stands now, and what each move would need: `../README.md`,
 
 ## Milestones
 
-- [ ] **M1, the examples.** Written as cases under
+- [x] **M1, the examples.** Done 2026-12-09: 26 pairs, every label kept by a
+      blind judge on `fable` (005: 8 of 8, a83f787..084c6cd, accepted:
+      coordinator, the packet checked to match the cases). Written as cases under
       `test/examples/moves/`, each pair's agreement a test, the disagreements
       todos: [001](moves.kb/2026-12-08-001-examples.md), done (534545d,
       accepted: coordinator): 23 pairs, 17 agree; the six misses are a rule

@@ -63,7 +63,7 @@ open and proves is a second ledger, `formalization.md`.
     * TIES+ <- MOVES_EXAMPLES!: beside them, pairs a reader calls equal (a renaming, a reordering, an equivalent idiom), which the scorer must score equal, so that it is not fitted to one-sided labels (the first judge's finding)
     * BLIND_JUDGE+ <- MOVES_EXAMPLES!: a judge on `fable` labels each pair blind before reading its label ("ask boss for a fable subagent to judge", 2026-12-08); a label is kept only where its argument survives the blind verdict
     * JUDGED_ONCE: 22 of 23 blind verdicts matched the labels; 21 kept, one fixed, one relabelled, where the scorer was right -- certified(`measure/.claude/moves.kb/2026-12-08-002-judge.md`, a535e0f)
-    * JUDGED_TWICE?+ <- BLIND_JUDGE+ TIES+: the eight pairs new or changed since keep their labels; a second blind judgment closes it
+    * JUDGED_TWICE <- BLIND_JUDGE+ TIES+: the eight pairs new or changed since keep their labels, all eight blind verdicts matching, two by argument; `equal/reordered` is the weakest tie -- certified(`measure/.claude/moves.kb/2026-12-09-005-judge-again.md`, 084c6cd)
     * AGREEMENT: 24 of 26 pairs agree, and the 3 ties score equal -- certified(`pnpm run check`, at dd11db9)
     * MISS_STRIP: `lift-or-lower/lift-bad-stripping` scores 10 = 10: a rule restated in each reader as straight-line code (`str.strip` in a comprehension) tells nothing apart and names nothing of the package -- certified(`pnpm run check`, its todo, at dd11db9)
     * MISS_TUPLE: `re-represent/bad-config-as-tuple` scores 22 against 13, the wrong way: each field read was a name, and an index names nothing -- certified(`pnpm run check`, its todo, at dd11db9)
