@@ -206,12 +206,20 @@ inferred type of each argument expression (`True` is `Literal[True]`, 0
 bits). So a string literal passed to a `str` parameter costs a freeform
 string's width at every call, and the same call to a `Literal` or enum
 parameter log₂ k. The name itself keeps its 1, for the interface chosen.
-Proposed, against charging a message or a label the width of a freeform
-string: U is what the callee tells apart of a parameter, not its declared
-type. A parameter it only passes on, prints or stores, as it would a type
-parameter, is 0 bits; one it branches on, the log₂ of the cases it splits
-it into; a library callee, whose body is unseen, its finite parameters
-(`bool`, `Literal`, enum) only.
+Proposed, since declared types price `print("done")` and a pass-through
+wrapper `f(msg: str)` of it differently (the cap against a `str`), and
+charge a message the width of a freeform string. A parameter has three
+sets: the values its type declares ⊇ the values the callee accepts (the
+rest reach an error) ⊇ the classes it tells apart (branches on). Its
+interface carries a hidden contract, log₂ |declared| − log₂ |accepted|,
+paid by each reader that names it; a call pays its choice relative to the
+classes told apart. `print("done")`: all accepted, none told apart: 0. A
+`mode: str` the callee splits two ways, raising otherwise: ≈ the width of a
+`str` in contract, 1 bit of choice; as a `Literal`, 0 and 1. A parameter
+passed on unconditionally inherits its callee's sets, so a pass-through
+wrapper prices a call as its callee does. A library callee's sets are its
+declared ones for finite types, and an unbounded type is all accepted and
+none told apart.
 Still unseen: a computed argument of the declared type (`x.strip()` is a
 `str`, 0 bits). To be tested against the properties before it is trusted.
 
