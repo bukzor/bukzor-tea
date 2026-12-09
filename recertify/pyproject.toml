@@ -1,0 +1,16 @@
+[project]
+name = "recertify"
+version = "0"
+description = "Rerun the checks a claim ledger's certified(...) notes name"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+recertify = "recertify.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

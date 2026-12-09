@@ -1,0 +1,6 @@
+#!/bin/bash
+# Rerun the tests that certify each claim ledger; see `recertify --help`.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec uv run --quiet --project "$repo/recertify" recertify "$@"

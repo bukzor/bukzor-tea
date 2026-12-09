@@ -1,0 +1,9 @@
+[project]
+name = "measure-formalization"
+version = "0"
+description = "Checks of the claims in ../formalization.md, one test per claim, named for its label"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest"]
