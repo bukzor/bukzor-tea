@@ -1,6 +1,6 @@
 [
-{"qualname": "encode.encode", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["encode.Json"]},
-{"qualname": "leaves.price_json", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["encode.Json", "leaves.Price", "leaves.Price.tax", "leaves.Price.usd"]},
-{"qualname": "leaves.place_json", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 5}, "names": ["encode.Json", "leaves.Place", "leaves.Place.lat", "leaves.Place.lon", "leaves.Place.name"]},
-{"qualname": "leaves.shop_json", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 5}, "names": ["encode.encode", "leaves.Place", "leaves.Price", "leaves.place_json", "leaves.price_json"]}
+{"qualname": "encode.encode", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["encode.Json"]},
+{"qualname": "leaves.price_json", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1}, "names": ["encode.Json", "leaves.Price", "leaves.Price.tax", "leaves.Price.usd"]},
+{"qualname": "leaves.place_json", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 5, "lookups": 0}, "names": ["encode.Json", "leaves.Place", "leaves.Place.lat", "leaves.Place.lon", "leaves.Place.name"]},
+{"qualname": "leaves.shop_json", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 5, "lookups": 0}, "names": ["encode.encode", "leaves.Place", "leaves.Price", "leaves.place_json", "leaves.price_json"]}
 ]

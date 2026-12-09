@@ -55,6 +55,17 @@ Decisions already made:
 
 ## Steps
 
+- [x] Baseline at 6588e06: check 461, 454 pass, 7 todo; moves 24 of 26,
+      ties equal; calibrate 5 of 5 (022 268 → 267).
+- [x] LOOKUPS under SHARED_NAME (commit "LOOKUPS back"): 88b5de2's tree
+      re-applied (its revert, 2ead142, reversed), the examples recorded;
+      no row differs from 88b5de2's. **Gates hold**: check 465, 458 pass,
+      7 todo; properties hold (the same 4 `BY_USE` todos); moves 24 of 26,
+      ties equal (27 = 27 each), swapped: `lift-bad-stripping` agrees
+      (14 → 16), `cut/good-report-flag` ties 20 = 20 and enters `DISAGREE`,
+      `bad-config-as-tuple` 22 = 22. Calibrate, reported: 4 of 5, 022
+      349 → 358.
+
 ## Decisions
 
 ## Open Questions

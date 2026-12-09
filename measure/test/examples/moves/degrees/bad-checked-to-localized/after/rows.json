@@ -1,7 +1,7 @@
 [
-{"qualname": "signal.colour", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 6}, "names": ["signal.COLOURS", "signal.Colour", "signal.Light", "signal.Light.green", "signal.Light.red", "signal.Light.yellow"]},
-{"qualname": "signal.stop", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["signal.Light", "signal.colour"]},
-{"qualname": "signal.go", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["signal.Light", "signal.colour"]},
-{"qualname": "signal.caution", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["signal.Light", "signal.colour"]},
-{"qualname": "signal.describe", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.caution", "signal.go"]}
+{"qualname": "signal.colour", "score": 9, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 6, "lookups": 1}, "names": ["signal.COLOURS", "signal.Colour", "signal.Light", "signal.Light.green", "signal.Light.red", "signal.Light.yellow"]},
+{"qualname": "signal.stop", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["signal.Light", "signal.colour"]},
+{"qualname": "signal.go", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["signal.Light", "signal.colour"]},
+{"qualname": "signal.caution", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["signal.Light", "signal.colour"]},
+{"qualname": "signal.describe", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["signal.Light", "signal.caution", "signal.go"]}
 ]

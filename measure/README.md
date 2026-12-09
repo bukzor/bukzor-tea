@@ -50,7 +50,10 @@ counts once for the signature that names it, and once more for each
 component that names it and the signature does not: components are read
 apart, so a merge of parts that share nothing, or a component moved whole,
 keeps the count (2026-12-08; once per part, two parts that both called `log`
-cost one name less merged).
+cost one name less merged). A **lookup** outside the package is counted as a
+name is: an operation a part calls or reads (`str.strip`, `json.loads`,
+`len`), and a constant position in a fixed-length tuple. An outside type in
+an annotation is no lookup; its width prices it (below).
 
 Within a part, the score is the sum over its **components**: the pieces of
 its body that share no data (no local, parameter, attribute of `self`, or
@@ -58,7 +61,7 @@ output). Within a component, the score is the cases it tells apart, each
 weighted by what that case gives:
 
     component = Σ over its paths (1 + attributes of self assigned on the path)
-    part      = Σ components + what it names
+    part      = Σ components + what it names + what it looks up
     package   = Σ parts
 
 This is the target's shape. The logarithm of a part's behaviours is a sum,
@@ -94,7 +97,7 @@ is two cases, as `a if a else b`, and `if a or b: … else: …` three, as
 
 Each quantity is a column, a function whose doc comment names what it stands
 in for; a better approximation replaces one. The composite uses `paths`, the
-attributes assigned, and the names. Columns shown beside them for
+attributes assigned, the names and the lookups. Columns shown beside them for
 calibration (branch points, mentions of `object`, attributes read) feed
 nothing until calibration earns them a place. A mention of `object` costs
 nothing by itself: an input never inspected is like a type parameter, and one

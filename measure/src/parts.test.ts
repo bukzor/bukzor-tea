@@ -507,3 +507,51 @@ describe('parts, unreachable code', () => {
         assert.deepEqual(got, { 'm.C.method': [], 'm.C.other': [], 'm.part': ['m.C'] });
     });
 });
+
+/** Each part's lookups, sorted, by qualname. */
+async function lookups(modules: Record<string, string>): Promise<Record<string, string[]>> {
+    return Object.fromEntries(
+        (await partsOf(modules)).map((p) => [
+            p.qualname,
+            [...new Set([...p.lookups.values()].flatMap((s) => [...s]))].sort(),
+        ]),
+    );
+}
+
+describe('lookups', () => {
+    it('are the members outside the package a part names, a module none', async () => {
+        const got = await lookups({
+            'm.py': `
+                import json
+                def g(): pass
+                def f(line: str) -> int:
+                    g()
+                    return len(json.loads(line.strip()))
+                `,
+        });
+        assert.deepEqual(got['m.f'], ['builtins.len', 'builtins.str.strip', 'json.loads']);
+    });
+
+    it('are no type an annotation names, which widths price', async () => {
+        const got = await lookups({
+            'm.py': `
+                from typing import Literal
+                def f(line: str, mode: Literal["a", "b"]) -> int:
+                    width: int = len(line)
+                    return width if mode == "a" else int(line)
+                `,
+        });
+        assert.deepEqual(got['m.f'], ['builtins.int', 'builtins.len']);
+    });
+
+    it('are the positions read in a value of a fixed-length tuple type, and no other subscript', async () => {
+        const got = await lookups({
+            'm.py': `
+                type Page = tuple[int, int, int]
+                def f(page: Page, rows: tuple[int, ...], k: int) -> int:
+                    return page[0] * page[2] + rows[0] + page[k]
+                `,
+        });
+        assert.deepEqual(got['m.f'], ['Page[0]', 'Page[2]']);
+    });
+});

@@ -99,8 +99,8 @@ split gains from 3 by 3, or 2 by 2 by 2).
 | --- | --- | --- | --- |
 | `properties/split-2x2x2` | after < before | 7 < 8 | survived (the composer is given values) |
 | `properties/split-natural-3x3` | after < before | 9 = 9 | refuted: a composer that calls its parts pays a name per part; the model now claims the gain from 3 × 4 and records 3 × 3 as even |
-| `properties/merge-shared-name` | after >= before | 7 = 7 | survived since names count per component; refuted at 6 < 7 while they counted once per part |
-| `properties/move-into-a-namer` | after = before | 7 = 7 | survived, the same; refuted at 6 < 7 before |
+| `properties/merge-shared-name` | after >= before | 8 = 8 | survived since names count per component; refuted at 6 < 7 while they counted once per part |
+| `properties/move-into-a-namer` | after = before | 9 = 9 | survived, the same; refuted at 6 < 7 before |
 
 **The checker** (the plan, after unit 001: `checkPackage` reports what the
 CLI reports). Every case is compared. Refuted by `checker/excluded-file`
@@ -131,40 +131,40 @@ todo.
 
 | case | applied | simpler | before → after | | what the model sees or misses |
 | --- | --- | --- | --- | --- | --- |
-| `fold/good-point-and-vector` | well | after | 38 → 21 | agree | the conversions, and the second kind's names, gone |
+| `fold/good-point-and-vector` | well | after | 40 → 23 | agree | the conversions, and the second kind's names, gone |
 | `fold/bad-temperature-flag` | badly | before | 16 → 20 | agree | the flag's conditional in every function |
-| `cut/good-report-flag` | well | after | 17 → 14 | agree | three tests of the flag, a product of cases, become two straight functions |
-| `cut/good-customer-and-its-address` | well | after | 29 → 26 | agree | the customer's copy of the label's fields and of the zone test gone; not the kind's fields, which live in no part |
-| `cut/bad-point-in-x-and-y` | badly | before | 19 → 25 | agree | each function names two kinds where it named one |
-| `lift-or-lower/lower-good-retries` | well | after | 20 → 19 | agree | the retry's cases once in the client, not per call; narrowly, as the client gains an attribute |
-| `lift-or-lower/lower-bad-money-encoder` | badly | before | 19 → 27 | agree | the shared encoder's walk, telling floats apart by type and key |
-| `lift-or-lower/lower-bad-redaction-in-store` | badly | before | 16 → 17 | agree | narrowly: the store's flag a case, the export's naming of the pattern gone; the argument the other two pass is unseen |
-| `lift-or-lower/lift-good-units` | well | after | 24 → 18 | agree | the unit parameter, and the names of `to_mm`, gone from the geometry |
-| `lift-or-lower/lift-bad-stripping` | badly | before | 10 = 10 | todo | misses the rule restated in each reader: a comprehension and `str.strip` tell nothing apart |
-| `generalize/good-one-notify` | well | after | 23 → 21 | agree | three notifiers become one, naming the team's two fields; each event names its team besides, so by 2 |
-| `generalize/bad-registry-of-one` | badly | before | 13 → 20 | agree | the registry's parts and names |
-| `restrict/good-ids-as-ints` | well | after | 17 → 14 | agree | the guards on `None` gone |
-| `restrict/bad-durations-in-seconds` | badly | before | 8 → 11 | agree | the units' cases rebuilt in each setting |
+| `cut/good-report-flag` | well | after | 20 = 20 | todo | three tests of the flag, a product of cases, become two straight functions; but each repeats `report`'s three lookups, 6 against 3 |
+| `cut/good-customer-and-its-address` | well | after | 35 → 29 | agree | the customer's copy of the label's fields and of the zone test gone; not the kind's fields, which live in no part |
+| `cut/bad-point-in-x-and-y` | badly | before | 22 → 30 | agree | each function names two kinds where it named one |
+| `lift-or-lower/lower-good-retries` | well | after | 26 → 21 | agree | the retry's cases once in the client, not per call, and each call's lookups |
+| `lift-or-lower/lower-bad-money-encoder` | badly | before | 21 → 34 | agree | the shared encoder's walk, telling floats apart by type and key |
+| `lift-or-lower/lower-bad-redaction-in-store` | badly | before | 22 → 23 | agree | narrowly: the store's flag a case, the export's naming of the pattern gone; the argument the other two pass is unseen |
+| `lift-or-lower/lift-good-units` | well | after | 28 → 22 | agree | the unit parameter, and the names of `to_mm`, gone from the geometry |
+| `lift-or-lower/lift-bad-stripping` | badly | before | 14 → 16 | agree | the rule restated in each reader, as a lookup of `str.strip` in each; a comprehension tells nothing apart |
+| `generalize/good-one-notify` | well | after | 27 → 23 | agree | three notifiers become one, naming the team's two fields; each event names its team besides, so by 2 |
+| `generalize/bad-registry-of-one` | badly | before | 14 → 21 | agree | the registry's parts and names |
+| `restrict/good-ids-as-ints` | well | after | 20 → 14 | agree | the guards on `None` gone |
+| `restrict/bad-durations-in-seconds` | badly | before | 9 → 17 | agree | the units' cases rebuilt in each setting |
 | `re-represent/good-light-as-literal` | well | after | 23 → 10 | agree | the check, and the fields each function named, gone |
-| `re-represent/good-entry-as-signed-amount` | well | after | 32 → 19 | agree | the asserts' cases, the branch on which side is set, and a field per function gone |
-| `re-represent/bad-config-as-tuple` | badly | before | 22 → 13 | todo | misses which field an index means: a field read is a name, an index none |
-| `re-represent/bad-player-as-index` | badly | before | 11 → 13 | agree | the `assert` in each function, a guard; agrees since an `assert` is one (unit 003), 11 → 9 before |
+| `re-represent/good-entry-as-signed-amount` | well | after | 32 → 20 | agree | the asserts' cases, the branch on which side is set, and a field per function gone |
+| `re-represent/bad-config-as-tuple` | badly | before | 22 = 22 | todo | misses which field an index means: an index is a lookup, one for one with the field reads it replaced |
+| `re-represent/bad-player-as-index` | badly | before | 12 → 13 | agree | the `assert` in each function, a guard; agrees since an `assert` is one (unit 003), 11 → 9 before |
 | `drop-or-defer/drop-good-cache-option` | well | after | 25 → 11 | agree | the cache's cases and attributes gone |
 | `drop-or-defer/drop-bad-transfer-check` | badly | before | 15 → 24 | agree | the guard in each caller |
-| `drop-or-defer/defer-good-combined-flags` | well | after | 11 → 10 | agree | narrowly, the deferred rule's `or next(args)`; agrees since `and`/`or` tell apart (unit 003), 10 = 10 before; the loop over a group of letters still costs nothing |
-| `drop-or-defer/defer-bad-csv-quoting` | badly | before | 19 → 20 | agree | the quoting's cases in each row of free text; narrowly, as the helper goes |
+| `drop-or-defer/defer-good-combined-flags` | well | after | 17 → 15 | agree | narrowly, the deferred rule's `or next(args)`; agrees since `and`/`or` tell apart (unit 003), 10 = 10 before; the loop over a group of letters still costs nothing |
+| `drop-or-defer/defer-bad-csv-quoting` | badly | before | 23 → 26 | agree | the quoting's cases in each row of free text; narrowly, as the helper goes |
 | `degrees/good-restated-to-checked` | well | after | 23 → 20 | agree | each reader's own version of the rule, in `and`/`or`, against the one check; agrees since `and`/`or` tell apart (unit 003), 19 = 19 before |
-| `degrees/bad-checked-to-localized` | badly | before | 20 → 23 | agree | the one statement names the fields, the colours and their kind; each reader names it in place of a field |
-| `degrees/good-localized-to-eliminated` | well | after | 23 → 12 | agree | the fields and the one statement gone |
-| `degrees/bad-localized-with-flags` | badly | before | 16 → 29 | agree | the flags' cases multiply in the one check |
-| `equal/renamed` | a renaming | neither | 25 = 25 | agree | names are counted, never spelled |
-| `equal/reordered` | an order | neither | 25 = 25 | agree | parts are scored apart, and statements by their paths |
-| `equal/match-for-elif` | an idiom | neither | 25 = 25 | agree | a match's cases as the if, elif and else |
+| `degrees/bad-checked-to-localized` | badly | before | 20 → 24 | agree | the one statement names the fields, the colours and their kind; each reader names it in place of a field |
+| `degrees/good-localized-to-eliminated` | well | after | 24 → 12 | agree | the fields and the one statement gone |
+| `degrees/bad-localized-with-flags` | badly | before | 30 → 37 | agree | the flags' cases multiply in the one check |
+| `equal/renamed` | a renaming | neither | 27 = 27 | agree | names are counted, never spelled |
+| `equal/reordered` | an order | neither | 27 = 27 | agree | parts are scored apart, and statements by their paths |
+| `equal/match-for-elif` | an idiom | neither | 27 = 27 | agree | a match's cases as the if, elif and else |
 
-24 of 26 pairs agree, and the 3 ties. The 2 misses, by cause: a rule
-written where code tells nothing apart, a library call
-(`lift-bad-stripping`); and names, which price each field read as an
-interface, so an index costs nothing (`bad-config-as-tuple`).
+24 of 26 pairs agree, and the 3 ties. The 2 misses, by cause: a lookup
+is paid by each part that makes it, so a cut whose two parts each make
+the original's three pays them twice (`good-report-flag`); and an index priced as a field read, so which
+field it means is unseen (`bad-config-as-tuple`).
 
 ## Prior weaknesses
 
