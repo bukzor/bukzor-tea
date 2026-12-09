@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import * as canvas from "./canvas.ts";
 import { Frame, KeyDown } from "./tea/browser.ts";
+import * as hosting from "./tea/hosting.ts";
 import * as tea from "./tea/tea.ts";
 import * as testing from "./tea/testing.ts";
 
@@ -22,7 +23,7 @@ const HELP = ["Space  pause or run", "r  run", ".  one frame on, paused", "?  th
 
 describe("the canvas", () => {
   it("ignores resume while running and a key bound to nothing, and shows help", () => {
-    const running = new testing.Running(canvas.CANVAS);
+    const running = new hosting.Running(canvas.CANVAS);
     let run = running.init();
     const shown: canvas.View[] = [running.view(run)]; // each view drawn, as it changes
     const events = [new tea.Time(0), new tea.Started()];

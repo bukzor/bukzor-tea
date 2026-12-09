@@ -3,7 +3,6 @@
 import { BINDINGS, CANVAS, keymap } from "../src/canvas.ts";
 import type { View } from "../src/canvas.ts";
 import * as hosting from "../src/tea/hosting.ts";
-import * as testing from "../src/tea/testing.ts";
 import { shader } from "./draw.ts";
 
 const help = document.getElementById("help")!;
@@ -20,7 +19,7 @@ function show(view: View): void {
 }
 
 new hosting.Host(
-  new testing.Running(CANVAS),
+  new hosting.Running(CANVAS),
   hosting.NOBODY,
   hosting.browsing
     .keyDowns(window, (key) => keymap(BINDINGS, key) !== null)

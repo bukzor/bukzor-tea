@@ -1,6 +1,6 @@
 # The spec in TypeScript
 
-The Python binding of [the spec][spec], at commit `e049b06`, written again in
+The Python binding of [the spec][spec], at commit `fb38b09`, written again in
 TypeScript to be read beside it. Read [the Python's README][python] for what
 each module is: the layout is the same, module for module, and this README says
 only where the TypeScript differs, and why.
@@ -113,8 +113,6 @@ that the traces are what it writes, and that replay catches a run that is wrong
   any value, and a world with a reader would pass as a performer of `Hold` and
   `Show`. It is erased at run time, so `equal` and `repr` never see it. The
   programs' classes carry none, as above.
-- **A page names `testing.Running`**, as `hosting` does not give it, though
-  a host is of a run. The Python has no host beside `tea/` to show it.
 - **`testing` gives `equal`**, the core's equality of values, which the Python
   writes `==`.
 - **`Failed`'s first error is its `cause`**, Python's `__cause__`.

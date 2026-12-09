@@ -9,6 +9,7 @@ import * as book from "./book.ts";
 import * as canvas from "./canvas.ts";
 import * as counter from "./counter.ts";
 import * as browser from "./tea/browser.ts";
+import * as hosting from "./tea/hosting.ts";
 import * as tea from "./tea/tea.ts";
 import * as testing from "./tea/testing.ts";
 import * as web from "./web.ts";
@@ -40,7 +41,7 @@ export class Trace {
 
   /** Each of `records` that this trace's monitored run does not reproduce. */
   divergences(records: Iterable<testing.Record>): Iterable<testing.Divergence> {
-    return testing.replay(new tea.Monitor(this.name, new testing.Running(this.program)), records);
+    return testing.replay(new tea.Monitor(this.name, new hosting.Running(this.program)), records);
   }
 }
 

@@ -12,7 +12,7 @@ import { loop, par } from "./core/core.ts";
 import * as record from "./record/record.ts";
 import * as tea from "./tea.ts";
 
-export { InPlace, Output, Run, Running, equal, key, step } from "./core/core.ts";
+export { InPlace, Output, Run, equal, key, step } from "./core/core.ts";
 export type { Anywhere, Mealy } from "./core/core.ts";
 export { HeldAgain, HeldAgainWithinAnEvent, Poke, Position, Tick } from "./core/fixtures.ts";
 export { World, play, run } from "./host/testing.ts";

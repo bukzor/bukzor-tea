@@ -11,7 +11,7 @@ for the author of `my-own-shadertoy`, starting from the `run(command)` in
 Space runs and pauses, `r` runs, `.` steps one frame while paused, and `?`
 opens the help. The page starts paused at time zero.
 
-The page is [`main.ts`][main], 30 lines: a `Host` of the canvas's run, handed
+The page is [`main.ts`][main], 29 lines: a `Host` of the canvas's run, handed
 `NOBODY`, as the canvas causes nothing, and the browser's world, four modules
 of [`browsing.ts`][browsing]. The program is [`canvas.ts`][program]; the
 shader is [`draw.ts`][draw].

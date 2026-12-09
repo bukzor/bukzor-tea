@@ -7,7 +7,7 @@
  * host.
  */
 
-export { Hold, Show } from "./core/core.ts";
+export { Hold, Running, Show } from "./core/core.ts";
 export type { Event, Give } from "./core/core.ts";
 export { Host, NOBODY, Performer, Read, SyncPerformer, browsing } from "./host/host.ts";
 export type { Performs } from "./host/host.ts";
