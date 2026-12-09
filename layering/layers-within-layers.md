@@ -163,6 +163,12 @@ In the Lean model, which today is one flat graph:
 
 ## Open
 
+The owner ruled on 2026-12-09, and [the policy](policy.md) holds it: a face
+per kind of reader (GROUP_FACADE), a type made anywhere inside a layer is its
+own (OWN_INSIDE, from OWN_IS_THE_UNITS), and the recommendation below, which
+drops UNIT (INSIDE, ONE_NAME; NEST_LOWER in [the Python's](python-claims.md)).
+What stays open:
+
 - Each `?` above, for the owner. None is ruled. The owner's words of
   2026-12-09 stand on MODULE ("seems pretty settled") and shaped GROUP_FACADE;
   the session ended there, at their word: "i think we're done here".

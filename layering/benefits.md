@@ -65,9 +65,9 @@ is reasoned on paper, and such a proof is what would close it.
   * AMEND_ONE?+ <- TOGETHER: amending any layer, or its world side, ships one unit: that layer's and its world side's, and no other layer's
     * // a binding is the case where the layer is a foreign system's one binding (STRICTIFY_ONE): amending how that system is bound or performed ships its binding and the binding's world side, and nothing else. In Python, PAIR and POOL say so for the standard library
     * // reasoned on paper. A model of shipping units would close it, as the other benefits are: each layer and its world side in a unit, TOGETHER as the rule that no unit holds two layers' interpreters, and the counter-model of one unit holding every interpreter (the pool TOGETHER rejects)
-  * RECUT?+ <- SPAN: a type moved among the layers a public interface spans, or a layer beneath it split or merged, breaks only the interface, since its users name only it
+  * RECUT?+ <- SPAN ONE_NAME: a type moved among the layers a public interface spans, or a layer inside it split or merged, breaks only the interface, since its users name only it
     * // counter-model: without SPAN, the programs declare `core` and `derived` and name their types there; moving `Machine` from one to the other breaks each program that names it
-    * // it holds only as far as the interface can give out the names its users need (OWN_NAMES): under OWN_TYPES it passes them on, and a user that names one declares the type's own layer (SKIP_TO_OWNER), against SPAN's "its users name only it"
+    * // the interface can give out every name its users need, since the types are made inside its layer (OWN_INSIDE). A model of nesting would close it; the Lean is one flat graph
     * // a layer that nests layers and draws on them, with one facade, is such an interface to them (NESTING)
   * BY_NAME?+ <- NAMESPACE BINDINGS_NAME: every name of a layer says its standing: strict, a binding and of what, or the world side. A reader and a gate know it at every import, with nothing to look up; Python's runtime package and gate key on it (NAME_SAYS)
     * // counter-model: with standing written in each layer's declaration, a gate reads the declaration and a reader looks it up
