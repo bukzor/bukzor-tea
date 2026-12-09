@@ -29,9 +29,8 @@ list says what is owed; the detail is at each site it points to.
       holds, hidden at every depth; a type made inside it is its own; a
       facade per kind of reader (`/layering/policy.md` at `83c25c5`, INSIDE,
       OWN_INSIDE, GROUP_FACADE; the account `/layering/layers-within-layers.md`).
-- [ ] What the layering owes `python/tea`, one unit for `python-rationalize`.
-      Waits to wake that session until Fable is refilled or it is moved off
-      Fable.
+- [~] What the layering owes `python/tea`, one unit for `python-rationalize`
+      (asked 2026-12-09, on Opus).
   - [ ] `tea`'s facades for running and for testing a program, and
         `layering.py` holding code outside `tea` to them: the account's
         "What would change", about 60 lines. Their names are open (the
