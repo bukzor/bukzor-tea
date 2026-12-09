@@ -14,9 +14,14 @@ list says what is owed; the detail is at each site it points to.
       by the session `design-scorer`. Its next increments, and two questions
       for the owner, are on its entry.
       <https:todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md>
-- [ ] How to layer Python: a sprint the owner runs with the session
+- [~] How to layer Python: a sprint the owner runs with the session
       `python-layering`, in `/layering/`, then brought back to `/python/` as
       one unit. <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
+  - [x] The policy, its benefits, two small cases, and the probe of
+        `/python/tea` (`/layering/python-tea.md`).
+  - [ ] The owner rules on the probe's changes for `/python/`, and on the
+        policy's OBSERVATION and OWN_NAMES, which meet MONITORS and the
+        Python ledger's PUBLIC_INTERFACE. Theirs, with `python-layering`.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.

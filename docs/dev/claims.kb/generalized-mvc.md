@@ -1216,6 +1216,15 @@ claim was checked by, and when, is in its `certified` note.
   in `/layering/policy.md`, and lowered into Python in
   `/layering/python-claims.md`. The lines signed `!` there are the owner's
   rulings, of 2026-12-08, and this ledger states none of them again; read a
-  claim there before relying on it. None is applied to `/python/tea` yet: that
-  waits for the sprint's probe, and the owner's ruling on it
-  (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`).
+  claim there before relying on it. None is applied to `/python/tea`. The
+  sprint's probe, `/layering/python-tea.md`, prices each difference between the
+  policy and that tree, and ends with the changes it would have the Python's
+  session make, which wait for the owner's ruling
+  (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`). Two of its
+  differences meet rulings the owner has made, and are open questions of the
+  policy, theirs to answer. A monitor is placed by name where machines are
+  composed (MONITORS), and as an effect it would take its sink as a value,
+  threaded through every parent: the policy's OBSERVATION, whether a write
+  that no result depends on is an effect. The Python's public interface gives
+  out the names of its layers' types (the Python ledger's PUBLIC_INTERFACE),
+  against a layer's own types: the policy's OWN_NAMES.
