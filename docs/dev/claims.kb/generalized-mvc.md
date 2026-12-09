@@ -1218,18 +1218,19 @@ claim was checked by, and when, is in its `certified` note.
   design, which the owner makes with the session `python-layering`. It is stated
   in `/layering/policy.md`, and lowered into Python in
   `/layering/python-claims.md`. The lines signed `!` there are the owner's
-  rulings, of 2026-12-08, and this ledger states none of them again; read a
+  rulings, and this ledger states none of them again; read a
   claim there before relying on it. The sprint's probe,
   `/layering/python-tea.md`, prices each difference between the policy and
   `/python/tea`, and ends with four changes for the Python's session. The
   first three are made (`0b33f58`, the Python's unit 072): the layering is
   declared once, the modules that only passed a lower layer's names on are
-  gone, and no facade exports test support. The fourth waits for the owner
-  (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`). Two of the
-  probe's differences meet rulings the owner has made, and are open questions
-  of the policy, theirs to answer. A monitor is placed by name where machines are
-  composed (MONITORS), and as an effect it would take its sink as a value,
-  threaded through every parent: the policy's OBSERVATION, whether a write
-  that no result depends on is an effect. The Python's public interface gives
-  out the names of its layers' types (the Python ledger's PUBLIC_INTERFACE),
-  against a layer's own types: the policy's OWN_NAMES.
+  gone, and no facade exports test support. The fourth, a monitor that takes
+  its sink as a value, would give up MONITORS; the owner's plan of record keeps
+  it instead: a monitor is a marker where machines are composed, and the root
+  reads the markers into a strict machine whose records it writes (the
+  policy's DATA_READ_TWICE, which leaves open when it is worth building). The
+  Python's public interface gives out the names of its layers' types (the
+  Python ledger's PUBLIC_INTERFACE), against a layer's own types: the policy's
+  open OWN_NAMES. Whether `tea` is the layer and its packages its inside
+  settles that, and the session `layers-within-layers` works it with the
+  owner.

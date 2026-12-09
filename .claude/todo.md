@@ -22,10 +22,13 @@ list says what is owed; the detail is at each site it points to.
   - [x] The probe's first three changes are made in the Python (its unit
         072, `545cbe3`, verified: 163 passed); the account and this ledger
         name that commit.
-  - [ ] The owner rules on the probe's fourth change (a monitor takes its
-        sink as a value), and on the policy's OBSERVATION and OWN_NAMES,
-        which meet MONITORS and the Python ledger's PUBLIC_INTERFACE.
-        Theirs, with `python-layering`.
+  - [x] The probe's fourth change gives way: the owner's plan of record is
+        the monitor's strict form, which keeps MONITORS (the policy's
+        DATA_READ_TWICE; when it is worth building is unsettled).
+  - [ ] What a layer's inside is, which settles OWN_NAMES against the
+        Python ledger's PUBLIC_INTERFACE, and the names "layer" and "strict
+        layer": the session `layers-within-layers`, with the owner, from
+        `/layering/layers-within-layers.brief.md`.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
