@@ -30,7 +30,7 @@ Wave 1, in parallel:
 
 - [ ] <https:followups.kb/2026-12-09-001-the-policy-modelled-in-lean.md>
 - [ ] <https:followups.kb/2026-12-09-002-a-monitor-as-no-op-and-as-machine.md>
-- [ ] <https:followups.kb/2026-12-09-003-the-parked-python-probes-kept-in-step.md>
+- [x] <https:followups.kb/2026-12-09-003-the-parked-python-probes-kept-in-step.md>
 - [ ] <https:followups.kb/2026-12-09-004-kids-finance-under-a-change-of-operations.md>
 - [ ] <https:followups.kb/2026-12-09-005-the-ledgers-traced-up-and-down.md>
 
