@@ -25,10 +25,11 @@ list says what is owed; the detail is at each site it points to.
   - [x] The probe's fourth change gives way: the owner's plan of record is
         the monitor's strict form, which keeps MONITORS (the policy's
         DATA_READ_TWICE; when it is worth building is unsettled).
-- [ ] What a layer's inside is, which settles OWN_NAMES against the
-      Python ledger's PUBLIC_INTERFACE, and the names "layer" and "strict
-      layer": the session `layers-within-layers`, with the owner, from
-      `/layering/layers-within-layers.brief.md`.
+- [ ] The owner rules what a layer's inside is, which settles OWN_NAMES
+      against the Python ledger's PUBLIC_INTERFACE, and the names "layer"
+      and "strict layer". The account is written (`/layering/layers-within-layers.md`,
+      `95b7c51`), nothing in it ruled; its one decision:
+      `docs/dev/unruled.kb/01-who-outside-tea-may-reach-its-inner-layers.md`.
 - [ ] `python-rationalize`: a check in `layering.py` that no test group
       declares a layer that reaches its own (TESTS_NAME_NO_DEPENDENT), item 1
       of `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
