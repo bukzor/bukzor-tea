@@ -14,7 +14,9 @@ open and proves is a second ledger, `formalization.md`.
 > ERROR_CLASS, INTERFACE_COST, SPLIT_SCOPE, MERGE_SIGNATURE and MOVE_GAPS.
 > By `design-scorer`, 2026-12-09, vetoable: the answers proposed beside them
 > (SPLIT_THRESHOLD, SIGNATURE_BY_USE, MOVE_ENTANGLED, CHOICE_CLASSES,
-> ERROR_NOT_CLASS, INTERFACE_ONE), and INFERENCE_BOUNDED restated.
+> ERROR_NOT_CLASS, INTERFACE_ONE), and INFERENCE_BOUNDED restated; and, to
+> its findings at 69e641e, SPLIT_CUT, SHARE_NOTHING, CONCERN_WHOLE and
+> WRITES_PER_ATTRIBUTE, with POLY_SCORES and UNITS_ONE restated.
 
 * SCORER+: a package's score is what a reader must resolve to understand it, summed over its parts; lower is simpler -- ontology: part, score, reader
   * SIMPLER_NOT_SMALLER!: "More, simpler parts is often overall simpler. Especially since it makes extraneous/optional parts easier to remove/optionalize" (2026-12-07)
@@ -23,6 +25,9 @@ open and proves is a second ledger, `formalization.md`.
     * SPLIT_LOWERS+: splitting a part across a cut that little crosses lowers the score
     * MERGE_KEEPS+: merging two parts that share nothing never lowers it
     * MOVE_KEEPS+: moving a concern whole from one part to another leaves it unchanged
+    * SPLIT_CUT+: SPLIT_LOWERS's "a cut that little crosses" is measured by the data crossing the cut, counted
+    * SHARE_NOTHING+ <- SIMPLER_NOT_SMALLER!: MERGE_KEEPS's "share nothing" is no datum in common. Two parts that name one definition, both calling `log`, share nothing: each is still removable alone, the owner's reason for more parts. So PER_COMPONENT is derived, and MERGE_SIGNATURE is a failure until SIGNATURE_BY_USE (`formalization.md`, PREMISE_HINGES)
+    * CONCERN_WHOLE+: MOVE_KEEPS's "a concern whole" lands as a component of its own; one landing inside a component is entangled (MOVE_ENTANGLED)
     * SPLIT_SCOPE? <- SPLIT_ARITH SIMPLER_NOT_SMALLER!: whether SPLIT_LOWERS holds of every split, or only past SPLIT_ARITH's threshold. COMPOSITE raises a 2 × 2 split from 4 to 7, and the owner's "often" allows either reading; the owner's answer closes it
     * SPLIT_THRESHOLD+ <- SPLIT_ARITH SIMPLER_NOT_SMALLER!: SPLIT_SCOPE's answer, proposed: SPLIT_LOWERS holds past SPLIT_ARITH's threshold. The owner's "often" admits splits that do not pay, and a 2 × 2 split whose composer calls both halves adds a part and two names for no saving (`regression/split-2x2`)
   * PART+: a part is a function or method. A class is the sum of its methods; a nested function or lambda belongs to the part that encloses it; module-level code is no part yet
@@ -34,6 +39,7 @@ open and proves is a second ledger, `formalization.md`.
   * COMPONENTS+ <- STRAWMAN!: a part's body is scored per component, as the cases each tells apart -- ontology: component, path, exit
     * COMPONENT+: a component is the statements of a body that share no data: a local, a parameter, an attribute of `self` or an output joins two statements, and an earlier exit governs all that follows it
     * PATHS+: a component scores its paths, counted acyclically, each weighed 1 + the attributes of `self` it assigns
+      * WRITES_PER_ATTRIBUTE+ (todo): a path's weight counts each attribute of `self` it assigns once: what a path gives is the state it leaves, and two assignments to `self.x` on one path leave one `x`. `columns.ts` counts each assignment, a defect (`formalization.md`, WRITES_COUNTED)
       * PATH_RULES+: how paths combine:
         * branches in sequence that both continue multiply; an exit adds the paths that reach it; arms add
         * a loop is its body's cases; a comprehension counts as the loop it abbreviates
@@ -77,7 +83,7 @@ open and proves is a second ledger, `formalization.md`.
     * RENORM_ASK!: "str has no finite entropy -- can we figure out some kind of measure that accounts for long strings being exeedingly rare, infinite-length strings likelihood zero? But, yes, in general freeform strings should be counted as quite bad entropy. But infinite is unuseful since it doesn't let things be comparable. We need some manner of renormalization..." (2026-12-09)
     * UNITS_HELD!: "hold the renoramlization factors unset, as a 'unit' of sorts. Your L above would be renamed `len(str)` and your `111` would be expressed `7len(str)`, i'd think. And hold different renormalization factors different." (2026-12-09)
     * UNIT_WIDTHS+ <- RENORM_ASK! UNITS_HELD!: an unbounded type's width is its unit times its element's width, one unit per type (`len(str)`, `len(bytes)`, `len(list)`, `bits(int)`). Given only a mean size, the maximum-entropy size distribution is geometric, so the width is finite; its logarithmic term is dropped. A `str` of printable characters is 7 `len(str)`, a `list[str]` 7 `len(list)` `len(str)`, and a size an annotation bounds is a number (`Annotated[str, MaxLen(8)]` is 56)
-    * POLY_SCORES <- UNIT_WIDTHS+ COMPOSITE+: a width, and so a score, is a polynomial in the units with nonnegative coefficients
+    * POLY_SCORES <- UNIT_WIDTHS+ COMPOSITE+: a width, and so a score, is a polynomial in the units. Its coefficients may be negative: a contract of 7 `len(str)` − log2 k has a negative constant (`formalization.md`, NEGATIVE_CONSTANT)
     * POLY_COMPARE+ <- POLY_SCORES: two scores compare at every value of the units where their difference's coefficients share a sign, and otherwise the comparison reports where it turns (`len(str)` > 3). Rows are ordered, and `calibrate` counts, at a nominal value of each unit
     * UNION_SUM+ <- POLY_SCORES: a union of members in different units is their sum, an overestimate by at most the narrower member
     * CALLS_LIMITED!: "the space of 'possible calls' is limited. If a caller simply passes its inputs to a sub-interface, the relative entropy is zero." (2026-12-09)
@@ -102,7 +108,7 @@ open and proves is a second ledger, `formalization.md`.
       * ACCEPTED_FOUND?+: the accepted set is found where the rest reach a `raise` in an `if` or `match` on the parameter; where validity is a lookup that raises (`HANDLERS[name]`), it is the lookup's keys, and whether the checker yields them is open; an implementation on the examples closes it
     * INTERFACE_COST? <- WIDTHS+ UNITS_ONE?+: whether naming an interface costs 1 or log2 of the names in scope. In bits, a choice among N names is log2 N, and the 1 mixes units as UNITS_ONE's paths do; it enters SPLIT_ARITH through the composer's names
     * INTERFACE_ONE+ <- UNITS_ONE?+: INTERFACE_COST's answer, proposed: a name keeps its 1 until UNITS_ONE is settled; then log2 of the names in scope is the wiring term in bits, and enters with it
-    * UNITS_ONE?+ <- PATHS+ WIDTH_TABLE+: paths count cases and widths count bits; weighing each path by the width of what it gives (the model's "what each case may give") makes them one unit; whether the properties and `calibrate` survive it closes it
+    * UNITS_ONE?+ <- PATHS+ WIDTH_TABLE+: paths count cases and widths count bits. A path stays a count and is weighed by the bits of what it gives: a part with n cases, each giving one of m outputs, has m^n behaviours, of which log2 is n log2 m. Taking log2 of the count instead makes a split never gain (`formalization.md`, SPLIT_IN_BITS). Whether the properties and `calibrate` survive the weights closes it
     * NONLOCAL?+ <- WRAPPER_SAME: a part's price depends on what the parts it names do with what it passes them; whether `score` on `python/tea` stays seconds and stable under it closes it
     * WIDTHS_HOLD?+ <- KEPT_IF+: with WIDTHS in the score, the properties hold, `calibrate` stays 5 of 5, and the examples' agreement does not fall; a run closes it
   * NEXT+ <- EVIDENCE+: what the misses call for, each kept by KEPT_IF -- ontology: kind, lookup, layer reader
