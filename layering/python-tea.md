@@ -138,10 +138,10 @@ README. "Worth it" is this probe's judgement.
 | 4 | `layering_test.py` checks that each import is declared, not that each declared edge is used. | A declared edge that the layer's own code never uses is reported. | EDGE_USED | About 15 lines in `layering.py`, one test. | Yes: it is the check that `host: record` passed. |
 | 5 | `tea/tea.py` re-exports 14 names of `core`, `derived` and `record`. | A layer gives only its own types; a re-export needs a newtype. | OWN_TYPES against SPAN | A subclass per dataclass gives each name two classes: `key` tells them apart, and `vocabulary(tea, par, ...)` raises on two dataclasses named `Placed`. A sub-protocol per protocol. Or drop `tea/tea.py`, against the owner's PUBLIC_INTERFACE. | No. It buys no listed benefit: a re-export passes a type on exactly as a signature does (PASS_ON), so CONTAINED is the same either way. |
 | 6 | Strict shipped code imports six standard-library modules outside the prelude: `functools`, `math` (core); `json`, `types`, `contextvars`, `contextlib` (record). Tests in `tea/` import eight. | A binding per module, each its own unit; no strict layer imports the standard library. | ONLY_LAYERS, BINDINGS, NO_STDLIB, PURE_EACH | Bindings for `functools`, `math`, `json`, `types` (the other two go with row 7). Or none for the core: `value != value` for `isnan` and no `@cache` on `names`, two lines. | Not now (PARKED). |
-| 7 | `Monitor.write` finds its sink by the monitor's name in a `ContextVar`, set by `monitoring`; `canvas.py` holds `tea.Monitor("clock", ...)` inside the program. | A strict layer performs no effect, and an authority is handed in as a value. So `Monitor` takes its sink, `Monitor(name, machine, into=sink)`, on the world side; a strict program that wants a monitored part is handed it by its root. | REQUESTS, AUTHORITY, STRICT_ONLY | `monitor.py` (about 30 lines); `tea.py` loses `Monitor`; `canvas.py` takes its clock part from its root; 9 callers (about 50 lines), `trace_test.py` building its records by hand; `spec/README.md`'s monitor section; the TypeScript mirrors it (9 files). Traces under `spec/` unchanged, predicted: they monitor only a run, at the root (`traces.py`). | The owner's call. It gives up MONITORS ("monitored under a name, where machines are composed"): to monitor a part deep in a program, its sink is threaded through every parent. |
-| 8 | The host is `tea/host`, a layer beside the record. | The world side, `bkz/world/tea/core`; strict layers under `bkz/strict`. | NAMESPACE, REFERENCE, STRICT_ONLY | A rename: the host's modules and its importers, 6 of them beside `tea/`, all tests but `traces.py`. | Not now: the names are open (NAMES, SPELLING), and no listed benefit rests on NAMESPACE (UNCLAIMED). The tree already keeps the strict side from naming the host. |
+| 7 | `Monitor.write` finds its sink by the monitor's name in a `ContextVar`, set by `monitoring`; `canvas.py` holds `tea.Monitor("clock", ...)` inside the program. | A strict layer performs no effect. A root may read a layer's values another way (REINTERPRET): `Monitor` stays a no-op marker where a program is composed, and the root reads the markers into a strict machine whose output at each step is the run's outputs and the records made, which the root writes. | REQUESTS, REINTERPRET, DATA_READ_TWICE | About 180 lines in `python/`, predicted; all seven traces under `spec/` unchanged and `canvas.py` untouched, measured ([the study][monitor]). | Yes, as the owner's plan of record; when is open. It keeps MONITORS. |
+| 8 | The host is `tea/host`, a layer beside the record. | The world side, `bkz/world/tea/core`; strict layers under `bkz/strict`. | NAMESPACE, REFERENCE, STRICT_ONLY | A rename: the host's modules and its importers, 6 of them beside `tea/`, all tests but `traces.py`. | Not now: the names are open (NAMES, SPELLING), and so is what a layer's inside is ([layers within layers][within]). The tree already keeps the strict side from naming the host. |
 | 9 | The pump's queue and its order of performing (the spec's rules 1, 3 and 4) are world-side, in `pump.py`, checked by no trace. | World-side code kept few, since no checker holds it: the pump as a strict machine whose outputs are requests, and a world side that only loops. | FEW, REQUESTS | `pump.py` rewritten (144 lines), `hosting.py` (about 30), much of `pump_test.py` (431). | Not now. It would buy DETERMINISTIC and a trace for those rules; it is a design change the policy prefers, not one it forces. |
-| 10 | `Each`, `Sampled` and its `Latest` test an event, held as `object`, with `isinstance` against a class handed in; `Placing` and `Parent` test an `object` for the core's `Placed`. | An unbounded value is only carried; inspecting a higher layer's value by its class is the breach. | GRADES | Below. | The owner's call; it buys no listed benefit. |
+| 10 | `Each`, `Sampled` and its `Latest` test an event, held as `object`, with `isinstance` against a class handed in; `Placing` and `Parent` test an `object` for the core's `Placed`. | An unbounded value is only carried; inspecting a higher layer's value by its class is the breach. | GRADES | Below. | No: a class handed in as a value is a capability, and testing against it is no breach (HANDED_IN). The core's `Placed` is its own. |
 
 The `functools.cache` on `machine.names` is state that outlives a call in the
 core, measured; it is unobservable, and goes with `functools` in row 6.
@@ -223,9 +223,9 @@ the letter: the same test, moved up a layer, at the price of every trace.
 | TESTED_WITHOUT_DEPENDENTS | Yes, except that the record's tests turn monitors on by name, an ambient effect. | 3, 7 |
 | DETERMINISTIC | The core, yes. The record and any program holding a `Monitor` (the canvas) write by an ambient name, though no result changes. | 7; 6 for the trusted base |
 | STRONG_BOUNDARIES | The host is handed its performers as values. A monitor reaches its sink by name. | 7 |
-| CONTAINED | Trivially: nothing wraps, so every type passes on, through 70 edge names and 14 of `tea/tea.py`. | none |
+| CONTAINED | Trivially: nothing wraps, so every type passes on, through the 14 names of `tea/tea.py`. | none |
 | FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE for a binding | No: there are no bindings. | 6 |
-| WIRING_DECLARED | No: `host: record` is declared for the host and used only by its tests and testing. | 2, 3, 4 |
+| WIRING_DECLARED | Yes: the record is declared by the host's tests and testing, which use it, and not by the host. | 2, 3, 4 |
 | ROLE_HOLDS | As far as a constructor asserts its invariant (`Placed`); Python cannot keep a constructor to a facade. | none |
 
 Rows 1, 5, 8 and 10 buy none of these: findings against STRICTIFY's edge
@@ -258,26 +258,20 @@ clause, OWN_TYPES for a span, NAMESPACE, and GRADES as written.
 
 ## For the Python's session
 
-Ordered; each stands alone.
+Rows 1 to 4 are made. What is owed; each stands alone.
 
-1. Declare the layering once, in a table in `layering.py`: each layer, its
-   edges, and its `tests` and `testing` groups with theirs. The host's tests
-   and testing declare the record; the host does not. Hold every import
-   to the group its module is in, and report a declared edge that no module
-   of the group imports (rows 2, 3 and 4).
-2. Delete `tea/derived/core.py`, `tea/host/core.py`, `tea/host/record.py` and
-   `tea/record/core.py`; each module imports the lower layer's facade itself
-   (row 1). `layering_test.py`'s `edgeless` and `facadeless` cases change
-   with it.
-3. Take testing off the facades: the core's stops exporting `fixtures`,
-   the host's and the record's stop exporting `testing`; tests and
-   `traces.py` import those modules by path (row 3).
-4. Only if the owner rules for it: `Monitor` takes its sink as a value and
-   moves to the host's side; `monitoring` and the `ContextVar` go; `tea.py`
-   stops exporting `Monitor`; `canvas.py` is handed its monitored clock.
-   Rerun `traces.py` to see `spec/` unchanged (row 7).
+1. Check that no test group declares a dependent of its layer
+   (TESTS_NAME_NO_DEPENDENT), so a layer's tests run without its dependents.
+   It holds at `be19456`: seven groups, none does.
+2. When the owner says it is worth doing: the monitor's strict form, from
+   [the study][monitor] (row 7).
+
+Rows 5 and 8 wait on [layers within layers][within]; row 6 is parked; rows 9
+and 10 are not worth it now.
 
 [policy]: policy.md
+[monitor]: monitor.md
+[within]: layers-within-layers.brief.md
 [listing]: policy.md#declaring-a-layering
 [benefits]: benefits.md
 [check]: python-tea.d/check.sh

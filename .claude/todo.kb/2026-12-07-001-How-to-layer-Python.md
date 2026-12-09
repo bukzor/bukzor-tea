@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 ---
 
 # How to layer Python
@@ -78,26 +78,33 @@ method with no case yields rules that nothing tests.
 
 What it brings back:
 
-- [ ] What a universe is, in Python: a group of modules and the types it
-      gives out.
-- [ ] How access is restricted, in two grades. Who may name whom: a contract
-      over imports, checked. Who may carry a type without inspecting it: a
-      type parameter. And what a breach is: `object` with `isinstance`
-      across a boundary.
-- [ ] How a cut is found in a tree that exists, from the scorer's evidence,
-      in place of one imposed on it.
-- [ ] One check that joins the line of checks in `python/README.md`.
+- [x] What a universe is, in Python: a layer, a group of modules declared
+      with its edges, and the types it gives out (`/layering/policy.md`,
+      `/layering/python-claims.md`).
+- [x] How access is restricted, in two grades. Who may name whom: the
+      declared edges, every import held to them. Who may carry a type
+      without inspecting it: GRADES. A test against a class handed in as a
+      value is no breach (HANDED_IN).
+- [x] One check that joins the line of checks in `python/README.md`:
+      `layering.py`.
+
+How a cut is found from the scorer's evidence went to the scorer sprint.
 
 ## Implementation Steps
 
 - [x] The case studies chosen: school and home, and kids' finance
       (`/layering/case-studies.md`, with the cases left for future work).
-- [ ] The sprint, on the two cases: what a universe is, and how access is
-      restricted. The policy so far: `/layering/policy.md`.
-- [ ] The scorer sprint reaches "good enough to use".
-- [ ] How a cut is found, from the scorer's evidence.
-- [ ] Its method applied to `python/tea` as it then stands, as a probe in
-      `trash/`, for the owner's ruling.
+- [x] The sprint, on the two cases: what a universe is, and how access is
+      restricted. The policy: `/layering/policy.md`.
+- [x] The policy applied to `python/tea`, as a probe, for the owner's
+      ruling (`/layering/python-tea.md`); its first four changes made.
+- [x] What `python/tea` is still owed, handed on:
+      `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
+
+How a cut is found from the scorer's evidence is the scorer sprint's, with
+the two success criteria that test it: a cut found from its evidence, and
+its heaviest part lighter after the cut than before. The owner, 2026-12-09:
+"those look to me like concerns that 'should have' gone to the scorer".
 
 ## Open Questions
 
@@ -109,11 +116,13 @@ What it brings back:
 
 ## Success Criteria
 
-- [ ] Applied to the frozen `python/tea`, the method gives a cut in which
-      each layer's tests run without the layers above it.
-- [ ] The scorer's heaviest part is lighter after the cut than before.
-- [ ] It returns with a cut for `tea`; a method alone does not serve the
-      generalized MVC, so the sprint is boxed in time against that.
+- [x] Applied to `python/tea`, the policy gives a cut in which each layer's
+      tests run without its dependents: at `be19456`, of seven test and
+      testing groups, none declares a dependent of its layer.
+- [x] It returns with a cut for `tea`: one table in `python/layering.py`.
+
+The session `layers-within-layers` may change what a layer's inside is, and
+so the grain of that cut; the owner will bring its results here.
 
 ## Notes
 
