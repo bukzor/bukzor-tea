@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - layering/probe-and-cases.kb/CLAUDE.md
   - layering/policy.md
@@ -52,8 +52,62 @@ has no natural counterpart at a school, say so; that is a finding.
 
 ## Steps
 
+Read at `2e441fc`.
+
+- [x] Rework `layering/school-and-home.md`: the model with its effects, root
+  and tests; the change event, passed on and wrapped; each claim; the gaps
+  (`f4ca0d6`)
+- [x] Record, commit
+
 ## Decisions
+
+- **The pickup list is a layer of its own from the start**, `school/pickup`,
+  so that the event can replace a layer of ours by a binding
+  (FOREIGN_IN_CASES). A layer is cheap on paper, and the list is a distinct
+  thing at a school (the clipboard at the curb).
+- **A register layer below the school's others**, holding `Student` and
+  `Contact`: the old model had the classroom's roster and the nurse's calls
+  naming types defined above them, which ACYCLIC forbids.
+- **The root is a layer `day`**, above the household and the school: the
+  household names the school but never runs a dismissal, so it can't be what
+  interprets the school's requests.
+- **"Passed on" deletes the pickup list.** A layer that only gave out the
+  vendor's types would be a second binding (STRICTIFY_ONE); passing on is
+  then the binding replacing the layer, and the school passing the vendor's
+  sign-out record on to the families.
+- **The binding emits requests; its interpreter is `bkz.world.carline`.**
+  Gaps both, listed in the page.
+- **Test layers appear in the listing as `X[test]`.** The policy gives no
+  spelling; listed as a gap.
+- **The old table's facade row became a capability row**, since PROMISE makes
+  a facade no limit; and the two "doesn't test" items the policy has since
+  settled (the alias, a module per edge) were dropped or restated.
 
 ## Open Questions
 
+- Whether an empty request type per layer from the start (to make a first
+  effect free) is worth proposing; the page lists it as a gap only.
+- Whether the root should appear in the listing at all: it is outside
+  `bkz.strict`, and the page lists it.
+
 ## Final report
+
+No checks to run: the unit is on paper. Every claim the brief named is in the
+page's table, with a case against it; the friction test is applied to each
+rule the change leans on.
+
+Deviations: the before-model gained two layers (pickup, register) and a root,
+for the reasons above. Results live only in `layering/school-and-home.md`:
+the findings head the page, the variants are under "The change event", the
+gaps under "What the policy didn't answer".
+
+Evidence the coordinator may want first: INTERPRET supported in a second
+domain; REQUESTS's real price (a first effect propagates to the root, like
+function colouring) and real buy (outage and drill have an owner);
+STRICTIFY_ONLY supported by the offline-copy temptation; AUTHORITY's trust
+base grows to a foreign system's answers; PROMISE forces privacy onto
+capabilities.
+
+What I would now remove or simplify: the two friction tables could merge
+into one, if the owner doesn't need the static rules kept apart from the
+change's.
