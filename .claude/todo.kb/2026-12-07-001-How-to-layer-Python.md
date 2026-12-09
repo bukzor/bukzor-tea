@@ -130,11 +130,20 @@ decide.
 Where the sprint is (this session, for the coordinator and whoever takes it
 up):
 
-- **The evidence.** Three studies, done (`/layering/probe-and-cases.md`):
-  the probe of `python/tea`, whose first four changes `python-rationalize`
-  has made; school and home with its change event, on paper; kids' finance
-  in Python with its change event run. `/layering/benefits.md` says which
-  rules bear which benefit.
+- **The evidence.** Three studies (`/layering/probe-and-cases.md`): the
+  probe of `python/tea`, whose first four changes `python-rationalize` has
+  made; school and home with its change event, on paper; kids' finance in
+  Python, with two change events run (a move to yen, then two currencies at
+  once): wrapping a passed-on type contained nothing in either. A fourth,
+  `/layering/monitor.md`: a monitor is a no-op marker where a program is
+  composed and a recording machine where the run is made; the strict form
+  (A′) is the owner's plan of record, its timing open
+  (`/layering/followups.md` has the plan that made these).
+- **The benefits.** `/layering/benefits.md` says which rules bear which
+  benefit, under the owner's names for them. Six are proved in Lean
+  (`/layering/lean/`, `check.sh`), three of them only as reworded. A limited
+  blast radius has two parts: the typed, proved; the untyped (every
+  dependent, at any distance), on paper.
 - **The policy.** `/layering/policy.md`, each line marked the owner's, the
   agent's, open or derived. `/layering/python-claims.md` is its lowering into
   Python, and `/layering/python-tea.md` the probe so far.
@@ -150,12 +159,21 @@ up):
   graph's density and leaves that to the scorer (SIZE, the agent's). A
   layering is declared in each layer's dependency list, not in a file of its
   own.
-- **For the Lean.** No lowering into Lean is started; two probes of its
+- **Lean as a host.** No lowering into Lean is started; two probes of its
   imports are in `/layering/hosts.d/`. Open and per host: how the two
   namespaces are spelled, and whether a world namespace pays where an effect
   already shows in the type (SPELLING, WORLD_WHERE_TYPED).
-- **Open.** How much an edge hides (HIDING), which waits on a lowering with a
-  change event; how a cut is found from the scorer's evidence.
+- **Elsewhere.** What a layer's inside is, Python submodules, the public
+  interface against OWN_TYPES, and the words "layer" and "strict layer": the
+  session `layers-within-layers`, on `/layering/layers-within-layers.brief.md`.
+- **Open.** How much an edge hides (HIDING); how a cut is found from the
+  scorer's evidence.
+- **Waiting on the owner.** Whether `/layering/lean/` follows the scorer's
+  ruling for plain Python (PLAIN_PYTHON in `/measure/formalization.md`). This
+  session recommends keeping the proofs that hold, writing no new Lean until
+  the policy settles, and starting the nesting work in plain Python. The
+  untyped blast radius's graph half, a corollary of HERMETIC, waits on that
+  answer and on `layers-within-layers`.
 
 Meanwhile here, this session's recommendations, unruled: the pump's cut along
 purity can go ahead, since any layering keeps that boundary; the ruling on
