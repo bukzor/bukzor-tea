@@ -91,7 +91,9 @@ benefit is [a ledger of its own](benefits.md).
   * CASES+: how the policy is tested -- ontology: case, change event
     * TWO!: two initial cases, each in a domain a seven-year-old is conversant with: school and home, and kids' finance
     * CHANGE_EVENT+ <- FRICTION: each case gains a change event (the family moves to a country with other coins; pickup moves from a list to an app), since a static case prices strictness's cost and never its benefit
-    * THIRD+ <- TWO: a third case, nested address translation, is taken up only if the two cases with change events leave HIDING undecided
+    * FOREIGN_IN_CASES!: each of the two cases holds a foreign system and an effect. The bank is somebody else's, so it is a binding, and opening an account is a request. School's change event brings one in: the pickup app is a foreign system, so the event replaces a layer of ours by a binding
+    * LOWERED!: kids' finance is lowered into Python and its change event run there, so that a layer costs something and passing a type on is priced against wrapping it (PASS_OR_WRAP)
+    * THIRD!: the third case is `python/tea`, which is real: it has effects, tests, test support, and a monitor that reads other layers from above. PROBE is its study
   * PLATFORM! <- REQUESTS: tentatively, the platform's own effectful library is layered too, and conforming layers must use those layers
     * TOGETHER! <- PLATFORM: what changes together ships together: one unit holding every layer's interpreter is rejected, since amending one layer's details would pass through it
   * LOWERING+ <- NEUTRAL: what any host's lowering must meet -- ontology: host, lowering, checker
