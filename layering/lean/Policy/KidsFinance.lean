@@ -6,8 +6,8 @@ import Policy.Contained
 The layers and edges of `layering/kids-finance.md` ("The model, as lowered"),
 in its two variants: iou and store pass money's Amount on, or give opaque types
 of their own, each with its exit back to Amount (`in_money()`, EXIT). Test
-layers are left out: each declares its layer's list again, so it adds a
-declarer of money wherever its layer is one.
+layers are left out: each sees what its layer declares (TEST_INHERITS), so a
+change to money can break it wherever its layer is a declarer of money.
 
 What is proved: both variants keep SKIP and PASS_OR_WRAP; every layer that
 declares a wrapper declares money too, so the stop never applies; and the

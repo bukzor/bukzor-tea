@@ -1,12 +1,12 @@
 """Hold one tree of kids' finance to its layering, read from each distribution's pyproject.toml.
 
 `configure TREE DEST` writes a basedpyright config and a gated typeshed into DEST:
-each layer, and each layer's tests, sees only the distributions it declares (its
-`dependencies`, or its `tests` dependency group plus itself), and strict code is
-refused a few effectful standard-library modules.
+each layer sees only the distributions it declares (its `dependencies`), its tests
+see the layer and what it declares plus their `tests` dependency group (TEST_INHERITS),
+and strict code is refused a few effectful standard-library modules.
 
 `test TREE` runs each layer's tests with nothing on the path but the layer and
-what it reaches: nothing above it is present.
+what it reaches: none of its dependents is present.
 """
 
 import difflib
@@ -60,7 +60,7 @@ def environments(layers: Mapping[str, Layer]) -> list[Mapping[str, object]]:
         platform = {"pythonPlatform": "bkzstrict"} if layer.strict else {}
         envs.append({"root": src(layers, layer.name), "extraPaths": [src(layers, d) for d in layer.declares]} | platform)
         if (layer.dir / "tests").is_dir():
-            sees = (layer.name, *layer.test_declares)
+            sees = (layer.name, *layer.declares, *layer.test_declares)
             envs.append({"root": str(layer.dir / "tests"), "extraPaths": [src(layers, d) for d in sees]} | platform)
     return envs
 

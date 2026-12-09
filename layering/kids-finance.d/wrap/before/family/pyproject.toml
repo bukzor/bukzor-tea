@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-tests = ["pytest", "toybank", "bkz-strict-money"]
+tests = ["pytest"]
 
 [build-system]
 requires = ["hatchling"]

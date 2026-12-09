@@ -23,9 +23,9 @@ typecheck() {
 mkdir -p "$scratch"
 
 for tree in "${VARIANTS[@]/%//before}" "${EVENTS[@]/#/pass/}" "${EVENTS[@]/#/wrap/}"; do
-  section "$tree: each layer's tests, with nothing above it on the path"
+  section "$tree: each layer's tests, with none of its dependents on the path"
   python3 "$here/layers.py" test "$here/$tree"
-  section "$tree: one type check, each layer and its tests seeing only what they declare"
+  section "$tree: one type check, each layer seeing only what it declares, and its tests that and their group"
   typecheck "$here/$tree" "$scratch/${tree//\//-}"
 done
 
@@ -42,7 +42,7 @@ from bkz.strict.parent import parent  # a layer above child
 import toybank  # a foreign system: only its binding may import it
 import time  # an effectful standard-library module
 EOF
-echo 'from bkz.strict.store import store  # not in the tests group' >>"$scratch/negative/iou/tests/test_iou.py"
+echo 'from bkz.strict.store import store  # not declared by iou or its tests group' >>"$scratch/negative/iou/tests/test_iou.py"
 (typecheck "$scratch/negative" "$scratch/negative.pyright" || : "errors expected") |
   grep -E 'reportMissingImports|errors,'
 

@@ -121,8 +121,8 @@ could reach. Which layers it does break depends on how they use the type
 ### CONTAINED in kids' finance ([`KidsFinance.lean`][kids])
 
 The layers, edges and facades of [kids' finance][finance], without the test
-layers. Each test layer repeats its layer's list, so it is a declarer of
-money exactly where its layer is one.
+layers. Each test layer sees what its layer declares (TEST_INHERITS), so a
+change to money can break it exactly where its layer is a declarer of money.
 
 - `KidsFinance.passing_keeps_the_rules`, `wrapping_keeps_the_rules`: both
   variants keep SKIP and PASS_OR_WRAP.

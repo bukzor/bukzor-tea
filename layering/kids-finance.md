@@ -107,8 +107,9 @@ world.toybank        world/toybank: toybank bindings/toybank performs the reques
 family (the root)    family: toybank money bank child parent world/toybank
 ```
 
-Each test layer declares, beside `pytest`, the layers its tests name; for
-every strict layer that is its own list again. The root, `family`, is outside `bkz.*` (STRICT_ONLY). It wires the
+A test layer sees what its layer declares (TEST_INHERITS) and declares only
+what its tests need beside: here nothing, so each `tests` group is `pytest`
+alone. The root, `family`, is outside `bkz.*` (STRICT_ONLY). It wires the
 child and the parent, mints the guardian's capability and hands it to the
 parent, and performs the bank's requests.
 
@@ -173,11 +174,11 @@ child's worth.
   requests it emits, and nothing answers them (TEST_ROOT). `uv sync --package
   bkz-strict-child --group tests` installs the child, money, iou and store, and
   not bank or parent.
-- **TEST_DEPS, TEST_EDGE: friction with nothing bought.** Every test group
-  repeats its layer's dependencies. No test here needed an edge its layer
-  lacked, or lacked one its layer had. "A test layer sees what its layer
-  sees, plus its group" would have lost nothing in this case. The policy
-  says so (TEST_INHERITS); the trees don't follow it yet.
+- **TEST_DEPS, TEST_EDGE, TEST_INHERITS: for.** A test layer sees what its
+  layer sees, plus its group, and loses nothing in this case: no test here
+  needed an edge its layer lacked, so every `tests` group is `pytest` alone.
+  The checker gives a layer's tests its layer's edges, and the negative check
+  still reports a test that names a layer its layer doesn't declare.
 - **LAYER_COST, CHEAP: a distribution per layer is affordable, and far from
   free.** Ten distributions were written and type-checked inside the hour, so
   there was no fallback. A layer costs about 13 lines of declaration before
@@ -190,7 +191,7 @@ child's worth.
 - **TYPING_CAN: for.** In one run the checker reports, from the declarations
   alone: a layer the child doesn't declare, a layer above it, the foreign
   `toybank` (only its binding and the world side may import it), a gated
-  standard-library module, and a test importing a layer its group lacks.
+  standard-library module, and a test importing a layer that neither its layer nor its group declares.
 - **SKIP_TO_OWNER: holds.** The parent names `AccountNumber`, which the bank
   passes on, so it declares the binding.
 - **PEERS: holds.** The child and the parent never name each other; the
