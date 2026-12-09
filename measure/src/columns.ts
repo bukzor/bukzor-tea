@@ -36,7 +36,8 @@ export interface Row {
  * The cases the component tells apart: its paths, counted acyclically.
  *
  * Branches in sequence that both continue multiply; an exit adds the paths that reach it; an `if`, `match` or `try`
- * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues), and a `finally` follows every
+ * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues; a case is reached by the paths
+ * on which its guard holds), and a `finally` follows every
  * path of its `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit,
  * the one then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a
  * reader resolves); an `IfExp` adds its arms, as an `if`, and `and`/`or` the `IfExp`s they abbreviate; a test reaches
@@ -340,7 +341,10 @@ function arms(stmt: ParseNode): Flow {
             );
         }
         case ParseNodeType.Match: {
-            const cases = stmt.d.cases.map((c) => suiteFlow(statements(c.d.suite)));
+            const cases = stmt.d.cases.map((c) => {
+                const body = suiteFlow(statements(c.d.suite));
+                return c.d.guardExpr ? then(ways(truth(c.d.guardExpr)[0]), body) : body;
+            });
             if (!stmt.d.cases.some(irrefutable)) cases.push(THROUGH);
             return either(...cases);
         }

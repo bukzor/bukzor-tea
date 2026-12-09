@@ -70,6 +70,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' match a:\n  case 1: x = 1\n  case _ if b: x = 2\n g(x)'), 3);
     });
 
+    it('takes a case by the paths on which its guard holds', () => {
+        assert.equal(pathsOf(' match a:\n  case 1 if (b if c else not b): x = 1\n  case _: x = 2\n g(x)'), 2 + 1);
+        assert.equal(pathsOf(' match a:\n  case 1 if b and c: x = 1\n  case _: x = 2\n g(x)'), 1 + 1);
+    });
+
     it('adds the handlers of a try', () => {
         assert.equal(pathsOf(' try: x = g(a)\n except E: x = 1\n except F: return\n h(x)'), 3);
     });

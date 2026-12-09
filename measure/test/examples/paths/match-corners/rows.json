@@ -2,5 +2,5 @@
 {"qualname": "m.guarded_wildcard", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
 {"qualname": "m.capture", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
 {"qualname": "m.or_pattern", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.guard_with_branch", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
+{"qualname": "m.guard_with_branch", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
 ]
