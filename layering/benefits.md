@@ -22,7 +22,7 @@ counter-model for each rule its arrow names.
 
 * BENEFITS+: what the policy buys, each benefit resting on the rules that bear it -- ontology: benefit, bears, counter-model, declares, reaches, names, holds, foreign
   * BEARS+: `B <- R S` says the rules R and S bear the benefit B. B holds in every layering that keeps R and S, and each is needed: some layering keeps the others, drops that one, and loses B (its counter-model). The policy's own arrows say what motivated a rule; these say what a rule delivers
-  * ENFORCED+ <- BUILD_FAILS CHECKER_REPORTS: a host has a benefit as far as its checker enforces each rule that bears it. A rule held by review alone (STRICTIFY_ONLY) bears its benefits by review alone
+  * ENFORCED <- BEARS BUILD_FAILS CHECKER_REPORTS: a host has a benefit as far as its checker enforces each rule that bears it. A rule held by review alone (STRICTIFY_ONLY) bears its benefits by review alone
   * ALONE?+ <- ACYCLIC SKIP ONLY_LAYERS: a layer is read, built and checked with the layers it reaches and nothing else, and none of those reaches it back
     * // counter-models: with a cycle, a layer reaches the layers above it. Without SKIP's "nothing is reached without a declaration", what a layer needs can't be read from its declaration. Without ONLY_LAYERS, it needs things that are no layer
     * TESTED_BELOW?+ <- ALONE REQUESTS TEST_LAYER: a layer's tests run with nothing above the layer present and no effect performed
