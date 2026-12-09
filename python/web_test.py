@@ -1,11 +1,11 @@
 from pathlib import Path
 
 import web
-from tea.core.core import Event
+from tea import hosting
 
 
-def given(perform: web.Perform, get: web.Get) -> list[Event]:
-    events: list[Event] = []
+def given(perform: web.Perform, get: web.Get) -> list[hosting.Event]:
+    events: list[hosting.Event] = []
     perform(get, events.append)
     return events
 

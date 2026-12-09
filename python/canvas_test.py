@@ -3,12 +3,7 @@ from dataclasses import dataclass
 from typing import Never, override
 
 import canvas
-from tea import browser, tea
-from tea.core.core import Running
-from tea.host.host import NOBODY, Host
-from tea.host.testing import World, run
-from tea.record.record import Divergence, Showed, replay
-from tea.record.testing import records
+from tea import browser, hosting, tea, testing
 from traces import RUN_PAUSE_STEP, key
 
 RESUME_AND_UNBOUND_WHILE_RUNNING_THEN_HELP = (
@@ -24,13 +19,13 @@ RESUME_AND_UNBOUND_WHILE_RUNNING_THEN_HELP = (
 
 HELP = ("Space  pause or run", "r  run", ".  one frame on, paused", "?  this help")
 
-STEPPED = Showed("clock", canvas.Duration(36))
+STEPPED = testing.Showed("clock", canvas.Duration(36))
 """The clock, paused one frame on at 5020, having run from 5000 to 5016."""
 
 
 class DescribeCanvas:
     def it_holds_frames_only_while_it_runs_and_shows_the_time_its_clock_reads(self):
-        world = run(canvas.CANVAS, RUN_PAUSE_STEP)
+        world = testing.run(canvas.CANVAS, RUN_PAUSE_STEP)
 
         paused = (tea.Time, browser.KeyDown)
         running = (*paused, browser.Frame)
@@ -40,7 +35,7 @@ class DescribeCanvas:
     def it_ignores_resume_while_running_and_a_key_bound_to_nothing_and_shows_help(
         self,
     ):
-        world = run(canvas.CANVAS, RESUME_AND_UNBOUND_WHILE_RUNNING_THEN_HELP)
+        world = testing.run(canvas.CANVAS, RESUME_AND_UNBOUND_WHILE_RUNNING_THEN_HELP)
 
         assert [(view.shader.time, view.help) for view in world.shown] == [
             *((0, None), (16, None), (32, None), (44, None)),
@@ -48,7 +43,7 @@ class DescribeCanvas:
         ]
 
     def it_monitors_its_clock_apart_and_the_clock_replays_alone(self):
-        trace = records(
+        trace = testing.records(
             canvas.CANVAS,
             (
                 tea.Sample(
@@ -62,10 +57,12 @@ class DescribeCanvas:
             "clock",
         )
 
-        assert list(replay(canvas.Clock(step_ms=canvas.Duration(16)), trace)) == []
-        assert list(replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)) == [
-            Divergence(STEPPED, canvas.Duration(37))
-        ]
+        assert (
+            list(testing.replay(canvas.Clock(step_ms=canvas.Duration(16)), trace)) == []
+        )
+        assert list(
+            testing.replay(canvas.Clock(step_ms=canvas.Duration(17)), trace)
+        ) == [testing.Divergence(STEPPED, canvas.Duration(37))]
 
 
 @dataclass(frozen=True)
@@ -134,8 +131,10 @@ so: it is the world's key, not an input of the help's.
 
 class DescribeAKeyOnTheScreen:
     def it_opens_the_help_at_a_click_as_the_key_does(self):
-        world = World[ViewWithAKey]()
-        host = Host(Running(CANVAS_WITH_A_KEY), NOBODY, world.performer)
+        world = testing.World[ViewWithAKey]()
+        host = hosting.Host(
+            testing.Running(CANVAS_WITH_A_KEY), hosting.NOBODY, world.performer
+        )
 
         host.give(world.shown[-1].help.toggle.pressed)
 

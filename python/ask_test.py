@@ -2,11 +2,7 @@ from dataclasses import replace
 from typing import TypeIs
 
 import ask
-from tea import tea
-from tea.core.core import Give, InPlace
-from tea.host.host import Performer, Performs
-from tea.host.testing import Script, run
-from tea.record.record import Held, Monitor, Record, Showed, Updated, monitoring
+from tea import hosting, tea, testing
 from traces import ASKED_TWICE, ASKER_PERFORMER
 
 
@@ -14,16 +10,16 @@ class DescribeAsker:
     def it_totals_each_doubling_once_it_comes_back_behind_later_asks(self):
         performed: list[object] = []
 
-        def record(caused: object, _give: Give) -> None:
+        def record(caused: object, _give: hosting.Give) -> None:
             performed.append(caused)
 
         records = (
-            Performer(ask.Hello, record)
-            + Performer(ask.Double, record)
-            + Performer(ask.Log, record)
+            hosting.Performer(ask.Hello, record)
+            + hosting.Performer(ask.Double, record)
+            + hosting.Performer(ask.Log, record)
         )
 
-        world = run(ask.Asker(), ASKED_TWICE, ASKER_PERFORMER + records)
+        world = testing.run(ask.Asker(), ASKED_TWICE, ASKER_PERFORMER + records)
 
         assert performed == [
             ask.Hello(),
@@ -40,7 +36,7 @@ class DescribeAskersSideBySide:
     def it_gives_each_only_the_doublings_it_caused(self):
         two = tea.MachinePair(ask.Asker(), ask.Asker())
 
-        world = run(two, ASKED_TWICE, ASKER_PERFORMER)
+        world = testing.run(two, ASKED_TWICE, ASKER_PERFORMER)
 
         assert world.shown[-1] == (
             tea.Placed(0, ask.View(24)),
@@ -50,7 +46,7 @@ class DescribeAskersSideBySide:
     def it_nests(self):
         three = tea.MachinePair(ask.Asker(), tea.MachinePair(ask.Asker(), ask.Asker()))
 
-        world = run(three, ASKED_TWICE, ASKER_PERFORMER)
+        world = testing.run(three, ASKED_TWICE, ASKER_PERFORMER)
 
         assert world.shown[-1] == (
             tea.Placed(0, ask.View(24)),
@@ -58,14 +54,14 @@ class DescribeAskersSideBySide:
         )
 
 
-ROW: Script = (
+ROW: testing.Script = (
     (0, (ask.Ask(5),)),
     (10, (tea.Placed(2, ask.Ask(7)),)),
     (20, (tea.Placed(0, ask.Ask(1)), tea.Placed(1, ask.Ask(2)))),
 )
 """Asks: one to every part, one to the third, then to the first and second."""
 
-PAIRS: Script = (
+PAIRS: testing.Script = (
     (0, (ask.Ask(5),)),
     (10, (tea.Placed(1, tea.Placed(1, ask.Ask(7))),)),
     (20, (tea.Placed(0, ask.Ask(1)), tea.Placed(1, tea.Placed(0, ask.Ask(2))))),
@@ -73,8 +69,8 @@ PAIRS: Script = (
 """`ROW`, as it is given to a pair of pairs."""
 
 
-def in_place(value: object) -> TypeIs[InPlace[object, int]]:
-    return isinstance(value, InPlace)
+def in_place(value: object) -> TypeIs[testing.InPlace[object, int]]:
+    return isinstance(value, testing.InPlace)
 
 
 def as_pairs(value: object) -> object:
@@ -87,7 +83,9 @@ def as_pairs(value: object) -> object:
         case tea.Placed(i, inner):
             return tea.Placed(1, tea.Placed(i - 1, inner))
         case _ if in_place(value) and value.place > 0:
-            return InPlace(1, InPlace(value.place - 1, value.subscription))
+            return testing.InPlace(
+                1, testing.InPlace(value.place - 1, value.subscription)
+            )
         case _ if in_place(value):
             return value
         case (tea.Placed() as first, tea.Placed() as second, tea.Placed() as third):
@@ -97,15 +95,15 @@ def as_pairs(value: object) -> object:
             raise AssertionError(value)
 
 
-def as_of_pairs(record: Record) -> Record:
+def as_of_pairs(record: testing.Record) -> testing.Record:
     """`record` of a row of three, as it is of a pair of pairs."""
     match record:
-        case Updated(_, message, caused):
+        case testing.Updated(_, message, caused):
             caused = [as_pairs(c) for c in caused]
             return replace(record, message=as_pairs(message), caused=caused)
-        case Showed(_, view):
+        case testing.Showed(_, view):
             return replace(record, view=as_pairs(view))
-        case Held(_, subscriptions):
+        case testing.Held(_, subscriptions):
             subscriptions = tuple(as_pairs(s) for s in subscriptions)
             return replace(record, subscriptions=subscriptions)
         case _:
@@ -113,14 +111,16 @@ def as_of_pairs(record: Record) -> Record:
 
 
 def recorded[S, M, V, C](
-    program: tea.Machine[S, M, V, C], script: Script, performer: Performs[C]
-) -> list[Record]:
+    program: tea.Machine[S, M, V, C],
+    script: testing.Script,
+    performer: hosting.Performs[C],
+) -> list[testing.Record]:
     """What a monitor of `program` records while a host with `performer` runs
     it through `script`.
     """
-    records: list[Record] = []
-    with monitoring("parts", into=records.append):
-        _ = run(Monitor("parts", program), script, performer)
+    records: list[testing.Record] = []
+    with testing.monitoring("parts", into=records.append):
+        _ = testing.run(tea.Monitor("parts", program), script, performer)
     return records
 
 
@@ -143,7 +143,9 @@ class DescribeARowOfThreeBesideAPairOfPairs:
         asker = ask.Asker()
         pairs = tea.MachinePair(asker, tea.MachinePair(asker, asker))
 
-        world = run(pairs, ((0, (tea.Placed(1, ask.Ask(5)),)),), ASKER_PERFORMER)
+        world = testing.run(
+            pairs, ((0, (tea.Placed(1, ask.Ask(5)),)),), ASKER_PERFORMER
+        )
 
         _, rest = world.shown[-1]
         assert [v.value for v in rest.value] == [ask.View(10), ask.View(10)]

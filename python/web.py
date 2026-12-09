@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import IO, NewType
 from urllib.request import urlopen
 
-from tea.core.core import Give
+from tea import hosting
 
 Url = NewType("Url", str)
 
@@ -39,11 +39,11 @@ class GetFailed:
     url: Url
 
 
-type Perform = Callable[[Get, Give], None]
+type Perform = Callable[[Get, hosting.Give], None]
 """A host module's performing of a `Get`."""
 
 
-def fetching(get: Get, give: Give) -> None:
+def fetching(get: Get, give: hosting.Give) -> None:
     """Get the text at `get.url` by `urllib`, as UTF-8, before returning."""
     try:
         with open_url(get.url) as response:
@@ -59,7 +59,7 @@ def answering(table: Mapping[Url, str]) -> Perform:
     failure for a URL it lacks.
     """
 
-    def answer(get: Get, give: Give) -> None:
+    def answer(get: Get, give: hosting.Give) -> None:
         if get.url in table:
             give(Got(get.url, table[get.url]))
         else:

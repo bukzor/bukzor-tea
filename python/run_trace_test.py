@@ -11,20 +11,7 @@ import pytest
 
 import ask
 import canvas
-from tea import browser, tea
-from tea.core.core import (
-    Machine,
-    Mealy,
-    Next,
-    Output,
-    Run,
-    Running,
-    Subscription,
-    key,
-    step,
-)
-from tea.core.fixtures import HeldAgain, HeldAgainWithinAnEvent, Poke
-from tea.record.record import Record, Updated, from_json, replay
+from tea import browser, tea, testing
 from traces import SPEC, TRACES
 
 type Fault = Literal["messages reversed", "machine not reset", "hold dropped"]
@@ -34,49 +21,53 @@ type Fault = Literal["messages reversed", "machine not reset", "hold dropped"]
 class Misrun[S, M, V, C]:
     """A run, every machine it has stepped, and the subscriptions it held first."""
 
-    run: Run[S, M, V, C]
-    kept: Mapping[Hashable, Mealy[M]]
-    first: Sequence[Subscription[M]]
+    run: testing.Run[S, M, V, C]
+    kept: Mapping[Hashable, testing.Mealy[M]]
+    first: Sequence[tea.Subscription[M]]
 
 
 @dataclass(frozen=True)
-class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V, C]]):
+class Misrunning[S, M, V, C](
+    tea.Machine[Misrun[S, M, V, C], object, V, testing.Output[M, V, C]]
+):
     """`Running(program)`, but for `fault`: it gives an event's messages in
     reverse; or it starts a subscription taken up again where its machine was
     dropped; or its outputs hold, always, the subscriptions held first, so
     `Changes` never asks for a second `Hold`.
     """
 
-    program: Machine[S, M, V, C]
+    program: tea.Machine[S, M, V, C]
     fault: Fault
 
     @override
     def init(self) -> Misrun[S, M, V, C]:
-        run = Running(self.program).init()
+        run = testing.Running(self.program).init()
         return Misrun(run, {}, tuple(s for s, _ in run.machines.values()))
 
     @override
     def update(
         self, mis: Misrun[S, M, V, C], event: object
-    ) -> Next[Misrun[S, M, V, C], Output[M, V, C]]:
+    ) -> tea.Next[Misrun[S, M, V, C], testing.Output[M, V, C]]:
         stepped = {k: m.step(event) for k, (_, m) in mis.run.machines.items()}
         given_by: dict[Hashable, tuple[M, set[Hashable]]] = {}
         for held_key, (_, messages) in stepped.items():
             for message in messages:
-                given_by.setdefault(key(message), (message, set()))[1].add(held_key)
+                given_by.setdefault(testing.key(message), (message, set()))[1].add(
+                    held_key
+                )
         turns = list(given_by.values())
         if self.fault == "messages reversed":
             turns.reverse()
         state = mis.run.state
         held = {k: s for k, (s, _) in mis.run.machines.items()}
         held_throughout = set(held)
-        outputs: list[Output[M, V, C]] = []
+        outputs: list[testing.Output[M, V, C]] = []
         for message, givers in turns:
             if givers.isdisjoint(held):
                 continue
-            state, output = step(self.program, state, message)
+            state, output = testing.step(self.program, state, message)
             outputs.append(output)
-            held = {key(s): s for s in output.subscriptions}
+            held = {testing.key(s): s for s in output.subscriptions}
             held_throughout.intersection_update(held)
         stepped_machines = {k: m for k, (m, _) in stepped.items()}
         kept = {**mis.kept, **stepped_machines}
@@ -86,13 +77,13 @@ class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V,
             else {k: m for k, m in stepped_machines.items() if k in held_throughout}
         )
         machines = {k: (s, resumed.get(k, s)) for k, s in held.items()}
-        run = Run(self.program, state, machines)
+        run = testing.Run(self.program, state, machines)
         if self.fault == "hold dropped":
-            outputs = [Output(o.caused, mis.first, o.view) for o in outputs]
+            outputs = [testing.Output(o.caused, mis.first, o.view) for o in outputs]
         return Misrun(run, kept, mis.first), outputs
 
     @override
-    def subscriptions(self, mis: Misrun[S, M, V, C]) -> Sequence[Subscription[M]]:
+    def subscriptions(self, mis: Misrun[S, M, V, C]) -> Sequence[tea.Subscription[M]]:
         return self.program.subscriptions(mis.run.state)
 
     @override
@@ -100,21 +91,21 @@ class Misrunning[S, M, V, C](Machine[Misrun[S, M, V, C], object, V, Output[M, V,
         return self.program.view(mis.run.state)
 
 
-def on_disk(path: str) -> list[Record]:
+def on_disk(path: str) -> list[testing.Record]:
     """The records of the spec's trace at `path`, read back."""
     (trace,) = (t for t in TRACES if t.path == SPEC / path)
     lines = trace.path.read_text(encoding="utf-8").splitlines()
-    return [from_json(line, trace.known) for line in lines]
+    return [testing.from_json(line, trace.known) for line in lines]
 
 
 def first_unreproduced[S, M, V, C](
-    program: Machine[S, M, V, C], fault: Fault, records: Sequence[Record]
+    program: tea.Machine[S, M, V, C], fault: Fault, records: Sequence[testing.Record]
 ) -> object:
     """The event of the first record `program`'s run with `fault` does not
     reproduce.
     """
-    divergence = next(replay(Misrunning(program, fault), records))
-    assert isinstance(divergence.record, Updated), divergence
+    divergence = next(testing.replay(Misrunning(program, fault), records))
+    assert isinstance(divergence.record, testing.Updated), divergence
     return divergence.record.message
 
 
@@ -130,18 +121,21 @@ class DescribeReplayOfARun:
     @pytest.mark.parametrize(
         ("program", "path"),
         [
-            (HeldAgain(), "held-again/traces/a-tick-then-held-again.jsonl"),
+            (testing.HeldAgain(), "held-again/traces/a-tick-then-held-again.jsonl"),
             (
-                HeldAgainWithinAnEvent(),
+                testing.HeldAgainWithinAnEvent(),
                 "held-again/traces/held-again-within-an-event.jsonl",
             ),
         ],
         ids=["across two events", "within one"],
     )
     def it_names_a_run_that_starts_a_subscription_where_it_was_dropped(
-        self, program: Machine[object, object, object, object], path: str
+        self, program: tea.Machine[object, object, object, object], path: str
     ):
-        assert first_unreproduced(program, "machine not reset", on_disk(path)) == Poke()
+        assert (
+            first_unreproduced(program, "machine not reset", on_disk(path))
+            == testing.Poke()
+        )
 
     def it_names_a_run_whose_output_drops_a_hold(self):
         records = on_disk("canvas/traces/run-pause-step.jsonl")

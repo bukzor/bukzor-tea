@@ -6,11 +6,7 @@ import pytest
 import ask
 import canvas
 import counter
-from tea import browser, tea
-from tea.core import loop, par
-from tea.core.core import Anywhere, Machine
-from tea.host.testing import Script
-from tea.record.record import Vocabulary, from_json, vocabulary
+from tea import browser, tea, testing
 from traces import (
     ASKER_KNOWN,
     ASKER_PERFORMER,
@@ -35,25 +31,29 @@ class DescribeTraces:
     @each_trace
     def it_replays_read_back_from_disk(self, trace: Trace):
         lines = trace.path.read_text(encoding="utf-8").splitlines()
-        read = [from_json(line, trace.known) for line in lines]
+        read = [testing.from_json(line, trace.known) for line in lines]
 
         assert read
         assert list(trace.divergences(read)) == []
 
 
-ASK_AND_RUN: Script = ((5000, (ask.Ask(5), key("r"))), (5016, (browser.Frame(),)))
+ASK_AND_RUN: testing.Script = (
+    (5000, (ask.Ask(5), key("r"))),
+    (5016, (browser.Frame(),)),
+)
 """An ask, and the canvas run for a frame."""
 
 
-def beside(first: Vocabulary, second: Vocabulary) -> Vocabulary:
+def beside(first: testing.Vocabulary, second: testing.Vocabulary) -> testing.Vocabulary:
     """What the run of a `MachinePair` of parts of `first` and `second`
     vocabularies may hold.
     """
-    return Vocabulary(vocabulary(tea, par, loop).classes, (first, second))
+    return testing.Vocabulary(testing.vocabulary().classes, (first, second))
 
 
 def unwritten[S, M, V](
-    program: Machine[S, M, V, Anywhere[ask.Caused]], known: Vocabulary
+    program: tea.Machine[S, M, V, testing.Anywhere[ask.Caused]],
+    known: testing.Vocabulary,
 ) -> Trace:
     """A trace of `program` through `ASK_AND_RUN`, never written to disk."""
     return traced("unwritten", "traced", program, ASK_AND_RUN, known, ASKER_PERFORMER)
@@ -64,7 +64,9 @@ def divergences(trace: Trace) -> list[object]:
     and read back.
     """
     lines = trace.text().splitlines()
-    return list(trace.divergences(from_json(line, trace.known) for line in lines))
+    return list(
+        trace.divergences(testing.from_json(line, trace.known) for line in lines)
+    )
 
 
 class DescribePartsWhoseClassesShareABareName:
@@ -82,7 +84,7 @@ class DescribePartsWhoseClassesShareABareName:
         three = tea.MachinePair(
             counter.Counter(), tea.MachinePair(ask.Asker(), canvas.CANVAS)
         )
-        known = beside(vocabulary(counter, tea, par), beside(ASKER_KNOWN, CANVAS_KNOWN))
+        known = beside(testing.vocabulary(counter), beside(ASKER_KNOWN, CANVAS_KNOWN))
 
         assert divergences(unwritten(three, known)) == []
 

@@ -5,10 +5,7 @@ from pathlib import Path
 from typing import Literal, Never, override
 
 import counter
-from tea import tea
-from tea.core.core import Running
-from tea.host.host import NOBODY, Host
-from tea.host.testing import World, run
+from tea import hosting, tea, testing
 
 type Counted = tuple[counter.Button, int, counter.Button]
 type Two = tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Counted]]
@@ -22,7 +19,7 @@ class DescribeCounter:
     def it_counts_each_click_up_or_down_between_its_buttons(self):
         clicks = (counter.Increment(), counter.Increment(), counter.Decrement())
 
-        world = run(counter.Counter(), ((0, clicks),))
+        world = testing.run(counter.Counter(), ((0, clicks),))
 
         minus, count, plus = world.shown[-1]
         assert count == 1
@@ -43,10 +40,10 @@ class DescribeTwoSideBySide:
     """
 
     def it_counts_a_click_of_the_firsts_plus_in_the_first_alone(self):
-        world = World[Two]()
-        host = Host(
-            Running(tea.MachinePair(counter.Counter(), counter.Counter())),
-            NOBODY,
+        world = testing.World[Two]()
+        host = hosting.Host(
+            testing.Running(tea.MachinePair(counter.Counter(), counter.Counter())),
+            hosting.NOBODY,
             world.performer,
         )
         first, _ = world.shown[-1]
@@ -59,7 +56,7 @@ class DescribeTwoSideBySide:
     def it_counts_an_input_in_no_place_in_both_as_the_world_gives_it(self):
         both = tea.MachinePair(counter.Counter(), counter.Counter())
 
-        world = run(both, ((0, (counter.Increment(),)),))
+        world = testing.run(both, ((0, (counter.Increment(),)),))
 
         assert counts(world.shown[-1]) == (1, 1)
 
@@ -67,10 +64,10 @@ class DescribeTwoSideBySide:
         three = tea.MachinePair(
             counter.Counter(), tea.MachinePair(counter.Counter(), counter.Counter())
         )
-        world = World[
+        world = testing.World[
             tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Two]]
         ]()
-        host = Host(Running(three), NOBODY, world.performer)
+        host = hosting.Host(testing.Running(three), hosting.NOBODY, world.performer)
         _, rest = world.shown[-1]
 
         (middle, _), give = rest.within(host.give)
@@ -84,14 +81,14 @@ class DescribeTwoSideBySide:
         three = tea.MachineParallel(
             counter.Counter(), counter.Counter(), counter.Counter()
         )
-        world = World[
+        world = testing.World[
             tuple[
                 tea.Placed[Literal[0], Counted],
                 tea.Placed[Literal[1], Counted],
                 tea.Placed[Literal[2], Counted],
             ]
         ]()
-        host = Host(Running(three), NOBODY, world.performer)
+        host = hosting.Host(testing.Running(three), hosting.NOBODY, world.performer)
         _, middle, _ = world.shown[-1]
 
         (_, _, plus), give = middle.within(host.give)
@@ -159,8 +156,8 @@ def view(parent: Swapped, state: tuple[int, int]) -> Unplaced:
 
 class DescribeAParentThatLaysOutTwo:
     def it_counts_a_click_of_the_plus_on_the_left_in_that_one_alone(self):
-        world = World[Board]()
-        host = Host(Running(Swapped()), NOBODY, world.performer)
+        world = testing.World[Board]()
+        host = hosting.Host(testing.Running(Swapped()), hosting.NOBODY, world.performer)
 
         (_, _, plus), give = world.shown[-1].left.within(host.give)
         give(plus.clicked)
@@ -169,8 +166,8 @@ class DescribeAParentThatLaysOutTwo:
         assert (board.left.value[1], board.right.value[1]) == (1, 0)
 
     def it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked(self):
-        world = World[Board]()
-        host = Host(Running(Swapped()), NOBODY, world.performer)
+        world = testing.World[Board]()
+        host = hosting.Host(testing.Running(Swapped()), hosting.NOBODY, world.performer)
 
         host.give(world.shown[-1].left.value[2].clicked)
 
@@ -191,12 +188,12 @@ class DescribeAParentThatLaysOutTwo:
         assert checked.stdout.count("is not assignable to") == 2, checked.stdout
 
     def it_counts_it_alone_beside_a_counter(self):
-        world = World[
+        world = testing.World[
             tuple[tea.Placed[Literal[0], Board], tea.Placed[Literal[1], Counted]]
         ]()
-        host = Host(
-            Running(tea.MachinePair(Swapped(), counter.Counter())),
-            NOBODY,
+        host = hosting.Host(
+            testing.Running(tea.MachinePair(Swapped(), counter.Counter())),
+            hosting.NOBODY,
             world.performer,
         )
         board, _ = world.shown[-1]
@@ -239,20 +236,20 @@ class Buttons(tea.Machine[int, counter.Message, MinusPlus]):
 
 class DescribeAMachineAloneShowingAPair:
     def it_counts_a_click_of_its_second_button(self):
-        world = World[MinusPlus]()
-        host = Host(Running(Buttons()), NOBODY, world.performer)
+        world = testing.World[MinusPlus]()
+        host = hosting.Host(testing.Running(Buttons()), hosting.NOBODY, world.performer)
 
         host.give(world.shown[-1][1].clicked)
 
         assert world.shown[-1][0].label == "1"
 
     def it_counts_it_alone_beside_a_counter(self):
-        world = World[
+        world = testing.World[
             tuple[tea.Placed[Literal[0], MinusPlus], tea.Placed[Literal[1], Counted]]
         ]()
-        host = Host(
-            Running(tea.MachinePair(Buttons(), counter.Counter())),
-            NOBODY,
+        host = hosting.Host(
+            testing.Running(tea.MachinePair(Buttons(), counter.Counter())),
+            hosting.NOBODY,
             world.performer,
         )
         pair, _ = world.shown[-1]
