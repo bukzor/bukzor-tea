@@ -8,22 +8,15 @@ import { type Declaration, DeclarationType } from '#pyright/analyzer/declaration
 import * as ParseTreeUtils from '#pyright/analyzer/parseTreeUtils';
 import { ParseTreeWalker } from '#pyright/analyzer/parseTreeWalker';
 import type { Symbol } from '#pyright/analyzer/symbol';
-import {
-    isTupleClass,
-    isTupleIndexUnambiguous,
-    isUnboundedTupleClass,
-    lookUpClassMember,
-} from '#pyright/analyzer/typeUtils';
-import { type ClassType, isClassInstance, isInstantiableClass, isModule, ModuleType } from '#pyright/analyzer/types';
+import { lookUpClassMember } from '#pyright/analyzer/typeUtils';
+import { type ClassType, isInstantiableClass, isModule, ModuleType } from '#pyright/analyzer/types';
 import {
     type ExpressionNode,
     type FunctionNode,
-    type IndexNode,
     type NameNode,
     type ParseNode,
     ParseNodeType,
 } from '#pyright/parser/parseNodes';
-import { OperatorType } from '#pyright/parser/tokenizerTypes';
 
 import { checkedReach } from './components';
 import type { Part } from './part';
@@ -40,9 +33,6 @@ import type { CheckedPackage } from './program';
  * through the type of what holds it, so an attribute a subclass assigns lands in its base class's declaration of it,
  * and a reference with several declarations (on a union, say) names each.
  *
- * A part's `lookups` are what lands outside the package (`builtins.str.strip`, `json.loads`), save in an annotation,
- * whose outside types are for widths to price; and each constant position it reads in a fixed-length tuple.
- *
  * In code the checker judges unreachable, where it gives no declarations, a name is looked up by scope, as the binder
  * sees it, and an attribute only where what holds it is a class or a module by its declarations, never through the
  * type of a value.
@@ -56,28 +46,17 @@ export function parts(checked: CheckedPackage): Part[] {
         functions(module.tree.d.statements, module.name).map(({ qualname, node }) => {
             const names = new Set<string>();
             const named = new Map<NameNode, Set<string>>();
-            const lookups = new Map<ParseNode, Set<string>>();
-            const add = <K>(map: Map<K, Set<string>>, key: K, value: string) => {
-                const at = map.get(key);
-                if (at) at.add(value);
-                else map.set(key, new Set([value]));
-            };
             for (const name of references(node)) {
                 for (const decl of declarations(name)) {
-                    const landed = land(decl);
-                    if (landed === undefined || landed.qualname === qualname) continue;
-                    if (landed.outside) {
-                        if (!ParseTreeUtils.isWithinTypeAnnotation(name, /* requireQuotedAnnotation */ false)) {
-                            add(lookups, name, landed.qualname);
-                        }
-                    } else {
-                        names.add(landed.qualname);
-                        add(named, name, landed.qualname);
-                    }
+                    const definition = land(decl);
+                    if (definition === undefined || definition === qualname) continue;
+                    names.add(definition);
+                    const at = named.get(name);
+                    if (at) at.add(definition);
+                    else named.set(name, new Set([definition]));
                 }
             }
-            for (const [index, position] of positions(checked, node)) add(lookups, index, position);
-            return { qualname, node, names, references: named, lookups, reach };
+            return { qualname, node, names, references: named, reach };
         }),
     );
 }
@@ -194,96 +173,47 @@ function declarer(checked: CheckedPackage) {
 }
 
 /** Where a declaration lands: the qualname of a definition of the package (a module's by `modules`, uri key to
- * dotted name), or of a member outside it (its module by the checker's name for it), `outside`; or undefined, for a
- * module, a parameter, a local, a type parameter. */
+ * dotted name), or undefined. */
 function lander(checked: CheckedPackage, modules: ReadonlyMap<string, string>) {
     const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
-    return (decl: Declaration): { qualname: string; outside: boolean } | undefined => {
+    return (decl: Declaration): string | undefined => {
         const resolved = checked.evaluator.resolveAliasDeclaration(decl, /* resolveLocalNames */ true, {
             allowExternallyHiddenAccess: true,
         });
-        if (!resolved) return undefined;
-        const inside = modules.get(resolved.uri.key);
-        const module = inside ?? resolved.moduleName;
+        const module = resolved && modules.get(resolved.uri.key);
+        if (!resolved || module === undefined) return undefined;
         /** `name` qualified by the module and the classes that hold `node`; undefined inside a function. */
         const qualify = (node: ParseNode, name: string) => {
             const classes = enclosingClasses(node);
             return classes && [module, ...classes, name].join('.');
         };
-        const qualname = ((): string | undefined => {
-            switch (resolved.type) {
-                case DeclarationType.Function:
-                case DeclarationType.Class:
-                case DeclarationType.TypeAlias:
-                    return qualify(resolved.node.parent!, resolved.node.d.name.d.value);
-                case DeclarationType.SpecialBuiltInClass: {
-                    const name = resolved.node.d.valueExpr;
-                    return name.nodeType === ParseNodeType.Name ? qualify(resolved.node, name.d.value) : undefined;
+        switch (resolved.type) {
+            case DeclarationType.Function:
+            case DeclarationType.Class:
+            case DeclarationType.TypeAlias:
+                return qualify(resolved.node.parent!, resolved.node.d.name.d.value);
+            case DeclarationType.Variable: {
+                if (resolved.node.nodeType !== ParseNodeType.Name) return undefined;
+                const name = resolved.node.d.value;
+                if (resolved.isDefinedByMemberAccess) {
+                    const method = ParseTreeUtils.getEnclosingFunction(resolved.node);
+                    const cls = method && ParseTreeUtils.getEnclosingClass(method, /* stopAtFunction */ true);
+                    return cls && qualify(cls.parent!, `${cls.d.name.d.value}.${name}`);
                 }
-                case DeclarationType.Variable: {
-                    if (resolved.node.nodeType !== ParseNodeType.Name) return undefined;
-                    const name = resolved.node.d.value;
-                    if (resolved.isDefinedByMemberAccess) {
-                        const method = ParseTreeUtils.getEnclosingFunction(resolved.node);
-                        const cls = method && ParseTreeUtils.getEnclosingClass(method, /* stopAtFunction */ true);
-                        return cls && qualify(cls.parent!, `${cls.d.name.d.value}.${name}`);
-                    }
-                    const scope = ParseTreeUtils.getEvaluationScopeNode(resolved.node, nodeInfo).node;
-                    switch (scope.nodeType) {
-                        case ParseNodeType.Module:
-                            return `${module}.${name}`;
-                        case ParseNodeType.Class:
-                            return qualify(scope, name);
-                        default:
-                            return undefined;
-                    }
+                const scope = ParseTreeUtils.getEvaluationScopeNode(resolved.node, nodeInfo).node;
+                switch (scope.nodeType) {
+                    case ParseNodeType.Module:
+                        return `${module}.${name}`;
+                    case ParseNodeType.Class:
+                        return qualify(scope, name);
+                    default:
+                        return undefined;
                 }
-                default: // a module (Alias), Param, TypeParam, Intrinsic
-                    return undefined;
             }
-        })();
-        return qualname === undefined ? undefined : { qualname, outside: inside === undefined };
-    };
-}
-
-/** The positions `function` reads by a constant index in a value of a fixed-length tuple type, by its `Index` node:
- * the type as the checker prints it, and the position, from 0. */
-function positions(checked: CheckedPackage, function_: FunctionNode): [IndexNode, string][] {
-    const found: [IndexNode, string][] = [];
-    new (class extends ParseTreeWalker {
-        override visitIndex(index: IndexNode): boolean {
-            const type = checked.evaluator.getType(index.d.leftExpr);
-            const at =
-                index.d.items.length === 1 && !index.d.trailingComma
-                    ? constant(index.d.items[0]!.d.valueExpr)
-                    : undefined;
-            if (
-                at !== undefined &&
-                type &&
-                isClassInstance(type) &&
-                isTupleClass(type) &&
-                type.priv.tupleTypeArgs &&
-                !isUnboundedTupleClass(type) &&
-                isTupleIndexUnambiguous(type, at)
-            ) {
-                const length = type.priv.tupleTypeArgs.length;
-                found.push([index, `${checked.evaluator.printType(type)}[${(at + length) % length}]`]);
-            }
-            return true;
+            default: // a module (Alias), Param, TypeParam, Intrinsic, SpecialBuiltInClass
+                return undefined;
         }
-    })().walk(function_);
-    return found;
-}
-
-/** An integer literal's value, negated or not; else undefined. */
-function constant(expr: ExpressionNode): number | undefined {
-    if (expr.nodeType === ParseNodeType.Number && expr.d.isInteger && typeof expr.d.value === 'number')
-        return expr.d.value;
-    if (expr.nodeType === ParseNodeType.UnaryOperation && expr.d.operator === OperatorType.Subtract) {
-        const value = constant(expr.d.expr);
-        return value === undefined ? undefined : -value;
-    }
-    return undefined;
+    };
 }
 
 /** The names of the classes that hold `node`, outermost first, up to its module; undefined if a function, lambda or

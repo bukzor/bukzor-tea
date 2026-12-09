@@ -4,32 +4,28 @@ import { describe, it } from 'node:test';
 import { ParseTreeWalker } from '#pyright/analyzer/parseTreeWalker';
 import { type FunctionNode, type NameNode, ParseNodeType } from '#pyright/parser/parseNodes';
 
-import { branches, lookups, names, objects, paths, row, selfReads, selfWrites } from './columns';
+import { branches, names, objects, paths, row, selfReads, selfWrites } from './columns';
 import { type Component, components } from './components';
 import type { Part } from './part';
 import { score } from './score';
 import { parseModule } from './testing';
 
-/** The first function in `source`, naming each of `named` (`m.g`) wherever a name `g` stands in it, and looking up
- * each of `looked` (`builtins.len`) wherever a name `len` stands in it. */
-function part(source: string, named: Iterable<string> = [], looked: Iterable<string> = []): Part {
+/** The first function in `source`, naming each of `named` (`m.g`) wherever a name `g` stands in it. */
+function part(source: string, named: Iterable<string> = []): Part {
     const node = parseModule(source).d.statements[0];
     assert.equal(node?.nodeType, ParseNodeType.Function, source);
-    const byLastName = (qualnames: Iterable<string>) =>
-        new Map([...qualnames].map((q) => [q.slice(q.lastIndexOf('.') + 1), q]));
-    const [byName, byLookup] = [byLastName(named), byLastName(looked)];
+    const byName = new Map([...named].map((q) => [q.slice(q.lastIndexOf('.') + 1), q]));
     const references = new Map<NameNode, ReadonlySet<string>>();
-    const lookups = new Map<NameNode, ReadonlySet<string>>();
     new (class extends ParseTreeWalker {
         override visitName(name: NameNode): boolean {
-            if (name === (node as FunctionNode).d.name) return true;
-            const [definition, lookup] = [byName.get(name.d.value), byLookup.get(name.d.value)];
-            if (definition !== undefined) references.set(name, new Set([definition]));
-            if (lookup !== undefined) lookups.set(name, new Set([lookup]));
+            const definition = byName.get(name.d.value);
+            if (definition !== undefined && name !== (node as FunctionNode).d.name) {
+                references.set(name, new Set([definition]));
+            }
             return true;
         }
     })().walk(node as FunctionNode);
-    return { qualname: 'm.f', node: node as FunctionNode, names: new Set(byName.values()), references, lookups };
+    return { qualname: 'm.f', node: node as FunctionNode, names: new Set(byName.values()), references };
 }
 
 /** The column's value on the one component of the first function in `source`. */
@@ -319,36 +315,22 @@ describe('names', () => {
     });
 });
 
-describe('lookups', () => {
-    it('counts as names do: the signature once, and once more per component that adds one', () => {
-        const source = 'def f(a: str, b) -> str:\n    print(a.strip())\n    print(len(b))';
-        const looked = ['builtins.str', 'builtins.print', 'builtins.str.strip', 'builtins.len'];
-        assert.equal(lookups(part(source, [], looked)), 1 + 2 + 2);
-    });
-});
-
 describe('row', () => {
-    it('sums paths and their writes, plus names and lookups', () => {
-        const source = [
-            'def f(self, a, b):',
-            '    if a:',
-            '        self.x = 1',
-            '    self.y = b',
-            '    g(len(b))',
-        ].join('\n');
-        const result = row(part(source, ['m.g'], ['builtins.len']));
+    it('sums paths and their writes, plus names', () => {
+        const source = ['def f(self, a, b):', '    if a:', '        self.x = 1', '    self.y = b', '    g("hi")'].join(
+            '\n',
+        );
+        const result = row(part(source, ['m.g']));
         assert.equal(result.qualname, 'm.f');
-        assert.equal(result.columns['paths'], 2 + 1);
+        assert.equal(result.columns['paths'], 2 + 1 + 1);
         assert.equal(result.columns['self_writes'], 2);
         assert.equal(result.columns['names'], 1);
-        assert.equal(result.columns['lookups'], 1);
-        assert.equal(result.score, 2 + 1 + (1 + 1) + 1 + 1);
+        assert.equal(result.score, 2 + 1 + (1 + 1) + (1 + 0) + 1);
     });
 
     it('names every column', () => {
         assert.deepEqual(Object.keys(row(part('def f(): pass')).columns).sort(), [
             'branches',
-            'lookups',
             'names',
             'objects',
             'paths',

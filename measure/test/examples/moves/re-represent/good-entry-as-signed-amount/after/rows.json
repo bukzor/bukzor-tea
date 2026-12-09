@@ -1,6 +1,6 @@
 [
-{"qualname": "ledger.balance", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]},
-{"qualname": "ledger.reverse", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]},
-{"qualname": "ledger.combine", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]},
-{"qualname": "ledger.describe", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]}
+{"qualname": "ledger.balance", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]},
+{"qualname": "ledger.reverse", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]},
+{"qualname": "ledger.combine", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]},
+{"qualname": "ledger.describe", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3}, "names": ["ledger.Entry", "ledger.Entry.account", "ledger.Entry.amount"]}
 ]

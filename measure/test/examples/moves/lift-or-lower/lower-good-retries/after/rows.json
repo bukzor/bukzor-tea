@@ -1,7 +1,7 @@
 [
-{"qualname": "api.get_user", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["transport.Client", "transport.Client.get"]},
-{"qualname": "api.get_order", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["transport.Client", "transport.Client.get"]},
-{"qualname": "api.get_invoice", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["transport.Client", "transport.Client.get"]},
-{"qualname": "transport.Client.__init__", "score": 6, "columns": {"paths": 2, "self_writes": 2, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["transport.Client.attempts", "transport.Client.send"]},
-{"qualname": "transport.Client.get", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 2, "names": 2, "lookups": 2}, "names": ["transport.Client.attempts", "transport.Client.send"]}
+{"qualname": "api.get_user", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["transport.Client", "transport.Client.get"]},
+{"qualname": "api.get_order", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["transport.Client", "transport.Client.get"]},
+{"qualname": "api.get_invoice", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["transport.Client", "transport.Client.get"]},
+{"qualname": "transport.Client.__init__", "score": 6, "columns": {"paths": 2, "self_writes": 2, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["transport.Client.attempts", "transport.Client.send"]},
+{"qualname": "transport.Client.get", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 2, "names": 2}, "names": ["transport.Client.attempts", "transport.Client.send"]}
 ]

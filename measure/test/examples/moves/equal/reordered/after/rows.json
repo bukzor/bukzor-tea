@@ -1,8 +1,8 @@
 [
-{"qualname": "invoice.summary", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1}, "names": ["invoice.Invoice", "invoice.Invoice.customer", "invoice.Invoice.lines", "invoice.total"]},
-{"qualname": "invoice.total", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0}, "names": ["invoice.Invoice", "invoice.discount", "invoice.subtotal", "invoice.tax"]},
-{"qualname": "invoice.tax", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "invoice.discount", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["invoice.Invoice", "invoice.Invoice.discount_percent", "invoice.subtotal"]},
-{"qualname": "invoice.subtotal", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["invoice.Invoice", "invoice.Invoice.lines", "invoice.line_total"]},
-{"qualname": "invoice.line_total", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["invoice.Line", "invoice.Line.quantity", "invoice.Line.unit_price"]}
+{"qualname": "invoice.summary", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4}, "names": ["invoice.Invoice", "invoice.Invoice.customer", "invoice.Invoice.lines", "invoice.total"]},
+{"qualname": "invoice.total", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["invoice.Invoice", "invoice.discount", "invoice.subtotal", "invoice.tax"]},
+{"qualname": "invoice.tax", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "invoice.discount", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["invoice.Invoice", "invoice.Invoice.discount_percent", "invoice.subtotal"]},
+{"qualname": "invoice.subtotal", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["invoice.Invoice", "invoice.Invoice.lines", "invoice.line_total"]},
+{"qualname": "invoice.line_total", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["invoice.Line", "invoice.Line.quantity", "invoice.Line.unit_price"]}
 ]

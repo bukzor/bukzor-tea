@@ -107,18 +107,6 @@ export function selfReads(component: Component): number {
  * whole, keeps the count.
  */
 export function names(part: Part): number {
-    return perComponent(part, part.references);
-}
-
-/** The lookups a reader of the part must resolve beyond the package's definitions (`Part.lookups`): a member outside
- * the package it names, a position in a value of a fixed-length tuple type. Counted as `names` counts. */
-export function lookups(part: Part): number {
-    return perComponent(part, part.lookups);
-}
-
-/** What `found` says the part's nodes resolve, once for its signature, and once more for each component that resolves
- * one the signature does not. */
-function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<string>>): number {
     const all = components(part.node, part.reach);
     const home = new Map<ParseNode, number>();
     all.forEach((component, i) => {
@@ -126,14 +114,14 @@ function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<stri
     });
     const signature = new Set<string>();
     const named = all.map(() => new Set<string>());
-    for (const [reference, resolved] of found) {
+    for (const [reference, definitions] of part.references) {
         let at: number | undefined;
         for (let node: ParseNode | undefined = reference; node && node !== part.node; node = node.parent) {
             at = home.get(node);
             if (at !== undefined) break;
         }
         const into = at === undefined ? signature : named[at]!;
-        for (const each of resolved) into.add(each);
+        for (const definition of definitions) into.add(definition);
     }
     return named.reduce((sum, set) => sum + [...set].filter((d) => !signature.has(d)).length, signature.size);
 }
@@ -148,10 +136,10 @@ export const PER_COMPONENT: Readonly<Record<string, (component: Component, reach
 };
 
 /** The columns per part, by name. */
-export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { names, lookups };
+export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { names };
 
-/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names` and `lookups`. A
- * value past `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
+/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names`. A value past
+ * `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
 export function row(part: Part): Row {
     const reach = part.reach ?? SYNTAX;
     const all = components(part.node, reach);
@@ -160,10 +148,7 @@ export function row(part: Part): Row {
         columns[name] = all.reduce((sum, component) => sum + column(component, reach), 0);
     }
     for (const [name, column] of Object.entries(PER_PART)) columns[name] = column(part);
-    const score =
-        all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) +
-        columns['names']! +
-        columns['lookups']!;
+    const score = all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) + names(part);
     for (const value of [...Object.values(columns), score]) {
         if (!Number.isSafeInteger(value)) throw new RangeError(`${part.qualname}: ${value} is past exact arithmetic`);
     }

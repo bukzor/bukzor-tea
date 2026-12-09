@@ -1,5 +1,5 @@
 [
-{"qualname": "m.by_try", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []},
-{"qualname": "m.by_suppress", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3}, "names": []},
-{"qualname": "m.plain", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1}, "names": []}
+{"qualname": "m.by_try", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.by_suppress", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.plain", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
 ]

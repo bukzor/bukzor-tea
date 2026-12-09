@@ -1,9 +1,9 @@
 [
-{"qualname": "notify.Mailer.send", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 1}, "names": ["notify.Mailer.outbox"]},
-{"qualname": "notify.notify_billing", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["notify.Mailer", "notify.Mailer.send"]},
-{"qualname": "notify.notify_support", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["notify.Mailer", "notify.Mailer.send"]},
-{"qualname": "notify.notify_security", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["notify.Mailer", "notify.Mailer.send"]},
-{"qualname": "notify.on_refund", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["notify.Mailer", "notify.notify_billing"]},
-{"qualname": "notify.on_ticket", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["notify.Mailer", "notify.notify_support"]},
-{"qualname": "notify.on_failed_login", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["notify.Mailer", "notify.notify_security"]}
+{"qualname": "notify.Mailer.send", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1}, "names": ["notify.Mailer.outbox"]},
+{"qualname": "notify.notify_billing", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2}, "names": ["notify.Mailer", "notify.Mailer.send"]},
+{"qualname": "notify.notify_support", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2}, "names": ["notify.Mailer", "notify.Mailer.send"]},
+{"qualname": "notify.notify_security", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2}, "names": ["notify.Mailer", "notify.Mailer.send"]},
+{"qualname": "notify.on_refund", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["notify.Mailer", "notify.notify_billing"]},
+{"qualname": "notify.on_ticket", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["notify.Mailer", "notify.notify_support"]},
+{"qualname": "notify.on_failed_login", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["notify.Mailer", "notify.notify_security"]}
 ]

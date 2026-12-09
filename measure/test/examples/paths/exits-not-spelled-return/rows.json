@@ -1,5 +1,5 @@
 [
-{"qualname": "m.by_raise", "score": 8, "columns": {"paths": 6, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []},
-{"qualname": "m.by_assert", "score": 7, "columns": {"paths": 6, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1}, "names": []},
-{"qualname": "m.by_exit_call", "score": 8, "columns": {"paths": 6, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []}
+{"qualname": "m.by_raise", "score": 6, "columns": {"paths": 6, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.by_assert", "score": 6, "columns": {"paths": 6, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.by_exit_call", "score": 6, "columns": {"paths": 6, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
 ]

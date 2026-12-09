@@ -27,9 +27,10 @@ const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as s
  * counts as simpler"). Its comparison runs, but as a todo, so the count of todos is the distance to the end state.
  */
 const DISAGREE: Readonly<Record<string, string>> = {
-    'cut/good-report-flag': '20 = 20: the two functions cut from `report` each repeat its three lookups, 6 against 3',
+    'lift-or-lower/lift-bad-stripping':
+        '10 = 10: a comprehension tells nothing apart and `str.strip` is no name of the package; the rule restated in each reader is unseen',
     're-represent/bad-config-as-tuple':
-        '22 = 22: each index is a lookup, one for one with the field reads it replaced; which field an index means is unseen',
+        '22 > 13: each field read was a name, and an index names nothing; which field an index means is unseen',
 };
 
 /** Whether a pair is a tie. */

@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/.claude/moves.md
@@ -71,6 +71,13 @@ Decisions already made:
       one definition" 6 against 7 (both passed before), and 006's by-use
       merges 2 < 4, 2 < 4, 3 < 4. Reverted next, the four `BY_USE` tests
       kept as todos, their reason updated. Check back to 461, 454, 7.
+- [x] LOOKUPS under SHARED_NAME (commit "LOOKUPS under SHARED_NAME"):
+      006's column, less any outside name inside an annotation. parts tests
+      red, then green. Properties hold (006's split, 13 against 12, passes).
+      Moves 24 of 26, ties equal, swapped: `lift-bad-stripping` agrees
+      (14 → 16) and leaves `DISAGREE`; `cut/good-report-flag` ties 20 = 20
+      and enters it; `bad-config-as-tuple` 22 = 22. **Calibrate 4 of 5**,
+      022 349 → 358. Reverted next; check 461, 454, 7; calibrate 5 of 5.
 
 ## Decisions
 
@@ -81,7 +88,34 @@ Decisions already made:
   an unread parameter's; decorators and type parameters go to each body
   component, once where the body has none (not to the annotations' own
   components, which would charge a decorator per unread `self`).
+- Lookups: every outside name in an annotation is excluded, by pyright's
+  `isWithinTypeAnnotation` (a parameter's, the return's, a variable's),
+  not only those that are types: `Annotated`'s metadata goes too.
 
 ## Open Questions
 
+- RETURN_ELEMENTS against MERGE_KEEPS: as one output, a merge written as
+  `return x, y` joins two straight-line concerns into one component, so
+  their paths multiply (1 × 1) where they were summed (1 + 1). This is
+  about components, not names: the merge fails with no names at all. Two
+  ways out: the property tests' merges are not "sharing nothing" once
+  their results share an output (then the tests are wrong, and so is
+  SHARE_NOTHING's reading), or one output joins the elements for names
+  only, which fails the return-annotation merge (3 < 4).
+- 022 under LOOKUPS: +12 of its +10 net is `reference.py`, the formal
+  reference the pair adds (`Reference.update` 0 → 7). That is PAIR_022's
+  question again ("the right thing for the formalism"): whether a
+  reference implementation is design a reader resolves.
+
 ## Final report
+
+Neither change kept; each is a commit then its revert, to re-apply by
+reverting the revert. SIGNATURE_BY_USE under RETURN_ELEMENTS fixes
+calibrate (022 268 → 265, right by 3) but fails MERGE_KEEPS five times.
+LOOKUPS under SHARED_NAME fixes the split property and MISS_STRIP but
+fails calibrate (022 349 → 358) and loses `cut/good-report-flag`.
+Final gates, as at the start: check 461 tests, 454 pass, 7 todo (3 known,
+4 `BY_USE`, their reason updated); calibrate 5 of 5, 022 268 → 267; moves
+24 of 26, ties equal. No README or table changed: nothing kept changes the
+model or a verdict. Deviation: a yielded tuple is one output too (see
+Decisions). Scratch: `trash/007/`.

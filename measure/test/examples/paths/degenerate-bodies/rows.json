@@ -1,8 +1,8 @@
 [
-{"qualname": "m.ellipsis", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.docstring", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.only_pass", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.one_return", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.only_raise", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1}, "names": []},
-{"qualname": "m.lambda_returned", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []}
+{"qualname": "m.ellipsis", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.docstring", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.only_pass", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.one_return", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.only_raise", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.lambda_returned", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
 ]

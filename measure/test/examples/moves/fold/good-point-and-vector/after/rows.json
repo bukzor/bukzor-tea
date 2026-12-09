@@ -1,7 +1,7 @@
 [
-{"qualname": "plane.translate", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y"]},
-{"qualname": "plane.displacement", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y"]},
-{"qualname": "plane.length", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y"]},
-{"qualname": "plane.distance", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["plane.Vec2", "plane.displacement", "plane.length"]},
-{"qualname": "plane.centroid", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y", "plane.translate"]}
+{"qualname": "plane.translate", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y"]},
+{"qualname": "plane.displacement", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y"]},
+{"qualname": "plane.length", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y"]},
+{"qualname": "plane.distance", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["plane.Vec2", "plane.displacement", "plane.length"]},
+{"qualname": "plane.centroid", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["plane.Vec2", "plane.Vec2.x", "plane.Vec2.y", "plane.translate"]}
 ]
