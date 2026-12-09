@@ -21,6 +21,10 @@ benefit is [a ledger of its own](benefits.md).
 - **Edge**: "may name", from one layer to another.
 - **Request**: a value a layer emits in place of performing an effect.
 - **Binding**: the layer that holds one non-strict system for strict code.
+- **Plainly correct**: code whose correctness a reader can establish by
+  reading it, with no argument to construct; and such that no change that
+  might break it, to it or to what it relies on, could pass both type checking
+  and casual inspection. Where there is doubt, it is not plain.
 - **Root**: what interprets a layer's requests; a layer no other names.
 - **Capability**: an authority in the domain (an entry on the pickup list, a
   phone number), passed as a value, never held by name.
@@ -45,8 +49,10 @@ benefit is [a ledger of its own](benefits.md).
     * SKIP! <- READS_TRUE: every edge is declared, and a declared edge may skip a layer that another path reaches; nothing is reached without a declaration. Forbidding the skip would have the layer between give out names that are not its own
       * SKIP_TO_OWNER <- SKIP OWN_TYPES: a layer that names a type the layer between passes on declares the type's own layer, since that is the only place the name is
     * TEST_LAYER!: a layer's tests form a strict layer of their own, at least conceptually: tests invariably need what the system under test does not. A host may define a strict layer by the mechanism it conventionally uses for test dependencies
-      * TEST_SUPPORT!: test support is a layer too: the tested tools used by tests and not by what ships. Anything in a test that is too complex to trust without a test moves there, and that bar is very low: code that looks innocent can hold the worst bug, one that quietly makes a test impossible to fail. Having a test is owed after the move, and is no condition of it
-        * PLAINLY_CORRECT!: tests MUST be plainly correct code. A branch or a loop is allowed where it is plainly correct. What is not plainly correct SHOULD move to test support, and the SHOULD is as well met by replacing it with code that is. Which a given piece is, is the judgement of whoever writes the test
+      * TEST_SUPPORT!: test support is a layer too: the tested tools used by tests and not by what ships
+        * TESTS_PLAIN!: tests MUST be plainly correct. A branch or a loop is allowed where it is plainly correct. Which a given piece is, is the judgement of whoever writes the test
+        * MOVE_OR_MAKE_PLAIN!: code for a test that is not plainly correct SHOULD move to test support, or be replaced by code that is; either meets it. The bar is very low: code that looks innocent can hold the worst bug. Its test is owed after the move, and is no condition of it
+        * CAN_FAIL+ <- TESTS_PLAIN: a test is correct only if it can fail: some fault in what it tests would fail it. The worst bug in a test is one that quietly makes it impossible to fail (the owner's words), and it changes no result
         * SUPPORT_TESTED+ <- TEST_SUPPORT CONFORMANCE: test support with no test of its own is reported, as a debt and not a failure of the move. A tool's test shows that it can fail
         * NOT_SHIPPED+ <- TEST_SUPPORT CONFORMANCE: nothing that ships declares test support, and nothing declares a tests group
       * TEST_INHERITS+ <- TEST_LAYER: a test layer sees what its layer sees, and declares only what it needs beside, as the hosts' mechanisms for test dependencies already have it. Repeating the layer's list bought nothing in [kids' finance][finance]
