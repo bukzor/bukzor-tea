@@ -1,14 +1,18 @@
 # The scorer's design, as claims
 
 The design of `measure/`, as a claim ledger (`Skill(llm-claims)`). Where it and
-the prose of `README.md` differ, the claims govern.
+the prose of `README.md` differ, the claims govern. What a Lean model of it holds
+open and proves is a second ledger, `formalization.md`.
 
 > [!DRAFT] agent-authored 2026-12-09 by the session `design-scorer`, vetoable:
 > every claim signed `+`, and every bare one's derivation. A `!` records the
 > owner's ruling, quoted where the words are theirs; the dates are when they
 > said it.
 
-```
+> [!DRAFT] agent-authored 2026-12-09 by the session that wrote
+> `formalization.md`, vetoable: PARAM_SETS's partition, and CHOICE_REF,
+> ERROR_CLASS, INTERFACE_COST, SPLIT_SCOPE, MERGE_SIGNATURE and MOVE_GAPS.
+
 * SCORER+: a package's score is what a reader must resolve to understand it, summed over its parts; lower is simpler -- ontology: part, score, reader
   * SIMPLER_NOT_SMALLER!: "More, simpler parts is often overall simpler. Especially since it makes extraneous/optional parts easier to remove/optionalize" (2026-12-07)
   * STRAWMAN!: the score is "a sum of a measure f(input entropy, output entropy) across all components" (2026-12-07)
@@ -16,6 +20,7 @@ the prose of `README.md` differ, the claims govern.
     * SPLIT_LOWERS+: splitting a part across a cut that little crosses lowers the score
     * MERGE_KEEPS+: merging two parts that share nothing never lowers it
     * MOVE_KEEPS+: moving a concern whole from one part to another leaves it unchanged
+    * SPLIT_SCOPE? <- SPLIT_ARITH SIMPLER_NOT_SMALLER!: whether SPLIT_LOWERS holds of every split, or only past SPLIT_ARITH's threshold. COMPOSITE raises a 2 × 2 split from 4 to 7, and the owner's "often" allows either reading; the owner's answer closes it
   * PART+: a part is a function or method. A class is the sum of its methods; a nested function or lambda belongs to the part that encloses it; module-level code is no part yet
   * TEST_BY_NAME+: test code is no part, judged by name only: a module or package named `*_test`, `test_*`, `conftest`, `fixtures` or `testing` (at the coordinator's direction, 2026-12-07)
     * TESTING_NAMESPACE!: test code "also should include all submodules of a `testing` namespace" (2026-12-07)
@@ -54,6 +59,8 @@ the prose of `README.md` differ, the claims govern.
     * MISS_TUPLE: `re-represent/bad-config-as-tuple` scores 22 against 13, the wrong way: each field read was a name, and an index names nothing -- certified(`pnpm run check`, its todo, at dd11db9)
     * REAL_043: the pump's cut along purity scores 299 against 297, rightly by 2 -- certified(`compare 82c2b79~1:python/tea 2753cec:python/tea`, the scorer at 065422d)
     * REAL_066: places as indexes score 431 against 462, wrongly: `First`, `Second`, `Anywhere` and eight type parameters went, and types cost nothing -- certified(`compare 8532f9b:python/tea 30b92c6:python/tea`, the scorer at 065422d)
+    * MERGE_SIGNATURE?+ <- MERGE_KEEPS+ PER_COMPONENT+: merging two parts whose signatures name the same definition of the package lowers the score by 1, since the signature's names are one set (`src/columns.ts`, `names`). `properties/merge-shared-name` names `log` in bodies alone; an example of a shared signature name closes it
+    * MOVE_GAPS?+ <- MOVE_KEEPS+ COMPONENT+ PER_COMPONENT+: moving a concern changes the score where it lands inside a component, whose paths then multiply with it, or in a part whose signature names what it names, which it then stops paying for. `properties/move-into-a-namer` meets neither; an example of each closes it
   * WIDTHS+ <- STRAWMAN! ENTROPY_ASK! NAMES+ COMPONENTS+: a part pays, for what it names, the entropy in bits of what its use of each interface chooses, beside the 1 for choosing the interface -- ontology: width, unit, interface, choice, contract, told apart
     * ENTROPY_ASK!: of a flag every caller of a lowered store must pass: "wouldn't a simple entropy accounting of arguments catch this?" (2026-12-09)
     * WIDTH_TABLE+: a type's width is the entropy of the maximum-entropy distribution over its values:
@@ -69,7 +76,9 @@ the prose of `README.md` differ, the claims govern.
     * UNION_SUM+ <- POLY_SCORES: a union of members in different units is their sum, an overestimate by at most the narrower member
     * CALLS_LIMITED!: "the space of 'possible calls' is limited. If a caller simply passes its inputs to a sub-interface, the relative entropy is zero." (2026-12-09)
     * DECLARED_INCONSISTENT <- CALLS_LIMITED! WIDTH_TABLE+: priced against declared types, `print("done")` costs the cap (`print` takes `object`) and a pass-through wrapper `f(msg: str)` of it 7 `len(str)`: the price follows the annotation, not what is done with the string
-    * PARAM_SETS+ <- CALLS_LIMITED! DECLARED_INCONSISTENT: a parameter has three sets, declared ⊇ accepted (the rest reach an error) ⊇ told apart (the classes the callee branches into)
+    * PARAM_SETS+ <- CALLS_LIMITED! DECLARED_INCONSISTENT: a parameter has its declared values, the accepted values among them (the rest reach an error), and a partition of the accepted values into the classes the callee tells apart (its branches)
+      * CHOICE_REF? <- CHOICE+ INFERENCE_BOUNDED: what CHOICE measures an argument against. The uniform distribution over the k classes gives INFERENCE_BOUNDED's bound of log2 k; the classes' shares of the accepted values give CHOICE's 0 for a caller's own input. Only equal classes give both (`formalization.md`, REF_CONFLICT); the owner's ruling closes it
+      * ERROR_CLASS? <- CONTRACT+ PATHS+: whether a value the callee rejects is a class it tells apart. PATHS counts the `raise` as a path, as a class would be; CONTRACT needs it not to be, since otherwise accepted is declared and the contract's bits are paid per call as choice. The owner's ruling closes it
       * CONTRACT+: a parameter's hidden contract is log2 |declared| − log2 |accepted|, what its type fails to tell a reader; each part that names the interface pays it
       * CHOICE+ <- CALLS_LIMITED!: a call pays its choice, the relative entropy of its arguments against the classes told apart, from the inferred type of each argument; a default is the constant it stands for. An argument of its caller's own input costs 0. Conditional entropy given the caller's inputs is declined: for deterministic code it is always 0
       * WRAPPER_SAME <- CHOICE+: a parameter passed on unconditionally inherits its callee's sets, so a pass-through wrapper prices a call as its callee does, plus 1 for its name
@@ -81,6 +90,7 @@ the prose of `README.md` differ, the claims govern.
       * COMPOSER_FREE <- CHOICE+: a composer that passes its inputs to its split parts pays 0 in choice; SPLIT_ARITH is unchanged
       * STRIP_UNSEEN <- CHOICE+: a computed argument of the declared type costs 0 (`x.strip()` as a `str`), so MISS_STRIP stays, and MISS_TUPLE is untouched
       * ACCEPTED_FOUND?+: the accepted set is found where the rest reach a `raise` in an `if` or `match` on the parameter; where validity is a lookup that raises (`HANDLERS[name]`), it is the lookup's keys, and whether the checker yields them is open; an implementation on the examples closes it
+    * INTERFACE_COST? <- WIDTHS+ UNITS_ONE?+: whether naming an interface costs 1 or log2 of the names in scope. In bits, a choice among N names is log2 N, and the 1 mixes units as UNITS_ONE's paths do; it enters SPLIT_ARITH through the composer's names
     * UNITS_ONE?+ <- PATHS+ WIDTH_TABLE+: paths count cases and widths count bits; weighing each path by the width of what it gives (the model's "what each case may give") makes them one unit; whether the properties and `calibrate` survive it closes it
     * NONLOCAL?+ <- WRAPPER_SAME: a part's price depends on what the parts it names do with what it passes them; whether `score` on `python/tea` stays seconds and stable under it closes it
     * WIDTHS_HOLD?+ <- KEPT_IF+: with WIDTHS in the score, the properties hold, `calibrate` stays 5 of 5, and the examples' agreement does not fall; a run closes it
@@ -88,4 +98,3 @@ the prose of `README.md` differ, the claims govern.
     * KINDS_AS_PARTS+ (todo) <- REAL_066: each class, protocol and type alias is a part, scored by the package's kinds it names, as a function is
     * LOOKUPS+ (todo) <- NAMES+ MISS_STRIP MISS_TUPLE STRIP_UNSEEN: a member outside the package (`str.strip`) and a position in a typed tuple are lookups a reader resolves, counted as names are
     * LAYER_READER+ (todo) <- MOVES!: a lift is scored by a reader per layer, its own parts and the interfaces it imports, the layers as `layering/policy.md` declares them
-```
