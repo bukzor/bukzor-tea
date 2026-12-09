@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 
-from .core import Counter, Doubled, FirstDoubled, Machine, Output, Started, begin
+from ..core.core import Machine, Output, Started, begin
+from ..core.fixtures import Counter, Doubled, FirstDoubled
 from .monitor import Monitor, Record, monitoring
 
 STARTED_THEN_DOUBLED = (Started(), Doubled(1, 2))

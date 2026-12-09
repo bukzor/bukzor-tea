@@ -5,31 +5,25 @@ from typing import override
 
 import pytest
 
-from .core import (
-    Counter,
-    Double,
-    Doubled,
+from ..core.core import (
     Each,
-    FirstDoubled,
     Give,
     Hold,
     Machine,
     Next,
-    Poke,
     Running,
     Sample,
     Sampled,
     Show,
     Started,
     Subscription,
-    Tick,
     Time,
-    time,
 )
+from ..core.fixtures import Counter, Double, Doubled, FirstDoubled, Poke, Tick, time
+from ..record.record import Monitor, Record, Updated, monitoring
 from .fixtures import DOUBLER
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from .pump import Failed
-from .record import Monitor, Record, Updated, monitoring
 from .testing import World, given, play, run
 
 type DoublingMessage = Sample[Time, Tick] | Poke | Doubled

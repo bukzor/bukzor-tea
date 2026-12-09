@@ -2,11 +2,8 @@
 back, and replayed against a machine. What a binding implements, beside the
 core, to be checked by the traces under `spec/`. Each name is defined in the
 module it is imported from.
-
-Exported as a module: `testing`, what a test of a record is written with.
 """
 
-from . import testing as testing
 from .monitor import Held as Held
 from .monitor import Monitor as Monitor
 from .monitor import Record as Record

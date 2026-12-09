@@ -4,7 +4,7 @@ stepped by hand.
 
 from collections.abc import Iterable
 
-from .core import Machine, step
+from ..core.core import Machine, step
 from .monitor import Record, monitoring
 
 

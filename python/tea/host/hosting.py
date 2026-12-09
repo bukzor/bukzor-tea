@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from itertools import chain
 from typing import Never, Protocol, final
 
-from .core import (
+from ..core.core import (
     Anywhere,
     Event,
     Give,

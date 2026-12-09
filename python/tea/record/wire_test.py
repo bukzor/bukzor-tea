@@ -5,8 +5,8 @@ from types import ModuleType
 
 import pytest
 
+from ..core.core import Placed, Sampled, Time, key
 from . import wire
-from .core import Placed, Sampled, Time, key
 
 
 @dataclass(frozen=True)

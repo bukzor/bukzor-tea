@@ -1,6 +1,7 @@
 """A host module that several tests share: the doubler."""
 
-from .core import Double, Doubled, Give
+from ..core.core import Give
+from ..core.fixtures import Double, Doubled
 from .hosting import Performer
 
 

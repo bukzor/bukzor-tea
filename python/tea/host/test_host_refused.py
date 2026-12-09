@@ -12,19 +12,8 @@ refused, and nothing else.
 
 from dataclasses import dataclass
 
-from tea.host.core import (
-    Counter,
-    Double,
-    Doubled,
-    FirstDoubled,
-    Give,
-    Hold,
-    MachinePair,
-    MachineParallel,
-    Poke,
-    Running,
-    Witness,
-)
+from tea.core.core import Give, Hold, MachinePair, MachineParallel, Running
+from tea.core.fixtures import Counter, Double, Doubled, FirstDoubled, Poke, Witness
 from tea.host.fixtures import DOUBLER
 from tea.host.hosting import NOBODY, Host, Performer, Read, SyncPerformer
 from tea.host.hosting_test import CausesAtTheStart, Seen

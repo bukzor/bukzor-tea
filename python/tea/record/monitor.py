@@ -11,7 +11,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import override
 
-from .core import Machine, Next, Subscription
+from ..core.core import Machine, Next, Subscription
 
 
 @dataclass(frozen=True)

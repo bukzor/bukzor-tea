@@ -7,17 +7,8 @@ below refused, and nothing else.
 
 from collections.abc import Sequence
 
-from tea.derived.core import (
-    Counter,
-    Each,
-    FirstDoubled,
-    MachinePair,
-    Placed,
-    Poke,
-    Started,
-    Subscription,
-    Tick,
-)
+from tea.core.core import Each, MachinePair, Placed, Started, Subscription
+from tea.core.fixtures import Counter, FirstDoubled, Poke, Tick
 from tea.derived.parent import Parent
 
 ROW = MachinePair(Counter(by=1), FirstDoubled(ns=(5,)))

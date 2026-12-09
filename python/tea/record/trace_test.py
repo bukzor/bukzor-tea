@@ -4,7 +4,9 @@ from typing import override
 
 import pytest
 
-from .core import Counter, Each, Machine, Next, Tick, fixtures
+from ..core import fixtures
+from ..core.core import Each, Machine, Next
+from ..core.fixtures import Counter, Tick
 from .monitor import Monitor, Showed, Updated
 from .testing import records
 from .trace import Divergence, as_json, from_json, replay

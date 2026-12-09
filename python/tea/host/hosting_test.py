@@ -8,10 +8,7 @@ from typing import override
 
 import pytest
 
-from .core import (
-    Counter,
-    Double,
-    Doubled,
+from ..core.core import (
     Each,
     Give,
     Hold,
@@ -21,21 +18,18 @@ from .core import (
     MachinePair,
     Next,
     Placed,
-    Poke,
-    Position,
     Running,
     Sample,
     Sampled,
     Show,
     Started,
     Subscription,
-    Tick,
     Time,
-    time,
 )
+from ..core.fixtures import Counter, Double, Doubled, Poke, Position, Tick, time
+from ..record.record import Monitor, Record, Updated, monitoring
 from .fixtures import DOUBLER, doubles
 from .hosting import NOBODY, Host, Performer, Read, SyncPerformer
-from .record import Monitor, Record, Updated, monitoring
 from .testing import World, run
 
 REFUSED = Path(__file__).with_name("test_host_refused.py")

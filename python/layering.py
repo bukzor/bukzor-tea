@@ -1,26 +1,63 @@
-"""The layering of `tea/`, read off the tree, and each import held to it.
+"""The layering of `tea/`, declared once, and each import held to it.
 
-A layer is a package in `tea/`, as `tea/core/`. Its facade, `tea/core/core.py`,
+A layer is a package in `tea/`, as `tea/core/`, or a module directly in `tea/`
+declared as one, as `tea/browser.py`; `tea/`'s other modules are the layer
+`tea`, what a program is written with. A layer's facade, `tea/core/core.py`,
 re-exports what is named of it from outside: names, and some of its modules
-whole (`from . import fixtures as fixtures`). An edge is a module of a layer
-named for another, as `tea/host/core.py`: the only module of the host that
-imports the core, and only the core's facade or a module that facade exports.
-No edges make a cycle. A layer names nothing of what a program is written with,
-`tea/tea.py`, which names the layers' facades, as does everything outside
-`tea/`.
+whole (`from . import loop as loop`).
 
-Run from `python/` to print the layering, each layer and what it may name:
-`uv run python layering.py`.
+A layer's modules fall in three groups, by name: its tests (`tea/core[tests]`),
+`x_test.py` and `test_x.py`; its test support (`tea/core[support]`),
+`fixtures.py` and `testing.py`; and its own code (`tea/core`), the rest.
+`LAYERING` declares each group and the groups it may name. A module may name
+any module of its own group, or of a group its group declares, but another
+layer's own code only through its facade. Outside `tea/`, a module may name any
+group but a layer's tests.
+
+Reported: an import against the layering; a module in no declared group; a
+declared edge that no module of its group names; a cycle of edges.
+
+Run from `python/` to print the layering: `uv run python layering.py`.
 """
 
 import ast
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 
 type Sources = Mapping[Path, str]
 """Each module's path, from `python/`, and its text."""
 
 type Dotted = tuple[str, ...]
+
+type Layering = Mapping[str, Sequence[str]]
+"""Each group, and the groups it may name."""
+
+LAYERING: Layering = {
+    "tea": ("tea/core", "tea/derived", "tea/record"),
+    "tea/browser": (),
+    "tea/core": (),
+    "tea/core[support]": ("tea/core",),
+    "tea/core[tests]": ("tea/core", "tea/core[support]"),
+    "tea/derived": ("tea/core",),
+    "tea/derived[tests]": ("tea/core", "tea/core[support]", "tea/derived"),
+    "tea/host": ("tea/core",),
+    "tea/host[support]": ("tea/core", "tea/core[support]", "tea/host", "tea/record"),
+    "tea/host[tests]": (
+        "tea/core",
+        "tea/core[support]",
+        "tea/host",
+        "tea/host[support]",
+        "tea/record",
+    ),
+    "tea/record": ("tea/core",),
+    "tea/record[support]": ("tea/core", "tea/record"),
+    "tea/record[tests]": (
+        "tea/core",
+        "tea/core[support]",
+        "tea/record",
+        "tea/record[support]",
+    ),
+}
 
 
 def read(root: Path) -> Sources:
@@ -29,10 +66,18 @@ def read(root: Path) -> Sources:
     return {path.relative_to(root): path.read_text() for path in paths}
 
 
-def layers(sources: Sources) -> list[str]:
-    return sorted(
-        {p.parts[1] for p in sources if p.parts[0] == "tea" and len(p.parts) > 2}
-    )
+def group(module: Dotted, layering: Layering) -> str | None:
+    """The group `module` is in, declared or not; None outside `tea/`."""
+    if module[0] != "tea":
+        return None
+    *package, name = module
+    layer = "/".join(module if "/".join(module) in layering else package)
+    if name.endswith("_test") or name.startswith("test_"):
+        return f"{layer}[tests]"
+    elif name in ("fixtures", "testing"):
+        return f"{layer}[support]"
+    else:
+        return layer
 
 
 def imported(
@@ -54,102 +99,96 @@ def imported(
                 yield node.lineno, submodule
 
 
-def exported(layer: str, sources: Sources) -> set[str]:
-    """The modules of `layer` it names from outside: its facade, and each module
-    its facade exports whole.
+def doors(of: str, sources: Sources) -> set[Dotted]:
+    """The modules of the layer `of` named from outside it: its facade, and each
+    module its facade exports whole.
     """
-    facade = ast.parse(sources[Path("tea", layer, f"{layer}.py")])
-    return {layer} | {
-        alias.name
-        for node in facade.body
+    parts = tuple(of.split("/"))
+    package = Path(*parts, f"{parts[-1]}.py") in sources
+    facade = (*parts, parts[-1]) if package else parts
+    return {facade} | {
+        (*facade[:-1], alias.name)
+        for node in ast.parse(sources[Path(*facade).with_suffix(".py")]).body
         if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module is None
         for alias in node.names
     }
 
 
-def edges(sources: Sources) -> dict[str, list[str]]:
-    """Each layer, and those it may name: one for each edge module it has."""
-    names = layers(sources)
-    return {
-        upper: sorted(
-            p.stem
-            for p in sources
-            if p.parent == Path("tea", upper) and p.stem in names and p.stem != upper
-        )
-        for upper in names
-    }
-
-
-def listing(sources: Sources) -> str:
-    """The layering, a line for each universe: its path, and what it may name."""
-    packages = {("tea",), *(("tea", layer) for layer in layers(sources))}
-    public = sorted(
-        {
-            m[1]
-            for p in sources
-            if p.parent == Path("tea")
-            for _, m in imported(p, sources[p], packages)
-            if m[0] == "tea" and m[1] in layers(sources)
-        }
-    )
-    lines = [
-        ("tea", public),
-        *((f"tea/{upper}", lower) for upper, lower in edges(sources).items()),
-    ]
-    return "".join(
-        f"{path}:{''.join(f' tea/{name}' for name in names)}\n" for path, names in lines
-    )
-
-
-def violations(sources: Sources) -> list[str]:
-    """Each import against the layering, and each cycle of edges."""
-    names = layers(sources)
-    packages = {("tea",), *(("tea", layer) for layer in names)}
-    doors = {layer: exported(layer, sources) for layer in names}
-    found: list[str] = []
-    for path, text in sorted(sources.items()):
-        for line, module in imported(path, text, packages):
-            if (why := against(path, module, doors)) is not None:
-                found.append(f"{path}:{line}: names {'.'.join(module)}, {why}")
-    return found + cycles(edges(sources))
-
-
-def against(path: Path, module: Dotted, doors: Mapping[str, set[str]]) -> str | None:
-    """Why `path` may not import `module`, if it may not: `doors` are each
-    layer's modules named from outside it.
+def violations(sources: Sources, layering: Layering) -> list[str]:
+    """Each import against `layering`, each module in no group it declares, each
+    edge it declares that no module of its group names, and each cycle of edges.
     """
-    owner = path.parts[1] if path.parts[0] == "tea" and len(path.parts) > 2 else None
-    if module[0] != "tea" or module[1:2] == (owner,):
+    packages = {p.parent.parts for p in sources if p.parent.parts}
+    found: list[str] = []
+    named: dict[str, set[str | None]] = {g: set() for g in layering}
+    for path, text in sorted(sources.items()):
+        importer = group(path.with_suffix("").parts, layering)
+        if importer is not None and importer not in layering:
+            found.append(f"{path}: in {importer}, which is not declared")
+        for line, module in imported(path, text, packages):
+            if importer in named:
+                named[importer].add(group(module, layering))
+            if (why := against(importer, module, layering, sources)) is not None:
+                found.append(f"{path}:{line}: names {'.'.join(module)}, {why}")
+    unused = [
+        f"{g}: declares {lower}, which none of its modules names"
+        for g, lowers in layering.items()
+        for lower in lowers
+        if lower not in named[g]
+    ]
+    return found + unused + cycles(layering)
+
+
+def against(
+    importer: str | None, module: Dotted, layering: Layering, sources: Sources
+) -> str | None:
+    """Why a module of the group `importer` may not name `module`, if it may
+    not; `importer` is None outside `tea/`.
+    """
+    to = group(module, layering)
+    if importer is None:
+        lowers = [g for g in layering if not g.endswith("[tests]")]
+    else:
+        lowers = layering.get(importer, ())
+    if to is None or to == importer:
         return None
-    elif module[1:2] == () or module[1] not in doors:
-        return None if owner is None else "above every layer"
-    elif owner is not None and path.stem != module[1]:
-        return f"outside its edge, tea/{owner}/{module[1]}.py"
-    elif module[2:3] == () or module[2] not in doors[module[1]]:
-        return f"past the facade of tea/{module[1]}"
+    elif to not in lowers:
+        return f"of {to}, which {importer or 'a module outside tea/'} may not name"
+    elif "[" in to or to == (importer or "").split("[")[0]:
+        return None  # test support, or its own layer
+    elif module not in doors(to, sources):
+        return f"past the facade of {to}"
     else:
         return None
 
 
-def cycles(edges: Mapping[str, list[str]]) -> list[str]:
-    """Each edge that closes a cycle."""
+def cycles(layering: Layering) -> list[str]:
+    """Each edge that closes a cycle, once from each group in it."""
     found: list[str] = []
 
-    def reach(layer: str, path: tuple[str, ...]) -> None:
-        for lower in edges[layer]:
-            if lower in path:
+    def reach(upper: str, path: tuple[str, ...]) -> None:
+        for lower in layering.get(upper, ()):
+            if lower == path[0]:
                 cycle = " ".join((*path, lower))
-                found.append(f"tea/{layer}/{lower}.py: closes the cycle {cycle}")
-            else:
+                found.append(f"{upper}: {lower} closes the cycle {cycle}")
+            elif lower not in path:
                 reach(lower, (*path, lower))
 
-    for layer in edges:
-        reach(layer, (layer,))
+    for upper in layering:
+        reach(upper, (upper,))
     return found
 
 
+def listing(layering: Layering) -> str:
+    """The layering, a line for each group: its path, and what it may name."""
+    return "".join(
+        f"{upper}:{''.join(f' {lower}' for lower in lowers)}\n"
+        for upper, lowers in layering.items()
+    )
+
+
 def main() -> None:
-    print(listing(read(Path(__file__).parent)), end="")
+    print(listing(LAYERING), end="")
 
 
 if __name__ == "__main__":

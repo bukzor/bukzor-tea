@@ -6,8 +6,7 @@ program is given there.
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from .core import (
-    Double,
+from ..core.core import (
     Event,
     Give,
     Hold,
@@ -20,9 +19,10 @@ from .core import (
     Source,
     Time,
 )
+from ..core.fixtures import Double
+from ..record.record import Monitor, Record, Updated, monitoring
 from .fixtures import DOUBLER
 from .hosting import NOBODY, Host, Performer, Performs, Read, SyncPerformer
-from .record import Monitor, Record, Updated, monitoring
 
 
 @dataclass

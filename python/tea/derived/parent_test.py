@@ -3,20 +3,8 @@ import subprocess
 from pathlib import Path
 from typing import Literal, Never, assert_type
 
-from .core import (
-    Counter,
-    Double,
-    Doubled,
-    Doubling,
-    Each,
-    FirstDoubled,
-    InPlace,
-    MachinePair,
-    Placed,
-    Poke,
-    Started,
-    Tick,
-)
+from ..core.core import Each, InPlace, MachinePair, Placed, Started
+from ..core.fixtures import Counter, Double, Doubled, Doubling, FirstDoubled, Poke, Tick
 from .parent import Parent
 
 POKED = Parent(

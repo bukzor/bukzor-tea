@@ -2,12 +2,11 @@
 Pure: what the Lean formalizes and every binding ports. Each name is defined in
 the module it is imported from.
 
-Exported as modules: `fixtures`, which tests above share; and `loop` and `par`,
-whose dataclasses a trace's vocabulary reads (`wire.vocabulary`), as this
-facade's own cannot: it names `Running`, as the canvas does.
+Exported as modules: `loop` and `par`, whose dataclasses a trace's vocabulary
+reads (`wire.vocabulary`), as this facade's own cannot: it names `Running`, as
+the canvas does.
 """
 
-from . import fixtures as fixtures
 from . import loop as loop
 from . import par as par
 from .changes import Changes as Changes

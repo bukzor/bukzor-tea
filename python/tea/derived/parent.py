@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import KW_ONLY, dataclass
 from typing import TypeIs, final, override
 
-from .core import Machine, Next, Placed, Subscription
+from ..core.core import Machine, Next, Placed, Subscription
 
 
 @final

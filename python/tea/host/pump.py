@@ -6,7 +6,7 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from typing import Never, final
 
-from .core import (
+from ..core.core import (
     Changes,
     Event,
     Hold,
