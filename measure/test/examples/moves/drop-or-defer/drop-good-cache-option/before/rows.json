@@ -1,6 +1,6 @@
 [
-{"qualname": "fetch.Fetcher.__init__", "score": 9, "columns": {"paths": 3, "self_writes": 3, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["fetch.Fetcher.cached", "fetch.Fetcher.clock", "fetch.Fetcher.get"]},
-{"qualname": "fetch.Fetcher.fetch", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 3, "names": 3}, "names": ["fetch.Fetcher.cached", "fetch.Fetcher.clock", "fetch.Fetcher.get"]},
-{"qualname": "fetch.page", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["fetch.Fetcher", "fetch.Fetcher.fetch"]},
-{"qualname": "fetch.feed", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["fetch.Fetcher", "fetch.Fetcher.fetch"]}
+{"qualname": "fetch.Fetcher.__init__", "score": 9, "columns": {"paths": 3, "self_writes": 3, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["fetch.Fetcher.cached", "fetch.Fetcher.clock", "fetch.Fetcher.get"]},
+{"qualname": "fetch.Fetcher.fetch", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 3, "names": 3, "lookups": 0}, "names": ["fetch.Fetcher.cached", "fetch.Fetcher.clock", "fetch.Fetcher.get"]},
+{"qualname": "fetch.page", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["fetch.Fetcher", "fetch.Fetcher.fetch"]},
+{"qualname": "fetch.feed", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["fetch.Fetcher", "fetch.Fetcher.fetch"]}
 ]

@@ -60,10 +60,11 @@ async function scored(name: string): Promise<Row[]> {
     return withTree(path.join(EXAMPLES, name, 'pkg'), EXAMPLES, score);
 }
 
-/** A row less its `names`: the column dropped, and the score less it. */
+/** A row less its `names` and `lookups`, which the Python never counted: the columns dropped, and the score less
+ * them. */
 function withoutNames(row: Row): Row {
-    const { names = 0, ...columns } = row.columns;
-    return { qualname: row.qualname, columns, score: row.score - names };
+    const { names = 0, lookups = 0, ...columns } = row.columns;
+    return { qualname: row.qualname, columns, score: row.score - names - lookups };
 }
 
 describe('score, on each case of test/examples/, against its recorded rows save names', () => {

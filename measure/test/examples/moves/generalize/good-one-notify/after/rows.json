@@ -1,7 +1,7 @@
 [
-{"qualname": "notify.Mailer.send", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1}, "names": ["notify.Mailer.outbox"]},
-{"qualname": "notify.notify", "score": 7, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 5}, "names": ["notify.Mailer", "notify.Mailer.send", "notify.Team", "notify.Team.address", "notify.Team.name"]},
-{"qualname": "notify.on_refund", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["notify.BILLING", "notify.Mailer", "notify.notify"]},
-{"qualname": "notify.on_ticket", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["notify.Mailer", "notify.SUPPORT", "notify.notify"]},
-{"qualname": "notify.on_failed_login", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["notify.Mailer", "notify.SECURITY", "notify.notify"]}
+{"qualname": "notify.Mailer.send", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 1}, "names": ["notify.Mailer.outbox"]},
+{"qualname": "notify.notify", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 5, "lookups": 1}, "names": ["notify.Mailer", "notify.Mailer.send", "notify.Team", "notify.Team.address", "notify.Team.name"]},
+{"qualname": "notify.on_refund", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["notify.BILLING", "notify.Mailer", "notify.notify"]},
+{"qualname": "notify.on_ticket", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["notify.Mailer", "notify.SUPPORT", "notify.notify"]},
+{"qualname": "notify.on_failed_login", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["notify.Mailer", "notify.SECURITY", "notify.notify"]}
 ]
