@@ -19,15 +19,28 @@ status: open
 >
 > Next, by increments, each kept if `calibrate` does not fall:
 >
-> - [ ] For the owner: pair 022 (`measure/scorer/pairs.tsv`) is ranked the
->       other way; its words judge the formalism. Simpler, or not a pair?
+> - [ ] For the owner: pair 022 (`measure/pairs.tsv`): its words judge the
+>       formalism. Simpler, or not a pair? Ranked rightly since unit 003, by
+>       one point (`measure/claims.md`, PAIR_022).
 > - [ ] The moves of a change of presentation, each a simplification
 >       ([!@bukzor] 2026-12-08: "it would be excellent if our scorer
->       would/could make them quantitative"): the model's blindness, and what
->       would weigh each, in the model's section "What counts as simpler"
->       (043 and 066 score higher; 022 ranked wrongly). Proposed, before the
->       path rules: kinds as parts, then a reader per layer; each move's
->       example a labelled pair saying whether its meaning changed.
+>       would/could make them quantitative"): the plan
+>       `measure/.claude/moves.md` holds the scorer's work toward it, in
+>       order; the design ledger `measure/claims.md` its claims and open
+>       questions.
+> - [ ] Removability: the owner's reason for more parts ("especially since
+>       it makes extraneous/optional parts easier to remove/optionalize")
+>       has no term. A split between concerns that share no data never
+>       lowers the score (`measure/formalization.md`, SPLIT_WITHIN).
+>       Candidates: rung 4, the cost of deleting a part by experiment; or a
+>       charge for the components a part bundles, which a reader of one must
+>       step past.
+> - [ ] The scorer against the formal model: the model is Python
+>       (`measure/formalization.*`, the session `design-scorer-lean`), the
+>       scorer TypeScript, and nothing checks the one computes what the
+>       other proves of. A guard: the model's listed cases as fixtures the
+>       scorer's tests also run. The owner, 2026-12-09: "we'll periodically
+>       check between them".
 > - [x] Test support inside the package (`tea/testing.py`, `tea/fixtures.py`)
 >       is excluded with the tests, by name only: decided at the
 >       coordinator's direction, amended by the owner (2026-12-07), the rule
@@ -49,7 +62,7 @@ status: open
 >       the declared edges from each distribution's dependencies and the
 >       actual ones from the checked program. Meanwhile `names` counts
 >       direct edges. (Pointer from `generalized-mvc-boss`, 2026-12-08.)
-> - [ ] The core on basedpyright's evaluator, in-process, in TypeScript
+> - [x] Done 2026-12-08 (`measure/.claude/typescript.md`, closed). The core on basedpyright's evaluator, in-process, in TypeScript
 >       ([!@bukzor] 2026-12-07: "i'd want to use pyright for the core";
 >       "Why would we not be in typescript at that point?"). Two spikes, on
 >       `python/tea`: the language server finds 44 edges the syntax resolver
@@ -75,8 +88,8 @@ status: open
 >       capture or wildcard, so `case 1 | _:` and `case x as y:` add a
 >       fall-through arm that cannot run. Pyright's `isIrrefutable` is right;
 >       adopt it after the port, kept if `calibrate` does not fall (unit 003).
-> - [ ] Rung 2: widths from annotations. A part's interface cost would then
->       be what it names, weighed by width.
+> - [ ] Rung 2: widths, now the design ledger's WIDTHS theory
+>       (`measure/claims.md`) and the plan's "Widths" step.
 
 [model]: ../../measure/README.md
 
