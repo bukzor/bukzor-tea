@@ -59,17 +59,19 @@ status: open
 >       ([!@bukzor] 2026-12-08: "i accept all recommendations tentatively,
 >       hereafter"): the plan `measure/.claude/typescript.md`. Item 6 then
 >       reads "basedpyright, pinned" for "the standard library only".
-> - [ ] After the port: the model against its refutations,
+> - [x] After the port: the model against its refutations,
 >       `measure/test/examples/README.md` (21 of 51 cases, by unit 006). The
 >       properties: done 2026-12-08. A name counts per component, so a merge
 >       or a move between parts naming one definition keeps the total
 >       (`calibrate` unchanged, 5/5 and 4/5); the model's claim that a 3×3
 >       split gains was wrong in its arithmetic, and now reads from 3×4, 3×3
->       even, until widths price a name. The path rules miss `finally` after a return, `while True`,
+>       even, until widths price a name. The path rules: done 2026-12-08,
+>       all nine (`measure/.claude/moves.md`, unit 003); `calibrate` 5 of 5,
+>       pair 022 by one point. They missed `finally` after a return, `while True`,
 >       exits not spelled `return`/`raise`, a caught `raise`, nested
 >       conditional expressions, a `break` through a loop's `else`, guards'
 >       own branches. Each fix kept if `calibrate` does not fall.
-> - [ ] A defect: a `match` arm is irrefutable only as an unguarded bare
+> - [x] Done 2026-12-08 (c2139da). A defect: a `match` arm is irrefutable only as an unguarded bare
 >       capture or wildcard, so `case 1 | _:` and `case x as y:` add a
 >       fall-through arm that cannot run. Pyright's `isIrrefutable` is right;
 >       adopt it after the port, kept if `calibrate` does not fall (unit 003).

@@ -47,9 +47,11 @@ Where the model stands now, and what each move would need: `../README.md`,
       21, fix 11, drop 17 (the scorer was right), and five gaps. Applied by
       [004](moves.kb/2026-12-08-004-examples-revised.md), after 003; the new
       pairs judged blind again by 005.
-- [ ] **Paths**, from the todo entry, independent of the labels: the path
+- [x] **Paths**, from the todo entry, independent of the labels: the path
       rules the examples refuted, one of which (`assert`) is behind a miss:
-      [003](moves.kb/2026-12-08-003-paths.md).
+      [003](moves.kb/2026-12-08-003-paths.md), done (e150f6f..065422d,
+      accepted: coordinator, with its `Part.reach` outside the file list):
+      all nine fixed; `calibrate` 5 of 5 (022 by one point); moves 20 of 23.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
 - [ ] **M3, widths** (rung 2): a type parameter free, a `Literal` its cases,
