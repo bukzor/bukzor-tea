@@ -14,7 +14,7 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `2fce49f`, the commit that the formal account,
+> `/python/` and `/spec/` at `545cbe3`, the commit that the formal account,
 > `/docs/dev/formalization.md`, and the ports are of. The owner's goals are here
 > in full, and so is what no other file states: the surveys of published
 > systems, the mapping to domains, the relation to the kernel, the sibling
@@ -93,9 +93,12 @@ claim was checked by, and when, is in its `certified` note.
       fractions (its unit 070, the run's equality), and then `tea.Parent`, a
       parent made of a row, the subscriptions it holds of its own and two
       functions of its author's, in a fourth package above the core (its unit
-      071), which the owner has tentative: it has one user, the canvas.
-      `2fce49f` is the commit that the account, the ports and this ledger are
-      of. The account reconciles two
+      071), which the owner has tentative: it has one user, the canvas; and
+      then its layers declared once, in a table of `layering.py`, with each
+      layer's tests and test support as groups of their own (its unit 072, on
+      LAYERING_IMPORT's probe), which changed no behaviour. `545cbe3` is the
+      commit that the account, the ports and this ledger are of. The account
+      reconciles two
       accounts of the design written blind, one from the code and one from the
       owner's words, the spec and the kernel (the bridge plan's unit 020).
     - TEA_REWRITTEN <- PYTHON_SETTLED KERNEL_RELATION: the kernel's `Tea/`
@@ -1216,13 +1219,15 @@ claim was checked by, and when, is in its `certified` note.
   in `/layering/policy.md`, and lowered into Python in
   `/layering/python-claims.md`. The lines signed `!` there are the owner's
   rulings, of 2026-12-08, and this ledger states none of them again; read a
-  claim there before relying on it. None is applied to `/python/tea`. The
-  sprint's probe, `/layering/python-tea.md`, prices each difference between the
-  policy and that tree, and ends with the changes it would have the Python's
-  session make, which wait for the owner's ruling
-  (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`). Two of its
-  differences meet rulings the owner has made, and are open questions of the
-  policy, theirs to answer. A monitor is placed by name where machines are
+  claim there before relying on it. The sprint's probe,
+  `/layering/python-tea.md`, prices each difference between the policy and
+  `/python/tea`, and ends with four changes for the Python's session. The
+  first three are made (`0b33f58`, the Python's unit 072): the layering is
+  declared once, the modules that only passed a lower layer's names on are
+  gone, and no facade exports test support. The fourth waits for the owner
+  (`/.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`). Two of the
+  probe's differences meet rulings the owner has made, and are open questions
+  of the policy, theirs to answer. A monitor is placed by name where machines are
   composed (MONITORS), and as an effect it would take its sink as a value,
   threaded through every parent: the policy's OBSERVATION, whether a write
   that no result depends on is an effect. The Python's public interface gives

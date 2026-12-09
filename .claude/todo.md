@@ -19,9 +19,13 @@ list says what is owed; the detail is at each site it points to.
       one unit. <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
   - [x] The policy, its benefits, two small cases, and the probe of
         `/python/tea` (`/layering/python-tea.md`).
-  - [ ] The owner rules on the probe's changes for `/python/`, and on the
-        policy's OBSERVATION and OWN_NAMES, which meet MONITORS and the
-        Python ledger's PUBLIC_INTERFACE. Theirs, with `python-layering`.
+  - [x] The probe's first three changes are made in the Python (its unit
+        072, `545cbe3`, verified: 163 passed); the account and this ledger
+        name that commit.
+  - [ ] The owner rules on the probe's fourth change (a monitor takes its
+        sink as a value), and on the policy's OBSERVATION and OWN_NAMES,
+        which meet MONITORS and the Python ledger's PUBLIC_INTERFACE.
+        Theirs, with `python-layering`.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.

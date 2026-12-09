@@ -24,6 +24,11 @@ would move it again within the hour.
       so congruence reaches through it. The account states that, and drops
       its records of what landed, for room.
 
+- [x] To `545cbe3`, by the coordinator, with no unit: the Python's layers
+      declared once (its unit 072) changed no behaviour, and the account's
+      check and scripts pass there as they stood (`/trash/account-003/`), so
+      only the commit it names moved.
+
 ## Success criteria
 
 - The account's head names the commit of the last change to `/python/tea/` or

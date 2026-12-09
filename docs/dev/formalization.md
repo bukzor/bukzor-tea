@@ -1,7 +1,7 @@
 # The design, formalized: one account, reconciled from two
 
 2026-12-08; notation `Skill(llm-claims)`. Of `/python/` and `/spec/` at
-`2fce49f`, the ports' reference, and the kernel's build at `d6e6df7`. It
+`545cbe3`, the ports' reference, and the kernel's build at `d6e6df7`. It
 reconciles the two accounts of [`formalization.kb/`][accounts], written blind to
 each other; CORRECTIONS says where one is wrong.
 
@@ -15,7 +15,7 @@ A claim ends with what holds it. **Proved** `K:name`, `T:name`: in that build,
 on Lean's axioms alone. [Its session's notes][notes], by name. **Tested**
 `x_test::it`: in `python/` or under `python/tea/`. **Script**: run by a script,
 by no test; `D:NAME` is a section of
-`trash/account-002/at-2fce49f/differences.py`, `row.py` and `run_term.py` beside
+`trash/account-003/at-545cbe3/differences.py`, `row.py` and `run_term.py` beside
 it, untracked. **By hand**. **Unchecked**. **Owed**, and whose. `S:name` is a
 section of `spec/README.md`, by its anchor; its law `n` is item `n` of its last.
 `n.` is an item of [the Python's plan][plan], "Vetoable, not waiting".
