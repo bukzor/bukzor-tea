@@ -68,6 +68,9 @@ worth a unit.
 - [x] [071](rationalize.kb/2026-12-08-071-a-parent-as-a-constructor.md): a
       parent as a constructor above the core, on the owner's two questions
       of 069's price.
+- [ ] [072](rationalize.kb/2026-12-08-072-the-layering-declared-once.md): the
+      layering declared once, tests' edges apart, no edge modules, on the
+      layering sprint's probe and the owner's rulings from it.
 
 ## Acceptance criteria
 
