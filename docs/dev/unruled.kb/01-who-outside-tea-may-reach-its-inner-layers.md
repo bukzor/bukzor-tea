@@ -16,6 +16,9 @@ declared with their edges in `python/layering.py`. Two of the layering
 probe's differences stay unmade: the public interface's re-exports (the
 policy's OWN_NAMES, open) and the namespace.
 
+**To talk it through:** the session `python-layering` (tmux `method:30`),
+which keeps the policy and wrote the brief this account answers.
+
 **Your answer lands in:** `/layering/policy.md`, by `python-layering`. What it
 costs `python/tea` goes to `python-rationalize`.
 

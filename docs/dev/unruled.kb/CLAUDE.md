@@ -3,8 +3,8 @@
 > [!DRAFT] agent-authored 2026-12-02 by the coordinator, vetoable.
 
 One file per thing the owner has been asked and has not answered. A file says
-what to open, what happens if the owner says nothing, and where the answer will
-be recorded. It points at the thing under review and never copies it.
+what to open, which session to talk it through with, what happens if the owner
+says nothing, and where the answer will be recorded. It points at the thing under review and never copies it.
 
 - The owner answers in the file, in their own words, or in chat. Either way the
   coordinator records the answer in its home (the ledger, the spec, a rule file)
