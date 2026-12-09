@@ -130,8 +130,11 @@ decide.
 Where the sprint is (this session, for the coordinator and whoever takes it
 up):
 
-- **In flight.** `/layering/probe-and-cases.md`: three studies run by this
-  session's sub-agents, the probe of `python/tea` among them.
+- **The evidence.** Three studies, done (`/layering/probe-and-cases.md`):
+  the probe of `python/tea`, whose first four changes `python-rationalize`
+  has made; school and home with its change event, on paper; kids' finance
+  in Python with its change event run. `/layering/benefits.md` says which
+  rules bear which benefit.
 - **The policy.** `/layering/policy.md`, each line marked the owner's, the
   agent's, open or derived. `/layering/python-claims.md` is its lowering into
   Python, and `/layering/python-tea.md` the probe so far.
