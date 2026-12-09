@@ -3,3 +3,4 @@ trash/
 .claude/postbox/
 __pycache__/
 .venv/
+.lake/
