@@ -41,7 +41,7 @@ a label this ledger does not define is that ledger's. A claim with a test
     * WRITES_COUNTED <- WRITES_PER_ATTRIBUTE+ REGROUP: PATHS's writes count each attribute once per path, so an attribute assigned in both halves of a sequence counts once, and the weight is a count per attribute, summed. For one attribute a block is (c, v, e, u), its continuing and exiting paths and how many of each assign it, and (c1, v1, e1, u1) then (c2, v2, e2, u2) gives (c1·c2, c1·v2 + v1·c2 − v1·v2, e1 + c1·e2, u1 + c1·u2 + v1·e2 − v1·u2): all pairs of paths but those where neither half assigns it. It regroups
     * SCORE_ALGEBRA+ <- POLY_COMPARE+ ALGEBRA+: the score's codomain is the polynomials in the units with real coefficients, partially ordered by POLY_COMPARE: a commutative ring holding the naturals and log2's values, so a check of PROPERTIES written once runs on counts, bits and polynomials
     * NEGATIVE_CONSTANT <- STRINGLY_SPLIT: a score's coefficients may be negative: STRINGLY_SPLIT's contract, paid by each part naming the interface, has the constant −log2 k. POLY_COMPARE needs no signs, so SCORE_ALGEBRA loses nothing
-    * CORE+ (todo): `formalization.certification.d/`, a pytest project. A test module per theory of this ledger holds the model's functions for that theory and the checks of its claims; a setting is a value its checks range over. `test_pipeline.py` and `test_accounting.py` hold theirs; `test_properties.py` is to come
+    * CORE+ (todo): `formalization.certification.d/`, a pytest project. A test module per theory of this ledger holds the model's functions for that theory and the checks of its claims; a setting is a value its checks range over. `test_pipeline.py`, `test_accounting.py` and `test_properties.py` hold theirs. DIRECT, COMPONENT's join and COMPOSITE's combination are parameters of no check yet
   * ACCOUNTING+ <- WIDTHS+ PARAM_SETS+: the entropy accounting of one parameter -- ontology: residue, reference, measure
     * DECOMPOSE <- PARAM_SETS+ CONTRACT+: a parameter's declared width is the sum of three terms, by either of two measures. By count, for k classes: log2(|declared|/|accepted|) + log2 k + log2(|accepted|/k). By share, for an argument uniform over the accepted values: the contract + H(class) + H(argument | class), the chain rule
     * DISPOSITION <- DECOMPOSE CONTRACT+ CHOICE+ MESSAGE_FREE: the first term, the contract, is paid by each part that names the interface; the second, the choice, by each call; the third, the residue, is what the callee never tells apart, and nobody pays it. By either measure the three sum to the declared width
@@ -57,15 +57,21 @@ a label this ledger does not define is that ledger's. A claim with a test
       * CLASS_LEVEL fails none
       * a rejected value as a class adds a failure to each: a parameter that rejects values loses STRINGLY's contract
     * NO_CHAIN+ <- ACCOUNT_GRID: the three terms stay fixed. A chain of any number of terms, each with its payer and measure, would hold open choices nobody has asked about, and its sum is the logs telescoping. A term for what the callee carries into its output, a residue unpaid today, would call for it
-  * PROPERTY_CHECKS+ <- PROPERTIES+ WHICH_OPEN+: the model checks MERGE_KEEPS, MOVE_KEEPS and SPLIT_LOWERS over the parameters, so each failure names the setting that causes it. Under `claims.md`'s premises the failures expected are MERGE_SIGNATURE and MOVE_GAPS's second case, until SIGNATURE_BY_USE, and SPLIT_SCOPE -- ontology: cut, premise
+  * PROPERTY_CHECKS+ <- PROPERTIES+ WHICH_OPEN+: the model checks MERGE_KEEPS, MOVE_KEEPS and SPLIT_LOWERS over the parameters, so each failure names the setting that causes it. At `claims.md`'s premises, over every part of up to two components naming up to two definitions, the ways of counting names break as follows -- ontology: cut, premise
+      * per part: MERGE_KEEPS and MOVE_KEEPS
+      * PER_COMPONENT: MERGE_KEEPS (MERGE_SIGNATURE) and MOVE_KEEPS (MOVE_GAPS's second case)
+      * SIGNATURE_BY_USE, the rest to the part once: MERGE_KEEPS (REST_EACH)
+      * SIGNATURE_BY_USE, each unread parameter on its own: none
+      * // SPLIT_LOWERS inside a component is PIPELINE's (SPLIT_IN_BITS); these checks keep every component whole, so its paths cancel
     * PREMISES+ <- PROPERTIES+ PARAM_FORMS+: each property's premise is a parameter, since a check cannot be written without one. `claims.md` chooses the first candidate of each:
       * SPLIT_LOWERS's "a cut that little crosses": the data crossing the cut, counted (SPLIT_CUT)
       * MERGE_KEEPS's "share nothing": no datum in common (SHARE_NOTHING), or also no definition of the package named in common
       * MOVE_KEEPS's "a concern whole": one landing as a component of its own (CONCERN_WHOLE), or one landing anywhere
     * PREMISE_HINGES <- PREMISES+ PER_COMPONENT+ MERGE_SIGNATURE?+ MOVE_ENTANGLED+: three verdicts turn on the readings:
       * where a definition named in common is shared, merging two parts whose signatures name it is outside MERGE_KEEPS, and MERGE_SIGNATURE is no failure. But two parts that both call `log` are outside it too, counting names per part also meets MERGE_KEEPS, and PER_COMPONENT is no longer derived but a choice
-      * where only a datum in common is shared, PER_COMPONENT is derived, and MERGE_SIGNATURE fails MERGE_KEEPS until SIGNATURE_BY_USE
+      * where only a datum in common is shared, PER_COMPONENT is derived, and MERGE_SIGNATURE fails MERGE_KEEPS until SIGNATURE_BY_USE, with REST_EACH
       * MOVE_GAPS's first case fails MOVE_KEEPS where a concern whole may land anywhere, and is outside it under CONCERN_WHOLE
-    * SPLIT_WITHIN?+ <- COMPONENT+ COMPOSITE+: a split gains only inside a component. Across a cut no data crosses, components already sum, and the split adds a signature. A check of the model closes it
+    * SPLIT_WITHIN <- COMPONENT+ COMPOSITE+: a split gains only inside a component. Across a cut no data crosses, so components already sum, and under every way of counting names each part's signature is part of the whole's, and each component pays at least what it paid
+    * REST_EACH <- SIGNATURE_BY_USE+ MERGE_KEEPS+ SHARE_NOTHING+: SIGNATURE_BY_USE as `claims.md` states it fails MERGE_KEEPS by its rest: two parts, each with an unread parameter annotated `Config`, pay `Config` once merged. Counted on its own, an unread parameter is a component of its own in all but paths, and the three properties hold
 
 [claims]: claims.md
