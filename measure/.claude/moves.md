@@ -67,8 +67,9 @@ Where the model stands now, and what each move would need: `../README.md`,
       coordinator): both reverted on the gates; both wait on PAIR_022.
 - [ ] **The new gate** (the owner, 2026-12-09: the real project's pairs
       demoted, `calibrate` reported only; ADVERSARIAL in `../claims.md`):
-  - [ ] [008](moves.kb/2026-12-09-008-names-under-the-new-gate.md): LOOKUPS
-        back, SIGNATURE_BY_USE per element.
+  - [x] [008](moves.kb/2026-12-09-008-names-under-the-new-gate.md): LOOKUPS
+        back, SIGNATURE_BY_USE per element. Done 2026-12-09 (cf1920a,
+        e2392a2, accepted: coordinator): both kept; moves 24 of 26.
   - [ ] [009](moves.kb/2026-12-09-009-break-the-scorer.md): the red team,
         after 008 (both run `check` on one working tree).
   - [ ] A blind judge of 009's pairs, as 002 and 005.
