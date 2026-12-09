@@ -17,8 +17,7 @@ benefit is [a ledger of its own](benefits.md).
 - **Role**: one meaning of a representation; a type of its own.
 - **Layer**: a universe of types: a group of roles and the code over them,
   with one facade. It may contain layers.
-- **Facade**: what a layer gives out; from outside, nothing else of it is
-  named.
+- **Facade**: what a layer gives out and promises to keep.
 - **Edge**: "may name", from one layer to another.
 - **Request**: a value a layer emits in place of performing an effect.
 - **Binding**: the layer that holds one non-strict system for strict code.
@@ -44,7 +43,7 @@ benefit is [a ledger of its own](benefits.md).
     * WITHIN+: the policy restricts between layers, never within one. Two parties that must be told apart are two layers, or one holds a capability the other lacks (a child forging a parent's note is inside the household)
     * SIZE+ <- MERGE: the policy puts no pressure on a layer's size or a graph's density; one fat layer and a flat dense graph are both legal, and [the scorer][scorer] is what weighs them
     * SKIP! <- READS_TRUE: every edge is declared, and a declared edge may skip a layer that another path reaches; nothing is reached without a declaration. Forbidding the skip would have the layer between give out names that are not its own
-      * SKIP_FOR_OWN_USE <- SKIP OWN_TYPES: a layer declares a lower layer for its own use of it, never to read what the layer between conveys: that arrives as the layer between's own type
+      * SKIP_TO_OWNER <- SKIP OWN_TYPES: a layer that names a type the layer between passes on declares the type's own layer, since that is the only place the name is
     * TEST_LAYER!: a layer's tests form a strict layer of their own, at least conceptually: tests invariably need what the system under test does not. A host may define a strict layer by the mechanism it conventionally uses for test dependencies
       * TEST_SUPPORT!: test support (fixtures, helpers that several test layers name) is a layer too
       * REIFY? <- CHEAP: how far a test layer or a test-support layer is reified: a named group within the tested layer's unit suffices under the policy; a unit of its own is the same idea taken all the way. Which to choose in the end is open
@@ -59,10 +58,17 @@ benefit is [a ledger of its own](benefits.md).
     * STRICTIFY_MUST?! <- TENTATIVE CHEAP: tentatively that SHOULD is a MUST, in both parts below: a ban is easier to lift than to impose. Plenty of evidence would close it, such as the first ten strictifying layers written; the cheaper a layer, the less the ban costs
       * STRICTIFY_ONLY?!: a layer that strictifies a non-strict system adds nothing to its semantics and changes nothing of them. Against it would be a strictifying layer that can't be written so; and no checker can tell the two apart, so this one is held by review, of `bkz.bindings` alone
       * STRICTIFY_ONE?! <- BINDINGS: a binding binds one thing, the system its name ends in (so `os` and `os.path` are one), and a system has one binding; the namespace has no way to say otherwise. Against it would be a binding that honestly wants two systems
-  * OWN_TYPES?! <- READS_TRUE TENTATIVE: outside the bindings, a layer has no types to give but its own, in the manner of Rust's orphan rule: to give out another layer's type it needs at minimum a newtype. A binding gives its system's (BINDINGS). What would close it is HIDING
-    * OWN_TYPES_SCOPE+: "gives" covers every type a facade's signatures mention, a re-exported name included. Excepted are the prelude's representations, which every layer names, and a type parameter the caller fills
-  * HIDING? <- FRICTION: whether OWN_TYPES passes the friction test, and where an alias is wanted; to be decided on evidence. What goes wrong under the lower-friction policy is known: a change to a layer breaks layers that never declared it ([the benefits](benefits.md), CONTAINED). What OWN_TYPES costs is not: the newtypes the cases need, counted
-    * INTERPRET?: the lower-friction policy it is tested against: a layer hides a lower type only where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes through), and an upper layer declares the lower one to read what passes. [Kids' finance][finance] was modelled so; a lowering with a change event would price both
+  * OWN_TYPES! <- READS_TRUE: outside the bindings, a layer has no types to give but its own, in the manner of Rust's orphan rule: the names in its namespace are of types it made, and to re-export another layer's type it needs at minimum a newtype. A binding gives its system's (BINDINGS). So every type has one name and one home
+    * PASS_ON <- OWN_TYPES SKIP: a layer's signatures may mention a type of a layer it declares, under that layer's name; that passes the type on and re-exports nothing
+  * PROMISE!: a facade says what a layer promises, and is no limit on what a layer above can reach. Those who write a layer predict poorly what its users will need, so deviating from it should cost in proportion to the deviation, and never a fork or a wait
+    * REACH_IN?! <- PROMISE TENTATIVE: a layer may use what another does not promise, with hygiene that makes it as if it had forked that layer. It is declared, as a marked edge. It is pinned to the exact version it reached into, and an upgrade is its own to redo. It is confined to one single-purpose layer whose facade gives only types of its own, so that a value made past the other's facade never leaves as the other's type. A live need would test it; none is built before one
+      * // the owner leans against a namespace for such layers
+      * // in strict code this is most of the way free: nothing there can amend another module's objects. Where a host gives no access (Rust), the same is had by patching the dependency
+    * OVERRIDE <- PROMISE ROOM BINDINGS FEW: the code under `bkz.bindings` and `bkz.world` is small and simple, so it is cheap to fork or override: an interpreter is anyone's to write, and a binding is replaced whole, at the root
+  * HIDING? <- FRICTION: when a layer hides a lower layer's type behind an opaque one of its own, and where an alias is wanted. No rule picks for every edge: a type passed on is a real dependency, and hiding it moves the cost of a change below to this one layer and charges for that at once, so it pays by how likely the change is and how many layers hold the type
+    * PASS_OR_WRAP <- OWN_TYPES PASS_ON: two choices survive for a lower type: pass it on, or give an opaque type of this layer's own. A transparent newtype or an alias costs like the second and contains like the first
+    * EXPOSED?: whether a layer marks the edges whose types it passes on, so that passing one on by accident fails a check, and the layers a later wrap would touch can be listed. Lean's `public import` is such a mark. Left by the owner to when it is needed
+    * INTERPRET?+ <- HIDING: a layer hides a lower type exactly where this side relies on an invariant the type doesn't carry (an IOU becomes a Claim or a Debt; an Amount passes on). [Kids' finance][finance] supports it; a lowering with a change event would test it
     * ALIAS?+ <- HIDING: an alias only where one type holds several roles on one side (a price, a payment and change are all amounts at the store). It serves a reader and a checker sees through it, so the scorer of what a reader must resolve is its evidence
     * HIDING_SPLIT+ <- HIDING NEUTRAL: whether a boundary is a role is apart from any language, and so is the benefit, since the failures are the domain's; the cost of a distinct type is per host, so one role may lower to a distinct type in one host and an alias in another
   * GRADES <- ACYCLIC: what a layer may do with a value follows from how it holds it: carry an unbounded type parameter; a protocol's operations on a bounded one; public operations on an opaque type from below; full inspection of its own closed sum. Inspecting a higher layer's value by its class is the breach, since that names the class
@@ -94,7 +100,7 @@ benefit is [a ledger of its own](benefits.md).
     * ONE_TOOL!: as an ideal, liked and not strictly required: no tool beyond that checker
     * CONFORMANCE!: what type checking can't report is checked by a second tool, something like a packager's conformance-test helper
       * EDGE_USED! <- READS_TRUE CONFORMANCE: an edge that a layer declares and its own code never uses is reported; no type checker could report it
-      * OWN_TYPES_CHECK+ <- OWN_TYPES CONFORMANCE: the same helper reports a facade whose signatures mention another layer's type, unless a host's checker already does
+      * OWN_TYPES_CHECK+ <- OWN_TYPES CONFORMANCE: the same helper reports a layer whose namespace holds another layer's name
     * DECLARED_ONCE+ <- TEST_LAYER: a layer is declared where the host declares dependencies: a unit's own list (a distribution's, a crate's, a package's) or one of its named groups, so one unit may hold a layer and its test layer. Its edges are written once, there, and every enforcement reads that declaration
     * PYTHON_CAN <- RUNTIME_CAN TYPING_CAN: Python, the weakest of the four hosts at this, meets all three but for the gaps its claims list, so no rule here need be weakened for a host's sake ([the Python lowering][python])
     * LEAN!: the second language for lowering is Lean 4
