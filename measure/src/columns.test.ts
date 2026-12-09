@@ -291,6 +291,12 @@ describe('selfWrites', () => {
     it('counts each write in a statement on its paths', () => {
         assert.equal(one(selfWrites, 'def f(self, a):\n self.x = 1 if a else 2'), 2);
     });
+
+    it('counts an attribute once on a path that assigns it twice', () => {
+        assert.equal(one(selfWrites, 'def f(self, a):\n self.x = a\n self.x += 1'), 1);
+        assert.equal(one(selfWrites, 'def f(self, a):\n if a: self.x = 1\n self.x = 2'), 2);
+        assert.equal(one(selfWrites, 'def f(self, a):\n self.x = 1\n if a:\n  self.x = 2\n  return\n g()'), 2);
+    });
 });
 
 describe('names', () => {

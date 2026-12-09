@@ -56,10 +56,11 @@ export function paths(component: Component, reach: Reach = SYNTAX): number {
 }
 
 /** What its cases may give besides their exits: summed over its paths, the attributes of `self` each path assigns,
- * the state it leaves for later calls. An attribute assigned by two statements on one path counts twice. */
+ * the state it leaves for later calls. An attribute assigned by two statements on one path counts once: the path
+ * leaves one value of it. */
 export function selfWrites(component: Component, reach: Reach = SYNTAX): number {
     const flow = block(component.map((unit) => unitFlow(unit, reach)));
-    return flow.going[1] + flow.exiting[1];
+    return [...flow.going[1].values(), ...flow.exiting[1].values()].reduce((a, b) => a + b, 0);
 }
 
 /** Where it tells its inputs apart (calibration only): `if`, `IfExp`, `match` arms, handlers, comprehension
@@ -167,9 +168,9 @@ function attributesOfSelf(nodes: Iterable<ParseNode>, which: 'read' | 'written')
     return found;
 }
 
-/** Some paths: how many, and the sum over them of the attributes of `self` each assigns. Paths in sequence multiply,
- * and alternatives add, like a semiring. */
-type Paths = readonly [number, number];
+/** Some paths: how many, and for each attribute of `self`, how many of them assign it. Paths in sequence multiply, a
+ * pair assigning the attribute where either half does, and alternatives add, like a semiring. */
+type Paths = readonly [number, ReadonlyMap<string, number>];
 
 /** Paths through code, by where they go next: on past it, out of the part (`return`, `raise`), around the loop
  * body that holds it (`continue`), or out of that loop past its `else` (`break`). */
@@ -193,17 +194,18 @@ const COMPOUND: ReadonlySet<ParseNodeType> = new Set([
     ParseNodeType.Function,
     ParseNodeType.Class,
 ]);
-const NONE: Paths = [0, 0];
+const UNWRITTEN: ReadonlyMap<string, number> = new Map();
+const NONE: Paths = [0, UNWRITTEN];
 const THROUGH: Flow = only('going');
 
 /** One path, to `where`. */
 function only(where: keyof Flow): Flow {
-    return { going: NONE, exiting: NONE, continuing: NONE, breaking: NONE, [where]: [1, 0] };
+    return { going: NONE, exiting: NONE, continuing: NONE, breaking: NONE, [where]: [1, UNWRITTEN] };
 }
 
 /** `count` paths, each going on. */
 function ways(count: number): Flow {
-    return { ...THROUGH, going: [count, 0] };
+    return { ...THROUGH, going: [count, UNWRITTEN] };
 }
 
 /** A flow going on as `going`, and away as `away` says of each way. */
@@ -211,12 +213,22 @@ function flow(going: Paths, away: (where: (typeof AWAY)[number]) => Paths): Flow
     return { going, exiting: away('exiting'), continuing: away('continuing'), breaking: away('breaking') };
 }
 
+/** Each path of `first` then each of `second`: a pair assigns an attribute unless neither half does. */
 function times(first: Paths, second: Paths): Paths {
-    return [first[0] * second[0], first[0] * second[1] + first[1] * second[0]];
+    const [n1, w1] = first;
+    const [n2, w2] = second;
+    const writes = new Map<string, number>();
+    for (const attribute of new Set([...w1.keys(), ...w2.keys()])) {
+        const [a1, a2] = [w1.get(attribute) ?? 0, w2.get(attribute) ?? 0];
+        writes.set(attribute, n1 * n2 - (n1 - a1) * (n2 - a2));
+    }
+    return [n1 * n2, writes];
 }
 
 function plus(...some: Paths[]): Paths {
-    return [some.reduce((n, p) => n + p[0], 0), some.reduce((n, p) => n + p[1], 0)];
+    const writes = new Map<string, number>();
+    for (const [, w] of some) for (const [attribute, a] of w) writes.set(attribute, (writes.get(attribute) ?? 0) + a);
+    return [some.reduce((n, p) => n + p[0], 0), writes];
 }
 
 function then(first: Flow, second: Flow): Flow {
@@ -265,8 +277,8 @@ function header(stmt: ParseNode): ParseNode[] {
  * attributes of `self` its header assigns; where `reach` finds it never completing, the paths that would go on exit. */
 function statementFlow(stmt: ParseNode, header: ParseNode[], reach: Reach): Flow {
     const factor = product(header.map(expression));
-    const writes = attributesOfSelf(scopeNodes(header), 'written').size;
-    const flow = then({ ...THROUGH, going: [factor, factor * writes] }, arms(stmt, reach));
+    const writes = new Map([...attributesOfSelf(scopeNodes(header), 'written')].map((a) => [a, factor] as const));
+    const flow = then({ ...THROUGH, going: [factor, writes] }, arms(stmt, reach));
     return reach.ends(stmt) ? { ...flow, going: NONE, exiting: plus(flow.exiting, flow.going) } : flow;
 }
 
@@ -340,7 +352,7 @@ function arms(stmt: ParseNode, reach: Reach): Flow {
         case ParseNodeType.Assert: {
             const [holds, fails] = truth(stmt.d.testExpr);
             const message = stmt.d.exceptionExpr ? expression(stmt.d.exceptionExpr) : 1;
-            return { ...ways(holds), exiting: [fails * message, 0] };
+            return { ...ways(holds), exiting: [fails * message, UNWRITTEN] };
         }
         case ParseNodeType.Continue:
             return only('continuing');

@@ -84,8 +84,11 @@ Decisions already made:
       **calibrate 4 of 5**: 022 goes 268 → 269. Reverted in the next commit,
       which keeps the four tests as todos (`BY_USE`); gates back at
       baseline (check 460, 453 pass, 7 todo; calibrate unchanged).
-- [ ] WRITES_PER_ATTRIBUTE: failing `selfWrites` case, then the block per
-      attribute.
+- [x] WRITES_PER_ATTRIBUTE, commit "WRITES_PER_ATTRIBUTE": a path's
+      weight per attribute, WRITES_COUNTED's block (a pair of paths assigns
+      an attribute unless neither half does). Its case red (2 !== 1), then
+      green. Gates: check 461, 454 pass, 7 todo; calibrate unchanged, 5 of
+      5; moves unchanged, 24 of 26, ties equal; no `rows.json` changed.
 - [ ] LOOKUPS: a `lookups` column, and in the composite.
 
 ## Decisions
