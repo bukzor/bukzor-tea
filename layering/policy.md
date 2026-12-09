@@ -95,7 +95,7 @@ benefit is [a ledger of its own](benefits.md).
   * AUTHORITY+: authority is a value handed in, never a name ("your mom sent me" is the breach; schools write the policy down)
   * REQUESTS!: a layer performs no effect; it emits values of a request type it declares, and the layer above interprets them, purely or as requests of its own
     * ROOT <- REQUESTS ACYCLIC: every layer is the root of the tree below it; only a layer no other names does real effects
-    * TEST_ROOT <- REQUESTS TEST_LAYER: a test layer is a root that answers the tested layer's requests purely, so it is strict itself, and each layer's tests run without the layers above
+    * TEST_ROOT <- REQUESTS TEST_LAYER: a test layer is a root that answers the tested layer's requests purely, so it is strict itself
     * NO_EXCEPTION?+ <- REQUESTS ACYCLIC: no exception to ACYCLIC needs declaring. The two small cases had none, and `python/tea`'s monitor reads other layers' machines from above, by its imports. A middlebox that reads several layers is untested
     * FIRST_EFFECT <- REQUESTS ROOT: a layer's first effect changes every layer that calls it, up to the root, since each must pass the request on or interpret it ([school][school], where the pickup list gains one). What it buys there: an outage has an owner, and a practice dismissal releases no child
     * OBSERVATION? <- REQUESTS: whether a write that no result depends on is an effect. `python/tea`'s monitor writes records to a sink it finds by name; as an effect it takes its sink as a value on the world side, and a monitor deep in a composition has it threaded through every parent, against the owner's ruling there that a monitor is placed by name where machines are composed
