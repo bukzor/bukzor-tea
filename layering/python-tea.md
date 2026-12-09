@@ -26,7 +26,7 @@
   differs (row 8). This answers the first cut's "one layer, two audiences":
   a program is written against the strict side, and a host is the world side.
 - Standard-library bindings would bring the only benefits the tree lacks
-  entirely (FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE), for six modules in strict
+  entirely (FOREIGN_DECLARED, ONE_OWNER, and AMEND_ONE for a binding), for six modules in strict
   shipped code. They are parked (PARKED), so not now (row 6).
 
 ## The layering the policy asks for
@@ -224,7 +224,7 @@ the letter: the same test, moved up a layer, at the price of every trace.
 | DETERMINISTIC | The core, yes. The record and any program holding a `Monitor` (the canvas) write by an ambient name, though no result changes. | 7; 6 for the trusted base |
 | STRONG_BOUNDARIES | The host is handed its performers as values. A monitor reaches its sink by name. | 7 |
 | CONTAINED | Trivially: nothing wraps, so every type passes on, through 70 edge names and 14 of `tea/tea.py`. | none |
-| FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE | No: there are no bindings. | 6 |
+| FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE for a binding | No: there are no bindings. | 6 |
 | WIRING_DECLARED | No: `host: record` is declared for the host and used only by its tests and test support. | 2, 3, 4 |
 | ROLE_HOLDS | As far as a constructor asserts its invariant (`Placed`); Python cannot keep a constructor to a facade. | none |
 
