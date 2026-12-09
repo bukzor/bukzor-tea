@@ -56,7 +56,7 @@ exact: a layer's inside depends on who is reading.
   own if it is made anywhere in the layer's unit, as Rust's orphan rule counts
   per crate. A face gives out types made anywhere in its unit, inside included.
   To give out a type made in another unit, a layer still needs a newtype
-* ONE_NAME? <- UNIT FACES ONE_FACE RECUT: ONE_FACE holds for each vantage. From
+* ONE_NAME? <- UNIT FACES ONE_OWNER RECUT: ONE_OWNER holds for each vantage. From
   outside a unit, each type the unit gives out has one name, the one its face
   gives, so no two faces give out the same name. Inside the unit, a type's one
   name is its home layer's. This is what earns RECUT: a type moved inside the
@@ -121,8 +121,8 @@ In `python/tea`, if each `?` is ruled for:
 In the Lean model, which today is one flat graph:
 
 - A unit per layer, and faces. PROJECT: if each unit is collapsed to a node,
-  the result is a flat layering under the same rules, so ALONE, CONTAINED,
-  ONE_FACE, WIRING and FOREIGN_DECLARED hold between units by the proofs
+  the result is a flat layering under the same rules, so HERMETIC, CONTAINED,
+  ONE_OWNER, WIRING_DECLARED and FOREIGN_DECLARED hold between units by the proofs
   already done.
 - RECUT, proved: a change inside a unit that keeps its faces breaks no layer
   outside it, with ONE_NAME's counter-model.
