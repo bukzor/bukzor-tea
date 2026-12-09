@@ -32,8 +32,6 @@ const DISAGREE: Readonly<Record<string, string>> = {
         '10 = 10: a comprehension tells nothing apart and `str.strip` is no name of the package; the rule restated in each reader is unseen',
     're-represent/bad-config-as-tuple':
         '21 > 12: each field read was a name, and an index names nothing; which field an index means is unseen',
-    're-represent/bad-player-as-index':
-        '11 > 9: the conditionals gone are seen; an `assert` tells nothing apart, so the rule asserted in each function is unseen',
 };
 
 /** The total of a case's rows. */

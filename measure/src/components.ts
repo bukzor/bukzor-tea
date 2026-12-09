@@ -13,8 +13,8 @@
  *   it.
  * - `self`: they mention the same attribute of `self`, read or written. `self.a` and `self.b` share nothing; a bare
  *   `self` is a local like any other.
- * - Governance: an earlier statement may leave the function (a `return` or `raise` outside a nested function), so
- *   whether the later one runs is the earlier one's condition.
+ * - Governance: an earlier statement may leave the function (a `return`, `raise` or `assert` outside a nested
+ *   function), so whether the later one runs is the earlier one's condition.
  * - Output: they yield to the same output, the same element of a split yield. A return or raise needs no such rule:
  *   of two exits, the earlier governs the later.
  *
@@ -318,7 +318,12 @@ function keys(unit: Unit, local: ReadonlySet<string>, split: boolean): Set<strin
 
 function mayLeave(stmt: ParseNode): boolean {
     for (const node of scopeNodes([stmt])) {
-        if (node.nodeType === ParseNodeType.Return || node.nodeType === ParseNodeType.Raise) return true;
+        switch (node.nodeType) {
+            case ParseNodeType.Return:
+            case ParseNodeType.Raise:
+            case ParseNodeType.Assert:
+                return true;
+        }
     }
     return false;
 }

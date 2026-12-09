@@ -54,6 +54,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' if a: raise E\n return a'), 2);
     });
 
+    it('takes an assert as a guard: if not its test, raise', () => {
+        assert.equal(pathsOf(' if a: g(b)\n assert b\n if c: h(b)'), 2 * 1 * 2 + 2);
+        assert.equal(pathsOf(' assert a or b, g(1 if c else 2)\n h()'), 2 + 1 * 2);
+    });
+
     it('weights an exit by the paths that reach it', () => {
         assert.equal(pathsOf(' if a: x = 1\n if b: raise E(x)\n return x'), 4);
     });

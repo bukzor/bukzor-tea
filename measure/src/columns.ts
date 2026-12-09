@@ -35,7 +35,8 @@ export interface Row {
 /**
  * The cases the component tells apart: its paths, counted acyclically.
  *
- * Branches in sequence that both continue multiply; an exit adds the paths that reach it; an `if`, `match` or `try`
+ * Branches in sequence that both continue multiply; an exit adds the paths that reach it, an `assert` as
+ * `if not test: raise`; an `if`, `match` or `try`
  * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues; a case is reached by the paths
  * on which its guard holds), and a `finally` follows every
  * path of its `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit,
@@ -243,6 +244,7 @@ function unitFlow(unit: Unit): Flow {
 /** A statement's expressions outside the statements, cases and handlers it nests. A simple statement is its own
  * header: pyright has no node for an expression standing as a statement, where `ast` has `Expr`. */
 function header(stmt: ParseNode): ParseNode[] {
+    if (stmt.nodeType === ParseNodeType.Assert) return [];
     if (!COMPOUND.has(stmt.nodeType)) return [stmt];
     return children(stmt).filter(
         (c) =>
@@ -326,6 +328,11 @@ function arms(stmt: ParseNode): Flow {
         case ParseNodeType.Return:
         case ParseNodeType.Raise:
             return only('exiting');
+        case ParseNodeType.Assert: {
+            const [holds, fails] = truth(stmt.d.testExpr);
+            const message = stmt.d.exceptionExpr ? expression(stmt.d.exceptionExpr) : 1;
+            return { ...ways(holds), exiting: [fails * message, 0] };
+        }
         case ParseNodeType.Continue:
             return only('continuing');
         case ParseNodeType.Break:

@@ -93,6 +93,10 @@ describe('components', () => {
             assert.equal(componentsOf("def f(a):\n if a:\n  raise E\n print('x')").length, 1);
         });
 
+        it('joins what follows an assert', () => {
+            assert.equal(componentsOf("def f(a):\n assert a\n print('x')").length, 1);
+        });
+
         it('does not count a return in a nested function as an exit', () => {
             assert.equal(componentsOf("def f():\n def k():\n  return 1\n print('x')").length, 2);
         });
