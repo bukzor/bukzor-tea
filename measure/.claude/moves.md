@@ -54,11 +54,14 @@ Where the model stands now, and what each move would need: `../README.md`,
       [003](moves.kb/2026-12-08-003-paths.md), done (e150f6f..065422d,
       accepted: coordinator, with its `Part.reach` outside the file list):
       all nine fixed; `calibrate` 5 of 5 (022 by one point); moves 20 of 23.
-- [ ] **Names and writes**, the design ledger's `(todo)`s
+- [x] **Names and writes**, the design ledger's `(todo)`s
       (`../claims.md`): SIGNATURE_BY_USE, WRITES_PER_ATTRIBUTE, LOOKUPS:
       [006](moves.kb/2026-12-09-006-names-and-writes.md). The second judge,
       [005](moves.kb/2026-12-09-005-judge-again.md), runs beside it on
-      `fable`, launched by the coordinator.
+      `fable`, launched by the coordinator. Done 2026-12-09 (73d05a8..3e0429e,
+      accepted: coordinator): WRITES_PER_ATTRIBUTE kept; SIGNATURE_BY_USE and
+      LOOKUPS reverted on the gates, waiting on SHARED_NAME and PAIR_022;
+      `calibrate` 5 of 5, moves 24 of 26.
 - [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
       lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
