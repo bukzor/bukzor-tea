@@ -12,7 +12,6 @@ from .core.core import InPlace as InPlace
 from .core.core import Mealy as Mealy
 from .core.core import Output as Output
 from .core.core import Run as Run
-from .core.core import Running as Running
 from .core.core import key as key
 from .core.core import loop, par
 from .core.core import step as step

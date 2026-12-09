@@ -42,7 +42,7 @@ class DescribeTwoSideBySide:
     def it_counts_a_click_of_the_firsts_plus_in_the_first_alone(self):
         world = testing.World[Two]()
         host = hosting.Host(
-            testing.Running(tea.MachinePair(counter.Counter(), counter.Counter())),
+            hosting.Running(tea.MachinePair(counter.Counter(), counter.Counter())),
             hosting.NOBODY,
             world.performer,
         )
@@ -67,7 +67,7 @@ class DescribeTwoSideBySide:
         world = testing.World[
             tuple[tea.Placed[Literal[0], Counted], tea.Placed[Literal[1], Two]]
         ]()
-        host = hosting.Host(testing.Running(three), hosting.NOBODY, world.performer)
+        host = hosting.Host(hosting.Running(three), hosting.NOBODY, world.performer)
         _, rest = world.shown[-1]
 
         (middle, _), give = rest.within(host.give)
@@ -88,7 +88,7 @@ class DescribeTwoSideBySide:
                 tea.Placed[Literal[2], Counted],
             ]
         ]()
-        host = hosting.Host(testing.Running(three), hosting.NOBODY, world.performer)
+        host = hosting.Host(hosting.Running(three), hosting.NOBODY, world.performer)
         _, middle, _ = world.shown[-1]
 
         (_, _, plus), give = middle.within(host.give)
@@ -157,7 +157,7 @@ def view(parent: Swapped, state: tuple[int, int]) -> Unplaced:
 class DescribeAParentThatLaysOutTwo:
     def it_counts_a_click_of_the_plus_on_the_left_in_that_one_alone(self):
         world = testing.World[Board]()
-        host = hosting.Host(testing.Running(Swapped()), hosting.NOBODY, world.performer)
+        host = hosting.Host(hosting.Running(Swapped()), hosting.NOBODY, world.performer)
 
         (_, _, plus), give = world.shown[-1].left.within(host.give)
         give(plus.clicked)
@@ -167,7 +167,7 @@ class DescribeAParentThatLaysOutTwo:
 
     def it_counts_it_in_both_if_the_arena_unwraps_by_value_unchecked(self):
         world = testing.World[Board]()
-        host = hosting.Host(testing.Running(Swapped()), hosting.NOBODY, world.performer)
+        host = hosting.Host(hosting.Running(Swapped()), hosting.NOBODY, world.performer)
 
         host.give(world.shown[-1].left.value[2].clicked)
 
@@ -192,7 +192,7 @@ class DescribeAParentThatLaysOutTwo:
             tuple[tea.Placed[Literal[0], Board], tea.Placed[Literal[1], Counted]]
         ]()
         host = hosting.Host(
-            testing.Running(tea.MachinePair(Swapped(), counter.Counter())),
+            hosting.Running(tea.MachinePair(Swapped(), counter.Counter())),
             hosting.NOBODY,
             world.performer,
         )
@@ -237,7 +237,7 @@ class Buttons(tea.Machine[int, counter.Message, MinusPlus]):
 class DescribeAMachineAloneShowingAPair:
     def it_counts_a_click_of_its_second_button(self):
         world = testing.World[MinusPlus]()
-        host = hosting.Host(testing.Running(Buttons()), hosting.NOBODY, world.performer)
+        host = hosting.Host(hosting.Running(Buttons()), hosting.NOBODY, world.performer)
 
         host.give(world.shown[-1][1].clicked)
 
@@ -248,7 +248,7 @@ class DescribeAMachineAloneShowingAPair:
             tuple[tea.Placed[Literal[0], MinusPlus], tea.Placed[Literal[1], Counted]]
         ]()
         host = hosting.Host(
-            testing.Running(tea.MachinePair(Buttons(), counter.Counter())),
+            hosting.Running(tea.MachinePair(Buttons(), counter.Counter())),
             hosting.NOBODY,
             world.performer,
         )

@@ -45,7 +45,7 @@ def traced[State, Message, View, Caused](
     """The trace at `path` under `spec/`: the records of `program`'s run,
     monitored as `name`, while a host with `performer` runs it through `script`.
     """
-    monitored = tea.Monitor(name, testing.Running(program))
+    monitored = tea.Monitor(name, hosting.Running(program))
 
     def records() -> list[testing.Record]:
         records: list[testing.Record] = []

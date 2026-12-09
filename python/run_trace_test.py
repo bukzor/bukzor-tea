@@ -11,7 +11,7 @@ import pytest
 
 import ask
 import canvas
-from tea import browser, tea, testing
+from tea import browser, hosting, tea, testing
 from traces import SPEC, TRACES
 
 type Fault = Literal["messages reversed", "machine not reset", "hold dropped"]
@@ -41,7 +41,7 @@ class Misrunning[S, M, V, C](
 
     @override
     def init(self) -> Misrun[S, M, V, C]:
-        run = testing.Running(self.program).init()
+        run = hosting.Running(self.program).init()
         return Misrun(run, {}, tuple(s for s, _ in run.machines.values()))
 
     @override

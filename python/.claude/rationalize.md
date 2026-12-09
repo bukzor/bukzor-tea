@@ -702,7 +702,10 @@ items 'waiting for you'").
     depdency-groups if/as needed, of exactly-equal name."). [!DRAFT]
     2026-12-09, of what each gives: just what code beside `tea/` names,
     and what the README tells a host's writer to use (`Hold`, `Show`,
-    `Read`, `SyncPerformer`, added on review). `tea/testing.py` also defines
+    `Read`, `SyncPerformer`, added on review). `Running` is `hosting`'s,
+    not `testing`'s as GROUP_FACADE's example had it, since every host is
+    `Host(Running(program), ...)` (found by `typescript-port`; the owner,
+    2026-12-09: "accept all your recommendations"). `tea/testing.py` also defines
     `vocabulary`, which adds the classes of tea's own a run writes: that is
     knowledge of `tea` as a whole, so `tea[testing]` is its home, and a
     facade of a group may hold the group's own code.

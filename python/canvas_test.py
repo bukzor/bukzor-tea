@@ -133,7 +133,7 @@ class DescribeAKeyOnTheScreen:
     def it_opens_the_help_at_a_click_as_the_key_does(self):
         world = testing.World[ViewWithAKey]()
         host = hosting.Host(
-            testing.Running(CANVAS_WITH_A_KEY), hosting.NOBODY, world.performer
+            hosting.Running(CANVAS_WITH_A_KEY), hosting.NOBODY, world.performer
         )
 
         host.give(world.shown[-1].help.toggle.pressed)
