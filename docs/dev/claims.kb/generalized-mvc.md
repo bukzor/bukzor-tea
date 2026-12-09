@@ -1229,8 +1229,9 @@ claim was checked by, and when, is in its `certified` note.
   it instead: a monitor is a marker where machines are composed, and the root
   reads the markers into a strict machine whose records it writes (the
   policy's DATA_READ_TWICE, which leaves open when it is worth building). The
-  Python's public interface gives out the names of its layers' types (the
-  Python ledger's PUBLIC_INTERFACE), against a layer's own types: the policy's
-  open OWN_NAMES. Whether `tea` is the layer and its packages its inside
-  settles that, and the session `layers-within-layers` works it with the
-  owner.
+  Python's public interface gives out the names of its inner layers' types
+  (the Python ledger's PUBLIC_INTERFACE), and the owner's rulings of
+  2026-12-09 keep it: `tea`'s packages are its inside, hidden from everything
+  outside it, and a type made inside a layer is its own (the policy's INSIDE,
+  OWN_INSIDE). What `tea` lacks is a facade per kind of reader
+  (GROUP_FACADE): one for running a program and one for testing one.

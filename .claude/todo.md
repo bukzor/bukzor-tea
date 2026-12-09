@@ -25,16 +25,20 @@ list says what is owed; the detail is at each site it points to.
   - [x] The probe's fourth change gives way: the owner's plan of record is
         the monitor's strict form, which keeps MONITORS (the policy's
         DATA_READ_TWICE; when it is worth building is unsettled).
-- [ ] The owner rules what a layer's inside is, which settles OWN_NAMES
-      against the Python ledger's PUBLIC_INTERFACE, and the names "layer"
-      and "strict layer". The account is written (`/layering/layers-within-layers.md`,
-      `95b7c51`), nothing in it ruled; its one decision:
-      `docs/dev/unruled.kb/01-who-outside-tea-may-reach-its-inner-layers.md`.
-- [ ] `python-rationalize`: a check in `layering.py` that no test group
-      declares a layer that reaches its own (TESTS_NAME_NO_DEPENDENT), item 1
-      of `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
+- [x] The owner ruled what a layer's inside is, 2026-12-09: the layers it
+      holds, hidden at every depth; a type made inside it is its own; a
+      facade per kind of reader (`/layering/policy.md` at `83c25c5`, INSIDE,
+      OWN_INSIDE, GROUP_FACADE; the account `/layering/layers-within-layers.md`).
+- [ ] What the layering owes `python/tea`, one unit for `python-rationalize`.
       Waits to wake that session until Fable is refilled or it is moved off
       Fable.
+  - [ ] `tea`'s facades for running and for testing a program, and
+        `layering.py` holding code outside `tea` to them: the account's
+        "What would change", about 60 lines. Their names are open (the
+        account's WORDS).
+  - [ ] A check in `layering.py` that no test group declares a layer that
+        reaches its own (TESTS_NAME_NO_DEPENDENT): item 1 of
+        `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
