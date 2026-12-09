@@ -109,6 +109,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' while a:\n  if b: break\n  if c: g()\n h(a)'), 3);
     });
 
+    it("takes a break past the loop's else, and a continue through it", () => {
+        assert.equal(pathsOf(' for x in a:\n  if x: break\n else:\n  if b: g()'), 1 + 2);
+        assert.equal(pathsOf(' for x in a:\n  if x: continue\n else:\n  if b: g()'), 2 * 2);
+    });
+
     it('continues after the loop a continue leaves', () => {
         assert.equal(pathsOf(' for x in a:\n  if x: continue\n if b: g(x)'), 4);
     });

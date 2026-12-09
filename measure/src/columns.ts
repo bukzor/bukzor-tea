@@ -36,9 +36,9 @@ export interface Row {
  *
  * Branches in sequence that both continue multiply; an exit adds the paths that reach it; an `if`, `match` or `try`
  * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues), and a `finally` follows every
- * path of its `try`, those that exit too; a loop is its body's cases,
- * where a `continue` or `break` adds like an exit and then continues past the loop (whether the loop runs at all is
- * no case a reader resolves); an `IfExp` is two; a comprehension counts as the loops it abbreviates, so a rewrite of
+ * path of its `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit,
+ * the one then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a
+ * reader resolves); an `IfExp` is two; a comprehension counts as the loops it abbreviates, so a rewrite of
  * one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
  */
 export function paths(component: Component): number {
@@ -161,13 +161,17 @@ function attributesOfSelf(nodes: Iterable<ParseNode>, which: 'read' | 'written')
  * and alternatives add, like a semiring. */
 type Paths = readonly [number, number];
 
-/** Paths through code, by where they go next: on past it, out of the part (`return`, `raise`), or out of the loop
- * body around it (`continue`, `break`). */
+/** Paths through code, by where they go next: on past it, out of the part (`return`, `raise`), around the loop
+ * body that holds it (`continue`), or out of that loop past its `else` (`break`). */
 interface Flow {
     readonly going: Paths;
     readonly exiting: Paths;
-    readonly leaving: Paths;
+    readonly continuing: Paths;
+    readonly breaking: Paths;
 }
+
+/** Where a path may go other than on. */
+const AWAY = ['exiting', 'continuing', 'breaking'] as const;
 
 const COMPOUND: ReadonlySet<ParseNodeType> = new Set([
     ParseNodeType.If,
@@ -180,7 +184,17 @@ const COMPOUND: ReadonlySet<ParseNodeType> = new Set([
     ParseNodeType.Class,
 ]);
 const NONE: Paths = [0, 0];
-const THROUGH: Flow = { going: [1, 0], exiting: NONE, leaving: NONE };
+const THROUGH: Flow = only('going');
+
+/** One path, to `where`. */
+function only(where: keyof Flow): Flow {
+    return { going: NONE, exiting: NONE, continuing: NONE, breaking: NONE, [where]: [1, 0] };
+}
+
+/** A flow going on as `going`, and away as `away` says of each way. */
+function flow(going: Paths, away: (where: (typeof AWAY)[number]) => Paths): Flow {
+    return { going, exiting: away('exiting'), continuing: away('continuing'), breaking: away('breaking') };
+}
 
 function times(first: Paths, second: Paths): Paths {
     return [first[0] * second[0], first[0] * second[1] + first[1] * second[0]];
@@ -191,30 +205,18 @@ function plus(...some: Paths[]): Paths {
 }
 
 function then(first: Flow, second: Flow): Flow {
-    return {
-        going: times(first.going, second.going),
-        exiting: plus(first.exiting, times(first.going, second.exiting)),
-        leaving: plus(first.leaving, times(first.going, second.leaving)),
-    };
+    return flow(times(first.going, second.going), (w) => plus(first[w], times(first.going, second[w])));
 }
 
 /** A `finally` after every path of its `try`: a path keeps where it was going where the `finally` goes on, and goes
  * where the `finally` sends it otherwise. */
 function finallyAfter(tried: Flow, final: Flow): Flow {
-    const all = plus(tried.going, tried.exiting, tried.leaving);
-    return {
-        going: times(tried.going, final.going),
-        exiting: plus(times(tried.exiting, final.going), times(all, final.exiting)),
-        leaving: plus(times(tried.leaving, final.going), times(all, final.leaving)),
-    };
+    const all = plus(tried.going, ...AWAY.map((w) => tried[w]));
+    return flow(times(tried.going, final.going), (w) => plus(times(tried[w], final.going), times(all, final[w])));
 }
 
 function either(...arms: Flow[]): Flow {
-    return {
-        going: plus(...arms.map((arm) => arm.going)),
-        exiting: plus(...arms.map((arm) => arm.exiting)),
-        leaving: plus(...arms.map((arm) => arm.leaving)),
-    };
+    return flow(plus(...arms.map((arm) => arm.going)), (w) => plus(...arms.map((arm) => arm[w])));
 }
 
 function block(flows: Flow[]): Flow {
@@ -248,7 +250,7 @@ function header(stmt: ParseNode): ParseNode[] {
 function statementFlow(stmt: ParseNode, header: ParseNode[]): Flow {
     const factor = product(header.map(expression));
     const writes = attributesOfSelf(scopeNodes(header), 'written').size;
-    return then({ going: [factor, factor * writes], exiting: NONE, leaving: NONE }, arms(stmt));
+    return then({ ...THROUGH, going: [factor, factor * writes] }, arms(stmt));
 }
 
 /** The paths through an expression: an `IfExp` doubles them, and a comprehension counts as the loops it
@@ -284,10 +286,11 @@ function arms(stmt: ParseNode): Flow {
     switch (stmt.nodeType) {
         case ParseNodeType.Return:
         case ParseNodeType.Raise:
-            return { going: NONE, exiting: [1, 0], leaving: NONE };
+            return only('exiting');
         case ParseNodeType.Continue:
+            return only('continuing');
         case ParseNodeType.Break:
-            return { going: NONE, exiting: NONE, leaving: [1, 0] };
+            return only('breaking');
         case ParseNodeType.If: {
             const orElse = stmt.d.elseSuite;
             const otherwise =
@@ -311,8 +314,9 @@ function arms(stmt: ParseNode): Flow {
             const body = suiteFlow(
                 statements(stmt.nodeType === ParseNodeType.For ? stmt.d.forSuite : stmt.d.whileSuite),
             );
-            const taken: Flow = { going: plus(body.going, body.leaving), exiting: body.exiting, leaving: NONE };
-            return then(taken, suiteFlow(stmt.d.elseSuite ? statements(stmt.d.elseSuite) : []));
+            const around = flow(plus(body.going, body.continuing), (w) => (w === 'exiting' ? body.exiting : NONE));
+            const ended = then(around, suiteFlow(stmt.d.elseSuite ? statements(stmt.d.elseSuite) : []));
+            return { ...ended, going: plus(ended.going, body.breaking) };
         }
         case ParseNodeType.With:
             return suiteFlow(statements(stmt.d.suite));
