@@ -1,0 +1,15 @@
+[project]
+name = "bukzor-tea-workspace"
+version = "0"
+description = "The repository's own tools, from packages/, installed into .venv"
+requires-python = ">=3.13"
+dependencies = ["recertify"]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+recertify = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest"]

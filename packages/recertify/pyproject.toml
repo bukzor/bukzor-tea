@@ -8,8 +8,6 @@ dependencies = []
 [project.scripts]
 recertify = "recertify.cli:main"
 
-[dependency-groups]
-dev = ["pytest"]
 
 [build-system]
 requires = ["hatchling"]

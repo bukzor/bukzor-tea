@@ -2,6 +2,31 @@ version = 1
 revision = 3
 requires-python = ">=3.13"
 
+[manifest]
+members = [
+    "bukzor-tea-workspace",
+    "recertify",
+]
+
+[[package]]
+name = "bukzor-tea-workspace"
+version = "0"
+source = { virtual = "." }
+dependencies = [
+    { name = "recertify" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "recertify", editable = "packages/recertify" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest" }]
+
 [[package]]
 name = "colorama"
 version = "0.4.6"
@@ -66,14 +91,4 @@ wheels = [
 [[package]]
 name = "recertify"
 version = "0"
-source = { editable = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest" }]
+source = { editable = "packages/recertify" }

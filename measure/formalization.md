@@ -3,7 +3,7 @@
 What a Lean model of the score would hold open and what it would prove, as a
 claim ledger (`Skill(llm-claims)`). The scorer's design is [`claims.md`][claims];
 a label this ledger does not define is that ledger's. A claim with a test
-`test_<label>` in `formalization.d/` is certified by it; `recertify` reruns
+`test_<label>` in `formalization.certification.d/` is certified by it; `recertify` reruns
 them.
 
 > [!DRAFT] agent-authored 2026-12-09 by the session `design-scorer-lean`, vetoable:
