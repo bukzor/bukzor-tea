@@ -6,8 +6,8 @@
 > rule of [the policy](policy.md).
 
 A bare benefit is proved in [a small Lean model](lean/README.md), with a
-counter-model for each rule its arrow names. One held `?+` is reasoned on
-paper, and such a proof is what would close it.
+counter-model for each rule its arrow names. A benefit held `?+`
+is reasoned on paper, and such a proof is what would close it.
 
 ## Terms
 
@@ -71,4 +71,4 @@ paper, and such a proof is what would close it.
   * ROLES_READ?+ <- ALIAS: where one type holds several roles on one side, a reader tells the roles apart at every signature that mentions them. A checker sees through an alias, so the scorer of what a reader must resolve is the evidence
     * // counter-model: in kids' finance, with all three bare `Amount`, a reader of `pay(Amount, Amount) -> Amount` can't tell which argument is which
   * HAIRBALL? <- HERMETIC RECUT SIZE WITHIN NESTING CHEAP: whether the goal's "a ball of hair can't form, by construction" asks for more than the ledgers can claim. Between layers it holds by construction: no layer reaches back to one that reaches it (HERMETIC), so no tangle crosses a declared boundary. Inside one layer nothing holds it: one fat layer is legal (SIZE), and nothing inside it is restricted (WITHIN). What the policy offers there is a way out and no bar: a layer's inside can be cut into layers under every rule (NESTING), each cheap (CHEAP), its users untouched (RECUT). More would take a rule on a layer's size or on its inside, which SIZE and WITHIN decline; that fork is the owner's
-  * UNCLAIMED?+: two rules bear no benefit of their own. NESTING: a layer that nests layers, with one facade, is a public interface to them, so what it buys is SPAN's (RECUT); what nesting adds is that a contained layer is a layer under every rule. PLATFORM: it is STRICTIFY and ONLY_LAYERS for the platform's own library, which a reader might take to be exempt, so it bears theirs there (FOREIGN_DECLARED, ONE_OWNER, and AMEND_ONE through TOGETHER). The other rules that no benefit named now bear one: SPAN bears RECUT; NAMESPACE, BY_NAME; ALIAS, ROLES_READ; OWN_TYPES, ONE_OWNER and WIRING_DECLARED
+  * UNCLAIMED?+: two rules bear no benefit of their own. NESTING: a layer that nests layers, with one facade, is a public interface to them, so what it buys is SPAN's (RECUT); what nesting adds is that a contained layer is a layer under every rule. PLATFORM: it is STRICTIFY and ONLY_LAYERS for the platform's own library, which a reader might take to be exempt, so it bears theirs there (FOREIGN_DECLARED, ONE_OWNER, and AMEND_ONE through TOGETHER). Every other rule bears a benefit: SPAN bears RECUT; NAMESPACE, BY_NAME; ALIAS, ROLES_READ; OWN_TYPES, ONE_OWNER and WIRING_DECLARED
