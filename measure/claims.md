@@ -13,7 +13,7 @@ open and proves is a second ledger, `formalization.md`.
 > which wrote `formalization.md`, vetoable: PARAM_SETS's partition, and CHOICE_REF,
 > ERROR_CLASS, INTERFACE_COST, SPLIT_SCOPE, MERGE_SIGNATURE and MOVE_GAPS.
 > By `design-scorer`, 2026-12-09, vetoable: the answers proposed beside them
-> (SPLIT_THRESHOLD, SIGNATURE_BY_USE, MOVE_ENTANGLED, CHOICE_SHARES,
+> (SPLIT_THRESHOLD, SIGNATURE_BY_USE, MOVE_ENTANGLED, CHOICE_CLASSES,
 > ERROR_NOT_CLASS, INTERFACE_ONE), and INFERENCE_BOUNDED restated.
 
 * SCORER+: a package's score is what a reader must resolve to understand it, summed over its parts; lower is simpler -- ontology: part, score, reader
@@ -84,7 +84,9 @@ open and proves is a second ledger, `formalization.md`.
     * DECLARED_INCONSISTENT <- CALLS_LIMITED! WIDTH_TABLE+: priced against declared types, `print("done")` costs the cap (`print` takes `object`) and a pass-through wrapper `f(msg: str)` of it 7 `len(str)`: the price follows the annotation, not what is done with the string
     * PARAM_SETS+ <- CALLS_LIMITED! DECLARED_INCONSISTENT: a parameter has its declared values, the accepted values among them (the rest reach an error), and a partition of the accepted values into the classes the callee tells apart (its branches)
       * CHOICE_REF? <- CHOICE+ INFERENCE_BOUNDED: what CHOICE measures an argument against. The uniform distribution over the k classes gives INFERENCE_BOUNDED's bound of log2 k; the classes' shares of the accepted values give CHOICE's 0 for a caller's own input. Only equal classes give both (`formalization.md`, REF_CONFLICT); the owner's ruling closes it
-      * CHOICE_SHARES+ <- CALLS_LIMITED! CHOICE+: CHOICE_REF's answer, by a ruling already made: CALLS_LIMITED gives a caller passing its own input 0, which only the classes' shares of the accepted values give, so CHOICE measures against them. A constant costs −log2 of its class's share
+      * ~~CHOICE_SHARES+~~ <- CALLS_LIMITED! CHOICE+: CHOICE_REF's answer, by a ruling already made: CALLS_LIMITED gives a caller passing its own input 0, which only the classes' shares of the accepted values give, so CHOICE measures against them. A constant costs −log2 of its class's share
+        * // retracted 2026-12-09 for CHOICE_CLASSES: measured over values, a class small by count costs its rarity, so passing `None` to `x: str | None` split by `if x is None` costs ≈ 7 `len(str)`, and so does every `= None` default (`design-scorer-lean`, `formalization.md` REF_CONFLICT, 2db90cf)
+      * CHOICE_CLASSES+ <- CALLS_LIMITED! CHOICE+: CHOICE_REF's answer: CHOICE is measured over the classes told apart, not over values: an argument whose inferred type meets j of the k classes pays log2(k/j). A caller's own input (j = k) pays 0, a literal (j = 1) log2 k, `None` to an `if x is None` 1 bit (`formalization.md`, CLASS_LEVEL)
       * ERROR_CLASS? <- CONTRACT+ PATHS+: whether a value the callee rejects is a class it tells apart. PATHS counts the `raise` as a path, as a class would be; CONTRACT needs it not to be, since otherwise accepted is declared and the contract's bits are paid per call as choice. The owner's ruling closes it
       * ERROR_NOT_CLASS+ <- CONTRACT+ PATHS+: ERROR_CLASS's answer, proposed: a rejected value is no class told apart. Its `raise` is the callee's path, paid by the callee, and what its type fails to say is the contract, paid once by each reader, never per call. Read as a class, every contract is 0, and a stringly mode costs nothing until a caller passes a constant
       * CONTRACT+: a parameter's hidden contract is log2 |declared| − log2 |accepted|, what its type fails to tell a reader; each part that names the interface pays it
@@ -93,7 +95,7 @@ open and proves is a second ledger, `formalization.md`.
       * LIBRARY_SETS+: a library callee, whose body is unseen, has its declared sets for finite types; an unbounded parameter is all accepted and none told apart
       * MESSAGE_FREE <- CONTRACT+ CHOICE+ LIBRARY_SETS+: a message or label passed to a callee that accepts any string and tells none apart costs 0 (`print("done")`, `raise ValueError("...")`)
       * STRINGLY <- CONTRACT+ CHOICE+: a `mode: str` the callee splits k ways, raising otherwise, carries a contract of 7 `len(str)` − log2 k for every part that names it, and each call chooses log2 k; as a `Literal`, the contract is 0. A freeform string costs much where it hides a choice
-      * INFERENCE_BOUNDED <- CHOICE_SHARES+: a literal argument and the same text computed (an f-string, an unmarked module constant) differ by −log2 of the literal's class share, log2 k where the k classes are equal; the contract is paid either way
+      * INFERENCE_BOUNDED <- CHOICE_CLASSES+: a literal argument and the same text computed (an f-string, an unmarked module constant) differ by at most log2 k, the classes told apart; the contract is paid either way
       * REDACTION_SEEN <- CHOICE+: in `lower-bad-redaction-in-store`, each caller of the store pays the bit of `raw`, passed or defaulted
       * COMPOSER_FREE <- CHOICE+: a composer that passes its inputs to its split parts pays 0 in choice; SPLIT_ARITH is unchanged
       * STRIP_UNSEEN <- CHOICE+: a computed argument of the declared type costs 0 (`x.strip()` as a `str`), so MISS_STRIP stays, and MISS_TUPLE is untouched
