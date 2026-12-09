@@ -4,15 +4,17 @@
 the library only through its public interface, `tea/tea.py`, which re-exports
 what a program is written with and defines nothing: `from tea import tea`, then
 `tea.Machine`. A browser host's events are the exception:
-`from tea import browser`. A host, a test or a tool imports what only it uses
-from the facade of the layer that defines it, `from tea.host.host import Host`,
-and a test or a tool imports a layer's testing by its path,
-`from tea.host.testing import run`. Each module's test is beside it: `x_test.py`
-for `x.py`.
+`from tea import browser`. A host, a test or a tool names what only it uses
+through `tea`'s facade for its kind of reader: `tea/hosting.py` for hosting a
+program (`hosting.Host`, `hosting.Performer`), and `tea/testing.py` for
+testing one (`testing.run`, `testing.replay`, `testing.vocabulary`), each the
+facade of the group of its name, `tea[hosting]` and `tea[testing]`. A name
+`tea.py` gives is named only there (`tea.Machine`). Nothing beside `tea/` names
+a layer inside it. Each module's test is beside it: `x_test.py` for `x.py`.
 
-`tea/` is cut into four layers, each a package with one facade, named for it
-(`tea/core/core.py`), which re-exports what is named of it from outside. A
-layer's modules are three groups: its own code; its testing,
+Inside, `tea/` is cut into four layers, each a package with one facade, named
+for it (`tea/core/core.py`), which re-exports what the rest of `tea/` names of
+it. A layer's modules are three groups: its own code; its testing,
 `tea/core[testing]`, what tests are written with, its `fixtures.py` and `testing.py`; and its tests,
 `tea/core[tests]`. `layering.py` declares each group and the groups it may
 name, once; `uv run python layering.py` prints it, and `layering_test.py` holds
@@ -20,6 +22,8 @@ every import to it, and reports a declared edge that no module of its group
 names:
 
     tea: tea/core tea/derived tea/record
+    tea[hosting]: tea/core tea/host
+    tea[testing]: tea tea/core tea/core[testing] tea/host[testing] tea/record tea/record[testing]
     tea/browser:
     tea/core:
     tea/core[testing]: tea/core
@@ -111,6 +115,10 @@ The modules, in this order:
 - `traces.py`: the spec's traces, each of a monitor of a program's run, with
   its performer and a script, written to `../spec/`; `run_trace_test.py`: what
   they catch of a run that is wrong
+- `tea/hosting.py` and `tea/testing.py`: `tea`'s facades for a host and for a
+  test or a tool; `tea/testing.py` also defines `vocabulary`, what a trace of a
+  program may hold: its modules' dataclasses, and those of tea's own a run
+  writes
 - `layering.py`: the layering, declared, and each import held to it
 
 To run a program, make it a host, of its run, the performer of what it causes,
@@ -147,9 +155,8 @@ or `Each(object)`: a subscription samples only what its `samples` names.
 
 Events reach it by `host.give(*events)`: the world's, given by whoever owns the
 host, and each module's, through the `give` it is handed with its cause. A test
-does it through a script: `run(program, script, performer)` in
-`tea/host/testing.py`, as `ask_test.py` runs the asker with `ASKER_PERFORMER`
-from `traces.py`.
+does it through a script: `testing.run(program, script, performer)`, as
+`ask_test.py` runs the asker with `ASKER_PERFORMER` from `traces.py`.
 
 A program is given an event, the result of what it caused too, only while it
 holds a subscription that gives it (`Each(Doubled)`): one it does not hold is

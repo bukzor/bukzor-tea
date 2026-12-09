@@ -2,8 +2,7 @@
 `tea.Machine`. Each name is defined in the module it is imported from.
 
 Not here: a browser host's events (`from tea import browser`), and what only a
-host, a test or a tool uses, which each imports from the facade of the layer
-that defines it (`from tea.host.host import Host`).
+host, or a test or a tool, uses: `from tea import hosting, testing`.
 """
 
 from .core.core import Each as Each
