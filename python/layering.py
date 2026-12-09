@@ -16,7 +16,10 @@ layer's own code only through its facade. Outside `tea/`, a module may name any
 group but a layer's tests.
 
 Reported: an import against the layering; a module in no declared group; a
-declared edge that no module of its group names; a cycle of edges.
+declared edge that no module of its group names; a cycle of edges; and a
+layer's tests that declare a group that reaches the layer, so that they could
+not run without a dependent of it (the owner's TESTS_NAME_NO_DEPENDENT,
+`/layering/benefits.md`).
 
 Run from `python/` to print the layering: `uv run python layering.py`.
 """
@@ -137,7 +140,7 @@ def violations(sources: Sources, layering: Layering) -> list[str]:
         for lower in lowers
         if lower not in named[g]
     ]
-    return found + unused + cycles(layering)
+    return found + unused + cycles(layering) + dependents(layering)
 
 
 def against(
@@ -178,6 +181,31 @@ def cycles(layering: Layering) -> list[str]:
     for upper in layering:
         reach(upper, (upper,))
     return found
+
+
+def reaches(upper: str, layering: Layering) -> set[str]:
+    """The groups `upper` names, and those they name, at any depth."""
+    found: set[str] = set()
+    below = [*layering.get(upper, ())]
+    while below:
+        if (lower := below.pop()) not in found:
+            found.add(lower)
+            below += layering.get(lower, ())
+    return found
+
+
+def dependents(layering: Layering) -> list[str]:
+    """Each group a layer's tests declare that reaches the layer: a dependent
+    of the layer, which its tests would need to run. Its own groups do not count.
+    """
+    return [
+        f"{tests}: declares {lower}, which reaches {layer}, a dependent of it"
+        for tests in layering
+        if tests.endswith("[tests]")
+        for layer in [tests.removesuffix("[tests]")]
+        for lower in layering[tests]
+        if lower.split("[")[0] != layer and layer in reaches(lower, layering)
+    ]
 
 
 def listing(layering: Layering) -> str:

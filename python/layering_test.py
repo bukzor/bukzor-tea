@@ -48,6 +48,12 @@ class DescribeTheLayering:
                 "tea/derived", ("tea/core", "tea/record"), "none", id="unused"
             ),
             pytest.param("tea/core", ("tea/host",), "cycle", id="cycle"),
+            pytest.param(
+                "tea/core[tests]",
+                ("tea/core", "tea/core[testing]", "tea/derived"),
+                "dependent",
+                id="a dependent",
+            ),
         ],
     )
     def it_refuses_a_declaration_against_the_tree(
