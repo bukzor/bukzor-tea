@@ -40,12 +40,13 @@ class Counting(Enum):
     PER_COMPONENT = auto()  # PER_COMPONENT: the signature once, then per component
     BY_USE = auto()  # SIGNATURE_BY_USE: to the components using it, the rest once
     BY_USE_REST_EACH = auto()  # BY_USE, each unread parameter on its own
+    PER_PACKAGE = auto()  # each name once, wherever it is named
 
 
 def names_paid(counting: Counting, part: Part) -> int:
     signature = part.signature
     match counting:
-        case Counting.PER_PART:
+        case Counting.PER_PART | Counting.PER_PACKAGE:
             return len(signature.union(*(c.names for c in part.components)))
         case Counting.PER_COMPONENT:
             return len(signature) + sum(
@@ -60,6 +61,8 @@ def names_paid(counting: Counting, part: Part) -> int:
 
 
 def score(counting: Counting, parts: list[Part]) -> int:
+    if counting is Counting.PER_PACKAGE:
+        return len(NONE.union(*map(named, parts)))
     return sum(names_paid(counting, part) for part in parts)
 
 
@@ -178,6 +181,7 @@ def test_property_checks():
         Counting.PER_COMPONENT: {"MERGE_KEEPS", "MOVE_KEEPS"},
         Counting.BY_USE: {"MERGE_KEEPS"},
         Counting.BY_USE_REST_EACH: none,
+        Counting.PER_PACKAGE: none,
     }
 
 
@@ -266,3 +270,72 @@ def test_premise_hinges__names_shared():
     MERGE_KEEPS, and PER_COMPONENT is no longer derived."""
     for counting in Counting:
         assert not merge_lowers(counting, names_shared=True), counting
+
+
+# SHARED_COUNTS, for SHARED_NAME: a split inside a component, its halves naming N1 and N2 and
+# reading parameters annotated A1 and A2 of the whole's A, outside types.
+def split_names_delta(
+    counting: Counting,
+    halves: tuple[Names, Names],
+    annotations: tuple[Names, Names, Names],
+    types_to_widths: bool,
+) -> int:
+    """The names a split adds to SPLIT_ARITH's count: each half a part, and a
+    composer reading the whole's parameters."""
+    (n1, n2), (a1, a2, a) = halves, annotations
+    if types_to_widths:
+        a1 = a2 = a = NONE
+    whole = [Part((Component(n1 | n2, a),))]
+    split = [
+        Part((Component(n1, a1),)),
+        Part((Component(n2, a2),)),
+        Part((Component(NONE, a),)),
+    ]
+    return score(counting, split) - score(counting, whole)
+
+
+def shared_name_cases() -> Iterator[tuple[tuple[Names, Names], tuple[Names, ...]]]:
+    operations = [frozenset(s) for s in ("", "x", "y", "xy")]
+    types = [frozenset(s) for s in ("", "s", "t", "st")]
+    for n1, n2 in product(operations, repeat=2):
+        for a in types:
+            subsets = [t for t in types if t <= a]
+            for a1, a2 in product(subsets, repeat=2):
+                yield (n1, n2), (a1, a2, a)
+
+
+def test_shared_counts():
+    """Per package, a split adds no names, and SPLIT_ARITH's threshold stands.
+    Per component, it adds the operations both halves name, and the outside
+    types each half's signature repeats unless WIDTHS prices them."""
+    for halves, (a1, a2, a) in shared_name_cases():
+        shared = len(halves[0] & halves[1])
+        for to_widths in (False, True):
+            args = (halves, (a1, a2, a), to_widths)
+            assert split_names_delta(Counting.PER_PACKAGE, *args) == 0
+            repeats = 0 if to_widths else len(a1) + len(a2)
+            assert split_names_delta(Counting.BY_USE_REST_EACH, *args) == (
+                shared + repeats
+            )
+
+
+def test_shared_counts__lookups():
+    """3 x 4, both halves reading parameters of three outside types: 16 against
+    12 when types are names; left to WIDTHS, SPLIT_ARITH's 10 against 12."""
+    halves = (NONE, NONE)
+    types = frozenset("fls")  # float, Literal, str
+    annotations = (types, types, types)
+    for to_widths, total in ((False, 16), (True, 10)):
+        delta = split_names_delta(
+            Counting.BY_USE_REST_EACH, halves, annotations, to_widths
+        )
+        assert 3 + 4 + 1 + 2 + delta == total
+
+
+def test_shared_counts__restated():
+    """A rule restated in r readers (`str.strip` in each): per package it costs
+    1 whatever r, so MISS_STRIP stays a miss; per component, r."""
+    for r in range(1, 5):
+        readers = [Part((Component(frozenset({"strip"}), NONE),)) for _ in range(r)]
+        assert score(Counting.PER_PACKAGE, readers) == 1
+        assert score(Counting.BY_USE_REST_EACH, readers) == r

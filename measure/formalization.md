@@ -71,6 +71,7 @@ a label this ledger does not define is that ledger's. A claim with a test
       * PER_COMPONENT: MERGE_KEEPS (MERGE_SIGNATURE) and MOVE_KEEPS (MOVE_GAPS's second case)
       * by use, with the unread parameters' annotations to the part once: MERGE_KEEPS (REST_EACH)
       * SIGNATURE_BY_USE, each unread parameter on its own: none
+      * once per package: none
       * // SPLIT_LOWERS inside a component is PIPELINE's (SPLIT_IN_BITS); these checks keep every component whole, so its paths cancel
     * PREMISES+ <- PROPERTIES+ PARAM_FORMS+: each property's premise is a parameter, since a check cannot be written without one. `claims.md` chooses the first candidate of each:
       * SPLIT_LOWERS's "a cut that little crosses": the data crossing the cut, counted (SPLIT_CUT)
@@ -82,6 +83,12 @@ a label this ledger does not define is that ledger's. A claim with a test
       * MOVE_GAPS's first case fails MOVE_KEEPS where a concern whole may land anywhere, and is outside it under CONCERN_WHOLE
     * SPLIT_WITHIN <- COMPONENT+ COMPOSITE+: a split gains only inside a component. Across a cut no data crosses, so components already sum, and under every way of counting names each part's signature is part of the whole's, and each component pays at least what it paid
     * REST_EACH <- SIGNATURE_BY_USE+ MERGE_KEEPS+ SHARE_NOTHING+: an unread parameter's annotation counts on its own, as SIGNATURE_BY_USE has it. Charged to the part once, two parts each with an unread parameter annotated `Config` pay `Config` once merged, and MERGE_KEEPS fails; counted on its own, the three properties hold. SIGNATURE_BY_USE's remaining rest fails the same way where a merged part carries once what each part carried: two parts each decorated `@traced` pay `traced` once
+    * SHARED_COUNTS <- SHARED_NAME?+ SPLIT_SIGNATURES MISS_STRIP: of SHARED_NAME's countings, the properties rule out only per part; the misses decide between the others:
+      * MERGE_KEEPS and MOVE_KEEPS keep every component whole, so once per package and once per component meet them both, and per part fails both
+      * a split inside a component adds no names per package. Per component it adds the operations both halves name, and the outside types each half's signature repeats unless WIDTHS prices them: 3 × 4 whose halves read parameters of three outside types is 16 against 12 with the types as names, and SPLIT_ARITH's 10 against 12 left to WIDTHS
+      * per package, a rule restated in r readers costs 1 whatever r, so MISS_STRIP, which LOOKUPS exists to fix, stays a miss
+      * so SHARED_NAME's held answer, per component for operations with outside annotation types left to WIDTHS, keeps MERGE_KEEPS and MOVE_KEEPS, keeps SPLIT_LOWERS past a threshold raised only by the operations both halves name (SPLIT_SIGNATURES), and charges a restatement
+    * RETURN_ELEMENTS?: whether a returned tuple is one output or one per element. As one, COMPONENT joins the statements computing its elements, and the return annotation is paid once. As one per element, each element's component pays its own element's annotation, never the whole tuple's. Unit 006's 022 regression, each element's component paying the whole return annotation, is neither
     * DIRECT_BY_MOVE <- DIRECT+ MOVE_KEEPS+ SPLIT_LOWERS+: DIRECT is derived from MOVE_KEEPS, and SPLIT_LOWERS admits either count:
       * counted transitively, a split still gains past a threshold that moves with the part's callers: 3 × 4 loses with no caller and gains with two, and 5 × 5 gains with none
       * counted transitively, a move charges the concern's body to the callers of the part it lands in: the score changes by the body times the difference in callers. Counted directly, no move changes it
