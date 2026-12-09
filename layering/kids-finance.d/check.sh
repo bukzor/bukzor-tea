@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Rerun every result kids-finance.md cites: each tree's tests and type check, a
 # check that undeclared imports fail, and, per change event, the checker's report
-# once money alone has changed and the counts of the diffs.
+# once money alone has changed and the counts of the diffs, and what the layers
+# do at run time with an amount in another currency.
 # Needs: python3 (3.13) with pytest, basedpyright. Scratch: /trash/layering-003/check.
 set -euo pipefail
 trap 'echo "check.sh: failed at line $LINENO" >&2' ERR
@@ -10,7 +11,7 @@ trap 'echo "check.sh: failed at line $LINENO" >&2' ERR
 here="$(cd "$(dirname "$0")" && pwd)"
 scratch="$here/../../trash/layering-003/check"
 VARIANTS=(pass wrap)
-EVENTS=(japan)
+EVENTS=(japan two-currencies)
 
 section() { printf '\n== %s\n' "$1"; }
 typecheck() {
@@ -60,4 +61,11 @@ for event in "${EVENTS[@]}"; do
     section "$event, $variant: the repair, $variant/before -> $variant/$event"
     python3 "$here/layers.py" diff "$here/$variant/before" "$here/$variant/$event"
   done
+done
+
+for variant in "${VARIANTS[@]}"; do
+  section "two-currencies, $variant: yen where dollars are expected, at run time, the child as it stood before"
+  python3 -P "$here/across-currencies.py" "$here/$variant/two-currencies" "$here/$variant/before"
+  section "two-currencies, $variant: the same, the child repaired"
+  python3 -P "$here/across-currencies.py" "$here/$variant/two-currencies"
 done

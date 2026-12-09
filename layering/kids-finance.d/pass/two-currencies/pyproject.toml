@@ -1,0 +1,13 @@
+[tool.uv.workspace]
+members = ["*"]
+
+[tool.uv.sources]
+toybank = { workspace = true }
+bkz-bindings-toybank = { workspace = true }
+bkz-world-toybank = { workspace = true }
+bkz-strict-money = { workspace = true }
+bkz-strict-iou = { workspace = true }
+bkz-strict-store = { workspace = true }
+bkz-strict-bank = { workspace = true }
+bkz-strict-child = { workspace = true }
+bkz-strict-parent = { workspace = true }
