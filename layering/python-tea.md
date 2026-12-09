@@ -261,7 +261,7 @@ clause, OWN_TYPES for a span, NAMESPACE, and GRADES as written.
 Ordered; each stands alone.
 
 1. Declare the layering once, in a table in `layering.py`: each layer, its
-   edges, and its `tests` and `support` groups with theirs. The host's tests
+   edges, and its `tests` and `testing` groups with theirs. The host's tests
    and test support declare the record; the host does not. Hold every import
    to the group its module is in, and report a declared edge that no module
    of the group imports (rows 2, 3 and 4).
