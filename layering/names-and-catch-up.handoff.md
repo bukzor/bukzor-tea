@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - CLAUDE.md
   - layering/policy.md
@@ -97,8 +97,105 @@ Rules of the work:
 
 ## Steps
 
+Baseline first: the three `check.sh` scripts were green before any change.
+
+- [x] 1. Names. The six labels renamed in `benefits.md` and every citation
+  under `layering/` (`python-tea.md`, `kids-finance.md`, `school-and-home.md`,
+  the Lean model and its README). "Dependents" is a Term of `benefits.md`.
+  TESTED_WITHOUT_DEPENDENTS reworded. WANTED lists only the owner's goals.
+  Commit "the benefits take the owner's names", with part 6.
+- [x] 2. BLAST_RADIUS (`!`) added over CONTAINED, BY_OPERATIONS and
+  FOREIGN_DECLARED, each now citing it, with `//` notes on what it claims
+  beyond them. Commit "a limited blast radius", with part 3.
+- [x] 3. AMEND_ONE restated from TOGETHER for any layer and its world side,
+  bindings as one case, `?+`, with what would close it. Same commit.
+- [x] 4. TEST_SUPPORT is TESTING; Terms of `policy.md` has an entry; prose,
+  `python-tea.md`'s page, `python-tea.d/` follow. "Test layer" kept where it
+  means the tests. Commit "test support is testing".
+- [x] 5. Kids' finance's groups: `layers.py` gives a layer's tests its layer's
+  edges; every `tests` group in the 36 `pyproject.toml` files that repeated
+  edges is `pytest` alone; pages corrected. `check.sh` output is the same bar
+  titles and timings, the negative check included. Commit "test groups stop
+  repeating".
+- [x] 6. Lean: modules renamed (`Hermetic`, `OneOwner`, `WiringDeclared`,
+  `TestedWithoutDependents`) and theorems with them, in the part-1 commit.
+  `TestedWithoutDependents.tested_without_dependents` is proved from ACYCLIC
+  and TESTS_NAME_NO_DEPENDENT, with a counter-model for each; README finding 8
+  and the rest brought in step. `lean/check.sh`: no `sorry`, no warning.
+  TESTED_WITHOUT_DEPENDENTS is marked certified in `benefits.md`.
+- [x] Finish. `lean/check.sh`, `kids-finance.d/check.sh` and
+  `python-tea.d/check.sh` exit 0. A script of mine
+  (`/trash/layering-names/labels.py`, scratch) finds every `<-` label in
+  `policy.md`, `benefits.md` and `python-claims.md` defined in one of the
+  three: 155 labels defined, 78 used after `<-`, none undefined.
+
 ## Decisions
+
+- **Parts 1 and 6 share a commit,** and so do 2 and 3: the Lean modules are
+  cited by the ledger, and the two parts edit one claim block.
+- **TESTED_WITHOUT_DEPENDENTS is split by what the proof reaches.** The graph
+  half is a top-level benefit, bare and certified, `<- ACYCLIC
+  TESTS_NAME_NO_DEPENDENT` (the proof uses these two, not HERMETIC, so it no
+  longer sits under HERMETIC). The no-effect half is a new claim,
+  TESTED_WITHOUT_EFFECTS `?+ <- REQUESTS TEST_LAYER`, held on paper, with what
+  would close it. The model takes TEST_LAYER as given (`testOf`).
+- **"Present when a layer's tests run" is the test layer and what it reaches;**
+  the test layer itself is a dependent of the layer it tests and is no
+  counter-example.
+- **BLAST_RADIUS's three cite it in their arrows** (`CONTAINED <- BLAST_RADIUS
+  SKIP PASS_OR_WRAP`), as BOUNDED cited DETERMINED. The Lean README's headings
+  and the Lean files keep the rules-only arrows, since they list rules.
+- **What BLAST_RADIUS claims beyond the three** is in `//` notes: that the
+  limit is readable from the declarations (BY_OPERATIONS is not, it rests on
+  code), and that none of the three bounds a change of behaviour that keeps
+  every type, or a change inside a layer.
+- **AMEND_ONE's arrow drops STRICTIFY_ONE;** the binding case is a `//` note
+  that cites it.
+- **`python-tea.md`'s row for "FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE"** now
+  says "AMEND_ONE for a binding": the "no bindings" reason no longer covers the
+  generalized claim, which that page has not probed.
+- **The rule's `!` stays in `benefits.md`** (TESTS_NAME_NO_DEPENDENT), where it
+  was; it is not moved to `policy.md`.
+- **Kids' finance's negative check:** the comment on the appended `iou` import
+  says what holds now; no case was added, since the positive trees already
+  import across inherited edges with `pytest`-only groups.
+- **`python-tea.d/measure.py`'s role "support" is "testing"** (a measurement's
+  label, printed in the imports section); the rest of its output is
+  unchanged.
 
 ## Open Questions
 
+- Does "break" in BLAST_RADIUS include a change of behaviour? As noted in
+  the ledger, the three bound what a checker reports as broken; if the owner
+  means behaviour too, none of the three reaches it.
+- Is TESTED_WITHOUT_DEPENDENTS one of the owner's goals as WANTED now lists it
+  (it said "should be derivable")? Listed, as the owner's name for a wanted
+  benefit; unlisting it is one word.
+- SUPPORT_TESTED (policy) keeps its label, though "support" is no longer the
+  word: renaming it to something with TESTING is cheap and not done, as not
+  asked.
+- A model of shipping units would close AMEND_ONE; none is built.
+- `benefits.md`'s head says "One held `?+` is reasoned on paper" and its
+  UNCLAIMED claim says "now bear one"; both read as history or count one, and
+  are not mine to settle here.
+
 ## Final report
+
+Six parts done, in four commits (`git l -n4 layering/`): the benefits' names
+with the Lean proof; BLAST_RADIUS with AMEND_ONE; TESTING; kids' finance's test
+groups. All three `check.sh` scripts exit 0; `lean/check.sh` has no `sorry` and
+no warning; every `<-` label in the three ledgers is defined.
+
+Citations outside my scope, not touched:
+
+- `layering/layers-within-layers.md` (another session's): line 59
+  `ONE_NAME? <- UNIT FACES ONE_FACE RECUT: ONE_FACE holds...`, and lines
+  124-125 `ALONE, CONTAINED, ONE_FACE, WIRING and FOREIGN_DECLARED`. They want
+  ONE_OWNER, HERMETIC and WIRING_DECLARED.
+- `python/.claude/rationalize.kb/2026-12-08-072-the-layering-declared-once.md`
+  line 8 cites `TEST_SUPPORT` (now TESTING), and has "test support" in prose
+  in several places, as do other notes under `python/.claude/` and
+  `docs/dev/claims.kb/generalized-mvc.md` (lines 98, 1227). They are records
+  of their day, or another agent's.
+- `docs/dev/claims.kb/generalized-mvc.md` uses WIRING and `docs/dev/mealy-kernel/`
+  uses ALONE as names of their own ledgers' things, not these.
