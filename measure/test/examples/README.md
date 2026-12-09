@@ -29,22 +29,25 @@ Python raised (`regression/dead-code-after-empty-return`, and the message of
 `checker/syntax-error`).
 
 **Paths** (`../../README.md`, "The model"; `columns.paths`): sequential
-branches that both continue multiply, an exit adds the paths that reach it,
-arms add, a loop is its body's cases, a `continue`/`break` adds like an exit
-and continues past the loop, a comprehension counts as the loop it
-abbreviates.
+branches that both continue multiply, an exit adds the paths that reach it
+(`assert c` as `if not c: raise`), arms add, a test reaches each arm by the
+paths on which it holds or fails, a loop is its body's cases, a `continue`
+adds like an exit and goes around and a `break` past the loop's `else`, and
+a conditional expression, `and`/`or` and a comprehension count as what they
+abbreviate. Unit 003 (`../../.claude/moves.kb/2026-12-08-003-paths.md`) fixed
+the rules each refuted row below says it survived since.
 
 | case | predicts | gives | |
 | --- | --- | --- | --- |
-| `paths/nested-conditional-expression` | 3, as its if/elif/else | 4 | refuted: nested conditional expressions multiply |
-| `paths/loop-else-break` | 3 | 4 | refuted: a `break` is taken through the loop's `else` |
-| `paths/finally-after-return` | 2 | 1 | refuted: a `finally`'s branches miss the paths that returned |
+| `paths/nested-conditional-expression` | 3, as its if/elif/else | 3 | survived since a conditional expression adds its arms; refuted at 4 before, its arms multiplied |
+| `paths/loop-else-break` | 3 | 3 | survived since a `break` skips the `else`; refuted at 4 before |
+| `paths/finally-after-return` | 2 | 2 | survived since a `finally` follows every path; refuted at 1 before, missing the paths that returned |
 | `paths/while-true` | 2, as without the dead branch | 3 | refuted: code after `while True` without `break` is counted |
-| `paths/exits-not-spelled-return` | 6 each | `raise` 6, `assert` 4, `sys.exit()` 8 | refuted: only `return`/`raise` exit |
+| `paths/exits-not-spelled-return` | 6 each | `raise` 6, `assert` 6, `sys.exit()` 8 | refuted: `sys.exit()` is no exit; `assert` survived since it is a guard, refuted at 4 before |
 | `paths/caught-raise` | 2 each | `try` 3, `suppress` 1 | refuted: a caught `raise` is counted as an exit |
-| `paths/short-circuit` | 2 each | `or` 1, conditional 2 | refuted: `and`/`or` tell nothing apart |
-| `paths/match-corners` | 3, 2, 2, 3 | 3, 2, 2, 2 | refuted: a guard's own branches are not counted |
-| `paths/match-irrefutable-forms` | 2 each | `2 \| _` 3, `_ as y` 3 | refuted: only a bare capture is irrefutable |
+| `paths/short-circuit` | 2 each | 2 each | survived since `and`/`or` count as the conditionals they abbreviate; refuted at `or` 1 before |
+| `paths/match-corners` | 3, 2, 2, 3 | the same | survived since a case is reached by the paths on which its guard holds; refuted at 3, 2, 2, 2 before |
+| `paths/match-irrefutable-forms` | 2 each | 2 each | survived since the parser's `isIrrefutable`; refuted at 3 each before, only a bare capture irrefutable |
 | `paths/async-forms` | 2 each | 2 each | survived |
 | `paths/degenerate-bodies` | 0, 0, 0, 1, 1, 1 | the same | survived |
 | `paths/comprehension-as-loop` | each pair equal | 3/3, 4/4, 2/2 | survived |
@@ -126,32 +129,31 @@ has the lower total; a disagreement is a todo.
 | `cut/good-report-flag` | well | after | 17 → 14 | agree | three tests of the flag, a product of cases, become two straight functions |
 | `cut/bad-point-in-x-and-y` | badly | before | 19 → 25 | agree | each function names two kinds where it named one |
 | `lift-or-lower/lower-good-retries` | well | after | 20 → 19 | agree | the retry's cases once in the client, not per call; narrowly, as the client gains an attribute |
-| `lift-or-lower/lower-bad-money-encoder` | badly | before | 19 → 26 | agree | the shared encoder's walk, telling floats apart by type and key |
-| `lift-or-lower/lift-good-units` | well | after | 23 → 17 | agree | the unit parameter, and the names of `to_mm`, gone from the geometry |
+| `lift-or-lower/lower-bad-money-encoder` | badly | before | 19 → 27 | agree | the shared encoder's walk, telling floats apart by type and key |
+| `lift-or-lower/lift-good-units` | well | after | 24 → 18 | agree | the unit parameter, and the names of `to_mm`, gone from the geometry |
 | `lift-or-lower/lift-bad-stripping` | badly | before | 10 = 10 | todo | misses the rule restated in each reader: a comprehension and `str.strip` tell nothing apart |
 | `generalize/good-one-notify` | well | after | 20 → 17 | agree | three notifiers become one, an address named in place of each |
 | `generalize/bad-registry-of-one` | badly | before | 13 → 20 | agree | the registry's parts and names |
 | `restrict/good-ids-as-ints` | well | after | 17 → 14 | agree | the guards on `None` gone |
 | `restrict/bad-durations-in-seconds` | badly | before | 8 → 11 | agree | the units' cases rebuilt in each setting |
-| `re-represent/good-light-as-literal` | well | after | 22 → 10 | agree | the check, and the fields each function named, gone |
-| `re-represent/bad-config-as-tuple` | badly | before | 21 → 12 | todo | misses which field an index means: a field read is a name, an index none |
-| `re-represent/bad-player-as-index` | badly | before | 11 → 9 | todo | sees the conditionals go; misses the `assert` in each function, which tells nothing apart |
-| `drop-or-defer/drop-good-cache-option` | well | after | 23 → 11 | agree | the cache's cases and attributes gone |
+| `re-represent/good-light-as-literal` | well | after | 23 → 10 | agree | the check, and the fields each function named, gone |
+| `re-represent/bad-config-as-tuple` | badly | before | 22 → 13 | todo | misses which field an index means: a field read is a name, an index none |
+| `re-represent/bad-player-as-index` | badly | before | 11 → 13 | agree | the `assert` in each function, a guard; agrees since an `assert` is one (unit 003), 11 → 9 before |
+| `drop-or-defer/drop-good-cache-option` | well | after | 25 → 11 | agree | the cache's cases and attributes gone |
 | `drop-or-defer/drop-bad-transfer-check` | badly | before | 15 → 24 | agree | the guard in each caller |
-| `drop-or-defer/defer-good-combined-flags` | well | after | 10 = 10 | todo | misses the deferred rule: both tell apart four cases, and the loop over a group of letters costs nothing |
+| `drop-or-defer/defer-good-combined-flags` | well | after | 11 → 10 | agree | narrowly, the deferred rule's `or next(args)`; agrees since `and`/`or` tell apart (unit 003), 10 = 10 before; the loop over a group of letters still costs nothing |
 | `drop-or-defer/defer-bad-csv-quoting` | badly | before | 19 → 20 | agree | the quoting's cases in each row of free text; narrowly, as the helper goes |
-| `degrees/good-restated-to-checked` | well | after | 19 = 19 | todo | the check names each field, as much as the readers shed; their own versions of the rule tell nothing apart |
-| `degrees/good-checked-to-localized` | well | after | 19 → 23 | todo | the one statement names the fields, the colours and their kind; each reader names it in place of a field |
+| `degrees/good-restated-to-checked` | well | after | 23 → 20 | agree | each reader's own version of the rule, in `and`/`or`, against the one check; agrees since `and`/`or` tell apart (unit 003), 19 = 19 before |
+| `degrees/good-checked-to-localized` | well | after | 20 → 23 | todo | the one statement names the fields, the colours and their kind; each reader names it in place of a field |
 | `degrees/good-localized-to-eliminated` | well | after | 23 → 12 | agree | the fields and the one statement gone |
-| `degrees/bad-localized-with-flags` | badly | before | 11 → 25 | agree | the flags' cases multiply in the one check |
+| `degrees/bad-localized-with-flags` | badly | before | 16 → 29 | agree | the flags' cases multiply in the one check |
 
-17 of 23 agree. The 6 misses, by cause: a rule written where code tells
-nothing apart, as an `assert`, a library call or a loop around cases already
-counted (`lift-bad-stripping`, `bad-player-as-index`,
-`defer-good-combined-flags`); and names, which price each field read as an
+20 of 23 agree (17 before unit 003). The 3 misses, by cause: a rule
+written where code tells nothing apart, a library call
+(`lift-bad-stripping`); and names, which price each field read as an
 interface, so a statement of the rule that names the fields costs what its
-readers save, and an index costs nothing (`good-restated-to-checked`,
-`good-checked-to-localized`, `bad-config-as-tuple`).
+readers save, and an index costs nothing (`good-checked-to-localized`,
+`bad-config-as-tuple`).
 
 ## Prior weaknesses
 

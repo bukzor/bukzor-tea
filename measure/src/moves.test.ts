@@ -27,11 +27,11 @@ const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as s
  */
 const DISAGREE: Readonly<Record<string, string>> = {
     'degrees/good-checked-to-localized':
-        '19 < 23: the one statement costs a part naming the fields, the colours and their kind; each reader names it in place of a field, at the same cost',
+        '20 < 23: the one statement costs a part naming the fields, the colours and their kind; each reader names it in place of a field, at the same cost',
     'lift-or-lower/lift-bad-stripping':
         '10 = 10: a comprehension tells nothing apart and `str.strip` is no name of the package; the rule restated in each reader is unseen',
     're-represent/bad-config-as-tuple':
-        '21 > 12: each field read was a name, and an index names nothing; which field an index means is unseen',
+        '22 > 13: each field read was a name, and an index names nothing; which field an index means is unseen',
 };
 
 /** The total of a case's rows. */
