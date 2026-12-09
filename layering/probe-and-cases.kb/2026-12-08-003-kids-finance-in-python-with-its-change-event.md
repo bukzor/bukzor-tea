@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - layering/probe-and-cases.kb/CLAUDE.md
   - layering/policy.md
@@ -66,8 +66,61 @@ contain a change is a class of the layer's own.
 
 ## Steps
 
+- [x] The model's layers as distributions, passing lower types on, with tests
+- [x] The checker config from the declarations, and a negative check
+- [x] The wrapping variant from the same start
+- [x] The move to other coins, in each variant
+- [x] `check.sh`, and the page reworked
+
 ## Decisions
+
+- **The move is to Japan.** It changes coins, bills, the currency and the
+  unit (yen have no minor unit), so it reaches Amount, the type the brief
+  names. A move to the euro would leave Amount's unit alone and reach less.
+- **Amount's field is renamed `cents` to `yen`**, since a field named cents
+  that holds yen reads false (READS_TRUE). Test names and constants that
+  named a US coin (`DOLLAR`, `test_a_nickel_...`) were renamed for the same
+  reason; that is part of the move's measured cost.
+- **The layers between are iou and store.** They are the ones that pass
+  money's Amount on. The strict bank gives out only the binding's types,
+  which the move doesn't touch, so it is the same in both variants.
+- **Each opaque type has an exit, `in_money()`.** The child and the parent
+  declare money themselves and need an Amount back (worth adds jars to
+  claims; the bank takes an Amount). Without an exit the wrapping variant
+  can't be written.
+- **A test layer sees its tested layer and its `test` group, nothing else**
+  (DEPS: only direct edges count), so each group repeats its layer's list.
+- **The root, `family`, is an unrestricted distribution outside `bkz.*`**
+  (STRICT_ONLY). The foreign bank, its binding and its interpreter have no
+  tests of their own; the root's test performs the requests on an in-memory
+  bank.
+- **The checker is a fresh `layers.py`, not `python-strict.d/configure.py`**:
+  it reads each `pyproject.toml` (DECLARED_ONCE) where that one has a dict,
+  and gates six effectful standard-library modules, not every one.
 
 ## Open Questions
 
+- Would a change to Amount's operations, not its representation (two
+  currencies held at once), make wrapping pay? Not run; the exits suggest
+  not.
+- Is the result an artifact of a money that hid its representation well?
+  Only bank read `.cents`. A model whose upper layers read the field would
+  have broken more, in both variants alike, unless wrapping also hid it.
+
 ## Final report
+
+`check.sh` exits 0: 28 test runs pass (7 layers by 4 trees), the four trees
+type-check clean, the negative check reports all five planted imports, and
+the uv workspace installs the child with only what it declares.
+
+Results live in `layering/kids-finance.md`: wrapping cost 45 lines and five
+classes and contained nothing; both variants took the same 70 errors and the
+same 87-line repair.
+
+Deviations: the checker is a new `kids-finance.d/layers.py`, which reads the
+`pyproject.toml` files, not the probe's `configure.py`; the bank's strict
+layer is not wrapped (Decisions). Nothing fell back: a distribution per
+layer fit the hour.
+
+Would simplify: the four trees share most files; the `after` trees could be
+patches, if a diff that `diff -r` can't rerun is acceptable.
