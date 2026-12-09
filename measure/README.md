@@ -148,6 +148,53 @@ capability always reads as simpler, and 066's row of N and 063's refusal
 add capability beside their moves. A pair must say whether its meaning
 changed.
 
+## Widths: the entropy of an interface (rung 2)
+
+> [!@bukzor] 2026-12-09, on a flag every caller of a lowered store must
+> pass (`moves/lift-or-lower/lower-bad-redaction-in-store`): "wouldn't a
+> simple entropy accounting of arguments catch this?"; then: "float has a
+> finite entropy"; "str has no finite entropy -- can we figure out some kind
+> of measure that accounts for long strings being exeedingly rare,
+> infinite-length strings likelihood zero? But, yes, in general freeform
+> strings should be counted as quite bad entropy. But infinite is unuseful
+> since it doesn't let things be comparable. We need some manner of
+> renormalization..."
+
+> [!DRAFT] agent-authored 2026-12-09 by the session `design-scorer`,
+> vetoable: the rest of this section.
+
+A name costs the entropy, in bits, of the interface it names, in place of 1.
+A type's entropy is that of the maximum-entropy distribution over its
+values, given what the type says:
+
+| type | bits |
+| --- | --- |
+| a type parameter | 0: it cannot be inspected |
+| `None` | 0 |
+| `bool`; `Literal` or enum of k | 1; log₂ k |
+| `float` | 64 (Python's is a double) |
+| a product (fields, tuple, parameters) | the sum |
+| a union | log₂ Σ 2^Hᵢ (`bool \| None` is log₂ 3) |
+| an unbounded type (`str`, `int`, `bytes`, `list[T]`) | given a mean size L: the size's entropy, ≈ log₂(e(L+1)), plus L × each element's |
+| `object` | the largest of the table, a cap |
+
+The renormalization is the mean size. Given only a mean length L, the
+maximum-entropy distribution of lengths is geometric: long strings
+exponentially rare, an infinite one of probability zero, and the entropy
+finite. Over an alphabet of A characters, a `str` is
+log₂(e(L+1)) + L log₂ A bits. L is one scale per unbounded type, set once
+and calibrated: where both sides of a comparison keep the same `str`, it
+cancels; where one narrows it (to a `Literal`, an enum, an `int`), the
+gain grows with L, so a freeform string costs much. An annotation that
+bounds the size (`Annotated[str, MaxLen(n)]`) replaces L.
+
+Open: what a part pays. Charging each caller the full entropy of every
+interface it names makes a composer pay its parts' signatures and breaks
+the split property. A caller resolves what it chooses: the bits of
+arguments it supplies of its own (a constant, a flag, a literal), not those
+it passes through from its own inputs, which are counted where they enter.
+To be tested against the properties before it is trusted.
+
 ## Labelled pairs
 
 `pairs.tsv`: two revisions of a package, which the owner judged
