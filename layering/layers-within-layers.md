@@ -78,6 +78,17 @@ exact: a layer's inside depends on who is reading.
   * // "should Python submodules be layers?" Only packages, and only when
     declared. If every module were a layer, one type universe could not span two
     files, and each file would need a facade
+  * // the owner, 2026-12-09, of a declared subpackage as an inner layer: "it
+    seems pretty settled"; "it's just that definition hadn't caught up to
+    practice"
+* TESTING_FACADE? <- INSIDE REIFY: a layer's testing has one facade, as the layer
+  has: `{pkg}/testing.py`, and another layer's tests and testing name only it.
+  At `723c4c3`, `core` and `host` each hold a `fixtures.py` (shared example
+  machines and events) beside a `testing.py` (what a test is written with),
+  both in the testing group, and other layers name `core.fixtures` directly.
+  The owner: renaming `fixtures.py` to `testing.py` "would provide nice
+  symmetry. or perhaps even a policy". The rename alone collides, since both
+  files exist: the fixtures move behind `testing.py`, or into it
 * WORLD_IN_UNIT? <- UNIT TOGETHER REFERENCE: X's world side ships in X's unit,
   since the host changes with the core. It is an inner layer whose standing is
   world, and its face is the root's. Its inside is its authors' to cut, and
