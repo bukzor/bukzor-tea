@@ -71,7 +71,7 @@ worth a unit.
 - [x] [072](rationalize.kb/2026-12-08-072-the-layering-declared-once.md): the
       layering declared once, tests' edges apart, no edge modules, on the
       layering sprint's probe and the owner's rulings from it.
-- [ ] [073](rationalize.kb/2026-12-09-073-tea-gives-a-facade-per-reader.md):
+- [x] [073](rationalize.kb/2026-12-09-073-tea-gives-a-facade-per-reader.md):
       `tea/hosting.py` and `tea/testing.py`, each the facade of a group of
       `tea`'s of its name; code beside `tea/` reaches `tea` only through its
       facades (the owner's GROUP_FACADE, INSIDE, ONE_NAME; names theirs,
@@ -693,6 +693,19 @@ items 'waiting for you'").
     is a lambda, a misplaced message is reported at the row, and a parent's
     own messages being in no place is unchecked. Places are by position
     again: the row is four lines above in the same expression.
+33. `tea` gives a facade per kind of reader (073): `tea.py` for writing a
+    program, `tea/hosting.py` for running one, `tea/testing.py` for testing
+    one, the last two the facades of the groups `tea[hosting]` and
+    `tea[testing]`. Code beside `tea/` names nothing inside it, and
+    `layering.py` holds it to that. The names are the owner's (2026-12-09:
+    "good recommendations. yes. and the facades have matching
+    depdency-groups if/as needed, of exactly-equal name."). [!DRAFT]
+    2026-12-09, of what each gives: just what code beside `tea/` names,
+    and what the README tells a host's writer to use (`Hold`, `Show`,
+    `Read`, `SyncPerformer`, added on review). `tea/testing.py` also defines
+    `vocabulary`, which adds the classes of tea's own a run writes: that is
+    knowledge of `tea` as a whole, so `tea[testing]` is its home, and a
+    facade of a group may hold the group's own code.
 
 ## From the reconciled account, 2026-12-08
 
