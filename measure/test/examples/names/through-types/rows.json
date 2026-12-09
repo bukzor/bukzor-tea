@@ -1,14 +1,14 @@
 [
-{"qualname": "model.Engine.start", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "model.Engine.running", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "model.Startable.start", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "model.Car.__init__", "score": 4, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Car.engine", "model.Engine"]},
-{"qualname": "use.typed_parameter", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Engine", "model.Engine.start"]},
-{"qualname": "use.typed_self_attribute", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["model.Car", "model.Car.engine", "model.Engine.start"]},
-{"qualname": "use.inferred_local", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Engine", "model.Engine.running"]},
-{"qualname": "use.by_isinstance", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Engine", "model.Engine.start"]},
-{"qualname": "use.by_match", "score": 5, "columns": {"paths": 3, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Settings", "model.Settings.speed"]},
-{"qualname": "use.by_protocol", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Startable", "model.Startable.start"]},
-{"qualname": "use.by_bound", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["model.Engine", "model.Engine.start"]},
-{"qualname": "use.dataclass_keyword", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["model.Settings"]}
+{"qualname": "model.Engine.start", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
+{"qualname": "model.Engine.running", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []},
+{"qualname": "model.Startable.start", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
+{"qualname": "model.Car.__init__", "score": 4, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["model.Car.engine", "model.Engine"]},
+{"qualname": "use.typed_parameter", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["model.Engine", "model.Engine.start"]},
+{"qualname": "use.typed_self_attribute", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["model.Car", "model.Car.engine", "model.Engine.start"]},
+{"qualname": "use.inferred_local", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["model.Engine", "model.Engine.running"]},
+{"qualname": "use.by_isinstance", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 2, "lookups": 2}, "names": ["model.Engine", "model.Engine.start"]},
+{"qualname": "use.by_match", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 2, "lookups": 2}, "names": ["model.Settings", "model.Settings.speed"]},
+{"qualname": "use.by_protocol", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["model.Startable", "model.Startable.start"]},
+{"qualname": "use.by_bound", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["model.Engine", "model.Engine.start"]},
+{"qualname": "use.dataclass_keyword", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["model.Settings"]}
 ]

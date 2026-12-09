@@ -1,7 +1,7 @@
 [
-{"qualname": "signal.Light.__post_init__", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 3, "names": 3}, "names": ["signal.Light.green", "signal.Light.red", "signal.Light.yellow"]},
-{"qualname": "signal.stop", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["signal.Light", "signal.Light.red"]},
-{"qualname": "signal.go", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["signal.Light", "signal.Light.green"]},
-{"qualname": "signal.caution", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["signal.Light", "signal.Light.yellow"]},
-{"qualname": "signal.describe", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3}, "names": ["signal.Light", "signal.caution", "signal.go"]}
+{"qualname": "signal.Light.__post_init__", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 3, "names": 3, "lookups": 0}, "names": ["signal.Light.green", "signal.Light.red", "signal.Light.yellow"]},
+{"qualname": "signal.stop", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["signal.Light", "signal.Light.red"]},
+{"qualname": "signal.go", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["signal.Light", "signal.Light.green"]},
+{"qualname": "signal.caution", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["signal.Light", "signal.Light.yellow"]},
+{"qualname": "signal.describe", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["signal.Light", "signal.caution", "signal.go"]}
 ]

@@ -1,6 +1,6 @@
 [
-{"qualname": "thermo.to_celsius", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]},
-{"qualname": "thermo.boils", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]},
-{"qualname": "thermo.freezes", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]},
-{"qualname": "thermo.label", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]}
+{"qualname": "thermo.to_celsius", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]},
+{"qualname": "thermo.boils", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]},
+{"qualname": "thermo.freezes", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]},
+{"qualname": "thermo.label", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["thermo.Temperature", "thermo.Temperature.degrees", "thermo.Temperature.fahrenheit"]}
 ]

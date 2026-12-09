@@ -1,7 +1,7 @@
 [
-{"qualname": "thermo.to_celsius", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["thermo.Celsius", "thermo.Fahrenheit", "thermo.Fahrenheit.degrees"]},
-{"qualname": "thermo.boils", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["thermo.Celsius", "thermo.Celsius.degrees"]},
-{"qualname": "thermo.freezes", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["thermo.Celsius", "thermo.Celsius.degrees"]},
-{"qualname": "thermo.label_celsius", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["thermo.Celsius", "thermo.Celsius.degrees"]},
-{"qualname": "thermo.label_fahrenheit", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["thermo.Fahrenheit", "thermo.Fahrenheit.degrees"]}
+{"qualname": "thermo.to_celsius", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["thermo.Celsius", "thermo.Fahrenheit", "thermo.Fahrenheit.degrees"]},
+{"qualname": "thermo.boils", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["thermo.Celsius", "thermo.Celsius.degrees"]},
+{"qualname": "thermo.freezes", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["thermo.Celsius", "thermo.Celsius.degrees"]},
+{"qualname": "thermo.label_celsius", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["thermo.Celsius", "thermo.Celsius.degrees"]},
+{"qualname": "thermo.label_fahrenheit", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["thermo.Fahrenheit", "thermo.Fahrenheit.degrees"]}
 ]

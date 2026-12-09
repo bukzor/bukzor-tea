@@ -1,8 +1,8 @@
 [
-{"qualname": "m.nested_comprehension", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.nested_loop", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.dict_comprehension", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.dict_loop", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.search_comprehension", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "m.search_loop", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []}
+{"qualname": "m.nested_comprehension", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3}, "names": []},
+{"qualname": "m.nested_loop", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4}, "names": []},
+{"qualname": "m.dict_comprehension", "score": 8, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4}, "names": []},
+{"qualname": "m.dict_loop", "score": 8, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4}, "names": []},
+{"qualname": "m.search_comprehension", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3}, "names": []},
+{"qualname": "m.search_loop", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []}
 ]

@@ -1,7 +1,7 @@
 [
-{"qualname": "layout.area", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["layout.Page"]},
-{"qualname": "layout.content_width", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["layout.Page"]},
-{"qualname": "layout.content_height", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["layout.Page"]},
-{"qualname": "layout.fits", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["layout.Page", "layout.content_height", "layout.content_width"]},
-{"qualname": "layout.scaled", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["layout.Page"]}
+{"qualname": "layout.area", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 3}, "names": ["layout.Page"]},
+{"qualname": "layout.content_width", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 3}, "names": ["layout.Page"]},
+{"qualname": "layout.content_height", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 3}, "names": ["layout.Page"]},
+{"qualname": "layout.fits", "score": 7, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 2}, "names": ["layout.Page", "layout.content_height", "layout.content_width"]},
+{"qualname": "layout.scaled", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 4}, "names": ["layout.Page"]}
 ]

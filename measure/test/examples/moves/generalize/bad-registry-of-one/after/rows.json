@@ -1,8 +1,8 @@
 [
-{"qualname": "cart.register", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["cart.OPERATIONS", "cart.Operation"]},
-{"qualname": "cart._add", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["cart.register"]},
-{"qualname": "cart.apply", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["cart.OPERATIONS"]},
-{"qualname": "cart.subtotal", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["cart.Line", "cart.Line.price", "cart.Line.quantity"]},
-{"qualname": "cart.total", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["cart.Line", "cart.apply", "cart.subtotal"]},
-{"qualname": "cart.with_shipping", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["cart.Line", "cart.apply", "cart.total"]}
+{"qualname": "cart.register", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 2}, "names": ["cart.OPERATIONS", "cart.Operation"]},
+{"qualname": "cart._add", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["cart.register"]},
+{"qualname": "cart.apply", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 2}, "names": ["cart.OPERATIONS"]},
+{"qualname": "cart.subtotal", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["cart.Line", "cart.Line.price", "cart.Line.quantity"]},
+{"qualname": "cart.total", "score": 7, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 3}, "names": ["cart.Line", "cart.apply", "cart.subtotal"]},
+{"qualname": "cart.with_shipping", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 2}, "names": ["cart.Line", "cart.apply", "cart.total"]}
 ]

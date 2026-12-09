@@ -1,6 +1,6 @@
 [
-{"qualname": "settings.seconds", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
-{"qualname": "settings.timeout", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["settings.seconds"]},
-{"qualname": "settings.retry_delay", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1}, "names": ["settings.seconds"]},
-{"qualname": "settings.session_lifetime", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1}, "names": ["settings.seconds"]}
+{"qualname": "settings.seconds", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3}, "names": []},
+{"qualname": "settings.timeout", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 3}, "names": ["settings.seconds"]},
+{"qualname": "settings.retry_delay", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 4}, "names": ["settings.seconds"]},
+{"qualname": "settings.session_lifetime", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 4}, "names": ["settings.seconds"]}
 ]
