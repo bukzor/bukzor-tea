@@ -41,6 +41,12 @@ Where the model stands now, and what each move would need: `../README.md`,
       written where code tells nothing apart (an `assert`, a library call),
       and names pricing each field read. Then the owner reads them (end
       state 2), and their verdicts are filed on the cases.
+- [ ] **Paths**, from the todo entry, independent of the labels: the path
+      rules the examples refuted, one of which (`assert`) is behind a miss:
+      [003](moves.kb/2026-12-08-003-paths.md). The owner, 2026-12-08: "ask
+      boss for a fable subagent to judge, then continue on your own
+      judgement"; the judge: [002](moves.kb/2026-12-08-002-judge.md),
+      asked of the coordinator.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
 - [ ] **M3, widths** (rung 2): a type parameter free, a `Literal` its cases,
