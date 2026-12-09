@@ -31,8 +31,9 @@ Python raised (`regression/dead-code-after-empty-return`, and the message of
 **Paths** (`../../README.md`, "The model"; `columns.paths`): sequential
 branches that both continue multiply, an exit adds the paths that reach it
 (`assert c` as `if not c: raise`, and a statement the checker finds never
-completing exits; a `raise` caught at once is none), arms add, a test reaches each arm by the
-paths on which it holds or fails, a loop is its body's cases, a `continue`
+completing exits; a `raise` caught at once is none), arms add, a test
+reaches each arm by the paths on which it holds or fails, a loop is its
+body's cases, a `continue`
 adds like an exit and goes around and a `break` past the loop's `else`, and
 a conditional expression, `and`/`or` and a comprehension count as what they
 abbreviate. Unit 003 (`../../.claude/moves.kb/2026-12-08-003-paths.md`) fixed
