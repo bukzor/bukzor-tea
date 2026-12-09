@@ -77,12 +77,30 @@ Decisions already made:
 
 - [x] Baseline at a83f787: check 456 tests, 453 pass, 3 todo; calibrate
       `score` 5 of 5 (022 by 268 → 267); moves 24 of 26, ties equal.
-- [~] SIGNATURE_BY_USE: failing properties, then `names` by use.
+- [x] SIGNATURE_BY_USE, commit "SIGNATURE_BY_USE, a signature's names by
+      use": four property tests red (3 < 4 twice, 3 < 4 unread, 6 < 7
+      move), then green. Gates: check 463, 460 pass, 3 todo; moves 24 of
+      26, ties equal (two after sides rose, both still agreeing);
+      **calibrate 4 of 5**: 022 goes 268 → 269. Reverted in the next commit,
+      which keeps the four tests as todos (`BY_USE`); gates back at
+      baseline (check 460, 453 pass, 7 todo; calibrate unchanged).
 - [ ] WRITES_PER_ATTRIBUTE: failing `selfWrites` case, then the block per
       attribute.
 - [ ] LOOKUPS: a `lookups` column, and in the composite.
 
 ## Decisions
+
+- SIGNATURE_BY_USE: "reads the parameter" is any mention of its name in
+  the component, nested scopes included, as a component's data keys are.
+  "Returns" is a `return`, `yield` or `yield from` outside a nested
+  scope; a return annotation where no component returns goes to the part.
+- 022's fall is the rule as written, not a defect: `Each.step` and
+  `Sampled.sources` return split tuple displays, and each element's
+  component pays the return annotation's name (+1 each). Attributing a
+  `tuple[...]` annotation's arguments per element would not save it:
+  `Sampled.sources` is `Sequence[Source]`, and 022 would tie at best.
+- Fixed in passing (kept): `columns.test.ts`'s `part` dropped a return
+  annotation's names, its parent being the function node.
 
 ## Open Questions
 
