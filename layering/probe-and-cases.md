@@ -31,6 +31,9 @@ Wave 1, in parallel; no unit consumes another's result:
 - [x] <https:probe-and-cases.kb/2026-12-08-002-school-and-home-gains-a-foreign-system.md>
 - [x] <https:probe-and-cases.kb/2026-12-08-003-kids-finance-in-python-with-its-change-event.md>
 
+Done: the three units' records are in git from `2e441fc` to `ce92df4`
+(`git log -- layering/probe-and-cases.kb/`).
+
 Wave 2, the coordinator's own: the policy and the benefits amended from the
 findings; `python-rationalize` pointed at what the probe would change in
 `python/`; what needs the owner, presented.

@@ -34,6 +34,9 @@ counter-model for each rule its arrow names.
   * CONTAINED?+ <- SKIP PASS_OR_WRAP: a change to what a layer gives out can break only the layers that hold its types: those that declare it, and those handed its types by a layer that passes them on. It stops at any layer that gives an opaque type of its own
     * // `c` declares `a`, and `a` declares `m`. A function of `a` returns a type of `m`, and `c` reads a field of the result: a change to `m` breaks `c`, which never declared `m`. Had `a` wrapped it, the change would stop at `a`
     * // which layers are handed a type is computable from the facades; EXPOSED would have each layer say so
+    * // measured in kids' finance: the stop never applied. Every layer above a wrapping one declared the wrapped layer too and took the way back (EXIT), so both variants broke in the same 7 files
+  * BY_OPERATIONS?+ <- GRADES: a layer that uses only a lower type's public operations is untouched by a change to its representation, whoever's name the type goes by
+    * // measured in kids' finance: the move to yen changed `money`, the one layer that read the field, and the code that names a coin; `iou`, `store`, `child` and `parent` were untouched, wrapped or not
   * FOREIGN_DECLARED?+ <- BINDINGS STRICTIFY_ONE CONTAINED: a change to a foreign system breaks only the layers that hold its binding's types. The binding gives out the system's own types, so a change to the system is a change to what the binding gives out
     * // counter-model: with two bindings of one system, declaring one says nothing of who holds the system's types through the other
     * // a layer that wants to outlast the system's changes declares a strict layer above the binding, which gives out types of its own; the binding itself adds nothing (STRICTIFY_ONLY)
@@ -44,4 +47,4 @@ counter-model for each rule its arrow names.
     * // counter-model: without GRADES, a layer above builds or inspects the value by its representation
   * AMEND_ONE?+ <- TOGETHER STRICTIFY_ONE: amending how one foreign system is bound or performed ships one unit
   * HAIRBALL?: what statement of the goal's "a ball of hair can't form, by construction" survives SIZE. ACYCLIC keeps hair from forming between layers; one fat layer is legal, and inside it nothing is restricted (WITHIN). CHEAP removes the reason to merge and forbids nothing
-  * UNCLAIMED?: which benefit each of these rules bears, since no benefit above names them: SPAN, NAMESPACE, NESTING, ALIAS, PLATFORM. Each bears one not yet stated here, or is a candidate to go
+  * UNCLAIMED?: which benefit each of these rules bears, since no benefit above names them: SPAN, NAMESPACE, NESTING, ALIAS, PLATFORM, OWN_TYPES. Each bears one not yet stated here, or is a candidate to go. [The probe of `python/tea`](python-tea.md) met two as costs with nothing bought: NAMESPACE as a rename, and OWN_TYPES against the public interface's re-exports
