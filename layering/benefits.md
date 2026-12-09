@@ -29,6 +29,7 @@ counter-model for each rule its arrow names.
       * // counter-models: without REQUESTS, a test performs the effect or patches it out. Without TEST_LAYER, what the tests need is declared as the layer's own, and ALONE's set grows (the Python's first cut: `host: record`)
   * DETERMINED?+ <- REQUESTS ONLY_LAYERS STRICT_ONLY: what a layer does is a function of its inputs and the answers to its requests. So a run replays from its record, and one interpreter can stand in for another (ROOM)
     * // the trusted base: a binding names a foreign system, and no checker holds that its body performs nothing. FEW keeps that base small, and BINDINGS_NAME makes it one listing
+    * // open against it: CALLABLE. A performer handed into strict code as an authority makes what the layer does depend on what it performs. OBSERVATION and MEMO ask the same of a write and a cache, which change no result
     * BOUNDED?+ <- DETERMINED SKIP AUTHORITY: the effects a layer can ask for are those whose requests it can construct: of the layers it declares, and of what it is handed as a value
       * // counter-model: without AUTHORITY, an authority is reached by name from anywhere
   * CONTAINED?+ <- SKIP PASS_OR_WRAP: a change to what a layer gives out can break only the layers that hold its types: those that declare it, and those handed its types by a layer that passes them on. It stops at any layer that gives an opaque type of its own and no way back to the lower type (EXIT)
