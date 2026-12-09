@@ -45,7 +45,7 @@ layer above iou or store holds their types without declaring money too.
 ## The model, as lowered
 
 Each layer is a distribution with its own `pyproject.toml`; its
-`dependencies` are its edges (DIST, DEPS), and its `test` dependency group is
+`dependencies` are its edges (DIST, DEPS), and its `tests` dependency group is
 its test layer's (TEST_DEPS). The bank is somebody else's: a stand-in module,
 `toybank`, outside the three namespaces, held by a binding whose requests are
 opening an account and depositing, performed by an interpreter (BINDINGS,
@@ -69,7 +69,7 @@ child and the parent, mints the guardian's capability and hands it to the
 parent, and performs the bank's requests.
 
 The trees, side by side so the diffs rerun: `pass/before`, `wrap/before`,
-`pass/after`, `wrap/after`. [`layers.py`][layers] reads the declarations to
+`pass/japan`, `wrap/japan`. [`layers.py`][layers] reads the declarations to
 type-check a tree, run its tests, and count a diff per layer.
 
 ## Measured costs
@@ -109,7 +109,7 @@ $20.35), its test caught.
 - **TESTED_BELOW, ALONE: for.** Each layer's tests ran with only the layers
   it reaches on the path, and with no effect: the parent's tests assert the
   requests it emits, and nothing answers them (TEST_ROOT). `uv sync --package
-  bkz-strict-child --group test` installs the child, money, iou and store, and
+  bkz-strict-child --group tests` installs the child, money, iou and store, and
   not bank or parent.
 - **TEST_DEPS, TEST_EDGE: friction with nothing bought.** Every test group
   repeats its layer's dependencies. No test here needed an edge its layer

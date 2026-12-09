@@ -5,7 +5,7 @@ requires-python = ">=3.13"
 dependencies = []
 
 [dependency-groups]
-test = ["pytest"]
+tests = ["pytest"]
 
 [build-system]
 requires = ["hatchling"]

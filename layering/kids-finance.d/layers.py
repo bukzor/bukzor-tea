@@ -2,7 +2,7 @@
 
 `configure TREE DEST` writes a basedpyright config and a gated typeshed into DEST:
 each layer, and each layer's tests, sees only the distributions it declares (its
-`dependencies`, or its `test` dependency group plus itself), and strict code is
+`dependencies`, or its `tests` dependency group plus itself), and strict code is
 refused a few effectful standard-library modules.
 
 `test TREE` runs each layer's tests with nothing on the path but the layer and
@@ -41,8 +41,8 @@ class Layer:
 def read_layer(pyproject: Path) -> Layer:
     data = tomllib.loads(pyproject.read_text())
     groups: Mapping[str, Sequence[str]] = data.get("dependency-groups", {})
-    test = tuple(dep for dep in groups.get("test", ()) if dep not in THIRD_PARTY)
-    return Layer(data["project"]["name"], pyproject.parent, tuple(data["project"]["dependencies"]), test)
+    tests = tuple(dep for dep in groups.get("tests", ()) if dep not in THIRD_PARTY)
+    return Layer(data["project"]["name"], pyproject.parent, tuple(data["project"]["dependencies"]), tests)
 
 
 def read_tree(tree: Path) -> dict[str, Layer]:

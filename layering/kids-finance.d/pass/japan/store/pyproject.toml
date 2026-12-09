@@ -1,11 +1,11 @@
 [project]
-name = "bkz-strict-bank"
+name = "bkz-strict-store"
 version = "0"
 requires-python = ">=3.13"
-dependencies = ["bkz-strict-money", "bkz-bindings-toybank"]
+dependencies = ["bkz-strict-money"]
 
 [dependency-groups]
-test = ["pytest", "bkz-strict-money", "bkz-bindings-toybank"]
+tests = ["pytest", "bkz-strict-money"]
 
 [build-system]
 requires = ["hatchling"]

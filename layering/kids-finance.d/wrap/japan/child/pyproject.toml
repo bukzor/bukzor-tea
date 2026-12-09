@@ -5,7 +5,7 @@ requires-python = ">=3.13"
 dependencies = ["bkz-strict-money", "bkz-strict-iou", "bkz-strict-store"]
 
 [dependency-groups]
-test = ["pytest", "bkz-strict-money", "bkz-strict-iou", "bkz-strict-store"]
+tests = ["pytest", "bkz-strict-money", "bkz-strict-iou", "bkz-strict-store"]
 
 [build-system]
 requires = ["hatchling"]
