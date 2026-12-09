@@ -71,6 +71,12 @@ worth a unit.
 - [x] [072](rationalize.kb/2026-12-08-072-the-layering-declared-once.md): the
       layering declared once, tests' edges apart, no edge modules, on the
       layering sprint's probe and the owner's rulings from it.
+- [ ] [073](rationalize.kb/2026-12-09-073-tea-gives-a-facade-per-reader.md):
+      `tea/hosting.py` and `tea/testing.py`, each the facade of a group of
+      `tea`'s of its name; code beside `tea/` reaches `tea` only through its
+      facades (the owner's GROUP_FACADE, INSIDE, ONE_NAME; names theirs,
+      2026-12-09). The same unit's two checks landed at `d41c1d7` and
+      `20df77c`.
 
 ## Acceptance criteria
 
