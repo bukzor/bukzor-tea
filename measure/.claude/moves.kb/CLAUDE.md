@@ -22,7 +22,8 @@ live in their own homes, and a handoff file links to them.
 ## Every agent, every task
 
 - Read first: the repo's `CLAUDE.md`, `measure/README.md`, the parent plan,
-  then the brief's `required-reading:`. Tests follow
+  then the brief's `required-reading:`. A brief that limits what you may read
+  (a blind judgment) governs over this list, until it lifts the limit. Tests follow
   `~/.claude/must-read.kb/before/writing-tests.md`.
 - Stay inside the brief's file list.
 - Commit only your scope's paths and your handoff file:
