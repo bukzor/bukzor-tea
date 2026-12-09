@@ -4,7 +4,8 @@ What a Lean model of the score would hold open and what it would prove, as a
 claim ledger (`Skill(llm-claims)`). The scorer's design is [`claims.md`][claims];
 a label this ledger does not define is that ledger's. Nothing here is built.
 
-> [!DRAFT] agent-authored 2026-12-09, vetoable: every claim signed `+`, and
+> [!DRAFT] agent-authored 2026-12-09 by the session `design-scorer-lean`, vetoable:
+> every claim signed `+`, and
 > every bare one's derivation. A `!` records the owner's words, quoted, with the
 > date they said them.
 

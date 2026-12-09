@@ -9,8 +9,8 @@ open and proves is a second ledger, `formalization.md`.
 > owner's ruling, quoted where the words are theirs; the dates are when they
 > said it.
 
-> [!DRAFT] agent-authored 2026-12-09 by the session that wrote
-> `formalization.md`, vetoable: PARAM_SETS's partition, and CHOICE_REF,
+> [!DRAFT] agent-authored 2026-12-09 by the session `design-scorer-lean`,
+> which wrote `formalization.md`, vetoable: PARAM_SETS's partition, and CHOICE_REF,
 > ERROR_CLASS, INTERFACE_COST, SPLIT_SCOPE, MERGE_SIGNATURE and MOVE_GAPS.
 
 * SCORER+: a package's score is what a reader must resolve to understand it, summed over its parts; lower is simpler -- ontology: part, score, reader
