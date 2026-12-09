@@ -7,8 +7,9 @@ re-exports what is named of it from outside: names, and some of its modules
 whole (`from . import loop as loop`).
 
 A layer's modules fall in three groups, by name: its tests (`tea/core[tests]`),
-`x_test.py` and `test_x.py`; its testing (`tea/core[testing]`), what tests are written with,
-`fixtures.py` and `testing.py`; and its own code (`tea/core`), the rest.
+`x_test.py` and `test_x.py`; its testing (`tea/core[testing]`), what tests are
+written with, `fixtures.py` and `testing.py`; and its own code (`tea/core`),
+the rest.
 `LAYERING` declares each group and the groups it may name. A module may name
 any module of its own group, or of a group its group declares, but another
 layer's own code only through its facade. Outside `tea/`, a module may name any
