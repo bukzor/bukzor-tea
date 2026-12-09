@@ -309,32 +309,9 @@ describe('names', () => {
         assert.equal(names(part('def f(a):\n    g(a)\n    g(a)', ['m.g'])), 1);
     });
 
-    it("counts a parameter's annotation and default in each component that mentions the parameter", () => {
-        assert.equal(names(part('def f(a: G, b: G = g) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H', 'm.g'])), 4);
+    it('counts the signature once, and a component only for what it adds', () => {
+        assert.equal(names(part('def f(a: G, b: G) -> H:\n    G(a)\n    return H(b)', ['m.G', 'm.H'])), 2);
         assert.equal(names(part('def f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
-    });
-
-    it("counts an unread parameter's annotation and default on their own, as a component's", () => {
-        assert.equal(names(part('def f(a: G, b: G = g):\n    pass', ['m.G', 'm.g'])), 3);
-    });
-
-    it('counts the return annotation once, in the component that returns or yields', () => {
-        assert.equal(names(part('def f(a, b) -> H:\n    return g(a), h(b)', ['m.H'])), 1);
-        assert.equal(names(part('def f(a, b) -> H:\n    g(a)\n    yield b', ['m.H'])), 1);
-    });
-
-    it('counts a return annotation no component returns on its own', () => {
-        assert.equal(names(part('def f(a) -> H:\n    g(a)', ['m.H', 'm.g'])), 2);
-    });
-
-    it('counts decorators and type parameters in each component', () => {
-        assert.equal(names(part('@d\ndef f(a, b):\n    g(a)\n    h(b)', ['m.d'])), 2);
-        assert.equal(names(part('def f[T: G](a, b):\n    g(a)\n    h(b)', ['m.G'])), 2);
-        assert.equal(names(part('@G\ndef f(a: G):\n    g(a)', ['m.G', 'm.g'])), 2);
-    });
-
-    it('counts decorators once where the body has no component', () => {
-        assert.equal(names(part('@d\ndef f(a) -> G:\n    pass', ['m.d', 'm.G'])), 2);
     });
 });
 

@@ -61,7 +61,26 @@ Decisions already made:
 
 ## Steps
 
+- [x] Baseline at 4d19fc9: check 461, 454 pass, 7 todo; calibrate 5 of 5
+      (022 268 → 267); moves 24 of 26, ties equal.
+- [x] SIGNATURE_BY_USE under RETURN_ELEMENTS (commit "SIGNATURE_BY_USE
+      under RETURN_ELEMENTS"): components and names tests red, then green.
+      **Calibrate 5 of 5, 022 268 → 265.** Moves 24 of 26, ties equal, none
+      in or out of `DISAGREE`. **Properties fail**, five merges written as
+      one function returning a tuple: "doing both" 1 against 2, "both name
+      one definition" 6 against 7 (both passed before), and 006's by-use
+      merges 2 < 4, 2 < 4, 3 < 4. Reverted next, the four `BY_USE` tests
+      kept as todos, their reason updated. Check back to 461, 454, 7.
+
 ## Decisions
+
+- One output: no statement is split per element, a yielded tuple included
+  (else a split yield pays the return annotation per element, the shape
+  RETURN_ELEMENTS rules out); the `Unit` wrapper goes with it.
+- By use: a return annotation no component returns counts on its own, as
+  an unread parameter's; decorators and type parameters go to each body
+  component, once where the body has none (not to the annotations' own
+  components, which would charge a decorator per unread `self`).
 
 ## Open Questions
 
