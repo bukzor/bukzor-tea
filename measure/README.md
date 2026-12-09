@@ -23,6 +23,9 @@ The checks, and the examples' expectations recorded anew (`test/examples/`):
 
 ## The model
 
+The design as claims, governing where they and this prose differ:
+[`claims.md`](claims.md).
+
 > [!DRAFT] agent-authored 2026-12-07 by the session `design-scorer`, vetoable.
 
 A **part** is a function or method (rung 1). A class is the sum of its
