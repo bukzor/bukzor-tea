@@ -122,7 +122,7 @@ The modules, in this order:
 - `layering.py`: the layering, declared, and each import held to it
 
 To run a program, make it a host, of its run, the performer of what it causes,
-and the world's performer of `Hold` and `Show` (`tea/host/hosting.py`). Each
+and the world's performer of `Hold` and `Show` (`from tea import hosting`). Each
 performer is a sum of modules, `Performer(cause, perform)`, one for each class
 of cause; `hold` and `show` here are the arena's, of `(Hold, Give)` and
 `(Show[ask.View], Give)`:
