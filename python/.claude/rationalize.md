@@ -68,7 +68,7 @@ worth a unit.
 - [x] [071](rationalize.kb/2026-12-08-071-a-parent-as-a-constructor.md): a
       parent as a constructor above the core, on the owner's two questions
       of 069's price.
-- [ ] [072](rationalize.kb/2026-12-08-072-the-layering-declared-once.md): the
+- [x] [072](rationalize.kb/2026-12-08-072-the-layering-declared-once.md): the
       layering declared once, tests' edges apart, no edge modules, on the
       layering sprint's probe and the owner's rulings from it.
 
@@ -629,7 +629,11 @@ items 'waiting for you'").
     by its tests, so it is to be declared apart (TEST_EDGE), host and record
     being peers above the core; and a facade gives out only names that are
     its layer's (READS_TRUE), where two edges re-export the core's fixtures.
-    Owed, when the layering sprint points at the change.
+    Mended in 072: the layering is one table in `layering.py`, each
+    layer's `[support]` and `[tests]` edges apart from its own (`tea/host:
+    tea/core`); the four edge modules are gone; no facade exports test
+    support; a declared edge nothing uses is reported. The sprint's probe
+    recommended it, unruled by the owner; [!DRAFT] 2026-12-08.
 28. A subscription's machine is kept only while it is held at every call of
     the event (065): "held" is one notion, and one dropped and taken up
     within an event starts again. [!DRAFT] 2026-12-08. The reconciled
