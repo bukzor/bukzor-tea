@@ -40,7 +40,9 @@ status: open
 >       scorer TypeScript, and nothing checks the one computes what the
 >       other proves of. A guard: the model's listed cases as fixtures the
 >       scorer's tests also run. The owner, 2026-12-09: "we'll periodically
->       check between them".
+>       check between them"; and: "you may use the formalizer as a resource,
+>       ask it for double-checks of claims that 'should be' true but are
+>       uncertain in just prose".
 > - [x] Test support inside the package (`tea/testing.py`, `tea/fixtures.py`)
 >       is excluded with the tests, by name only: decided at the
 >       coordinator's direction, amended by the owner (2026-12-07), the rule
