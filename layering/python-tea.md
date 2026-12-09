@@ -11,7 +11,7 @@
 - The tree is close to the policy where the policy has a benefit to offer.
   Three changes were cheap, bought listed benefits, and are made: each
   layer's edges declared in one place with its tests' edges apart, the four
-  edge modules dropped, and test support taken off the facades (rows 1 to 4).
+  edge modules dropped, and testing taken off the facades (rows 1 to 4).
 - Four differences buy no benefit that [the benefits][benefits] list, and so
   are findings against the policy as it reads: the edge modules as such
   (STRICTIFY's "no module per edge", row 1 alone), `tea/tea.py`'s re-exports
@@ -31,9 +31,9 @@
 
 ## The layering the policy asks for
 
-In the listing format of [the policy][listing]. A test layer or a
-test-support layer is a group of its layer's unit, written `path[tests]` and
-`path[testing]` (DECLARED_ONCE, TEST_LAYER, TEST_SUPPORT). The prelude
+In the listing format of [the policy][listing]. A test layer, and a layer's
+testing, is a group of its layer's unit, written `path[tests]` and
+`path[testing]` (DECLARED_ONCE, TEST_LAYER, TESTING). The prelude
 (`typing`, `dataclasses`, `collections.abc`) is named freely and not listed.
 A world-side line may name anything (MAY_NAME), so it lists the
 standard-library modules it imports by their own names.
@@ -119,9 +119,9 @@ tea/record[tests]: tea/core tea/core[testing] tea/record tea/record[testing]
 
 That is the tree at `545cbe3`, where rows 1 to 4 below are made (the
 Python's unit 072): the layering is one table in `layering.py`, with each
-layer's support and tests as groups; the record is an edge of the host's
-support and tests and not of the host; no layer keeps a module per edge; no
-facade exports test support; and a declared edge that nothing uses is
+layer's testing and tests as groups; the record is an edge of the host's
+testing and tests and not of the host; no layer keeps a module per edge; no
+facade exports testing; and a declared edge that nothing uses is
 reported. The rows keep what the tree was at `4399688`, as the measure of
 what each change cost.
 
@@ -134,7 +134,7 @@ README. "Worth it" is this probe's judgement.
 | --- | --- | --- | --- | --- | --- |
 | 1 | Four edge modules, `tea/derived/core.py`, `tea/host/core.py`, `tea/host/record.py`, `tea/record/core.py` (78 lines), hand on 70 names of other layers. | No edge modules; each module imports the lower facade itself. | STRICTIFY ("no layer keeps a module per edge"), OWN_TYPES | Delete the four; 17 modules' imports rewritten (about 30 lines); `layering.py`'s `edges` and `against` read row 2's declaration (about 30 lines); `layering_test.py` (about 10). | Yes, with row 2. Alone it buys no listed benefit, but it removes 70 second names and the channel by which fixtures reached shipped code (row 3). |
 | 2 | An edge is declared by an edge module existing. | A layer's edges in its dependency list, written once (DECLARED_ONCE); in Python a distribution per layer (DIST). | DECLARED_ONCE, DIST | Now: one table of layers, test groups and edges in `layering.py` (about 15 lines). Distributions: five `pyproject.toml` files and a uv workspace. | The table, yes. Distributions wait on LAYER_COST. |
-| 3 | The core's facade exports `fixtures` whole; the edge modules hand on 20 fixture names and the fixtures module; the host's and the record's facades export `testing` whole; `tea/host/testing.py` names the record, so `host: record` is declared for the layer. | Test support is a layer (`[testing]`); an edge only tests use is the test layer's. | TEST_SUPPORT, TEST_EDGE | Three facade lines; `traces.py` and the tests already imported test support by path. Test groups in row 2's table. | Yes. |
+| 3 | The core's facade exports `fixtures` whole; the edge modules hand on 20 fixture names and the fixtures module; the host's and the record's facades export `testing` whole; `tea/host/testing.py` names the record, so `host: record` is declared for the layer. | A layer's testing is a layer (`[testing]`); an edge only tests use is the test layer's. | TESTING, TEST_EDGE | Three facade lines; `traces.py` and the tests already imported testing by path. Test groups in row 2's table. | Yes. |
 | 4 | `layering_test.py` checks that each import is declared, not that each declared edge is used. | A declared edge that the layer's own code never uses is reported. | EDGE_USED | About 15 lines in `layering.py`, one test. | Yes: it is the check that `host: record` passed. |
 | 5 | `tea/tea.py` re-exports 14 names of `core`, `derived` and `record`. | A layer gives only its own types; a re-export needs a newtype. | OWN_TYPES against SPAN | A subclass per dataclass gives each name two classes: `key` tells them apart, and `vocabulary(tea, par, ...)` raises on two dataclasses named `Placed`. A sub-protocol per protocol. Or drop `tea/tea.py`, against the owner's PUBLIC_INTERFACE. | No. It buys no listed benefit: a re-export passes a type on exactly as a signature does (PASS_ON), so CONTAINED is the same either way. |
 | 6 | Strict shipped code imports six standard-library modules outside the prelude: `functools`, `math` (core); `json`, `types`, `contextvars`, `contextlib` (record). Tests in `tea/` import eight. | A binding per module, each its own unit; no strict layer imports the standard library. | ONLY_LAYERS, BINDINGS, NO_STDLIB, PURE_EACH | Bindings for `functools`, `math`, `json`, `types` (the other two go with row 7). Or none for the core: `value != value` for `isnan` and no `@cache` on `names`, two lines. | Not now (PARKED). |
@@ -225,7 +225,7 @@ the letter: the same test, moved up a layer, at the price of every trace.
 | STRONG_BOUNDARIES | The host is handed its performers as values. A monitor reaches its sink by name. | 7 |
 | CONTAINED | Trivially: nothing wraps, so every type passes on, through 70 edge names and 14 of `tea/tea.py`. | none |
 | FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE for a binding | No: there are no bindings. | 6 |
-| WIRING_DECLARED | No: `host: record` is declared for the host and used only by its tests and test support. | 2, 3, 4 |
+| WIRING_DECLARED | No: `host: record` is declared for the host and used only by its tests and testing. | 2, 3, 4 |
 | ROLE_HOLDS | As far as a constructor asserts its invariant (`Placed`); Python cannot keep a constructor to a facade. | none |
 
 Rows 1, 5, 8 and 10 buy none of these: findings against STRICTIFY's edge
@@ -253,7 +253,7 @@ clause, OWN_TYPES for a span, NAMESPACE, and GRADES as written.
   an observation is an effect under REQUESTS, or a log the policy permits, is
   unsaid; MONITORS needs the second.
 - **A cache.** Whether a memo (`functools.cache`) is an effect.
-- **Groups in the listing.** How a test or test-support group is written; this
+- **Groups in the listing.** How a test or testing group is written; this
   page writes `path[tests]`.
 
 ## For the Python's session
@@ -262,14 +262,14 @@ Ordered; each stands alone.
 
 1. Declare the layering once, in a table in `layering.py`: each layer, its
    edges, and its `tests` and `testing` groups with theirs. The host's tests
-   and test support declare the record; the host does not. Hold every import
+   and testing declare the record; the host does not. Hold every import
    to the group its module is in, and report a declared edge that no module
    of the group imports (rows 2, 3 and 4).
 2. Delete `tea/derived/core.py`, `tea/host/core.py`, `tea/host/record.py` and
    `tea/record/core.py`; each module imports the lower layer's facade itself
    (row 1). `layering_test.py`'s `edgeless` and `facadeless` cases change
    with it.
-3. Take test support off the facades: the core's stops exporting `fixtures`,
+3. Take testing off the facades: the core's stops exporting `fixtures`,
    the host's and the record's stop exporting `testing`; tests and
    `traces.py` import those modules by path (row 3).
 4. Only if the owner rules for it: `Monitor` takes its sink as a value and

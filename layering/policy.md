@@ -28,6 +28,7 @@ benefit is [a ledger of its own](benefits.md).
 - **Root**: what interprets a layer's requests; a layer no other names.
 - **Capability**: an authority in the domain (an entry on the pickup list, a
   phone number), passed as a value, never held by name.
+- **Testing**: the tested tools used by tests but not by what ships.
 
 ## The claims
 
@@ -52,16 +53,16 @@ benefit is [a ledger of its own](benefits.md).
     * SKIP! <- READS_TRUE: every edge is declared, and a declared edge may skip a layer that another path reaches; nothing is reached without a declaration. Forbidding the skip would have the layer between give out names that are not its own
       * SKIP_TO_OWNER <- SKIP OWN_TYPES: a layer that names a type the layer between passes on declares the type's own layer, since that is the only place the name is
     * TEST_LAYER!: a layer's tests form a strict layer of their own, at least conceptually: tests invariably need what the system under test does not. A host may define a strict layer by the mechanism it conventionally uses for test dependencies
-      * TEST_SUPPORT!: test support is a layer too: the tested tools used by tests and not by what ships
+      * TESTING!: a layer's testing is a layer too: the tested tools used by tests and not by what ships
         * TESTS_PLAIN!: tests MUST be plainly correct. A branch or a loop is allowed where it is plainly correct. Which a given piece is, is the judgement of whoever writes the test
-        * TESTS_CHECKED <- TEST_LAYER CHECKER_REPORTS TESTS_PLAIN: tests are type checked, as any strict layer is, and how much of a test can be plain depends on it. Where tests go unchecked, as in many Python shops, only casual inspection stands in a breaking change's way, so less is plain and more moves to test support
-        * MOVE_OR_MAKE_PLAIN! <- TESTS_PLAIN TEST_SUPPORT CAN_FAIL: code for a test that is not plainly correct SHOULD move to test support, or be replaced by code that is; either meets it. The bar is very low: code that looks innocent can hold the worst bug. Its test is owed after the move, and is no condition of it
+        * TESTS_CHECKED <- TEST_LAYER CHECKER_REPORTS TESTS_PLAIN: tests are type checked, as any strict layer is, and how much of a test can be plain depends on it. Where tests go unchecked, as in many Python shops, only casual inspection stands in a breaking change's way, so less is plain and more moves to testing
+        * MOVE_OR_MAKE_PLAIN! <- TESTS_PLAIN TESTING CAN_FAIL: code for a test that is not plainly correct SHOULD move to testing, or be replaced by code that is; either meets it. The bar is very low: code that looks innocent can hold the worst bug. Its test is owed after the move, and is no condition of it
         * CAN_FAIL!: a test is correct only if it can fail: some fault in what it tests would fail it. This is a fundament of reasoning about test code: most people agree when it is put to them, and few decide by it. The worst bug in a test is one that quietly makes it impossible to fail, and it changes no result
-        * SUPPORT_TESTED <- MOVE_OR_MAKE_PLAIN CAN_FAIL CONFORMANCE: test support with no test of its own is reported, as a debt and not a failure of the move. A tool's test shows that it can fail
-        * NOT_SHIPPED <- TEST_SUPPORT TEST_ROOT EDGE_USED CONFORMANCE: nothing that ships declares test support, and nothing declares a tests group
+        * SUPPORT_TESTED <- MOVE_OR_MAKE_PLAIN CAN_FAIL CONFORMANCE: testing with no test of its own is reported, as a debt and not a failure of the move. A tool's test shows that it can fail
+        * NOT_SHIPPED <- TESTING TEST_ROOT EDGE_USED CONFORMANCE: nothing that ships declares testing, and nothing declares a tests group
       * TEST_INHERITS+ <- TEST_LAYER FRICTION: a test layer sees what its layer sees, and declares only what it needs beside, as the hosts' mechanisms for test dependencies already have it. Repeating the layer's list bought nothing in [kids' finance][finance]
       * WORLD_TESTS+ <- TEST_LAYER REQUESTS STRICT_ONLY: a test that performs an effect, or that tests world-side code, is world-side itself (in `python/tea`, the host's tests, and four that run the type checker)
-      * REIFY?! <- CHEAP TENTATIVE: a test layer or a test-support layer is a named group within the tested layer's unit, tentatively; a unit of its own is the same idea taken all the way, and moving to one is mechanical once the group's edges are declared apart. A group that outgrows its unit would close it
+      * REIFY?! <- CHEAP TENTATIVE: a test layer, and a layer's testing, is a named group within the tested layer's unit, tentatively; a unit of its own is the same idea taken all the way, and moving to one is mechanical once the group's edges are declared apart. A group that outgrows its unit would close it
     * TEST_EDGE <- TEST_LAYER READS_TRUE: an edge that only a layer's tests use is the test layer's, declared apart from the layer's own (Python's dependency groups, Cargo's dev-dependencies). Merged, it makes a peer look like a layer between ([the Python's first cut][probe]: `host: record` is the host's tests')
   * PRELUDE! <- ACYCLIC: a prelude every layer may name freely is correct in principle and unenforceable in practice; pure representations are exported by a layer with no interpreter component, the regular form of the allowlist
     * ONLY_LAYERS <- PRELUDE BINDINGS: a layer names only layers; a binding names one thing more, the system it binds (BINDINGS)
@@ -120,7 +121,7 @@ benefit is [a ledger of its own](benefits.md).
     * CHANGE_EVENT+ <- FRICTION: each case gains a change event (the family moves to a country with other coins; pickup moves from a list to an app), since a static case prices strictness's cost and never its benefit
     * FOREIGN_IN_CASES! <- TWO STRICTIFY REQUESTS: each of the two cases holds a foreign system and an effect. The bank is somebody else's, so it is a binding, and opening an account is a request. School's change event brings one in: the pickup app is a foreign system, so the event replaces a layer of ours by a binding
     * LOWERED! <- TWO PASS_OR_WRAP: kids' finance is lowered into Python and its change event run there, so that a layer costs something and passing a type on is priced against wrapping it (PASS_OR_WRAP)
-    * THIRD! <- PROBE: the third case is `python/tea`, which is real: it has effects, tests, test support, and a monitor that reads other layers from above. PROBE is its study
+    * THIRD! <- PROBE: the third case is `python/tea`, which is real: it has effects, tests, testing, and a monitor that reads other layers from above. PROBE is its study
   * PLATFORM?! <- REQUESTS STRICTIFY ONLY_LAYERS: tentatively, the platform's own effectful library is layered too, and conforming layers must use those layers
     * TOGETHER! <- PLATFORM: what changes together ships together: one unit holding every layer's interpreter is rejected, since amending one layer's details would pass through it
   * LOWERING+ <- NEUTRAL: what any host's lowering must meet -- ontology: host, lowering, checker
@@ -137,7 +138,7 @@ benefit is [a ledger of its own](benefits.md).
     * TYPESCRIPT_CAN: `tsc` alone reports an undeclared package (given pnpm's layout, where only declared dependencies are linked), the platform's library (`types: []`) and its globals (`lib` without `dom`) -- certified([`hosts.d/check.sh`][hosts], TypeScript 6.0.3, pnpm 12.26.0)
     * HOSTS <- PYTHON_CAN LEAN_CAN TYPESCRIPT_CAN: in three hosts a layer sees only what it declares directly, so that transitive relations are explicit costs no extra mechanism; Rust is unprobed
     * ROLE_LOWERING?+ <- HIDING_SPLIT: how a role and a facade lower in each host, on paper and unprobed ([the table][roles])
-  * LISTING+ <- DECLARED_ONCE PLURAL: a checker reads the layers' declarations and prints the layering, one line per layer, for other tools to read ([the format][listing]). A group of a layer's unit is written `layer[tests]`, and `layer[testing]` for its test support (the owner's word for it)
+  * LISTING+ <- DECLARED_ONCE PLURAL: a checker reads the layers' declarations and prints the layering, one line per layer, for other tools to read ([the format][listing]). A group of a layer's unit is written `layer[tests]`, and `layer[testing]` for its testing
   * PROBE!: the sprint's probe applies the policy as it is now ruled to `python/tea`, and argues each difference from the Python's own cut by the claim that forces it. That cut was made by hand from this policy's prose as it stood at `a4cca78`; what the policy did not answer for that tree is [its record][first-cut], Decisions and Open Questions
 
 ## Declaring a layering

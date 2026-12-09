@@ -15,7 +15,7 @@ from pathlib import Path
 PRELUDE = {"typing", "dataclasses", "enum", "collections.abc"}
 """The prelude of the Python lowering (`python-claims.md`, PURE_EACH)."""
 
-SUPPORT = {"fixtures", "testing"}
+TESTING = {"fixtures", "testing"}
 
 
 def modules(root: Path) -> list[Path]:
@@ -36,12 +36,12 @@ def layer(path: Path) -> str:
 
 
 def role(path: Path, layers: set[str]) -> str:
-    """What the module is: tests, support, facade, edge, or shipped."""
+    """What the module is: tests, testing, facade, edge, or shipped."""
     stem = path.stem
     if stem.endswith("_test") or stem.startswith("test_"):
         return "tests"
-    if stem in SUPPORT:
-        return "support"
+    if stem in TESTING:
+        return "testing"
     if path.parts[0] == "tea" and len(path.parts) > 2:
         if stem == path.parts[1]:
             return "facade"
@@ -150,27 +150,27 @@ def section_reexports(root: Path) -> None:
 
 
 def section_fixtures(root: Path) -> None:
-    """Each import of test support (`fixtures`, `testing`) by a module that is
-    neither a test nor test support.
+    """Each import of testing (`fixtures`, `testing`) by a module that is
+    neither a test nor testing.
     """
     paths = modules(root)
     layers = layer_names(paths)
     for path in paths:
-        if role(path, layers) in {"tests", "support"}:
+        if role(path, layers) in {"tests", "testing"}:
             continue
         for line, m, names in imports(root, path):
-            if m.split(".")[-1] in SUPPORT:
+            if m.split(".")[-1] in TESTING:
                 print(f"{path}:{line}\t{m}\t{' '.join(names)}")
 
 
 def section_isinstance(root: Path) -> None:
-    """Each `isinstance` and `issubclass` in `tea/` outside tests and support,
+    """Each `isinstance` and `issubclass` in `tea/` outside tests and testing,
     with the class it tests against, as written.
     """
     paths = modules(root)
     layers = layer_names(paths)
     for path in paths:
-        if path.parts[0] != "tea" or role(path, layers) in {"tests", "support"}:
+        if path.parts[0] != "tea" or role(path, layers) in {"tests", "testing"}:
             continue
         calls = [
             node

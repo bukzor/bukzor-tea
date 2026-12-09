@@ -37,10 +37,10 @@ measure stdlib
 section "names handed on by each edge module, facade and tea/tea.py, by where they are defined"
 measure reexports
 
-section "test support imported by a module that is neither a test nor test support"
+section "testing imported by a module that is neither a test nor testing"
 measure fixtures
 
-section "isinstance and issubclass in tea/, outside tests and test support"
+section "isinstance and issubclass in tea/, outside tests and testing"
 measure isinstance
 
 section "state that outlives a call, in tea/ outside tests"

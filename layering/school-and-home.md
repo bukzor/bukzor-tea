@@ -89,7 +89,7 @@ present (TESTED_WITHOUT_DEPENDENTS):
   "reached", and checks that the nurse worked down the list.
 - The school's test is a practice dismissal: an adult who is not on the list
   must produce a `Call` and no `Release`, and no child moves.
-- `school/drill` is test support (TEST_SUPPORT): a pretend class with pretend
+- `school/drill` is the school's testing (TESTING): a pretend class with pretend
   families, used by the school's and the pickup list's tests.
 
 The phone needs no binding. Strict code holds a `Contact`, a number the
