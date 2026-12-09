@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=https://json-schema.org/draft/2020-12/schema
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Handoff frontmatter for followups.kb/
+$ref: file:///home/bukzor/.claude/skills/llm-subtask/jsonschema/todo.jsonschema.yaml
