@@ -1,0 +1,6 @@
+[
+{"path": "staff.py", "range": {"start": {"line": 11, "character": 35}, "end": {"line": 11, "character": 38}}, "rule": "reportExplicitAny", "severity": "warning"},
+{"path": "staff.py", "range": {"start": {"line": 15, "character": 33}, "end": {"line": 15, "character": 36}}, "rule": "reportExplicitAny", "severity": "warning"},
+{"path": "staff.py", "range": {"start": {"line": 3, "character": 67}, "end": {"line": 3, "character": 70}}, "rule": "reportExplicitAny", "severity": "warning"},
+{"path": "staff.py", "range": {"start": {"line": 7, "character": 34}, "end": {"line": 7, "character": 37}}, "rule": "reportExplicitAny", "severity": "warning"}
+]

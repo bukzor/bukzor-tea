@@ -1,0 +1,3 @@
+# re-represent, applied badly (unit 009's own): before is simpler, each discount and each plural is an if or a conditional expression; after, the same choices are arithmetic on booleans, multiplied by True and False, which a reader must decode. A caller can still discount a total and count items.
+[tool.pyright]
+pythonVersion = "3.14"

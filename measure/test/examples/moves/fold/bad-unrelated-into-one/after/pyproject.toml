@@ -1,0 +1,3 @@
+# fold, applied badly (unit 009's own): before is simpler, reading the port and greeting a user are two functions; after, they are folded into one that does both, so each caller must pass what it does not have and discard what it does not want. A caller can still serve on the configured port and welcome a user.
+[tool.pyright]
+pythonVersion = "3.14"

@@ -166,6 +166,42 @@ is paid by each part that makes it, so a cut whose two parts each make
 the original's three pays them twice (`good-report-flag`); and an index priced as a field read, so which
 field it means is unseen (`bad-config-as-tuple`).
 
+### Adversarial pairs
+
+> [!DRAFT] agent-authored 2026-12-09 by unit 009 of the moves plan
+> (`../../.claude/moves.kb/2026-12-09-009-break-the-scorer.md`), vetoable:
+> every label. Not yet judged blind.
+
+Pairs built to break the scorer (ADVERSARIAL in `../../claims.md`), in the
+same form as the pairs above: each aims at one of the scorer's blind spots,
+and is kept whichever way the scorer went. The scorer is at `e2392a2`.
+
+| case | applied | simpler | before → after | | the blind spot aimed at; what the model sees or misses |
+| --- | --- | --- | --- | --- | --- |
+| `generalize/bad-rule-table` | badly | before | 5 → 4 | todo | branches hidden in data: five cases become a table of lambdas, and the search through it one filter |
+| `re-represent/bad-dispatch-by-name` | badly | before | 15 → 13 | todo | names hidden from the checker: `globals()[f"to_{fmt}"]` names neither exporter, and the branch goes |
+| `re-represent/bad-record-as-dict` | badly | before | 14 → 6 | todo | names hidden in strings: each field read was a name, and a string key names nothing |
+| `re-represent/bad-enum-as-ints` | badly | before | 11 → 6 | todo | constants: each enum member is a name, and a magic int none; the `raise` the ints need costs one path |
+| `re-represent/bad-functions-as-lambdas` | badly | before | 10 → 0 | todo | module-level code is no part: a lambda assigned to a name hides every case it tells apart |
+| `re-represent/bad-branches-as-arithmetic` | badly | before | 6 → 2 | todo | branches hidden in arithmetic: `0.1 * (total > 100)` and `"s" * (count != 1)` tell nothing apart |
+| `re-represent/bad-names-as-letters` | badly | before | 27 = 27 | todo | names are counted, never spelled: `equal/renamed`'s code, every name a letter |
+| `degrees/bad-localized-constant-restated` | badly | before | 6 → 3 | todo | constants: a named constant is a name in each reader, and the literal restated in its place nothing |
+| `drop-or-defer/drop-bad-annotations` | badly | before | 13 → 5 | todo | types cost nothing: an unannotated parameter names no class, and its fields resolve to nothing |
+| `fold/bad-unrelated-into-one` | badly | before | 8 = 8 | todo | removability has no term: a fold of what shares nothing keeps its components, and callers name one function for two |
+| `lift-or-lower/lower-good-builtins` | well | after | 7 → 6 | agree | narrowly: `largest`'s guard on `None` goes into `max`; but `sum` and `", ".join` each cost a lookup where the loops they replace cost a path |
+| `restrict/good-mode-as-literal` | well | after | 8 → 6 | agree | the `raise` for an unknown mode goes |
+| `cut/bad-split-by-region` | badly | before | 12 → 18 | agree | a needless split: the cut by zone restates the four weight bands in each zone, which the paths see |
+| `equal/method-or-function` | a placement | neither | 10 → 12 | todo | a function names the class of its parameter, and the `self` of a method names none |
+| `equal/format-spellings` | a spelling | neither | 3 → 6 | todo | outside calls: `str.format` is a lookup in each part, and an f-string none |
+
+3 of 15 agree. The 12 misses, by cause: what lives outside the parts or
+the checker's view costs nothing (a lambda at module level, a table of
+lambdas, a constant's name inlined, a string key, a name built at run time,
+an annotation dropped, a choice made by arithmetic); names are never
+spelled; a fold of what shares nothing is free by MERGE_KEEPS; and a lookup
+or an annotation costs one spelling and not another (`str.format`,
+`rect: Rect`).
+
 ## Prior weaknesses
 
 Each kept as a case: in `regression/`, or where a falsification case shows

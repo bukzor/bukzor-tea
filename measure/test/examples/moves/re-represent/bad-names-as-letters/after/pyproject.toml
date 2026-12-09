@@ -1,0 +1,3 @@
+# re-represent, a renaming applied badly (unit 009's own): before is simpler, each function, field and parameter says what it is; after, every name is a letter, and nothing else changed. A caller can still total an invoice and summarize it, under the new names.
+[tool.pyright]
+pythonVersion = "3.14"

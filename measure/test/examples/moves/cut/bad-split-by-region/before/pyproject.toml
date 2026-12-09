@@ -1,0 +1,3 @@
+# cut, applied badly (unit 009's own): before is simpler, the zone's rate and the weight's band are chosen once each and multiplied; after, the cut is by zone, and each zone's function restates the four weight bands. A caller can still price a parcel by zone and weight.
+[tool.pyright]
+pythonVersion = "3.14"

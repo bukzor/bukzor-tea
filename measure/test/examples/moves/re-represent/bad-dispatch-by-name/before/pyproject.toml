@@ -1,0 +1,3 @@
+# re-represent, applied badly (unit 009's own): before is simpler, the format chooses its exporter in plain sight; after, the exporter is found by building its name as a string and looking it up in the module's globals, which no reader or checker can follow. A caller can still export rows as CSV or JSON.
+[tool.pyright]
+pythonVersion = "3.14"

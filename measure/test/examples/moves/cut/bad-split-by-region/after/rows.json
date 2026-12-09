@@ -1,0 +1,6 @@
+[
+{"qualname": "shipping.domestic", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
+{"qualname": "shipping.europe", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
+{"qualname": "shipping.world", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
+{"qualname": "shipping.shipping", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["shipping.domestic", "shipping.europe", "shipping.world"]}
+]

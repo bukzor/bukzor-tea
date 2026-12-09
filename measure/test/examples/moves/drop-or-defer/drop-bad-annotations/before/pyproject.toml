@@ -1,0 +1,3 @@
+# drop or defer, a drop applied badly (unit 009's own): before is simpler, each function says what a parcel and a rate are; after, the annotations are dropped, and a reader of each function must find its callers to learn what it is handed. A caller can still price a parcel and a list of them.
+[tool.pyright]
+pythonVersion = "3.14"

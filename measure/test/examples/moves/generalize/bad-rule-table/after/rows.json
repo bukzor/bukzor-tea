@@ -1,0 +1,3 @@
+[
+{"qualname": "grades.grade", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["grades.RULES"]}
+]

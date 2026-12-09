@@ -1,0 +1,5 @@
+[
+{"qualname": "export.to_csv", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["export.Row", "export.Row.amount", "export.Row.name"]},
+{"qualname": "export.to_json", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["export.Row", "export.Row.amount", "export.Row.name"]},
+{"qualname": "export.export", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["export.Row"]}
+]

@@ -30,6 +30,23 @@ const DISAGREE: Readonly<Record<string, string>> = {
     'cut/good-report-flag': '20 = 20: the two functions cut from `report` each repeat its three lookups, 6 against 3',
     're-represent/bad-config-as-tuple':
         '22 = 22: each index is a lookup, one for one with the field reads it replaced; which field an index means is unseen',
+    'degrees/bad-localized-constant-restated':
+        '6 → 3: a named constant costs a name in each reader, and the literal it restates nothing',
+    'drop-or-defer/drop-bad-annotations':
+        '13 → 5: an unannotated parameter names no class, and its attributes resolve to nothing',
+    'equal/format-spellings': '3 → 6: `str.format` is a lookup in each part, and an f-string none',
+    'equal/method-or-function':
+        '10 → 12: a function names the class of its parameter, and the `self` of a method names none',
+    'fold/bad-unrelated-into-one':
+        '8 = 8: a fold of what shares nothing keeps its components, and the callers name one function, not two',
+    'generalize/bad-rule-table': '5 → 4: the cases live in a table of lambdas, and the search through it is one filter',
+    're-represent/bad-branches-as-arithmetic': '6 → 2: a choice made by arithmetic on booleans tells nothing apart',
+    're-represent/bad-dispatch-by-name':
+        '15 → 13: an exporter looked up by a built string in `globals()` names nothing, a branch gone',
+    're-represent/bad-enum-as-ints': '11 → 6: each enum member is a name, and each magic int none',
+    're-represent/bad-functions-as-lambdas': '10 → 0: a lambda at module level is no part, so its cases cost nothing',
+    're-represent/bad-names-as-letters': '27 = 27: names are counted, never spelled',
+    're-represent/bad-record-as-dict': '14 → 6: a field read is a name, and a string key into a dict of `Any` none',
 };
 
 /** Whether a pair is a tie. */

@@ -1,0 +1,3 @@
+# re-represent, applied badly (unit 009's own): before is simpler, an order's status is one of three named members; after, a bare int whose 1, 2 and 3 each reader must remember, and whose other values must be refused. A caller can still label a status and ask whether an order may be cancelled.
+[tool.pyright]
+pythonVersion = "3.14"

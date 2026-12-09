@@ -1,0 +1,3 @@
+# re-represent, applied badly (unit 009's own): before is simpler, the size tiers and the price are functions with their cases laid out; after, each is a lambda assigned to a module name, its cases a chain of conditional expressions on one line. A caller can still size a parcel and price it.
+[tool.pyright]
+pythonVersion = "3.14"

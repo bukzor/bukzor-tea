@@ -1,0 +1,3 @@
+# generalize, applied badly (unit 009's own): before is simpler, five thresholds read top to bottom; after, a table of predicates and a search through it, the same cases told apart where no branch shows them. A caller can still grade a score.
+[tool.pyright]
+pythonVersion = "3.14"

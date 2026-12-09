@@ -1,0 +1,3 @@
+[
+{"path": "export.py", "range": {"start": {"line": 20, "character": 11}, "end": {"line": 20, "character": 39}}, "rule": "reportAny", "severity": "warning"}
+]

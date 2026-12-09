@@ -1,0 +1,3 @@
+# lift or lower, a lower applied well (unit 009's own): after is simpler, three hand-written loops become the builtins that every Python reader knows, sum, max and str.join. A caller can still total amounts, find the largest, and join names.
+[tool.pyright]
+pythonVersion = "3.14"

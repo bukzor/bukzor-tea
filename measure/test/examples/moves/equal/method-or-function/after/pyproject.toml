@@ -1,0 +1,3 @@
+# equal, a method or a function (unit 009's own): neither side is simpler, the area and perimeter of a rectangle are its methods, or functions taking it, and each caller calls them so. A caller can still measure a rectangle and describe it.
+[tool.pyright]
+pythonVersion = "3.14"

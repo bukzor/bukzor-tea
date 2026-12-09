@@ -1,0 +1,3 @@
+# degrees, localized to restated, applied badly (unit 009's own): before is simpler, the VAT rate is stated once and named where it is used; after, the literal 0.2 is restated in each function, and a change of rate must find them all. A caller can still add, extract and remove VAT.
+[tool.pyright]
+pythonVersion = "3.14"

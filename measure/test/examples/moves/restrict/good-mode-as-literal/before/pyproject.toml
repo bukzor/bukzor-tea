@@ -1,0 +1,3 @@
+# restrict, applied well (unit 009's own): after is simpler, a rounding mode that was any string, two of them accepted and the rest refused at run time, becomes a Literal of the two, and the refusal goes. A caller can still round a price up or down to the cent.
+[tool.pyright]
+pythonVersion = "3.14"

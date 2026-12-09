@@ -1,0 +1,3 @@
+# re-represent, applied badly (unit 009's own): before is simpler, an employee is a class whose fields the checker and the reader both know; after, a dict of Any keyed by strings, each field a spelling every reader must get right. A caller can still hire an employee, total the payroll, list the managers and describe one.
+[tool.pyright]
+pythonVersion = "3.14"
