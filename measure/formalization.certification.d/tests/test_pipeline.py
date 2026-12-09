@@ -10,6 +10,8 @@ from functools import reduce
 from itertools import product
 from math import isclose, log2, prod
 
+TOLERANCE = 1e-9
+
 type Block = tuple[int, int]  # (paths that continue, paths that exit)
 # (continue, their writes, exit, their writes)
 type Weighted = tuple[int, int, int, int]
@@ -152,3 +154,95 @@ def test_split_in_bits__control():
     """In the naturals, SPLIT_ARITH's 3 x 4 gains."""
     factors = (3, 4)
     assert split(NATURALS, factors) < unsplit(NATURALS, factors) == prod(factors)
+
+
+def split_gains_by_rule(sizes: tuple[int, ...]) -> bool:
+    """SPLIT_ARITH as `claims.md` states it."""
+    return prod(sizes) > sum(sizes) + len(sizes) + 1
+
+
+def split_paths(blocks: tuple[Block, ...]) -> tuple[int, int]:
+    """(whole, split): a part per block, each paying its own paths; a composer
+    calling them in turn, returning after each but the last that may exit."""
+    composer = 1 + sum(1 for _, e in blocks[:-1] if e) + len(blocks)
+    return sum(reduce(then, blocks)), sum(c + e for c, e in blocks) + composer
+
+
+def split_gains(blocks: tuple[Block, ...]) -> bool:
+    whole, parts = split_paths(blocks)
+    return parts < whole
+
+
+def test_split_exits():
+    """The rule is exact where every block but the last continues."""
+    for k in (2, 3):
+        for factors in product(range(1, 7), repeat=k):
+            blocks = tuple((f, 0) for f in factors)
+            assert split_gains(blocks) == split_gains_by_rule(factors), factors
+
+
+def test_split_exits__early_return():
+    """3 x 4 whose first branch returns early on 2 of its 3 cases: the rule
+    sees 12 against 10, a gain; the paths are 4 + 2 = 6 against 11."""
+    blocks: tuple[Block, ...] = ((1, 2), (4, 0))
+    assert split_gains_by_rule((3, 4))
+    assert split_paths(blocks) == (6, 11)
+
+
+def split_writes(first: Attributed, second: Attributed) -> tuple[int, int]:
+    """(whole, split) for two continuing blocks and one attribute: each path
+    weighs 1 + the attribute if it assigns it; the composer writes nothing."""
+    c, v, _, _ = then_attribute(first, second)
+    (c1, v1, _, _), (c2, v2, _, _) = first, second
+    return c + v, (c1 + v1) + (c2 + v2) + 1 + 2
+
+
+def test_split_writes():
+    """Writes multiply with paths in the whole, so a split gains sooner: 2 x 3
+    whose second branch assigns `self.x` on all 3 arms gains, 12 against 11,
+    where SPLIT_ARITH's 6 against 8 does not."""
+    assert split_writes((2, 0, 0, 0), (3, 3, 0, 0)) == (12, 11)
+    assert not split_gains_by_rule((2, 3))
+
+
+def test_split_writes__never_loses():
+    """Up to 7 arms a branch, no split that gains without writes loses with
+    them."""
+    for c1, c2 in product(range(1, 8), repeat=2):
+        if not split_gains_by_rule((c1, c2)):
+            continue
+        for v1, v2 in product(range(c1 + 1), range(c2 + 1)):
+            whole, parts = split_writes((c1, v1, 0, 0), (c2, v2, 0, 0))
+            assert parts < whole, (c1, v1, c2, v2)
+
+
+def union_width(a: float, b: float) -> float:
+    return log2(2**a + 2**b)
+
+
+def test_union_error():
+    """Priced as a sum, a union of widths a and b errs by at most the narrower
+    above, and at most 1 bit below: log2(2^a + 2^b) lies within
+    [max, max + 1]."""
+    widths = [0, 0.25, 0.5, 1, 2, 7, 21]
+    for a, b in product(widths, repeat=2):
+        error = a + b - union_width(a, b)
+        assert -1 - TOLERANCE <= error <= min(a, b) + TOLERANCE, (a, b)
+
+
+def test_union_error__none():
+    """`str | None` (7 `len(str)` and 0): the sum underestimates, by 1 bit at
+    `len(str)` = 0 and under 0.012 from 1."""
+    assert isclose(7 * 0 + 0 - union_width(7 * 0, 0), -1)
+    assert -0.012 < 7 * 1 + 0 - union_width(7 * 1, 0) < 0
+
+
+def test_poly_turns():
+    """(len(str) - 1)^2 has mixed signs and never turns: Descartes' rule
+    bounds the positive turning points by the sign changes, here 2, and a
+    single point exists only at one."""
+    coefficients = (1, -2, 1)  # highest power first
+    assert sorted({c > 0 for c in coefficients}) == [False, True]
+    for tenth in range(101):
+        length = tenth / 10
+        assert sum(c * length ** (2 - i) for i, c in enumerate(coefficients)) >= 0
