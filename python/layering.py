@@ -7,7 +7,7 @@ re-exports what is named of it from outside: names, and some of its modules
 whole (`from . import loop as loop`).
 
 A layer's modules fall in three groups, by name: its tests (`tea/core[tests]`),
-`x_test.py` and `test_x.py`; its test support (`tea/core[support]`),
+`x_test.py` and `test_x.py`; its testing (`tea/core[testing]`), what tests are written with,
 `fixtures.py` and `testing.py`; and its own code (`tea/core`), the rest.
 `LAYERING` declares each group and the groups it may name. A module may name
 any module of its own group, or of a group its group declares, but another
@@ -36,26 +36,26 @@ LAYERING: Layering = {
     "tea": ("tea/core", "tea/derived", "tea/record"),
     "tea/browser": (),
     "tea/core": (),
-    "tea/core[support]": ("tea/core",),
-    "tea/core[tests]": ("tea/core", "tea/core[support]"),
+    "tea/core[testing]": ("tea/core",),
+    "tea/core[tests]": ("tea/core", "tea/core[testing]"),
     "tea/derived": ("tea/core",),
-    "tea/derived[tests]": ("tea/core", "tea/core[support]", "tea/derived"),
+    "tea/derived[tests]": ("tea/core", "tea/core[testing]", "tea/derived"),
     "tea/host": ("tea/core",),
-    "tea/host[support]": ("tea/core", "tea/core[support]", "tea/host", "tea/record"),
+    "tea/host[testing]": ("tea/core", "tea/core[testing]", "tea/host", "tea/record"),
     "tea/host[tests]": (
         "tea/core",
-        "tea/core[support]",
+        "tea/core[testing]",
         "tea/host",
-        "tea/host[support]",
+        "tea/host[testing]",
         "tea/record",
     ),
     "tea/record": ("tea/core",),
-    "tea/record[support]": ("tea/core", "tea/record"),
+    "tea/record[testing]": ("tea/core", "tea/record"),
     "tea/record[tests]": (
         "tea/core",
-        "tea/core[support]",
+        "tea/core[testing]",
         "tea/record",
-        "tea/record[support]",
+        "tea/record[testing]",
     ),
 }
 
@@ -75,7 +75,7 @@ def group(module: Dotted, layering: Layering) -> str | None:
     if name.endswith("_test") or name.startswith("test_"):
         return f"{layer}[tests]"
     elif name in ("fixtures", "testing"):
-        return f"{layer}[support]"
+        return f"{layer}[testing]"
     else:
         return layer
 
@@ -155,7 +155,7 @@ def against(
     elif to not in lowers:
         return f"of {to}, which {importer or 'a module outside tea/'} may not name"
     elif "[" in to or to == (importer or "").split("[")[0]:
-        return None  # test support, or its own layer
+        return None  # testing, or its own layer
     elif module not in doors(to, sources):
         return f"past the facade of {to}"
     else:

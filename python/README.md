@@ -6,14 +6,14 @@ what a program is written with and defines nothing: `from tea import tea`, then
 `tea.Machine`. A browser host's events are the exception:
 `from tea import browser`. A host, a test or a tool imports what only it uses
 from the facade of the layer that defines it, `from tea.host.host import Host`,
-and a test or a tool imports test support by its path,
+and a test or a tool imports a layer's testing by its path,
 `from tea.host.testing import run`. Each module's test is beside it: `x_test.py`
 for `x.py`.
 
 `tea/` is cut into four layers, each a package with one facade, named for it
 (`tea/core/core.py`), which re-exports what is named of it from outside. A
-layer's modules are three groups: its own code; its test support,
-`tea/core[support]`, its `fixtures.py` and `testing.py`; and its tests,
+layer's modules are three groups: its own code; its testing,
+`tea/core[testing]`, what tests are written with, its `fixtures.py` and `testing.py`; and its tests,
 `tea/core[tests]`. `layering.py` declares each group and the groups it may
 name, once; `uv run python layering.py` prints it, and `layering_test.py` holds
 every import to it, and reports a declared edge that no module of its group
@@ -22,16 +22,16 @@ names:
     tea: tea/core tea/derived tea/record
     tea/browser:
     tea/core:
-    tea/core[support]: tea/core
-    tea/core[tests]: tea/core tea/core[support]
+    tea/core[testing]: tea/core
+    tea/core[tests]: tea/core tea/core[testing]
     tea/derived: tea/core
-    tea/derived[tests]: tea/core tea/core[support] tea/derived
+    tea/derived[tests]: tea/core tea/core[testing] tea/derived
     tea/host: tea/core
-    tea/host[support]: tea/core tea/core[support] tea/host tea/record
-    tea/host[tests]: tea/core tea/core[support] tea/host tea/host[support] tea/record
+    tea/host[testing]: tea/core tea/core[testing] tea/host tea/record
+    tea/host[tests]: tea/core tea/core[testing] tea/host tea/host[testing] tea/record
     tea/record: tea/core
-    tea/record[support]: tea/core tea/record
-    tea/record[tests]: tea/core tea/core[support] tea/record tea/record[support]
+    tea/record[testing]: tea/core tea/record
+    tea/record[tests]: tea/core tea/core[testing] tea/record tea/record[testing]
 
 - `tea/core/`: what a tea machine is, and what running one means. Pure: what
   the Lean formalizes and every binding ports.

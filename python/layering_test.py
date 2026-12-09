@@ -19,7 +19,7 @@ class DescribeTheLayering:
             pytest.param(
                 "tea/host/pump.py", "from ..record.record import Monitor", id="tests'"
             ),
-            pytest.param("tea/core/run.py", "from .fixtures import Tick", id="support"),
+            pytest.param("tea/core/run.py", "from .fixtures import Tick", id="testing"),
             pytest.param(
                 "tea/host/pump.py", "from ..core.run import Run", id="facadeless"
             ),
