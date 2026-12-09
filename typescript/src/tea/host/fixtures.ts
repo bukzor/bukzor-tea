@@ -1,7 +1,7 @@
 /** A host module that several tests share: the doubler. */
 
-import { Double, Doubled } from "./core.ts";
-import type { Give } from "./core.ts";
+import { Double, Doubled } from "../core/fixtures.ts";
+import type { Give } from "../core/core.ts";
 import { Performer } from "./hosting.ts";
 
 export function doubles(caused: Double, give: Give): void {

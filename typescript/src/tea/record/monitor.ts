@@ -7,7 +7,7 @@
  * the same.
  */
 
-import type { Machine, Next, Subscription } from "./core.ts";
+import type { Machine, Next, Subscription } from "../core/core.ts";
 
 /** The machine monitored as `monitor` began: `init` was called. */
 export class Began {

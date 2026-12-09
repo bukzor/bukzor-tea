@@ -3,12 +3,11 @@
  * Pure: what the Lean formalizes and every binding ports. Each name is defined
  * in the module it is exported from.
  *
- * Exported as modules: `fixtures`, which tests above share; and `loop` and
- * `par`, whose classes a trace's vocabulary reads, as this facade's own cannot:
- * it names `Running`, as the canvas does.
+ * Exported as modules: `loop` and `par`, whose classes a trace's vocabulary
+ * reads, as this facade's own cannot: it names `Running`, as the canvas does.
+ * Not here: `fixtures.ts`, which a test imports by its path.
  */
 
-export * as fixtures from "./fixtures.ts";
 export * as loop from "./loop.ts";
 export * as par from "./par.ts";
 export { Changes, Hold, Show } from "./changes.ts";

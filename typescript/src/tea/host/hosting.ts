@@ -7,20 +7,8 @@
  * gives its own events beside it (`tea/browser.ts`).
  */
 
-import { AssertionError, Placed, Started, refuseUnlessClassOfEvents, repr } from "./core.ts";
-import type {
-  Anywhere,
-  Class,
-  Event,
-  Give,
-  Hold,
-  Machine,
-  Output,
-  Run,
-  Show,
-  Source,
-  Subscription,
-} from "./core.ts";
+import { AssertionError, Placed, Started, refuseUnlessClassOfEvents, repr } from "../core/core.ts";
+import type { Anywhere, Class, Event, Give, Hold, Machine, Output, Run, Show, Source, Subscription } from "../core/core.ts";
 import { Pump } from "./pump.ts";
 
 /**

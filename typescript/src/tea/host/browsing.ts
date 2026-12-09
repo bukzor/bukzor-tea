@@ -12,8 +12,8 @@
 
 import { Frame, KeyDown } from "../browser.ts";
 import type { Key } from "../browser.ts";
-import { Hold, Show, Time } from "./core.ts";
-import type { Give } from "./core.ts";
+import { Hold, Show, Time } from "../core/core.ts";
+import type { Give } from "../core/core.ts";
 import { Performer, Read, SyncPerformer } from "./hosting.ts";
 import type { Performers } from "./hosting.ts";
 

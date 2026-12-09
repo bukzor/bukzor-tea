@@ -4,12 +4,13 @@
  * what the program is given there.
  */
 
-import { Hold, Running, Show, Time } from "./core.ts";
-import type { Double, Event, Give, Instant, Machine, Output, Run, Source } from "./core.ts";
+import { Hold, Running, Show, Time } from "../core/core.ts";
+import type { Event, Give, Instant, Machine, Output, Run, Source } from "../core/core.ts";
+import type { Double } from "../core/fixtures.ts";
 import { DOUBLER } from "./fixtures.ts";
 import { Host, Performer, Read, SyncPerformer } from "./hosting.ts";
 import type { Performers, Performs } from "./hosting.ts";
-import { Monitor, Updated, monitoring } from "./record.ts";
+import { Monitor, Updated, monitoring } from "../record/record.ts";
 
 /**
  * A test's world, the arena its host runs in: its clock, which reads `now`,

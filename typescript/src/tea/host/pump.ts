@@ -3,8 +3,8 @@
  * it. Its numbered comments are that section's rules, by their numbers.
  */
 
-import { AssertionError, Changes, Output, isValue, repr } from "./core.ts";
-import type { Event, Hold, Machine, Run, Show, Subscription } from "./core.ts";
+import { AssertionError, Changes, Output, isValue, repr } from "../core/core.ts";
+import type { Event, Hold, Machine, Run, Show, Subscription } from "../core/core.ts";
 
 /**
  * The pump has failed, and takes nothing more: a drain threw this error's

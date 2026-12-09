@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { Placed, Sampled, Tick, Time, fixtures } from "./core.ts";
+import * as fixtures from "../core/fixtures.ts";
+import { Placed, Sampled, Time } from "../core/core.ts";
+import { Tick } from "../core/fixtures.ts";
 import { Vocabulary, decode, encode, same, vocabulary } from "./wire.ts";
 
 /** A class of the same bare name as `Tick`. */

@@ -4,8 +4,8 @@ import { describe, it } from "node:test";
 import { Frame, KeyDown } from "../browser.ts";
 import { CLOCK, frames, keyDowns } from "./browsing.ts";
 import type { FrameScheduler } from "./browsing.ts";
-import { Hold, Time } from "./core.ts";
-import type { Give } from "./core.ts";
+import { Hold, Time } from "../core/core.ts";
+import type { Give } from "../core/core.ts";
 import { Read } from "./hosting.ts";
 
 // Node has `EventTarget` but no elements: these stand in for what `isEditable` tests.

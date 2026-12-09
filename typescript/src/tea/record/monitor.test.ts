@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { Counter, Tick } from "./core.ts";
-import type { Machine } from "./core.ts";
+import { Counter, Tick } from "../core/fixtures.ts";
+import type { Machine } from "../core/core.ts";
 import { Monitor, monitoring } from "./monitor.ts";
 import type { Record } from "./monitor.ts";
 

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { Counter, Tick, fixtures } from "./core.ts";
+import * as fixtures from "../core/fixtures.ts";
+import { Counter, Tick } from "../core/fixtures.ts";
 import { Monitor, Showed, Updated } from "./monitor.ts";
 import { records } from "./testing.ts";
 import { Divergence, asJson, fromJson, replay } from "./trace.ts";

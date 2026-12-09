@@ -1,6 +1,6 @@
 /** The wire: how a value is written as data, JSON's values, and read back. */
 
-import { AssertionError, Placed, repr } from "./core.ts";
+import { AssertionError, Placed, repr } from "../core/core.ts";
 
 export type Data = null | boolean | number | string | readonly Data[] | { readonly [field: string]: Data };
 

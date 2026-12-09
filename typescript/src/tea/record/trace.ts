@@ -3,8 +3,8 @@
  * and replaying one, which runs a machine through the records and checks it.
  */
 
-import { AssertionError } from "./core.ts";
-import type { Machine } from "./core.ts";
+import { AssertionError } from "../core/core.ts";
+import type { Machine } from "../core/core.ts";
 import { Began, Held, Showed, Updated } from "./monitor.ts";
 import type { Record } from "./monitor.ts";
 import { Vocabulary, build, dumps, encode, same } from "./wire.ts";

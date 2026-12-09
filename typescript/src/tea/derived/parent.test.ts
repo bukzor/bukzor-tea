@@ -1,20 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  Counter,
-  Double,
-  Doubled,
-  Each,
-  FirstDoubled,
-  InPlace,
-  MachinePair,
-  Placed,
-  Poke,
-  Started,
-  Tick,
-} from "./core.ts";
-import type { Doubling } from "./core.ts";
+import { Each, InPlace, MachinePair, Placed, Started } from "../core/core.ts";
+import { Counter, Double, Doubled, FirstDoubled, Poke, Tick } from "../core/fixtures.ts";
+import type { Doubling } from "../core/fixtures.ts";
 import { Parent } from "./parent.ts";
 
 /**

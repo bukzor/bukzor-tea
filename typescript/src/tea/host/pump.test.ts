@@ -1,28 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  AssertionError,
-  Counter,
-  Double,
-  Doubled,
-  Each,
-  Poke,
-  Running,
-  Sample,
-  Sampled,
-  Show,
-  Started,
-  Tick,
-  Time,
-  repr,
-} from "./core.ts";
-import { Hold } from "./core.ts";
-import type { Give, Machine, Next, Subscription } from "./core.ts";
+import { AssertionError, Each, Running, Sample, Sampled, Show, Started, Time, repr } from "../core/core.ts";
+import { Counter, Double, Doubled, Poke, Tick } from "../core/fixtures.ts";
+import { Hold } from "../core/core.ts";
+import type { Give, Machine, Next, Subscription } from "../core/core.ts";
 import { DOUBLER } from "./fixtures.ts";
 import { Host, NOBODY, Performer, Read, SyncPerformer } from "./hosting.ts";
 import { Failed } from "./pump.ts";
-import { Monitor, Updated, monitoring } from "./record.ts";
+import { Monitor, Updated, monitoring } from "../record/record.ts";
 import { World, given, play } from "./testing.ts";
 
 type Seen = readonly unknown[];

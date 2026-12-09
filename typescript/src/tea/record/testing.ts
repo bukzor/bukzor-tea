@@ -3,8 +3,8 @@
  * stepped by hand.
  */
 
-import { step } from "./core.ts";
-import type { Machine } from "./core.ts";
+import { step } from "../core/core.ts";
+import type { Machine } from "../core/core.ts";
 import { monitoring } from "./monitor.ts";
 import type { Record } from "./monitor.ts";
 

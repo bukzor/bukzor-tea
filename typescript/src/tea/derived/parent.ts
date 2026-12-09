@@ -4,8 +4,8 @@
  * interface alone. It adds no law: it is defined from its row.
  */
 
-import { AssertionError, Placed, repr } from "./core.ts";
-import type { Machine, Next, Subscription } from "./core.ts";
+import { AssertionError, Placed, repr } from "../core/core.ts";
+import type { Machine, Next, Subscription } from "../core/core.ts";
 
 /** What a parent is made of, besides its row: its own subscriptions, and two functions. */
 export interface Of<Own, PartMessage, Views, View> {

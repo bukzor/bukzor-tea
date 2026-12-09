@@ -1,6 +1,6 @@
 # The spec in TypeScript
 
-The Python binding of [the spec][spec], at commit `2fce49f`, written again in
+The Python binding of [the spec][spec], at commit `545cbe3`, written again in
 TypeScript to be read beside it. Read [the Python's README][python] for what
 each module is: the layout is the same, module for module, and this README says
 only where the TypeScript differs, and why.
@@ -10,9 +10,9 @@ only where the TypeScript differs, and why.
 - `src/tea/core/`, `src/tea/derived/`, `src/tea/record/`, `src/tea/host/`:
   the Python's `tea/core/`, `tea/derived/`, `tea/record/` and `tea/host/`,
   module for module, each with one facade named for it (`core.ts`,
-  `derived.ts`, `record.ts`, `host.ts`). `src/tea/derived/core.ts` and
-  `src/tea/record/core.ts` are those layers' one edge to the core;
-  `src/tea/host/core.ts` and `src/tea/host/record.ts` are the host's.
+  `derived.ts`, `record.ts`, `host.ts`). A module imports a lower layer's
+  facade; a test imports a layer's `fixtures.ts` and `testing.ts` by path, as
+  no facade exports them.
 - `src/tea/host/browsing.ts`: the browser's world, of any program, with no
   Python counterpart; `host.ts` exports it whole, `browsing`. A page hands its
   host these modules: `keyDowns`, the source of `KeyDown`, which gives each

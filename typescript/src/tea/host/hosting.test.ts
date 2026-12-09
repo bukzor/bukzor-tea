@@ -1,28 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  Counter,
-  Double,
-  Doubled,
-  Each,
-  FirstDoubled,
-  Hold,
-  InPlace,
-  MachinePair,
-  MachineParallel,
-  Placed,
-  Poke,
-  Position,
-  Running,
-  Sample,
-  Sampled,
-  Started,
-  Time,
-  Witness,
-  repr,
-} from "./core.ts";
-import type { Give, Machine, Next, Subscription } from "./core.ts";
+import { Each, Hold, InPlace, MachinePair, MachineParallel, Placed, Running, Sample, Sampled, Started, Time, repr } from "../core/core.ts";
+import { Counter, Double, Doubled, FirstDoubled, Poke, Position, Witness } from "../core/fixtures.ts";
+import type { Give, Machine, Next, Subscription } from "../core/core.ts";
 import { DOUBLER, doubles } from "./fixtures.ts";
 import { Host, NOBODY, Performer, Read, SyncPerformer } from "./hosting.ts";
 import { World, run } from "./testing.ts";
