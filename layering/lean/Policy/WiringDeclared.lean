@@ -1,5 +1,5 @@
 /-!
-# WIRING <- SKIP TEST_LAYER EDGE_USED
+# WIRING_DECLARED <- SKIP TEST_LAYER EDGE_USED
 
 "The listing is the naming relation: a layer declares another exactly when its
 own code names it."
@@ -11,7 +11,7 @@ pieces it owns that are of its kind: tests for a test layer, the rest for any
 other.
 -/
 
-namespace Policy.Wiring
+namespace Policy.WiringDeclared
 
 structure Layering (L P : Type) where
   declares : L → L → Prop
@@ -43,7 +43,7 @@ def EDGE_USED : Prop := ∀ l m, G.declares l m → names G l m
 
 /-! ## The benefit -/
 
-def WIRING_AS_WORDED : Prop := ∀ l m, G.declares l m ↔ namesOwn G l m
+def WIRING_DECLARED_AS_WORDED : Prop := ∀ l m, G.declares l m ↔ namesOwn G l m
 
 theorem names_own_of_test_layer (hT : TEST_LAYER G) (l m : L) :
     names G l m ↔ namesOwn G l m := by
@@ -53,16 +53,16 @@ theorem names_own_of_test_layer (hT : TEST_LAYER G) (l m : L) :
   · intro ⟨p, ho, _, hm⟩
     exact ⟨p, ho, hm⟩
 
-theorem wiring_as_worded (hS : SKIP G) (hT : TEST_LAYER G) (hE : EDGE_USED G) :
-    WIRING_AS_WORDED G := by
+theorem wiring_declared_as_worded (hS : SKIP G) (hT : TEST_LAYER G) (hE : EDGE_USED G) :
+    WIRING_DECLARED_AS_WORDED G := by
   intro l m
   rw [← names_own_of_test_layer G hT]
   exact ⟨hE l m, hS l m⟩
 
-/-- WIRING as it holds under TEST_INHERITS: exact for every layer but a test
+/-- WIRING_DECLARED as it holds under TEST_INHERITS: exact for every layer but a test
 layer; a test layer's own declaration is only what its tests name beyond what
 its layer gives them to see. -/
-theorem wiring (hS : SKIP_INHERITING G) (hT : TEST_LAYER G) (hE : EDGE_USED G) :
+theorem wiring_declared (hS : SKIP_INHERITING G) (hT : TEST_LAYER G) (hE : EDGE_USED G) :
     (∀ l m, ¬ isTestLayer G l → (G.declares l m ↔ namesOwn G l m)) ∧
     (∀ t m, G.declares t m → namesOwn G t m) ∧
     (∀ t m, namesOwn G t m → sees G t m) := by
@@ -85,8 +85,8 @@ def undeclared : Layering Bool Unit where
   isTest _ := False
   testOf _ _ := False
 
-theorem wiring_needs_skip :
-    TEST_LAYER undeclared ∧ EDGE_USED undeclared ∧ ¬ WIRING_AS_WORDED undeclared := by
+theorem wiring_declared_needs_skip :
+    TEST_LAYER undeclared ∧ EDGE_USED undeclared ∧ ¬ WIRING_DECLARED_AS_WORDED undeclared := by
   refine ⟨fun _ => ⟨False.elim, fun ⟨_, h⟩ => h.elim⟩, fun _ _ h => h.elim, fun h => ?_⟩
   exact (h true false).mpr ⟨(), rfl, ⟨False.elim, fun ⟨_, h⟩ => h.elim⟩, rfl⟩
 
@@ -100,8 +100,8 @@ def hostRecord : Layering Bool Unit where
   isTest _ := True
   testOf _ _ := False
 
-theorem wiring_needs_test_layer :
-    SKIP hostRecord ∧ EDGE_USED hostRecord ∧ ¬ WIRING_AS_WORDED hostRecord := by
+theorem wiring_declared_needs_test_layer :
+    SKIP hostRecord ∧ EDGE_USED hostRecord ∧ ¬ WIRING_DECLARED_AS_WORDED hostRecord := by
   refine ⟨fun l m ⟨_, ho, hm⟩ => ⟨ho.symm, hm⟩, fun l m ⟨hl, hm⟩ => ⟨(), hl.symm, hm⟩, ?_⟩
   intro h
   obtain ⟨_, _, hiff, _⟩ := (h true false).mp ⟨rfl, rfl⟩
@@ -116,13 +116,13 @@ def unused : Layering Bool Unit where
   isTest _ := False
   testOf _ _ := False
 
-theorem wiring_needs_edge_used :
-    SKIP unused ∧ TEST_LAYER unused ∧ ¬ WIRING_AS_WORDED unused := by
+theorem wiring_declared_needs_edge_used :
+    SKIP unused ∧ TEST_LAYER unused ∧ ¬ WIRING_DECLARED_AS_WORDED unused := by
   refine ⟨fun _ _ ⟨_, _, h⟩ => h.elim, fun _ => ⟨False.elim, fun ⟨_, h⟩ => h.elim⟩, fun h => ?_⟩
   obtain ⟨_, _, _, hm⟩ := (h true false).mp ⟨rfl, rfl⟩
   exact hm
 
-/-- Under TEST_INHERITS, WIRING as worded fails: the child (0) declares money
+/-- Under TEST_INHERITS, WIRING_DECLARED as worded fails: the child (0) declares money
 (1); the child's tests (2) name both and declare neither, since they see what
 the child sees. Every rule holds. Pieces: `false` is the child's code, `true`
 its tests. -/
@@ -133,9 +133,9 @@ def inherited : Layering (Fin 3) Bool where
   isTest p := p = true
   testOf t l := t.val = 2 ∧ l.val = 0
 
-theorem wiring_as_worded_fails_under_test_inherits :
+theorem wiring_declared_as_worded_fails_under_test_inherits :
     SKIP_INHERITING inherited ∧ TEST_LAYER inherited ∧ EDGE_USED inherited ∧
-    ¬ WIRING_AS_WORDED inherited := by
+    ¬ WIRING_DECLARED_AS_WORDED inherited := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro l m ⟨p, ho, hm⟩
     cases p with
@@ -162,4 +162,4 @@ theorem wiring_as_worded_fails_under_test_inherits :
       show (1 : Nat) < 2 by decide⟩
     exact absurd h₂ (by decide)
 
-end Policy.Wiring
+end Policy.WiringDeclared

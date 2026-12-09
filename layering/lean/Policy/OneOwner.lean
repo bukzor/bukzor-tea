@@ -1,5 +1,5 @@
 /-!
-# ONE_FACE <- BINDINGS STRICTIFY_ONE
+# ONE_OWNER <- BINDINGS STRICTIFY_ONE
 
 "Every name a facade gives out is that layer's to give, a foreign system's
 names included: they are its one binding's."
@@ -9,7 +9,7 @@ has one home, a layer or a foreign system. A facade gives names. A layer may
 be a binding, and binds systems.
 -/
 
-namespace Policy.OneFace
+namespace Policy.OneOwner
 
 structure Layering (L S Nm : Type) where
   isBinding : L → Prop
@@ -37,13 +37,13 @@ def STRICTIFY_ONE : Prop := ONE_SYSTEM_PER_BINDING G ∧ ONE_BINDING_PER_SYSTEM 
 
 /-! ## The benefit -/
 
-def ONE_FACE : Prop :=
+def ONE_OWNER : Prop :=
   (∀ a n, G.gives a n → toGive G a n) ∧ (∀ a a' n, G.gives a n → G.gives a' n → a = a')
 
-/-- ONE_FACE needs OWN_TYPES, which its arrow does not name, and only the second
+/-- ONE_OWNER needs OWN_TYPES, which its arrow does not name, and only the second
 half of STRICTIFY_ONE. -/
-theorem one_face (hO : OWN_TYPES G) (hB : BINDINGS G) (h1 : ONE_BINDING_PER_SYSTEM G) :
-    ONE_FACE G := by
+theorem one_owner (hO : OWN_TYPES G) (hB : BINDINGS G) (h1 : ONE_BINDING_PER_SYSTEM G) :
+    ONE_OWNER G := by
   have give : ∀ a n, G.gives a n → toGive G a n := by
     intro a n h
     rcases Classical.em (G.isBinding a) with hb | hb
@@ -58,9 +58,9 @@ theorem one_face (hO : OWN_TYPES G) (hB : BINDINGS G) (h1 : ONE_BINDING_PER_SYST
     subst this
     exact h1 a a' s hs hs'
 
-theorem one_face_of_strictify_one (hO : OWN_TYPES G) (hB : BINDINGS G) (h1 : STRICTIFY_ONE G) :
-    ONE_FACE G :=
-  one_face G hO hB h1.2
+theorem one_owner_of_strictify_one (hO : OWN_TYPES G) (hB : BINDINGS G) (h1 : STRICTIFY_ONE G) :
+    ONE_OWNER G :=
+  one_owner G hO hB h1.2
 
 /-! ## Counter-models: two layers (`Bool`) give one name -/
 
@@ -71,8 +71,8 @@ def reexport : Layering Bool Unit Unit where
   home _ := .inl false
   gives _ _ := True
 
-theorem one_face_needs_own_types :
-    BINDINGS reexport ∧ STRICTIFY_ONE reexport ∧ ¬ ONE_FACE reexport :=
+theorem one_owner_needs_own_types :
+    BINDINGS reexport ∧ STRICTIFY_ONE reexport ∧ ¬ ONE_OWNER reexport :=
   ⟨fun _ _ h => h.elim, ⟨fun _ _ _ h => h.elim, fun _ _ _ h => h.elim⟩,
     fun ⟨_, h⟩ => Bool.noConfusion (h true false () trivial trivial)⟩
 
@@ -84,8 +84,8 @@ def strays : Layering Bool Bool Unit where
   home _ := .inr false
   gives _ _ := True
 
-theorem one_face_needs_bindings :
-    OWN_TYPES strays ∧ STRICTIFY_ONE strays ∧ ¬ ONE_FACE strays :=
+theorem one_owner_needs_bindings :
+    OWN_TYPES strays ∧ STRICTIFY_ONE strays ∧ ¬ ONE_OWNER strays :=
   ⟨fun _ _ h => absurd trivial h,
     ⟨fun _ _ _ h h' => h.symm.trans h', fun _ _ _ h h' => h.trans h'.symm⟩,
     fun ⟨_, h⟩ => Bool.noConfusion (h true false () trivial trivial)⟩
@@ -97,11 +97,11 @@ def twoBindings : Layering Bool Unit Unit where
   home _ := .inr ()
   gives _ _ := True
 
-theorem one_face_needs_one_binding_per_system :
+theorem one_owner_needs_one_binding_per_system :
     OWN_TYPES twoBindings ∧ BINDINGS twoBindings ∧ ONE_SYSTEM_PER_BINDING twoBindings ∧
-    ¬ ONE_FACE twoBindings :=
+    ¬ ONE_OWNER twoBindings :=
   ⟨fun _ _ h => absurd trivial h, fun _ _ _ _ => .inr ⟨(), rfl, trivial⟩,
     fun _ _ _ _ _ => rfl,
     fun ⟨_, h⟩ => Bool.noConfusion (h true false () trivial trivial)⟩
 
-end Policy.OneFace
+end Policy.OneOwner

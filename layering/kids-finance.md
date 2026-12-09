@@ -168,7 +168,7 @@ child's worth.
   and the checker finds it only where a name changed.
 - **ALIAS: for.** The store's aliases cost nothing in either event: an alias
   of Amount moves with Amount.
-- **TESTED_BELOW, ALONE: for.** Each layer's tests ran with only the layers
+- **TESTED_WITHOUT_DEPENDENTS, HERMETIC: for.** Each layer's tests ran with only the layers
   it reaches on the path, and with no effect: the parent's tests assert the
   requests it emits, and nothing answers them (TEST_ROOT). `uv sync --package
   bkz-strict-child --group tests` installs the child, money, iou and store, and

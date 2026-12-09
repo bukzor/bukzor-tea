@@ -82,8 +82,8 @@ never runs the dismissal, so it never interprets the school's requests.
 "The layer above" in REQUESTS is whoever calls the code that emits them.
 
 **Tests answer in place of the world** (TEST_ROOT). Each is a root that
-answers requests from a script, and nothing above the tested layer is present
-(TESTED_BELOW):
+answers requests from a script, and none of the tested layer's dependents is
+present (TESTED_WITHOUT_DEPENDENTS):
 
 - The nurse's test answers the first `Call` "no answer" and the second
   "reached", and checks that the nurse worked down the list.
@@ -199,8 +199,8 @@ and kids' finance's verdict holds in a second domain.
 | AUTHORITY | The account key is held by the root; a `Call` can reach only a `Contact` it was handed | Who may collect is now minted by the vendor's system and arrives as a request's answer: the trust base grows to whoever can edit the app | Yes, and a gap |
 | CONTAINED | Wrapped, breakage stops at the pickup list; passed on, it reaches the families | It bounds breakage, not the cost of adopting a new feature | Yes |
 | FOREIGN_DECLARED | The listing names exactly who holds the vendor's types: the pickup list (wrapped), the school and the household (passed on) | The edge from the pickup list is exposed to the root alone, which a per-edge mark (EXPOSED) can't say | Yes |
-| DETERMINED | A disputed release replays from the sign-out sheet and the app's answers, as schools do in custody disputes | The app's answer is whatever the vendor's servers said; replay needs the record of it | Yes |
-| BOUNDED | The school can ask for a release, a call to a contact it holds, or the app's records, and nothing else | None | Yes |
+| DETERMINISTIC | A disputed release replays from the sign-out sheet and the app's answers, as schools do in custody disputes | The app's answer is whatever the vendor's servers said; replay needs the record of it | Yes |
+| STRONG_BOUNDARIES | The school can ask for a release, a call to a contact it holds, or the app's records, and nothing else | None | Yes |
 
 ## Each rule the change leans on, against a lower-friction policy
 
@@ -258,7 +258,7 @@ and kids' finance's verdict holds in a second domain.
 - **Where a binding's interpreter lives, and that a binding emits requests.**
   This page puts the vendor's interpreter at `bkz.world.carline`, which would
   collide with a strict layer of that name; and has the binding emit requests
-  rather than perform, which DETERMINED's trusted base implies and no claim
+  rather than perform, which DETERMINISTIC's trusted base implies and no claim
   states.
 - **A foreign system that only an interpreter reaches.** The phone needs no
   binding by MAY_NAME; STRICTIFY doesn't say so.

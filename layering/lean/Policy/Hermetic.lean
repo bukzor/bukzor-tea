@@ -1,7 +1,7 @@
 import Policy.Graph
 
 /-!
-# ALONE <- ACYCLIC SKIP ONLY_LAYERS
+# HERMETIC <- ACYCLIC SKIP ONLY_LAYERS
 
 "A layer is read, built and checked with the layers it reaches and nothing
 else, and none of those reaches it back."
@@ -12,7 +12,7 @@ foreign system. What a layer needs, to be read, built and checked, is what it
 names, and what those name, and so on.
 -/
 
-namespace Policy.Alone
+namespace Policy.Hermetic
 
 structure Layering (N : Type) where
   isLayer : N → Prop
@@ -38,22 +38,22 @@ def FOREIGN_NAMES_NO_LAYER : Prop := ∀ a b, ¬ G.isLayer a → G.names a b →
 
 /-! ## The benefit -/
 
-/-- ALONE, as the benefits page words it. -/
-def ALONE_AS_WORDED (l : N) : Prop :=
+/-- HERMETIC, as the benefits page words it. -/
+def HERMETIC_AS_WORDED (l : N) : Prop :=
   (∀ x, needs G l x → reaches G l x ∧ G.isLayer x) ∧
   (∀ x, reaches G l x → ¬ reaches G x l)
 
-/-- ALONE, as it holds: every layer a layer needs, it reaches; anything else it
+/-- HERMETIC, as it holds: every layer a layer needs, it reaches; anything else it
 needs is a foreign system bound by a binding it reaches (or is), or something
 that system needs; and nothing it reaches reaches it back. -/
-def ALONE (l : N) : Prop :=
+def HERMETIC (l : N) : Prop :=
   (∀ x, needs G l x → G.isLayer x → reaches G l x) ∧
   (∀ x, needs G l x → ¬ G.isLayer x →
     ∃ b s, (b = l ∨ reaches G l b) ∧ G.binds b s ∧ (s = x ∨ needs G s x)) ∧
   (∀ x, reaches G l x → ¬ reaches G x l)
 
-theorem alone (hA : ACYCLIC G) (hS : SKIP G) (hO : ONLY_LAYERS G)
-    (hF : FOREIGN_NAMES_NO_LAYER G) : ∀ l, G.isLayer l → ALONE G l := by
+theorem hermetic (hA : ACYCLIC G) (hS : SKIP G) (hO : ONLY_LAYERS G)
+    (hF : FOREIGN_NAMES_NO_LAYER G) : ∀ l, G.isLayer l → HERMETIC G l := by
   intro l hl
   have key : ∀ x, needs G l x → (G.isLayer x ∧ reaches G l x) ∨
       (¬ G.isLayer x ∧ ∃ b s, (b = l ∨ reaches G l b) ∧ G.binds b s ∧ (s = x ∨ needs G s x)) := by
@@ -87,12 +87,12 @@ theorem alone (hA : ACYCLIC G) (hS : SKIP G) (hO : ONLY_LAYERS G)
   · intro x hlx hxl
     exact hA l (Reaches.trans hlx hxl)
 
-/-- Off the bindings, ALONE holds as worded: for a layer that is no binding and
+/-- Off the bindings, HERMETIC holds as worded: for a layer that is no binding and
 reaches none. -/
-theorem alone_as_worded_off_the_bindings (hA : ACYCLIC G) (hS : SKIP G) (hO : ONLY_LAYERS G)
+theorem hermetic_as_worded_off_the_bindings (hA : ACYCLIC G) (hS : SKIP G) (hO : ONLY_LAYERS G)
     (hF : FOREIGN_NAMES_NO_LAYER G) (l : N) (hl : G.isLayer l)
-    (hnb : ∀ b s, (b = l ∨ reaches G l b) → ¬ G.binds b s) : ALONE_AS_WORDED G l := by
-  obtain ⟨h₁, h₂, h₃⟩ := alone G hA hS hO hF l hl
+    (hnb : ∀ b s, (b = l ∨ reaches G l b) → ¬ G.binds b s) : HERMETIC_AS_WORDED G l := by
+  obtain ⟨h₁, h₂, h₃⟩ := hermetic G hA hS hO hF l hl
   refine ⟨fun x h => ?_, h₃⟩
   rcases Classical.em (G.isLayer x) with hx | hx
   · exact ⟨h₁ x h hx, hx⟩
@@ -104,7 +104,7 @@ theorem alone_as_worded_off_the_bindings (hA : ACYCLIC G) (hS : SKIP G) (hO : ON
 Each keeps every rule but one, and loses the benefit. The nodes are `Bool` or
 `Unit`, so each relation is a small table. -/
 
-/-- ALONE as worded fails under every rule: a layer `c` names a binding `b`
+/-- HERMETIC as worded fails under every rule: a layer `c` names a binding `b`
 (`true`), which names its system `s`; `c` needs `s`, which is no layer.
 Nodes: `0` is `c`, `1` is `b`, `2` is `s`. -/
 def aboveABinding : Layering (Fin 3) where
@@ -113,10 +113,10 @@ def aboveABinding : Layering (Fin 3) where
   names a b := a.val + 1 = b.val
   binds a b := a.val = 1 ∧ b.val = 2
 
-theorem alone_as_worded_fails_above_a_binding :
+theorem hermetic_as_worded_fails_above_a_binding :
     ACYCLIC aboveABinding ∧ SKIP aboveABinding ∧ ONLY_LAYERS aboveABinding ∧
     FOREIGN_NAMES_NO_LAYER aboveABinding ∧
-    aboveABinding.isLayer 0 ∧ ¬ ALONE_AS_WORDED aboveABinding 0 := by
+    aboveABinding.isLayer 0 ∧ ¬ HERMETIC_AS_WORDED aboveABinding 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact Reaches.irrefl_of_rank (fun x => 3 - x.val)
       (fun x y (h : x.val + 1 = y.val) => by have := y.isLt; omega)
@@ -143,8 +143,8 @@ def cycle : Layering Unit where
   names _ _ := False
   binds _ _ := False
 
-theorem alone_needs_acyclic :
-    SKIP cycle ∧ ONLY_LAYERS cycle ∧ FOREIGN_NAMES_NO_LAYER cycle ∧ ¬ ALONE cycle () := by
+theorem hermetic_needs_acyclic :
+    SKIP cycle ∧ ONLY_LAYERS cycle ∧ FOREIGN_NAMES_NO_LAYER cycle ∧ ¬ HERMETIC cycle () := by
   refine ⟨fun _ _ _ h => h.elim, fun _ _ _ h => h.elim, fun _ _ _ h => h.elim, ?_⟩
   intro ⟨_, _, h⟩
   exact h () (.single trivial) (.single trivial)
@@ -156,9 +156,9 @@ def undeclared : Layering Bool where
   names a b := a = true ∧ b = false
   binds _ _ := False
 
-theorem alone_needs_skip :
+theorem hermetic_needs_skip :
     ACYCLIC undeclared ∧ ONLY_LAYERS undeclared ∧ FOREIGN_NAMES_NO_LAYER undeclared ∧
-    ¬ ALONE undeclared true := by
+    ¬ HERMETIC undeclared true := by
   refine ⟨fun _ h => ?_, fun _ _ _ _ => .inl trivial, fun _ _ h => absurd trivial h, ?_⟩
   · obtain ⟨_, h⟩ := Reaches.last h; exact h
   · intro ⟨h, _, _⟩
@@ -173,8 +173,8 @@ def unbound : Layering Bool where
   names a b := a = true ∧ b = false
   binds _ _ := False
 
-theorem alone_needs_only_layers :
-    ACYCLIC unbound ∧ SKIP unbound ∧ FOREIGN_NAMES_NO_LAYER unbound ∧ ¬ ALONE unbound true := by
+theorem hermetic_needs_only_layers :
+    ACYCLIC unbound ∧ SKIP unbound ∧ FOREIGN_NAMES_NO_LAYER unbound ∧ ¬ HERMETIC unbound true := by
   refine ⟨?_, fun _ _ _ h => h, ?_, ?_⟩
   · exact Reaches.irrefl_of_rank (fun b => if b then 1 else 0)
       (fun x y ⟨hx, hy⟩ => by subst hx; subst hy; decide)
@@ -183,4 +183,4 @@ theorem alone_needs_only_layers :
     obtain ⟨_, _, _, hbs, _⟩ := h false (.single ⟨rfl, rfl⟩) (show ¬ (false = true) by decide)
     exact hbs
 
-end Policy.Alone
+end Policy.Hermetic

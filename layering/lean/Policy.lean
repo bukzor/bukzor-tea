@@ -1,8 +1,8 @@
 import Policy.Graph
-import Policy.Alone
+import Policy.Hermetic
 import Policy.Contained
 import Policy.KidsFinance
-import Policy.Wiring
-import Policy.OneFace
-import Policy.TestedBelow
+import Policy.WiringDeclared
+import Policy.OneOwner
+import Policy.TestedWithoutDependents
 import Policy.ForeignDeclared

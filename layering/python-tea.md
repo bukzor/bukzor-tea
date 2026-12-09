@@ -26,7 +26,7 @@
   differs (row 8). This answers the first cut's "one layer, two audiences":
   a program is written against the strict side, and a host is the world side.
 - Standard-library bindings would bring the only benefits the tree lacks
-  entirely (FOREIGN_DECLARED, ONE_FACE, AMEND_ONE), for six modules in strict
+  entirely (FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE), for six modules in strict
   shipped code. They are parked (PARKED), so not now (row 6).
 
 ## The layering the policy asks for
@@ -140,7 +140,7 @@ README. "Worth it" is this probe's judgement.
 | 6 | Strict shipped code imports six standard-library modules outside the prelude: `functools`, `math` (core); `json`, `types`, `contextvars`, `contextlib` (record). Tests in `tea/` import eight. | A binding per module, each its own unit; no strict layer imports the standard library. | ONLY_LAYERS, BINDINGS, NO_STDLIB, PURE_EACH | Bindings for `functools`, `math`, `json`, `types` (the other two go with row 7). Or none for the core: `value != value` for `isnan` and no `@cache` on `names`, two lines. | Not now (PARKED). |
 | 7 | `Monitor.write` finds its sink by the monitor's name in a `ContextVar`, set by `monitoring`; `canvas.py` holds `tea.Monitor("clock", ...)` inside the program. | A strict layer performs no effect, and an authority is handed in as a value. So `Monitor` takes its sink, `Monitor(name, machine, into=sink)`, on the world side; a strict program that wants a monitored part is handed it by its root. | REQUESTS, AUTHORITY, STRICT_ONLY | `monitor.py` (about 30 lines); `tea.py` loses `Monitor`; `canvas.py` takes its clock part from its root; 9 callers (about 50 lines), `trace_test.py` building its records by hand; `spec/README.md`'s monitor section; the TypeScript mirrors it (9 files). Traces under `spec/` unchanged, predicted: they monitor only a run, at the root (`traces.py`). | The owner's call. It gives up MONITORS ("monitored under a name, where machines are composed"): to monitor a part deep in a program, its sink is threaded through every parent. |
 | 8 | The host is `tea/host`, a layer beside the record. | The world side, `bkz/world/tea/core`; strict layers under `bkz/strict`. | NAMESPACE, REFERENCE, STRICT_ONLY | A rename: the host's modules and its importers, 6 of them beside `tea/`, all tests but `traces.py`. | Not now: the names are open (NAMES, SPELLING), and no listed benefit rests on NAMESPACE (UNCLAIMED). The tree already keeps the strict side from naming the host. |
-| 9 | The pump's queue and its order of performing (the spec's rules 1, 3 and 4) are world-side, in `pump.py`, checked by no trace. | World-side code kept few, since no checker holds it: the pump as a strict machine whose outputs are requests, and a world side that only loops. | FEW, REQUESTS | `pump.py` rewritten (144 lines), `hosting.py` (about 30), much of `pump_test.py` (431). | Not now. It would buy DETERMINED and a trace for those rules; it is a design change the policy prefers, not one it forces. |
+| 9 | The pump's queue and its order of performing (the spec's rules 1, 3 and 4) are world-side, in `pump.py`, checked by no trace. | World-side code kept few, since no checker holds it: the pump as a strict machine whose outputs are requests, and a world side that only loops. | FEW, REQUESTS | `pump.py` rewritten (144 lines), `hosting.py` (about 30), much of `pump_test.py` (431). | Not now. It would buy DETERMINISTIC and a trace for those rules; it is a design change the policy prefers, not one it forces. |
 | 10 | `Each`, `Sampled` and its `Latest` test an event, held as `object`, with `isinstance` against a class handed in; `Placing` and `Parent` test an `object` for the core's `Placed`. | An unbounded value is only carried; inspecting a higher layer's value by its class is the breach. | GRADES | Below. | The owner's call; it buys no listed benefit. |
 
 The `functools.cache` on `machine.names` is state that outlives a call in the
@@ -209,8 +209,8 @@ kept. It is the relation `isinstance` computes, for a class with no
 **What a ruling needs.** Neither alternative gains a benefit of the
 benefits page. The one GRADES bears, ROLE_HOLDS, is lost when a layer builds
 or inspects a role's representation; a membership test against a class it
-was handed does neither, and the core builds no program's value. ALONE,
-CONTAINED and DETERMINED are the same either way. So either GRADES gains a
+was handed does neither, and the core builds no program's value. HERMETIC,
+CONTAINED and DETERMINISTIC are the same either way. So either GRADES gains a
 benefit that "only carried" buys, or its grades admit a test against a class
 handed in as a value, which is a capability (AUTHORITY). B shows the cost of
 the letter: the same test, moved up a layer, at the price of every trace.
@@ -219,13 +219,13 @@ the letter: the same test, moved up a layer, at the price of every trace.
 
 | Benefit | Today | Gained by |
 | --- | --- | --- |
-| ALONE | For the `tea` layers: every import is declared, there is no cycle, and each layer's tests ran with the layers above unimportable (the first cut's record, before `derived` existed). Not for the standard library: six modules in strict shipped code are no layer. The host's set holds the record for its tests' sake. | 3, 6 |
-| TESTED_BELOW | Yes, except that the record's tests turn monitors on by name, an ambient effect. | 3, 7 |
-| DETERMINED | The core, yes. The record and any program holding a `Monitor` (the canvas) write by an ambient name, though no result changes. | 7; 6 for the trusted base |
-| BOUNDED | The host is handed its performers as values. A monitor reaches its sink by name. | 7 |
+| HERMETIC | For the `tea` layers: every import is declared, there is no cycle, and each layer's tests ran with its dependents unimportable (the first cut's record, before `derived` existed). Not for the standard library: six modules in strict shipped code are no layer. The host's set holds the record for its tests' sake. | 3, 6 |
+| TESTED_WITHOUT_DEPENDENTS | Yes, except that the record's tests turn monitors on by name, an ambient effect. | 3, 7 |
+| DETERMINISTIC | The core, yes. The record and any program holding a `Monitor` (the canvas) write by an ambient name, though no result changes. | 7; 6 for the trusted base |
+| STRONG_BOUNDARIES | The host is handed its performers as values. A monitor reaches its sink by name. | 7 |
 | CONTAINED | Trivially: nothing wraps, so every type passes on, through 70 edge names and 14 of `tea/tea.py`. | none |
-| FOREIGN_DECLARED, ONE_FACE, AMEND_ONE | No: there are no bindings. | 6 |
-| WIRING | No: `host: record` is declared for the host and used only by its tests and test support. | 2, 3, 4 |
+| FOREIGN_DECLARED, ONE_OWNER, AMEND_ONE | No: there are no bindings. | 6 |
+| WIRING_DECLARED | No: `host: record` is declared for the host and used only by its tests and test support. | 2, 3, 4 |
 | ROLE_HOLDS | As far as a constructor asserts its invariant (`Placed`); Python cannot keep a constructor to a facade. | none |
 
 Rows 1, 5, 8 and 10 buy none of these: findings against STRICTIFY's edge
