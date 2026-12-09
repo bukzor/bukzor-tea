@@ -26,6 +26,11 @@ for tree in "${TREES[@]}"; do
   typecheck "$here/$tree" "$scratch/${tree//\//-}"
 done
 
+section "the declarations are a uv workspace: the child's tests install the child and what it declares"
+cp -r "$here/pass/before" "$scratch/uv"
+(cd "$scratch/uv" && uv sync --quiet --python 3.13 --package bkz-strict-child --group test)
+find "$scratch/uv/.venv" -name '*.dist-info' -path '*site-packages*' -printf '%f\n' | grep -E '^(bkz|toybank|kids)' | sort
+
 section "negative: imports the declarations don't allow, each reported"
 cp -r "$here/pass/before" "$scratch/negative"
 cat >>"$scratch/negative/child/src/bkz/strict/child/child.py" <<'EOF'
