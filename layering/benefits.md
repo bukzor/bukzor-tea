@@ -9,6 +9,11 @@ A bare benefit is proved in [a small Lean model](lean/README.md), with a
 counter-model for each rule its arrow names. A benefit held `?+`
 is reasoned on paper, and such a proof is what would close it.
 
+> [!@bukzor] 2026-12-09, sensatim: the proofs that hold stay in Lean, and no
+> new Lean is written until the policy settles. New modelling, nesting first,
+> starts in plain Python, as the scorer's does (PLAIN_PYTHON in
+> `/measure/formalization.md`).
+
 ## Terms
 
 - **Declares**: an edge written in a layer's declaration.

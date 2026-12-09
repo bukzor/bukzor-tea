@@ -22,5 +22,11 @@ unit 072.
    MONITORS is kept. The study, its spike and its costs:
    `/layering/monitor.md` (candidate A′).
 
+3. **A check that a layer's modules import without a cycle.** The owner
+   ruled that a module is never a layer, and that within a layer the modules
+   import without a cycle (MODULE, in `/layering/policy.md`). It passes
+   today: 44 modules, 85 edges, at `723c4c3`; the measurement is
+   `/trash/layers-within-layers/module_cycles.py`.
+
 What waits elsewhere: the probe's rows 5 and 8 (the public interface's
 re-exports, and the namespace) on the session `layers-within-layers`.

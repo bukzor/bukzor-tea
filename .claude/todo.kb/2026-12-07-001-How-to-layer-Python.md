@@ -177,12 +177,9 @@ up):
   session `layers-within-layers`, on `/layering/layers-within-layers.brief.md`.
 - **Open.** How much an edge hides (HIDING); how a cut is found from the
   scorer's evidence.
-- **Waiting on the owner.** Whether `/layering/lean/` follows the scorer's
-  ruling for plain Python (PLAIN_PYTHON in `/measure/formalization.md`). This
-  session recommends keeping the proofs that hold, writing no new Lean until
-  the policy settles, and starting the nesting work in plain Python. The
-  untyped blast radius's graph half, a corollary of HERMETIC, waits on that
-  answer and on `layers-within-layers`.
+- **The Lean.** The proofs that hold stay; no new Lean until the policy
+  settles; new modelling, nesting first, starts in plain Python (the owner,
+  2026-12-09, in `/layering/benefits.md`).
 
 Meanwhile here, this session's recommendations, unruled: the pump's cut along
 purity can go ahead, since any layering keeps that boundary; the ruling on
