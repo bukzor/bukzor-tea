@@ -38,6 +38,8 @@ list says what is owed; the detail is at each site it points to.
   - [ ] A check in `layering.py` that no test group declares a layer that
         reaches its own (TESTS_NAME_NO_DEPENDENT): item 1 of
         `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
+  - [ ] A check in `layering.py` that a layer's modules import without a
+        cycle (the policy's MODULE): item 3 of the same note. It passes today.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,
       as units of `docs/dev/subagent-handoffs.kb/kernel-to-tea-bridge.md`.
