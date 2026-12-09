@@ -1,7 +1,7 @@
 # The policy applied to `python/tea`
 
 > [!DRAFT] agent-authored 2026-12-08 by a sub-agent of the session
-> `python-layering` ([its brief][brief]): the sprint's probe ([the
+> `python-layering`: the sprint's probe ([the
 > policy][policy], PROBE, THIRD). `python/` read at `4399688`. Every
 > measurement cited is rerun by [`python-tea.d/check.sh`][check]; a line
 > marked "predicted" was reasoned and not run.
@@ -269,7 +269,6 @@ Ordered; each stands alone.
    stops exporting `Monitor`; `canvas.py` is handed its monitored clock.
    Rerun `traces.py` to see `spec/` unchanged (row 7).
 
-[brief]: probe-and-cases.kb/2026-12-08-001-the-policy-applied-to-python-tea.md
 [policy]: policy.md
 [listing]: policy.md#declaring-a-layering
 [benefits]: benefits.md
