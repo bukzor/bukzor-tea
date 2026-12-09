@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - python/.claude/rationalize.kb/CLAUDE.md
@@ -80,8 +80,59 @@ by file; what `layering.py` prints; anything the rulings did not decide.
 
 ## Steps
 
+- [x] `group()`: one rule for a group's facade, `hosting` as `testing`
+- [x] `tea/hosting.py`, `tea/testing.py`, and their groups in `LAYERING`
+- [x] The check holding code beside `tea/` to its facades, seen failing
+- [x] Code beside `tea/` imports through the facades
+- [x] `python/README.md`, `tea/tea.py`'s docstring; the spec's links (none moved)
+
 ## Decisions
+
+- One rule: a module named for a group its layer declares is that group's
+  (`fixtures.py` counts as `testing`). So `tea/host/hosting.py` stays host's own
+  code, as `tea/host[hosting]` is undeclared; the cost is that a `testing.py`
+  in a layer with no `[testing]` is its own code rather than reported.
+- Which facade, by reader: `Give` and `Event` (a host module's signature;
+  `web.py`, `web_test.py`) go to `hosting`; `Running` to `testing`, as the
+  owner's GROUP_FACADE has it.
+- Qualified use, `from tea import hosting, testing`, then `hosting.Host`, as
+  `tea.Machine` reads.
+- `loop` and `par`: a function of the facade, `testing.vocabulary(*modules)`,
+  what a trace may hold with tea's own classes (`record.vocabulary(*modules,
+  tea, par, loop)`), defined in `tea/testing.py`, the one module `tea[testing]`
+  has. `fixtures`: the facade gives the five fixtures by name, and
+  `testing.FIXTURES_KNOWN` for the held-again traces' vocabulary.
+- `traces.HELD_AGAIN_KNOWN` stays (now `= testing.FIXTURES_KNOWN`): mealy-kernel's
+  `docs/dev/mealy-kernel/TeaTrace/generate.py` names it.
 
 ## Open Questions
 
+- `tea/testing.py` defines two names beside its re-exports; a facade elsewhere
+  defines none. The alternative, a second module of `tea[testing]`, has no name
+  the group rule gives but `fixtures.py`.
+- Two vocabularies widen, unread by any trace: held-again's gains `InPlace` and
+  `Placing`; `traces_test.py`'s counter place gains `Output`.
+- A real host needs `Hold`, `Show`, `Read`, `SyncPerformer` (the README's
+  example); `hosting` gives none, as nothing beside `tea/` names them today.
+
 ## Final report
+
+Checks pass (basedpyright 0, ruff, 167 tests); `traces.py` leaves `spec/`
+unchanged; no wire change. Four commits: facades and group rule; importers;
+the outside check; README and `tea.py`'s docstring.
+
+- `hosting`: `Event Give NOBODY Host Performer Performs`.
+- `testing`: `Anywhere InPlace Mealy Output Run Running key step`; `HeldAgain
+  HeldAgainWithinAnEvent Poke Position Tick`; `Script World play run`;
+  `Divergence Held Record Showed Updated Vocabulary as_json from_json monitoring
+  replay records`; defined: `vocabulary`, `FIXTURES_KNOWN`.
+- Imports before: `tea.core.core` (ask_test, canvas_test, counter_test,
+  run_trace_test, traces, traces_test, web, web_test), `tea.core` modules
+  (traces, traces_test), `tea.core.fixtures` (run_trace_test), `tea.host.host`,
+  `tea.host.testing`, `tea.record.record`, `tea.record.testing`. After: each
+  file `from tea import [browser,] [hosting,] tea[, testing]` alone.
+- Before the move the new check printed 73 lines, all of the form
+  `traces_test.py:11: names tea.core.core, which a module outside tea/ names
+  only through tea's facades`. `layering.py` prints README's listing, gaining
+  `tea[hosting]: tea/core tea/host` and `tea[testing]: tea tea/core
+  tea/core[testing] tea/host[testing] tea/record tea/record[testing]`.
