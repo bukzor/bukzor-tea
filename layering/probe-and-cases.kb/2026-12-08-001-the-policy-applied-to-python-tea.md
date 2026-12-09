@@ -69,6 +69,10 @@ cites.
 
 ## Steps
 
+- [x] Read the policy, its benefits and the Python lowering; read `python/tea` at `4399688` (repo `2e441fc`)
+- [x] `python-tea.d/measure.py` and `check.sh`: imports by layer, stdlib, re-exports, fixtures, `isinstance`, ambient state, lines
+- [~] `python-tea.md` rewritten whole, findings first
+
 ## Decisions
 
 ## Open Questions
