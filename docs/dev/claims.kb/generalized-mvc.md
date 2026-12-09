@@ -95,7 +95,7 @@ claim was checked by, and when, is in its `certified` note.
       functions of its author's, in a fourth package above the core (its unit
       071), which the owner has tentative: it has one user, the canvas; and
       then its layers declared once, in a table of `layering.py`, with each
-      layer's tests and test support as groups of their own (its unit 072, on
+      layer's tests and its testing as groups of their own (its unit 072, on
       LAYERING_IMPORT's probe), which changed no behaviour. `545cbe3` is the
       commit that the account, the ports and this ledger are of. The account
       reconciles two
@@ -1224,7 +1224,7 @@ claim was checked by, and when, is in its `certified` note.
   `/python/tea`, and ends with four changes for the Python's session. The
   first three are made (`0b33f58`, the Python's unit 072): the layering is
   declared once, the modules that only passed a lower layer's names on are
-  gone, and no facade exports test support. The fourth, a monitor that takes
+  gone, and no facade exports a layer's testing. The fourth, a monitor that takes
   its sink as a value, would give up MONITORS; the owner's plan of record keeps
   it instead: a monitor is a marker where machines are composed, and the root
   reads the markers into a strict machine whose records it writes (the
