@@ -91,6 +91,11 @@ describe('paths', () => {
         assert.equal(pathsOf(' return 1 if a else 2'), 2);
     });
 
+    it("adds a conditional expression's arms, as an if's", () => {
+        assert.equal(pathsOf(' return 1 if a else (2 if b else 3)'), 3);
+        assert.equal(pathsOf(' return g(1 if a else 2) if b else 3'), 3);
+    });
+
     it('counts an expression standing as a statement as that expression', () => {
         assert.equal(pathsOf(' g(a) if b else h(a)'), 2);
         assert.equal(pathsOf(' (g(x) for x in a if x)'), 2);

@@ -38,7 +38,7 @@ export interface Row {
  * adds its arms (a missing `else`, or no irrefutable case, is one arm that continues), and a `finally` follows every
  * path of its `try`, those that exit too; a loop is its body's cases, where a `continue` or `break` adds like an exit,
  * the one then continuing through the loop's `else` and the other past it (whether the loop runs at all is no case a
- * reader resolves); an `IfExp` is two; a comprehension counts as the loops it abbreviates, so a rewrite of
+ * reader resolves); an `IfExp` adds its arms, as an `if`; a comprehension counts as the loops it abbreviates, so a rewrite of
  * one as the other keeps the count. A nested function, lambda or class is one path: its body is its own.
  */
 export function paths(component: Component): number {
@@ -253,14 +253,14 @@ function statementFlow(stmt: ParseNode, header: ParseNode[]): Flow {
     return then({ ...THROUGH, going: [factor, factor * writes] }, arms(stmt));
 }
 
-/** The paths through an expression: an `IfExp` doubles them, and a comprehension counts as the loops it
+/** The paths through an expression: an `IfExp` adds its arms, and a comprehension counts as the loops it
  * abbreviates. A lambda is one path. */
 function expression(node: ParseNode): number {
     switch (node.nodeType) {
         case ParseNodeType.Lambda:
             return 1;
         case ParseNodeType.Ternary:
-            return 2 * product(children(node).map(expression));
+            return expression(node.d.testExpr) * (expression(node.d.ifExpr) + expression(node.d.elseExpr));
         case ParseNodeType.Comprehension:
             return comprehension(node.d.expr, node.d.forIfNodes);
         default:
