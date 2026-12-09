@@ -28,7 +28,7 @@ each writing its findings into its own page:
 Wave 1, in parallel; no unit consumes another's result:
 
 - [ ] <https:probe-and-cases.kb/2026-12-08-001-the-policy-applied-to-python-tea.md>
-- [ ] <https:probe-and-cases.kb/2026-12-08-002-school-and-home-gains-a-foreign-system.md>
+- [x] <https:probe-and-cases.kb/2026-12-08-002-school-and-home-gains-a-foreign-system.md>
 - [ ] <https:probe-and-cases.kb/2026-12-08-003-kids-finance-in-python-with-its-change-event.md>
 
 Wave 2, the coordinator's own: the policy and the benefits amended from the
