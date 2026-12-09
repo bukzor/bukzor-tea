@@ -63,9 +63,16 @@ exact: a layer's inside depends on who is reading.
   unit breaks no outside reader, because none named its home
   * // counter-model, measured today: `traces_test.py` names `tea.core.core.Machine`.
     Moving `Machine` out of `core` breaks it, though `tea.Machine` is unchanged
-* MODULE? <- WITHIN HAIR_WITHIN: a module is the host's unit of text, not a layer,
-  and within a layer the modules import without a cycle. A check can hold that,
-  so it closes HAIR_WITHIN. Nothing else holds a module. In Python a layer is a
+* MODULE? <- WITHIN HAIR_WITHIN: a file (in Python, a plain module) is the host's unit of text, not a layer,
+  and within a layer the files import without a cycle. A check can hold that,
+  so it closes HAIR_WITHIN. Nothing else holds a file. A Python subpackage,
+  declared, is an inner layer under every rule (INSIDE), which is the reason
+  `tea`'s subpackages already keep the rules among themselves: each reaches a
+  sibling only through its facade `{pkg}/{pkg}.py` or, from tests and testing,
+  its testing group, along edges `layering.py` declares (measured at `723c4c3`). The owner asked whether submodules should
+  be inner layers, "with the effect of normalizing, rationalizing the way tea's
+  submodules treat each other. Otherwise they seem to be following our
+  strict-layer rules for no reason." In Python a layer is a
   package with the facade `{pkg}/{pkg}.py` (the owner's PUBLIC_INTERFACE
   pattern). A plain module is never a layer
   * // "should Python submodules be layers?" Only packages, and only when
