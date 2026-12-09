@@ -29,16 +29,17 @@ list says what is owed; the detail is at each site it points to.
       holds, hidden at every depth; a type made inside it is its own; a
       facade per kind of reader (`/layering/policy.md` at `83c25c5`, INSIDE,
       OWN_INSIDE, GROUP_FACADE; the account `/layering/layers-within-layers.md`).
-- [~] What the layering owes `python/tea`, one unit for `python-rationalize`
-      (asked 2026-12-09, on Opus).
-  - [ ] `tea`'s facades for running and for testing a program, and
+- [x] What the layering owes `python/tea`: its unit 073, landed at `e049b06`
+      (verified in a clean export: 167 passed, checks clean; the
+      outside-import check fails on a probe). The TypeScript mirrors it.
+  - [x] `tea`'s facades for running and for testing a program, and
         `layering.py` holding code outside `tea` to them: the account's
         "What would change", about 60 lines. Their names are open (the
         account's WORDS).
-  - [ ] A check in `layering.py` that no test group declares a layer that
+  - [x] A check in `layering.py` that no test group declares a layer that
         reaches its own (TESTS_NAME_NO_DEPENDENT): item 1 of
         `/python/.claude/postbox/from/python-layering/000-what-the-layering-sprint-hands-on.md`.
-  - [ ] A check in `layering.py` that a layer's modules import without a
+  - [x] A check in `layering.py` that a layer's modules import without a
         cycle (the policy's MODULE): item 3 of the same note. It passes today.
 - [~] The formalization follows the Python:
       `python/.claude/todo.kb/2026-12-06-000-The-formalization-follows-the-Python.md`,

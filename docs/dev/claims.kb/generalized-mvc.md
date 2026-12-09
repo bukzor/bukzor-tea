@@ -14,7 +14,7 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `545cbe3`, the commit that the formal account,
+> `/python/` and `/spec/` at `e049b06`, the commit that the formal account,
 > `/docs/dev/formalization.md`, and the ports are of. The owner's goals are here
 > in full, and so is what no other file states: the surveys of published
 > systems, the mapping to domains, the relation to the kernel, the sibling
@@ -96,8 +96,11 @@ claim was checked by, and when, is in its `certified` note.
       071), which the owner has tentative: it has one user, the canvas; and
       then its layers declared once, in a table of `layering.py`, with each
       layer's tests and its testing as groups of their own (its unit 072, on
-      LAYERING_IMPORT's probe), which changed no behaviour. `545cbe3` is the
-      commit that the account, the ports and this ledger are of. The account
+      LAYERING_IMPORT's probe); and then a facade per kind of reader,
+      `tea/hosting.py` and `tea/testing.py`, with `layering.py` holding code
+      outside `tea` to them (its unit 073); neither changed behaviour.
+      `e049b06` is the commit that the account, the ports and this ledger are
+      of. The account
       reconciles two
       accounts of the design written blind, one from the code and one from the
       owner's words, the spec and the kernel (the bridge plan's unit 020).
@@ -1233,5 +1236,6 @@ claim was checked by, and when, is in its `certified` note.
   (the Python ledger's PUBLIC_INTERFACE), and the owner's rulings of
   2026-12-09 keep it: `tea`'s packages are its inside, hidden from everything
   outside it, and a type made inside a layer is its own (the policy's INSIDE,
-  OWN_INSIDE). What `tea` lacks is a facade per kind of reader
-  (GROUP_FACADE): one for running a program and one for testing one.
+  OWN_INSIDE). `tea` gives a facade per kind of reader (GROUP_FACADE):
+  `tea/hosting.py` for running a program and `tea/testing.py` for testing one
+  (the Python's unit 073).

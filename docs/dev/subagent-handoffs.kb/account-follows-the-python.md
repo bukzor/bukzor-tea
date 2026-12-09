@@ -29,6 +29,10 @@ would move it again within the hour.
       check and scripts pass there as they stood (`/trash/account-003/`), so
       only the commit it names moved.
 
+- [x] To `e049b06`, by the coordinator, with no unit: `tea`'s facades (the
+      Python's unit 073) changed no behaviour, and the check passes there
+      (`/trash/account-004/`).
+
 ## Success criteria
 
 - The account's head names the commit of the last change to `/python/tea/` or
