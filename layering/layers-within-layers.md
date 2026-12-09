@@ -12,7 +12,8 @@
   `browser`.
 - Code beside `tea/` that is no program names the inner layers directly. The
   performer `web.py` names `core`'s `Give`. The programs' tests name `core`'s
-  `Running`, `host`'s `Host` and `run`, and `record`'s `replay`. The tool
+  `Running`, `host`'s `Host`, `Performer` and `run`, and `record`'s `replay`,
+  `Monitor` and `monitoring`. The tool
   `traces.py` names nine modules of `core`, `host` and `record`.
   `traces_test.py` names `Machine` from `tea.core.core`, so `Machine` reaches
   code outside `tea/` under two names.
@@ -162,7 +163,26 @@ In the Lean model, which today is one flat graph:
 
 ## Open
 
-- Each `?` above, for the owner.
+- Each `?` above, for the owner. None is ruled. The owner's words of
+  2026-12-09 stand on MODULE ("seems pretty settled") and shaped GROUP_FACADE;
+  the session ended there, at their word: "i think we're done here".
+- The one decision the rest hangs from: who outside `tea` may reach its inner
+  layers. The owner's intent is that they are implementation details to
+  upstream users; `web.py`, the programs' tests, `traces.py` and
+  `traces_test.py` name them directly, and the last two reach past `core`'s
+  facade to `loop` and `par`. Three answers: `host` and `record` are layers
+  beside `tea`; those readers go through `tea`'s own interface; or `tea` gives
+  each kind of reader a group (GROUP_FACADE).
+- [!DRAFT] this session's recommendation, 2026-12-09, unruled: drop UNIT as the
+  boundary that hides. A layer's inside is the layers it holds, hidden from
+  everything outside it at every depth, and a type made anywhere inside a layer
+  is its own. That gives OWN_IS_THE_UNITS and ONE_NAME for `tea` without the
+  noun, and answers the next item "yes". What ships together is then only the
+  Python lowering of an outermost layer. UNIT, FACES and WORLD_IN_UNIT above
+  are still written the earlier way.
+- GROUP_FACADE's cost in `python/tea`, which is `python-rationalize`'s: `core`
+  and `host` each hold `fixtures.py` beside `testing.py`, and other layers name
+  `core.fixtures`.
 - Whether an inner layer's own inside is hidden from its siblings, or the unit
   is the only boundary that hides. INSIDE says the first. No case in hand
   tests it, because `tea` is one level deep.
