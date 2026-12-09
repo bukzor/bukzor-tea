@@ -1,5 +1,5 @@
 [
-{"qualname": "m.log", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []},
-{"qualname": "m.area", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["m.log"]},
-{"qualname": "m.greeting", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["m.log"]}
+{"qualname": "m.log", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "m.area", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["m.log"]},
+{"qualname": "m.greeting", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["m.log"]}
 ]

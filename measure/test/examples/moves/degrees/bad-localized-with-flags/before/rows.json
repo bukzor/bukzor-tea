@@ -1,6 +1,6 @@
 [
-{"qualname": "names.check_username", "score": 9, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 5}, "names": []},
-{"qualname": "names.check_display_name", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 5}, "names": []},
-{"qualname": "names.check_tag", "score": 10, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 6}, "names": []},
-{"qualname": "names.profile", "score": 8, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 3}, "names": ["names.Profile", "names.check_display_name", "names.check_tag", "names.check_username"]}
+{"qualname": "names.check_username", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "names.check_display_name", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "names.check_tag", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "names.profile", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["names.Profile", "names.check_display_name", "names.check_tag", "names.check_username"]}
 ]

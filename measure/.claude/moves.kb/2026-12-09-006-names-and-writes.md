@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/.claude/moves.md
@@ -75,36 +75,55 @@ Decisions already made:
 
 ## Steps
 
-- [x] Baseline at a83f787: check 456 tests, 453 pass, 3 todo; calibrate
-      `score` 5 of 5 (022 by 268 → 267); moves 24 of 26, ties equal.
-- [x] SIGNATURE_BY_USE, commit "SIGNATURE_BY_USE, a signature's names by
-      use": four property tests red (3 < 4 twice, 3 < 4 unread, 6 < 7
-      move), then green. Gates: check 463, 460 pass, 3 todo; moves 24 of
-      26, ties equal (two after sides rose, both still agreeing);
-      **calibrate 4 of 5**: 022 goes 268 → 269. Reverted in the next commit,
-      which keeps the four tests as todos (`BY_USE`); gates back at
-      baseline (check 460, 453 pass, 7 todo; calibrate unchanged).
-- [x] WRITES_PER_ATTRIBUTE, commit "WRITES_PER_ATTRIBUTE": a path's
-      weight per attribute, WRITES_COUNTED's block (a pair of paths assigns
-      an attribute unless neither half does). Its case red (2 !== 1), then
-      green. Gates: check 461, 454 pass, 7 todo; calibrate unchanged, 5 of
-      5; moves unchanged, 24 of 26, ties equal; no `rows.json` changed.
-- [ ] LOOKUPS: a `lookups` column, and in the composite.
+- [x] Baseline at a83f787: check 456, 453 pass, 3 todo; calibrate 5 of 5
+      (022 268 → 267); moves 24 of 26, ties equal.
+- [x] SIGNATURE_BY_USE (commit "a signature's names by use"): four
+      property tests red (3 < 4, 3 < 4, 3 < 4 unread, 6 < 7 move), then
+      green. Check 463, 460 pass; moves 24 of 26 (two after sides rose,
+      still agreeing); **calibrate 4 of 5**, 022 268 → 269. Reverted next,
+      the four tests kept as todos (`BY_USE`).
+- [x] WRITES_PER_ATTRIBUTE (commit "WRITES_PER_ATTRIBUTE"): WRITES_COUNTED's
+      block, a pair of paths assigning an attribute unless neither half
+      does. Red (2 !== 1), then green. Check 461, 454 pass, 7 todo;
+      calibrate and moves unchanged; no `rows.json` changed. Kept.
+- [x] LOOKUPS (commit "a lookups column"): `Part.lookups` from the checker,
+      counted as `names`, in the composite at 1. Red (`[]`; `0 !== 5`),
+      then green. **Split property fails**, 13 against 12; **calibrate 4
+      of 5**, 022 405 → 424; moves 24 of 26 but swapped: `lift-bad-stripping`
+      agrees (19 → 21), `cut/good-report-flag` misses (27 → 28: each cut
+      function repeats `Sequence`, `str`, `append`, `sum`, `join`);
+      `bad-config-as-tuple` 28 = 28. Reverted next.
 
 ## Decisions
 
-- SIGNATURE_BY_USE: "reads the parameter" is any mention of its name in
-  the component, nested scopes included, as a component's data keys are.
-  "Returns" is a `return`, `yield` or `yield from` outside a nested
-  scope; a return annotation where no component returns goes to the part.
-- 022's fall is the rule as written, not a defect: `Each.step` and
-  `Sampled.sources` return split tuple displays, and each element's
-  component pays the return annotation's name (+1 each). Attributing a
-  `tuple[...]` annotation's arguments per element would not save it:
-  `Sampled.sources` is `Sequence[Source]`, and 022 would tie at best.
-- Fixed in passing (kept): `columns.test.ts`'s `part` dropped a return
-  annotation's names, its parent being the function node.
+- By use: a parameter is read where its name is mentioned (nested scopes
+  too); a component returns by `return`, `yield`, `yield from`; a return
+  annotation no component returns goes to the part.
+- 022's fall is the rule, not a defect: `Each.step` and `Sampled.sources`
+  return split displays, each element paying the return annotation (+1
+  each). Per-element `tuple[...]` would not save it (`Sequence[Source]`).
+- Kept: `columns.test.ts`'s `part` dropped return annotations' names.
+- Lookups: a function, class, type alias, special form or module/class
+  variable resolved outside the package, keyed by module
+  (`builtins.str.strip`); a position is a constant index into a fully
+  fixed tuple type, keyed as the checker prints it (`Page[0]`).
 
 ## Open Questions
 
+- Both failures are one shape: what one part paid once, several parts or
+  components each pay again (a tuple's return annotation per element, a
+  builtin per split function). Whether a reader resolves `str` or a
+  shared annotation per package, part or component decides both.
+- 022 alone decides SIGNATURE_BY_USE, by 1 (268 → 267, by use 268 → 269);
+  PAIR_022 is open. The ledger's 722c65d amendment (decorators and type
+  parameters per component) is untried on 022.
+
 ## Final report
+
+Kept: WRITES_PER_ATTRIBUTE. Reverted, each as a commit then its revert
+(revert the revert to re-apply): SIGNATURE_BY_USE, with the brief's
+unread-parameter amendment (calibrate), and LOOKUPS (split property,
+calibrate). Kept from them: the `BY_USE` todo tests, the helper fix.
+Final gates: check 461, 454 pass, 7 todo (3 known, 4 `BY_USE`); calibrate
+5 of 5 and moves 24 of 26, ties equal, both unchanged. No README or table
+changed: nothing kept changes a verdict or the model's prose.

@@ -1,6 +1,6 @@
 [
-{"qualname": "accounts.transfer", "score": 7, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1}, "names": ["accounts.Account", "accounts.Account.balance", "accounts.Account.owner", "accounts.InsufficientFunds"]},
-{"qualname": "accounts.pay_bill", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["accounts.Account", "accounts.transfer"]},
-{"qualname": "accounts.withdraw", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["accounts.Account", "accounts.transfer"]},
-{"qualname": "accounts.send_gift", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["accounts.Account", "accounts.transfer"]}
+{"qualname": "accounts.transfer", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 4}, "names": ["accounts.Account", "accounts.Account.balance", "accounts.Account.owner", "accounts.InsufficientFunds"]},
+{"qualname": "accounts.pay_bill", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["accounts.Account", "accounts.transfer"]},
+{"qualname": "accounts.withdraw", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["accounts.Account", "accounts.transfer"]},
+{"qualname": "accounts.send_gift", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2}, "names": ["accounts.Account", "accounts.transfer"]}
 ]

@@ -1,4 +1,4 @@
 [
-{"qualname": "m.C.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["m.C.x"]},
-{"qualname": "m.C.update", "score": 9, "columns": {"paths": 4, "self_writes": 2, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 2}, "names": ["m.C.x"]}
+{"qualname": "m.C.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1}, "names": ["m.C.x"]},
+{"qualname": "m.C.update", "score": 7, "columns": {"paths": 4, "self_writes": 2, "branches": 2, "objects": 0, "self_reads": 0, "names": 1}, "names": ["m.C.x"]}
 ]

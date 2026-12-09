@@ -1,9 +1,9 @@
 [
-{"qualname": "plane.to_vector", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector"]},
-{"qualname": "plane.to_point", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0}, "names": ["plane.Point", "plane.Vector", "plane.Vector.x", "plane.Vector.y"]},
-{"qualname": "plane.translate", "score": 7, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 6, "lookups": 0}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector", "plane.Vector.x", "plane.Vector.y"]},
-{"qualname": "plane.displacement", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector"]},
-{"qualname": "plane.length", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 2}, "names": ["plane.Vector", "plane.Vector.x", "plane.Vector.y"]},
-{"qualname": "plane.distance", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["plane.Point", "plane.displacement", "plane.length"]},
-{"qualname": "plane.centroid", "score": 10, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 7, "lookups": 2}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector", "plane.to_point", "plane.to_vector", "plane.translate"]}
+{"qualname": "plane.to_vector", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector"]},
+{"qualname": "plane.to_point", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["plane.Point", "plane.Vector", "plane.Vector.x", "plane.Vector.y"]},
+{"qualname": "plane.translate", "score": 7, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 6}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector", "plane.Vector.x", "plane.Vector.y"]},
+{"qualname": "plane.displacement", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector"]},
+{"qualname": "plane.length", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["plane.Vector", "plane.Vector.x", "plane.Vector.y"]},
+{"qualname": "plane.distance", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["plane.Point", "plane.displacement", "plane.length"]},
+{"qualname": "plane.centroid", "score": 8, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 7}, "names": ["plane.Point", "plane.Point.x", "plane.Point.y", "plane.Vector", "plane.to_point", "plane.to_vector", "plane.translate"]}
 ]
