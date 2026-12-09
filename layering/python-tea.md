@@ -33,7 +33,7 @@
 
 In the listing format of [the policy][listing]. A test layer or a
 test-support layer is a group of its layer's unit, written `path[tests]` and
-`path[support]` (DECLARED_ONCE, TEST_LAYER, TEST_SUPPORT). The prelude
+`path[testing]` (DECLARED_ONCE, TEST_LAYER, TEST_SUPPORT). The prelude
 (`typing`, `dataclasses`, `collections.abc`) is named freely and not listed.
 A world-side line may name anything (MAY_NAME), so it lists the
 standard-library modules it imports by their own names.
@@ -42,19 +42,19 @@ standard-library modules it imports by their own names.
 bkz/strict/tea: bkz/strict/tea/core bkz/strict/tea/derived bkz/strict/tea/record
 bkz/strict/tea/browser:
 bkz/strict/tea/core: bkz/bindings/functools bkz/bindings/math
-bkz/strict/tea/core[support]: bkz/strict/tea/core
-bkz/strict/tea/core[tests]: bkz/strict/tea/core bkz/strict/tea/core[support] bkz/bindings/pytest bkz/bindings/re bkz/bindings/random bkz/bindings/itertools
+bkz/strict/tea/core[testing]: bkz/strict/tea/core
+bkz/strict/tea/core[tests]: bkz/strict/tea/core bkz/strict/tea/core[testing] bkz/bindings/pytest bkz/bindings/re bkz/bindings/random bkz/bindings/itertools
 bkz/strict/tea/derived: bkz/strict/tea/core
-bkz/strict/tea/derived[tests]: bkz/strict/tea/derived bkz/strict/tea/core bkz/strict/tea/core[support] bkz/bindings/pytest
+bkz/strict/tea/derived[tests]: bkz/strict/tea/derived bkz/strict/tea/core bkz/strict/tea/core[testing] bkz/bindings/pytest
 bkz/strict/tea/record: bkz/strict/tea/core bkz/bindings/json bkz/bindings/types
-bkz/strict/tea/record[support]: bkz/strict/tea/record bkz/strict/tea/core
-bkz/strict/tea/record[tests]: bkz/strict/tea/record bkz/strict/tea/record[support] bkz/strict/tea/core bkz/strict/tea/core[support] bkz/bindings/pytest bkz/bindings/sys bkz/bindings/types
+bkz/strict/tea/record[testing]: bkz/strict/tea/record bkz/strict/tea/core
+bkz/strict/tea/record[tests]: bkz/strict/tea/record bkz/strict/tea/record[testing] bkz/strict/tea/core bkz/strict/tea/core[testing] bkz/bindings/pytest bkz/bindings/sys bkz/bindings/types
 bkz/world/tea/core: bkz/strict/tea/core collections itertools
-bkz/world/tea/core[support]: bkz/world/tea/core bkz/world/tea/record bkz/strict/tea/record bkz/strict/tea/core bkz/strict/tea/core[support]
-bkz/world/tea/core[tests]: bkz/world/tea/core bkz/world/tea/core[support] bkz/world/tea/record bkz/strict/tea/record bkz/strict/tea/core bkz/strict/tea/core[support] pytest re
+bkz/world/tea/core[testing]: bkz/world/tea/core bkz/world/tea/record bkz/strict/tea/record bkz/strict/tea/core bkz/strict/tea/core[testing]
+bkz/world/tea/core[tests]: bkz/world/tea/core bkz/world/tea/core[testing] bkz/world/tea/record bkz/strict/tea/record bkz/strict/tea/core bkz/strict/tea/core[testing] pytest re
 bkz/world/tea/record: bkz/strict/tea/record bkz/strict/tea/core
-bkz/world/tea/record[support]: bkz/world/tea/record bkz/strict/tea/core
-bkz/world/tea/record[tests]: bkz/world/tea/record bkz/world/tea/record[support] bkz/strict/tea/record bkz/strict/tea/core bkz/strict/tea/core[support] pytest
+bkz/world/tea/record[testing]: bkz/world/tea/record bkz/strict/tea/core
+bkz/world/tea/record[tests]: bkz/world/tea/record bkz/world/tea/record[testing] bkz/strict/tea/record bkz/strict/tea/core bkz/strict/tea/core[testing] pytest
 bkz/bindings/functools:
 bkz/bindings/itertools:
 bkz/bindings/json:
@@ -105,16 +105,16 @@ bkz/bindings/types:
 tea: tea/core tea/derived tea/record
 tea/browser:
 tea/core:
-tea/core[support]: tea/core
-tea/core[tests]: tea/core tea/core[support]
+tea/core[testing]: tea/core
+tea/core[tests]: tea/core tea/core[testing]
 tea/derived: tea/core
-tea/derived[tests]: tea/core tea/core[support] tea/derived
+tea/derived[tests]: tea/core tea/core[testing] tea/derived
 tea/host: tea/core
-tea/host[support]: tea/core tea/core[support] tea/host tea/record
-tea/host[tests]: tea/core tea/core[support] tea/host tea/host[support] tea/record
+tea/host[testing]: tea/core tea/core[testing] tea/host tea/record
+tea/host[tests]: tea/core tea/core[testing] tea/host tea/host[testing] tea/record
 tea/record: tea/core
-tea/record[support]: tea/core tea/record
-tea/record[tests]: tea/core tea/core[support] tea/record tea/record[support]
+tea/record[testing]: tea/core tea/record
+tea/record[tests]: tea/core tea/core[testing] tea/record tea/record[testing]
 ```
 
 That is the tree at `545cbe3`, where rows 1 to 4 below are made (the
@@ -134,7 +134,7 @@ README. "Worth it" is this probe's judgement.
 | --- | --- | --- | --- | --- | --- |
 | 1 | Four edge modules, `tea/derived/core.py`, `tea/host/core.py`, `tea/host/record.py`, `tea/record/core.py` (78 lines), hand on 70 names of other layers. | No edge modules; each module imports the lower facade itself. | STRICTIFY ("no layer keeps a module per edge"), OWN_TYPES | Delete the four; 17 modules' imports rewritten (about 30 lines); `layering.py`'s `edges` and `against` read row 2's declaration (about 30 lines); `layering_test.py` (about 10). | Yes, with row 2. Alone it buys no listed benefit, but it removes 70 second names and the channel by which fixtures reached shipped code (row 3). |
 | 2 | An edge is declared by an edge module existing. | A layer's edges in its dependency list, written once (DECLARED_ONCE); in Python a distribution per layer (DIST). | DECLARED_ONCE, DIST | Now: one table of layers, test groups and edges in `layering.py` (about 15 lines). Distributions: five `pyproject.toml` files and a uv workspace. | The table, yes. Distributions wait on LAYER_COST. |
-| 3 | The core's facade exports `fixtures` whole; the edge modules hand on 20 fixture names and the fixtures module; the host's and the record's facades export `testing` whole; `tea/host/testing.py` names the record, so `host: record` is declared for the layer. | Test support is a layer (`[support]`); an edge only tests use is the test layer's. | TEST_SUPPORT, TEST_EDGE | Three facade lines; `traces.py` and the tests already imported test support by path. Test groups in row 2's table. | Yes. |
+| 3 | The core's facade exports `fixtures` whole; the edge modules hand on 20 fixture names and the fixtures module; the host's and the record's facades export `testing` whole; `tea/host/testing.py` names the record, so `host: record` is declared for the layer. | Test support is a layer (`[testing]`); an edge only tests use is the test layer's. | TEST_SUPPORT, TEST_EDGE | Three facade lines; `traces.py` and the tests already imported test support by path. Test groups in row 2's table. | Yes. |
 | 4 | `layering_test.py` checks that each import is declared, not that each declared edge is used. | A declared edge that the layer's own code never uses is reported. | EDGE_USED | About 15 lines in `layering.py`, one test. | Yes: it is the check that `host: record` passed. |
 | 5 | `tea/tea.py` re-exports 14 names of `core`, `derived` and `record`. | A layer gives only its own types; a re-export needs a newtype. | OWN_TYPES against SPAN | A subclass per dataclass gives each name two classes: `key` tells them apart, and `vocabulary(tea, par, ...)` raises on two dataclasses named `Placed`. A sub-protocol per protocol. Or drop `tea/tea.py`, against the owner's PUBLIC_INTERFACE. | No. It buys no listed benefit: a re-export passes a type on exactly as a signature does (PASS_ON), so CONTAINED is the same either way. |
 | 6 | Strict shipped code imports six standard-library modules outside the prelude: `functools`, `math` (core); `json`, `types`, `contextvars`, `contextlib` (record). Tests in `tea/` import eight. | A binding per module, each its own unit; no strict layer imports the standard library. | ONLY_LAYERS, BINDINGS, NO_STDLIB, PURE_EACH | Bindings for `functools`, `math`, `json`, `types` (the other two go with row 7). Or none for the core: `value != value` for `isnan` and no `@cache` on `names`, two lines. | Not now (PARKED). |

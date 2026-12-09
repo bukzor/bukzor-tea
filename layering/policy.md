@@ -121,7 +121,7 @@ benefit is [a ledger of its own](benefits.md).
     * TYPESCRIPT_CAN: `tsc` alone reports an undeclared package (given pnpm's layout, where only declared dependencies are linked), the platform's library (`types: []`) and its globals (`lib` without `dom`) -- certified([`hosts.d/check.sh`][hosts], TypeScript 6.0.3, pnpm 12.26.0)
     * HOSTS <- PYTHON_CAN LEAN_CAN TYPESCRIPT_CAN: in three hosts a layer sees only what it declares directly, so that transitive relations are explicit costs no extra mechanism; Rust is unprobed
     * ROLE_LOWERING?+: how a role and a facade lower in each host, on paper and unprobed ([the table][roles])
-  * LISTING+ <- DECLARED_ONCE: a checker reads the layers' declarations and prints the layering, one line per layer, for other tools to read ([the format][listing]). A group of a layer's unit is written `layer[tests]`, `layer[support]`
+  * LISTING+ <- DECLARED_ONCE: a checker reads the layers' declarations and prints the layering, one line per layer, for other tools to read ([the format][listing]). A group of a layer's unit is written `layer[tests]`, and `layer[testing]` for its test support (the owner's word for it)
   * PROBE!: the sprint's probe applies the policy as it is now ruled to `python/tea`, and argues each difference from the Python's own cut by the claim that forces it. That cut was made by hand from this policy's prose as it stood at `a4cca78`; what the policy did not answer for that tree is [its record][first-cut], Decisions and Open Questions
 
 ## Declaring a layering
