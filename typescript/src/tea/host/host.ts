@@ -4,7 +4,7 @@
  * defined in the module it is exported from.
  *
  * Exported as a module: `browsing`, a browser's world, which a page hands its
- * host. Not here: `fixtures.ts` and `testing.ts`, which a test imports by its
+ * host (through `../hosting.ts`). Not here: `fixtures.ts` and `testing.ts`, which a test imports by its
  * path.
  */
 

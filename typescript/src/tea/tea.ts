@@ -3,8 +3,8 @@
  * "./tea/tea.ts"`, then `tea.Machine`. Each name is defined in the module it
  * is exported from.
  *
- * Not here: a browser host's events, and what only a host, a test or a tool
- * uses, which each imports from the facade of the layer that defines it.
+ * Not here: a browser host's events (`./tea/browser.ts`), and what only a host,
+ * or a test or a tool, uses: `./tea/hosting.ts` and `./tea/testing.ts`.
  */
 
 export {

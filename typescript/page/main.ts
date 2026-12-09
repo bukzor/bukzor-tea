@@ -2,8 +2,8 @@
 // draws each view the canvas shows. The canvas causes nothing.
 import { BINDINGS, CANVAS, keymap } from "../src/canvas.ts";
 import type { View } from "../src/canvas.ts";
-import { Running } from "../src/tea/core/core.ts";
-import { browsing, Host, NOBODY } from "../src/tea/host/host.ts";
+import * as hosting from "../src/tea/hosting.ts";
+import * as testing from "../src/tea/testing.ts";
 import { shader } from "./draw.ts";
 
 const help = document.getElementById("help")!;
@@ -19,12 +19,12 @@ function show(view: View): void {
   status.textContent = `frame ${drawn}, time ${view.shader.time} ms`;
 }
 
-new Host(
-  new Running(CANVAS),
-  NOBODY,
-  browsing
+new hosting.Host(
+  new testing.Running(CANVAS),
+  hosting.NOBODY,
+  hosting.browsing
     .keyDowns(window, (key) => keymap(BINDINGS, key) !== null)
-    .plus(browsing.frames(window))
-    .plus(browsing.CLOCK)
-    .plus(browsing.drawing(show)),
+    .plus(hosting.browsing.frames(window))
+    .plus(hosting.browsing.CLOCK)
+    .plus(hosting.browsing.drawing(show)),
 );

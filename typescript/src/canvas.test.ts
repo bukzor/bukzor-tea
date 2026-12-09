@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import * as canvas from "./canvas.ts";
 import { Frame, KeyDown } from "./tea/browser.ts";
-import { Running, Started, Time, equal } from "./tea/core/core.ts";
+import * as tea from "./tea/tea.ts";
+import * as testing from "./tea/testing.ts";
 
 /** Each event at its instant, each behind the time read at it, as a host gives them. */
 const RESUME_AND_UNBOUND_WHILE_RUNNING_THEN_HELP: readonly (readonly [number, object])[] = [
@@ -21,17 +22,17 @@ const HELP = ["Space  pause or run", "r  run", ".  one frame on, paused", "?  th
 
 describe("the canvas", () => {
   it("ignores resume while running and a key bound to nothing, and shows help", () => {
-    const running = new Running(canvas.CANVAS);
+    const running = new testing.Running(canvas.CANVAS);
     let run = running.init();
     const shown: canvas.View[] = [running.view(run)]; // each view drawn, as it changes
-    const events = [new Time(0), new Started()];
+    const events = [new tea.Time(0), new tea.Started()];
     for (const [now, event] of RESUME_AND_UNBOUND_WHILE_RUNNING_THEN_HELP) {
-      events.push(new Time(now), event);
+      events.push(new tea.Time(now), event);
     }
     for (const event of events) {
       const [next, outputs] = running.update(run, event);
       run = next;
-      for (const { view } of outputs) if (!equal(view, shown.at(-1))) shown.push(view);
+      for (const { view } of outputs) if (!testing.equal(view, shown.at(-1))) shown.push(view);
     }
 
     assert.deepEqual(

@@ -153,7 +153,7 @@ app. And by your ruling there, 0.3's plain loop comes first, as what this is
 judged against.
 
 1. Copy `typescript/src/tea/` without its `*.test.ts` into your app, as
-   `src/lib/tea/`: 2,380 lines. It imports with `.ts` extensions, so add
+   `src/lib/tea/`: 2,441 lines. It imports with `.ts` extensions, so add
    `"allowImportingTsExtensions": true` to the app's `tsconfig.json`. With
    that, it, `canvas.ts` and this page's `main.ts` and `draw.ts` pass your
    `tsconfig.base.json`, `noUnusedLocals` and the rest.

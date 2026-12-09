@@ -9,12 +9,8 @@ import * as book from "./book.ts";
 import * as canvas from "./canvas.ts";
 import * as counter from "./counter.ts";
 import * as browser from "./tea/browser.ts";
-import { Running, loop, par } from "./tea/core/core.ts";
-import * as fixtures from "./tea/core/fixtures.ts";
-import type { Machine } from "./tea/core/core.ts";
-import { Monitor, replay, vocabulary } from "./tea/record/record.ts";
-import type { Divergence, Record, Vocabulary } from "./tea/record/record.ts";
 import * as tea from "./tea/tea.ts";
+import * as testing from "./tea/testing.ts";
 import * as web from "./web.ts";
 
 /** The spec's directory, which holds the traces. */
@@ -27,14 +23,14 @@ export const SPEC = new URL("../../spec/", import.meta.url);
 export class Trace {
   readonly path: string;
   readonly name: string;
-  readonly program: Machine<unknown, unknown, unknown, unknown>;
-  readonly known: Vocabulary;
+  readonly program: tea.Machine<unknown, unknown, unknown, unknown>;
+  readonly known: testing.Vocabulary;
 
   constructor(
     path: string,
     name: string,
-    program: Machine<unknown, unknown, unknown, unknown>,
-    known: Vocabulary,
+    program: tea.Machine<unknown, unknown, unknown, unknown>,
+    known: testing.Vocabulary,
   ) {
     this.path = path;
     this.name = name;
@@ -43,25 +39,25 @@ export class Trace {
   }
 
   /** Each of `records` that this trace's monitored run does not reproduce. */
-  divergences(records: Iterable<Record>): Iterable<Divergence> {
-    return replay(new Monitor(this.name, new Running(this.program)), records);
+  divergences(records: Iterable<testing.Record>): Iterable<testing.Divergence> {
+    return testing.replay(new tea.Monitor(this.name, new testing.Running(this.program)), records);
   }
 }
 
 /** What a trace of the asker may hold: the classes of these modules. */
-export const ASKER_KNOWN = vocabulary(ask, tea, par, loop);
+export const ASKER_KNOWN = testing.vocabulary(ask);
 
 /** What a trace of the canvas may hold. */
-export const CANVAS_KNOWN = vocabulary(canvas, browser, tea, par, loop);
+export const CANVAS_KNOWN = testing.vocabulary(canvas, browser);
 
 /** What a trace of the counter beside the book may hold. */
-export const COUNTER_AND_BOOK_KNOWN = vocabulary(counter, book, web, tea, par, loop);
+export const COUNTER_AND_BOOK_KNOWN = testing.vocabulary(counter, book, web);
 
 /**
  * What a trace of `fixtures.HeldAgain` or `fixtures.HeldAgainWithinAnEvent`
  * may hold.
  */
-export const HELD_AGAIN_KNOWN = vocabulary(fixtures, tea, loop);
+export const HELD_AGAIN_KNOWN = testing.FIXTURES_KNOWN;
 
 export const TRACES: readonly Trace[] = [
   new Trace("ask/traces/asked-twice.jsonl", "asker", new ask.Asker(), ASKER_KNOWN),
@@ -82,13 +78,13 @@ export const TRACES: readonly Trace[] = [
   new Trace(
     "held-again/traces/a-tick-then-held-again.jsonl",
     "held-again",
-    new fixtures.HeldAgain(),
+    new testing.HeldAgain(),
     HELD_AGAIN_KNOWN,
   ),
   new Trace(
     "held-again/traces/held-again-within-an-event.jsonl",
     "held-again-within-an-event",
-    new fixtures.HeldAgainWithinAnEvent(),
+    new testing.HeldAgainWithinAnEvent(),
     HELD_AGAIN_KNOWN,
   ),
 ];

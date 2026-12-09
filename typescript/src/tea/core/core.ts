@@ -4,7 +4,8 @@
  * in the module it is exported from.
  *
  * Exported as modules: `loop` and `par`, whose classes a trace's vocabulary
- * reads, as this facade's own cannot: it names `Running`, as the canvas does.
+ * reads (`../testing.ts`), as this facade's own cannot: it names `Running`, as
+ * the canvas does.
  * Not here: `fixtures.ts`, which a test imports by its path.
  */
 

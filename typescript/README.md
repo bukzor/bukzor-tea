@@ -1,6 +1,6 @@
 # The spec in TypeScript
 
-The Python binding of [the spec][spec], at commit `545cbe3`, written again in
+The Python binding of [the spec][spec], at commit `e049b06`, written again in
 TypeScript to be read beside it. Read [the Python's README][python] for what
 each module is: the layout is the same, module for module, and this README says
 only where the TypeScript differs, and why.
@@ -10,11 +10,11 @@ only where the TypeScript differs, and why.
 - `src/tea/core/`, `src/tea/derived/`, `src/tea/record/`, `src/tea/host/`:
   the Python's `tea/core/`, `tea/derived/`, `tea/record/` and `tea/host/`,
   module for module, each with one facade named for it (`core.ts`,
-  `derived.ts`, `record.ts`, `host.ts`). A module imports a lower layer's
-  facade; a test imports a layer's `fixtures.ts` and `testing.ts` by path, as
-  no facade exports them.
+  `derived.ts`, `record.ts`, `host.ts`), which is for the rest of
+  `src/tea/`: a module imports a lower layer's facade, and a test imports a
+  layer's `fixtures.ts` and `testing.ts` by path, as no facade exports them.
 - `src/tea/host/browsing.ts`: the browser's world, of any program, with no
-  Python counterpart; `host.ts` exports it whole, `browsing`. A page hands its
+  Python counterpart; `hosting.ts` exports it whole, `browsing`. A page hands its
   host these modules: `keyDowns`, the source of `KeyDown`, which gives each
   key-down not typed into an editable element and not pressed with Ctrl, Meta
   or Alt, and prevents the default of a key the page says has a command;
@@ -22,7 +22,10 @@ only where the TypeScript differs, and why.
   while it is held; `CLOCK`, a sync module of `Read`, `performance.now()` in
   whole ms; and `drawing`, of `Show`.
 - `src/tea/tea.ts`: what a program is written with, `import * as tea from
-  "./tea/tea.ts"`; `src/tea/browser.ts`: a browser host's events.
+  "./tea/tea.ts"`; `src/tea/browser.ts`: a browser host's events; and `tea`'s
+  facades for a host, `src/tea/hosting.ts`, and for a test or a tool,
+  `src/tea/testing.ts`, with `testing.vocabulary`. Nothing outside `src/tea/`
+  names a layer inside it.
 - `src/ask.ts`, `src/canvas.ts`, `src/counter.ts`, `src/book.ts`, `src/web.ts`:
   the programs, and what the book causes.
 - `src/traces.ts`: the traces under `spec/*/traces/`, each with the program it
@@ -32,7 +35,7 @@ only where the TypeScript differs, and why.
   `my-own-shadertoy`.
 - Each module's test is beside it, `x.test.ts` for `x.ts`.
 
-Not here: `layering.py`'s check of the imports.
+Not here: `layering.py`'s check of the imports, that code outside `src/tea/` names only its facades among them.
 
 ## Checks
 
@@ -110,10 +113,10 @@ that the traces are what it writes, and that replay catches a run that is wrong
   any value, and a world with a reader would pass as a performer of `Hold` and
   `Show`. It is erased at run time, so `equal` and `repr` never see it. The
   programs' classes carry none, as above.
-- **`host.ts` exports `SyncPerformer` and `Read`**, which the Python's host
-  facade does not, though its README has a reader add a
-  `SyncPerformer(Read, read)`. Neither exports `Running`: a page imports it
-  from the core's facade.
+- **A page names `testing.Running`**, as `hosting` does not give it, though
+  a host is of a run. The Python has no host beside `tea/` to show it.
+- **`testing` gives `equal`**, the core's equality of values, which the Python
+  writes `==`.
 - **`Failed`'s first error is its `cause`**, Python's `__cause__`.
 - **The test world's `hold`, `show` and `read` are arrow properties**
   (`src/tea/host/testing.ts`), so they can be handed unbound.
