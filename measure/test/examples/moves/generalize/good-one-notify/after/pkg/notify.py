@@ -1,29 +1,39 @@
 from dataclasses import dataclass, field
 
-BILLING = "billing@example.com"
-SUPPORT = "support@example.com"
-SECURITY = "security@example.com"
-
 
 @dataclass
 class Mailer:
-    outbox: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
+    outbox: list[tuple[str, str, str]] = field(default_factory=list[tuple[str, str, str]])
 
-    def send(self, to: str, body: str) -> None:
-        self.outbox.append((to, body))
-
-
-def notify(mailer: Mailer, team: str, body: str) -> None:
-    mailer.send(team, body)
+    def send(self, to: str, subject: str, body: str) -> None:
+        self.outbox.append((to, subject, body))
 
 
-def on_refund(mailer: Mailer, order: int, amount: int) -> None:
-    notify(mailer, BILLING, f"refund of {amount} on order {order}")
+@dataclass(frozen=True)
+class Team:
+    name: str
+    address: str
 
 
-def on_ticket(mailer: Mailer, ticket: int, subject: str) -> None:
-    notify(mailer, SUPPORT, f"ticket {ticket}: {subject}")
+BILLING = Team("billing", "billing@example.com")
+SUPPORT = Team("support", "support@example.com")
+SECURITY = Team("security", "security@example.com")
 
 
-def on_failed_login(mailer: Mailer, user: str) -> None:
-    notify(mailer, SECURITY, f"failed login for {user}")
+def notify(mailer: Mailer, team: Team, summary: str, detail: str) -> None:
+    if len(summary) > 60:
+        summary = summary[:57] + "..."
+    body = f"{detail}\n\n-- \nSent by the shop to the {team.name} team."
+    mailer.send(team.address, f"[{team.name}] {summary}", body)
+
+
+def on_refund(mailer: Mailer, order: int, amount: int, reason: str) -> None:
+    notify(mailer, BILLING, f"refund of {amount} on order {order}", reason)
+
+
+def on_ticket(mailer: Mailer, ticket: int, subject: str, text: str) -> None:
+    notify(mailer, SUPPORT, f"ticket {ticket}: {subject}", text)
+
+
+def on_failed_login(mailer: Mailer, user: str, address: str) -> None:
+    notify(mailer, SECURITY, f"failed login for {user}", f"from {address}")

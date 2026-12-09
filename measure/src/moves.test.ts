@@ -2,7 +2,8 @@
  * The scorer's agreement with the moves of a change of presentation (`../.claude/moves.md`): each pair of
  * `../test/examples/moves/<move>/<slug>/`, a move applied well (`good` in its slug) or badly (`bad`), and the side a
  * knowledgeable reader finds simpler, `after` where the move was applied well, else `before`. The simpler side must
- * have the lower total, its rows summed as `properties.test.ts` totals them.
+ * have the lower total, its rows summed as `properties.test.ts` totals them. A pair under `equal/` is a tie, two
+ * sides a knowledgeable reader calls equal, which must have equal totals.
  */
 
 import assert from 'node:assert/strict';
@@ -26,13 +27,16 @@ const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as s
  * counts as simpler"). Its comparison runs, but as a todo, so the count of todos is the distance to the end state.
  */
 const DISAGREE: Readonly<Record<string, string>> = {
-    'degrees/good-checked-to-localized':
-        '20 < 23: the one statement costs a part naming the fields, the colours and their kind; each reader names it in place of a field, at the same cost',
     'lift-or-lower/lift-bad-stripping':
         '10 = 10: a comprehension tells nothing apart and `str.strip` is no name of the package; the rule restated in each reader is unseen',
     're-represent/bad-config-as-tuple':
         '22 > 13: each field read was a name, and an index names nothing; which field an index means is unseen',
 };
+
+/** Whether a pair is a tie. */
+function isTie(pair: string): boolean {
+    return path.dirname(pair) === 'equal';
+}
 
 /** The total of a case's rows. */
 async function total(side: string): Promise<number> {
@@ -41,9 +45,9 @@ async function total(side: string): Promise<number> {
 }
 
 describe('the simpler side of each move has the lower total', () => {
-    it('finds the pairs, each applied well or badly', () => {
+    it('finds the pairs, each applied well or badly, or a tie', () => {
         assert.ok(PAIRS.length, MOVES);
-        for (const pair of PAIRS) assert.ok(/\b(good|bad)\b/.test(path.basename(pair)), pair);
+        for (const pair of PAIRS) assert.ok(/\b(good|bad)\b/.test(path.basename(pair)) || isTie(pair), pair);
     });
 
     it('marks as disagreeing only pairs that exist', () => {
@@ -56,6 +60,7 @@ describe('the simpler side of each move has the lower total', () => {
     for (const pair of PAIRS) {
         it(pair, { todo: DISAGREE[pair] }, async () => {
             const [before, after] = [await total(path.join(pair, 'before')), await total(path.join(pair, 'after'))];
+            if (isTie(pair)) return assert.equal(after, before, `before ${before}, after ${after}; neither is simpler`);
             const good = /\bgood\b/.test(path.basename(pair));
             const [simpler, other] = good ? [after, before] : [before, after];
             assert.ok(simpler < other, `before ${before}, after ${after}; the ${good ? 'after' : 'before'} is simpler`);

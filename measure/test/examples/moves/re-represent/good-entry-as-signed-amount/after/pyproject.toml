@@ -1,0 +1,3 @@
+# re-represent, applied well (unit 004's own, a second domain beside the traffic light): after is simpler, an entry is one signed amount, so "no negative side, and never both sides" holds by construction, where before asserted it and each function told debit from credit. A caller can still post entries, take an account's balance, reverse an entry, combine two and describe one; a debit of 5 is now an amount of -5.
+[tool.pyright]
+pythonVersion = "3.14"

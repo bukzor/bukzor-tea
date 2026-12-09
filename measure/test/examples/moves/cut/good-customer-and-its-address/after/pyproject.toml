@@ -1,0 +1,3 @@
+# cut, applied well (unit 004's own, a half folding into a kind already there): after is simpler, a customer was a contact and a place, and its place half is the address the warehouse already has, so its copies of the label and the zone test go. A caller can still greet a customer, print a shipping label and ask whether an order is deliverable; a customer is now built with an address.
+[tool.pyright]
+pythonVersion = "3.14"

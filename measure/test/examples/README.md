@@ -115,30 +115,38 @@ two scorers over every case.
 
 ## Moves
 
-> [!DRAFT] agent-authored 2026-12-08 by unit 001 of the moves plan
-> (`../../.claude/moves.kb/2026-12-08-001-examples.md`), vetoable: every label.
+> [!DRAFT] agent-authored 2026-12-08 by units 001 and 004 of the moves plan
+> (`../../.claude/moves.kb/2026-12-08-001-examples.md`,
+> `../../.claude/moves.kb/2026-12-08-004-examples-revised.md`), vetoable:
+> every label. Unit 002's judge read unit 001's pairs; unit 004's new and
+> changed pairs are not yet judged.
 
 Each move of a change of presentation (`../../.claude/moves.md`), applied well
 and badly: a pair under `moves/<move>/`, whose first line names its source
-(python-reader's examples, or the unit's own), the simpler side and why, and
-what a caller can still do. `../../src/moves.test.ts` asserts the simpler side
-has the lower total; a disagreement is a todo.
+(python-reader's examples, or a unit's own), the simpler side and why, and
+what a caller can still do. Under `moves/equal/`, ties: two sides a
+knowledgeable reader calls equal. `../../src/moves.test.ts` asserts the
+simpler side has the lower total, and a tie equal totals; a disagreement is a
+todo.
 
 | case | applied | simpler | before → after | | what the model sees or misses |
 | --- | --- | --- | --- | --- | --- |
 | `fold/good-point-and-vector` | well | after | 38 → 21 | agree | the conversions, and the second kind's names, gone |
 | `fold/bad-temperature-flag` | badly | before | 16 → 20 | agree | the flag's conditional in every function |
 | `cut/good-report-flag` | well | after | 17 → 14 | agree | three tests of the flag, a product of cases, become two straight functions |
+| `cut/good-customer-and-its-address` | well | after | 29 → 26 | agree | the customer's copy of the label's fields and of the zone test gone; not the kind's fields, which live in no part |
 | `cut/bad-point-in-x-and-y` | badly | before | 19 → 25 | agree | each function names two kinds where it named one |
 | `lift-or-lower/lower-good-retries` | well | after | 20 → 19 | agree | the retry's cases once in the client, not per call; narrowly, as the client gains an attribute |
 | `lift-or-lower/lower-bad-money-encoder` | badly | before | 19 → 27 | agree | the shared encoder's walk, telling floats apart by type and key |
+| `lift-or-lower/lower-bad-redaction-in-store` | badly | before | 16 → 17 | agree | narrowly: the store's flag a case, the export's naming of the pattern gone; the argument the other two pass is unseen |
 | `lift-or-lower/lift-good-units` | well | after | 24 → 18 | agree | the unit parameter, and the names of `to_mm`, gone from the geometry |
 | `lift-or-lower/lift-bad-stripping` | badly | before | 10 = 10 | todo | misses the rule restated in each reader: a comprehension and `str.strip` tell nothing apart |
-| `generalize/good-one-notify` | well | after | 20 → 17 | agree | three notifiers become one, an address named in place of each |
+| `generalize/good-one-notify` | well | after | 23 → 21 | agree | three notifiers become one, naming the team's two fields; each event names its team besides, so by 2 |
 | `generalize/bad-registry-of-one` | badly | before | 13 → 20 | agree | the registry's parts and names |
 | `restrict/good-ids-as-ints` | well | after | 17 → 14 | agree | the guards on `None` gone |
 | `restrict/bad-durations-in-seconds` | badly | before | 8 → 11 | agree | the units' cases rebuilt in each setting |
 | `re-represent/good-light-as-literal` | well | after | 23 → 10 | agree | the check, and the fields each function named, gone |
+| `re-represent/good-entry-as-signed-amount` | well | after | 32 → 19 | agree | the asserts' cases, the branch on which side is set, and a field per function gone |
 | `re-represent/bad-config-as-tuple` | badly | before | 22 → 13 | todo | misses which field an index means: a field read is a name, an index none |
 | `re-represent/bad-player-as-index` | badly | before | 11 → 13 | agree | the `assert` in each function, a guard; agrees since an `assert` is one (unit 003), 11 → 9 before |
 | `drop-or-defer/drop-good-cache-option` | well | after | 25 → 11 | agree | the cache's cases and attributes gone |
@@ -146,16 +154,17 @@ has the lower total; a disagreement is a todo.
 | `drop-or-defer/defer-good-combined-flags` | well | after | 11 → 10 | agree | narrowly, the deferred rule's `or next(args)`; agrees since `and`/`or` tell apart (unit 003), 10 = 10 before; the loop over a group of letters still costs nothing |
 | `drop-or-defer/defer-bad-csv-quoting` | badly | before | 19 → 20 | agree | the quoting's cases in each row of free text; narrowly, as the helper goes |
 | `degrees/good-restated-to-checked` | well | after | 23 → 20 | agree | each reader's own version of the rule, in `and`/`or`, against the one check; agrees since `and`/`or` tell apart (unit 003), 19 = 19 before |
-| `degrees/good-checked-to-localized` | well | after | 20 → 23 | todo | the one statement names the fields, the colours and their kind; each reader names it in place of a field |
+| `degrees/bad-checked-to-localized` | badly | before | 20 → 23 | agree | the one statement names the fields, the colours and their kind; each reader names it in place of a field |
 | `degrees/good-localized-to-eliminated` | well | after | 23 → 12 | agree | the fields and the one statement gone |
 | `degrees/bad-localized-with-flags` | badly | before | 16 → 29 | agree | the flags' cases multiply in the one check |
+| `equal/renamed` | a renaming | neither | 25 = 25 | agree | names are counted, never spelled |
+| `equal/reordered` | an order | neither | 25 = 25 | agree | parts are scored apart, and statements by their paths |
+| `equal/match-for-elif` | an idiom | neither | 25 = 25 | agree | a match's cases as the if, elif and else |
 
-20 of 23 agree (17 before unit 003). The 3 misses, by cause: a rule
+24 of 26 pairs agree, and the 3 ties. The 2 misses, by cause: a rule
 written where code tells nothing apart, a library call
 (`lift-bad-stripping`); and names, which price each field read as an
-interface, so a statement of the rule that names the fields costs what its
-readers save, and an index costs nothing (`good-checked-to-localized`,
-`bad-config-as-tuple`).
+interface, so an index costs nothing (`bad-config-as-tuple`).
 
 ## Prior weaknesses
 

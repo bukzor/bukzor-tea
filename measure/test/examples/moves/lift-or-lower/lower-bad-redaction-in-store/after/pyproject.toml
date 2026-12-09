@@ -1,0 +1,3 @@
+# lift or lower, a lowering applied badly (unit 004's own, a second purpose harmed): before is simpler, redaction is the export's concern, and lowered into the store it is undone by a flag that the audit and the leak check, which need the lines as written, must each pass. A caller can still append lines, export them redacted, audit a user's lines and check for leaked secrets.
+[tool.pyright]
+pythonVersion = "3.14"

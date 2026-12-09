@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - measure/.claude/moves.kb/2026-12-08-003-paths.md
 required-reading:
@@ -57,8 +57,60 @@ Decisions already made:
 
 ## Steps
 
+- [x] Read the brief, its required reading, and the README and test at
+      `dbf4ea8` (003 accepted)
+- [x] Pair 17 renamed a bad application; its first lines, and its code
+      without the docstring that argued the old label
+- [x] Pair 11, a notifier with a body worth sharing
+- [x] The ties, under `moves/equal/`; `moves.test.ts` asserts equal totals
+- [x] The gaps: a pair each where the verdict is obvious, or why not
+- [x] Record; the README's "Moves"; `pnpm run check` clean; commit
+
 ## Decisions
+
+- **Pair 17.** Besides the rename and first lines, after's `colour` lost its
+  docstring ("the only statement that exactly one is"): it argued the old
+  label in the code, and the pair is judged blind again. Totals unchanged.
+- **Pair 11.** Each team notifier now shortens the summary, tags the subject
+  and signs the body; after, one `notify` given a `Team(name, address)`.
+  Every mail sent is the same.
+- **Ties.** One invoice package is all three befores. The idiom is a `match`
+  for an if/elif/else; a comprehension for a loop was rejected, since a
+  reader calls the comprehension simpler, so it is no plain tie.
+- **Gaps.** A second purpose harmed: `lower-bad-redaction-in-store`, a
+  lowering the audit and the leak check opt out of. The capability lost:
+  none, as I cannot make it obvious. A drop's after is its before less code;
+  whether that was worse rests on what the capability was worth, which the
+  code does not show; where it does show, it is callers rebuilding it, the
+  shape five pairs already have. Second domain:
+  `good-entry-as-signed-amount` (debit and credit to a signed amount). A
+  half folding into a kind already there: `good-customer-and-its-address`.
+- **The test.** A pair under `equal/` is a tie. Red seen by giving one tie a
+  branch (25 against 26, "neither is simpler"); restored.
 
 ## Open Questions
 
+- Two new agreements are narrow: `lower-bad-redaction-in-store` 16 → 17
+  (the `raw=True` each opting-out caller passes is unseen) and
+  `good-one-notify` 23 → 21. Tuning should not lean on them.
+- The redaction pair may read to the judge as a kind left doing two jobs
+  (a store with a flag) as much as a lowering; I take that to be the cost
+  the brief asked for, the second purpose paying.
+
 ## Final report
+
+`pnpm run check`: 456 tests, 453 pass, 0 fail, 3 todo
+(`lift-bad-stripping`, `bad-config-as-tuple`, `checker/excluded-file`).
+26 pairs, 24 agree; the 3 ties equal (25 each). All 58 moves cases record
+no diagnostics. Table and misses: `measure/test/examples/README.md`, "Moves".
+
+For blind judging (unit 005), first lines in each `pyproject.toml` only:
+
+- changed: `degrees/bad-checked-to-localized`, `generalize/good-one-notify`;
+- new: `equal/renamed`, `equal/reordered`, `equal/match-for-elif`,
+  `cut/good-customer-and-its-address`,
+  `re-represent/good-entry-as-signed-amount`,
+  `lift-or-lower/lower-bad-redaction-in-store`.
+
+Deviations: none from the brief. No gap pair for a capability lost (above).
+Scratch: `trash/moves-004/`.

@@ -1,3 +1,3 @@
-# generalize, applied well (python-reader's email_alice and email_bob): after is simpler, each team's notifier is one instance of a notifier given the address. A caller can still notify billing of a refund, support of a ticket, and security of a failed login.
+# generalize, applied well (python-reader's email_alice and email_bob, with the shared body unit 002's judge asked for): after is simpler, the three team notifiers, each shortening the summary, tagging the subject and signing the body, are one notifier given the team. A caller can still notify billing of a refund, support of a ticket, and security of a failed login, each sent the same mail as before.
 [tool.pyright]
 pythonVersion = "3.14"

@@ -1,0 +1,8 @@
+[
+{"qualname": "invoice.item_cost", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["invoice.Item", "invoice.Item.count", "invoice.Item.price"]},
+{"qualname": "invoice.gross", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["invoice.Bill", "invoice.Bill.items", "invoice.item_cost"]},
+{"qualname": "invoice.rebate", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3}, "names": ["invoice.Bill", "invoice.Bill.rebate_percent", "invoice.gross"]},
+{"qualname": "invoice.levy", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0}, "names": []},
+{"qualname": "invoice.amount_due", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4}, "names": ["invoice.Bill", "invoice.gross", "invoice.levy", "invoice.rebate"]},
+{"qualname": "invoice.headline", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4}, "names": ["invoice.Bill", "invoice.Bill.items", "invoice.Bill.payer", "invoice.amount_due"]}
+]

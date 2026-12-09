@@ -14,7 +14,6 @@ class Light:
 
 
 def colour(light: Light) -> Colour:
-    """The one colour lit: the only statement that exactly one is."""
     lit: list[Colour] = [c for c, on in zip(COLOURS, (light.red, light.yellow, light.green)) if on]
     (only,) = lit
     return only

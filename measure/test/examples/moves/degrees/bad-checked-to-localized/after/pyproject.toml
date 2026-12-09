@@ -1,0 +1,3 @@
+# degrees of a cross-cutting rule, checked to localized, applied badly (python-reader's one rule four ways, relabelled by unit 002's judge): before is simpler, its "exactly one is lit" is already stated once, at construction, while after still checks it, at each read, and adds a type, a constant and a search to do so. A caller can still ask of a light whether to stop, go or slow down, and describe it; after lets a light with two lit be built, and fails when one is read.
+[tool.pyright]
+pythonVersion = "3.14"
