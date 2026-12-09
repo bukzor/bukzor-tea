@@ -31,7 +31,11 @@ Three changes the design ledger, `measure/claims.md`, decides and marks
    names belong to the components that use them: a parameter's annotation
    and default to each component that reads the parameter, the return
    annotation to each component that returns, decorators and the rest to
-   the part once. First write the failing cases as property tests
+   the part once. Amended while you run (the design ledger, 2026-12-09): a
+   parameter no component reads counts its annotation on its own, as a
+   component of its own for names; charged to the part once, two parts
+   each with an unread `cfg: Config` pay `Config` once merged. Add that
+   merge to the failing property tests. First write the failing cases as property tests
    (`src/properties.test.ts`): a merge of two parts whose signatures name
    one definition, and a move into a part whose signature names what the
    concern names. Then the fix.
@@ -70,6 +74,13 @@ Decisions already made:
   by how much; do not tune it.
 
 ## Steps
+
+- [x] Baseline at a83f787: check 456 tests, 453 pass, 3 todo; calibrate
+      `score` 5 of 5 (022 by 268 → 267); moves 24 of 26, ties equal.
+- [~] SIGNATURE_BY_USE: failing properties, then `names` by use.
+- [ ] WRITES_PER_ATTRIBUTE: failing `selfWrites` case, then the block per
+      attribute.
+- [ ] LOOKUPS: a `lookups` column, and in the composite.
 
 ## Decisions
 
