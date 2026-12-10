@@ -60,23 +60,47 @@ they part.
       cost in `cut/good-report-flag`; and its fold omits "fewer parts",
       which STATE requires as the mirror of cut's "more parts"
 - lift and lower, one account
-  - derived: a rule used by k callers, lowered into what they call, is
-    stated once where it was stated k times: a saving of k - 1 copies. That
-    holds only where all k want it. Where some do not, lowering adds a flag:
-    a case in the callee and a choice at every call. Lifting is the reverse.
-    So the rule belongs at the level where its users agree: lower when all
-    want it, lift when they differ.
+  - the terms, from the Python design's PRESENTATION claim: "a rule moves to
+    another layer". Lowered, it goes into a layer others are built on;
+    lifted, out of it, to what is built on top. That claim names two
+    principles for it, and they are two senses of "layer":
+    - LEVEL_OF_CONCERN: a shared thing and its users (a core and what is
+      built on it, a function and its callers)
+    - FORMAL_AND_FAST: a statement of what is meant and an implementation
+      that does it, with an equivalence between them
+  - derived, between a shared thing and its k users: lowered, a rule is
+    stated once where it was stated k times, saving k - 1 copies, where all
+    k want it. Where some do not, the shared thing must tell them apart: a
+    case in it and a choice at each use. Lifting is the reverse. So the rule
+    belongs at the level where its users agree.
+  - derived, between meaning and implementation: the rule is stated twice,
+    and the two agree by a proof or a test. That is the "checked" degree
+    below: two copies, their agreement shown, and the check to pay for. The
+    gain is a statement of meaning with fewer cases, speed being no concern
+    of its.
   - experience: gains "the rule gone above the layer", costs "the
     equivalence, proved or tested"; today's model scores "zero for a whole
-    move, by the third property"
-  - verdict: disagree twice
-    - the cost is copies or flags, both in the code. An equivalence proved
-      or tested is nothing a reader of the code resolves.
-    - the score is not zero. MOVE_KEEPS covers a concern moved between parts
-      whose users are unchanged; a lift or lower changes who restates the
-      rule, which BREAK_EVEN prices.
-  - the pairs fit the derivation: `lift-bad-stripping` (a rule restated in
-    each caller), `lower-bad-redaction-in-store` (a flag every caller passes)
+    move, by the third property", and needs "a reader per layer"
+  - verdict: agree. An earlier wording here claimed two disagreements, and
+    both were misreadings:
+    - the table's cost is the second sense's, and it is derived above. I had
+      read "layer" in the first sense only, and then called a proof or a
+      test "nothing a reader of the code resolves", against this file's own
+      account of the checked degree.
+    - "zero for a whole move" reports what the scorer does today, in a
+      column for that, beside the column for what it lacks. It is right as
+      far as it goes: a concern moved whole, its users unchanged, is
+      MOVE_KEEPS. A lift or lower pays through the copies and flags it
+      changes, which is no whole move.
+  - what the principles add
+    - the table's cost column has no entry for the first sense, copies or a
+      flag, which is the cost in all six judged pairs: a rule "restated in
+      every reader" (`lift-bad-stripping`), "a flag that the audit and the
+      leak check ... must each pass" (`lower-bad-redaction-in-store`), "a
+      rule only the money leaves needed" (`lower-bad-money-encoder`)
+    - "a reader per layer" is needed in the second sense, where a plain sum
+      counts the meaning and the implementation both; in the first sense a
+      plain sum suffices, and the scorer ranks all six pairs rightly today
 - generalize and restrict, one account
   - derived: k special rules become one general rule. It saves k - 1 copies
     and their agreement. It costs the general rule's mechanism once, a choice
@@ -150,11 +174,13 @@ held: eliminated, below localized, below checked, below restated.
 
 ## What this shows about the principles
 
-- six of the seven moves are derived in agreement with experience (fold,
-  cut, generalize, restrict, re-represent, drop or defer), each derivation
-  adding the condition under which the move pays
-- lift and lower is the one place the principles contradict what the scorer
-  does today
+- all seven moves are derived in agreement with experience, each derivation
+  adding the condition under which the move pays. Seven agreements from a
+  hand derivation made after reading the table are weak evidence: the model
+  must reproduce them without my hand in it.
+- the two disagreements first claimed here, on lift and lower and on drop,
+  were both mine: a term used before its definition was read, and a
+  restriction the principles never stated
 - one condition recurs under three names: whether anything needs it.
   Generalize's "instances nobody asked for", restrict's "what they served"
   and drop's "the capability" are the same test, and it can be made only
