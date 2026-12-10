@@ -1,4 +1,4 @@
-"""PROPERTY_CHECKS: MERGE_KEEPS, MOVE_KEEPS and SPLIT_WITHIN over the ways of
+"""PROPERTY_CHECKS: MERGE_NEVER_LOWERS, MOVE_KEEPS and SPLIT_WITHIN over the ways of
 counting names, at `simpler.md`'s premises (SHARE_NOTHING, MOVE_WHOLE,
 CONCERN_WHOLE).
 
@@ -93,7 +93,7 @@ def named(part: Part) -> Names:
 
 def merge_lowers(counting: Counting, names_shared: bool = False) -> bool:
     """Where `names_shared`, a definition both parts name is shared, and such
-    pairs are outside MERGE_KEEPS (PREMISES' second reading)."""
+    pairs are outside MERGE_NEVER_LOWERS (PREMISES' second reading)."""
     small = list(parts(1))
     return any(
         score(counting, [merge(a, b)]) < score(counting, [a, b])
@@ -144,7 +144,7 @@ def cut_split_lowers(counting: Counting, keep_rest: bool = True) -> bool:
 
 
 PROPERTIES: dict[str, Callable[[Counting], bool]] = {
-    "MERGE_KEEPS": merge_lowers,
+    "MERGE_NEVER_LOWERS": merge_lowers,
     "MOVE_KEEPS": move_changes,
     "SPLIT_WITHIN": cut_split_lowers,
 }
@@ -190,9 +190,9 @@ def test_rest_each():
 def test_property_checks():
     none: set[str] = set()
     assert property_grid() == {
-        Counting.PER_PART: {"MERGE_KEEPS", "MOVE_KEEPS"},
-        Counting.PER_COMPONENT: {"MERGE_KEEPS", "MOVE_KEEPS"},
-        Counting.BY_USE: {"MERGE_KEEPS"},
+        Counting.PER_PART: {"MERGE_NEVER_LOWERS", "MOVE_KEEPS"},
+        Counting.PER_COMPONENT: {"MERGE_NEVER_LOWERS", "MOVE_KEEPS"},
+        Counting.BY_USE: {"MERGE_NEVER_LOWERS"},
         Counting.BY_USE_REST_EACH: none,
         Counting.PER_PACKAGE: none,
     }
@@ -280,7 +280,7 @@ def test_direct_by_move__split():
 
 def test_premise_hinges__names_shared():
     """Where a definition named in common is shared, every counting meets
-    MERGE_KEEPS, and PER_COMPONENT is no longer derived."""
+    MERGE_NEVER_LOWERS, and PER_COMPONENT is no longer derived."""
     for counting in Counting:
         assert not merge_lowers(counting, names_shared=True), counting
 
