@@ -86,6 +86,8 @@ Where the model stands now, and what each move would need: `../README.md`,
         infers (TRACING_COSTS in `../simpler.md`), which nothing prices yet.
   - [ ] CHOICE, per-call bits: dropped unless a miss calls for it; none
         does today.
+  - [ ] [013](moves.kb/2026-12-10-013-untold.md): UNTOLD, a part paying
+        for each fact it leaves its reader to find.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
 - [ ] **M3**, folded into "Widths" above: a type parameter free, a `Literal` its cases,
