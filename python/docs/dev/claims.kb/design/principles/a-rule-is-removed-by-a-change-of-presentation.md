@@ -44,13 +44,8 @@ Each move is weighed as a fold is: try it, and ask what goes wrong. A rule
 that no move eliminates is a finding: say which two needs it is the seam
 between ([COMPOSITE_IS_A_MACHINE][] has the one found so far).
 
-FORMAL_AND_FAST names no move. A formal statement and its fast
-implementation are two representations of one layer, so a rule that leaves
-one and stays in the other has not moved between layers.
-
-> [!@bukzor] 2026-12-10, session `simple-f11n`, of a formal statement and its
-> implementation: "those are (meant to be) two representations of \"the
-> same\" layer."
+[MANY_PRESENTATIONS][] names no move: a rule that leaves one presentation of
+a layer and stays in another has not moved between layers.
 
 The principles in the table came first, and the owner ruled on most of them;
 this claim rests on them and would be revisited if they fell, so they are its
@@ -63,3 +58,4 @@ claim: this one rests on the rulings made here, and would stand if that
 theory were reworded.
 
 [COMPOSITE_IS_A_MACHINE]: ../architecture/a-composite-is-a-machine.md
+[MANY_PRESENTATIONS]: a-layer-has-many-presentations.md

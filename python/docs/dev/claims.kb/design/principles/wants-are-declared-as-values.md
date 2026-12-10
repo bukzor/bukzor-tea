@@ -4,7 +4,7 @@ standing: agent
 why:
   - ../owner-goals/formal.md
   - solve-the-class-not-the-case.md
-  - a-definition-and-a-fast-implementation.md
+  - a-layer-has-many-presentations.md
 ---
 
 # What a program wants of its surroundings is declared as a value
@@ -30,4 +30,4 @@ A value can be compared, traced, replayed and given a formal meaning; a call
 cannot. It is also what lets an engine serve the want "in hardware" ([a fast
 implementation][fast]).
 
-[fast]: a-definition-and-a-fast-implementation.md
+[fast]: a-layer-has-many-presentations.md

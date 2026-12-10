@@ -3,7 +3,7 @@ label: FAST_PROVEN_EQUAL
 standing: user
 todo: true
 why:
-  - ../principles/a-definition-and-a-fast-implementation.md
+  - ../principles/a-layer-has-many-presentations.md
   - a-dense-source-is-sampled.md
 ---
 

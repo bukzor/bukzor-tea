@@ -3,7 +3,7 @@ label: SUBSCRIPTION_IS_A_MACHINE
 standing: user
 why:
   - ../principles/kinds-are-counted-and-folded.md
-  - ../principles/a-definition-and-a-fast-implementation.md
+  - ../principles/a-layer-has-many-presentations.md
   - ../principles/wants-are-declared-as-values.md
 ---
 
