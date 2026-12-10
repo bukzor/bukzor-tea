@@ -432,14 +432,3 @@ def test_fixed_price_keeps_moves__inside():
             score(Counting.BY_USE_REST_EACH, split)
             - score(Counting.BY_USE_REST_EACH, whole)
         )
-
-
-def test_emptying_move_is_merge():
-    """A move that empties a part of one concern and no unread parameter
-    leaves exactly the merge, so no measure keeps that move and raises the
-    merge: MOVE_KEEPS and BUNDLING_COSTS conflict there, whatever the price."""
-    for (a, b), after in moves(1):
-        if not a.rest:
-            assert after[0] == Part(())
-            assert after[1].components == merge(a, b).components
-            assert after[1].rest == merge(a, b).rest

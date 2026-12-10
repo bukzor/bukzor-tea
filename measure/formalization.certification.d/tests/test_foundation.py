@@ -456,7 +456,7 @@ def test_move_free():
             assert delta(prices, AnySize(size), before, after) == 0, (own_a, own_b)
 
 
-def test_move_free__emptying():
+def test_emptying_move_is_merge():
     """A move that empties its source pays a bundling, and with the empty
     part dropped it is the merge."""
     for prices, own_b in product(PRICES, range(1, 4)):

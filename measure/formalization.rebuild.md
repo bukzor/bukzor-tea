@@ -165,7 +165,7 @@ Open within the thesis, in the order I would settle them:
 
 ## Route
 
-- [~] the foundation as a ledger theory with a model in Python
+- [x] the foundation as a ledger theory with a model in Python
   - [x] FOUNDATION in `formalization.md`, its model and checks in
     `formalization.certification.d/tests/test_foundation.py`: prices held as
     parameters, and sharing, lowering, dropping and generalizing each derived
@@ -182,9 +182,22 @@ Open within the thesis, in the order I would settle them:
     (LEAST_FOR_READER, REPRESENTATION_BREAKS_EVEN)
   - nine further mutations of the model: each fails a check, one only after
     an assertion was added for it
-- [ ] a level's least over its shown-equivalent representations
-- [ ] PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated on it, one at a
+- [~] PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated on it, one at a
   time, each claim kept, derived, or cut; `recertify` after each
+  - [x] each rooted on it: PIPELINE refines CASES (how cases combine in
+    sequence, with exits and weights), ACCOUNTING refines the price of a
+    choice, PROPERTY_CHECKS refines the counting of names
+  - [x] EMPTYING_MOVE_IS_MERGE derived in the foundation, its older test
+    removed; BITS_NEVER_SPLIT rests on SPLIT_INSIDE
+  - [ ] FIXED_PRICE_KEEPS_MOVES: the foundation derives its three effects
+    (MOVE_FREE, FOLD_WHERE_SHARED, CUT_AT_WAIST) and corrects one, a merge
+    raising the score by bundle - part where it said by the price. Its
+    uniqueness (only a price fixed per extra concern keeps moves) and its
+    control are not yet in the foundation
+  - [ ] the countings of names (PER_PART to PER_PACKAGE) as a parameter of
+    the foundation's score, so SPLIT_GAINS_INSIDE, REST_EACH and
+    SHARED_COUNTS are checked in one model
+  - [ ] DIRECT_BY_MOVE in the foundation: a user paying only a use is DIRECT
 - [ ] the price model attached: the judged pairs as data, prices as bounded
   parameters
 - [ ] what remains that nothing needs, removed
