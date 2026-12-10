@@ -8,7 +8,7 @@ claim of sign "at every price" is of a closed form whose terms all share that
 sign.
 """
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import product
 from math import prod
@@ -45,6 +45,7 @@ class Part:
 
 type Design = Mapping[str, Part]
 type Sizes = Mapping[str, int]  # each rule's cases
+type Bundling = Callable[[int], int]  # what holding so many concerns costs, in `bundle`
 
 RULE = "rule"
 CORE = "core"
@@ -68,26 +69,35 @@ def users(design: Design, name: str) -> frozenset[str]:
     return frozenset(user for user, part in design.items() if name in part.uses)
 
 
-def part_score(prices: Prices, sizes: Sizes, part: Part) -> int:
+def per_extra(concerns: int) -> int:
+    """Each concern beyond the first: the score's own bundling."""
+    return max(concerns - 1, 0)
+
+
+def part_score(
+    prices: Prices, sizes: Sizes, part: Part, bundling: Bundling = per_extra
+) -> int:
     """Cases multiply within a concern and add across concerns."""
     cases = sum(prod(sizes[rule] for rule in concern) for concern in part.concerns)
     return (
         prices.part
         + prices.case * (cases + part.flags)
-        + prices.bundle * max(len(part.concerns) - 1, 0)
+        + prices.bundle * bundling(len(part.concerns))
         + prices.use * len(part.uses)
         + prices.choice * part.choices
         + prices.told * part.told
     )
 
 
-def score(prices: Prices, sizes: Sizes, design: Design) -> int:
+def score(
+    prices: Prices, sizes: Sizes, design: Design, bundling: Bundling = per_extra
+) -> int:
     """A function of the design alone: its parts summed; for each rule an
     agreement for every copy beyond the first; and each untold fact traced by
     every user of its part."""
     rules = frozenset[str]().union(*(part.states for part in design.values()))
     return (
-        sum(part_score(prices, sizes, part) for part in design.values())
+        sum(part_score(prices, sizes, part, bundling) for part in design.values())
         + prices.agreement * sum(copies(design, rule) - 1 for rule in rules)
         + prices.traced
         * sum(part.untold * len(users(design, name)) for name, part in design.items())
@@ -457,6 +467,56 @@ def test_move_free():
             before = pair(own_a, own_b, 0)
             after = move(before, frozenset({"a0"}), "a", "b")
             assert delta(prices, AnySize(size), before, after) == 0, (own_a, own_b)
+
+
+def tabled(values: Sequence[int]) -> Bundling:
+    def bundling(concerns: int) -> int:
+        return values[concerns]
+
+    return bundling
+
+
+def move_deltas(bundling: Bundling) -> Iterator[int]:
+    """What each move between bundles changes: a concern from a part of 2 to
+    5, which keeps another, to a part of 1 to 4."""
+    for own_a, own_b in product(range(2, 6), range(1, 5)):
+        before = pair(own_a, own_b, 0)
+        after = move(before, frozenset({"a0"}), "a", "b")
+        yield score(ONES, AnySize(1), after, bundling) - score(
+            ONES, AnySize(1), before, bundling
+        )
+
+
+def test_fixed_price_keeps_moves():
+    """Of every way to charge a part for the number of concerns it holds, up
+    to five concerns at 0 to 2 each, the moves between bundles are all free
+    exactly where the charge rises by one fixed step from the first concern
+    on. Proof for every count: a move from a part of a to a part of b changes
+    the score by (f(b + 1) - f(b)) - (f(a) - f(a - 1)), the step at b less the
+    step at a - 1, and a - 1 and b each range over every count from 1. Such an
+    f is f(1), a constant for each part, and a fixed price for each concern
+    beyond the first."""
+    for values in product(range(3), repeat=6):
+        steps = {after - before for before, after in zip(values[1:], values[2:])}
+        free = not any(move_deltas(tabled(values)))
+        assert free == (len(steps) == 1), values
+
+
+def test_fixed_price_keeps_moves__control():
+    """A charge rising with each concern, the square of those beyond the
+    first: one of three concerns moved to a part of one lowers the score by
+    2 bundlings."""
+
+    def convex(concerns: int) -> int:
+        return per_extra(concerns) ** 2
+
+    before = pair(3, 1, 0)
+    after = move(before, frozenset({"a0"}), "a", "b")
+    for prices in PRICES:
+        found = score(prices, AnySize(1), after, convex) - score(
+            prices, AnySize(1), before, convex
+        )
+        assert found == -2 * prices.bundle, prices
 
 
 def test_emptying_move_is_merge():

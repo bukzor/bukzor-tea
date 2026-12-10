@@ -189,11 +189,12 @@ Open within the thesis, in the order I would settle them:
     choice, PROPERTY_CHECKS refines the counting of names
   - [x] EMPTYING_MOVE_IS_MERGE derived in the foundation, its older test
     removed; BITS_NEVER_SPLIT rests on SPLIT_INSIDE
-  - [ ] FIXED_PRICE_KEEPS_MOVES: the foundation derives its three effects
-    (MOVE_FREE, FOLD_WHERE_SHARED, CUT_AT_WAIST) and corrects one, a merge
-    raising the score by bundle - part where it said by the price. Its
-    uniqueness (only a price fixed per extra concern keeps moves) and its
-    control are not yet in the foundation
+  - [x] FIXED_PRICE_KEEPS_MOVES in the foundation: of every charge by the
+    number of concerns a part holds, only a fixed price per concern beyond
+    the first keeps every move between bundles, with a proof for every
+    count; its control, a rising charge; its four older tests removed, the
+    merge, cut and split effects being FOLD_WHERE_SHARED, CUT_AT_WAIST and
+    SPLIT_INSIDE. Three mutations each fail a check
   - [ ] the countings of names (PER_PART to PER_PACKAGE) as a parameter of
     the foundation's score, so SPLIT_GAINS_INSIDE, REST_EACH and
     SHARED_COUNTS are checked in one model
