@@ -198,8 +198,15 @@ Open within the thesis, in the order I would settle them:
     the foundation's score, so SPLIT_GAINS_INSIDE, REST_EACH and
     SHARED_COUNTS are checked in one model
   - [ ] DIRECT_BY_MOVE in the foundation: a user paying only a use is DIRECT
-- [ ] the price model attached: the judged pairs as data, prices as bounded
+- [~] the price model attached: the judged pairs as data, prices as bounded
   parameters
+  - [x] PRICE_CONE over the scorer's own counts, with `z3` admitted for it
+    (`test_price_cone.py`): seven pairs no prices rank (BLIND_ALONE); with
+    the blind count of untold facts priced, 42 of 43 admit prices
+    (UNTOLD_ADMITS). Three mutations each fail a check
+  - [ ] the pairs' features in the foundation's own terms (rules, copies,
+    concerns, uses), where today they are the scorer's columns
+  - [ ] for a proposed pair, forced or undecided; and the pair to judge next
 - [ ] what remains that nothing needs, removed
 
 `measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.

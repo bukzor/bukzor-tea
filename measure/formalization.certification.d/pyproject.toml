@@ -6,4 +6,7 @@ requires-python = ">=3.13"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "z3-solver>=5.5.0.0",
+]
