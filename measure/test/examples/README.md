@@ -197,7 +197,7 @@ and is kept whichever way the scorer went. The scorer is at `e2392a2`.
 the checker's view costs nothing (a lambda at module level, a table of
 lambdas, a constant's name inlined, a string key, a name built at run time,
 an annotation dropped, a choice made by arithmetic); names are never
-spelled; a fold of what shares nothing is free by MERGE_KEEPS; and a lookup
+spelled; a fold of what shares nothing costs nothing, which MERGE_NEVER_LOWERS allows and REMOVABLE does not (`../../simpler.md`); and a lookup
 or an annotation costs one spelling and not another (`str.format`,
 `rect: Rect`).
 
