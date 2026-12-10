@@ -41,6 +41,13 @@ session does not pay for it again.
   per project. The owner had the agent redo it as the template does:
   `pyright` the command, basedpyright beneath (`state.md`).
 
+- Three things the judged pairs "forced" by the first structure count: a
+  price on a choice, a case costing at least an agreement, and a fact traced
+  costing at least an agreement. They were reported to the owner, and a
+  second blind counter took them back within the hour. A result resting on
+  one counter is reported as a candidate, and the second count is launched
+  with the first.
+
 ## Errors this role repeats
 
 - Fitting the last thing the owner said. Of "This is your diagram, made

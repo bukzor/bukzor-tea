@@ -4,9 +4,9 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: the
-  judged pairs in the foundation's terms": 45 of 79 claims certified.
-  `main` is pushed.
+- `recertify measure/formalization.md` passes at "formalization: the cone
+  by two counters of each kind": 46 of 79 claims certified. `main` is
+  pushed.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
@@ -23,16 +23,10 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
-- The cone, in `../formalization.rebuild.md`'s order: put each bound
-  FOUNDATION derives to the query (JUDGE_FORCES); a second counter for
-  `structure.rule.md`; then build the pair to judge next, to test a part's
-  price or a bundle's, which no judged pair tests. Two rulings in
-  `charter.md` govern it: what is wanted is a theory, a few principles the
-  verdicts follow from, and no fit of weights; and a judged pair is not
-  fixed, so where a pair contradicts a well-derived principle, report the
-  pair for rejudging before doubting the principle. These answer to the owner's two questions of the cone, quoted
-  in `charter.md`; the session "Cone overview" set them against the plan in
-  `trash/cone-overview/brief-what-the-cone-is-for.md`.
+- The cone, in `../formalization.rebuild.md`'s order, and to its section
+  "What the cone is for": put each bound FOUNDATION derives to the query;
+  sharpen the rule for copies where the two counters part; then build the
+  pair to judge next, for a part's price or a bundle's.
 - Removal of what nothing needs. The ledger has grown from 49 claims to 73;
   the plan's measure of success says shorter.
 

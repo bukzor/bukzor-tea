@@ -212,18 +212,18 @@ what the scorer counts rank them as judged. Seven pairs none can
 
 Stated in the foundation's own prices, a pair is seven counts, three of them
 from a blind count of copies, jobs and choices, and the seven rank the same
-42 (SEVEN_ADMIT); four of them suffice (FOUR_SUFFICE). What the judged pairs
+pairs (SEVEN_ADMIT); four of them suffice (THREE_NEEDED). What the judged pairs
 then say of each principle (JUDGE_FORCES):
 
 - CASES: forced. A case costs.
-- SPREAD, of a rule: forced. An agreement costs, and no more than a case.
+- SPREAD, of a rule: forced. An agreement costs.
 - SPREAD, of concerns in a part: untested. One pair shows a bundle.
 - BREAK_EVEN: its saving is forced, a copy and its agreement. Its fixed
   price is untested, and so is its price per use: the one pair against it
   is judged equal and differs in two names written for a use both sides
   make.
-- SHOWN: a fact traced costs, and at least an agreement. Told against traced
-  is untested: no pair counts a fact told.
+- SHOWN: a fact traced costs. Told against traced is untested: no pair
+  counts a fact told.
 
 ## What this shows about the principles
 

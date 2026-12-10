@@ -57,6 +57,18 @@ Quoted from the owner's replies to this session's `/align` pass.
 > means" is decided): "I'm pretty sure it \"should be\" usable (as a basis)
 > for all of those, and will be."
 
+> [!@bukzor] of the cone, later the same day, as goals to be met
+> "eventually": "does it merely locate a region where we satisfice our
+> experientially-derived constraints, or does it help us discover a simpler
+> set of constraints that locate the same region?" And: "does this help us
+> figure out the deeper structure(s) policies that underly the ones we're
+> building?" Of "deeper", accepting the reading "a theory and not a fit":
+> "you have it already".
+
+> [!@bukzor] of whether a well-derived principle that contradicts a judged
+> pair may overturn the judgment: "Yes, correct. Especially since those
+> judgements were made quickly without a ton of thought or discussion."
+
 The owner's standing priorities, from earlier the same day: "minimality,
 correctness, intelligibility".
 
@@ -73,6 +85,29 @@ the formalization holds today, the properties of `simpler.md`, and the price
 model of the blind pass each follow or attach as a named extension; exact
 enough for a formal system, and with nothing in it that the rest does not
 need.
+
+## What the cone is for
+
+[!DRAFT] The owner's goal as the session "Cone overview" put it to them and
+they accepted it, with what follows from it for this plan.
+
+- A theory and not a fit. A fit is prices that reproduce the verdicts on the
+  judged pairs. A theory is a few principles from which the verdicts follow,
+  and which commit to an answer on a design nobody has judged.
+- The loop runs both ways. The moves derived from the principles is one
+  direction (`formalization.moves-derived.md`); the principles recovered
+  from the judgments is the other (JUDGE_FORCES). Where the two meet, the
+  principle is to be trusted. Where they part, one is wrong, and either may
+  be: a pair that contradicts a well-derived principle goes back to a judge
+  before the principle is doubted.
+- So "42 of 43 admit prices" is no target. A pair the theory cannot rank is
+  a finding about the pair or about the theory, and which one is the
+  question.
+- Fewer things: fewer features and fewer pairs for the same region are the
+  plan's "shorter", said of the evidence.
+- Unruled, a reading of "Cone overview": the charter's order of audiences,
+  agents first, suggests the use, a "simpler" an agent can apply and defend
+  without the owner ruling on each case.
 
 ## Where it stands
 
@@ -233,31 +268,33 @@ Open within the thesis, in the order I would settle them:
       whether seven counts that each have a derivation rank what eleven
       columns and the untold count rank, 42 of 43; and which of the seven
       the pairs need
-    - found (SEVEN_ADMIT, FOUR_SUFFICE): the seven rank the same 42 of 43,
+    - found (SEVEN_ADMIT, THREE_NEEDED): the seven rank the same pairs,
       and four of them suffice: agreement, case, choice, traced
-    - the second blind count of the untold facts agrees on 33 pairs and on
-      the direction of 42 (UNTOLD_COUNTS); every result here holds by both
+    - a second blind count of each kind, the untold facts (UNTOLD_COUNTS)
+      and the structure (STRUCTURE_COUNTS): every check runs over the four
+      pairings. The second structure count took back three things the first
+      forced: a price on a choice, and two orders between prices
     - six mutations of the cone's model each fail a check
   - [~] for a claim about prices, a proposed pair among them: forced,
-    permitted or contradicted (JUDGE_FORCES), after the brief
-    `trash/cone-overview/brief-what-the-cone-is-for.md` of the session
-    "Cone overview", written at the owner's word
-    - [x] the query, and each price's standing: four forced above 0; a use
-      contradicted, by one tie and one miscount; a part and a bundle
-      untested
-    - [x] the fewest pairs: seven locate the region (SEVEN_PAIRS_BOUND)
-    - [ ] each bound FOUNDATION derives, as a claim put to the query: so far
-      only MERGE_BOUND's (permitted). SHOWN needs a count of facts told,
-      which no pair has
+    permitted or contradicted (JUDGE_FORCES)
+    - [x] the query, and each price's standing by every count: a case, an
+      agreement and a fact traced forced above 0; a use contradicted, by one
+      tie and one miscount; a part and a bundle untested
+    - [x] the fewest pairs: seven or nine locate the region, five of them by
+      every count (FEW_PAIRS_BOUND)
     - [x] the tie that zeroes a use, read: both sides use the class alike,
       a method through `self` and a function by an annotation, and the
       scorer counts the name written. The count is what the judge
       contradicts; `design-scorer` has a pointer
-    - [ ] a second structure count (STRUCTURE_COUNTS). Its jobs are right by
-      SHARING_IS_DATA and differ on one pair, so a bundle's price wants
-      pairs built for it
+    - [ ] each bound FOUNDATION derives, as a claim put to the query: so far
+      only MERGE_BOUND's (permitted). SHOWN needs a count of facts told,
+      which no pair has
+    - [ ] the rule for copies: both counters found no line between a
+      constant copied and a name used, and the four pairs they count
+      opposite ways are there
     - [ ] the pair to judge next: one on which two prices of the cone
-      disagree, built to test a part's price or a bundle's
+      disagree, built to test a part's price or a bundle's, which no judged
+      pair tests
 - [ ] what remains that nothing needs, removed
 
 `measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.
@@ -276,4 +313,6 @@ test, and set against `README.md`'s table and the judged pairs:
 rebuild succeeds when the model reproduces or corrects each line of it. And:
 the foundation fits a page; every surviving claim names what in the
 foundation it rests on; `recertify` passes; and the ledger is shorter than
-it was.
+it was. And of the cone: for each principle one can read whether the judge
+forces it, permits it or contradicts it, and the fewest features and the
+fewest pairs that locate the region are named.
