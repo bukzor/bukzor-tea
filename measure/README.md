@@ -132,23 +132,23 @@ types, laws or tests, the model sees the move's costs and none of its gain.
 
 Scored on the theory's own examples (`compare`, total, the scorer at `c3f854b`):
 
-| move         | example                                                 | total          | what the model saw                                                                                                 |
-| ------------ | ------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| cut          | 043, the pump cut along purity (`82c2b79~1`..`2753cec`) | 282 → 286      | the new parts and seam; the heaviest part fell, 35 → 25                                                            |
-| re-represent | 066, places as indexes (`8532f9b`..`30b92c6`)           | 408 → 433      | the asserts and the row of N; not `First`, `Second`, `Anywhere` or eight type parameters gone, which live in types |
-| generalize   | 022, Each and Sampled one kind (`pairs.tsv`)            | ranked wrongly | `reference.py` added; the kinds folded unseen                                                                      |
+| move | example | total | what the model saw |
+| --- | --- | --- | --- |
+| cut | 043, the pump cut along purity (`82c2b79~1`..`2753cec`) | 282 → 286 | the new parts and seam; the heaviest part fell, 35 → 25 |
+| re-represent | 066, places as indexes (`8532f9b`..`30b92c6`) | 408 → 433 | the asserts and the row of N; not `First`, `Second`, `Anywhere` or eight type parameters gone, which live in types |
+| generalize | 022, Each and Sampled one kind (`pairs.tsv`) | ranked wrongly | `reference.py` added; the kinds folded unseen |
 
 Each move, and what the model would need to weigh it:
 
-| move         | its gain                            | its cost                                | the model today                                              | needs                                                               |
-| ------------ | ----------------------------------- | --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| fold         | the rules telling two kinds apart   | a kind doing two jobs                   | the branches that went, if code; not the kind                | kinds as parts                                                      |
-| cut          | the rules saying which job is meant | the seam, more parts                    | the seam always; the gain if it was branches                 | kinds as parts; the split threshold                                 |
-| lift, lower  | the rule gone above the layer       | the equivalence, proved or tested       | zero for a whole move, by the third property; tests unscored | a reader per layer: one layer's parts and the interfaces it imports |
-| generalize   | the special case's rules            | the rule for instances nobody asked for | the cost                                                     | kinds as parts; a type parameter free (rung 2)                      |
-| restrict     | the narrowed-away cases             | what they served                        | the branches that went, if code                              | widths (rung 2)                                                     |
-| re-represent | the rule true by construction       | what must now be asserted               | the asserts only                                             | kinds as parts; widths                                              |
-| drop, defer  | the rule, with its capability       | the capability                          | the gain, as any deletion                                    | nothing; but see below                                              |
+| move | its gain | its cost | the model today | needs |
+| --- | --- | --- | --- | --- |
+| fold | the rules telling two kinds apart | a kind doing two jobs | the branches that went, if code; not the kind | kinds as parts |
+| cut | the rules saying which job is meant | the seam, more parts | the seam always; the gain if it was branches | kinds as parts; the split threshold |
+| lift, lower | the rule gone above the layer | the equivalence, proved or tested | zero for a whole move, by the third property; tests unscored | a reader per layer: one layer's parts and the interfaces it imports |
+| generalize | the special case's rules | the rule for instances nobody asked for | the cost | kinds as parts; a type parameter free (rung 2) |
+| restrict | the narrowed-away cases | what they served | the branches that went, if code | widths (rung 2) |
+| re-represent | the rule true by construction | what must now be asserted | the asserts only | kinds as parts; widths |
+| drop, defer | the rule, with its capability | the capability | the gain, as any deletion | nothing; but see below |
 
 So the measure is helpful for a move only where the rules it removes were
 written as branches. In this repository most are written as types and laws.
@@ -178,16 +178,16 @@ A name costs the entropy, in bits, of the interface it names, in place of 1.
 A type's entropy is that of the maximum-entropy distribution over its
 values, given what the type says:
 
-| type                                                 | bits                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| a type parameter                                     | 0: it cannot be inspected                                            |
-| `None`                                               | 0                                                                    |
-| `bool`; `Literal` or enum of k                       | 1; log₂ k                                                            |
-| `float`                                              | 64 (Python's is a double)                                            |
-| a product (fields, tuple, parameters)                | the sum                                                              |
-| a union                                              | log₂ Σ 2^Hᵢ (`bool \| None` is log₂ 3)                               |
+| type | bits |
+| --- | --- |
+| a type parameter | 0: it cannot be inspected |
+| `None` | 0 |
+| `bool`; `Literal` or enum of k | 1; log₂ k |
+| `float` | 64 (Python's is a double) |
+| a product (fields, tuple, parameters) | the sum |
+| a union | log₂ Σ 2^Hᵢ (`bool \| None` is log₂ 3) |
 | an unbounded type (`str`, `int`, `bytes`, `list[T]`) | its unit times each element's width: `str` ≈ 7 `len(str)`; see below |
-| `object`                                             | the largest of the table, a cap                                      |
+| `object` | the largest of the table, a cap |
 
 The renormalization is the mean size. Given only a mean length L, the
 maximum-entropy distribution of lengths is geometric: long strings
