@@ -219,8 +219,9 @@ then say of each principle (JUDGE_FORCES):
 - SPREAD, of a rule: forced. An agreement costs, and no more than a case.
 - SPREAD, of concerns in a part: untested. One pair shows a bundle.
 - BREAK_EVEN: its saving is forced, a copy and its agreement. Its fixed
-  price is untested, and its price per use is contradicted, by one pair
-  judged equal whose sides differ in two names.
+  price is untested, and so is its price per use: the one pair against it
+  is judged equal and differs in two names written for a use both sides
+  make.
 - SHOWN: a fact traced costs, and at least an agreement. Told against traced
   is untested: no pair counts a fact told.
 

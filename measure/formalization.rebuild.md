@@ -243,15 +243,19 @@ Open within the thesis, in the order I would settle them:
     `trash/cone-overview/brief-what-the-cone-is-for.md` of the session
     "Cone overview", written at the owner's word
     - [x] the query, and each price's standing: four forced above 0; a use
-      contradicted, by one tie; a part and a bundle untested
+      contradicted, by one tie and one miscount; a part and a bundle
+      untested
     - [x] the fewest pairs: seven locate the region (SEVEN_PAIRS_BOUND)
     - [ ] each bound FOUNDATION derives, as a claim put to the query: so far
       only MERGE_BOUND's (permitted). SHOWN needs a count of facts told,
       which no pair has
-    - [ ] the tie that zeroes a use: read `equal/method-or-function`, and
-      say whether its two names are uses
-    - [ ] a test for a job that fires, and a second structure count
-      (STRUCTURE_COUNTS)
+    - [x] the tie that zeroes a use, read: both sides use the class alike,
+      a method through `self` and a function by an annotation, and the
+      scorer counts the name written. The count is what the judge
+      contradicts; `design-scorer` has a pointer
+    - [ ] a second structure count (STRUCTURE_COUNTS). Its jobs are right by
+      SHARING_IS_DATA and differ on one pair, so a bundle's price wants
+      pairs built for it
     - [ ] the pair to judge next: one on which two prices of the cone
       disagree, built to test a part's price or a bundle's
 - [ ] what remains that nothing needs, removed

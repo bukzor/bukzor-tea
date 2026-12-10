@@ -24,11 +24,9 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
 - The cone, in `../formalization.rebuild.md`'s order: put each bound
-  FOUNDATION derives to the query (JUDGE_FORCES); read
-  `equal/method-or-function`, the one tie that zeroes the price of a use;
-  give `structure.rule.md` a test for a job that fires, and a second
-  counter; then build the pair to judge next, to test a part's price or a
-  bundle's. These answer to the owner's two questions of the cone, quoted
+  FOUNDATION derives to the query (JUDGE_FORCES); a second counter for
+  `structure.rule.md`; then build the pair to judge next, to test a part's
+  price or a bundle's, which no judged pair tests. These answer to the owner's two questions of the cone, quoted
   in `charter.md`; the session "Cone overview" set them against the plan in
   `trash/cone-overview/brief-what-the-cone-is-for.md`.
 - Removal of what nothing needs. The ledger has grown from 49 claims to 73;
