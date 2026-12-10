@@ -1,5 +1,6 @@
 """PROPERTY_CHECKS: MERGE_KEEPS, MOVE_KEEPS and SPLIT_WITHIN over the ways of
-counting names, at `simpler.md`'s premises (SHARE_NOTHING, CONCERN_WHOLE).
+counting names, at `simpler.md`'s premises (SHARE_NOTHING, MOVE_WHOLE,
+CONCERN_WHOLE).
 
 Merging, moving a component whole and splitting across a cut keep every
 component whole, so its paths are unchanged and cancel: only names are scored
@@ -101,15 +102,27 @@ def merge_lowers(counting: Counting, names_shared: bool = False) -> bool:
     )
 
 
+def moves(sources: int) -> Iterator[tuple[list[Part], list[Part]]]:
+    """(before, after): a component moved whole from a part of up to
+    `sources` components into a part of up to one."""
+    for a, b in product(list(parts(sources)), list(parts(1))):
+        for moved in a.components:
+            left = tuple(c for c in a.components if c != moved)
+            yield [a, b], [Part(left, a.rest), merge(Part((moved,)), b)]
+
+
+def move_whole(before: list[Part]) -> bool:
+    """MOVE_WHOLE: from a part keeping another concern into one holding one."""
+    return len(before[0].components) >= 2 and len(before[1].components) >= 1
+
+
 def move_changes(counting: Counting) -> bool:
-    """A component moved whole from one part to another, as its own component
-    (CONCERN_WHOLE), its parameters with it."""
-    small = list(parts(1))
+    """A component moved whole (MOVE_WHOLE), landing as a component of its
+    own (CONCERN_WHOLE), its parameters with it."""
     return any(
-        score(counting, [Part((), a.rest), merge(Part((moved,)), b)])
-        != score(counting, [a, b])
-        for a, b in product(small, repeat=2)
-        for moved in a.components
+        score(counting, after) != score(counting, before)
+        for before, after in moves(2)
+        if move_whole(before)
     )
 
 
@@ -341,13 +354,13 @@ def test_shared_counts__restated():
         assert score(Counting.BY_USE_REST_EACH, readers) == r
 
 
-# BUNDLE_PRICE, for BUNDLE_MOVE: a price per part by how many concerns
+# BUNDLE_PRICE, for BUNDLE_OR_MOVE: a price per part by how many concerns
 # (components) it bundles, added to a counting that keeps the properties.
 type Price = Callable[[int], int]
 
 
 def per_extra(concerns: int) -> int:
-    """BUNDLE_MOVE's charge: a fixed price for each concern beyond the first."""
+    """BUNDLE_OR_MOVE's charge: a fixed price for each concern beyond the first."""
     return max(concerns - 1, 0)
 
 
@@ -360,15 +373,6 @@ def bundled(price: Price, parts: list[Part]) -> int:
     return score(Counting.BY_USE_REST_EACH, parts) + sum(
         price(len(p.components)) for p in parts
     )
-
-
-def moves(sources: int) -> Iterator[tuple[list[Part], list[Part]]]:
-    """(before, after): a component moved whole from a part of up to
-    `sources` components into a part of up to one."""
-    for a, b in product(list(parts(sources)), list(parts(1))):
-        for moved in a.components:
-            left = tuple(c for c in a.components if c != moved)
-            yield [a, b], [Part(left, a.rest), merge(Part((moved,)), b)]
 
 
 def move_delta(price: Price, c_from: int, c_to: int) -> int:
@@ -387,8 +391,7 @@ def test_bundle_price():
         expected = (c_to >= 1) - (c_from >= 2)
         assert move_delta(per_extra, c_from, c_to) == expected, (c_from, c_to)
     for before, after in moves(2):
-        bundles = len(before[0].components) >= 2 and len(before[1].components) >= 1
-        if bundles:
+        if move_whole(before):
             assert bundled(per_extra, after) == bundled(per_extra, before)
 
 
