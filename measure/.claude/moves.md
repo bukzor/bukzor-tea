@@ -77,8 +77,11 @@ Where the model stands now, and what each move would need: `../README.md`,
         `../claims.md`). Done 2026-12-10 (4a107e9, accepted: coordinator):
         `generalize/bad-rule-table` fixed, the `put` and closure defects
         closed; `bad-functions-as-lambdas` still ties.
-- [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
-      lands.
+- [ ] **Widths**, the design ledger's WIDTHS theory:
+  - [ ] [012](moves.kb/2026-12-10-012-contracts.md): CONTRACT, a
+        parameter paying what its type fails to tell; widths as polynomials
+        in the units.
+  - [ ] CHOICE, per-call bits; briefed once 012 lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
 - [ ] **M3**, folded into "Widths" above: a type parameter free, a `Literal` its cases,
