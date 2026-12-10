@@ -102,16 +102,29 @@ they part.
     that hides (an enum as ints, a record as a dict) costs at each use, not
     only in the asserts it forces: `bad-enum-as-ints` has both.
 - drop and defer
-  - derived: nothing. A drop changes what the design does, and STATE
-    compares designs that do the same thing. Any deletion lowers the score;
-    what was lost is not a quantity the score has. The principles can say
-    only that a drop of something told, with the fact still true, is a move
-    toward hidden (`drop-bad-annotations`).
+  - derived: a design that does less scores lower, all else equal, since
+    every term of the score counts something present. So a drop of what
+    nothing uses is a gain and nothing else. The sign turns on whether the
+    thing was needed. Where it was, the need stays and the drop only moves
+    it: to each of the k users, who now restate it (SPREAD, k - 1 copies),
+    or out of the code's telling, into what a reader must trace (SHOWN). A
+    drop is a restriction carried to nothing, and has restrict's account.
+  - an earlier wording here said the principles are silent, because STATE
+    "compares designs that do the same thing". STATE says no such thing: it
+    was the presentation theory's "keeps what the design means", carried in
+    unexamined. The owner: "a common simplification is to have a system stop
+    doing needless actions. More, i'd think (all else equal) a system that
+    does less to rank simpler than one that does more." (2026-12-10)
   - experience: gains "the rule, with its capability", costs "the
     capability"; the model "needs nothing"
-  - verdict: disagree with "needs nothing". The cost column names a thing
-    outside the measure. Either a drop is compared only at equal capability,
-    or capability is a second axis beside the score.
+  - verdict: agree on the gain, and with "needs nothing", on one condition
+    the table leaves unsaid: the users of what is dropped must be inside
+    what is scored. Then "the capability" is no separate quantity: a needed
+    one reappears as copies or as something untold, and a needless one costs
+    nothing. All five pairs read this way by their labels: the cache option
+    "no caller asks for" and the flags that "wait until wanted" are gains;
+    the check each caller now makes itself and the quoting each row now does
+    are copies; the dropped annotations are the same facts, untold.
 
 ## The order of the four degrees
 
@@ -137,13 +150,15 @@ held: eliminated, below localized, below checked, below restated.
 
 ## What this shows about the principles
 
-- five of the seven moves are derived (fold, cut, generalize, restrict,
-  re-represent), and each derivation agrees with experience while adding
-  the condition under which the move pays
+- six of the seven moves are derived in agreement with experience (fold,
+  cut, generalize, restrict, re-represent, drop or defer), each derivation
+  adding the condition under which the move pays
 - lift and lower is the one place the principles contradict what the scorer
   does today
-- drop and defer mark the edge of the measure: the principles are silent
-  there, and say why
+- one condition recurs under three names: whether anything needs it.
+  Generalize's "instances nobody asked for", restrict's "what they served"
+  and drop's "the capability" are the same test, and it can be made only
+  where a thing's users are part of what is scored
 - nothing above used the owner's picture of clusters and waists. Fold, cut,
   lift and lower redraw the grouping of a fixed design, and the picture
   covers them; generalize, restrict and re-represent change the design
