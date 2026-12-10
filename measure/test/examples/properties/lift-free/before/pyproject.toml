@@ -1,0 +1,3 @@
+# lift, "moving a nested function that captures nothing to module level keeps the score" (LIFT_FREE): before, `plural` nested in m.report, which calls it from two components; predicts the total of ../after.
+[tool.pyright]
+pythonVersion = "3.14"

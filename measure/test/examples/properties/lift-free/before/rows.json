@@ -1,0 +1,4 @@
+[
+{"qualname": "m.report", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 3}, "names": ["m.report.<locals>.plural"]},
+{"qualname": "m.report.<locals>.plural", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []}
+]

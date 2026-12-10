@@ -67,6 +67,23 @@ describe('components', () => {
             assert.equal(componentsOf('def f(a):\n def k():\n  return a\n g(a)').length, 1);
         });
 
+        it('joins a nested function that captures to a later use of its name', () => {
+            assert.deepEqual(componentsOf('def f(a):\n def k():\n  return a\n return k'), [
+                ['def k():\n  return a', 'return k'],
+            ]);
+        });
+
+        it('has none for a nested function that captures nothing, and joins nothing through its name', () => {
+            assert.deepEqual(componentsOf('def f(a, b):\n def k():\n  return 1\n g(a, k)\n h(b, k)'), [
+                ['g(a, k)'],
+                ['h(b, k)'],
+            ]);
+        });
+
+        it("does not join through a nested function's own parameter named like a local", () => {
+            assert.deepEqual(componentsOf('def f(a):\n def k(a):\n  return a\n g(a)'), [['g(a)']]);
+        });
+
         it('does not join through an attribute named like a local', () => {
             assert.equal(componentsOf('def f(a):\n g(a)\n h(o.a)').length, 2);
         });
@@ -102,7 +119,7 @@ describe('components', () => {
         });
 
         it('does not count a return in a nested function as an exit', () => {
-            assert.equal(componentsOf("def f():\n def k():\n  return 1\n print('x')").length, 2);
+            assert.equal(componentsOf("def f(a):\n def k():\n  return a\n print('x')").length, 2);
         });
 
         it('does not join what follows a branch without exit', () => {

@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/.claude/moves.md
@@ -52,8 +52,61 @@ plan: report what they should say.
 
 ## Steps
 
-- [ ] Read PART, COMPONENT, SIGNATURE_BY_USE and the part-finding code
-- [ ] Nested definitions bind and capture; the `put` defect closed
-- [ ] Every function or lambda a part; LIFT_FREE's property test
-- [ ] Re-record, `pnpm run check`, the gate; `calibrate` reported
-- [ ] Final report; commit
+- [x] Read PART, COMPONENT, SIGNATURE_BY_USE and the part-finding code
+- [x] Nested definitions bind and capture; the `put` defect closed
+- [x] Every function or lambda a part; LIFT_FREE's property test (red at
+      5 against 10 before the change)
+- [x] Re-record, `pnpm run check`, the gate; `calibrate` reported
+- [x] Final report; commit
+
+## Decisions
+
+- **A nested `def` that captures nothing binds no local and says nothing**
+  in the part around it; a reference to it names it. Forced by LIFT_FREE:
+  were its name a local, two components calling it would join, and part
+  once it is lifted. One that captures (`put`, `name`) binds its name, so
+  `def put` joins `return put`.
+- **A captured local costs nothing beyond the join** (not forced; simplest,
+  and what an unannotated parameter in its place would cost).
+- **A lambda's parameters take nothing from its binding's `Callable`** (not
+  forced; simplest): the annotation is the binding statement's.
+- **Qualnames are Python's `__qualname__`** (`m.f.<locals>.g`,
+  `m.<lambda>`); a local class's methods are parts by it. A nested part's
+  code, its decorators and defaults included, is none of the enclosing
+  part's (`ownNodes`, `OwnWalker`).
+
+## Final report
+
+The gate holds: `pnpm run check` 552 pass, 0 fail, 13 todos (12 moves and
+`checker/excluded-file`; 14 before); the property tests hold, LIFT_FREE's
+included (`src/properties.test.ts`, case `properties/lift-free`, 10 = 10).
+Agreement rose, 27 to 28 of 40 pairs; none fell. `calibrate`: 4 of 5,
+unchanged, 022 still 349 → 362.
+
+- `generalize/bad-rule-table`: 5 → 9, fixed (each lambda a path); off
+  `DISAGREE`.
+- `re-represent/bad-functions-as-lambdas`: 10 = 10, still a todo: each
+  lambda counts the cases its function did. Respelled on one line, it is
+  RESPELL_OR_REPRESENT's question (`../../simpler.md`).
+- `bad-registry-of-one`: 14 → 24 (was 22): `put` now joins `return put`,
+  so `register` pays `Operation` once; `put` and `total`'s lambda are
+  parts. `regression/nested-function-cases`: `outer` 2, `inner` 3.
+- Recorded rows changed beside them: `cut/bad-point-in-x-and-y` (+1 each
+  side, the `key=` lambdas), `parts/odd-definitions`,
+  `paths/degenerate-bodies`, `regression/parameter-named-like-definition`.
+
+Code: `src/components.ts` (`locals`, `free`, `captured`, `mentioned`,
+`ownNodes`), `src/parts.ts` (`scopes`, `OwnWalker`, `path`), `src/part.ts`,
+`src/columns.ts`; tests in `src/components.test.ts`, `src/parts.test.ts`,
+each new assertion seen red against the old scorer.
+
+What others should say (outside this file list): PART and LIFT_FREE in
+`../../claims.md` built, PART's "binds its name" limited to a `def` that
+captures something, and SIGNATURE_BY_USE's `put` todo closed; the todo
+entry's two defects (`put`, a closure's cases) closed;
+`regression/nested-function-cases`' first line and `test/examples/README.md`
+(the "Parts" paragraph, the prior-weaknesses row, the adversarial table's
+two rows) updated; `../../README.md`'s "A part is a function or method".
+Left open: a lambda bound to a local of a function names nothing where a
+nested `def` would name one; shadowing through comprehension and class
+scopes is still matched by spelling.

@@ -20,10 +20,11 @@ import {
     isName,
     isTarget,
     isOfSelf,
+    mentions,
+    ownNodes,
     roots,
     scopeNodes,
     statements,
-    walk,
 } from './components';
 import type { Part } from './part';
 
@@ -138,7 +139,7 @@ function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<stri
         const using = each.filter((i) => mentions(all[i]!, name));
         home.set(param, using.length ? using : own());
     }
-    const { returnAnnotation } = part.node.d;
+    const returnAnnotation = part.node.nodeType === ParseNodeType.Function ? part.node.d.returnAnnotation : undefined;
     if (returnAnnotation) {
         const homes = returnHomes(returnAnnotation, all);
         for (const [node, at] of homes) home.set(node, at);
@@ -220,14 +221,6 @@ function isTupleName(expr: ExpressionNode): boolean {
     return name === 'tuple' || name === 'Tuple';
 }
 
-/** Whether the component mentions the local `name`, nested scopes included. */
-function mentions(component: Component, name: string): boolean {
-    for (const node of nodesOf(component)) {
-        if (node.nodeType === ParseNodeType.Name && isName(node) && node.d.value === name) return true;
-    }
-    return false;
-}
-
 /** The columns per component, by name. */
 export const PER_COMPONENT: Readonly<Record<string, (component: Component, reach: Reach) => number>> = {
     paths,
@@ -260,8 +253,9 @@ export function row(part: Part): Row {
     return { qualname: part.qualname, columns, score };
 }
 
+/** The component's own code: not the inside of a nested function or lambda, a part of its own. */
 function nodesOf(component: Component): Iterable<ParseNode> {
-    return walk(component.flatMap(roots));
+    return ownNodes(component.flatMap(roots));
 }
 
 /** The attributes of `self` these nodes read, or those they assign (or delete). */

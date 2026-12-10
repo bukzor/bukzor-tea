@@ -38,12 +38,12 @@ const DISAGREE: Readonly<Record<string, string>> = {
         '10 → 12: a function names the class of its parameter, and the `self` of a method names none',
     'fold/bad-unrelated-into-one':
         '8 = 8: a fold of what shares nothing keeps its components, and the callers name one function, not two',
-    'generalize/bad-rule-table': '5 → 4: the cases live in a table of lambdas, and the search through it is one filter',
     're-represent/bad-branches-as-arithmetic': '6 → 2: a choice made by arithmetic on booleans tells nothing apart',
     're-represent/bad-dispatch-by-name':
         '15 → 13: an exporter looked up by a built string in `globals()` names nothing, a branch gone',
     're-represent/bad-enum-as-ints': '11 → 6: each enum member is a name, and each magic int none',
-    're-represent/bad-functions-as-lambdas': '10 → 0: a lambda at module level is no part, so its cases cost nothing',
+    're-represent/bad-functions-as-lambdas':
+        '10 = 10: each lambda tells apart the cases its function did, a conditional expression counting as its `if`',
     're-represent/bad-names-as-letters': '27 = 27: names are counted, never spelled',
     're-represent/bad-record-as-dict': '14 → 6: a field read is a name, and a string key into a dict of `Any` none',
 };

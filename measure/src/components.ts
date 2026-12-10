@@ -1,16 +1,19 @@
 /**
- * A function's components: the pieces of its body that share no data.
+ * A function's or lambda's components: the pieces of its body that share no data.
  *
- * The body's units are its statements at the top level, save those that say nothing (a docstring, `pass`, `...`).
- * A compound statement is one unit: its header governs all it nests. A returned tuple display at the top level is
- * split, each element a unit standing as a `return` of that element alone; so is a yielded one, when every yield is
- * a tuple display (else a yield is one output).
+ * The body's units are its statements at the top level, save those that say nothing (a docstring, `pass`, `...`, a
+ * nested `def` binding no local). A compound statement is one unit: its header governs all it nests. A returned tuple
+ * display at the top level is split, each element a unit standing as a `return` of that element alone; so is a
+ * yielded one, when every yield is a tuple display (else a yield is one output). A lambda's body is one unit, a
+ * `return` of its expression.
  *
  * Two units are in one component when a chain of these joins them:
  *
- * - Data: they mention the same local, read or written. A local is a parameter or a name bound in the function's own
- *   scope, not in a comprehension's or a nested function's. A nested function or lambda that reads a local mentions
- *   it.
+ * - Data: they mention the same local, read or written. A local is a parameter, a name bound in the function's own
+ *   scope (not in a comprehension's or a nested function's), or a local of the code around it that it captures. A
+ *   nested function or lambda is a part of its own (`Part`): to the code around it, it mentions what it captures
+ *   (`captured`), and a `def` binds its name as a local only where it captures something. One that captures nothing
+ *   binds a constant, which joins nothing, as a global joins nothing, so it moves to module level unchanged.
  * - `self`: they mention the same attribute of `self`, read or written. `self.a` and `self.b` share nothing; a bare
  *   `self` is a local like any other.
  * - Governance: an earlier statement may leave the function (a `return`, `assert` or uncaught `raise` outside a
@@ -32,6 +35,7 @@ import * as AnalyzerNodeInfo from '#pyright/analyzer/analyzerNodeInfo';
 import {
     type ExpressionNode,
     type FunctionNode,
+    type LambdaNode,
     type MemberAccessNode,
     type NameNode,
     type ParseNode,
@@ -53,6 +57,9 @@ export interface Unit {
 
 /** A component's units in source order. */
 export type Component = readonly Unit[];
+
+/** What a part is: a function, method or lambda. */
+export type Scope = FunctionNode | LambdaNode;
 
 /** No identifier: a key no local can collide with. */
 const GOVERNED = '<governed>';
@@ -160,11 +167,11 @@ function successor(stmt: ParseNode): ParseNode | undefined {
     }
 }
 
-/** The components of `function`'s body, ordered by their first unit, the checker's `reach` judging which statements
+/** The components of `scope`'s body, ordered by their first unit, the checker's `reach` judging which statements
  * may leave it. */
-export function components(function_: FunctionNode, reach: Reach = SYNTAX): Component[] {
-    const local = locals(function_);
-    const body = statements(function_.d.suite);
+export function components(scope: Scope, reach: Reach = SYNTAX): Component[] {
+    const local = locals(scope);
+    const body = bodyOf(scope);
     const split = yieldsSplit(body);
     const root: number[] = [];
     const owner = new Map<string, number>();
@@ -175,7 +182,7 @@ export function components(function_: FunctionNode, reach: Reach = SYNTAX): Comp
     };
     let governed = false;
     for (const stmt of body) {
-        for (const unit of unitsOf(stmt, split)) {
+        for (const unit of unitsOf(stmt, split, local)) {
             const i = units.push(unit) - 1;
             root[i] = i;
             const unitKeys = keys(unit, local, split);
@@ -197,6 +204,11 @@ export function components(function_: FunctionNode, reach: Reach = SYNTAX): Comp
     return [...grouped.values()];
 }
 
+/** A function's statements, or a lambda's expression. */
+function bodyOf(scope: Scope): ParseNode[] {
+    return scope.nodeType === ParseNodeType.Lambda ? [scope.d.expr] : statements(scope.d.suite);
+}
+
 /** A suite's statements, those sharing a line (`a; b`) apart, as `ast` has them. */
 export function statements(suite: SuiteNode): ParseNode[] {
     return suite.d.statements.flatMap((s) => (s.nodeType === ParseNodeType.StatementList ? s.d.statements : [s]));
@@ -211,12 +223,14 @@ export function children(node: ParseNode): ParseNode[] {
     return getChildNodes(node, () => undefined).filter((c): c is ParseNode => !!c && !skipped.includes(c));
 }
 
-/** `nodes` and all their descendants, as `ast.walk`. */
-export function* walk(nodes: Iterable<ParseNode>): Generator<ParseNode> {
+/** `nodes` and their descendants, as `ast.walk`, save the inside of a nested function or lambda: a part's own code. */
+export function* ownNodes(nodes: Iterable<ParseNode>): Generator<ParseNode> {
     const todo = [...nodes];
     for (let node = todo.pop(); node; node = todo.pop()) {
         yield node;
-        todo.push(...children(node));
+        if (node.nodeType !== ParseNodeType.Function && node.nodeType !== ParseNodeType.Lambda) {
+            todo.push(...children(node));
+        }
     }
 }
 
@@ -314,16 +328,21 @@ export function isOfSelf(node: ParseNode): node is MemberAccessNode {
     );
 }
 
-function locals(function_: FunctionNode): ReadonlySet<string> {
+/** What `scope` binds in its own scope: its parameters and what its statements bind, a name declared `global` or
+ * `nonlocal` aside; `defs` are its nested functions, whose names it binds too. */
+function bindings(scope: Scope): { readonly names: ReadonlySet<string>; readonly defs: readonly FunctionNode[] } {
     const names = new Set<string>();
     const declared = new Set<string>();
-    for (const param of function_.d.params) if (param.d.name) names.add(param.d.name.d.value);
-    for (const node of scopeNodes(statements(function_.d.suite))) {
+    const defs: FunctionNode[] = [];
+    for (const param of scope.d.params) if (param.d.name) names.add(param.d.name.d.value);
+    for (const node of scopeNodes(bodyOf(scope))) {
         switch (node.nodeType) {
             case ParseNodeType.Name:
                 if (isName(node) && isTarget(node)) names.add(node.d.value);
                 break;
             case ParseNodeType.Function:
+                defs.push(node);
+                break;
             case ParseNodeType.Class:
                 names.add(node.d.name.d.value);
                 break;
@@ -349,7 +368,93 @@ function locals(function_: FunctionNode): ReadonlySet<string> {
                 break;
         }
     }
-    return new Set([...names].filter((name) => !declared.has(name)));
+    return {
+        names: new Set([...names].filter((name) => !declared.has(name))),
+        defs: defs.filter((def) => !declared.has(def.d.name.d.value)),
+    };
+}
+
+const LOCALS = new WeakMap<Scope, ReadonlySet<string>>();
+
+/** `scope`'s locals: what it binds, save the name of a nested function that captures nothing, which binds a constant;
+ * and what it captures of the locals of the function or lambda around it. */
+function locals(scope: Scope): ReadonlySet<string> {
+    const known = LOCALS.get(scope);
+    if (known) return known;
+    const { names, defs } = bindings(scope);
+    const local = new Set(names);
+    for (let around = scope.parent; around; around = around.parent) {
+        if (around.nodeType === ParseNodeType.Function || around.nodeType === ParseNodeType.Lambda) {
+            for (const key of captured(scope, locals(around))) local.add(baseOf(key));
+            break;
+        }
+    }
+    for (let more = true; more;) {
+        more = false;
+        for (const def of defs) {
+            if (local.has(def.d.name.d.value) || !captured(def, local).size) continue;
+            local.add(def.d.name.d.value);
+            more = true;
+        }
+    }
+    LOCALS.set(scope, local);
+    return local;
+}
+
+/** The local a key of `mentioned` reads: `self` for `self.<attribute>`. */
+function baseOf(key: string): string {
+    return key.startsWith('self.') ? 'self' : key;
+}
+
+/** What `nodes` mention, read or written, as a part's own code: `self.<attribute>` for each attribute of `self`, each
+ * other name by itself, and for a nested function or lambda what it mentions of the code around it (`free`). */
+function mentioned(nodes: Iterable<ParseNode>): Set<string> {
+    const found = new Set<string>();
+    const selves = new Set<ParseNode>();
+    const all = [...ownNodes(nodes)];
+    for (const node of all) {
+        if (isOfSelf(node)) {
+            found.add(`self.${node.d.member.d.value}`);
+            selves.add(node.d.leftExpr);
+        }
+    }
+    for (const node of all) {
+        if (node.nodeType === ParseNodeType.Name && isName(node) && !selves.has(node)) found.add(node.d.value);
+        if (node.nodeType === ParseNodeType.Function || node.nodeType === ParseNodeType.Lambda) {
+            for (const key of free(node)) found.add(key);
+        }
+    }
+    return found;
+}
+
+const FREE = new WeakMap<Scope, ReadonlySet<string>>();
+
+/** What `scope` mentions of the code around it: all its decorators, defaults and annotations mention, which run
+ * there, and what its body mentions but does not bind. */
+function free(scope: Scope): ReadonlySet<string> {
+    const known = FREE.get(scope);
+    if (known) return known;
+    const { names, defs } = bindings(scope);
+    const bound = new Set([...names, ...defs.map((def) => def.d.name.d.value)]);
+    const params = scope.d.params.flatMap((p) => [p.d.annotation, p.d.defaultValue]);
+    const around: (ParseNode | undefined)[] =
+        scope.nodeType === ParseNodeType.Lambda
+            ? params
+            : [...scope.d.decorators, scope.d.typeParams, ...params, scope.d.returnAnnotation];
+    const found = mentioned(around.filter((node): node is ParseNode => !!node));
+    for (const key of mentioned(bodyOf(scope))) if (!bound.has(baseOf(key))) found.add(key);
+    FREE.set(scope, found);
+    return found;
+}
+
+/** What a nested function or lambda captures of `local`, the locals of the code around it, as `mentioned` has it. */
+function captured(scope: Scope, local: ReadonlySet<string>): Set<string> {
+    return new Set([...free(scope)].filter((key) => local.has(baseOf(key))));
+}
+
+/** Whether the component mentions the local `name`, read or written, itself or by a nested function's capture. */
+export function mentions(component: Component, name: string): boolean {
+    return component.some((unit) => mentioned(roots(unit)).has(name));
 }
 
 /** The elements of a tuple display, or undefined if `node` is no display. */
@@ -383,32 +488,26 @@ function saysNothing(stmt: ParseNode): boolean {
     }
 }
 
-function unitsOf(stmt: ParseNode, split: boolean): Unit[] {
-    if (saysNothing(stmt)) return [];
-    const elements =
-        stmt.nodeType === ParseNodeType.Return || (split && stmt.nodeType === ParseNodeType.Yield)
-            ? display(stmt.d.expr)
-            : undefined;
+function unitsOf(stmt: ParseNode, split: boolean, local: ReadonlySet<string>): Unit[] {
+    const isLambdaBody = stmt.parent?.nodeType === ParseNodeType.Lambda;
+    if (!isLambdaBody && saysNothing(stmt)) return [];
+    if (stmt.nodeType === ParseNodeType.Function && !local.has(stmt.d.name.d.value)) return [];
+    const elements = isLambdaBody
+        ? display(stmt as ExpressionNode)
+        : stmt.nodeType === ParseNodeType.Return || (split && stmt.nodeType === ParseNodeType.Yield)
+          ? display(stmt.d.expr)
+          : undefined;
     return elements
         ? elements.map((expr, position) => ({ node: stmt, element: { position, expr } }))
         : [{ node: stmt }];
 }
 
-/** What `unit` shares with any other unit that has one of the same keys. */
+/** What `unit` shares with any other unit that has one of the same keys: what it mentions of `local` and of `self`,
+ * the names its nested functions bind among `local`, and its outputs. */
 function keys(unit: Unit, local: ReadonlySet<string>, split: boolean): Set<string> {
-    const found = new Set<string>();
-    const selves = new Set<ParseNode>();
-    const all = [...walk(roots(unit))];
-    for (const node of all) {
-        if (isOfSelf(node)) {
-            found.add(`self.${node.d.member.d.value}`);
-            selves.add(node.d.leftExpr);
-        }
-    }
-    for (const node of all) {
-        if (node.nodeType === ParseNodeType.Name && isName(node) && local.has(node.d.value) && !selves.has(node)) {
-            found.add(node.d.value);
-        }
+    const found = new Set([...mentioned(roots(unit))].filter((key) => key.startsWith('self.') || local.has(key)));
+    for (const node of scopeNodes(roots(unit))) {
+        if (node.nodeType === ParseNodeType.Function && local.has(node.d.name.d.value)) found.add(node.d.name.d.value);
     }
     const position = unit.element?.position;
     const yields = [...scopeNodes(roots(unit))];

@@ -39,11 +39,11 @@ describe('parts', () => {
         });
         assert.deepEqual(
             found.map((p) => p.qualname),
-            ['a.C.m', 'a.C.n', 'b.g', 'sub.c.f'],
+            ['a.C.m', 'a.C.n', 'b.g', 'sub.c.f', 'sub.c.f.<locals>.inner'],
         );
     });
 
-    it('finds a function under a statement, and a method of a nested class, but no function in a function', async () => {
+    it('finds every function, method and lambda, wherever it stands', async () => {
         const found = await partsOf({
             'm.py': `
                 if True:
@@ -53,12 +53,20 @@ describe('parts', () => {
                 class Outer:
                     class Inner:
                         def m(self): pass
-                    def n(self): pass
+                    def n(self): return lambda: 1
+                key = lambda x: x
                 `,
         });
         assert.deepEqual(
             found.map((p) => p.qualname),
-            ['m.f', 'm.Outer.Inner.m', 'm.Outer.n'],
+            [
+                'm.f',
+                'm.f.<locals>.Local.method',
+                'm.Outer.Inner.m',
+                'm.Outer.n',
+                'm.Outer.n.<locals>.<lambda>',
+                'm.<lambda>',
+            ],
         );
     });
 
@@ -181,7 +189,7 @@ describe('parts, shadowing', () => {
                             return y
                 `,
         });
-        assert.deepEqual(got['m.part'], ['m.y']);
+        assert.deepEqual(got['m.part.<locals>.Local.method'], ['m.y']);
     });
 
     it('shadows by a nested scope inside it only', async () => {
@@ -196,7 +204,8 @@ describe('parts, shadowing', () => {
                     return x, inner, lam
                 `,
         });
-        assert.deepEqual(got['m.part'], ['m.x', 'm.y']);
+        assert.deepEqual(got['m.part'], ['m.part.<locals>.inner', 'm.x']);
+        assert.deepEqual(got['m.part.<locals>.inner'], ['m.y']);
     });
 
     it('follows global to the module', async () => {
@@ -288,7 +297,8 @@ describe('parts, self', () => {
                         def inner(): return self.other()
                 `,
         });
-        assert.deepEqual(got['m.C.part'], ['m.C.other']);
+        assert.deepEqual(got['m.C.part'], []);
+        assert.deepEqual(got['m.C.part.<locals>.inner'], ['m.C.other']);
     });
 
     it('leaves out what the class does not define', async () => {

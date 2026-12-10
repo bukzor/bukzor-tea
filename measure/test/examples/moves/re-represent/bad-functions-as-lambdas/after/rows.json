@@ -1,1 +1,4 @@
-[]
+[
+{"qualname": "sizes.<lambda>", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
+{"qualname": "sizes.<lambda>", "score": 7, "columns": {"paths": 6, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["sizes.tier"]}
+]

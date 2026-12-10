@@ -1,0 +1,3 @@
+# lift, "moving a nested function that captures nothing to module level keeps the score" (LIFT_FREE): after, `plural` at module level; predicts the total of ../before.
+[tool.pyright]
+pythonVersion = "3.14"

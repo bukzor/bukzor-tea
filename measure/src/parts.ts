@@ -19,26 +19,28 @@ import {
     type ExpressionNode,
     type FunctionNode,
     type IndexNode,
+    type LambdaNode,
     type NameNode,
     type ParseNode,
     ParseNodeType,
 } from '#pyright/parser/parseNodes';
 import { OperatorType } from '#pyright/parser/tokenizerTypes';
 
-import { checkedReach } from './components';
+import { type Scope, checkedReach } from './components';
 import type { Part } from './part';
 import type { CheckedPackage } from './program';
 
 /**
- * The parts of a package, in source order of its modules in order of path: each function, and each method of its
- * classes, nested classes included, wherever a statement holds it, but none inside another function.
+ * The parts of a package, in source order of its modules in order of path: each function, method and lambda,
+ * wherever it stands, one inside another included, the outer first.
  *
  * A part's `names` are where the checker finds the declarations of each name and attribute it mentions: in its
- * decorators, defaults, annotations and body, nested functions and lambdas included. A declaration lands in a
- * definition of the package, else nowhere: a parameter, local, type parameter or nested function is none, nor is a
- * module, nor anything outside the package. An import is followed to what it imports. An attribute is resolved
- * through the type of what holds it, so an attribute a subclass assigns lands in its base class's declaration of it,
- * and a reference with several declarations (on a union, say) names each.
+ * decorators, defaults, annotations and body, but not inside a nested function or lambda, which is a part of its own.
+ * A declaration lands in a definition of the package, a nested function or class included, else nowhere: a
+ * parameter, local, type parameter or a lambda bound to a local is none, nor is a module, nor anything outside the
+ * package. An import is followed to what it imports. An attribute is resolved through the type of what holds it, so
+ * an attribute a subclass assigns lands in its base class's declaration of it, and a reference with several
+ * declarations (on a union, say) names each.
  *
  * A part's `lookups` are what lands outside the package (`builtins.str.strip`, `json.loads`), save in an annotation,
  * whose outside types are for widths to price; and each constant position it reads in a fixed-length tuple.
@@ -53,7 +55,8 @@ export function parts(checked: CheckedPackage): Part[] {
     const declarations = declarer(checked);
     const reach = checkedReach(checked);
     return checked.modules.flatMap((module) =>
-        functions(module.tree.d.statements, module.name).map(({ qualname, node }) => {
+        scopes(module.tree.d.statements).map((node) => {
+            const qualname = [module.name, ...path(node)].join('.');
             const names = new Set<string>();
             const named = new Map<NameNode, Set<string>>();
             const lookups = new Map<ParseNode, Set<string>>();
@@ -82,34 +85,45 @@ export function parts(checked: CheckedPackage): Part[] {
     );
 }
 
-/** Each function among `nodes` and what they hold, not looking into a function, with its qualname. */
-function functions(
-    nodes: readonly (ParseNode | undefined)[],
-    prefix: string,
-): { qualname: string; node: FunctionNode }[] {
-    return nodes.flatMap((node) => {
-        if (!node) return [];
-        switch (node.nodeType) {
-            case ParseNodeType.Function:
-                return [{ qualname: `${prefix}.${node.d.name.d.value}`, node }];
-            case ParseNodeType.Class:
-                return functions(node.d.suite.d.statements, `${prefix}.${node.d.name.d.value}`);
-            default:
-                return functions(new ParseTreeWalker().visitNode(node), prefix);
+/** Each function and lambda among `nodes` and what they hold, at any depth, in source order, the outer first. */
+function scopes(nodes: readonly ParseNode[]): Scope[] {
+    const found: Scope[] = [];
+    new (class extends ParseTreeWalker {
+        override visitFunction(node: FunctionNode): boolean {
+            found.push(node);
+            return true;
         }
-    });
+        override visitLambda(node: LambdaNode): boolean {
+            found.push(node);
+            return true;
+        }
+    })().walkMultiple([...nodes]);
+    return found;
 }
 
-/** The name nodes under `node` that `ast` shows as a `Name`, or as an `Attribute`'s `attr`: not what a `def`,
- * `class`, parameter, keyword argument, `import`, `global` or capture pattern introduces. */
-function references(node: FunctionNode): NameNode[] {
+/** A walker of a part's own code, from its node: it does not enter a nested function or lambda. */
+class OwnWalker extends ParseTreeWalker {
+    constructor(private readonly root: Scope) {
+        super();
+    }
+    override visitFunction(node: FunctionNode): boolean {
+        return node === this.root;
+    }
+    override visitLambda(node: LambdaNode): boolean {
+        return node === this.root;
+    }
+}
+
+/** The name nodes of `node`'s own code that `ast` shows as a `Name`, or as an `Attribute`'s `attr`: not what a
+ * `def`, `class`, parameter, keyword argument, `import`, `global` or capture pattern introduces. */
+function references(node: Scope): NameNode[] {
     const found: NameNode[] = [];
-    new (class extends ParseTreeWalker {
+    new (class extends OwnWalker {
         override visitName(name: NameNode): boolean {
             if (isReference(name)) found.push(name);
             return true;
         }
-    })().walk(node);
+    })(node).walk(node);
     return found;
 }
 
@@ -205,11 +219,8 @@ function lander(checked: CheckedPackage, modules: ReadonlyMap<string, string>) {
         if (!resolved) return undefined;
         const inside = modules.get(resolved.uri.key);
         const module = inside ?? resolved.moduleName;
-        /** `name` qualified by the module and the classes that hold `node`; undefined inside a function. */
-        const qualify = (node: ParseNode, name: string) => {
-            const classes = enclosingClasses(node);
-            return classes && [module, ...classes, name].join('.');
-        };
+        /** `name` qualified by the module and the definitions that hold `node`, as Python's `__qualname__`. */
+        const qualify = (node: ParseNode, name: string) => [module, ...path(node), name].join('.');
         const qualname = ((): string | undefined => {
             switch (resolved.type) {
                 case DeclarationType.Function:
@@ -246,11 +257,11 @@ function lander(checked: CheckedPackage, modules: ReadonlyMap<string, string>) {
     };
 }
 
-/** The positions `function` reads by a constant index in a value of a fixed-length tuple type, by its `Index` node:
- * the type as the checker prints it, and the position, from 0. */
-function positions(checked: CheckedPackage, function_: FunctionNode): [IndexNode, string][] {
+/** The positions `scope`'s own code reads by a constant index in a value of a fixed-length tuple type, by its
+ * `Index` node: the type as the checker prints it, and the position, from 0. */
+function positions(checked: CheckedPackage, scope: Scope): [IndexNode, string][] {
     const found: [IndexNode, string][] = [];
-    new (class extends ParseTreeWalker {
+    new (class extends OwnWalker {
         override visitIndex(index: IndexNode): boolean {
             const type = checked.evaluator.getType(index.d.leftExpr);
             const at =
@@ -271,7 +282,7 @@ function positions(checked: CheckedPackage, function_: FunctionNode): [IndexNode
             }
             return true;
         }
-    })().walk(function_);
+    })(scope).walk(scope);
     return found;
 }
 
@@ -286,19 +297,23 @@ function constant(expr: ExpressionNode): number | undefined {
     return undefined;
 }
 
-/** The names of the classes that hold `node`, outermost first, up to its module; undefined if a function, lambda or
- * comprehension holds it. */
-function enclosingClasses(node: ParseNode): string[] | undefined {
+/** The `__qualname__` of `node` within its module, as names: each class, function and lambda holding it or being
+ * it, a function's or lambda's locals under `<locals>`, a lambda as `<lambda>`, a comprehension holding nothing
+ * (PEP 709). Empty at module level. */
+function path(node: ParseNode): string[] {
     const names: string[] = [];
     for (let n: ParseNode | undefined = node; n; n = n.parent) {
+        const locals = n === node ? [] : ['<locals>'];
         switch (n.nodeType) {
             case ParseNodeType.Class:
                 names.unshift(n.d.name.d.value);
                 break;
             case ParseNodeType.Function:
+                names.unshift(n.d.name.d.value, ...locals);
+                break;
             case ParseNodeType.Lambda:
-            case ParseNodeType.Comprehension:
-                return undefined;
+                names.unshift('<lambda>', ...locals);
+                break;
         }
     }
     return names;

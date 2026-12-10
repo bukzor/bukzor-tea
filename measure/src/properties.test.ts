@@ -329,3 +329,44 @@ def greet(name: str, sink: Callable[[str], None] = log) -> str:
         await assertScoresMore(before, after);
     });
 });
+
+/** LIFT_FREE (`../claims.md`): a nested function that captures nothing is a part of its own wherever it stands, so
+ * lifting it to module level leaves the score alone, though two components call it. The case is
+ * `../test/examples/properties/lift-free/`. */
+describe('lifting a nested function that captures nothing to module level', () => {
+    const NESTED = `
+def report(count: int, weight: float) -> None:
+    def plural(n: int) -> str:
+        if n == 1:
+            return ""
+        return "s"
+
+    print(f"{count} item{plural(count)}")
+    if weight > 10:
+        print(f"{weight} kilo{plural(int(weight))}, heavy")
+    else:
+        print(f"{weight} kilo{plural(int(weight))}")
+`;
+    const LIFTED = `
+def plural(n: int) -> str:
+    if n == 1:
+        return ""
+    return "s"
+
+
+def report(count: int, weight: float) -> None:
+    print(f"{count} item{plural(count)}")
+    if weight > 10:
+        print(f"{weight} kilo{plural(int(weight))}, heavy")
+    else:
+        print(f"{weight} kilo{plural(int(weight))}")
+`;
+
+    it('does not lower the score', async () => {
+        await assertScoresMore(LIFTED, NESTED);
+    });
+
+    it('does not raise the score', async () => {
+        await assertScoresMore(NESTED, LIFTED);
+    });
+});
