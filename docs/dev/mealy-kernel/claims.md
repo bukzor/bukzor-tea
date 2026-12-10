@@ -130,11 +130,11 @@ so a claim that goes stale here misleads its readers there.
   (`thins_of_keepsLatest`, `sampled_keepsLatest`). At the stream a host that
   reads `D` gives, `Sampled(D, at=X)` and a machine that does nothing at an
   event of `D` give the same as at the stream of every event, and `Each(D)` does
-  not (`sampled_fastLayer`, `fastLayer_of_noop`, `eachOf_fastLayer_differs`,
-  `Tea/FastLayer.lean`). Of a dense source's stream, the stream the host gives
+  not (`sampled_hostStream`, `hostStream_of_noop`, `eachOf_hostStream_differs`,
+  `Tea/HostStream.lean`). Of a dense source's stream, the stream the host gives
   after an event not of `D` is the stream it gives of the rest, so the law holds
-  of a machine started just after the same event of both (`fastLayer_rest`), or
-  just after a reading the host kept (`fastLayer_rest_reading`). After an event
+  of a machine started just after the same event of both (`hostStream_rest`), or
+  just after a reading the host kept (`hostStream_rest_reading`). After an event
   a run keeps the machine of a subscription held before it and at each of its
   calls, and starts any other then held at its first state (`Run`, rule 5).
   `Run` gives each output `/python/tea/core/run.py` gives, whole, on the nine

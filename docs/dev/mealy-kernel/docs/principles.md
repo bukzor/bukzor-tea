@@ -14,28 +14,29 @@ are the ones that bind; each names its section here.
 These carry, and the kernel had answered to each before the ledger was written.
 Nothing changes.
 
-| Principle                 | What answers to it here                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [kinds][kinds]            | D-003: four constructors, delay and feedback merged. Working rule 1.                                   |
-| [level of concern][level] | Working rule 1: a new feature is a derived form first. D-011: nondeterminism is a sibling.             |
-| [class, not case][class]  | D-014, sums in place of bits, and D-015, on the owner's ruling against overfitting.                    |
-| [two layers][layers]      | D-010, D-016, D-017: a rewrite found any way at all is kept only where a proof or `decEq` confirms it. |
-| [deferral][defer]         | D-013: tools deferred until a need appears.                                                            |
-| [prior art][prior]        | D-002: causal commutative arrows (`background.md`).                                                    |
-| [grouping][grouped]       | D-012: one library per layer, imports one way.                                                         |
-| [build both][probe]       | D-008: state, test, prove.                                                                             |
+| Principle                                    | What answers to it here                                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [kinds][kinds]                               | D-003: four constructors, delay and feedback merged. Working rule 1.                                   |
+| [level of concern][level]                    | Working rule 1: a new feature is a derived form first. D-011: nondeterminism is a sibling.             |
+| [class, not case][class]                     | D-014, sums in place of bits, and D-015, on the owner's ruling against overfitting.                    |
+| [definition and fast implementation][layers] | D-010, D-016, D-017: a rewrite found any way at all is kept only where a proof or `decEq` confirms it. |
+| [deferral][defer]                            | D-013: tools deferred until a need appears.                                                            |
+| [prior art][prior]                           | D-002: causal commutative arrows (`background.md`).                                                    |
+| [grouping][grouped]                          | D-012: one library per layer, imports one way.                                                         |
+| [build both][probe]                          | D-008: state, test, prove.                                                                             |
 
 Not carried, since they are about Python: the public interface as
 `{package}/{package}.py`, sibling tests, and `AssertionError` as the mark of a
 bound.
 
-## The Lean is the formal layer
+## The Lean holds the definition
 
-By [two layers][layers] and the ledger's [`CARES`][cares] ("formalism is
-rigorous and simple, implementation is useful and usable"), the two halves have
-two homes. The `Tea` library says what `/python/tea/` means, in definitions
-small enough to prove things about; the Python does the work, and is right as
-far as it matches. So:
+By [a definition and a fast implementation][layers], two presentations of one
+layer, and the ledger's [`CARES`][cares] ("formalism is rigorous and simple,
+implementation is useful and usable"), the two presentations have two homes. The
+`Tea` library says what `/python/tea/` means, in definitions small enough to
+prove things about; the Python does the work, and is right as far as it matches.
+So:
 
 - The Lean is not asked to be fast, or to run a program. A definition bent
   toward how the Python computes a thing is a defect here.
@@ -134,13 +135,13 @@ item 6.
 [duty]:
   ../../../../python/docs/dev/claims.kb/design/principles/one-duty-per-kind.md
 [equal]:
-  ../../../../python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md
+  ../../../../python/docs/dev/claims.kb/design/architecture/a-fast-implementation-is-proven-equal.md
 [grouped]:
   ../../../../python/docs/dev/claims.kb/design/principles/code-is-grouped-by-property.md
 [kinds]:
   ../../../../python/docs/dev/claims.kb/design/principles/kinds-are-counted-and-folded.md
 [layers]:
-  ../../../../python/docs/dev/claims.kb/design/principles/a-formal-layer-and-a-fast-layer.md
+  ../../../../python/docs/dev/claims.kb/design/principles/a-definition-and-a-fast-implementation.md
 [level]:
   ../../../../python/docs/dev/claims.kb/design/principles/a-concern-lives-at-the-highest-level-that-can-address-it.md
 [loud]:

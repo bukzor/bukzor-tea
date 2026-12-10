@@ -408,16 +408,16 @@ cases. All proved, Lean 4.36.0, 2026-12-08.
 - `Tea.parent_congr`: if `a ≈ b` then
   `parent a holds handed shows ≈ parent b holds handed shows`. Axioms:
   `propext`.
-- `Tea.sampled_fastLayer`:
-  `((sampled D X).run (fastLayer D xs)).flatten = ((sampled D X).run xs).flatten`.
-  `Tea.fastLayer_of_noop`: the same of a machine that does nothing at `D`.
+- `Tea.sampled_hostStream`:
+  `((sampled D X).run (hostStream D xs)).flatten = ((sampled D X).run xs).flatten`.
+  `Tea.hostStream_of_noop`: the same of a machine that does nothing at `D`.
   `Tea.sampled_readFrom`, `Tea.runFrom_readFrom_of_noop`: each from a state
-  mid-stream. `Tea.fastLayer_rest`: if `Dense D (pre ++ e :: rest)` and `e` is
+  mid-stream. `Tea.hostStream_rest`: if `Dense D (pre ++ e :: rest)` and `e` is
   not of `D`, then
-  `fastLayer D (pre ++ e :: rest) = fastLayer D (pre ++ [e]) ++ fastLayer D rest`.
-  `Tea.fastLayer_rest_reading`: the same after a reading the host kept:
-  `fastLayer D (pre ++ r :: e :: rest) = fastLayer D pre ++ r :: fastLayer D (e :: rest)`.
-  `Tea.eachOf_fastLayer_differs`: `eachOf D` differs on one dense stream.
+  `hostStream D (pre ++ e :: rest) = hostStream D (pre ++ [e]) ++ hostStream D rest`.
+  `Tea.hostStream_rest_reading`: the same after a reading the host kept:
+  `hostStream D (pre ++ r :: e :: rest) = hostStream D pre ++ r :: hostStream D (e :: rest)`.
+  `Tea.eachOf_hostStream_differs`: `eachOf D` differs on one dense stream.
   Axioms: `propext`; the last, none.
 - `Tea.Run_row`: `Run (row σ p) ≈ sideBySide σ p`. Axioms: `propext`,
   `Quot.sound`, `Classical.choice`.

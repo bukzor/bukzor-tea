@@ -1,7 +1,7 @@
 import Mealy.Each
 import Tea.Thinning
 
-/-! ## The fast layer
+/-! ## The stream a host gives
 
 `/spec/README.md`, law 7: a host that reads a dense source `D` gives, in place
 of every event of `D`, the latest one just before each other event. A
@@ -25,7 +25,7 @@ def readFrom (D : E → Bool) : Option E → List E → List E
 
 /-- The stream a host that reads `D` gives of the stream `xs` of every
     event. So `D1, A, B` is given as `D1, A, D1, B`: the reading is repeated. -/
-def fastLayer (D : E → Bool) (xs : List E) : List E := readFrom D none xs
+def hostStream (D : E → Bool) (xs : List E) : List E := readFrom D none xs
 
 /-- Whether each event not of `D` comes just after one of `D`, `after` saying
     whether the stream so far ended in one. -/
@@ -79,8 +79,8 @@ theorem sampled_readFrom (D X : E → Bool) (latest t : (sampled D X).State)
 
 /-- **Law 7, of `Sampled`.** `Sampled(D, at=X)` gives the same samples at the
     stream a host that reads `D` gives as at the stream of every event. -/
-theorem sampled_fastLayer (D X : E → Bool) (xs : List E) :
-    ((sampled D X).run (fastLayer D xs)).flatten = ((sampled D X).run xs).flatten :=
+theorem sampled_hostStream (D X : E → Bool) (xs : List E) :
+    ((sampled D X).run (hostStream D xs)).flatten = ((sampled D X).run xs).flatten :=
   sampled_readFrom D X none none (fun _ h => nomatch h) (fun _ => rfl) xs
 
 /-- If the host last read an event of `D` or nothing, the events not of `D` in
@@ -119,16 +119,16 @@ theorem runFrom_readFrom_of_noop (D : E → Bool) (m : Mealy.Machine E (List M))
     machine that gives nothing and keeps its state at each event of `D` gives
     the same messages at the stream a host that reads `D` gives as at the
     stream of every event. -/
-theorem fastLayer_of_noop (D : E → Bool) (m : Mealy.Machine E (List M))
+theorem hostStream_of_noop (D : E → Bool) (m : Mealy.Machine E (List M))
     (noop : ∀ s x, D x = true → m.step x s = ([], s)) (xs : List E) :
-    (m.run (fastLayer D xs)).flatten = (m.run xs).flatten :=
+    (m.run (hostStream D xs)).flatten = (m.run xs).flatten :=
   runFrom_readFrom_of_noop D m noop none (fun _ h => nomatch h) m.init xs
 
 /-- **And `Each(D)`'s does not.** Of the stream `D1, D2, A`, a dense source's,
     `Each(D)` gives both readings; at the stream the host gives, `D2, A`, one. -/
-theorem eachOf_fastLayer_differs :
+theorem eachOf_hostStream_differs :
     ∃ (D : Nat → Bool) (xs : List Nat), Dense D xs ∧
-      ((eachOf D).run (fastLayer D xs)).flatten ≠ ((eachOf D).run xs).flatten :=
+      ((eachOf D).run (hostStream D xs)).flatten ≠ ((eachOf D).run xs).flatten :=
   ⟨(· != 0), [1, 2, 0], by decide, by decide⟩
 
 /-! ### Started anywhere, of a dense source's stream
@@ -173,25 +173,25 @@ theorem Dense.rest {D : E → Bool} {pre rest : List E} {e : E}
 /-- Of a dense source's stream a host gives the same whatever it read before:
     it repeats no reading. -/
 theorem readFrom_of_dense (D : E → Bool) (latest : Option E) {xs : List E}
-    (h : Dense D xs) : readFrom D latest xs = fastLayer D xs := by
+    (h : Dense D xs) : readFrom D latest xs = hostStream D xs := by
   cases xs with
   | nil => rfl
   | cons e es =>
     have hD : D e = true := by
       simp only [Dense, denseAfter, Bool.or_false, Bool.and_eq_true] at h
       exact h.1
-    simp [fastLayer, readFrom, hD]
+    simp [hostStream, readFrom, hD]
 
 /-- **Law 7, started anywhere.** Of a dense source's stream, the stream the
     host gives after an event not of `D` is the stream it gives of the rest.
     So a machine started at its first state just after the same event of both
     streams is a machine at the heads of two streams of which the law holds
-    (`sampled_fastLayer`, `fastLayer_of_noop`). -/
-theorem fastLayer_rest (D : E → Bool) {pre rest : List E} {e : E}
+    (`sampled_hostStream`, `hostStream_of_noop`). -/
+theorem hostStream_rest (D : E → Bool) {pre rest : List E} {e : E}
     (h : Dense D (pre ++ e :: rest)) (he : D e = false) :
-    fastLayer D (pre ++ e :: rest) = fastLayer D (pre ++ [e]) ++ fastLayer D rest := by
+    hostStream D (pre ++ e :: rest) = hostStream D (pre ++ [e]) ++ hostStream D rest := by
   have hsplit : pre ++ e :: rest = (pre ++ [e]) ++ rest := by simp
-  rw [fastLayer, hsplit, readFrom_append, readFrom_of_dense D _ (h.rest he)]
+  rw [hostStream, hsplit, readFrom_append, readFrom_of_dense D _ (h.rest he)]
   rfl
 
 /-- **Law 7, started just after a reading the host kept.** Of a dense
@@ -199,9 +199,9 @@ theorem fastLayer_rest (D : E → Bool) {pre rest : List E} {e : E}
     one just before an event not of `D`, is the stream it gives of the rest of
     the stream of every event after that reading. So a machine started there
     is again at the heads of two streams of which the law holds. -/
-theorem fastLayer_rest_reading (D : E → Bool) {pre rest : List E} {r e : E}
+theorem hostStream_rest_reading (D : E → Bool) {pre rest : List E} {r e : E}
     (h : Dense D (pre ++ r :: e :: rest)) (hr : D r = true) (he : D e = false) :
-    fastLayer D (pre ++ r :: e :: rest) = fastLayer D pre ++ r :: fastLayer D (e :: rest) := by
+    hostStream D (pre ++ r :: e :: rest) = hostStream D pre ++ r :: hostStream D (e :: rest) := by
   have hrest : Dense D rest := by
     have h' : Dense D ((pre ++ [r]) ++ e :: rest) := by simpa using h
     exact h'.rest he
@@ -209,7 +209,7 @@ theorem fastLayer_rest_reading (D : E → Bool) {pre rest : List E} {r e : E}
     intro latest; simp [lastRead, hr]
   have hsplit : pre ++ r :: e :: rest = pre ++ ([r] ++ e :: rest) := by simp
   have h1 : readFrom D (some r) rest = readFrom D none rest := readFrom_of_dense D _ hrest
-  simp only [fastLayer]
+  simp only [hostStream]
   rw [hsplit, readFrom_append, readFrom_append, hlast]
   simp only [readFrom, hr, he, h1, if_true, Bool.false_eq_true, if_false, List.nil_append,
     List.cons_append]
