@@ -60,47 +60,55 @@ they part.
       cost in `cut/good-report-flag`; and its fold omits "fewer parts",
       which STATE requires as the mirror of cut's "more parts"
 - lift and lower, one account
-  - the terms, from the Python design's PRESENTATION claim: "a rule moves to
-    another layer". Lowered, it goes into a layer others are built on;
-    lifted, out of it, to what is built on top. That claim names two
-    principles for it, and they are two senses of "layer":
-    - LEVEL_OF_CONCERN: a shared thing and its users (a core and what is
-      built on it, a function and its callers)
-    - FORMAL_AND_FAST: a statement of what is meant and an implementation
-      that does it, with an equivalence between them
-  - derived, between a shared thing and its k users: lowered, a rule is
-    stated once where it was stated k times, saving k - 1 copies, where all
-    k want it. Where some do not, the shared thing must tell them apart: a
-    case in it and a choice at each use. Lifting is the reverse. So the rule
-    belongs at the level where its users agree.
-  - derived, between meaning and implementation: the rule is stated twice,
-    and the two agree by a proof or a test. That is the "checked" degree
-    below: two copies, their agreement shown, and the check to pay for. The
-    gain is a statement of meaning with fewer cases, speed being no concern
-    of its.
+  - the terms. A layer is a level of concern: a shared thing and what is
+    built on it, a core and its users (LEVEL_OF_CONCERN). A lowering moves a
+    rule into the layer others are built on; a lift moves it out, to what is
+    built on top. The general theory's MOVE_LIFT (the skill `formalize`,
+    `claims.kb/presentation/`): "Above the layer it leaves, the rule is
+    gone, and what that layer owes the moved rule is stated once, as an
+    equivalence between the layers. Its cost is that equivalence, which must
+    be proved or tested."
+  - > [!@bukzor] 2026-12-10, of a formal specification and its
+    > implementation: "those are (meant to be) two representations of \"the
+    > same\" layer."
+
+    So a formal statement against a fast one is no lift and no lowering.
+    It is one rule held twice with its agreement shown, the "checked"
+    degree below. An earlier wording here made it a second sense of
+    "layer"; MOVE_LIFT's own example and the Python design's table
+    (which names FORMAL_AND_FAST for this move) read it that way too.
+  - derived: lowered, a rule is stated once where its k users each stated
+    it, saving k - 1 copies, where all k want it. What the users now rely
+    on is stated once at the seam between the layers and must be shown to
+    hold: BREAK_EVEN's fixed price, which is MOVE_LIFT's equivalence. Where
+    some users do not want the rule, the shared layer must tell them apart:
+    a case in it and a choice at each use. Lifting is the reverse. So the
+    rule belongs at the level where its users agree.
   - experience: gains "the rule gone above the layer", costs "the
     equivalence, proved or tested"; today's model scores "zero for a whole
     move, by the third property", and needs "a reader per layer"
   - verdict: agree. An earlier wording here claimed two disagreements, and
     both were misreadings:
-    - the table's cost is the second sense's, and it is derived above. I had
-      read "layer" in the first sense only, and then called a proof or a
-      test "nothing a reader of the code resolves", against this file's own
-      account of the checked degree.
+    - the table's cost is the fixed price of the seam, derived above. I had
+      called a proof or a test "nothing a reader of the code resolves",
+      against this file's own account of the checked degree.
     - "zero for a whole move" reports what the scorer does today, in a
       column for that, beside the column for what it lacks. It is right as
       far as it goes: a concern moved whole, its users unchanged, is
       MOVE_KEEPS. A lift or lower pays through the copies and flags it
       changes, which is no whole move.
   - what the principles add
-    - the table's cost column has no entry for the first sense, copies or a
-      flag, which is the cost in all six judged pairs: a rule "restated in
-      every reader" (`lift-bad-stripping`), "a flag that the audit and the
-      leak check ... must each pass" (`lower-bad-redaction-in-store`), "a
-      rule only the money leaves needed" (`lower-bad-money-encoder`)
-    - "a reader per layer" is needed in the second sense, where a plain sum
-      counts the meaning and the implementation both; in the first sense a
-      plain sum suffices, and the scorer ranks all six pairs rightly today
+    - the table's cost column names the seam's price and omits what a badly
+      placed rule costs, copies or a flag, which is the cost in the judged
+      pairs: a rule "restated in every reader" (`lift-bad-stripping`), "a
+      flag that the audit and the leak check ... must each pass"
+      (`lower-bad-redaction-in-store`), "a rule only the money leaves
+      needed" (`lower-bad-money-encoder`)
+    - a plain sum over parts ranks all six judged pairs rightly today, so
+      "a reader per layer" is not what these need. What a plain sum does get
+      wrong is two representations of one layer, which it counts twice
+      (`README.md`'s pair 022, a formal reference added beside the
+      implementation): that wants one representation counted per layer.
 - generalize and restrict, one account
   - derived: k special rules become one general rule. It saves k - 1 copies
     and their agreement. It costs the general rule's mechanism once, a choice
