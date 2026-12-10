@@ -1,0 +1,157 @@
+# Rebuilding the scorer's formalization from its foundation
+
+> [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable. This
+> session's plan for `measure/formalization.*`. It replaces a first plan of
+> the same morning ("reshape"), which proposed before changing, wrote for the
+> owner, and kept what existed; the owner corrected all three, below. Its one
+> sub-agent unit stalled having written nothing, and is removed.
+
+## The owner's rulings, 2026-12-10
+
+Quoted from the owner's replies to this session's `/align` pass.
+
+> [!@bukzor] of what "simpler" is: "simpler is a nearly geometrical property.
+> If we diagram everything, is it a ball of hair or are there clusters with
+> thin \"waists\" between? A simple design has sections that are read and
+> \"grokked\" easily and quickly and correctly. A simplifying change makes
+> those sections larger/more numerous, comprising more of the total system."
+> Of a blind reader's judgment as the meaning of simpler: "That doesn't read
+> true to me", though "perhaps I see what's gestured at".
+
+> [!@bukzor] of this session's license: "You're the expert." The ruling that
+> the formalization is now this session's "was meant to be an invitation to
+> do what you will, according to the good judgement demonstrated thus far.
+> Note: not (necessarily) according to the concrete judgements thus far." And
+> "\"yours\" means \"full freedom to retcon to what you would/should have
+> built\"".
+
+> [!@bukzor] of reorganizing or replacing: "Either. Your call. Do what's
+> best." "I see no material difference between the two. The end result
+> \"should be\" the same." "Come to me if/as there's no clear domination
+> and/or my prior preferences rulings don't cover it. You may get my
+> attention by running `alert`."
+
+> [!@bukzor] of tools: plain Python and pytest only is "not mine. You should
+> be working from your own proposal, accepted (not stipulated) by me, your
+> \"tooling\" theory, written prior to blind lift. With z3 and some other
+> tools carrying acceptance rules for \"when to buy\"."
+
+> [!@bukzor] of who it is written for: "All! 1. agents 2. experts in the
+> field 3. formal systems 4. myself -- last, as simplifications of the
+> above". "I'd prefer you write clearly for yourself and/or reviewing
+> experts." The owner's own reading is "a tertiary concern, here, now", to be
+> met later "as theorems relating the full, exact thing to simple python that
+> I do read/write"; "If we just avoid creating new barriers to that eventual
+> goal, that's more than good enough for now."
+
+> [!@bukzor] of adding only what fixes a named example: "Too conservative,
+> too biased to status quo, imo. But it's true that I much prefer to see
+> removal, reduction than addition. I hope you do too."
+
+> [!@bukzor] of the blind pass's model (weights set by the judged pairs) and
+> of a simpler foundation for the scorer itself: neither is parked. "That's
+> what I approved, actually."
+
+> [!@bukzor] of what the formalization is for (a safety net under design
+> changes, a way to explore open choices, the place where "what simpler
+> means" is decided): "I'm pretty sure it \"should be\" usable (as a basis)
+> for all of those, and will be."
+
+The owner's standing priorities, from earlier the same day: "minimality,
+correctness, intelligibility".
+
+The tooling theory the owner means is TOOLS in
+`~/claude/blind/simpler-formalize-2026-12-10/formalize-simpler.md`, staged
+there before the blind was lifted: a tool is admitted when its input exists as
+committed data and it answers a question that must be answered again on every
+change.
+
+## Goal
+
+One foundation, small enough to state on a page, from which the three models
+the formalization holds today, the properties of `simpler.md`, and the price
+model of the blind pass each follow or attach as a named extension; exact
+enough for a formal system, and with nothing in it that the rest does not
+need.
+
+## Where it stands
+
+At "measure moves: 012 received" (bcabe73), `recertify
+measure/formalization.md` passes 38 tests and certifies 22 of 49 claims. The
+ledger holds three models that share no definitions:
+
+- PIPELINE: how the cases a body tells apart combine, and so when a split
+  pays
+- ACCOUNTING: one parameter's bits, divided among who pays them
+- PROPERTY_CHECKS: which ways of counting names keep the merge, move and
+  split properties
+
+## Thesis
+
+[!DRAFT] The foundation I would have built, stated to be attacked. Each line
+names what would defeat it.
+
+- A design is a graph and a dissection of it. The vertices are the facts a
+  reader resolves. An edge joins two facts where resolving one needs the
+  other, weighted by how much crossing it must tell: its width. A dissection
+  is a tree of nested clusters: package, module, part, component. This is
+  the owner's diagram, made exact. Defeated if a requirement needs something
+  that is neither a fact, a dependence, nor a grouping.
+- A cluster costs its inside and its waist. A leaf's inside is the
+  behaviours it tells apart, which multiply where its facts are entangled
+  and add where they are separate; that one asymmetry is the whole reason a
+  separation can simplify (BITS_NEVER_SPLIT is its converse). A cluster's
+  waist is the width of the edges its boundary cuts. The score is the sum
+  over the tree. Defeated if some judged pair needs a cost that is not a
+  sum over clusters.
+- The three present models are three views of that one object. PIPELINE is
+  a leaf's inside. ACCOUNTING is one edge's width and who pays it.
+  PROPERTY_CHECKS is how the sum moves when the tree is redrawn over a fixed
+  graph.
+- The seven moves divide in two. A redrawing keeps the graph and changes the
+  tree: fold, cut, lift or lower. A rewrite changes the graph: generalize,
+  restrict, re-represent, drop or defer. The properties of `simpler.md` are
+  laws of redrawing alone. A cut by case (`cut/good-report-flag`) is a
+  rewrite followed by a redrawing, which is why no partition model could
+  say it.
+- What the code leaves untold is the difference between two graphs: the one
+  the code shows and the one that is true. A fact or an edge present in the
+  true graph and absent from the shown one costs more than a shown one.
+  Simple is then two things at once: the shown graph is the true one, and it
+  has thin waists.
+- A reader's judgment is evidence about the exchange rates between units
+  (a behaviour, a name, a bit, a hidden edge), never the definition. The
+  blind pass's price model attaches here: the judged pairs bound the rates,
+  and a pair the bounds leave undecided is a question for a judge.
+
+Open within the thesis, in the order I would settle them:
+
+- whether a waist is paid once, or by each thing that crosses it. Paid per
+  crossing, bundling unrelated concerns costs their users naturally, with no
+  fixed price added; but MOVE_KEEPS then fails, since a concern's users pay
+  for its bundle-mates. MOVE_KEEPS forces the flat price, and it is the
+  scorer's brief's, never the owner's. A judged pair moving a concern from a
+  bundle of two into a bundle of five tests it.
+- whether the tree is given or minimized over. The score of the dissection
+  the code presents measures a presentation; the least score over all
+  dissections measures the system, and is the ball-of-hair test itself.
+
+## Route
+
+- [ ] the foundation as a ledger theory with a model in Python, and the
+  merge, move and split properties derived in it as tests
+- [ ] PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated on it, one at a
+  time, each claim kept, derived, or cut; `recertify` after each
+- [ ] the price model attached: the judged pairs as data, rates as bounded
+  parameters
+- [ ] what remains that nothing needs, removed
+
+`measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.
+Each rename or retraction goes to `design-scorer` as a pointer naming old and
+new, as it asked.
+
+## Success
+
+The foundation fits a page; every surviving claim names what in the
+foundation it rests on; `recertify` passes; and the ledger is shorter than
+it was.
