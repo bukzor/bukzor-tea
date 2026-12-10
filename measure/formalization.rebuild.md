@@ -165,8 +165,17 @@ Open within the thesis, in the order I would settle them:
 
 ## Route
 
-- [ ] the foundation as a ledger theory with a model in Python, and the
-  merge, move and split properties derived in it as tests
+- [~] the foundation as a ledger theory with a model in Python
+  - [x] FOUNDATION in `formalization.md`, its model and checks in
+    `formalization.certification.d/tests/test_foundation.py`: rates held as
+    parameters, and sharing, lowering, dropping and generalizing each derived
+    at every rate. Six mutations of the model each fail a check.
+  - [ ] fold and cut, and with them the merge, move and split properties,
+    derived in it: a part's concerns and their bundling; cases that multiply
+    where entangled
+  - [ ] what the code leaves untold, as a rate on a fact shown against the
+    same fact traced
+  - [ ] a level's least over its shown-equivalent representations
 - [ ] PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated on it, one at a
   time, each claim kept, derived, or cut; `recertify` after each
 - [ ] the price model attached: the judged pairs as data, rates as bounded
