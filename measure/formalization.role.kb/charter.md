@@ -63,6 +63,13 @@ The fuller set of that day's rulings is quoted in
 > and/or agree/disagree table with design-scorer's table of simplifications
 > from principles rather than experience".
 
+> [!@bukzor] 2026-12-10, of the cone, as goals to be met "eventually",
+> without interrupting the work under way: "does it merely locate a region
+> where we satisfice our experientially-derived constraints, or does it help
+> us discover a simpler set of constraints that locate the same region?" And:
+> "does this help us figure out the deeper structure(s) policies that underly
+> the ones we're building?"
+
 > [!@bukzor] 2026-12-10, of adding only what fixes a named example: "Too
 > conservative, too biased to status quo... But it's true that I much prefer
 > to see removal, reduction than addition. I hope you do too."
