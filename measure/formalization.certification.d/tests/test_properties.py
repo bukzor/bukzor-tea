@@ -347,7 +347,8 @@ def test_shared_counts__lookups():
 
 def test_shared_counts__restated():
     """A rule restated in r readers (`str.strip` in each): per package it costs
-    1 whatever r, so MISS_STRIP stays a miss; per component, r."""
+    1 whatever r, so a restatement costs nothing (RESTATED_COSTS fails); per
+    component, r."""
     for r in range(1, 5):
         readers = [Part((Component(frozenset({"strip"}), NONE),)) for _ in range(r)]
         assert score(Counting.PER_PACKAGE, readers) == 1
