@@ -37,6 +37,12 @@ would move it again within the hour.
       `testing` to `hosting`, and no test, law or behaviour changed; the check
       passes there (`/trash/account-005/`).
 
+- [x] To `217a56f` and the kernel at `fbbc840`, by the coordinator, with no
+      unit: law 7's title and the kernel's `fastLayer` renamed for the owner's
+      ruling that a definition and its fast implementation are one layer; the
+      cited theorems' axioms are unchanged, and the check passes there
+      (`/trash/account-006/`).
+
 ## Success criteria
 
 - The account's head names the commit of the last change to `/python/tea/` or

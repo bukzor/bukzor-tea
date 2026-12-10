@@ -14,7 +14,7 @@ claim was checked by, and when, is in its `certified` note.
 
 > [!NOTE] 2026-12-08, for the coordinator, by the bridge plan's unit 025. This
 > ledger has followed the Python (LEDGER_FOLLOWS): it states the design of
-> `/python/` and `/spec/` at `fb38b09`, the commit that the formal account,
+> `/python/` and `/spec/` at `217a56f`, the commit that the formal account,
 > `/docs/dev/formalization.md`, and the ports are of. The owner's goals are here
 > in full, and so is what no other file states: the surveys of published
 > systems, the mapping to domains, the relation to the kernel, the sibling
@@ -88,7 +88,7 @@ claim was checked by, and when, is in its `certified` note.
       (`/python/.claude/rationalize.kb/2026-12-07-056-fourteenth-review.md`). On
       2026-12-08 it took what the reconciled account returned to it (its plan's
       units 061 to 068: the row of machines, a run witnessed by its trace,
-      "held" as one notion, dense sources in two layers, a class on the wire,
+      "held" as one notion, a dense source's definition and its fast implementation, a class on the wire,
       and `tea/` cut into three packages), then the owner's ruling on
       fractions (its unit 070, the run's equality), and then `tea.Parent`, a
       parent made of a row, the subscriptions it holds of its own and two
@@ -99,8 +99,9 @@ claim was checked by, and when, is in its `certified` note.
       LAYERING_IMPORT's probe); and then a facade per kind of reader,
       `tea/hosting.py` and `tea/testing.py`, with `layering.py` holding code
       outside `tea` to them (its unit 073), with `Running` the host's
-      (the owner, 2026-12-09); none changed behaviour.
-      `fb38b09` is the commit that the account, the ports and this ledger are
+      (the owner, 2026-12-09); none changed behaviour. The spec's law 7 then
+      named a fast implementation, not a fast layer (the owner, 2026-12-10).
+      `217a56f` is the commit that the account, the ports and this ledger are
       of. The account
       reconciles two
       accounts of the design written blind, one from the code and one from the

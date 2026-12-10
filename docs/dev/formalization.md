@@ -1,7 +1,7 @@
 # The design, formalized: one account, reconciled from two
 
 2026-12-08; notation `Skill(llm-claims)`. Of `/python/` and `/spec/` at
-`fb38b09`, the ports' reference, and the kernel's build at `d6e6df7`. It
+`217a56f`, the ports' reference, and the kernel's build at `fbbc840`. It
 reconciles the two accounts of [`formalization.kb/`][accounts], written blind to
 each other; CORRECTIONS says where one is wrong.
 
@@ -15,7 +15,7 @@ A claim ends with what holds it. **Proved** `K:name`, `T:name`: in that build,
 on Lean's axioms alone. [Its session's notes][notes], by name. **Tested**
 `x_test::it`: in `python/` or under `python/tea/`. **Script**: run by a script,
 by no test; `D:NAME` is a section of
-`trash/account-005/at-fb38b09/differences.py`, `row.py` and `run_term.py` beside
+`trash/account-006/at-217a56f/differences.py`, `row.py` and `run_term.py` beside
 it, untracked. **By hand**. **Unchecked**. **Owed**, and whose. `S:name` is a
 section of `spec/README.md`, by its anchor; its law `n` is item `n` of its last.
 `n.` is an item of [the Python's plan][plan], "Vetoable, not waiting".
@@ -198,8 +198,8 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     class `D` is of and does not sample it, in any place (S:the-host;
     `hosting_test`; D:HOLD_SOUND). That it then gives what the streams of every
     event would is the spec's law 7: proved from the streams' heads,
-    `T:sampled_fastLayer`, `T:fastLayer_of_noop`; from just after any event of
-    both, of a dense stream: `T:fastLayer_rest`, `T:fastLayer_rest_reading`.
+    `T:sampled_hostStream`, `T:hostStream_of_noop`; from just after any event of
+    both, of a dense stream: `T:hostStream_rest`, `T:hostStream_rest_reading`.
   - PAR_TERM: `obs (MachinePair(a, b)) ≈ arr route ⟫ (obs a ∥ obs b) ⟫ arr
     merge`, `route` and `merge` pure: proved `T:pair_term`. A row of `n + 1` is
     the pair of its first part and the row of the rest, its places renamed, `i +
@@ -305,7 +305,7 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     none, `begin` read as `obs P` at nothing. A `start` beside `step` the owner
     rejected: "It seems to me it can't be minimal." Chosen: accepted so.
   - FAILURE+ <- FAIL: three kinds of error (S:the-pump), two places a failed run
-    stands, records of calls it did not keep. Simpler: the formal layer has
+    stands, records of calls it did not keep. Simpler: the definition has
     none, and a binding owes only that it fails for good. Cost: U_FAILED stays.
     Chosen: declined, the three kinds being the owner's ruling of 2026-12-07.
   - TWO_CLASSES+ <- SUB: in the Python a subscription is its machine at its
@@ -348,14 +348,15 @@ words; bare, a fact; `+` mine, vetoable; `?+` a reading, and its closer.
     with no exception; it costs the run knowing places, a `give` taking an
     address, no giving to a subtree (`tea-places.md`), and places no view.
 - OWNER <- MEASURE LAWS: the spec against the owner's words; they close each
-  - ONE_LAYER?+ <- HOLD_SOUND: the owner, 2026-12-06: "a very formal layer and a
+  - ONE_LAYER! <- HOLD_SOUND: the owner, 2026-12-06: "a very formal layer and a
     less-formal but fast layer, with a (ideally, proven) equivalence relation
     between them"; of the pump serving `Sampled`, "To the extent that it matches
     the formalized (or, formalizable) definition, yes. But only to that
     extent."; and of whether an `Each` of a dense source means anything, "Yes.
     Why wouldn't it? ... It does have a meaning, just it may be infeasible to
     use." The spec states both (S:events-and-sources); their equivalence is
-    proved (HOLD_SOUND).
+    proved (HOLD_SOUND). And 2026-12-10: "they are two
+    presentations/representations/implementations of one layer".
   - KINDS_DIFFER?+: the owner, 2026-12-06: "I'd rather that you/they determine
     the natural number of module-kinds from first principles, then work to
     minimize them." The spec derives the count from what a host asks of a module
