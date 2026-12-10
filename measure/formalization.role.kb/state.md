@@ -38,6 +38,9 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   is what would test the principles other than SHOWN against a judge.
 - For a proposed pair, forced or undecided by the cone; and which pair to
   have judged next.
+  Both cone items answer to the owner's two questions of the cone, quoted
+  in `charter.md` (added by the session "Cone overview" at the owner's
+  word): does it only locate a region, or find simpler constraints for it.
 - Removal of what nothing needs. The ledger has grown from 49 claims to 73;
   the plan's measure of success says shorter.
 
