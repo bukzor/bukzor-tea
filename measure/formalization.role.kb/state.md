@@ -26,7 +26,11 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 - The cone, in `../formalization.rebuild.md`'s order: put each bound
   FOUNDATION derives to the query (JUDGE_FORCES); a second counter for
   `structure.rule.md`; then build the pair to judge next, to test a part's
-  price or a bundle's, which no judged pair tests. These answer to the owner's two questions of the cone, quoted
+  price or a bundle's, which no judged pair tests. Two rulings in
+  `charter.md` govern it: what is wanted is a theory, a few principles the
+  verdicts follow from, and no fit of weights; and a judged pair is not
+  fixed, so where a pair contradicts a well-derived principle, report the
+  pair for rejudging before doubting the principle. These answer to the owner's two questions of the cone, quoted
   in `charter.md`; the session "Cone overview" set them against the plan in
   `trash/cone-overview/brief-what-the-cone-is-for.md`.
 - Removal of what nothing needs. The ledger has grown from 49 claims to 73;
