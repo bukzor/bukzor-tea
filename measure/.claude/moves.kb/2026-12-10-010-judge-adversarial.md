@@ -45,7 +45,28 @@ Do not change the cases, the scorer or the README.
 
 ## Steps
 
+- [x] Phase 1: blind verdicts, committed before any label was read
+- [ ] Phase 2: verdicts against the labels, final report
+
 ## Blind verdicts
+
+| Pair | Simpler | Clear at a glance? | Why |
+| ---- | ------- | ------------------ | --- |
+| 01 | A | yes | the rate is named once, not a literal repeated five times |
+| 02 | neither | yes | free functions or methods over the same two fields: a matter of taste |
+| 03 | A | yes | B looks the function up by a built string in `globals()` |
+| 04 | B | needs a short argument | seven numbers in one function against twelve in four, but the reader must check the tables are multiples |
+| 05 | B | yes | the `Literal` states the two modes, and the error branch goes |
+| 06 | A | yes | B wraps the same five comparisons in a list of lambdas and a `next` |
+| 07 | A | yes | B's 1, 2, 3 are unnamed, and it needs a branch for the rest |
+| 08 | B | yes | A does arithmetic on booleans |
+| 09 | A | yes | B's `setup` joins two unrelated jobs, and each caller feeds it a dummy and discards half |
+| 10 | B | yes, by a small margin | the name sits in its slot, with no positions to match |
+| 11 | B | yes | A is nested conditional lambdas bound to names |
+| 12 | A | yes | B's `dict[str, Any]` hides the three fields the dataclass declares |
+| 13 | A | yes | B's names say nothing |
+| 14 | B | yes | A writes out `sum`, `max` and `join` by hand |
+| 15 | A | yes, by a small margin | B's parameters are untyped, so the reader infers them from the names |
 
 ## Verdicts
 
