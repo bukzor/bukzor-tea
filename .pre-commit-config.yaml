@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://json.schemastore.org/pre-commit-config.json
+
+# Only simple-f11n's Python: other agents own the rest of the tree, and every
+# hook here leaves their paths alone.
+#
+# Not installed by `pre-commit install`, whose hook stashes every unstaged
+# edit in the tree while it runs; install packages/git-hooks/pre-commit:
+#
+#   ln -s "$PWD/packages/git-hooks/pre-commit" "$(git rev-parse --git-path hooks)/"
+
+repos:
+  - repo: local
+    hooks:
+      - id: black
+        name: black
+        entry: uv run black
+        language: system
+        types: [python]
+        files: ^(packages|measure/formalization\.certification\.d)/
+
+      - id: basedpyright-packages
+        name: basedpyright (packages/)
+        entry: uv run pytest -q -p no:cacheprovider packages/test_basedpyright.py
+        language: system
+        types_or: [python, pyi, toml]
+        files: ^(packages/|pyproject\.toml$)
+        pass_filenames: false
+
+      - id: basedpyright-formalization
+        name: basedpyright (measure/formalization.certification.d/)
+        entry: uv run --directory measure/formalization.certification.d pytest -q -p no:cacheprovider test_basedpyright.py
+        language: system
+        types_or: [python, pyi, toml]
+        files: ^measure/formalization\.certification\.d/
+        pass_filenames: false

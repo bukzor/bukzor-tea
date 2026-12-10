@@ -13,6 +13,7 @@ from collections import Counter
 from collections.abc import Collection, Mapping
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 import z3
 
@@ -26,9 +27,14 @@ type Counts = Mapping[str, int]
 type Polynomial = Mapping[str, int]  # a coefficient for each size unit
 
 
-def counted(rows: list[Mapping[str, Mapping[str, int | Polynomial]]]) -> Counts:
-    """A design's features: its parts, and each column summed over them. A
-    column holding a polynomial in size units gives a feature per unit."""
+type Row = Mapping[str, Mapping[str, int | Polynomial]]
+
+
+def counted(path: Path) -> Counts:
+    """A design's features, from its rows.json: its parts, and each column
+    summed over them. A column holding a polynomial in size units gives a
+    feature per unit."""
+    rows = cast(list[Row], json.loads(path.read_text()))
     total = Counter(parts=len(rows))
     for row in rows:
         for column, value in row["columns"].items():
@@ -65,9 +71,7 @@ def margins(with_untold: bool) -> Mapping[str, Counts]:
     for before in sorted(MOVES.glob("*/*/before")):
         pair = "/".join(before.parts[-3:-1])
         b, a = (
-            Counter(
-                counted(json.loads((before.parent / side / "rows.json").read_text()))
-            )
+            Counter(counted(before.parent / side / "rows.json"))
             for side in ("before", "after")
         )
         if with_untold:

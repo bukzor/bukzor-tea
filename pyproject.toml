@@ -7,9 +7,23 @@ dependencies = ["recertify"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
+exclude = ["packages/git-hooks"]
 
 [tool.uv.sources]
 recertify = { workspace = true }
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "basedpyright>=1.40.2",
+    "black>=26.12.0",
+    "pre-commit>=4.7.0",
+    "pytest",
+]
+
+# The checker for the repository's own tools; packages/test_basedpyright.py
+# runs it, and .pre-commit-config.yaml runs that at each commit.
+[tool.basedpyright]
+typeCheckingMode = "all"
+include = ["packages"]
+venvPath = "."
+venv = ".venv"

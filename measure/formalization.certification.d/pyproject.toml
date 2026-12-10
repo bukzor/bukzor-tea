@@ -7,6 +7,20 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "basedpyright>=1.40.2",
     "pytest",
     "z3-solver>=5.5.0.0",
 ]
+
+# Only the claims' tests: recertify reads every collected test as a claim's.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# test_basedpyright.py runs it, and ../../.pre-commit-config.yaml runs that at
+# each commit. typechecking/ holds stubs for what ships untyped (z3).
+[tool.basedpyright]
+typeCheckingMode = "all"
+exclude = [".venv", "**/__pycache__"]
+stubPath = "typechecking"
+venvPath = "."
+venv = ".venv"

@@ -61,13 +61,24 @@ def run_tests(project: Path) -> tuple[int, str, dict[str, bool]]:
     with tempfile.TemporaryDirectory() as scratch:
         report = Path(scratch) / "junit.xml"
         done = subprocess.run(
-            ["uv", "run", "--quiet", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={report}"],
+            [
+                "uv",
+                "run",
+                "--quiet",
+                "pytest",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                f"--junitxml={report}",
+            ],
             cwd=project,
             capture_output=True,
             text=True,
             check=False,  # a failing test is a result, reported per claim
         )
-        cases: list[ElementTree.Element] = list(ElementTree.parse(report).iter("testcase")) if report.exists() else []
+        cases: list[ElementTree.Element] = (
+            list(ElementTree.parse(report).iter("testcase")) if report.exists() else []
+        )
         outcomes = {case.get("name", ""): len(case) == 0 for case in cases}
     return done.returncode, done.stdout + done.stderr, outcomes
 
@@ -81,7 +92,9 @@ def recertify(ledger: Path) -> bool:
     for verdict, label, test in rows:
         print(f"{verdict:9}  {label:24}  {test}")
     certified = {label for verdict, label, _ in rows if verdict == "PASS"}
-    print(f"{os.path.relpath(ledger)}: {len(certified)} of {len(found.live)} claims certified")
+    print(
+        f"{os.path.relpath(ledger)}: {len(certified)} of {len(found.live)} claims certified"
+    )
     ok = status == 0 and all(verdict == "PASS" for verdict, _, _ in rows)
     if not ok:
         print(output)

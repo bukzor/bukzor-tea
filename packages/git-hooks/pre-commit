@@ -1,0 +1,18 @@
+#!/bin/bash
+# The checks in .pre-commit-config.yaml, over this commit's own paths. Not the
+# hook `pre-commit install` writes: that one stashes the whole tree's unstaged
+# work while it runs, and under `git commit-files` that is every other agent's.
+# pre-commit fails a hook if `git diff` changes while it runs, so it gets a copy
+# of the index in which every path outside the commit is skip-worktree: other
+# agents' writes elsewhere then go unseen.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+unset VIRTUAL_ENV  # uv runs each project in its own .venv
+index=$(git rev-parse --path-format=absolute --git-path "index.pre-commit.$$")
+trap 'rm -f -- "$index" "$index.paths"' EXIT
+git diff --cached --name-only --diff-filter=d -z >"$index.paths"
+cp -- "$(git rev-parse --path-format=absolute --git-path index)" "$index"
+export GIT_INDEX_FILE="$index"
+git ls-files -z | git update-index -z --skip-worktree --stdin
+git update-index -z --no-skip-worktree --stdin <"$index.paths"
+xargs -0r uv run --quiet pre-commit run --files <"$index.paths"

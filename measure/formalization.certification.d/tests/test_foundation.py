@@ -285,7 +285,10 @@ def used(k: int, part: Part) -> Design:
 class AnySize(dict[str, int]):
     """Every rule the same size."""
 
+    size: int
+
     def __init__(self, size: int):
+        super().__init__()
         self.size = size
 
     def __missing__(self, rule: str) -> int:

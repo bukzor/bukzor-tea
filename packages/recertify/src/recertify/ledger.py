@@ -24,7 +24,7 @@ class Claims:
 
 
 def claims(text: str) -> Claims:
-    found = CLAIM.findall(text)
+    found: list[tuple[str, str]] = CLAIM.findall(text)
     return Claims(
         live=frozenset(label for struck, label in found if not struck),
         retracted=frozenset(label for struck, label in found if struck),
@@ -48,4 +48,7 @@ def verdicts(found: Claims, outcomes: dict[str, bool]) -> list[tuple[str, str, s
             rows.append((1, "RETRACTED", label, test))
         else:
             rows.append((2, "NO CLAIM", label, test))
-    return [(status, label, test) for _, status, label, test in sorted(rows, key=lambda r: (r[0], r[2], r[3]))]
+    return [
+        (status, label, test)
+        for _, status, label, test in sorted(rows, key=lambda r: (r[0], r[2], r[3]))
+    ]
