@@ -62,26 +62,30 @@ Where the model stands now, and what each move would need: `../README.md`,
       coordinator): both reverted on the gates; both wait on PAIR_022.
 - [ ] **The new gate** (the owner, 2026-12-09: the real project's pairs
       demoted, `calibrate` reported only; ADVERSARIAL in `../claims.md`):
-  - [x] [008](moves.kb/2026-12-09-008-names-under-the-new-gate.md): LOOKUPS
-        back, SIGNATURE_BY_USE per element. Done 2026-12-09 (cf1920a,
-        e2392a2, accepted: coordinator): both kept; moves 24 of 26.
-  - [x] [009](moves.kb/2026-12-09-009-break-the-scorer.md): the red team.
-        Done 2026-12-09 (cfe0a49, accepted: coordinator): 15 pairs, 3 hits,
-        12 misses as todos, unjudged.
-  - [x] [010](moves.kb/2026-12-10-010-judge-adversarial.md): a blind judge
-        of 009's pairs, on `fable`. Done 2026-12-10 (31085c6..80fd249,
-        accepted: coordinator): 14 kept, `equal/format-spellings` dropped;
-        the scorer agrees on 3 of the 14.
-  - [x] [011](moves.kb/2026-12-10-011-lambdas-as-parts.md): every
-        function or lambda a part, nested ones included (PART, LIFT_FREE in
-        `../claims.md`). Done 2026-12-10 (4a107e9, accepted: coordinator):
-        `generalize/bad-rule-table` fixed, the `put` and closure defects
-        closed; `bad-functions-as-lambdas` still ties.
+    - [x] [008](moves.kb/2026-12-09-008-names-under-the-new-gate.md): LOOKUPS
+          back, SIGNATURE_BY_USE per element. Done 2026-12-09 (cf1920a,
+          e2392a2, accepted: coordinator): both kept; moves 24 of 26.
+    - [x] [009](moves.kb/2026-12-09-009-break-the-scorer.md): the red team.
+          Done 2026-12-09 (cfe0a49, accepted: coordinator): 15 pairs, 3 hits,
+          12 misses as todos, unjudged.
+    - [x] [010](moves.kb/2026-12-10-010-judge-adversarial.md): a blind judge
+          of 009's pairs, on `fable`. Done 2026-12-10 (31085c6..80fd249,
+          accepted: coordinator): 14 kept, `equal/format-spellings` dropped;
+          the scorer agrees on 3 of the 14.
+    - [x] [011](moves.kb/2026-12-10-011-lambdas-as-parts.md): every
+          function or lambda a part, nested ones included (PART, LIFT_FREE in
+          `../claims.md`). Done 2026-12-10 (4a107e9, accepted: coordinator):
+          `generalize/bad-rule-table` fixed, the `put` and closure defects
+          closed; `bad-functions-as-lambdas` still ties.
 - [ ] **Widths**, the design ledger's WIDTHS theory:
-  - [ ] [012](moves.kb/2026-12-10-012-contracts.md): CONTRACT, a
-        parameter paying what its type fails to tell; widths as polynomials
-        in the units.
-  - [ ] CHOICE, per-call bits; briefed once 012 lands.
+    - [x] [012](moves.kb/2026-12-10-012-contracts.md): CONTRACT, a
+          parameter paying what its type fails to tell; widths as polynomials
+          in the units. Done 2026-12-10 (7c145ae, accepted: coordinator): kept,
+          no verdict changed. CONTRACT prices what a callee refuses, and none
+          of the misses hides that: their untold facts are what a reader
+          infers (TRACING_COSTS in `../simpler.md`), which nothing prices yet.
+    - [ ] CHOICE, per-call bits: dropped unless a miss calls for it; none
+          does today.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
       the package's kinds it names. Units briefed once M1 is ruled on.
 - [ ] **M3**, folded into "Widths" above: a type parameter free, a `Literal` its cases,
