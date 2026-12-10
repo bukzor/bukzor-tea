@@ -1,15 +1,17 @@
 """FOUNDATION: a design as parts that state rules and use one another, scored
-linearly in a vector of prices, and the moves that share, place or drop a rule,
-each derived as a change in that score.
+linearly in a vector of prices, and each move derived as a change in that score.
 
-Every check runs over every price vector with entries in 1..3, so a claim that
-holds here holds whatever the prices' ratios within that range; the closed
-forms are linear in the prices, so their signs are tested where they turn.
+The score is linear in the prices, and so is every closed form below. Each
+check runs over every price vector with entries in {1, 2}, which span the
+space of price vectors, so an equality that holds here holds at all prices. A
+claim of sign "at every price" is of a closed form whose terms all share that
+sign.
 """
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import product
+from math import prod
 
 
 @dataclass(frozen=True)
@@ -19,14 +21,26 @@ class Prices:
     use: int  # one use of another part
     agreement: int  # one agreement between two copies of a rule, nowhere stated
     choice: int  # one choice a use makes among the cases of what it uses
+    bundle: int  # one concern a part holds beyond its first
+    told: int  # one fact a part tells its users
+    traced: int  # one fact a part leaves a user to find out
+
+
+type Concern = frozenset[str]  # rules written out together, entangled
 
 
 @dataclass(frozen=True)
 class Part:
-    states: frozenset[str] = frozenset()  # the rules written out here
+    concerns: frozenset[Concern] = frozenset()
     uses: frozenset[str] = frozenset()  # the parts used
     flags: int = 0  # two-way cases told apart, beyond its rules' own
     choices: int = 0  # choices made at its uses
+    told: int = 0  # facts its users rely on, told
+    untold: int = 0  # facts its users rely on, left to each to trace
+
+    @property
+    def states(self) -> frozenset[str]:
+        return frozenset[str]().union(*self.concerns)
 
 
 type Design = Mapping[str, Part]
@@ -34,34 +48,50 @@ type Sizes = Mapping[str, int]  # each rule's cases
 
 RULE = "rule"
 CORE = "core"
-ONE_RULE = frozenset({RULE})
+
+
+def stating(*rules: str) -> frozenset[Concern]:
+    """Each rule a concern of its own."""
+    return frozenset(frozenset({rule}) for rule in rules)
+
+
+def unstated(part: Part, rule: str) -> Part:
+    emptied = frozenset(concern - {rule} for concern in part.concerns)
+    return replace(part, concerns=emptied - {frozenset()})
 
 
 def copies(design: Design, rule: str) -> int:
     return sum(rule in part.states for part in design.values())
 
 
+def users(design: Design, name: str) -> frozenset[str]:
+    return frozenset(user for user, part in design.items() if name in part.uses)
+
+
 def part_score(prices: Prices, sizes: Sizes, part: Part) -> int:
-    cases = sum(sizes[rule] for rule in part.states) + part.flags
+    """Cases multiply within a concern and add across concerns."""
+    cases = sum(prod(sizes[rule] for rule in concern) for concern in part.concerns)
     return (
         prices.part
-        + prices.case * cases
+        + prices.case * (cases + part.flags)
+        + prices.bundle * max(len(part.concerns) - 1, 0)
         + prices.use * len(part.uses)
         + prices.choice * part.choices
+        + prices.told * part.told
     )
 
 
 def score(prices: Prices, sizes: Sizes, design: Design) -> int:
-    """A function of the design alone: its parts summed, and for each rule an
-    agreement for every copy beyond the first."""
+    """A function of the design alone: its parts summed; for each rule an
+    agreement for every copy beyond the first; and each untold fact traced by
+    every user of its part."""
     rules = frozenset[str]().union(*(part.states for part in design.values()))
-    return sum(
-        part_score(prices, sizes, part) for part in design.values()
-    ) + prices.agreement * sum(copies(design, rule) - 1 for rule in rules)
-
-
-def users(design: Design, name: str) -> frozenset[str]:
-    return frozenset(user for user, part in design.items() if name in part.uses)
+    return (
+        sum(part_score(prices, sizes, part) for part in design.values())
+        + prices.agreement * sum(copies(design, rule) - 1 for rule in rules)
+        + prices.traced
+        * sum(part.untold * len(users(design, name)) for name, part in design.items())
+    )
 
 
 def localize(design: Design, rule: str) -> Design:
@@ -71,13 +101,13 @@ def localize(design: Design, rule: str) -> Design:
     return {
         **{
             name: (
-                replace(part, states=part.states - {rule}, uses=part.uses | {rule})
+                replace(unstated(part, rule), uses=part.uses | {rule})
                 if rule in part.states
                 else part
             )
             for name, part in design.items()
         },
-        rule: Part(states=frozenset({rule})),
+        rule: Part(concerns=stating(rule)),
     }
 
 
@@ -88,7 +118,11 @@ def inline(design: Design, name: str) -> Design:
     assert not shared.uses and not shared.flags, shared
     return {
         user: (
-            replace(part, states=part.states | shared.states, uses=part.uses - {name})
+            replace(
+                part,
+                concerns=part.concerns | shared.concerns,
+                uses=part.uses - {name},
+            )
             if name in part.uses
             else part
         )
@@ -107,12 +141,12 @@ def lower(design: Design, rule: str, into: str) -> Design:
     def lowered(name: str, part: Part) -> Part:
         if name == into:
             return replace(
-                part, states=part.states | {rule}, flags=part.flags + flagged
+                part,
+                concerns=part.concerns | stating(rule),
+                flags=part.flags + flagged,
             )
         elif name in using:
-            return replace(
-                part, states=part.states - {rule}, choices=part.choices + flagged
-            )
+            return replace(unstated(part, rule), choices=part.choices + flagged)
         else:
             return part
 
@@ -125,9 +159,79 @@ def drop(design: Design, name: str) -> Design:
     return {other: part for other, part in design.items() if other != name}
 
 
+def merge(design: Design, kept: str, gone: str) -> Design:
+    """Two parts become one, under the first's name."""
+    a, b = design[kept], design[gone]
+    merged = Part(
+        a.concerns | b.concerns,
+        (a.uses | b.uses) - {kept, gone},
+        a.flags + b.flags,
+        a.choices + b.choices,
+        a.told + b.told,
+        a.untold + b.untold,
+    )
+
+    def renamed(name: str, part: Part) -> Part:
+        if name == kept:
+            return merged
+        elif gone in part.uses:
+            return replace(part, uses=part.uses - {gone} | {kept})
+        else:
+            return part
+
+    return {name: renamed(name, part) for name, part in design.items() if name != gone}
+
+
+def cut(
+    design: Design, name: str, concern: Concern, new: str, both: frozenset[str]
+) -> Design:
+    """`merge` undone: a concern leaves a part for a new part of its own, and
+    the users in `both`, needing the two, use the two."""
+    assert new not in design, new
+    assert both <= users(design, name), both
+    part = design[name]
+    return {
+        **{
+            user: replace(other, uses=other.uses | {new}) if user in both else other
+            for user, other in design.items()
+        },
+        name: replace(part, concerns=part.concerns - {concern}),
+        new: Part(concerns=frozenset({concern})),
+    }
+
+
+def move(design: Design, concern: Concern, source: str, host: str) -> Design:
+    a, b = design[source], design[host]
+    return {
+        **design,
+        source: replace(a, concerns=a.concerns - {concern}),
+        host: replace(b, concerns=b.concerns | {concern}),
+    }
+
+
+def split(design: Design, name: str) -> Design:
+    """A part of one concern becomes a part for each of its rules, and itself
+    states none and uses them."""
+    part = design[name]
+    (concern,) = part.concerns
+    return {
+        **design,
+        name: replace(part, concerns=frozenset(), uses=part.uses | concern),
+        **{rule: Part(concerns=stating(rule)) for rule in concern},
+    }
+
+
+def tell(design: Design, name: str) -> Design:
+    part = design[name]
+    return {
+        **design,
+        name: replace(part, told=part.told + 1, untold=part.untold - 1),
+    }
+
+
 def restated(k: int) -> Design:
     """k users, each stating the rule."""
-    return {f"user{i}": Part(states=ONE_RULE) for i in range(k)}
+    return {f"user{i}": Part(concerns=stating(RULE)) for i in range(k)}
 
 
 def layered(k: int, wanting: int) -> Design:
@@ -136,7 +240,7 @@ def layered(k: int, wanting: int) -> Design:
         CORE: Part(),
         **{
             f"user{i}": Part(
-                states=ONE_RULE if i < wanting else frozenset(),
+                concerns=stating(RULE) if i < wanting else frozenset(),
                 uses=frozenset({CORE}),
             )
             for i in range(k)
@@ -147,7 +251,7 @@ def layered(k: int, wanting: int) -> Design:
 def specials(k: int) -> Design:
     """k special rules, each stated in a part of its own with one user."""
     return {
-        **{f"rule{i}": Part(states=frozenset({f"rule{i}"})) for i in range(k)},
+        **{f"rule{i}": Part(concerns=stating(f"rule{i}")) for i in range(k)},
         **{f"user{i}": Part(uses=frozenset({f"rule{i}"})) for i in range(k)},
     }
 
@@ -155,12 +259,41 @@ def specials(k: int) -> Design:
 def generalized(k: int) -> Design:
     """One general rule in one part, each of the k users choosing its instance."""
     return {
-        RULE: Part(states=ONE_RULE),
-        **{f"user{i}": Part(uses=ONE_RULE, choices=1) for i in range(k)},
+        RULE: Part(concerns=stating(RULE)),
+        **{f"user{i}": Part(uses=frozenset({RULE}), choices=1) for i in range(k)},
     }
 
 
-PRICES = [Prices(*values) for values in product(range(1, 4), repeat=5)]
+def pair(own_a: int, own_b: int, shared: int) -> Design:
+    """Parts a and b, each with concerns of its own and `shared` concerns the
+    other states too."""
+    common = [f"s{i}" for i in range(shared)]
+    return {
+        "a": Part(concerns=stating(*(f"a{i}" for i in range(own_a)), *common)),
+        "b": Part(concerns=stating(*(f"b{i}" for i in range(own_b)), *common)),
+    }
+
+
+def used(k: int, part: Part) -> Design:
+    """`part`, as the core of k users."""
+    return {
+        CORE: part,
+        **{f"user{i}": Part(uses=frozenset({CORE})) for i in range(k)},
+    }
+
+
+class AnySize(dict[str, int]):
+    """Every rule the same size."""
+
+    def __init__(self, size: int):
+        self.size = size
+
+    def __missing__(self, rule: str) -> int:
+        return self.size
+
+
+PRICES = [Prices(*values) for values in product((1, 2), repeat=8)]
+ONES = Prices(*[1] * 8)
 SIZES = range(1, 4)
 COUNTS = range(1, 5)
 
@@ -170,17 +303,31 @@ def grid() -> Iterator[tuple[Prices, int, int]]:
     return product(PRICES, SIZES, COUNTS)
 
 
+def delta(prices: Prices, sizes: Sizes, before: Design, after: Design) -> int:
+    return score(prices, sizes, after) - score(prices, sizes, before)
+
+
 def localize_delta(prices: Prices, size: int, k: int) -> int:
     before = restated(k)
-    sizes = {RULE: size}
-    return score(prices, sizes, localize(before, RULE)) - score(prices, sizes, before)
+    return delta(prices, {RULE: size}, before, localize(before, RULE))
+
+
+def waisted(k: int, needing_both: int) -> tuple[Design, Design]:
+    """(whole, cut): a part of two concerns with k users, and the same with
+    one concern cut out, `needing_both` of the users using the two."""
+    whole = used(k, Part(concerns=stating("x", "y")))
+    both = frozenset(f"user{i}" for i in range(needing_both))
+    return whole, cut(whole, CORE, frozenset({"y"}), "new", both)
 
 
 def test_inverse_moves():
-    """Inlining what was localized gives back the design, so by STATE the two
-    change the score by opposite amounts."""
+    """Inlining what was localized gives back the design, as merging what was
+    cut does, so by STATE each pair changes the score by opposite amounts."""
     for k in COUNTS:
         assert inline(localize(restated(k), RULE), RULE) == restated(k), k
+        for needing_both in range(k + 1):
+            whole, halves = waisted(k, needing_both)
+            assert merge(halves, CORE, "new") == whole, (k, needing_both)
 
 
 def test_break_even():
@@ -196,10 +343,9 @@ def test_break_even():
 def test_break_even__listed():
     """Three users of a two-case rule, every price 1: 3 x (1 + 2) + 2
     agreements is 11; shared, 3 x (1 + 1) + (1 + 2) is 9."""
-    ones = Prices(1, 1, 1, 1, 1)
     sizes = {RULE: 2}
-    assert score(ones, sizes, restated(3)) == 11
-    assert score(ones, sizes, localize(restated(3), RULE)) == 9
+    assert score(ONES, sizes, restated(3)) == 11
+    assert score(ONES, sizes, localize(restated(3), RULE)) == 9
 
 
 def test_break_even__control():
@@ -214,13 +360,12 @@ def test_break_even__control():
 
 def test_one_use_loses():
     for prices, size, _ in grid():
-        assert localize_delta(prices, size, 1) == prices.part + prices.use > 0, prices
+        assert localize_delta(prices, size, 1) == prices.part + prices.use, prices
 
 
 def lower_delta(prices: Prices, size: int, k: int, wanting: int) -> int:
     before = layered(k, wanting)
-    sizes = {RULE: size}
-    return score(prices, sizes, lower(before, RULE, CORE)) - score(prices, sizes, before)
+    return delta(prices, {RULE: size}, before, lower(before, RULE, CORE))
 
 
 def test_lower_where_all_want():
@@ -240,26 +385,16 @@ def test_lower_flagged():
         for wanting in range(1, k):
             saved = (wanting - 1) * (prices.case * size + prices.agreement)
             paid = prices.case + k * prices.choice
-            delta = lower_delta(prices, size, k, wanting)
-            assert delta == paid - saved, (prices, size, k, wanting)
-
-
-def test_lower_flagged__one_wants():
-    """A rule one user wants, lowered into a layer several use, always costs."""
-    for prices, size, k in grid():
-        if k >= 2:
-            assert lower_delta(prices, size, k, 1) > 0, (prices, size, k)
+            found = lower_delta(prices, size, k, wanting)
+            assert found == paid - saved, (prices, size, k, wanting)
 
 
 def test_drop_needless():
     """A part nothing uses, dropped, lowers the score by all it cost."""
     for prices, size, k in grid():
-        sizes = {RULE: size, "unused": size}
-        before = {**restated(k), "unused": Part(states=frozenset({"unused"}))}
-        delta = score(prices, sizes, drop(before, "unused")) - score(
-            prices, sizes, before
-        )
-        assert delta == -(prices.part + prices.case * size) < 0, (prices, size, k)
+        before = {**restated(k), "unused": Part(concerns=stating("unused"))}
+        found = delta(prices, AnySize(size), before, drop(before, "unused"))
+        assert found == -(prices.part + prices.case * size), (prices, size, k)
 
 
 def test_drop_needed_restates():
@@ -267,13 +402,12 @@ def test_drop_needed_restates():
     by the opposite of sharing it, so it falls only where sharing never paid."""
     for prices, size, k in grid():
         shared = localize(restated(k), RULE)
-        sizes = {RULE: size}
-        delta = score(prices, sizes, inline(shared, RULE)) - score(prices, sizes, shared)
-        assert delta == -localize_delta(prices, size, k), (prices, size, k)
+        found = delta(prices, {RULE: size}, shared, inline(shared, RULE))
+        assert found == -localize_delta(prices, size, k), (prices, size, k)
 
 
 def generalize_delta(prices: Prices, size: int, general: int, k: int) -> int:
-    before = score(prices, {f"rule{i}": size for i in range(k)}, specials(k))
+    before = score(prices, AnySize(size), specials(k))
     return score(prices, {RULE: general}, generalized(k)) - before
 
 
@@ -284,13 +418,122 @@ def test_generalize_threshold():
     for prices, size, k in grid():
         for general in SIZES:
             saved = (k - 1) * prices.part + prices.case * (k * size - general)
-            delta = generalize_delta(prices, size, general, k)
-            assert delta == k * prices.choice - saved, (prices, size, general, k)
+            found = generalize_delta(prices, size, general, k)
+            assert found == k * prices.choice - saved, (prices, size, general, k)
 
 
-def test_generalize_threshold__of_one():
-    """One special rule made general, the general rule no smaller, always
-    costs."""
-    for prices, size, _ in grid():
-        for general in range(size, 4):
-            assert generalize_delta(prices, size, general, 1) > 0, (prices, size)
+def test_fold_where_shared():
+    """Two parts merged, `shared` of their concerns the same: a part saved,
+    and for each shared concern a copy, its agreement and a bundling; against
+    one bundling."""
+    for prices, size, shared in product(PRICES, SIZES, range(3)):
+        for own_a, own_b in product(range(3), repeat=2):
+            if own_a + shared and own_b + shared:
+                before = pair(own_a, own_b, shared)
+                saved = prices.part + shared * (
+                    prices.bundle + prices.case * size + prices.agreement
+                )
+                found = delta(prices, AnySize(size), before, merge(before, "a", "b"))
+                assert found == prices.bundle - saved, (prices, own_a, own_b, shared)
+
+
+def test_merge_bound():
+    """Merging two parts that share nothing lowers the score exactly where a
+    bundled concern costs less than a part."""
+    for prices in PRICES:
+        before = pair(1, 1, 0)
+        lowers = delta(prices, AnySize(1), before, merge(before, "a", "b")) < 0
+        assert lowers == (prices.bundle < prices.part), prices
+
+
+def test_move_free():
+    """A concern moved from a part that keeps another to a part that holds
+    one changes nothing."""
+    for prices, size in product(PRICES, SIZES):
+        for own_a, own_b in product(range(2, 4), range(1, 4)):
+            before = pair(own_a, own_b, 0)
+            after = move(before, frozenset({"a0"}), "a", "b")
+            assert delta(prices, AnySize(size), before, after) == 0, (own_a, own_b)
+
+
+def test_move_free__emptying():
+    """A move that empties its source pays a bundling, and with the empty
+    part dropped it is the merge."""
+    for prices, own_b in product(PRICES, range(1, 4)):
+        before = pair(1, own_b, 0)
+        after = move(before, frozenset({"a0"}), "a", "b")
+        assert delta(prices, AnySize(1), before, after) == prices.bundle, own_b
+        assert drop(after, "a") == {"b": merge(before, "a", "b")["a"]}, own_b
+
+
+def test_cut_at_waist():
+    """A concern cut out of a part of two pays a part and a use for each user
+    needing both, and saves a bundling."""
+    for prices, size, k in grid():
+        for needing_both in range(k + 1):
+            whole, halves = waisted(k, needing_both)
+            paid = prices.part + needing_both * prices.use
+            found = delta(prices, AnySize(size), whole, halves)
+            assert found == paid - prices.bundle, (prices, k, needing_both)
+
+
+def test_split_inside():
+    """A concern of entangled rules split into a part for each, the first
+    part composing them: a part and a use for each rule, against the product
+    of their cases less the sum."""
+    shapes = (*product(range(1, 6), repeat=2), *product(range(1, 4), repeat=3))
+    for prices, cases in product(PRICES, shapes):
+        sizes = {f"r{i}": n for i, n in enumerate(cases)}
+        before = {"whole": Part(concerns=frozenset({frozenset(sizes)}))}
+        paid = len(cases) * (prices.part + prices.use)
+        saved = prices.case * (prod(cases) - sum(cases))
+        found = delta(prices, sizes, before, split(before, "whole"))
+        assert found == paid - saved, (prices, cases)
+
+
+def test_split_inside__listed():
+    """3 x 4, every price 1: whole, 1 + 12 is 13; split, three parts, 3 + 4
+    cases and two uses is 12."""
+    sizes = {"x": 3, "y": 4}
+    whole = {"whole": Part(concerns=frozenset({frozenset(sizes)}))}
+    assert score(ONES, sizes, whole) == 13
+    assert score(ONES, sizes, split(whole, "whole")) == 12
+
+
+def tell_delta(prices: Prices, k: int) -> int:
+    before = used(k, Part(untold=1))
+    return delta(prices, {}, before, tell(before, CORE))
+
+
+def test_tell_where_used():
+    """A fact told costs its telling once, where untold it cost each of the
+    k users a tracing."""
+    for prices, k in product(PRICES, range(5)):
+        assert tell_delta(prices, k) == prices.told - k * prices.traced, (prices, k)
+
+
+def test_tell_where_used__control():
+    """Where telling costs more than tracing, telling a part's one user
+    raises the score: SHOWN is a premise on the prices."""
+    for prices in PRICES:
+        assert (tell_delta(prices, 1) > 0) == (prices.told > prices.traced), prices
+
+
+def level_cost(scores: Sequence[int], equivalence: int, readers: int) -> int:
+    """A level held in several representations shown equivalent: its keeper
+    pays each and each showing, and a reader the least."""
+    kept = sum(scores) + equivalence * (len(scores) - 1)
+    return kept + readers * min(scores)
+
+
+def test_representation_breaks_even():
+    """A second representation costs itself and the showing, and saves each
+    reader what it is simpler by, or nothing."""
+    for first, second, equivalence in product(range(1, 6), repeat=3):
+        for readers in range(5):
+            alone = level_cost([first], equivalence, readers)
+            assert alone == first * (1 + readers), (first, readers)
+            added = level_cost([first, second], equivalence, readers)
+            found = added - level_cost([first], equivalence, readers)
+            saved = readers * max(first - second, 0)
+            assert found == second + equivalence - saved, (first, second, readers)

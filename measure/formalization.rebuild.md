@@ -170,12 +170,19 @@ Open within the thesis, in the order I would settle them:
     `formalization.certification.d/tests/test_foundation.py`: prices held as
     parameters, and sharing, lowering, dropping and generalizing each derived
     at every price. Six mutations of the model each fail a check.
-  - [ ] fold and cut, and with them the merge, move and split properties,
-    derived in it: a part's concerns and their bundling; cases that multiply
-    where entangled
-  - [ ] what the code leaves untold, as a price on a fact shown against the
-    same fact traced
-  - [ ] a level's least over its shown-equivalent representations
+  - [x] fold and cut, and with them merge, move and split: concerns, whose
+    cases multiply inside and add across, and a price per bundled concern
+    (CASES, FOLD_WHERE_SHARED, MERGE_BOUND, MOVE_FREE, CUT_AT_WAIST,
+    SPLIT_INSIDE). Found: MERGE_NEVER_LOWERS is a bound on two prices,
+    bundle at least part; and a cut gains where few users need both halves,
+    which is the thin waist of the owner's picture, derived
+  - [x] what the code leaves untold: told once against traced by each user
+    (TELL_WHERE_USED), SHOWN being a bound on the prices
+  - [x] a level's least over its shown-equivalent representations
+    (LEAST_FOR_READER, REPRESENTATION_BREAKS_EVEN)
+  - nine further mutations of the model: each fails a check, one only after
+    an assertion was added for it
+- [ ] a level's least over its shown-equivalent representations
 - [ ] PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated on it, one at a
   time, each claim kept, derived, or cut; `recertify` after each
 - [ ] the price model attached: the judged pairs as data, prices as bounded
