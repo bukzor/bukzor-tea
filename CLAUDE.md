@@ -34,7 +34,8 @@ Several agents work this tree at once. Each of them may, without asking:
 - Do what the owner tells it. Where that goes beyond its license, it sends the
   coordinator a pointer afterwards.
 - Read anything, and name the commit it read.
-- Change its own paths (the table below) on its own judgment.
+- Change its own paths (the table below) on its own judgment, itself or by
+  sub-agents it launches.
 - Write scratch in `/trash/`, and notes for the Python's session in
   `/python/.claude/postbox/from/<its name>/`.
 - Commit and push what it wrote. The index is shared, so every `git add` and
