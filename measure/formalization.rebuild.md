@@ -131,9 +131,9 @@ moves that change it, as that file's last section shows.
   true graph and absent from the shown one costs more than a shown one.
   Simple is then two things at once: the shown graph is the true one, and it
   has thin waists.
-- A reader's judgment is evidence about the exchange rates between units
+- A reader's judgment is evidence about the prices of the units against one another
   (a behaviour, a name, a bit, a hidden edge), never the definition. The
-  blind pass's price model attaches here: the judged pairs bound the rates,
+  blind pass's price model attaches here: the judged pairs bound the prices,
   and a pair the bounds leave undecided is a question for a judge.
 
 Open within the thesis, in the order I would settle them:
@@ -167,18 +167,18 @@ Open within the thesis, in the order I would settle them:
 
 - [~] the foundation as a ledger theory with a model in Python
   - [x] FOUNDATION in `formalization.md`, its model and checks in
-    `formalization.certification.d/tests/test_foundation.py`: rates held as
+    `formalization.certification.d/tests/test_foundation.py`: prices held as
     parameters, and sharing, lowering, dropping and generalizing each derived
-    at every rate. Six mutations of the model each fail a check.
+    at every price. Six mutations of the model each fail a check.
   - [ ] fold and cut, and with them the merge, move and split properties,
     derived in it: a part's concerns and their bundling; cases that multiply
     where entangled
-  - [ ] what the code leaves untold, as a rate on a fact shown against the
+  - [ ] what the code leaves untold, as a price on a fact shown against the
     same fact traced
   - [ ] a level's least over its shown-equivalent representations
 - [ ] PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated on it, one at a
   time, each claim kept, derived, or cut; `recertify` after each
-- [ ] the price model attached: the judged pairs as data, rates as bounded
+- [ ] the price model attached: the judged pairs as data, prices as bounded
   parameters
 - [ ] what remains that nothing needs, removed
 

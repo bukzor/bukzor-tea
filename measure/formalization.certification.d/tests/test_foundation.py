@@ -1,10 +1,10 @@
 """FOUNDATION: a design as parts that state rules and use one another, scored
-linearly in a vector of rates, and the moves that share, place or drop a rule,
+linearly in a vector of prices, and the moves that share, place or drop a rule,
 each derived as a change in that score.
 
-Every check runs over every rate vector with entries in 1..3, so a claim that
-holds here holds whatever the rates' ratios within that range; the closed
-forms are linear in the rates, so their signs are tested where they turn.
+Every check runs over every price vector with entries in 1..3, so a claim that
+holds here holds whatever the prices' ratios within that range; the closed
+forms are linear in the prices, so their signs are tested where they turn.
 """
 
 from collections.abc import Iterator, Mapping
@@ -13,7 +13,7 @@ from itertools import product
 
 
 @dataclass(frozen=True)
-class Rates:
+class Prices:
     case: int  # one case told apart
     part: int  # one part, with its name: the fixed price of anything shared
     use: int  # one use of another part
@@ -41,23 +41,23 @@ def copies(design: Design, rule: str) -> int:
     return sum(rule in part.states for part in design.values())
 
 
-def part_score(rates: Rates, sizes: Sizes, part: Part) -> int:
+def part_score(prices: Prices, sizes: Sizes, part: Part) -> int:
     cases = sum(sizes[rule] for rule in part.states) + part.flags
     return (
-        rates.part
-        + rates.case * cases
-        + rates.use * len(part.uses)
-        + rates.choice * part.choices
+        prices.part
+        + prices.case * cases
+        + prices.use * len(part.uses)
+        + prices.choice * part.choices
     )
 
 
-def score(rates: Rates, sizes: Sizes, design: Design) -> int:
+def score(prices: Prices, sizes: Sizes, design: Design) -> int:
     """A function of the design alone: its parts summed, and for each rule an
     agreement for every copy beyond the first."""
     rules = frozenset[str]().union(*(part.states for part in design.values()))
     return sum(
-        part_score(rates, sizes, part) for part in design.values()
-    ) + rates.agreement * sum(copies(design, rule) - 1 for rule in rules)
+        part_score(prices, sizes, part) for part in design.values()
+    ) + prices.agreement * sum(copies(design, rule) - 1 for rule in rules)
 
 
 def users(design: Design, name: str) -> frozenset[str]:
@@ -160,20 +160,20 @@ def generalized(k: int) -> Design:
     }
 
 
-RATES = [Rates(*values) for values in product(range(1, 4), repeat=5)]
+PRICES = [Prices(*values) for values in product(range(1, 4), repeat=5)]
 SIZES = range(1, 4)
 COUNTS = range(1, 5)
 
 
-def grid() -> Iterator[tuple[Rates, int, int]]:
-    """(rates, the rule's cases, how many users)."""
-    return product(RATES, SIZES, COUNTS)
+def grid() -> Iterator[tuple[Prices, int, int]]:
+    """(prices, the rule's cases, how many users)."""
+    return product(PRICES, SIZES, COUNTS)
 
 
-def localize_delta(rates: Rates, size: int, k: int) -> int:
+def localize_delta(prices: Prices, size: int, k: int) -> int:
     before = restated(k)
     sizes = {RULE: size}
-    return score(rates, sizes, localize(before, RULE)) - score(rates, sizes, before)
+    return score(prices, sizes, localize(before, RULE)) - score(prices, sizes, before)
 
 
 def test_inverse_moves():
@@ -187,16 +187,16 @@ def test_break_even():
     """A rule in k users, shared: the score falls exactly where the k - 1
     copies saved, each with its agreement, outweigh the shared part and its k
     uses."""
-    for rates, size, k in grid():
-        saved = (k - 1) * (rates.case * size + rates.agreement)
-        paid = rates.part + k * rates.use
-        assert localize_delta(rates, size, k) == paid - saved, (rates, size, k)
+    for prices, size, k in grid():
+        saved = (k - 1) * (prices.case * size + prices.agreement)
+        paid = prices.part + k * prices.use
+        assert localize_delta(prices, size, k) == paid - saved, (prices, size, k)
 
 
 def test_break_even__listed():
-    """Three users of a two-case rule, every rate 1: 3 x (1 + 2) + 2
+    """Three users of a two-case rule, every price 1: 3 x (1 + 2) + 2
     agreements is 11; shared, 3 x (1 + 1) + (1 + 2) is 9."""
-    ones = Rates(1, 1, 1, 1, 1)
+    ones = Prices(1, 1, 1, 1, 1)
     sizes = {RULE: 2}
     assert score(ones, sizes, restated(3)) == 11
     assert score(ones, sizes, localize(restated(3), RULE)) == 9
@@ -206,91 +206,91 @@ def test_break_even__control():
     """With the agreement left out of the saving, the closed form calls some
     sharing a loss that the score calls a gain."""
     assert any(
-        localize_delta(rates, size, k) < 0
-        and (k - 1) * rates.case * size <= rates.part + k * rates.use
-        for rates, size, k in grid()
+        localize_delta(prices, size, k) < 0
+        and (k - 1) * prices.case * size <= prices.part + k * prices.use
+        for prices, size, k in grid()
     )
 
 
 def test_one_use_loses():
-    for rates, size, _ in grid():
-        assert localize_delta(rates, size, 1) == rates.part + rates.use > 0, rates
+    for prices, size, _ in grid():
+        assert localize_delta(prices, size, 1) == prices.part + prices.use > 0, prices
 
 
-def lower_delta(rates: Rates, size: int, k: int, wanting: int) -> int:
+def lower_delta(prices: Prices, size: int, k: int, wanting: int) -> int:
     before = layered(k, wanting)
     sizes = {RULE: size}
-    return score(rates, sizes, lower(before, RULE, CORE)) - score(rates, sizes, before)
+    return score(prices, sizes, lower(before, RULE, CORE)) - score(prices, sizes, before)
 
 
 def test_lower_where_all_want():
     """Lowered into a layer that exists, a rule all k users stated saves k - 1
     copies and pays nothing; for one user it is a whole move, and keeps the
     score."""
-    for rates, size, k in grid():
-        saved = (k - 1) * (rates.case * size + rates.agreement)
-        assert lower_delta(rates, size, k, k) == -saved, (rates, size, k)
+    for prices, size, k in grid():
+        saved = (k - 1) * (prices.case * size + prices.agreement)
+        assert lower_delta(prices, size, k, k) == -saved, (prices, size, k)
 
 
 def test_lower_flagged():
     """Where only some of the k users want the rule, lowering pays a case in
     the layer and a choice in every user, against the copies it saves among
     those who wanted it."""
-    for rates, size, k in grid():
+    for prices, size, k in grid():
         for wanting in range(1, k):
-            saved = (wanting - 1) * (rates.case * size + rates.agreement)
-            paid = rates.case + k * rates.choice
-            delta = lower_delta(rates, size, k, wanting)
-            assert delta == paid - saved, (rates, size, k, wanting)
+            saved = (wanting - 1) * (prices.case * size + prices.agreement)
+            paid = prices.case + k * prices.choice
+            delta = lower_delta(prices, size, k, wanting)
+            assert delta == paid - saved, (prices, size, k, wanting)
 
 
 def test_lower_flagged__one_wants():
     """A rule one user wants, lowered into a layer several use, always costs."""
-    for rates, size, k in grid():
+    for prices, size, k in grid():
         if k >= 2:
-            assert lower_delta(rates, size, k, 1) > 0, (rates, size, k)
+            assert lower_delta(prices, size, k, 1) > 0, (prices, size, k)
 
 
 def test_drop_needless():
     """A part nothing uses, dropped, lowers the score by all it cost."""
-    for rates, size, k in grid():
+    for prices, size, k in grid():
         sizes = {RULE: size, "unused": size}
         before = {**restated(k), "unused": Part(states=frozenset({"unused"}))}
-        delta = score(rates, sizes, drop(before, "unused")) - score(
-            rates, sizes, before
+        delta = score(prices, sizes, drop(before, "unused")) - score(
+            prices, sizes, before
         )
-        assert delta == -(rates.part + rates.case * size) < 0, (rates, size, k)
+        assert delta == -(prices.part + prices.case * size) < 0, (prices, size, k)
 
 
 def test_drop_needed_restates():
     """A part its k users need, dropped, is restated in each: the score moves
     by the opposite of sharing it, so it falls only where sharing never paid."""
-    for rates, size, k in grid():
+    for prices, size, k in grid():
         shared = localize(restated(k), RULE)
         sizes = {RULE: size}
-        delta = score(rates, sizes, inline(shared, RULE)) - score(rates, sizes, shared)
-        assert delta == -localize_delta(rates, size, k), (rates, size, k)
+        delta = score(prices, sizes, inline(shared, RULE)) - score(prices, sizes, shared)
+        assert delta == -localize_delta(prices, size, k), (prices, size, k)
 
 
-def generalize_delta(rates: Rates, size: int, general: int, k: int) -> int:
-    before = score(rates, {f"rule{i}": size for i in range(k)}, specials(k))
-    return score(rates, {RULE: general}, generalized(k)) - before
+def generalize_delta(prices: Prices, size: int, general: int, k: int) -> int:
+    before = score(prices, {f"rule{i}": size for i in range(k)}, specials(k))
+    return score(prices, {RULE: general}, generalized(k)) - before
 
 
 def test_generalize_threshold():
     """k special rules become one general rule of `general` cases: the score
     falls where the k - 1 parts and the cases saved outweigh a choice in each
     user."""
-    for rates, size, k in grid():
+    for prices, size, k in grid():
         for general in SIZES:
-            saved = (k - 1) * rates.part + rates.case * (k * size - general)
-            delta = generalize_delta(rates, size, general, k)
-            assert delta == k * rates.choice - saved, (rates, size, general, k)
+            saved = (k - 1) * prices.part + prices.case * (k * size - general)
+            delta = generalize_delta(prices, size, general, k)
+            assert delta == k * prices.choice - saved, (prices, size, general, k)
 
 
 def test_generalize_threshold__of_one():
     """One special rule made general, the general rule no smaller, always
     costs."""
-    for rates, size, _ in grid():
+    for prices, size, _ in grid():
         for general in range(size, 4):
-            assert generalize_delta(rates, size, general, 1) > 0, (rates, size)
+            assert generalize_delta(prices, size, general, 1) > 0, (prices, size)
