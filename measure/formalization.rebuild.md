@@ -219,7 +219,7 @@ Open within the thesis, in the order I would settle them:
     (`test_price_cone.py`): seven pairs no prices rank (BLIND_ALONE); with
     the blind count of untold facts priced, 42 of 43 admit prices
     (UNTOLD_ADMITS). Three mutations each fail a check
-  - [~] the pairs' features in the foundation's own terms (rules, copies,
+  - [x] the pairs' features in the foundation's own terms (rules, copies,
     concerns, uses), where today they are the scorer's columns
     - written before any count came back: each side of a pair is seven
       counts, one for each price of FOUNDATION that a pair can show. From
@@ -233,9 +233,27 @@ Open within the thesis, in the order I would settle them:
       whether seven counts that each have a derivation rank what eleven
       columns and the untold count rank, 42 of 43; and which of the seven
       the pairs need
-    - a second blind count of the untold facts runs beside it, to close
-      UNTOLD_COUNTS
-  - [ ] for a proposed pair, forced or undecided; and the pair to judge next
+    - found (SEVEN_ADMIT, FOUR_SUFFICE): the seven rank the same 42 of 43,
+      and four of them suffice: agreement, case, choice, traced
+    - the second blind count of the untold facts agrees on 33 pairs and on
+      the direction of 42 (UNTOLD_COUNTS); every result here holds by both
+    - six mutations of the cone's model each fail a check
+  - [~] for a claim about prices, a proposed pair among them: forced,
+    permitted or contradicted (JUDGE_FORCES), after the brief
+    `trash/cone-overview/brief-what-the-cone-is-for.md` of the session
+    "Cone overview", written at the owner's word
+    - [x] the query, and each price's standing: four forced above 0; a use
+      contradicted, by one tie; a part and a bundle untested
+    - [x] the fewest pairs: seven locate the region (SEVEN_PAIRS_BOUND)
+    - [ ] each bound FOUNDATION derives, as a claim put to the query: so far
+      only MERGE_BOUND's (permitted). SHOWN needs a count of facts told,
+      which no pair has
+    - [ ] the tie that zeroes a use: read `equal/method-or-function`, and
+      say whether its two names are uses
+    - [ ] a test for a job that fires, and a second structure count
+      (STRUCTURE_COUNTS)
+    - [ ] the pair to judge next: one on which two prices of the cone
+      disagree, built to test a part's price or a bundle's
 - [ ] what remains that nothing needs, removed
 
 `measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.

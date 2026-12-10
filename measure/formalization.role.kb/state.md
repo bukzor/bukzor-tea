@@ -1,12 +1,12 @@
 # State at the end of the session of 2026-12-10
 
-Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
+Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: a use
-  belongs to the concern that makes it": 40 of 74 claims certified. `main`
-  is pushed.
+- `recertify measure/formalization.md` passes at "formalization: the
+  judged pairs in the foundation's terms": 45 of 79 claims certified.
+  `main` is pushed.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
@@ -23,21 +23,19 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
-- The judged pairs stated in the foundation's terms (rules, copies,
-  concerns, uses), where PRICE_CONE today prices the scorer's columns. This
-  is what would test the principles other than SHOWN against a judge.
-- For a proposed pair, forced or undecided by the cone; and which pair to
-  have judged next.
-  Both cone items answer to the owner's two questions of the cone, quoted
-  in `charter.md` (added by the session "Cone overview" at the owner's
-  word): does it only locate a region, or find simpler constraints for it.
+- The cone, in `../formalization.rebuild.md`'s order: put each bound
+  FOUNDATION derives to the query (JUDGE_FORCES); read
+  `equal/method-or-function`, the one tie that zeroes the price of a use;
+  give `structure.rule.md` a test for a job that fires, and a second
+  counter; then build the pair to judge next, to test a part's price or a
+  bundle's. These answer to the owner's two questions of the cone, quoted
+  in `charter.md`; the session "Cone overview" set them against the plan in
+  `trash/cone-overview/brief-what-the-cone-is-for.md`.
 - Removal of what nothing needs. The ledger has grown from 49 claims to 73;
   the plan's measure of success says shorter.
 
 ## Open, and nobody's yet
 
-- UNTOLD_COUNTS is `?+`: one sub-agent's count, with 19 judgment calls. A
-  second count by `untold.rule.md`, blind, would close it.
 - Two questions the thesis left: whether a waist is paid once or per
   crossing (CUT_AT_WAIST now says a part once and a use per user needing
   both), and whether a score is of the grouping written or the least over

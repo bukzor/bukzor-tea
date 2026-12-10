@@ -208,8 +208,21 @@ and derives each move as a change in that score, at every price
 Against the judged pairs, the theory PRICE_CONE asks whether any prices on
 what the scorer counts rank them as judged. Seven pairs none can
 (BLIND_ALONE); with a blind count of untold facts priced, 42 of 43 can
-(UNTOLD_ADMITS). That tests SHOWN against experience, and nothing else here
-yet: the pairs are not stated in the foundation's terms.
+(UNTOLD_ADMITS).
+
+Stated in the foundation's own prices, a pair is seven counts, three of them
+from a blind count of copies, jobs and choices, and the seven rank the same
+42 (SEVEN_ADMIT); four of them suffice (FOUR_SUFFICE). What the judged pairs
+then say of each principle (JUDGE_FORCES):
+
+- CASES: forced. A case costs.
+- SPREAD, of a rule: forced. An agreement costs, and no more than a case.
+- SPREAD, of concerns in a part: untested. One pair shows a bundle.
+- BREAK_EVEN: its saving is forced, a copy and its agreement. Its fixed
+  price is untested, and its price per use is contradicted, by one pair
+  judged equal whose sides differ in two names.
+- SHOWN: a fact traced costs, and at least an agreement. Told against traced
+  is untested: no pair counts a fact told.
 
 ## What this shows about the principles
 
