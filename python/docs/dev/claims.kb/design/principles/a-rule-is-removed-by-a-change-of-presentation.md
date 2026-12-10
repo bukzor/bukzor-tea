@@ -8,7 +8,6 @@ why:
   - kinds-are-counted-and-folded.md
   - one-duty-per-kind.md
   - a-concern-lives-at-the-highest-level-that-can-address-it.md
-  - a-formal-layer-and-a-fast-layer.md
   - solve-the-class-not-the-case.md
   - what-churns-is-deferred.md
 ---
@@ -35,7 +34,7 @@ The moves, and the principle that already names each:
 | --- | --- | --- |
 | fold | two kinds become one | FOLD_KINDS |
 | cut | one kind becomes two | ONE_DUTY |
-| lift or lower | a rule moves to another layer | LEVEL_OF_CONCERN, FORMAL_AND_FAST |
+| lift or lower | a rule moves to another layer | LEVEL_OF_CONCERN |
 | generalize | a special case becomes an instance | GENERIC_NOT_SPECIAL |
 | restrict | a kind is narrowed so the rule has nothing to say | none yet |
 | re-represent | an encoding in which the rule holds by construction | TYPES_CARRY_BOUNDS, for the type checker alone |
@@ -44,6 +43,14 @@ The moves, and the principle that already names each:
 Each move is weighed as a fold is: try it, and ask what goes wrong. A rule
 that no move eliminates is a finding: say which two needs it is the seam
 between ([COMPOSITE_IS_A_MACHINE][] has the one found so far).
+
+FORMAL_AND_FAST names no move. A formal statement and its fast
+implementation are two representations of one layer, so a rule that leaves
+one and stays in the other has not moved between layers.
+
+> [!@bukzor] 2026-12-10, session `simple-f11n`, of a formal statement and its
+> implementation: "those are (meant to be) two representations of \"the
+> same\" layer."
 
 The principles in the table came first, and the owner ruled on most of them;
 this claim rests on them and would be revisited if they fell, so they are its
