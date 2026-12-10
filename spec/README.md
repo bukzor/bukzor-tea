@@ -806,7 +806,7 @@ The Python tests these, and proves none:
    of two and three, lists of events up to two places deep, at parts that
    cause, hold a subscription twice, take one up and drop one within an event,
    and nest.
-7. The fast layer gives what the definition gives
+7. A fast implementation gives what the definition gives
    ([events and sources](#events-and-sources)). Let `xs` be a stream of
    events with events of a dense source `D` in no place among them: as `D` is
    dense, one comes before the first other event and between each two. Let

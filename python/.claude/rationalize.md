@@ -56,7 +56,7 @@ worth a unit.
 - [x] [064](rationalize.kb/2026-12-08-064-one-equality-and-sources-as-values.md):
       a probe: one equality, and a source as a value of the library's own.
 - [x] [063](rationalize.kb/2026-12-08-063-dense-sources-in-two-layers.md):
-      dense sources stated in two layers; a host refuses what it cannot serve.
+      dense sources stated as a definition and a fast implementation; a host refuses what it cannot serve.
 - [x] [069](rationalize.kb/2026-12-08-069-the-canvas-wiring-probed.md): a
       probe: the canvas's wiring, on the TypeScript port's note, relayed at
       the owner's request.
@@ -400,7 +400,7 @@ decided, are a ledger: [`../docs/dev/claims.kb/design.md`](../docs/dev/claims.kb
 - Then, having seen it built: "is class-based subscriptions helping us more
   than it's causing pain? I suspect we might should use our own objects rather
   than types."
-- Two layers: "a very formal layer and a less-formal but fast layer, with a
+- A definition and a fast implementation: "a very formal layer and a less-formal but fast layer, with a
   (ideally, proven) equivalence relation between them". The edge-only layer as
   an internal detail: "i like the sound of this". Every subscription a small
   machine: "the right thing for the formalism. But we still want to enable
@@ -646,7 +646,7 @@ items 'waiting for you'").
     account's GATE (since dropped, as landed), at its price of two lines of `run.py`; no existing
     trace changed, and `spec/held-again/` gained the one that tells the old
     run from the new.
-29. Dense sources are stated in two layers (063): a source is the stream of
+29. Dense sources are stated as a definition and a fast implementation (063): a source is the stream of
     all its events, and a host may leave out what no held subscription can
     tell. A subscription states the sources it only samples (`samples`,
     none by default), and a host that reads a source refuses, at the output
@@ -723,7 +723,7 @@ unit that builds before anything lands.
 | Its label | Choice | Where |
 | --- | --- | --- |
 | WITNESS, U_MOMENTS | Taken: a trace records each event a run is given, so a binding's run and host are checked by replay as its program is. First, since the TypeScript port starts from it. | 062 probed; 067 lands |
-| ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD (since dropped from the account, as settled), KINDS_DIFFER | Taken: the spec states two layers. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
+| ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD (since dropped from the account, as settled), KINDS_DIFFER | Taken: the spec states a definition and a fast implementation. A source is the stream of all its events; a host may leave out what no held subscription can tell. A subscription a host cannot serve that way is refused as it is held. The count of module kinds is derived. | unit 063, after 061 lands |
 | PLACES | Kept as it is, weighed with the row: "Vetoable, not waiting", item 23. | none |
 | EQUALITIES, U_EQUAL, CLASS_ON_WIRE, U_ABOVE, TWO_CLASSES, WRITABLE | Probe: one equality, that of the wire; a source as a value of the library's own, with a name. The lean is to take the first and weigh the others. | probe 064 |
 | GATE, U_REHELD (both since dropped from the account, as settled) | Taken: a subscription's machine is kept only while it is held at every call of the event, so "held" is one notion. With tests for it and for ERASE. | unit 065 |

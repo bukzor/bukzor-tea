@@ -74,7 +74,7 @@ not built.
       unit 030). A dense source is an edge source of which a host gives only
       some events. The pump steps the mealy machine of each subscription the
       program holds; there is one run, so no reference, no relation between
-      two runs and no premise. The owner's two layers ("a very formal layer
+      two runs and no premise. The owner's definition and fast implementation ("a very formal layer
       and a less-formal but fast layer, with a (ideally, proven) equivalence
       relation between them") are the full stream and the thinned one, and
       what is owed is one lemma about `Sampled`'s machine alone: a run on the
@@ -126,7 +126,7 @@ writer except where said. A formalizer reads it with this list.
       function to its machine; a universe for events, with a subclass order;
       first outputs before any event; what gets simpler in `Tea/Loop.lean`
       and `LoopLaws.lean`; that `Tea/Ports.lean`'s level-input is the natural
-      statement of the fast layer.
+      statement of the fast implementation.
 - [ ] The Lean's own tests are broken now, as the TypeScript's are: `lake
       test` replays every trace under `spec/*/traces/` in the old format and
       requires eight generated files, and unit 025 replaced them all (read
@@ -369,7 +369,7 @@ writer except where said. A formalizer reads it with this list.
       Owed: the Lean's `Run` step and the account's RUN item 4 (a machine of
       `K` kept only for `u` held at every turn); the TypeScript's run, and
       `HeldAgainWithinAnEvent`, to be checked by the new trace.
-- [ ] Since unit 063: dense sources in two layers (the account's
+- [ ] Since unit 063: dense sources as a definition and a fast implementation (the account's
       ONE_LAYER, DENSE, HOLD_SOUND, U_UNHELD (since dropped, as settled),
       KINDS_DIFFER; and PUMP's
       "a drain need not end" and U_FAILED, each now a sentence of the
@@ -380,10 +380,10 @@ writer except where said. A formalizer reads it with this list.
       host refuses, as each output is performed, one that names a class it
       has read and does not sample it: `Each(Time)`, `Each(object)`. Core
       change: `samples` alone (machine, sampling, par), and `Hold`'s
-      docstring. No trace changed. Owed: the Lean, spec item 7 ("the fast
-      layer gives what the definition gives"), from `T:sampled_thins` and
-      NOOP, closing `LAYERS_PROVEN_EQUAL`
-      (`python/docs/dev/claims.kb/design/architecture/the-fast-layer-is-proven-equal.md`,
+      docstring. No trace changed. Owed: the Lean, spec item 7 ("a fast
+      implementation gives what the definition gives"), from `T:sampled_thins` and
+      NOOP, closing `FAST_PROVEN_EQUAL`
+      (`python/docs/dev/claims.kb/design/architecture/a-fast-implementation-is-proven-equal.md`,
       whose "the Python owes it a statement" is now met); the account's
       DENSE and ONE_LAYER read as taken; the TypeScript's subscription
       gains `samples` and its host the refusal, with a pump of three

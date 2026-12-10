@@ -30,7 +30,7 @@ So `Each(Time)` means a reading at every instant, which no host can
 give. A host may leave out any event that no held subscription can tell
 was left out. This one reads each dense source before every event, by
 the world's `SyncPerformer(Read, read)`, and leaves out the rest: the
-fast layer for what a subscription that `samples` the source is given.
+fast implementation of what a subscription that `samples` the source is given.
 One that names the source and does not sample it, `Each(Time)`, is
 refused as it is held. That the host does it this way is the agents'
 choice (`/python/.claude/rationalize.md`, "Vetoable, not waiting", item 1).

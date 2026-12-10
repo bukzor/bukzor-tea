@@ -4,7 +4,7 @@ standing: agent
 why:
   - ../owner-goals/formal.md
   - solve-the-class-not-the-case.md
-  - a-formal-layer-and-a-fast-layer.md
+  - a-definition-and-a-fast-implementation.md
 ---
 
 # What a program wants of its surroundings is declared as a value
@@ -27,7 +27,7 @@ from inside a pure function, or by a rule about where code sits.
 > general rule, from those two instances.
 
 A value can be compared, traced, replayed and given a formal meaning; a call
-cannot. It is also what lets an engine serve the want "in hardware" ([two
-layers][layers]).
+cannot. It is also what lets an engine serve the want "in hardware" ([a fast
+implementation][fast]).
 
-[layers]: a-formal-layer-and-a-fast-layer.md
+[fast]: a-definition-and-a-fast-implementation.md

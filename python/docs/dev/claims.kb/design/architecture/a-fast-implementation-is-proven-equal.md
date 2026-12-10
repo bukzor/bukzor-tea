@@ -1,13 +1,13 @@
 ---
-label: LAYERS_PROVEN_EQUAL
+label: FAST_PROVEN_EQUAL
 standing: user
 todo: true
 why:
-  - ../principles/a-formal-layer-and-a-fast-layer.md
+  - ../principles/a-definition-and-a-fast-implementation.md
   - a-dense-source-is-sampled.md
 ---
 
-# The fast layer is proved equal to the formal one
+# A fast implementation is proved equal to the definition
 
 What a host does for speed is proved to give the traces the formal
 definition gives: first, that reading each dense source before every

@@ -6,7 +6,7 @@ why:
   - ../owner-goals/formal.md
 ---
 
-# A formal layer says what is meant, and a fast layer does it
+# A definition says what is meant, and a fast implementation does it
 
 The meaning of a thing is its formal definition, small enough to prove
 things about. An implementation may do the work another way, and is right
@@ -23,6 +23,13 @@ exactly as far as it matches that definition.
 > [!@bukzor] a6eaef15 line 855: "we can declaratively configure a mealy
 > machine for such things, but the engine implements such things "in hardware"
 > -- think oscilliscope settings pre-processing raw voltage."
+
+The definition and the implementation are two presentations of one
+layer, not two layers.
+
+> [!@bukzor] a6eaef15, 2026-12-10: "they are two
+> presentations/representations/implementations of one layer. At the same
+> time, after a implemenation is fixed, they do act as \"a layer\"."
 
 This is how one design answers both halves of `CARES`: the formalism
 stays simple because speed is not its job, and the implementation stays
