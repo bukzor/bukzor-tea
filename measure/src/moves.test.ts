@@ -59,6 +59,27 @@ async function total(side: string): Promise<number> {
     return rows.reduce((sum, row) => sum + row.score, 0);
 }
 
+const VERDICTS = new Map<string, Promise<string | undefined>>();
+
+/** Why the scorer ranks a pair wrongly, or `undefined` where it ranks it rightly; each pair scored once. */
+function wrongly(pair: string): Promise<string | undefined> {
+    let verdict = VERDICTS.get(pair);
+    if (!verdict) {
+        verdict = (async () => {
+            const [before, after] = [await total(path.join(pair, 'before')), await total(path.join(pair, 'after'))];
+            if (isTie(pair))
+                return after === before ? undefined : `before ${before}, after ${after}; neither is simpler`;
+            const good = /\bgood\b/.test(path.basename(pair));
+            const [simpler, other] = good ? [after, before] : [before, after];
+            return simpler < other
+                ? undefined
+                : `before ${before}, after ${after}; the ${good ? 'after' : 'before'} is simpler`;
+        })();
+        VERDICTS.set(pair, verdict);
+    }
+    return verdict;
+}
+
 describe('the simpler side of each move has the lower total', () => {
     it('finds the pairs, each applied well or badly, or a tie', () => {
         assert.ok(PAIRS.length, MOVES);
@@ -72,13 +93,16 @@ describe('the simpler side of each move has the lower total', () => {
         );
     });
 
+    it('marks as disagreeing only pairs it ranks wrongly', async () => {
+        const rightly = [];
+        for (const pair of Object.keys(DISAGREE)) if ((await wrongly(pair)) === undefined) rightly.push(pair);
+        assert.deepEqual(rightly, []);
+    });
+
     for (const pair of PAIRS) {
         it(pair, { todo: DISAGREE[pair] }, async () => {
-            const [before, after] = [await total(path.join(pair, 'before')), await total(path.join(pair, 'after'))];
-            if (isTie(pair)) return assert.equal(after, before, `before ${before}, after ${after}; neither is simpler`);
-            const good = /\bgood\b/.test(path.basename(pair));
-            const [simpler, other] = good ? [after, before] : [before, after];
-            assert.ok(simpler < other, `before ${before}, after ${after}; the ${good ? 'after' : 'before'} is simpler`);
+            const why = await wrongly(pair);
+            assert.ok(why === undefined, why);
         });
     }
 });

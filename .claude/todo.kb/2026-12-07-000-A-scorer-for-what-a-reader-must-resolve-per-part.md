@@ -53,12 +53,12 @@ status: open
 >       is excluded with the tests, by name only: decided at the
 >       coordinator's direction, amended by the owner (2026-12-07), the rule
 >       and their words in the model.
-> - [ ] MISSES_EXACT (`measure/claims.md`): a pair in `DISAGREE` that ranks
->       rightly fails the check. After unit 011, which edits that file.
-> - [ ] A defect: a nested `def put` does not join a later `return put`
+> - [x] MISSES_EXACT (`measure/claims.md`): a pair in `DISAGREE` that ranks
+>       rightly fails the check. Done 2026-12-10.
+> - [x] A defect: a nested `def put` does not join a later `return put`
 >       (a definition's name is no mention), so its component pays the
 >       return annotation twice (`measure/.claude/moves.kb/2026-12-09-008-*`).
-> - [ ] A defect: a nested function's cases count nowhere (a closure with a
+> - [x] A defect: a nested function's cases count nowhere (a closure with a
 >       three-way branch adds 0), so a part can hide cases in one. Score each
 >       nested function's paths into its enclosing part, by the properties.
 > - [ ] A second body of code with judgments on record: five pairs of one

@@ -1,3 +1,3 @@
-# regression, open: a nested function's cases count nowhere; a nested function belongs to the part that encloses it, so m.outer should score m.inner's three cases as m.flat does.
+# regression, fixed by unit 011: a nested function's cases counted nowhere; a nested function is a part of its own, so m.inner scores its three cases.
 [tool.pyright]
 pythonVersion = "3.14"

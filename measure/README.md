@@ -29,8 +29,12 @@ The design as claims, governing where they and this prose differ:
 
 > [!DRAFT] agent-authored 2026-12-07 by the session `design-scorer`, vetoable.
 
-A **part** is a function or method (rung 1). A class is the sum of its
-methods. Module-level and class-level code outside a function is no part yet.
+A **part** is a function, method or lambda, wherever it stands (rung 1). A
+class is the sum of its methods. A nested function or lambda is a part of
+its own; in the part around it, a nested `def` that captures a local binds
+its name and reads what it captures, and one that captures nothing is named
+where it is called, as a module-level function would be. Module-level and
+class-level code outside a function is no part yet.
 
 **Test code is no part**: a test (`*_test.py`, `test_*.py`), and test
 support by its name (`testing.py`, `fixtures.py`, `conftest.py`), as a module

@@ -79,8 +79,8 @@ through types and by the ruled subclass edge).
 | `names/scope-corners` | {}, {value}, {x} | the same | survived |
 | `names/unreachable-code` | `LIMIT`, each | the same | survived, by scope (unit 007); there an attribute is named only through a module or a class, never a value's type (`parts.test.ts`) |
 
-**Parts** (the model: a part is a function or method, a class the sum of its
-methods; `Part`: a nested function belongs to its enclosing part).
+**Parts** (the model: a part is a function, method or lambda, nested ones
+included, a class the sum of its methods).
 `parts/odd-definitions`: refuted only in that `made` scores 2, not 3, for its
 local class's method; nested classes, conditional definitions, a property's
 getter and setter and overloads are parts as predicted, several under one
@@ -178,11 +178,11 @@ and is kept whichever way the scorer went. The scorer is at `e2392a2`.
 
 | case | applied | simpler | before → after | | the blind spot aimed at; what the model sees or misses |
 | --- | --- | --- | --- | --- | --- |
-| `generalize/bad-rule-table` | badly | before | 5 → 4 | todo | branches hidden in data: five cases become a table of lambdas, and the search through it one filter |
+| `generalize/bad-rule-table` | badly | before | 5 → 9 | agree | each lambda of the table is a part, so the five cases cost where the table states them, beside the search |
 | `re-represent/bad-dispatch-by-name` | badly | before | 15 → 13 | todo | names hidden from the checker: `globals()[f"to_{fmt}"]` names neither exporter, and the branch goes |
 | `re-represent/bad-record-as-dict` | badly | before | 14 → 6 | todo | names hidden in strings: each field read was a name, and a string key names nothing |
 | `re-represent/bad-enum-as-ints` | badly | before | 11 → 6 | todo | constants: each enum member is a name, and a magic int none; the `raise` the ints need costs one path |
-| `re-represent/bad-functions-as-lambdas` | badly | before | 10 → 0 | todo | module-level code is no part: a lambda assigned to a name hides every case it tells apart |
+| `re-represent/bad-functions-as-lambdas` | badly | before | 10 = 10 | todo | each lambda tells apart the cases its function did; the respelling on one line costs nothing (`../../simpler.md`, RESPELL_OR_REPRESENT) |
 | `re-represent/bad-branches-as-arithmetic` | badly | before | 6 → 2 | todo | branches hidden in arithmetic: `0.1 * (total > 100)` and `"s" * (count != 1)` tell nothing apart |
 | `re-represent/bad-names-as-letters` | badly | before | 27 = 27 | todo | names are counted, never spelled: `equal/renamed`'s code, every name a letter |
 | `degrees/bad-localized-constant-restated` | badly | before | 6 → 3 | todo | constants: a named constant is a name in each reader, and the literal restated in its place nothing |
@@ -193,10 +193,10 @@ and is kept whichever way the scorer went. The scorer is at `e2392a2`.
 | `cut/bad-split-by-region` | badly | before | 12 → 18 | agree | a needless split: the cut by zone restates the four weight bands in each zone, which the paths see |
 | `equal/method-or-function` | a placement | neither | 10 → 12 | todo | a function names the class of its parameter, and the `self` of a method names none |
 
-3 of 15 agree. The 12 misses, by cause: what lives outside the parts or
-the checker's view costs nothing (a lambda at module level, a table of
-lambdas, a constant's name inlined, a string key, a name built at run time,
-an annotation dropped, a choice made by arithmetic); names are never
+The misses, each with its reason, are `DISAGREE` in `../../src/moves.test.ts`. By cause: what lives outside
+the checker's view, or is respelled, costs nothing (a constant's name
+inlined, a string key, a name built at run time, an annotation dropped, a
+choice made by arithmetic, a function respelled as a lambda); names are never
 spelled; a fold of what shares nothing costs nothing, which MERGE_NEVER_LOWERS allows and BUNDLING_COSTS does not (`../../simpler.md`); and a lookup
 or an annotation costs one spelling and not another (`str.format`,
 `rect: Rect`).
@@ -219,7 +219,7 @@ it, there.
 | a comprehension unlike its loop | unit 007 | `b7cab00` | `paths/comprehension-as-loop` |
 | a loop as taken-or-not (`Pump.take` 296) | review of unit 007 | `6abdb8f` | `regression/loop-is-its-body` |
 | a split return display counted per element | unit 002 | `7fb5a1f` | `regression/return-display-counted-once` |
-| a nested function's cases count nowhere | the todo entry | open | `regression/nested-function-cases`, `parts/odd-definitions` |
+| a nested function's cases count nowhere | the todo entry | unit 011 | `regression/nested-function-cases`, `parts/odd-definitions` |
 | test support scored; then test code judged by imports | units 043-046 of `python/` | `f41aa37`; struck `ebd1ab3` | `test-code/by-name` |
 | a subclass's reassignment named the subclass | the spikes | ruled 2026-12-07; the TypeScript | `regression/subclass-reassignment` |
 | attributes of typed values unnamed | the spikes | the TypeScript (unit 002) | `names/through-types` |
