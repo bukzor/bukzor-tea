@@ -34,11 +34,11 @@ status: open
 >       to me like concerns that 'should have' gone to the scorer";
 >       `.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`, c6cd70f).
 >       The cut it tests against is `python/layering.py`'s table.
-> - [ ] Removability (REMOVABLE in `measure/simpler.md`) has no term, so a
+> - [ ] Removability (BUNDLING_COSTS in `measure/simpler.md`) has no term, so a
 >       split between concerns that share no data never lowers the score
 >       (`measure/formalization.md`, SPLIT_WITHIN). The one price per part
 >       that keeps the properties is a fixed price per component a part
->       bundles beyond its first (BUNDLE_OR_MOVE there); its size is open.
+>       bundles beyond its first (FIXED_BUNDLE_PRICE there); its size is open.
 >       The other candidate is rung 4, deleting a part and counting the
 >       breakage.
 > - [ ] The scorer against the formal model: the model is Python
