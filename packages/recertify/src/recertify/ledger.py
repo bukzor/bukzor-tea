@@ -8,7 +8,13 @@ label, since a label's words are joined by single ones.
 import re
 from dataclasses import dataclass
 
-CLAIM = re.compile(r"^\s*[*-]\s+(~~)?([A-Z][A-Z0-9_]*)\b", re.MULTILINE)
+# A definition site: the label, its sigil, any parenthesized marks such as
+# `(todo)` or a date, then `:` or `<-`. A bullet that merely opens with a label
+# (`* DIRECT (direct or transitive)`) defines nothing.
+CLAIM = re.compile(
+    r"^\s*[*-]\s+(~~)?([A-Z][A-Z0-9_]*)[?!+]*(?:~~)?(?:\s+\([^)]*\))*\s*(?::|<-)",
+    re.MULTILINE,
+)
 
 
 @dataclass(frozen=True)
