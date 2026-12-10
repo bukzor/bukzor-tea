@@ -1,0 +1,151 @@
+# The seven moves, derived from principles and set against experience
+
+> [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable. A first
+> derivation, by hand: nothing here is checked by a model or a test yet, and
+> `formalization.rebuild.md` makes that check the rebuild's measure of
+> success. "Experience" is `README.md`'s table "Each move, and what the model
+> would need to weigh it" (`design-scorer`'s, read at e205f57) and the judged
+> pairs under `test/examples/moves/`, of which I have read 14 of 43.
+
+> [!@bukzor] 2026-12-10: "What I'd like to eventually see is derivation
+> and/or agree/disagree table with design-scorer's table of simplifications
+> from principles rather than experience".
+
+## The principles
+
+Those of the blind pass (`~/claude/blind/simpler-formalize-2026-12-10/formalize-simpler.md`),
+which the owner accepted before any of the scorer's own work was read:
+
+- STATE: the score is a function of the design alone, so a move and the move
+  undoing it change it by opposite amounts
+- CASES: each case a part tells apart costs; cases multiply where entangled
+  in one part and add across parts
+- SPREAD: a thing present in k places where one would do costs k - 1 beyond
+  itself: a rule in k sites, a datum used by k parts, k concerns in one part
+- BREAK_EVEN: a device that shares (a name, a general rule, a seam) pays a
+  fixed price and a price per use, and saves k - 1 copies with their
+  agreement; it lowers the score only where the saving is the larger
+- SHOWN: what the code tells costs no more than the same thing left for the
+  reader to trace
+
+Two consequences used throughout. By STATE no kind of move has a sign: the
+sign belongs to one application. And by STATE the moves pair off as
+inverses, so each pair has one account, read in both directions: the gain of
+one is the cost of the other.
+
+## Each move
+
+For each: what the principles derive, the experience table's row, and where
+they part.
+
+- fold and cut, one account
+  - derived
+    - fold merges two parts into one. It saves the sites that told the two
+      apart, and one definition. It costs a bundled concern where the two
+      share nothing (SPREAD), cases that now multiply where they are
+      entangled behind a flag (CASES), and each user's burden of the
+      interface it did not need.
+    - so a fold lowers the score only where the two share: one rule stated
+      twice becomes one (BREAK_EVEN at k = 2). Where they share nothing it
+      never does.
+    - cut is the reverse, exactly. A cut along a case (one function with a
+      flag becoming two) also restates whatever the two halves have in
+      common, a SPREAD cost.
+  - experience: fold gains "the rules telling two kinds apart" and costs "a
+    kind doing two jobs"; cut gains "the rules saying which job is meant"
+    and costs "the seam, more parts"
+  - verdict: agree on all four entries, with two additions
+    - the table gives no condition for the sign; the principles do: sharing
+    - the table's cut omits the restated common part, which is the whole
+      cost in `cut/good-report-flag`; and its fold omits "fewer parts",
+      which STATE requires as the mirror of cut's "more parts"
+- lift and lower, one account
+  - derived: a rule used by k callers, lowered into what they call, is
+    stated once where it was stated k times: a saving of k - 1 copies. That
+    holds only where all k want it. Where some do not, lowering adds a flag:
+    a case in the callee and a choice at every call. Lifting is the reverse.
+    So the rule belongs at the level where its users agree: lower when all
+    want it, lift when they differ.
+  - experience: gains "the rule gone above the layer", costs "the
+    equivalence, proved or tested"; today's model scores "zero for a whole
+    move, by the third property"
+  - verdict: disagree twice
+    - the cost is copies or flags, both in the code. An equivalence proved
+      or tested is nothing a reader of the code resolves.
+    - the score is not zero. MOVE_KEEPS covers a concern moved between parts
+      whose users are unchanged; a lift or lower changes who restates the
+      rule, which BREAK_EVEN prices.
+  - the pairs fit the derivation: `lift-bad-stripping` (a rule restated in
+    each caller), `lower-bad-redaction-in-store` (a flag every caller passes)
+- generalize and restrict, one account
+  - derived: k special rules become one general rule. It saves k - 1 copies
+    and their agreement. It costs the general rule's mechanism once, a choice
+    at each use (which instance), and width for every instance the rule
+    admits that no user asked for. At k = 1 it saves nothing and always
+    loses. Restrict is the reverse: it saves the unused instances, and costs
+    a copy in each user who needed what was narrowed away.
+  - experience: generalize gains "the special case's rules", costs "the rule
+    for instances nobody asked for"; restrict gains "the narrowed-away
+    cases", costs "what they served"
+  - verdict: agree, and the table already obeys STATE here: each one's gain
+    is the other's cost. The principles add the threshold in k, which
+    `generalize/bad-registry-of-one` (k = 1) and `good-one-notify` (k = 3)
+    sit on either side of.
+- re-represent
+  - derived: it is two changes under one name. Removing cases, the invalid
+    values gone by construction, always lowers (CASES). Moving what remains
+    between shown and hidden lowers only toward shown (SHOWN). Respelling
+    the same cases the same way shown changes nothing.
+  - experience: gains "the rule true by construction", costs "what must now
+    be asserted"
+  - verdict: agree on both entries; one cost is missing. A representation
+    that hides (an enum as ints, a record as a dict) costs at each use, not
+    only in the asserts it forces: `bad-enum-as-ints` has both.
+- drop and defer
+  - derived: nothing. A drop changes what the design does, and STATE
+    compares designs that do the same thing. Any deletion lowers the score;
+    what was lost is not a quantity the score has. The principles can say
+    only that a drop of something told, with the fact still true, is a move
+    toward hidden (`drop-bad-annotations`).
+  - experience: gains "the rule, with its capability", costs "the
+    capability"; the model "needs nothing"
+  - verdict: disagree with "needs nothing". The cost column names a thing
+    outside the measure. Either a drop is compared only at equal capability,
+    or capability is a second axis beside the score.
+
+## The order of the four degrees
+
+`README.md` takes from the presentation theory an order on how a rule may be
+held: eliminated, below localized, below checked, below restated.
+
+- derived, for a rule of cost r in k places, with u the price of using a
+  name, n of defining one, and a the price of the copies' agreement, shown
+  or hidden
+  - eliminated: 0
+  - localized: r + n + k u
+  - checked: k r + (k - 1) a-shown + the check
+  - restated: k r + (k - 1) a-hidden
+- so eliminated is lowest always. Localized is below checked from k = 2
+  wherever a copy with its agreement costs more than a use. Checked is below
+  restated only where the check costs less than what hiding the agreement
+  costs: the order's last step is conditional.
+- experience: the order is taken as given; but `degrees/bad-checked-to-localized`
+  is judged the other way, a localization that was worse than the check
+- verdict: agree on the first step, conditional on the other two, and the
+  judged pairs already hold a counterexample to the unconditional order,
+  which I have not read
+
+## What this shows about the principles
+
+- five of the seven moves are derived (fold, cut, generalize, restrict,
+  re-represent), and each derivation agrees with experience while adding
+  the condition under which the move pays
+- lift and lower is the one place the principles contradict what the scorer
+  does today
+- drop and defer mark the edge of the measure: the principles are silent
+  there, and say why
+- nothing above used the owner's picture of clusters and waists. Fold, cut,
+  lift and lower redraw the grouping of a fixed design, and the picture
+  covers them; generalize, restrict and re-represent change the design
+  itself, and what they gain is fewer cases, which no drawing of clusters
+  shows.

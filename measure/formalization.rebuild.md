@@ -91,12 +91,24 @@ ledger holds three models that share no definitions:
 [!DRAFT] The foundation I would have built, stated to be attacked. Each line
 names what would defeat it.
 
+> [!@bukzor] 2026-12-10, of an earlier wording here ("This is your diagram,
+> made exact"): "that makes me nervous. It smells like a close fit to my
+> most-recent turn, and not to our prior plan, your expert proposal(s)."
+
+The owner was right about the wording and about the centre. The foundation
+is the five principles of the blind pass, listed in
+`formalization.moves-derived.md`; the graph below is the object they are
+stated over, and it descends from that pass's design (facts, data, a
+grouping into parts). The owner's picture of clusters and waists is one
+consequence, covering the moves that redraw a fixed design and silent on the
+moves that change it, as that file's last section shows.
+
 - A design is a graph and a dissection of it. The vertices are the facts a
   reader resolves. An edge joins two facts where resolving one needs the
   other, weighted by how much crossing it must tell: its width. A dissection
-  is a tree of nested clusters: package, module, part, component. This is
-  the owner's diagram, made exact. Defeated if a requirement needs something
-  that is neither a fact, a dependence, nor a grouping.
+  is a tree of nested clusters: package, module, part, component. Defeated
+  if a requirement needs something that is neither a fact, a dependence, nor
+  a grouping.
 - A cluster costs its inside and its waist. A leaf's inside is the
   behaviours it tells apart, which multiply where its facts are entangled
   and add where they are separate; that one asymmetry is the whole reason a
@@ -152,6 +164,14 @@ new, as it asked.
 
 ## Success
 
-The foundation fits a page; every surviving claim names what in the
+> [!@bukzor] 2026-12-10: "What I'd like to eventually see is derivation
+> and/or agree/disagree table with design-scorer's table of simplifications
+> from principles rather than experience".
+
+Each of the seven moves' gain, cost and sign is derived in the model, as a
+test, and set against `README.md`'s table and the judged pairs:
+`formalization.moves-derived.md` is that table derived by hand, and the
+rebuild succeeds when the model reproduces or corrects each line of it. And:
+the foundation fits a page; every surviving claim names what in the
 foundation it rests on; `recertify` passes; and the ledger is shorter than
 it was.
