@@ -77,6 +77,9 @@ Where the model stands now, and what each move would need: `../README.md`,
         of 009's pairs, on `fable`. Done 2026-12-10 (31085c6..80fd249,
         accepted: coordinator): 14 kept, `equal/format-spellings` dropped;
         the scorer agrees on 3 of the 14.
+  - [ ] [011](moves.kb/2026-12-10-011-lambdas-as-parts.md): every
+        function or lambda a part, nested ones included (PART, LIFT_FREE in
+        `../claims.md`): the first fix of RED_TEAM's misses.
 - [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
       lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
