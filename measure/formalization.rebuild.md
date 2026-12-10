@@ -198,26 +198,43 @@ Open within the thesis, in the order I would settle them:
     count; its control, a rising charge; its four older tests removed, the
     merge, cut and split effects being FOLD_WHERE_SHARED, CUT_AT_WAIST and
     SPLIT_INSIDE. Three mutations each fail a check
-  - [~] the countings of names (PER_PART to PER_PACKAGE) as a parameter of
-    the foundation's score
-    - [x] who pays a use, as a parameter (USE_PER_CONCERN). Found: the
-      foundation charged a use once per part, the counting PROPERTY_CHECKS
-      shows to break merge and move; a use now belongs to the concern making
-      it. Four mutations each fail a check
-    - [ ] `test_properties.py` keeps a model of its own for what the
-      foundation has no word for: a signature against a body, a parameter
-      nothing reads, an outside type (PREMISE_HINGES, REST_EACH,
-      SHARED_COUNTS, SPLIT_GAINS_INSIDE). Either the foundation gains a use
-      that is no concern's, or these stay a refinement about the scorer
-  - [ ] DIRECT_BY_MOVE in the foundation: a user paying only a use is DIRECT
+  - [x] the countings of names (PER_PART to PER_PACKAGE)
+    - who pays a use is a parameter of the foundation's score
+      (USE_PER_CONCERN). Found: the foundation charged a use once per part,
+      the counting PROPERTY_CHECKS shows to break merge and move; a use now
+      belongs to the concern making it. Four mutations each fail a check
+    - `test_properties.py` keeps its model, as a refinement about Python's
+      names: `claims.md`'s SIGNATURE_BY_USE is USE_PER_CONCERN said of an
+      annotation, and what is left over is a parameter nothing reads, a
+      signature against a body, and an outside type. Two parameters nothing
+      reads are two things alike in every respect, which the foundation
+      would need a new kind of thing to tell apart, and nothing else needs
+      it
+  - [x] DIRECT_BY_MOVE: the foundation counts directly by construction, a
+    part's score reading that part alone, so MOVE_FREE is its first half.
+    Its second half, and its numbers, are the scorer's units and stay
 - [~] the price model attached: the judged pairs as data, prices as bounded
   parameters
   - [x] PRICE_CONE over the scorer's own counts, with `z3` admitted for it
     (`test_price_cone.py`): seven pairs no prices rank (BLIND_ALONE); with
     the blind count of untold facts priced, 42 of 43 admit prices
     (UNTOLD_ADMITS). Three mutations each fail a check
-  - [ ] the pairs' features in the foundation's own terms (rules, copies,
+  - [~] the pairs' features in the foundation's own terms (rules, copies,
     concerns, uses), where today they are the scorer's columns
+    - written before any count came back: each side of a pair is seven
+      counts, one for each price of FOUNDATION that a pair can show. From
+      the scorer's snapshot: part is its `parts`, case its `paths`, use its
+      `names` and `lookups` together. From a blind count by
+      `formalization.certification.d/structure.rule.md`: agreement is the
+      copies, bundle the jobs beyond a part's first, choice the choices.
+      Traced is the untold count. Dropped: the scorer's `branches`,
+      `contract`, `objects`, `self_reads`, `self_writes`
+    - the question, the owner's of the cone (`formalization.role.kb/charter.md`):
+      whether seven counts that each have a derivation rank what eleven
+      columns and the untold count rank, 42 of 43; and which of the seven
+      the pairs need
+    - a second blind count of the untold facts runs beside it, to close
+      UNTOLD_COUNTS
   - [ ] for a proposed pair, forced or undecided; and the pair to judge next
 - [ ] what remains that nothing needs, removed
 

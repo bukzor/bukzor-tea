@@ -23,13 +23,6 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
-- The countings of names: who pays a use is now a parameter of the
-  foundation (USE_PER_CONCERN). `test_properties.py` keeps its own model
-  for a signature against a body, a parameter nothing reads and an outside
-  type. Decide: the foundation gains a use that is no concern's, or those
-  claims stay a refinement about the scorer. Read `claims.md`'s
-  SIGNATURE_BY_USE and SHARED_NAME first.
-- DIRECT_BY_MOVE in the foundation: a user paying only a use is DIRECT.
 - The judged pairs stated in the foundation's terms (rules, copies,
   concerns, uses), where PRICE_CONE today prices the scorer's columns. This
   is what would test the principles other than SHOWN against a judge.
