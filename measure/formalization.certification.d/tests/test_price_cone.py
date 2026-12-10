@@ -7,45 +7,32 @@ before, and under `equal/` neither.
 """
 
 import csv
-import json
 import re
 from collections import Counter
 from collections.abc import Collection, Mapping
 from fractions import Fraction
 from pathlib import Path
-from typing import cast
 
 import z3
 
-MEASURE = Path(__file__).parents[2]
-MOVES = MEASURE / "test/examples/moves"
-UNTOLD = Path(__file__).parents[1] / "untold.tsv"
+DATA = Path(__file__).parents[1]
 
 type Counts = Mapping[str, int]
 
 
-type Polynomial = Mapping[str, int]  # a coefficient for each size unit
-
-
-type Row = Mapping[str, Mapping[str, int | Polynomial]]
-
-
-def counted(path: Path) -> Counts:
-    """A design's features, from its rows.json: its parts, and each column
-    summed over them. A column holding a polynomial in size units gives a
-    feature per unit."""
-    rows = cast(list[Row], json.loads(path.read_text()))
-    total = Counter(parts=len(rows))
-    for row in rows:
-        for column, value in row["columns"].items():
-            terms = {"1": value} if isinstance(value, int) else value
-            for unit, coefficient in terms.items():
-                total[column if unit == "1" else f"{column} {unit}"] += coefficient
-    return total
+def judged() -> Mapping[str, Mapping[str, Counter[str]]]:
+    """For each pair, each side's features: judged.tsv, which
+    snapshot_judged.py writes from the scorer's rows at a named revision."""
+    result: dict[str, dict[str, Counter[str]]] = {}
+    with (DATA / "judged.tsv").open() as file:
+        for row in csv.DictReader(file, delimiter="\t"):
+            sides = result.setdefault(row["pair"], {})
+            sides.setdefault(row["side"], Counter())[row["feature"]] = int(row["count"])
+    return result
 
 
 def untold() -> Mapping[str, tuple[int, int]]:
-    with UNTOLD.open() as file:
+    with (DATA / "untold.tsv").open() as file:
         return {
             row["pair"]: (int(row["before"]), int(row["after"]))
             for row in csv.DictReader(file, delimiter="\t")
@@ -68,12 +55,8 @@ def margins(with_untold: bool) -> Mapping[str, Counts]:
     less its count in the other; for a pair judged equal, before less after."""
     facts = untold()
     result: dict[str, Counts] = {}
-    for before in sorted(MOVES.glob("*/*/before")):
-        pair = "/".join(before.parts[-3:-1])
-        b, a = (
-            Counter(counted(before.parent / side / "rows.json"))
-            for side in ("before", "after")
-        )
+    for pair, sides in judged().items():
+        b, a = Counter(sides["before"]), Counter(sides["after"])
         if with_untold:
             b["untold"], a["untold"] = facts[pair]
         sign = verdict(pair) or 1

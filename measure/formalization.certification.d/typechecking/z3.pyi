@@ -11,7 +11,9 @@ class Context: ...
 class ExprRef:
     # A constraint, where Python expects a bool.
     @override
-    def __eq__(self, other: ExprRef | int | float) -> BoolRef: ...  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __eq__(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, other: ExprRef | int | float
+    ) -> BoolRef: ...
     @override
     def __hash__(self) -> int: ...
 
