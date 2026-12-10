@@ -1,6 +1,6 @@
 [
-{"qualname": "cart.add", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "cart.subtotal", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["cart.Line", "cart.Line.price", "cart.Line.quantity"]},
-{"qualname": "cart.total", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["cart.Line", "cart.add", "cart.subtotal"]},
-{"qualname": "cart.with_shipping", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["cart.Line", "cart.add", "cart.total"]}
+{"qualname": "cart.add", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
+{"qualname": "cart.subtotal", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["cart.Line", "cart.Line.price", "cart.Line.quantity"]},
+{"qualname": "cart.total", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "contract": 0}, "names": ["cart.Line", "cart.add", "cart.subtotal"]},
+{"qualname": "cart.with_shipping", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["cart.Line", "cart.add", "cart.total"]}
 ]

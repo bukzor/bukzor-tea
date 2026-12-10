@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { judge, measures, right, tally } from './calibrate';
 import type { Row } from './columns';
 import type { Pair, Side } from './pairs';
+import { Poly } from './poly';
 
 function pair(simpler: Side): Pair {
     const sha = (c: string) => c.repeat(40);
@@ -21,16 +22,21 @@ function pair(simpler: Side): Pair {
 }
 
 function row(qualname: string, score: number, paths: number): Row {
-    return { qualname, columns: { paths }, score };
+    return { qualname, columns: { paths: Poly.of(paths) }, score: Poly.of(score) };
+}
+
+/** Measures as numbers. */
+function plain(measured: Record<string, Poly>): Record<string, number> {
+    return Object.fromEntries(Object.entries(measured).map(([name, value]) => [name, value.constant]));
 }
 
 describe('measures', () => {
     it('sums each column and the score, and takes the heaviest', () => {
-        assert.deepEqual(measures([row('a', 5, 1), row('b', 3, 2)]), { paths: 3, score: 8, heaviest: 5 });
+        assert.deepEqual(plain(measures([row('a', 5, 1), row('b', 3, 2)])), { paths: 3, score: 8, heaviest: 5 });
     });
 
     it('is zero for no parts', () => {
-        assert.deepEqual(measures([]), { score: 0, heaviest: 0 });
+        assert.deepEqual(plain(measures([])), { score: 0, heaviest: 0 });
     });
 });
 

@@ -2,8 +2,9 @@
  * The scorer's agreement with the moves of a change of presentation (`../.claude/moves.md`): each pair of
  * `../test/examples/moves/<move>/<slug>/`, a move applied well (`good` in its slug) or badly (`bad`), and the side a
  * knowledgeable reader finds simpler, `after` where the move was applied well, else `before`. The simpler side must
- * have the lower total, its rows summed as `properties.test.ts` totals them. A pair under `equal/` is a tie, two
- * sides a knowledgeable reader calls equal, which must have equal totals.
+ * have the lower total, its rows summed as `properties.test.ts` totals them, at every value of the units
+ * (`Poly.compare`): a pair whose comparison is mixed is a miss, its reason saying where it turns. A pair under `equal/`
+ * is a tie, two sides a knowledgeable reader calls equal, which must have equal totals.
  */
 
 import assert from 'node:assert/strict';
@@ -11,6 +12,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { Poly } from './poly';
 import { score } from './score';
 import { withTree } from './trees';
 
@@ -54,9 +56,9 @@ function isTie(pair: string): boolean {
 }
 
 /** The total of a case's rows. */
-async function total(side: string): Promise<number> {
+async function total(side: string): Promise<Poly> {
     const rows = await withTree(path.join(MOVES, side, 'pkg'), MOVES, score);
-    return rows.reduce((sum, row) => sum + row.score, 0);
+    return rows.reduce((sum, row) => sum.plus(row.score), Poly.ZERO);
 }
 
 const VERDICTS = new Map<string, Promise<string | undefined>>();
@@ -68,12 +70,16 @@ function wrongly(pair: string): Promise<string | undefined> {
         verdict = (async () => {
             const [before, after] = [await total(path.join(pair, 'before')), await total(path.join(pair, 'after'))];
             if (isTie(pair))
-                return after === before ? undefined : `before ${before}, after ${after}; neither is simpler`;
+                return after.compare(before) === 'equal'
+                    ? undefined
+                    : `before ${before}, after ${after}; neither is simpler`;
             const good = /\bgood\b/.test(path.basename(pair));
             const [simpler, other] = good ? [after, before] : [before, after];
-            return simpler < other
+            const order = simpler.compare(other);
+            const turn = order === 'mixed' ? `; ${simpler.turn(other)}` : '';
+            return order === 'less'
                 ? undefined
-                : `before ${before}, after ${after}; the ${good ? 'after' : 'before'} is simpler`;
+                : `before ${before}, after ${after}; the ${good ? 'after' : 'before'} is simpler${turn}`;
         })();
         VERDICTS.set(pair, verdict);
     }

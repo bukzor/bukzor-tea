@@ -1,5 +1,5 @@
 [
-{"qualname": "vat.gross", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["vat.VAT_RATE"]},
-{"qualname": "vat.vat", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["vat.VAT_RATE"]},
-{"qualname": "vat.net_of", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["vat.VAT_RATE"]}
+{"qualname": "vat.gross", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["vat.VAT_RATE"]},
+{"qualname": "vat.vat", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["vat.VAT_RATE"]},
+{"qualname": "vat.net_of", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["vat.VAT_RATE"]}
 ]

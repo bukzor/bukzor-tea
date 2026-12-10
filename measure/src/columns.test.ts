@@ -7,6 +7,7 @@ import { type FunctionNode, type NameNode, ParseNodeType } from '#pyright/parser
 import { branches, lookups, names, objects, paths, row, selfReads, selfWrites } from './columns';
 import { type Component, components } from './components';
 import type { Part } from './part';
+import { Poly } from './poly';
 import { score } from './score';
 import { parseModule } from './testing';
 
@@ -193,7 +194,7 @@ describe('paths, where the checker finds a statement never completing', () => {
     async function checkedPaths(source: string): Promise<Record<string, number>> {
         const rows = await score({ package: 'example', modules: { 'example.py': source } });
         return Object.fromEntries(
-            rows.map((r) => [r.qualname.slice(r.qualname.lastIndexOf('.') + 1), r.columns['paths']!]),
+            rows.map((r) => [r.qualname.slice(r.qualname.lastIndexOf('.') + 1), r.columns['paths']!.constant]),
         );
     }
 
@@ -367,16 +368,17 @@ describe('row', () => {
         ].join('\n');
         const result = row(part(source, ['m.g'], ['builtins.len']));
         assert.equal(result.qualname, 'm.f');
-        assert.equal(result.columns['paths'], 2 + 1);
-        assert.equal(result.columns['self_writes'], 2);
-        assert.equal(result.columns['names'], 1);
-        assert.equal(result.columns['lookups'], 1);
-        assert.equal(result.score, 2 + 1 + (1 + 1) + 1 + 1);
+        assert.deepEqual(result.columns['paths'], Poly.of(2 + 1));
+        assert.deepEqual(result.columns['self_writes'], Poly.of(2));
+        assert.deepEqual(result.columns['names'], Poly.of(1));
+        assert.deepEqual(result.columns['lookups'], Poly.of(1));
+        assert.deepEqual(result.score, Poly.of(2 + 1 + (1 + 1) + 1 + 1));
     });
 
     it('names every column', () => {
         assert.deepEqual(Object.keys(row(part('def f(): pass')).columns).sort(), [
             'branches',
+            'contract',
             'lookups',
             'names',
             'objects',

@@ -1,6 +1,6 @@
 [
-{"qualname": "m.C.__init__", "score": 6, "columns": {"paths": 2, "self_writes": 2, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["m.C.a", "m.C.b"]},
-{"qualname": "m.C.update", "score": 10, "columns": {"paths": 4, "self_writes": 4, "branches": 2, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["m.C.a", "m.C.b"]},
-{"qualname": "m.C.pair", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.C.starred", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []}
+{"qualname": "m.C.__init__", "score": 6, "columns": {"paths": 2, "self_writes": 2, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["m.C.a", "m.C.b"]},
+{"qualname": "m.C.update", "score": 10, "columns": {"paths": 4, "self_writes": 4, "branches": 2, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["m.C.a", "m.C.b"]},
+{"qualname": "m.C.pair", "score": 4, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
+{"qualname": "m.C.starred", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
 ]

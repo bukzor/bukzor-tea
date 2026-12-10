@@ -1,5 +1,5 @@
 [
-{"qualname": "m.outer", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["m.outer.<locals>.inner"]},
-{"qualname": "m.outer.<locals>.inner", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.flat", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []}
+{"qualname": "m.outer", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["m.outer.<locals>.inner"]},
+{"qualname": "m.outer.<locals>.inner", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
+{"qualname": "m.flat", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
 ]

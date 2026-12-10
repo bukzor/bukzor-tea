@@ -27,6 +27,7 @@ import {
 import { OperatorType } from '#pyright/parser/tokenizerTypes';
 
 import { type Scope, checkedReach } from './components';
+import { contracts } from './contracts';
 import type { Part } from './part';
 import type { CheckedPackage } from './program';
 
@@ -42,6 +43,8 @@ import type { CheckedPackage } from './program';
  * an attribute a subclass assigns lands in its base class's declaration of it, and a reference with several
  * declarations (on a union, say) names each.
  *
+ * A part's `contracts` are the package's hidden contracts (`./contracts`), each function's by its qualname.
+ *
  * A part's `lookups` are what lands outside the package (`builtins.str.strip`, `json.loads`), save in an annotation,
  * whose outside types are for widths to price; and each constant position it reads in a fixed-length tuple.
  *
@@ -54,7 +57,7 @@ export function parts(checked: CheckedPackage): Part[] {
     const land = lander(checked, modules);
     const declarations = declarer(checked);
     const reach = checkedReach(checked);
-    return checked.modules.flatMap((module) =>
+    const found: Part[] = checked.modules.flatMap((module) =>
         scopes(module.tree.d.statements).map((node) => {
             const qualname = [module.name, ...path(node)].join('.');
             const names = new Set<string>();
@@ -83,6 +86,9 @@ export function parts(checked: CheckedPackage): Part[] {
             return { qualname, node, names, references: named, lookups, reach };
         }),
     );
+    const inside = (cls: ClassType) => modules.has(cls.shared.fileUri.key);
+    const hidden = contracts(found, checked.evaluator, inside);
+    return found.map((part) => ({ ...part, contracts: hidden }));
 }
 
 /** Each function and lambda among `nodes` and what they hold, at any depth, in source order, the outer first. */

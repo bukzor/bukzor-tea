@@ -1,6 +1,6 @@
 [
-{"qualname": "rows.row", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1}, "names": []},
-{"qualname": "rows.contact_row", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 4, "lookups": 2}, "names": ["rows.Contact", "rows.Contact.email", "rows.Contact.name", "rows.row"]},
-{"qualname": "rows.note_row", "score": 10, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4, "lookups": 2}, "names": ["rows.Note", "rows.Note.author", "rows.Note.text", "rows.row"]},
-{"qualname": "rows.order_row", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1}, "names": ["rows.Order", "rows.Order.quantity", "rows.Order.sku", "rows.row"]}
+{"qualname": "rows.row", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "contract": 0}, "names": []},
+{"qualname": "rows.contact_row", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 4, "lookups": 2, "contract": 0}, "names": ["rows.Contact", "rows.Contact.email", "rows.Contact.name", "rows.row"]},
+{"qualname": "rows.note_row", "score": 10, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4, "lookups": 2, "contract": 0}, "names": ["rows.Note", "rows.Note.author", "rows.Note.text", "rows.row"]},
+{"qualname": "rows.order_row", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "contract": 0}, "names": ["rows.Order", "rows.Order.quantity", "rows.Order.sku", "rows.row"]}
 ]

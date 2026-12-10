@@ -1,8 +1,8 @@
 [
-{"qualname": "lib.helper", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["lib.LIMIT"]},
-{"qualname": "lib.helper", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["lib.LIMIT"]},
-{"qualname": "lib.Shape.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["lib.Shape._size"]},
-{"qualname": "lib.Shape.size", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 1}, "names": ["lib.Shape._size"]},
-{"qualname": "lib.Shape.size", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["lib.Shape._size"]},
-{"qualname": "use.part", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0}, "names": ["lib.LIMIT", "lib.Shape", "lib.Shape.size", "lib.helper"]}
+{"qualname": "lib.helper", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["lib.LIMIT"]},
+{"qualname": "lib.helper", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["lib.LIMIT"]},
+{"qualname": "lib.Shape.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["lib.Shape._size"]},
+{"qualname": "lib.Shape.size", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 1, "contract": 0}, "names": ["lib.Shape._size"]},
+{"qualname": "lib.Shape.size", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["lib.Shape._size"]},
+{"qualname": "use.part", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0, "contract": 0}, "names": ["lib.LIMIT", "lib.Shape", "lib.Shape.size", "lib.helper"]}
 ]

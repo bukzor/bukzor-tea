@@ -11,6 +11,7 @@ import { describe, it } from 'node:test';
 
 import type { Row } from './columns';
 import { compare } from './compare';
+import { Poly } from './poly';
 import { score } from './score';
 import { withTree } from './trees';
 
@@ -25,12 +26,24 @@ const CASES = (fs.readdirSync(EXAMPLES, { recursive: true, encoding: 'utf8' }) a
 /** What the Python scorer recorded: its rows, or the error it raised. */
 type Recorded = readonly Row[] | { readonly error: string };
 
+/** A row as `rows.json` holds it: each value as `Poly.toJSON` gives it. */
+interface Stored {
+    readonly qualname: string;
+    readonly columns: Readonly<Record<string, number | Record<string, number>>>;
+    readonly score: number | Record<string, number>;
+}
+
+function fromStored(item: Stored): Row {
+    const columns = Object.fromEntries(Object.entries(item.columns).map(([k, v]) => [k, Poly.fromJSON(v)]));
+    return { qualname: item.qualname, columns, score: Poly.fromJSON(item.score) };
+}
+
 function recorded(name: string): Recorded {
-    const items = JSON.parse(fs.readFileSync(path.join(EXAMPLES, name, 'rows.json'), 'utf8')) as (Row & {
+    const items = JSON.parse(fs.readFileSync(path.join(EXAMPLES, name, 'rows.json'), 'utf8')) as (Stored & {
         error?: string;
     })[];
     const [first] = items;
-    return first?.error !== undefined ? { error: first.error } : items;
+    return first?.error !== undefined ? { error: first.error } : items.map(fromStored);
 }
 
 /**
@@ -38,7 +51,7 @@ function recorded(name: string): Recorded {
  * defect of the Python scorer that the port does not share. Elsewhere, where the Python raised, the TypeScript raises
  * an error of the same name.
  */
-const PYTHON_RAISED: Readonly<Record<string, { readonly why: string; readonly rows: readonly Row[] }>> = {
+const PYTHON_RAISED: Readonly<Record<string, { readonly why: string; readonly rows: readonly Stored[] }>> = {
     'regression/dead-code-after-empty-return': {
         why: 'the Python found no unit to own a `return ()` with a statement after it (KeyError)',
         rows: [
@@ -60,11 +73,11 @@ async function scored(name: string): Promise<Row[]> {
     return withTree(path.join(EXAMPLES, name, 'pkg'), EXAMPLES, score);
 }
 
-/** A row less its `names` and `lookups`, which the Python never counted: the columns dropped, and the score less
- * them. */
+/** A row less its `names`, `lookups` and `contract`, which the Python never counted: the columns dropped, and the
+ * score less them. */
 function withoutNames(row: Row): Row {
-    const { names = 0, lookups = 0, ...columns } = row.columns;
-    return { qualname: row.qualname, columns, score: row.score - names - lookups };
+    const { names = Poly.ZERO, lookups = Poly.ZERO, contract = Poly.ZERO, ...columns } = row.columns;
+    return { qualname: row.qualname, columns, score: row.score.minus(names).minus(lookups).minus(contract) };
 }
 
 describe('score, on each case of test/examples/, against its recorded rows save names', () => {
@@ -73,7 +86,11 @@ describe('score, on each case of test/examples/, against its recorded rows save 
             const expected = recorded(name);
             const known = PYTHON_RAISED[name];
             if (known) {
-                assert.deepEqual((await scored(name)).map(withoutNames), known.rows.map(withoutNames), known.why);
+                assert.deepEqual(
+                    (await scored(name)).map(withoutNames),
+                    known.rows.map(fromStored).map(withoutNames),
+                    known.why,
+                );
             } else if ('error' in expected) {
                 const [kind] = expected.error.split(':');
                 await assert.rejects(scored(name), (error: Error) => error.name === kind, expected.error);

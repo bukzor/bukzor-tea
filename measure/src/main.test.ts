@@ -6,14 +6,20 @@ import type { Row } from './columns';
 import { compare } from './compare';
 import { USAGE, formatCalibration, formatComparison, formatScore, main } from './main';
 import type { Pair, Side } from './pairs';
+import { Poly } from './poly';
 
 /** The expected lines are what `measure/scorer/__main__.py`'s namesakes print for the same rows. */
 
 function row(qualname: string, score: number, paths = 0, names = 0): Row {
     return {
         qualname,
-        columns: { paths, self_writes: 0, branches: 0, objects: 0, self_reads: 0, names },
-        score,
+        columns: Object.fromEntries(
+            Object.entries({ paths, self_writes: 0, branches: 0, objects: 0, self_reads: 0, names }).map(([k, v]) => [
+                k,
+                Poly.of(v),
+            ]),
+        ),
+        score: Poly.of(score),
     };
 }
 

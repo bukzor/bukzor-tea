@@ -1,5 +1,5 @@
 [
-{"qualname": "shapes.area", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["shapes.Rect", "shapes.Rect.height", "shapes.Rect.width"]},
-{"qualname": "shapes.perimeter", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["shapes.Rect", "shapes.Rect.height", "shapes.Rect.width"]},
-{"qualname": "shapes.describe", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["shapes.Rect", "shapes.area", "shapes.perimeter"]}
+{"qualname": "shapes.area", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["shapes.Rect", "shapes.Rect.height", "shapes.Rect.width"]},
+{"qualname": "shapes.perimeter", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["shapes.Rect", "shapes.Rect.height", "shapes.Rect.width"]},
+{"qualname": "shapes.describe", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["shapes.Rect", "shapes.area", "shapes.perimeter"]}
 ]

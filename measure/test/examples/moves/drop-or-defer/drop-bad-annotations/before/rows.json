@@ -1,4 +1,4 @@
 [
-{"qualname": "postage.cost", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 6, "lookups": 0}, "names": ["postage.Parcel", "postage.Parcel.fragile", "postage.Parcel.weight_kg", "postage.Rate", "postage.Rate.fragile_fee", "postage.Rate.per_kg"]},
-{"qualname": "postage.total", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["postage.Parcel", "postage.Rate", "postage.cost"]}
+{"qualname": "postage.cost", "score": 8, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 6, "lookups": 0, "contract": 0}, "names": ["postage.Parcel", "postage.Parcel.fragile", "postage.Parcel.weight_kg", "postage.Rate", "postage.Rate.fragile_fee", "postage.Rate.per_kg"]},
+{"qualname": "postage.total", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "contract": 0}, "names": ["postage.Parcel", "postage.Rate", "postage.cost"]}
 ]

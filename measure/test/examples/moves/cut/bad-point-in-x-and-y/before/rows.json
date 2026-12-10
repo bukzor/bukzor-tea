@@ -1,8 +1,8 @@
 [
-{"qualname": "geometry.norm", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
-{"qualname": "geometry.distance", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
-{"qualname": "geometry.midpoint", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
-{"qualname": "geometry.scale", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
-{"qualname": "geometry.nearest", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1}, "names": ["geometry.Point"]},
-{"qualname": "geometry.nearest.<locals>.<lambda>", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["geometry.distance"]}
+{"qualname": "geometry.norm", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "contract": 0}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
+{"qualname": "geometry.distance", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "contract": 0}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
+{"qualname": "geometry.midpoint", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
+{"qualname": "geometry.scale", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["geometry.Point", "geometry.Point.x", "geometry.Point.y"]},
+{"qualname": "geometry.nearest", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1, "contract": 0}, "names": ["geometry.Point"]},
+{"qualname": "geometry.nearest.<locals>.<lambda>", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["geometry.distance"]}
 ]

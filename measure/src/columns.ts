@@ -27,13 +27,15 @@ import {
     statements,
 } from './components';
 import type { Part } from './part';
+import { Poly } from './poly';
 
 /** A part's score: each column's value, summed over its components where the column is per component, by the
- * column's name in `PER_COMPONENT` or `PER_PART`; and the composite. */
+ * column's name in `PER_COMPONENT` or `PER_PART`; and the composite. Each is a polynomial in the units (`./poly`); all
+ * but `contract` are counts, so constants. */
 export interface Row {
     readonly qualname: string;
-    readonly columns: Readonly<Record<string, number>>;
-    readonly score: number;
+    readonly columns: Readonly<Record<string, Poly>>;
+    readonly score: Poly;
 }
 
 /**
@@ -107,24 +109,32 @@ export function selfReads(component: Component): number {
  * component moved whole, keeps the count, the signature's names included (`perComponent`).
  */
 export function names(part: Part): number {
-    return perComponent(part, part.references);
+    return perComponent(part, part.references).reduce((sum, set) => sum + set.size, 0);
 }
 
 /** The lookups a reader of the part must resolve beyond the package's definitions (`Part.lookups`): a member outside
  * the package it names, a position in a value of a fixed-length tuple type. Counted as `names` counts. */
 export function lookups(part: Part): number {
-    return perComponent(part, part.lookups);
+    return perComponent(part, part.lookups).reduce((sum, set) => sum + set.size, 0);
+}
+
+/** What the interfaces it names fail to tell a reader (CONTRACT, `../claims.md`): each one's hidden contract
+ * (`Part.contracts`), paid where `names` pays its 1, once for each component that names it. */
+export function contract(part: Part): Poly {
+    return perComponent(part, part.references)
+        .flatMap((set) => [...set])
+        .reduce((sum, name) => sum.plus(part.contracts?.get(name) ?? Poly.ZERO), Poly.ZERO);
 }
 
 /**
- * What `found` says the part's nodes resolve, once for each component that resolves it. The signature's belong to
+ * What `found` says the part's nodes resolve, for each component that resolves it. The signature's belong to
  * the components that use them: a parameter's annotation and default to each component that mentions the parameter;
  * the return annotation to each component that returns or yields, an element of a split tuple paying only its own
  * element's annotation (`returnHomes`); decorators and type parameters, which apply to the whole part, to each. What
  * no component uses counts on its own, as a component's: each unread parameter's, the return annotation where nothing
  * returns, and decorators and type parameters, once, where the body has no component.
  */
-function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<string>>): number {
+function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<string>>): Set<string>[] {
     const all = components(part.node, part.reach);
     const home = new Map<ParseNode, readonly number[]>();
     all.forEach((component, i) => {
@@ -154,7 +164,7 @@ function perComponent(part: Part, found: ReadonlyMap<ParseNode, ReadonlySet<stri
         }
         for (const i of at ?? rest) for (const one of what) resolved[i]!.add(one);
     }
-    return resolved.reduce((sum, set) => sum + set.size, 0);
+    return resolved;
 }
 
 /**
@@ -233,24 +243,27 @@ export const PER_COMPONENT: Readonly<Record<string, (component: Component, reach
 /** The columns per part, by name. */
 export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { names, lookups };
 
-/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names` and `lookups`. A
- * value past `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
+/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names`, `lookups` and
+ * `contract`. A count past `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
 export function row(part: Part): Row {
     const reach = part.reach ?? SYNTAX;
     const all = components(part.node, reach);
-    const columns: Record<string, number> = {};
+    const counts: Record<string, number> = {};
     for (const [name, column] of Object.entries(PER_COMPONENT)) {
-        columns[name] = all.reduce((sum, component) => sum + column(component, reach), 0);
+        counts[name] = all.reduce((sum, component) => sum + column(component, reach), 0);
     }
-    for (const [name, column] of Object.entries(PER_PART)) columns[name] = column(part);
-    const score =
-        all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) +
-        columns['names']! +
-        columns['lookups']!;
-    for (const value of [...Object.values(columns), score]) {
+    for (const [name, column] of Object.entries(PER_PART)) counts[name] = column(part);
+    const count =
+        all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) + counts['names']! + counts['lookups']!;
+    for (const value of [...Object.values(counts), count]) {
         if (!Number.isSafeInteger(value)) throw new RangeError(`${part.qualname}: ${value} is past exact arithmetic`);
     }
-    return { qualname: part.qualname, columns, score };
+    const hidden = contract(part);
+    const columns = {
+        ...Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, Poly.of(v)])),
+        contract: hidden,
+    };
+    return { qualname: part.qualname, columns, score: Poly.of(count).plus(hidden) };
 }
 
 /** The component's own code: not the inside of a nested function or lambda, a part of its own. */

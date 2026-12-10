@@ -18,6 +18,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { parts } from './parts';
+import { Poly } from './poly';
 import { type Sources, checkPackage } from './program';
 import { score } from './score';
 import { withTree } from './trees';
@@ -113,8 +114,9 @@ async function rows(dir: string): Promise<unknown[]> {
     });
 }
 
-/** As Python's `json.dumps`: `", "` between items, `": "` after a key, non-ASCII kept. */
+/** As Python's `json.dumps`: `", "` between items, `": "` after a key, non-ASCII kept; a `Poly` as its `toJSON`. */
 function text(value: unknown): string {
+    if (value instanceof Poly) return text(value.toJSON());
     if (Array.isArray(value)) return `[${value.map(text).join(', ')}]`;
     if (value !== null && typeof value === 'object') {
         return `{${Object.entries(value)

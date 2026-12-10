@@ -1,3 +1,3 @@
 [
-{"qualname": "shipping.shipping", "score": 12, "columns": {"paths": 12, "self_writes": 0, "branches": 5, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []}
+{"qualname": "shipping.shipping", "score": 12, "columns": {"paths": 12, "self_writes": 0, "branches": 5, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
 ]

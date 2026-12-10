@@ -1,4 +1,4 @@
 [
-{"qualname": "m.plural", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.report", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 3}, "names": ["m.plural"]}
+{"qualname": "m.plural", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
+{"qualname": "m.report", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 3, "contract": 0}, "names": ["m.plural"]}
 ]

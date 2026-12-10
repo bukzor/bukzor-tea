@@ -9,6 +9,7 @@ import { type Judgment, judge, measure, right, tally } from './calibrate';
 import type { Row } from './columns';
 import { type Comparison, compare, heaviest } from './compare';
 import { PAIRS_FILE, loadPairs } from './pairs';
+import { Poly } from './poly';
 import { score } from './score';
 import { withTree } from './trees';
 
@@ -46,7 +47,7 @@ export function* formatScore(rows: Iterable<Row>): Generator<string> {
         const cells = [cell(row.score, 'score'), ...names.map((name) => cell(measure(row.columns, name), name))];
         yield [...cells, row.qualname].join('  ');
     }
-    yield `parts=${sorted.length} total=${sorted.reduce((sum, row) => sum + row.score, 0)} ${top(sorted)}`;
+    yield `parts=${sorted.length} total=${sorted.reduce((sum, row) => sum.plus(row.score), Poly.ZERO)} ${top(sorted)}`;
 }
 
 /** Each changed part, largest change first; the totals; the heaviest parts; and the flag, if raised. */
@@ -56,7 +57,7 @@ export function* formatComparison(result: Comparison): Generator<string> {
         const [old, new_] = [change.old ?? '', change.new ?? ''].map((score) => String(score).padStart(5));
         yield `${old}  ${new_}  ${signed(change.delta).padStart(5)}  ${change.qualname}`;
     }
-    yield `total ${result.oldTotal} -> ${result.newTotal} (${signed(result.newTotal - result.oldTotal)})`;
+    yield `total ${result.oldTotal} -> ${result.newTotal} (${signed(result.newTotal.minus(result.oldTotal))})`;
     yield `${top([result.oldHeaviest])} -> ${top([result.newHeaviest])}`;
     if (result.shifted) yield 'FLAG: score moved between parts; the heaviest part is no lighter';
 }
@@ -75,18 +76,18 @@ export function* formatCalibration(judgments: readonly Judgment[]): Generator<st
     for (const [name, count] of Object.entries(tally(judgments))) yield `  ${name.padStart(12)}  ${count}`;
 }
 
-/** Heaviest first; of equals, by qualname; of those, in the order given. */
+/** Heaviest first as the units grow (`Poly.order`); of equals, by qualname; of those, in the order given. */
 function byWeight(a: Row, b: Row): number {
-    return b.score - a.score || (a.qualname < b.qualname ? -1 : a.qualname > b.qualname ? 1 : 0);
+    return Poly.order(b.score, a.score) || (a.qualname < b.qualname ? -1 : a.qualname > b.qualname ? 1 : 0);
 }
 
-function cell(value: number, name: string): string {
+function cell(value: Poly, name: string): string {
     return String(value).padStart(name.length);
 }
 
-/** As Python formats an integer with `+`: its sign always. */
-function signed(value: number): string {
-    return value < 0 ? String(value) : `+${value}`;
+/** As Python formats an integer with `+`: its sign always, that of its leading term. */
+function signed(value: Poly): string {
+    return String(value).startsWith('-') ? String(value) : `+${value}`;
 }
 
 function top(rows: Iterable<Row | undefined>): string {

@@ -1,0 +1,5 @@
+[
+{"qualname": "m.round_price", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "contract": 0}, "names": []},
+{"qualname": "m.quote", "score": {"1": 1, "len(str)": 7}, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": {"1": -1, "len(str)": 7}}, "names": ["m.round_price"]},
+{"qualname": "m.floor", "score": {"1": 1, "len(str)": 7}, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": {"1": -1, "len(str)": 7}}, "names": ["m.round_price"]}
+]

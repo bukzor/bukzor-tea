@@ -1,0 +1,3 @@
+# merge: after, the two parts as one doing both, each element of its tuple naming the interface; predicts a total no lower than ../before.
+[tool.pyright]
+pythonVersion = "3.14"

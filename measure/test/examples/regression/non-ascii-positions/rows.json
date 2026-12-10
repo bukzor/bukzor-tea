@@ -1,4 +1,4 @@
 [
-{"qualname": "m.helper", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0}, "names": []},
-{"qualname": "m.part", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1}, "names": ["m.Größe", "m.helper"]}
+{"qualname": "m.helper", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
+{"qualname": "m.part", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "contract": 0}, "names": ["m.Größe", "m.helper"]}
 ]

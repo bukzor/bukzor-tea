@@ -1,4 +1,4 @@
 [
-{"qualname": "m.split", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 5, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3}, "names": []},
-{"qualname": "m.without", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 4, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3}, "names": []}
+{"qualname": "m.split", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 5, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "contract": 0}, "names": []},
+{"qualname": "m.without", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 4, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "contract": 0}, "names": []}
 ]

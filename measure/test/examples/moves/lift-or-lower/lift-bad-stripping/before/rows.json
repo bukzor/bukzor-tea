@@ -1,6 +1,6 @@
 [
-{"qualname": "fields.split", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2}, "names": []},
-{"qualname": "records.person", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["fields.split", "records.Person"]},
-{"qualname": "records.address", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["fields.split", "records.Address"]},
-{"qualname": "records.order", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["fields.split", "records.Order"]}
+{"qualname": "fields.split", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2, "contract": 0}, "names": []},
+{"qualname": "records.person", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1, "contract": 0}, "names": ["fields.split", "records.Person"]},
+{"qualname": "records.address", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["fields.split", "records.Address"]},
+{"qualname": "records.order", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1, "contract": 0}, "names": ["fields.split", "records.Order"]}
 ]

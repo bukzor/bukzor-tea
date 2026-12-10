@@ -1,6 +1,6 @@
 [
-{"qualname": "staff.hire", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0}, "names": ["staff.Employee"]},
-{"qualname": "staff.payroll", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1}, "names": ["staff.Employee", "staff.Employee.salary"]},
-{"qualname": "staff.managers", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0}, "names": ["staff.Employee", "staff.Employee.manager"]},
-{"qualname": "staff.describe", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0}, "names": ["staff.Employee", "staff.Employee.name", "staff.Employee.salary"]}
+{"qualname": "staff.hire", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["staff.Employee"]},
+{"qualname": "staff.payroll", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1, "contract": 0}, "names": ["staff.Employee", "staff.Employee.salary"]},
+{"qualname": "staff.managers", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["staff.Employee", "staff.Employee.manager"]},
+{"qualname": "staff.describe", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["staff.Employee", "staff.Employee.name", "staff.Employee.salary"]}
 ]

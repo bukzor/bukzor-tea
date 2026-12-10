@@ -10,18 +10,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { Poly } from './poly';
 import { score } from './score';
 
 /** The score of a one-module package whose module is `source`. */
-async function total(source: string): Promise<number> {
+async function total(source: string): Promise<Poly> {
     const rows = await score({ package: 'example', modules: { 'example.py': source } });
-    return rows.reduce((sum, row) => sum + row.score, 0);
+    return rows.reduce((sum, row) => sum.plus(row.score), Poly.ZERO);
 }
 
-/** That `higher` scores at least `lower`, or strictly more. */
+/** That `higher` scores at least `lower`, or strictly more, at every value of the units (`Poly.compare`). */
 async function assertScoresMore(higher: string, lower: string, strictly = false): Promise<void> {
     const [high, low] = [await total(higher), await total(lower)];
-    assert.ok(strictly ? high > low : high >= low, `${high} against ${low}`);
+    const order = high.compare(low);
+    assert.ok(order === 'greater' || (!strictly && order === 'equal'), `${high} against ${low}`);
 }
 
 const APART = `
@@ -30,6 +32,31 @@ def area(width: int, height: int) -> int:
 
 def greeting(name: str) -> str:
     return "Hello, " + name
+`;
+
+const ROUNDING = `
+def round_price(amount: float, mode: str) -> float:
+    if mode == "up":
+        return float(int(amount) + 1)
+    if mode == "down":
+        return float(int(amount))
+    raise ValueError(mode)
+`;
+
+const ROUNDING_APART = `${ROUNDING}
+
+def quote(amount: float) -> float:
+    return round_price(amount, "up")
+
+
+def floor(amount: float) -> float:
+    return round_price(amount, "down")
+`;
+
+const MERGED_ROUNDING = `${ROUNDING}
+
+def both(high: float, low: float) -> tuple[float, float]:
+    return round_price(high, "up"), round_price(low, "down")
 `;
 
 describe('merging parts that share nothing', () => {
@@ -79,6 +106,12 @@ def both(width: int, height: int, name: str) -> tuple[int, str]:
     return width * height, "Hello, " + name
 `;
         await assertScoresMore(merged, apart);
+    });
+
+    /** CONTRACT (`../claims.md`): a hidden contract is paid where the interface's name is, once for each component
+     * that names it. The case is `../test/examples/properties/merge-hidden-contract/`. */
+    it('does not lower the score where both name an interface with a hidden contract', async () => {
+        await assertScoresMore(MERGED_ROUNDING, ROUNDING_APART);
     });
 
     it("does not lower the score where both parameters' annotations name one definition", async () => {

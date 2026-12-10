@@ -3,18 +3,24 @@ import { describe, it } from 'node:test';
 
 import type { Row } from './columns';
 import { compare, heaviest } from './compare';
+import { Poly } from './poly';
 
 function rows(scores: Record<string, number>): Row[] {
-    return Object.entries(scores).map(([qualname, score]) => ({ qualname, columns: {}, score }));
+    return Object.entries(scores).map(([qualname, score]) => ({ qualname, columns: {}, score: Poly.of(score) }));
+}
+
+/** Each change with its scores as numbers. */
+function plain(changes: Iterable<{ qualname: string; old?: Poly; new?: Poly; delta: Poly }>) {
+    return [...changes].map((c) => ({ ...c, old: c.old?.constant, new: c.new?.constant, delta: c.delta.constant }));
 }
 
 describe('heaviest', () => {
     it('takes the highest score', () => {
-        assert.deepEqual(heaviest(rows({ a: 1, b: 3, c: 2 })), { qualname: 'b', columns: {}, score: 3 });
+        assert.deepEqual(heaviest(rows({ a: 1, b: 3, c: 2 })), { qualname: 'b', columns: {}, score: Poly.of(3) });
     });
 
     it('breaks a tie by qualname', () => {
-        assert.deepEqual(heaviest(rows({ b: 3, a: 3 })), { qualname: 'a', columns: {}, score: 3 });
+        assert.deepEqual(heaviest(rows({ b: 3, a: 3 })), { qualname: 'a', columns: {}, score: Poly.of(3) });
     });
 
     it('is undefined for no parts', () => {
@@ -26,7 +32,7 @@ describe('compare', () => {
     it('lists only the parts that changed, each with its delta', () => {
         const result = compare(rows({ a: 1, b: 2, c: 3 }), rows({ a: 1, b: 5, d: 4 }));
         assert.deepEqual(
-            new Set(result.changes),
+            new Set(plain(result.changes)),
             new Set([
                 { qualname: 'd', old: undefined, new: 4, delta: 4 },
                 { qualname: 'b', old: 2, new: 5, delta: 3 },
@@ -45,15 +51,15 @@ describe('compare', () => {
 
     it('sums a qualname defined twice', () => {
         const old: Row[] = [
-            { qualname: 'a', columns: {}, score: 1 },
-            { qualname: 'a', columns: {}, score: 2 },
+            { qualname: 'a', columns: {}, score: Poly.of(1) },
+            { qualname: 'a', columns: {}, score: Poly.of(2) },
         ];
         assert.deepEqual(compare(old, rows({ a: 3 })).changes, []);
     });
 
     it('totals each side', () => {
         const result = compare(rows({ a: 1, b: 2 }), rows({ a: 4 }));
-        assert.deepEqual([result.oldTotal, result.newTotal], [3, 4]);
+        assert.deepEqual([result.oldTotal, result.newTotal], [Poly.of(3), Poly.of(4)]);
     });
 });
 
