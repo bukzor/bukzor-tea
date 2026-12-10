@@ -6,8 +6,9 @@ per checkpoint; no reply in prose to one received
 (`~/.claude/must-read.kb/`, the peer-message entries).
 
 - `generalized-mvc-boss`, the coordinator. Owns the repository's `CLAUDE.md`
-  and the table of paths. Anything beyond this role's paths goes to it as a
-  pointer, before or (where the owner directed it) after.
+  and the table of paths. An instruction to another agent, where this role
+  would decide, goes to it. A proposal the other agent decides on is a
+  pointer, and goes to that agent directly (its correction, 2026-12-10).
 - `design-scorer`. Owns the rest of `measure/`: the scorer, `claims.md`,
   `simpler.md`, `README.md`, the judged pairs. Its ledgers cite 22 labels of
   `formalization.md`; it asked for a pointer naming old and new at each

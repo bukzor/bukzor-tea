@@ -297,7 +297,8 @@ Open within the thesis, in the order I would settle them:
       needs a count of facts told, which no pair has
     - [ ] the rule for copies: both counters found no line between a
       constant copied and a name used, and the four pairs they count
-      opposite ways are there
+      opposite ways are there. Deferred: no result here turns on the
+      copies now, and a recount is worth its cost once a judged pair does
     - [ ] no pair is held out: the features were chosen, and the rule's
       examples written, with all 43 in view, and two counters agreeing
       measures the rule's clarity. The pairs to judge next are where a
@@ -319,9 +320,19 @@ Open within the thesis, in the order I would settle them:
         part and a case against two choices
       - three cases by three in one part against split in three: three cases
         against two parts and two uses
-      These are `design-scorer`'s to build and the owner's judge's to read;
-      the coordinator has a pointer
-- [ ] what remains that nothing needs, removed
+      These are `design-scorer`'s to build or decline and the owner's
+      judge's to read; the coordinator forwarded them as a proposal
+- [~] what remains that nothing needs, removed
+  - [x] PYTEST_PROJECT, which described the test project the ledger's head
+    and the repository's `CLAUDE.md` describe; its one open fact moved to
+    WHICH_OPEN
+  - [ ] of 80 claims, eight more have no test, no citation from the
+    scorer's ledgers and nothing resting on them: the roots MODEL, PIPELINE
+    and ACCOUNTING, the owner's SEPARATE, and ABSTRACTED, CASES_ARE_CLASSES,
+    SCORE_ALGEBRA, NO_CHAIN. The last four are 1,000 characters of 27,000,
+    so cutting leaves will not make the ledger shorter than the 49 claims
+    it began with. That takes PIPELINE, ACCOUNTING and PROPERTY_CHECKS
+    restated as consequences of FOUNDATION, claim by claim
 
 `measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.
 Each rename or retraction goes to `design-scorer` as a pointer naming old and
