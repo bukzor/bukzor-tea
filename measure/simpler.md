@@ -14,7 +14,10 @@ notation is `Skill(llm-claims)`.
 
 > [!@bukzor] 2026-12-10, of this ledger and `claims.md`: rename a claim
 > "actively, aggressively" to keep its label in line with what it says.
-> `git log -S LABEL` finds a former name. ([!DRAFT] vetoable:) Since a label
+> `git log -S LABEL` finds a former name. And: "a claim that *can* go stale
+> indicates it was mentioning incidentals where it (presumably) was intended
+> to be about invariants". Measurements and history live in the checks and in
+> git. ([!DRAFT] vetoable:) Since a label
 > then restates its claim, a claim's text says its point in words and names
 > another claim only to point at it, never in place of saying what it says.
 
