@@ -144,9 +144,24 @@ Open within the thesis, in the order I would settle them:
   for its bundle-mates. MOVE_KEEPS forces the flat price, and it is the
   scorer's brief's, never the owner's. A judged pair moving a concern from a
   bundle of two into a bundle of five tests it.
-- whether the tree is given or minimized over. The score of the dissection
-  the code presents measures a presentation; the least score over all
-  dissections measures the system, and is the ball-of-hair test itself.
+- whether a score is of what is written or a least over what is equivalent.
+
+  > [!@bukzor] 2026-12-10, "a comment, not sure if it's worth admitting":
+  > "The \"simplicity\" of a level, in some sense/settings/cases, might be
+  > taken as the minimum of all equivalent implementations be it the
+  > \"formal\" or the \"fast\" or perhaps further, \"simple-xyz\"
+  > implementations."
+
+  Admitted, as two quantities with two payers. I work from: one who uses a
+  level pays the least of its representations whose equivalence is shown,
+  since they need understand only one; one who keeps the level pays every
+  representation written and the showing of their equivalence. The least
+  is taken over representations at hand, never over all possible, so it is
+  an upper bound that a new representation can only lower. The same holds
+  one step down, of a dissection: the code's own grouping is one
+  representation, and the least over regroupings is the ball-of-hair test.
+  A level whose users are charged the sum, or whose keeper the least, would
+  refute this.
 
 ## Route
 
