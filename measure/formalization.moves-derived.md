@@ -1,11 +1,11 @@
 # The seven moves, derived from principles and set against experience
 
-> [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable. A first
-> derivation, by hand: nothing here is checked by a model or a test yet, and
-> `formalization.rebuild.md` makes that check the rebuild's measure of
-> success. "Experience" is `README.md`'s table "Each move, and what the model
-> would need to weigh it" (`design-scorer`'s, read at e205f57) and the judged
-> pairs under `test/examples/moves/`, of which I have read 14 of 43.
+> [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable. The
+> derivation was first made by hand. "Experience" is `README.md`'s table
+> "Each move, and what the model would need to weigh it" (`design-scorer`'s,
+> read at e205f57) and the judged pairs under `test/examples/moves/`, of
+> which I have read 14 of 43. What of it a model now checks is listed under
+> "In the model" below.
 
 > [!@bukzor] 2026-12-10: "What I'd like to eventually see is derivation
 > and/or agree/disagree table with design-scorer's table of simplifications
@@ -180,12 +180,43 @@ held: eliminated, below localized, below checked, below restated.
   judged pairs already hold a counterexample to the unconditional order,
   which I have not read
 
+## In the model
+
+`formalization.md`'s theory FOUNDATION states a design as parts that state
+rules and use one another, scores it linearly in prices held as parameters,
+and derives each move as a change in that score, at every price
+(`formalization.certification.d/tests/test_foundation.py`).
+
+- fold and cut: FOLD_WHERE_SHARED, MERGE_BOUND, CUT_AT_WAIST, MOVE_FREE,
+  EMPTYING_MOVE_IS_MERGE, SPLIT_INSIDE. The sharing condition is derived as
+  written above. New: merging what shares nothing never lowers the score
+  only where a bundled concern costs at least a part, and a cut gains where
+  few users need both halves.
+- lift and lower: LOWER_WHERE_ALL_WANT, LOWER_FLAGGED. As above: the rule
+  belongs where its users agree.
+- generalize and restrict: GENERALIZE_THRESHOLD, with the loss at k = 1.
+  The width of instances nobody asked for is not modelled.
+- drop and defer: DROP_NEEDLESS, DROP_NEEDED_RESTATES.
+- re-represent: TELL_WHERE_USED covers shown against hidden, and
+  REPRESENTATION_BREAKS_EVEN a second representation of one layer. Cases
+  gone by construction are not modelled as a move: they are fewer cases.
+- the degrees: BREAK_EVEN is localized against restated. Checked, a copy
+  with its agreement shown and a check to pay for, is not modelled.
+
+Against the judged pairs, the theory PRICE_CONE asks whether any prices on
+what the scorer counts rank them as judged. Seven pairs none can
+(BLIND_ALONE); with a blind count of untold facts priced, 42 of 43 can
+(UNTOLD_ADMITS). That tests SHOWN against experience, and nothing else here
+yet: the pairs are not stated in the foundation's terms.
+
 ## What this shows about the principles
 
 - all seven moves are derived in agreement with experience, each derivation
-  adding the condition under which the move pays. Seven agreements from a
-  hand derivation made after reading the table are weak evidence: the model
-  must reproduce them without my hand in it.
+  adding the condition under which the move pays. The model reproduces the
+  derivations for five of them without my hand in it, and for re-represent
+  and the degrees in part. That the model agrees with the hand derivation
+  is evidence about the arithmetic. Whether either agrees with a judge is
+  PRICE_CONE's question, asked so far of one principle.
 - the two disagreements first claimed here, on lift and lower and on drop,
   were both mine: a term used before its definition was read, and a
   restriction the principles never stated
