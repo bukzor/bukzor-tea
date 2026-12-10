@@ -1,7 +1,8 @@
 # What a reader must resolve, per part
 
 A scorer of a Python package's design, in TypeScript on basedpyright's parser
-and checker (`src/`). What it measures, and the properties it must keep, are the brief's:
+and checker (`src/`). What "simpler" must mean, the properties any measure
+keeps included, is [`simpler.md`](simpler.md); the sprint's brief is
 [`../.claude/todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md`][brief].
 This file holds the model that approximates it.
 
@@ -160,15 +161,10 @@ changed.
 
 ## Widths: the entropy of an interface (rung 2)
 
-> [!@bukzor] 2026-12-09, on a flag every caller of a lowered store must
-> pass (`moves/lift-or-lower/lower-bad-redaction-in-store`): "wouldn't a
-> simple entropy accounting of arguments catch this?"; then: "float has a
-> finite entropy"; "str has no finite entropy -- can we figure out some kind
-> of measure that accounts for long strings being exeedingly rare,
-> infinite-length strings likelihood zero? But, yes, in general freeform
-> strings should be counted as quite bad entropy. But infinite is unuseful
-> since it doesn't let things be comparable. We need some manner of
-> renormalization..."
+The owner's asks are ENTROPY_ASK and RENORM_ASK in [`simpler.md`](simpler.md),
+of a flag every caller of a lowered store must pass
+(`moves/lift-or-lower/lower-bad-redaction-in-store`); and, 2026-12-09:
+"float has a finite entropy".
 
 > [!DRAFT] agent-authored 2026-12-09 by the session `design-scorer`,
 > vetoable: the rest of this section.
@@ -196,12 +192,7 @@ log₂(e(L+1)) + L log₂ A bits. Where both sides of a comparison keep the
 same `str`, L cancels; where one narrows it (to a `Literal`, an enum, an
 `int`), the gain grows with L, so a freeform string costs much.
 
-> [!@bukzor] 2026-12-09: "hold the renoramlization factors unset, as a
-> 'unit' of sorts. Your L above would be renamed `len(str)` and your `111`
-> would be expressed `7len(str)`, i'd think. And hold different
-> renormalization factors different."
-
-So each scale is a unit, left unset, one per unbounded type: `len(str)`,
+The owner's ruling, UNITS_HELD in [`claims.md`](claims.md): each scale is a unit, left unset, one per unbounded type: `len(str)`,
 `len(bytes)`, `len(list)`, `bits(int)`. A width, a part's score and a
 package's are polynomials in the units with nonnegative coefficients: a
 `str` of printable characters is ≈ 7 `len(str)` (log₂ 95 is 6.6; the
@@ -214,12 +205,8 @@ coefficients share a sign, and otherwise reports where it turns
 overestimate by at most the narrower member. Rows are ordered, and
 `calibrate` counts, at a nominal value of each unit, beside the forms.
 
-> [!@bukzor] 2026-12-09, on charging each caller the full entropy of every
-> interface it names: "You need to account for the fact that the space of
-> 'possible calls' is limited. If a caller simply passes its inputs to a
-> sub-interface, the relative entropy is zero."
-
-A call costs its caller the relative entropy of the arguments it passes
+The owner's correction, of charging each caller the full entropy of every
+interface it names: CALLS_LIMITED in [`simpler.md`](simpler.md). A call costs its caller the relative entropy of the arguments it passes
 against the callee's interface: D(P_args ‖ U) = H(U) − H(P_args), where U is
 the interface's maximum-entropy distribution. Arguments passed through from
 the caller's own inputs, of the same type, cost 0. A constant costs the

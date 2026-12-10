@@ -5,14 +5,9 @@ status: open
 
 # Plan: the scorer agrees with the moves of a change of presentation
 
-> [!@bukzor] 2026-12-08, of the moves in the formalize skill's ledger
-> `claims.kb/presentation.md`: "to me, each of these is a 'simplification' /
-> it would be excellent if our scorer would/could make them quantitative";
-> then: "what i'd like to see is one or more examples per-move that, to a
-> knowledgeable reader, looks 'obviously better/simpler' after the move / and
-> perhaps some counterexamples of badly-applied moves / then we work toward
-> getting our measure to agree on them"; "I'm only describing the end-state,
-> not the next steps".
+The owner's asks are MOVES and MOVES_EXAMPLES in `../simpler.md`, of the
+moves in the formalize skill's ledger `claims.kb/presentation.md`; and,
+2026-12-08: "I'm only describing the end-state, not the next steps".
 
 > [!DRAFT] agent-authored 2026-12-08 by the session `design-scorer`, which
 > runs it; vetoable: everything below.

@@ -34,9 +34,8 @@ status: open
 >       to me like concerns that 'should have' gone to the scorer";
 >       `.claude/todo.kb/2026-12-07-001-How-to-layer-Python.md`, c6cd70f).
 >       The cut it tests against is `python/layering.py`'s table.
-> - [ ] Removability: the owner's reason for more parts ("especially since
->       it makes extraneous/optional parts easier to remove/optionalize")
->       has no term. A split between concerns that share no data never
+> - [ ] Removability (REMOVABLE, and its conflict BUNDLE_MOVE, in
+>       `measure/simpler.md`) has no term. A split between concerns that share no data never
 >       lowers the score (`measure/formalization.md`, SPLIT_WITHIN).
 >       Candidates: rung 4, the cost of deleting a part by experiment; or a
 >       charge for the components a part bundles, which a reader of one must
@@ -114,10 +113,8 @@ status: open
 
 ## What is measured
 
-The owner's criterion for a design, in place of "smaller" (2026-12-07: "More,
-simpler parts is often overall simpler. Especially since it makes
-extraneous/optional parts easier to remove/optionalize"), from their strawman
-"a sum of a measure `f(input entropy, output entropy)` across all components".
+The owner's criterion for a design, in place of "smaller": SIMPLER_NOT_SMALLER
+and STRAWMAN in `measure/simpler.md`.
 
 The target, which no tool computes exactly:
 
@@ -126,15 +123,9 @@ The target, which no tool computes exactly:
   may give, with its state on both sides. A part generic in `T` cannot
   inspect `T`, so `T` costs it nothing; a part handed `object` can tell
   everything apart.
-- **Wiring**: which parts may name which. A tangle has simple parts and a
-  complex graph, so a sum over parts alone misses it.
+- **Wiring**: which parts may name which (TANGLE_COSTS in `measure/simpler.md`).
 
-Two properties any approximation must keep, since they are why the criterion
-was chosen:
-
-- Splitting a part across a cut that little crosses lowers the score.
-  Merging two parts that share nothing never lowers it.
-- Moving a concern from one part to another, unchanged, does not lower it.
+The properties any approximation must keep are PROPERTIES there.
 
 ## The prototype
 
