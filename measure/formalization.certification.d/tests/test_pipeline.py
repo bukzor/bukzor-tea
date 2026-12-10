@@ -142,7 +142,7 @@ def split(algebra: Algebra, factors: tuple[int, ...]) -> float:
     return sum(map(algebra.lift, factors)) + algebra.lift(1) + len(factors)
 
 
-def test_split_in_bits():
+def test_bits_never_split():
     """log2 carries sequence to a sum, so the parts sum to the whole and the
     composer adds its k names: a split never gains, at any sizes."""
     for k in range(2, 5):
@@ -150,7 +150,7 @@ def test_split_in_bits():
             assert isclose(split(LOG2, factors) - unsplit(LOG2, factors), k), factors
 
 
-def test_split_in_bits__control():
+def test_bits_never_split__control():
     """In the naturals, SPLIT_ARITH's 3 x 4 gains."""
     factors = (3, 4)
     assert split(NATURALS, factors) < unsplit(NATURALS, factors) == prod(factors)

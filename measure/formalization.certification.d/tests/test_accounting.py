@@ -165,7 +165,7 @@ def test_class_level():
         assert pass_free(Reference.CLASSES, p), p
 
 
-def test_error_split():
+def test_error_bits_to_residue():
     """A rejected value as a class: the contract is 0, and the choice and the
     residue carry the declared width between them."""
     for given in parameters():
@@ -174,7 +174,7 @@ def test_error_split():
         assert sums_to_declared(p), given
 
 
-def test_error_split__stringly():
+def test_error_bits_to_residue__stringly():
     """STRINGLY's 7-bit `mode` split three ways: as a class, its 125 rejected
     values take the contract's bits into the residue, which nobody pays."""
     given = Parameter(2**7, (1, 1, 1))
