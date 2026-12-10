@@ -53,6 +53,8 @@ status: open
 >       is excluded with the tests, by name only: decided at the
 >       coordinator's direction, amended by the owner (2026-12-07), the rule
 >       and their words in the model.
+> - [ ] MISSES_EXACT (`measure/claims.md`): a pair in `DISAGREE` that ranks
+>       rightly fails the check. After unit 011, which edits that file.
 > - [ ] A defect: a nested `def put` does not join a later `return put`
 >       (a definition's name is no mention), so its component pays the
 >       return annotation twice (`measure/.claude/moves.kb/2026-12-09-008-*`).
