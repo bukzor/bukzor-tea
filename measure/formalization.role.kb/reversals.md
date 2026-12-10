@@ -1,0 +1,60 @@
+# Reversals: what died, and why
+
+Each of these was held, then killed. The ground is given so that a later
+session does not pay for it again.
+
+## Ideas that lost
+
+- A blind reader's judgment as the meaning of "simpler". The owner: simpler
+  is geometric (`charter.md`); a judgment is evidence about prices, no more.
+- Plain Python only, no solver. It was an earlier ruling for an earlier
+  agent ("let's start with plain-old-python"), and of this role the owner
+  said it is "not mine". `z3` is now a dependency, admitted for PRICE_CONE.
+- Proposing before building, and writing for the owner first. Both wrong
+  (`charter.md`).
+- "Capability" as a second axis beside the score, for drop and defer.
+  Withdrawn: a design that does less scores lower, a needed thing dropped
+  reappears as copies or as something untold, and a needless one costs
+  nothing. The owner had objected: "a common simplification is to have a
+  system stop doing needless actions."
+- "Layer" in two senses, a shared thing against its users and a formal
+  statement against its implementation. The owner: "those are (meant to be)
+  two representations of 'the same' layer." A layer is a level of concern
+  only; formal against fast is one rule held twice with its agreement
+  shown. The Python design, the kernel and the general theory's MOVE_LIFT
+  have all since been corrected to this.
+- Two "disagreements" with `README.md`'s table on lift and lower. Both were
+  misreadings: a term used before its definition was read, and a column
+  reporting what the scorer does today read as the table's verdict.
+- "Rate" as a word for a price. Renamed; the owner did not know it, and the
+  work already said "price".
+- A sub-agent to factor the old ledger into "cores, layers", with a plan
+  kb. It stalled and wrote nothing; the unit was removed. "Cores, layers"
+  was "only gestural"; the owner expects a graph, not a line.
+- Tuning the scorer's rankings by an untold-facts weight. That was drift
+  into `design-scorer`'s work; the owner confirmed it ("Correct."). What
+  survives is the question PRICE_CONE asks, which names no weight.
+- Reading the scorer's `rows.json` from the working tree in a test.
+  `design-scorer` had 146 of them modified and uncommitted, and the test
+  failed for that alone. It reads a snapshot at a named revision now.
+- The first checks-at-commit design, a hand-rolled `test_basedpyright.py`
+  per project. The owner had the agent redo it as the template does:
+  `pyright` the command, basedpyright beneath (`state.md`).
+
+## Errors this role repeats
+
+- Fitting the last thing the owner said. Of "This is your diagram, made
+  exact" the owner said: "that makes me nervous. It smells like a close fit
+  to my most-recent turn, and not to our prior plan, your expert
+  proposal(s)." The thesis was re-centred on the blind pass's five
+  principles. Before conceding or echoing, read
+  `~/.claude/must-read.kb/before/asserting-or-conceding-a-claim-of-judgment.md`.
+- Using a term before reading its definition (lift, lower, layer).
+- Calling independent what was not: the blind pass's "replications" took
+  their givens from the findings they replicated.
+- Calling a trade "better".
+- Jargon in what the owner reads. Coinages are defined at first use or not
+  used.
+- Tests that pass first time and are taken as evidence. Every new check here
+  is broken on purpose, in a scratch copy, before it is trusted
+  (`environment.md` has the method).
