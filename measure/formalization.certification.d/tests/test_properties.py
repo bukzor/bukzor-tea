@@ -1,5 +1,5 @@
 """PROPERTY_CHECKS: MERGE_KEEPS, MOVE_KEEPS and SPLIT_WITHIN over the ways of
-counting names, at `claims.md`'s premises (SHARE_NOTHING, CONCERN_WHOLE).
+counting names, at `simpler.md`'s premises (SHARE_NOTHING, CONCERN_WHOLE).
 
 Merging, moving a component whole and splitting across a cut keep every
 component whole, so its paths are unchanged and cancel: only names are scored
@@ -339,3 +339,103 @@ def test_shared_counts__restated():
         readers = [Part((Component(frozenset({"strip"}), NONE),)) for _ in range(r)]
         assert score(Counting.PER_PACKAGE, readers) == 1
         assert score(Counting.BY_USE_REST_EACH, readers) == r
+
+
+# BUNDLE_PRICE, for BUNDLE_MOVE: a price per part by how many concerns
+# (components) it bundles, added to a counting that keeps the properties.
+type Price = Callable[[int], int]
+
+
+def per_extra(concerns: int) -> int:
+    """BUNDLE_MOVE's charge: a fixed price for each concern beyond the first."""
+    return max(concerns - 1, 0)
+
+
+def convex(concerns: int) -> int:
+    """A control: each extra concern costs more than the last."""
+    return per_extra(concerns) ** 2
+
+
+def bundled(price: Price, parts: list[Part]) -> int:
+    return score(Counting.BY_USE_REST_EACH, parts) + sum(
+        price(len(p.components)) for p in parts
+    )
+
+
+def moves(sources: int) -> Iterator[tuple[list[Part], list[Part]]]:
+    """(before, after): a component moved whole from a part of up to
+    `sources` components into a part of up to one."""
+    for a, b in product(list(parts(sources)), list(parts(1))):
+        for moved in a.components:
+            left = tuple(c for c in a.components if c != moved)
+            yield [a, b], [Part(left, a.rest), merge(Part((moved,)), b)]
+
+
+def move_delta(price: Price, c_from: int, c_to: int) -> int:
+    before = price(c_from) + price(c_to)
+    return price(c_from - 1) + price(c_to + 1) - before
+
+
+def test_bundle_price():
+    """Per extra concern, a move changes the score by [the host had a concern]
+    - [the source keeps one]: 0 between bundles, +1 where it empties its source
+    into a host (a merge), -1 where it fills an empty host (a split). Proof for
+    every count: per_extra(c + 1) - per_extra(c) is 1 for c >= 1 and 0 at 0.
+    Any price keeping moves between bundles has a constant step from 1 on, so
+    is per_extra times a price, plus a constant per part."""
+    for c_from, c_to in product(range(1, 6), range(6)):
+        expected = (c_to >= 1) - (c_from >= 2)
+        assert move_delta(per_extra, c_from, c_to) == expected, (c_from, c_to)
+    for before, after in moves(2):
+        bundles = len(before[0].components) >= 2 and len(before[1].components) >= 1
+        if bundles:
+            assert bundled(per_extra, after) == bundled(per_extra, before)
+
+
+def test_bundle_price__control():
+    """A rising price breaks a move between bundles."""
+    assert move_delta(convex, 3, 1) == -2
+    x, y, z, w = (Component(frozenset(n), NONE) for n in "xyzw")
+    before = [Part((x, y)), Part((z, w))]
+    after = [Part((y,)), Part((x, z, w))]
+    assert bundled(convex, after) - bundled(convex, before) == 2
+
+
+def test_bundle_price__merge():
+    """Merging two parts with a concern each raises the score by exactly the
+    price; a cut between two concerns lowers it by exactly the price."""
+    for a, b in product(list(parts(1)), repeat=2):
+        if a.components and b.components:
+            raised = bundled(per_extra, [merge(a, b)]) - bundled(per_extra, [a, b])
+            assert raised == 1
+    for p in parts(2):
+        if len(p.components) == 2:
+            halves = [Part(p.components[:1], p.rest), Part(p.components[1:])]
+            assert bundled(per_extra, halves) - bundled(per_extra, [p]) == -1
+
+
+def test_bundle_price__inside():
+    """A split inside a concern leaves every part one concern, so the price
+    leaves SPLIT_ARITH's threshold where it was."""
+    for halves, annotations in shared_name_cases():
+        whole = [Part((Component(halves[0] | halves[1], annotations[2]),))]
+        split = [
+            Part((Component(halves[0], annotations[0]),)),
+            Part((Component(halves[1], annotations[1]),)),
+            Part((Component(NONE, annotations[2]),)),
+        ]
+        assert bundled(per_extra, split) - bundled(per_extra, whole) == (
+            score(Counting.BY_USE_REST_EACH, split)
+            - score(Counting.BY_USE_REST_EACH, whole)
+        )
+
+
+def test_bundle_move():
+    """A move that empties a part of one concern and no unread parameter
+    leaves exactly the merge, so no measure keeps that move and raises the
+    merge: MOVE_KEEPS and REMOVABLE conflict there, whatever the price."""
+    for (a, b), after in moves(1):
+        if not a.rest:
+            assert after[0] == Part(())
+            assert after[1].components == merge(a, b).components
+            assert after[1].rest == merge(a, b).rest

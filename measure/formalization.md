@@ -1,8 +1,9 @@
 # The scorer's formalization, as claims
 
 What an executable model of the score holds open and what it checks, as a
-claim ledger (`Skill(llm-claims)`). The scorer's design is [`claims.md`][claims];
-a label this ledger does not define is that ledger's. A claim with a test
+claim ledger (`Skill(llm-claims)`). The scorer's design is [`claims.md`][claims],
+and what "simpler" must mean is [`simpler.md`][simpler]; a label this ledger
+does not define is one of theirs. A claim with a test
 `test_<label>` in `formalization.certification.d/` is certified by it;
 `recertify` reruns them.
 
@@ -24,7 +25,7 @@ a label this ledger does not define is that ledger's. A claim with a test
   * SEPARATE!: the formalization is a ledger of its own, beside `claims.md` ("create a new, separate formalization-focused ledger", 2026-12-09)
   * SCOPE+ <- EXPLORE!: the model takes the claims that follow from others. The measurements (CALIBRATE, AGREEMENT, the MISS_ and REAL_ claims), the reading of Python (PART, TEST_BY_NAME, NAME_BY_CHECKER, REACH, LIBRARY_SETS) and the process (KEPT_IF, BLIND_JUDGE) stay out: a run or a judge settles them, a check of the model cannot
   * PARAM_FORMS+: a parameter takes one of two forms. A discrete decision is an enumeration of its candidates. A decision whose interest is which properties can hold together is a set of desiderata, stated as propositions, with its candidates as instances. An unconstrained function is declined as a parameter: nothing can be proved of it
-  * WHICH_OPEN+ <- SCOPE+: a decision of `claims.md` is a parameter where a check of PROPERTIES depends on it, and a settled one also where `claims.md` settled it by derivation, so that the check closes it again:
+  * WHICH_OPEN+ <- SCOPE+: a decision of `claims.md` or `simpler.md` is a parameter where a check of PROPERTIES depends on it, and a settled one also where they settled it by derivation, so that the check closes it again:
     * settled by derivation: DIRECT (direct or transitive), PER_COMPONENT (per component or per part)
     * settled by judgment: COMPONENT's join, COMPOSITE's combination of paths and names, PATHS's weight (WRITES_COUNTED), the premises of PROPERTIES (PREMISES)
     * held open in `claims.md`, with answers proposed there: CHOICE_REF (CHOICE_CLASSES), ERROR_CLASS (ERROR_NOT_CLASS), INTERFACE_COST (INTERFACE_ONE), and UNITS_ONE, whose candidates are ALGEBRA's
@@ -66,14 +67,14 @@ a label this ledger does not define is that ledger's. A claim with a test
     * WRAPPER_FLOW+ <- WRAPPER_PARTIAL: a parameter whose value reaches a callee's parameter through any computation inherits the callee's sets, as if the computation kept its classes. It keeps the choice and the contract a transforming wrapper loses, and overcharges only a computation that merges classes
     * COMPOSER_CROSSING <- COMPOSER_FREE CHOICE_CLASSES+: COMPOSER_FREE holds where nothing crosses the cut. A part's output passed to another is an argument of its inferred type, and where that type meets j of the k classes the receiving part tells apart, the composer pays log2(k/j), the price of a literal where j = 1
     * NO_CHAIN+ <- ACCOUNT_GRID: the three terms stay fixed. A chain of any number of terms, each with its payer and measure, would hold open choices nobody has asked about, and its sum is the logs telescoping. A term for what the callee carries into its output, a residue unpaid today, would call for it
-  * PROPERTY_CHECKS+ <- PROPERTIES+ WHICH_OPEN+: the model checks MERGE_KEEPS, MOVE_KEEPS and SPLIT_LOWERS over the parameters, so each failure names the setting that causes it. At `claims.md`'s premises, over every part of up to two components naming up to two definitions, the ways of counting names break as follows -- ontology: cut, premise
+  * PROPERTY_CHECKS+ <- PROPERTIES+ WHICH_OPEN+: the model checks MERGE_KEEPS, MOVE_KEEPS and SPLIT_LOWERS over the parameters, so each failure names the setting that causes it. At `simpler.md`'s premises, over every part of up to two components naming up to two definitions, the ways of counting names break as follows -- ontology: cut, premise
       * per part: MERGE_KEEPS and MOVE_KEEPS
       * PER_COMPONENT: MERGE_KEEPS (MERGE_SIGNATURE) and MOVE_KEEPS (MOVE_GAPS's second case)
       * by use, with the unread parameters' annotations to the part once: MERGE_KEEPS (REST_EACH)
       * SIGNATURE_BY_USE, each unread parameter on its own: none
       * once per package: none
       * // SPLIT_LOWERS inside a component is PIPELINE's (SPLIT_IN_BITS); these checks keep every component whole, so its paths cancel
-    * PREMISES+ <- PROPERTIES+ PARAM_FORMS+: each property's premise is a parameter, since a check cannot be written without one. `claims.md` chooses the first candidate of each:
+    * PREMISES+ <- PROPERTIES+ PARAM_FORMS+: each property's premise is a parameter, since a check cannot be written without one. `simpler.md` chooses the first candidate of each:
       * SPLIT_LOWERS's "a cut that little crosses": the data crossing the cut, counted (SPLIT_CUT)
       * MERGE_KEEPS's "share nothing": no datum in common (SHARE_NOTHING), or also no definition of the package named in common
       * MOVE_KEEPS's "a concern whole": one landing as a component of its own (CONCERN_WHOLE), or one landing anywhere
@@ -88,6 +89,10 @@ a label this ledger does not define is that ledger's. A claim with a test
       * a split inside a component adds no names per package. Per component it adds the operations both halves name, and the outside types each half's signature repeats unless WIDTHS prices them: 3 × 4 whose halves read parameters of three outside types is 16 against 12 with the types as names, and SPLIT_ARITH's 10 against 12 left to WIDTHS
       * per package, a rule restated in r readers costs 1 whatever r, so MISS_STRIP, which LOOKUPS exists to fix, stays a miss
       * so SHARED_NAME's held answer, per component for operations with outside annotation types left to WIDTHS, keeps MERGE_KEEPS and MOVE_KEEPS, keeps SPLIT_LOWERS past a threshold raised only by the operations both halves name (SPLIT_SIGNATURES), and charges a restatement
+    * BUNDLE_PRICE <- BUNDLE_MOVE?+ REMOVABLE+: a fixed price for each concern a part bundles beyond its first, added to the counting that keeps the properties (each unread parameter on its own), keeps MOVE_KEEPS for every move between bundles, from a part that keeps a concern to one that already holds one. It raises a merge of two parts by the price, lowers a cut between two concerns by the price, and leaves a split inside a concern, so SPLIT_ARITH's threshold, unchanged. It is the only price per part that does: a move between bundles keeps the score only where each concern beyond the first costs the same
+      * // a price rising per concern (its square) breaks it: moving one of three concerns to a part of one lowers it by 2
+      * // unchecked: a cut between concerns adds a name to each caller calling both, so under DIRECT it lowers only where fewer callers call both than the price is worth in names
+    * BUNDLE_MOVE <- BUNDLE_PRICE REMOVABLE+ MOVE_KEEPS+: BUNDLE_MOVE's agreement holds between bundles only. A move that empties a part of one concern and no unread parameter into a part with one leaves exactly their merge, so no measure keeps that move and raises the merge: MOVE_KEEPS and REMOVABLE conflict there, whatever the price. Under the fixed price it raises the score by the price, and a move that fills an empty part lowers it by the price. REMOVABLE is compatible with the properties once MOVE_KEEPS's "concern whole" excludes a move that empties or fills a part, which is a merge or a split
     * RETURN_ELEMENTS?: whether a returned tuple is one output or one per element. As one, COMPONENT joins the statements computing its elements, and the return annotation is paid once. As one per element, each element's component pays its own element's annotation, never the whole tuple's. Unit 006's 022 regression, each element's component paying the whole return annotation, is neither
     * DIRECT_BY_MOVE <- DIRECT+ MOVE_KEEPS+ SPLIT_LOWERS+: DIRECT is derived from MOVE_KEEPS, and SPLIT_LOWERS admits either count:
       * counted transitively, a split still gains past a threshold that moves with the part's callers: 3 × 4 loses with no caller and gains with two, and 5 × 5 gains with none
@@ -95,3 +100,4 @@ a label this ledger does not define is that ledger's. A claim with a test
     * SPLIT_SIGNATURES <- SPLIT_ARITH SIGNATURE_BY_USE+ SPLIT_CUT+ COMPOSER_CROSSING: SPLIT_ARITH charges the parts no signature. Under SIGNATURE_BY_USE each part pays the annotations of the parameters it reads, which the whole paid once, so the threshold rises by the package's names that two or more parts read. A datum crossing the cut adds a parameter to the part that reads it and a return to the part that writes it, each paying its annotation, and the composer pays COMPOSER_CROSSING's choice
 
 [claims]: claims.md
+[simpler]: simpler.md
