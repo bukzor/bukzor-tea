@@ -82,6 +82,13 @@ retired), K is `4de1e1c6` (the kernel session), B1 is `8066d08a` and B2 is
     what the receiver cannot find out, and nothing its license already has it
     do. (The coordinator's reading, 2026-12-08: an instruction that restates
     the default puts the sender's judgment where the receiver's belongs.)
+    Nor does it carry what is not the receiver's to hold. The owner,
+    2026-12-10, of a message telling `design-scorer` the Fable quota was
+    nearly spent and to argue for Fable in its requests: "that's neither
+    appropriate nor desirable :( the purpose of different agents is to hold
+    different contexts, without pollution or dilution." So a constraint the
+    coordinator meets, such as quota or which model runs a unit, is met in
+    what the coordinator launches, and the agent never hears of it.
 
 ## How this is gathered
 
