@@ -7,8 +7,10 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.2",
+    "basedpyright-as-pyright>=0.1.0",
+    "pyright>=1.1.414",
     "pytest",
+    "pytest-pyright>=0.0.6",
     "z3-solver>=5.5.0.0",
 ]
 
@@ -16,9 +18,10 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-# test_basedpyright.py runs it, and ../../.pre-commit-config.yaml runs that at
-# each commit. typechecking/ holds stubs for what ships untyped (z3).
-[tool.basedpyright]
+# `pyright`, which is basedpyright under PYRIGHT=basedpyright (../../.envrc,
+# basedpyright-as-pyright); ../../.pre-commit-config.yaml runs it at each
+# commit. typechecking/ holds stubs for what ships untyped (z3).
+[tool.pyright]
 typeCheckingMode = "all"
 exclude = [".venv", "**/__pycache__"]
 stubPath = "typechecking"

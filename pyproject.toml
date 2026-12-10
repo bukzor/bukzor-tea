@@ -14,15 +14,18 @@ recertify = { workspace = true }
 
 [dependency-groups]
 dev = [
-    "basedpyright>=1.40.2",
+    "basedpyright-as-pyright>=0.1.0",
     "black>=26.12.0",
     "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
     "pytest",
+    "pytest-pyright>=0.0.6",
 ]
 
-# The checker for the repository's own tools; packages/test_basedpyright.py
-# runs it, and .pre-commit-config.yaml runs that at each commit.
-[tool.basedpyright]
+# The checker for the repository's own tools: `pyright`, which is basedpyright
+# under PYRIGHT=basedpyright (.envrc, basedpyright-as-pyright); "all" is
+# basedpyright's. .pre-commit-config.yaml runs it at each commit.
+[tool.pyright]
 typeCheckingMode = "all"
 include = ["packages"]
 venvPath = "."
