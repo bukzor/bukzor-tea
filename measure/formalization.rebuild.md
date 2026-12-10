@@ -286,15 +286,32 @@ Open within the thesis, in the order I would settle them:
       a method through `self` and a function by an annotation, and the
       scorer counts the name written. The count is what the judge
       contradicts; `design-scorer` has a pointer
-    - [ ] each bound FOUNDATION derives, as a claim put to the query: so far
-      only MERGE_BOUND's (permitted). SHOWN needs a count of facts told,
-      which no pair has
+    - [x] each threshold FOUNDATION derives, put to the query at its
+      smallest instance: all six are open by every count, and one order
+      between prices is forced (THRESHOLDS_OPEN). Most judged pairs are
+      dominated, so they say what costs and never where a move turns. SHOWN
+      needs a count of facts told, which no pair has
     - [ ] the rule for copies: both counters found no line between a
       constant copied and a name used, and the four pairs they count
       opposite ways are there
-    - [ ] the pair to judge next: one on which two prices of the cone
-      disagree, built to test a part's price or a bundle's, which no judged
-      pair tests
+    - [ ] the pairs to judge next: trades, each built at one threshold with
+      nothing else differing, so that its verdict is one inequality between
+      prices. Proposed, each a pair of small packages for the blind judge:
+      - a rule of one case stated in two users, against the same shared as a
+        part: a part and two uses against a case and an agreement
+      - the same with three users, which the first then forces or leaves
+        open: the first place the theory would commit before the judge does
+      - two concerns that share nothing, in one part against two, with no
+        user of both: a bundle against a part. `fold/bad-unrelated-into-one`
+        is this pair with four untold facts added
+      - a rule two of three users want, lowered behind a flag against left
+        in the two: an agreement against a case and three choices
+      - two special rules against one general rule chosen at each use: a
+        part and a case against two choices
+      - three cases by three in one part against split in three: three cases
+        against two parts and two uses
+      These are `design-scorer`'s to build and the owner's judge's to read;
+      the coordinator has a pointer
 - [ ] what remains that nothing needs, removed
 
 `measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.

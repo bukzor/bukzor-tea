@@ -225,6 +225,14 @@ then say of each principle (JUDGE_FORCES):
 - SHOWN: a fact traced costs. Told against traced is untested: no pair
   counts a fact told.
 
+What the pairs do not say is where any move turns. Every threshold derived
+above is open: at its smallest instance each move lowers the score at some
+admissible price and raises it at another (THRESHOLDS_OPEN). Most of the
+judged pairs are dominated, one side holding no more of anything counted, so
+they are evidence that the things counted cost and none for the ratios
+between them. The conditions this file adds to `README.md`'s table are so
+far derived and untested.
+
 ## What this shows about the principles
 
 - all seven moves are derived in agreement with experience, each derivation

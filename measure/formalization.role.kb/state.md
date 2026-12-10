@@ -4,9 +4,9 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: the cone
-  by two counters of each kind": 46 of 79 claims certified. `main` is
-  pushed.
+- `recertify measure/formalization.md` passes at "formalization: the
+  judged pairs leave every threshold open": 47 of 80 claims certified.
+  `main` is pushed.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
@@ -24,9 +24,10 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
 - The cone, in `../formalization.rebuild.md`'s order, and to its section
-  "What the cone is for": put each bound FOUNDATION derives to the query;
-  sharpen the rule for copies where the two counters part; then build the
-  pair to judge next, for a part's price or a bundle's.
+  "What the cone is for": sharpen the rule for copies where the two
+  counters part; and the six trade pairs proposed there, which are
+  `design-scorer`'s to build. Once two are judged the cone forces others,
+  and that is the theory's first test on a design nobody has judged.
 - Removal of what nothing needs. The ledger has grown from 49 claims to 73;
   the plan's measure of success says shorter.
 

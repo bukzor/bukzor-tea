@@ -353,3 +353,65 @@ def test_structure_counts():
         a, b = first[kind], second[kind]
         assert sum(a[pair] == b[pair] for pair in a) == alike, kind
         assert sum(more(a[pair]) == more(b[pair]) for pair in a) == same_side, kind
+
+
+# FOUNDATION's thresholds at their smallest instances: each form is above 0
+# where the move named lowers the score.
+THRESHOLDS: Mapping[str, Counts] = {
+    "MERGE_BOUND, a cut that no user crosses": {"bundle": 1, "part": -1},
+    "BREAK_EVEN, a rule of one case shared by two users": {
+        "case": 1,
+        "agreement": 1,
+        "part": -1,
+        "use": -2,
+    },
+    "CUT_AT_WAIST, a cut one user crosses": {"bundle": 1, "part": -1, "use": -1},
+    "LOWER_FLAGGED, a rule two of three users want": {"agreement": 1, "choice": -3},
+    "GENERALIZE_THRESHOLD, two special rules made one": {
+        "part": 1,
+        "case": 1,
+        "choice": -2,
+    },
+    "SPLIT_INSIDE, three cases by three": {"case": 3, "part": -2, "use": -2},
+}
+
+
+def test_thresholds_open():
+    """By every count the pairs leave each threshold open, the move lowering
+    the score at some price in the cone and raising it at another; and of
+    one price against a multiple of another, to 8 times, they force a single
+    order, a case under two facts traced."""
+    kinds = sorted(SEVEN - {"use"})
+    always: set[tuple[int, str, str]] | None = None
+    for structure, count in COUNTS:
+        counts, pairs = cone_of(structure, count)
+        found = partial(standing, counts, pairs)
+        for name, form in THRESHOLDS.items():
+            against = {f: -n for f, n in form.items()}
+            assert found(form) == found(against) == "permitted", (count, name)
+        ordered = {
+            (n, a, b)
+            for a, b in product(kinds, repeat=2)
+            for n in (1, 2, 4, 8)
+            if a != b and found({a: n, b: -1}) == "forced"
+        }
+        always = ordered if always is None else always & ordered
+    assert always == {(n, "traced", "case") for n in (2, 4, 8)}
+
+
+def test_thresholds_open__few_trade():
+    """Why: a pair bounds one price by another only where its sides trade,
+    one holding more of one kind and the other more of another. The use
+    aside, which is miscounted, 7 to 9 of the pairs ranked do."""
+    kinds = SEVEN - {"use"}
+    trading: list[int] = []
+    for structure, count in COUNTS:
+        counts, pairs = cone_of(structure, count)
+        trading.append(
+            sum(
+                any(counts[pair][f] < 0 for f in kinds)
+                and any(counts[pair][f] > 0 for f in kinds)
+                for pair in pairs
+            )
+        )
+    assert trading == [9, 8, 8, 7]
