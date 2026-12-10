@@ -268,32 +268,41 @@ Open within the thesis, in the order I would settle them:
       whether seven counts that each have a derivation rank what eleven
       columns and the untold count rank, 42 of 43; and which of the seven
       the pairs need
-    - found (SEVEN_ADMIT, THREE_NEEDED): the seven rank the same pairs,
-      and four of them suffice: agreement, case, choice, traced
+    - found (SEVEN_ADMIT, CASE_AND_TRACED_NEEDED): the seven rank the same
+      pairs. A case and a fact traced are needed; a third count is, and the
+      scorer's names serve as well as the copies, or better
     - a second blind count of each kind, the untold facts (UNTOLD_COUNTS)
       and the structure (STRUCTURE_COUNTS): every check runs over the four
-      pairings. The second structure count took back three things the first
-      forced: a price on a choice, and two orders between prices
-    - six mutations of the cone's model each fail a check
+      pairings, and a claim says only what all four give
+    - seven mutations of the cone's model each fail a check
   - [~] for a claim about prices, a proposed pair among them: forced,
     permitted or contradicted (JUDGE_FORCES)
-    - [x] the query, and each price's standing by every count: a case, an
-      agreement and a fact traced forced above 0; a use contradicted, by one
-      tie and one miscount; a part and a bundle untested
-    - [x] the fewest pairs: seven or nine locate the region, five of them by
-      every count (FEW_PAIRS_BOUND)
-    - [x] the tie that zeroes a use, read: both sides use the class alike,
-      a method through `self` and a function by an annotation, and the
-      scorer counts the name written. The count is what the judge
-      contradicts; `design-scorer` has a pointer
+    - [x] the query, and each price's standing by every count: a case and a
+      fact traced forced above 0, the other five open
+    - [x] the pairs no others force: nine or ten, six by every count
+      (FEW_PAIRS_BOUND); and how few pairs bear on prices at all, 12 to 14,
+      the rest being dominated (MOST_DOMINATED)
+    - [x] the tie `equal/method-or-function`: both sides use the class
+      alike, a method through `self` and a function by an annotation, and
+      the scorer counts the name written; `design-scorer` has a pointer. Its
+      uses are counted equal in every cone here. Left as scored it zeroed
+      the price of a use and so forced one on an agreement, which this plan
+      reported as a finding until the session "Cone overview" reviewed the
+      method at the owner's word
+      (`trash/cone-overview/brief-3-review-of-the-cone-method.md`)
     - [x] each threshold FOUNDATION derives, put to the query at its
-      smallest instance: all six are open by every count, and one order
-      between prices is forced (THRESHOLDS_OPEN). Most judged pairs are
+      smallest instance: all six are open by every count, and three orders
+      between prices are forced (THRESHOLDS_OPEN). Most judged pairs are
       dominated, so they say what costs and never where a move turns. SHOWN
       needs a count of facts told, which no pair has
     - [ ] the rule for copies: both counters found no line between a
       constant copied and a name used, and the four pairs they count
       opposite ways are there
+    - [ ] no pair is held out: the features were chosen, and the rule's
+      examples written, with all 43 in view, and two counters agreeing
+      measures the rule's clarity. The pairs to judge next are where a
+      held-out test comes from, so their counts are fixed before their
+      verdicts are read
     - [ ] the pairs to judge next: trades, each built at one threshold with
       nothing else differing, so that its verdict is one inequality between
       prices. Proposed, each a pair of small packages for the blind judge:

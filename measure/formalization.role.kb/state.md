@@ -4,9 +4,9 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: the
-  judged pairs leave every threshold open": 47 of 80 claims certified.
-  `main` is pushed.
+- `recertify measure/formalization.md` passes at "formalization: the cone
+  with the miscounted tie corrected": 48 of 81 claims certified. `main` is
+  pushed.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The

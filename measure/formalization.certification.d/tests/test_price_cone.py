@@ -179,6 +179,7 @@ THREE = frozenset({"agreement", "case", "traced"})
 FOUR = THREE | {"choice"}
 LETTERS = "re-represent/bad-names-as-letters"
 DISPATCH = "re-represent/bad-dispatch-by-name"
+TIE = "equal/method-or-function"
 UNTOLD_COUNTS = ("untold.tsv", "untold.2.tsv")
 STRUCTURE_COUNTS = ("structure.tsv", "structure.2.tsv")
 COUNTS = tuple(product(STRUCTURE_COUNTS, UNTOLD_COUNTS))
@@ -188,10 +189,14 @@ def seven(
     structure: str = STRUCTURE_COUNTS[0],
     count: str = UNTOLD_COUNTS[0],
     features: Collection[str] = SEVEN,
+    as_scored: bool = False,
 ) -> Mapping[str, Counts]:
     """`margins`, in the foundation's terms: the scorer's parts, paths and
     names, one blind count of copies, jobs and choices, and one blind count of
-    the untold facts; kept to `features`."""
+    the untold facts; kept to `features`. The sides of TIE use the class
+    `Rect` alike, its functions by an annotation and its methods through
+    `self`, and the scorer counts the two names written: unless `as_scored`,
+    its uses are counted equal."""
     with (DATA / structure).open() as file:
         counted = {row["pair"]: row for row in csv.DictReader(file, delimiter="\t")}
     facts = untold(count)
@@ -207,6 +212,9 @@ def seven(
         sign = verdict(pair) or 1
         b, a = found["before"], found["after"]
         result[pair] = {f: sign * (b[f] - a[f]) for f in sorted(features)}
+    if "use" in features and not as_scored:
+        assert result[TIE]["use"] == -2, result[TIE]
+        result[TIE] = {**result[TIE], "use": 0}
     return result
 
 
@@ -235,44 +243,46 @@ def test_seven_admit():
         assert pairs == counts.keys() - unranked, (structure, count)
 
 
-def test_three_needed():
-    """By every count the seven rank nothing more than agreement, case,
-    choice and traced do, and nothing as much without any one of agreement,
-    case and traced. Choice is needed by the first count of structure alone."""
+def test_case_and_traced_needed():
+    """By every count: nothing ranks as much without the case, or without
+    the fact traced; the two alone do not; and with the use they rank all
+    that the seven rank. With the agreement in the use's place they do so by
+    the second structure count only."""
     for structure, count in COUNTS:
         _, pairs = cone_of(structure, count)
-        assert ranked(seven(structure, count, FOUR)) == pairs, (structure, count)
-        for dropped in THREE:
-            fewer = ranked(seven(structure, count, SEVEN - {dropped}))
-            assert fewer != pairs, (structure, count, dropped)
-        three = ranked(seven(structure, count, THREE)) == pairs
-        assert three == (structure == STRUCTURE_COUNTS[1]), (structure, count)
+
+        def ranks(features: Collection[str]) -> bool:
+            return ranked(seven(structure, count, features)) == pairs
+
+        two = frozenset({"case", "traced"})
+        assert not ranks(SEVEN - {"case"}) and not ranks(SEVEN - {"traced"})
+        assert not ranks(two) and ranks(two | {"use"}), (structure, count)
+        assert ranks(THREE) == (structure == STRUCTURE_COUNTS[1]), (structure, count)
 
 
 def test_judge_forces():
-    """What every price in the cone of the pairs satisfies, by every count."""
+    """By every count, every price in the cone of the pairs puts a price on
+    a case and on a fact traced, and some price in it puts none on each of
+    the other five."""
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
-        found = partial(standing, counts, pairs)
-        for feature in THREE:
-            assert found({feature: 1}) == "forced", (structure, count, feature)
-        assert found({"use": 1}) == "contradicted", (structure, count)
-        for feature in ("part", "bundle"):
-            assert found({feature: 1}) == "permitted", (structure, count, feature)
-        for form in ({"bundle": 1, "part": -1}, {"part": 1, "bundle": -1}):
-            assert found(form) == "permitted", (structure, count, form)
-        choice = "forced" if structure == STRUCTURE_COUNTS[0] else "permitted"
-        assert found({"choice": 1}) == choice, (structure, count)
+        for feature in sorted(SEVEN):
+            found = standing(counts, pairs, {feature: 1})
+            forced = feature in ("case", "traced")
+            assert found == ("forced" if forced else "permitted"), (count, feature)
 
 
-def test_judge_forces__one_tie():
-    """The price of a use is 0 by one pair alone, judged equal, whose sides
-    differ only in two names."""
-    tie = "equal/method-or-function"
+def test_judge_forces__as_scored():
+    """With the tie's two names counted as the scorer counts them, a use
+    costs nothing at any price in the cone, and an agreement is then forced
+    to cost: one pair's count, deciding two prices."""
     for structure, count in COUNTS:
-        counts, pairs = cone_of(structure, count)
-        assert {f: n for f, n in counts[tie].items() if n} == {"use": -2}
-        assert standing(counts, pairs - {tie}, {"use": 1}) == "permitted"
+        counts = seven(structure, count, as_scored=True)
+        assert {f: n for f, n in counts[TIE].items() if n} == {"use": -2}
+        pairs = ranked(counts)
+        assert pairs is not None
+        assert standing(counts, pairs, {"use": 1}) == "contradicted"
+        assert standing(counts, pairs, {"agreement": 1}) == "forced"
 
 
 def forces(counts: Mapping[str, Counts], kept: Collection[str], pair: str) -> bool:
@@ -288,27 +298,20 @@ def forces(counts: Mapping[str, Counts], kept: Collection[str], pair: str) -> bo
 
 
 def test_few_pairs_bound():
-    """By every count a few pairs locate the region, forcing every other:
-    seven by the first count of structure, nine by the second, found by
-    leaving out in turn each pair the rest force. Five are forced by no
-    others, by every count."""
+    """Nine or ten pairs are forced by no others, and six of them by every
+    count."""
     always: set[str] | None = None
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         alone = {pair for pair in pairs if not forces(counts, pairs - {pair}, pair)}
-        few = set(pairs)
-        for pair in sorted(pairs):
-            if forces(counts, few - {pair}, pair):
-                few.discard(pair)
-        assert alone <= few, (structure, count)
-        assert all(forces(counts, few, pair) for pair in pairs - few)
-        assert len(few) == (7, 9)[STRUCTURE_COUNTS.index(structure)], (structure, count)
+        assert len(alone) in (9, 10), (structure, count, alone)
         always = alone if always is None else always & alone
     assert always == {
+        "cut/good-report-flag",
         "degrees/bad-localized-with-flags",
         "degrees/good-restated-to-checked",
-        "equal/method-or-function",
         "lift-or-lower/lift-bad-stripping",
+        "lift-or-lower/lower-good-builtins",
         "re-represent/bad-branches-as-arithmetic",
     }
 
@@ -378,10 +381,10 @@ THRESHOLDS: Mapping[str, Counts] = {
 
 def test_thresholds_open():
     """By every count the pairs leave each threshold open, the move lowering
-    the score at some price in the cone and raising it at another; and of
-    one price against a multiple of another, to 8 times, they force a single
-    order, a case under two facts traced."""
-    kinds = sorted(SEVEN - {"use"})
+    the score at some price in the cone and raising it at another. Of one
+    price against a multiple of another, to 8 times, they force three orders
+    by every count."""
+    kinds = sorted(SEVEN)
     always: set[tuple[int, str, str]] | None = None
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
@@ -396,22 +399,19 @@ def test_thresholds_open():
             if a != b and found({a: n, b: -1}) == "forced"
         }
         always = ordered if always is None else always & ordered
-    assert always == {(n, "traced", "case") for n in (2, 4, 8)}
+    assert always is not None
+    least = {
+        (a, b): min(n for n, x, y in always if (x, y) == (a, b)) for _, a, b in always
+    }
+    assert least == {("traced", "use"): 1, ("case", "use"): 2, ("traced", "case"): 2}
 
 
-def test_thresholds_open__few_trade():
-    """Why: a pair bounds one price by another only where its sides trade,
-    one holding more of one kind and the other more of another. The use
-    aside, which is miscounted, 7 to 9 of the pairs ranked do."""
-    kinds = SEVEN - {"use"}
-    trading: list[int] = []
+def test_most_dominated():
+    """Of the pairs ranked and judged unequal, 24 or 25 are dominated, no
+    count being higher on the simpler side, and 12 to 14 trade."""
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
-        trading.append(
-            sum(
-                any(counts[pair][f] < 0 for f in kinds)
-                and any(counts[pair][f] > 0 for f in kinds)
-                for pair in pairs
-            )
-        )
-    assert trading == [9, 8, 8, 7]
+        unequal = [pair for pair in pairs if verdict(pair)]
+        dominated = sum(min(counts[pair].values()) >= 0 for pair in unequal)
+        assert dominated in (24, 25), (structure, count)
+        assert len(unequal) - dominated in (12, 13, 14), (structure, count)

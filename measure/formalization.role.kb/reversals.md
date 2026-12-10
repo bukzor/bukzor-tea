@@ -48,6 +48,13 @@ session does not pay for it again.
   one counter is reported as a candidate, and the second count is launched
   with the first.
 
+- A price on an agreement "forced" by the pairs, and copies "needed" to
+  rank them. Both rested on one pair this role had itself called a
+  miscount and left in the cone, where it zeroed the price of a use. A
+  reviewer found it. A count called wrong is corrected before anything else
+  is asked of the cone, and each cone result is checked for which pairs it
+  hangs on.
+
 ## Errors this role repeats
 
 - Fitting the last thing the owner said. Of "This is your diagram, made

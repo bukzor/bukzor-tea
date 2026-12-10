@@ -212,23 +212,23 @@ what the scorer counts rank them as judged. Seven pairs none can
 
 Stated in the foundation's own prices, a pair is seven counts, three of them
 from a blind count of copies, jobs and choices, and the seven rank the same
-pairs (SEVEN_ADMIT); four of them suffice (THREE_NEEDED). What the judged pairs
-then say of each principle (JUDGE_FORCES):
+pairs (SEVEN_ADMIT). What the judged pairs then say of each principle, by
+every count (JUDGE_FORCES, CASE_AND_TRACED_NEEDED):
 
 - CASES: forced. A case costs.
-- SPREAD, of a rule: forced. An agreement costs.
-- SPREAD, of concerns in a part: untested. One pair shows a bundle.
-- BREAK_EVEN: its saving is forced, a copy and its agreement. Its fixed
-  price is untested, and so is its price per use: the one pair against it
-  is judged equal and differs in two names written for a use both sides
-  make.
 - SHOWN: a fact traced costs. Told against traced is untested: no pair
   counts a fact told.
+- SPREAD, of a rule: open. An agreement may cost or not; the pairs rank as
+  well by the names written as by the copies.
+- SPREAD, of concerns in a part: open. One pair shows a bundle.
+- BREAK_EVEN: open in each term, the copy's agreement, the fixed price and
+  the price per use.
 
 What the pairs do not say is where any move turns. Every threshold derived
 above is open: at its smallest instance each move lowers the score at some
 admissible price and raises it at another (THRESHOLDS_OPEN). Most of the
-judged pairs are dominated, one side holding no more of anything counted, so
+judged pairs are dominated (MOST_DOMINATED), one side holding no more of
+anything counted, so
 they are evidence that the things counted cost and none for the ratios
 between them. The conditions this file adds to `README.md`'s table are so
 far derived and untested.
