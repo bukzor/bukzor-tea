@@ -6,7 +6,9 @@ Rewritten at each session's end. Checked against the tree at 14:20 -06:00.
 
 - `recertify measure/formalization.md` passed at c6329cf: 39 of 73 claims
   certified. Not rerun at 5f81968 by this role; its author says it passes.
-- `main` is one commit ahead of `origin/main`: 5f81968.
+- `main` is ahead of `origin/main` by 5f81968 and by the commits of this
+  role's own record after it. They are unpushed because a push would carry
+  5f81968, which is unreviewed.
 
 ## Do first
 
