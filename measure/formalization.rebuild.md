@@ -144,6 +144,9 @@ Open within the thesis, in the order I would settle them:
   for its bundle-mates. MOVE_KEEPS forces the flat price, and it is the
   scorer's brief's, never the owner's. A judged pair moving a concern from a
   bundle of two into a bundle of five tests it.
+  For a use the choice is USE_PER_CONCERN's: once per package is the waist
+  paid once, per concern is per crossing, and a move is free under both.
+  What stays open is the width a user pays for its bundle-mates.
 - whether a score is of what is written or a least over what is equivalent.
 
   > [!@bukzor] 2026-12-10, "a comment, not sure if it's worth admitting":
@@ -195,9 +198,17 @@ Open within the thesis, in the order I would settle them:
     count; its control, a rising charge; its four older tests removed, the
     merge, cut and split effects being FOLD_WHERE_SHARED, CUT_AT_WAIST and
     SPLIT_INSIDE. Three mutations each fail a check
-  - [ ] the countings of names (PER_PART to PER_PACKAGE) as a parameter of
-    the foundation's score, so SPLIT_GAINS_INSIDE, REST_EACH and
-    SHARED_COUNTS are checked in one model
+  - [~] the countings of names (PER_PART to PER_PACKAGE) as a parameter of
+    the foundation's score
+    - [x] who pays a use, as a parameter (USE_PER_CONCERN). Found: the
+      foundation charged a use once per part, the counting PROPERTY_CHECKS
+      shows to break merge and move; a use now belongs to the concern making
+      it. Four mutations each fail a check
+    - [ ] `test_properties.py` keeps a model of its own for what the
+      foundation has no word for: a signature against a body, a parameter
+      nothing reads, an outside type (PREMISE_HINGES, REST_EACH,
+      SHARED_COUNTS, SPLIT_GAINS_INSIDE). Either the foundation gains a use
+      that is no concern's, or these stay a refinement about the scorer
   - [ ] DIRECT_BY_MOVE in the foundation: a user paying only a use is DIRECT
 - [~] the price model attached: the judged pairs as data, prices as bounded
   parameters

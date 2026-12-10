@@ -1,12 +1,12 @@
 # State at the end of the session of 2026-12-10
 
-Rewritten at each session's end. Checked against the tree at 14:50 -06:00.
+Rewritten at each session's end. Checked against the tree at 15:25 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization:
-  FIXED_PRICE_KEEPS_MOVES restated on the foundation": 39 of 73 claims
-  certified. `main` is pushed.
+- `recertify measure/formalization.md` passes at "formalization: a use
+  belongs to the concern that makes it": 40 of 74 claims certified. `main`
+  is pushed.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
@@ -26,8 +26,13 @@ Rewritten at each session's end. Checked against the tree at 14:50 -06:00.
 
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
-- The countings of names as a parameter of the foundation's score, so that
-  `test_properties.py`'s own small model can go.
+- The countings of names: who pays a use is now a parameter of the
+  foundation (USE_PER_CONCERN). `test_properties.py` keeps its own model
+  for a signature against a body, a parameter nothing reads and an outside
+  type. Decide: the foundation gains a use that is no concern's, or those
+  claims stay a refinement about the scorer. Read `claims.md`'s
+  SIGNATURE_BY_USE and SHARED_NAME first.
+- DIRECT_BY_MOVE in the foundation: a user paying only a use is DIRECT.
 - The judged pairs stated in the foundation's terms (rules, copies,
   concerns, uses), where PRICE_CONE today prices the scorer's columns. This
   is what would test the principles other than SHOWN against a judge.

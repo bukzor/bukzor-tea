@@ -191,7 +191,9 @@ and derives each move as a change in that score, at every price
   EMPTYING_MOVE_IS_MERGE, SPLIT_INSIDE. The sharing condition is derived as
   written above. New: merging what shares nothing never lowers the score
   only where a bundled concern costs at least a part, and a cut gains where
-  few users need both halves.
+  few users need both halves. And both hold only where a use is paid by the
+  concern making it, or once per package: paid once per part, parts that
+  merely use one thing gain by merging (USE_PER_CONCERN).
 - lift and lower: LOWER_WHERE_ALL_WANT, LOWER_FLAGGED. As above: the rule
   belongs where its users agree.
 - generalize and restrict: GENERALIZE_THRESHOLD, with the loss at k = 1.
