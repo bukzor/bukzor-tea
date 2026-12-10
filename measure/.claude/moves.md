@@ -70,9 +70,11 @@ Where the model stands now, and what each move would need: `../README.md`,
   - [x] [008](moves.kb/2026-12-09-008-names-under-the-new-gate.md): LOOKUPS
         back, SIGNATURE_BY_USE per element. Done 2026-12-09 (cf1920a,
         e2392a2, accepted: coordinator): both kept; moves 24 of 26.
-  - [ ] [009](moves.kb/2026-12-09-009-break-the-scorer.md): the red team,
-        after 008 (both run `check` on one working tree).
-  - [ ] A blind judge of 009's pairs, as 002 and 005.
+  - [x] [009](moves.kb/2026-12-09-009-break-the-scorer.md): the red team.
+        Done 2026-12-09 (cfe0a49, accepted: coordinator): 15 pairs, 3 hits,
+        12 misses as todos, unjudged.
+  - [ ] [010](moves.kb/2026-12-10-010-judge-adversarial.md): a blind judge
+        of 009's pairs, on `fable`, launched by the coordinator.
 - [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
       lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by
