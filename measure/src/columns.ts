@@ -118,6 +118,17 @@ export function lookups(part: Part): number {
     return perComponent(part, part.lookups).reduce((sum, set) => sum + set.size, 0);
 }
 
+/** The facts its code leaves a reader to find elsewhere (UNTOLD, `../claims.md`): each place `Part.untold` holds. */
+export function untold(part: Part): number {
+    return part.untold?.length ?? 0;
+}
+
+/** The price of an untold fact, in names. More than a name's, the price of telling it, since what the code tells a
+ * reader costs less than what the reader must trace (TRACING_COSTS, `../simpler.md`; TELL_WHERE_USED,
+ * `../formalization.md`); the least whole price above it, a name to find where the fact is told and one to read it
+ * there. */
+export const UNTOLD_PRICE = 2;
+
 /** What the interfaces it names fail to tell a reader (CONTRACT, `../claims.md`): each one's hidden contract
  * (`Part.contracts`), paid where `names` pays its 1, once for each component that names it. */
 export function contract(part: Part): Poly {
@@ -241,10 +252,11 @@ export const PER_COMPONENT: Readonly<Record<string, (component: Component, reach
 };
 
 /** The columns per part, by name. */
-export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { names, lookups };
+export const PER_PART: Readonly<Record<string, (part: Part) => number>> = { names, lookups, untold };
 
-/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names`, `lookups` and
- * `contract`. A count past `Number.MAX_SAFE_INTEGER` throws, rather than differ from the Python's exact integers. */
+/** Every column, and the composite: `paths + self_writes` summed over the components, plus `names`, `lookups`,
+ * `untold` at `UNTOLD_PRICE` and `contract`. A count past `Number.MAX_SAFE_INTEGER` throws, rather than differ from the
+ * Python's exact integers. */
 export function row(part: Part): Row {
     const reach = part.reach ?? SYNTAX;
     const all = components(part.node, reach);
@@ -254,7 +266,10 @@ export function row(part: Part): Row {
     }
     for (const [name, column] of Object.entries(PER_PART)) counts[name] = column(part);
     const count =
-        all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) + counts['names']! + counts['lookups']!;
+        all.reduce((sum, c) => sum + paths(c, reach) + selfWrites(c, reach), 0) +
+        counts['names']! +
+        counts['lookups']! +
+        UNTOLD_PRICE * counts['untold']!;
     for (const value of [...Object.values(counts), count]) {
         if (!Number.isSafeInteger(value)) throw new RangeError(`${part.qualname}: ${value} is past exact arithmetic`);
     }

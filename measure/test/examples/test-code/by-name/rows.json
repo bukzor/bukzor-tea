@@ -1,9 +1,9 @@
 [
-{"qualname": "contest.in_contest", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "latest_results.in_latest_results", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "m.design", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "only_tests_import.in_only_tests_import", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "test.in_test", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "testing_utils.in_testing_utils", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "tests.helpers.in_helpers", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
+{"qualname": "contest.in_contest", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 2"]},
+{"qualname": "latest_results.in_latest_results", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 2"]},
+{"qualname": "m.design", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "only_tests_import.in_only_tests_import", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 2"]},
+{"qualname": "test.in_test", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 2"]},
+{"qualname": "testing_utils.in_testing_utils", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 2"]},
+{"qualname": "tests.helpers.in_helpers", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 2"]}
 ]

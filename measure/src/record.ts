@@ -6,7 +6,8 @@
  *   reports, run in the case's directory, reduced to what a comparison needs: the file (relative to the package's
  *   root), the range (counting from 0), the rule and the severity.
  * - `rows.json`: the scorer's rows (`score`) for the package as `withTree` reads it, test code excluded, each with the
- *   qualnames its part names (`parts`), which a row counts but does not hold; or the error `score` raised.
+ *   qualnames its part names (`parts`), which a row counts but does not hold, and its untold facts, each with its
+ *   line; or the error `score` raised.
  *
  * Each is a JSON list, an element per line, so a change is reviewed as a diff.
  *
@@ -16,6 +17,10 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+
+import * as AnalyzerNodeInfo from '#pyright/analyzer/analyzerNodeInfo';
+import { convertOffsetToPosition } from '#pyright/common/positionUtils';
+import type { ParseNode } from '#pyright/parser/parseNodes';
 
 import { parts } from './parts';
 import { Poly } from './poly';
@@ -98,6 +103,7 @@ async function rows(dir: string): Promise<unknown[]> {
         const checked = await checkPackage(sources, config);
         try {
             const named = parts(checked);
+            const reader = AnalyzerNodeInfo.getInfoReader(checked.program);
             return scored.map((row, i) => {
                 const part = named[i]!;
                 if (part.qualname !== row.qualname) throw new Error(`${dir}: ${part.qualname} is not ${row.qualname}`);
@@ -106,12 +112,21 @@ async function rows(dir: string): Promise<unknown[]> {
                     score: row.score,
                     columns: row.columns,
                     names: [...part.names].sort(),
+                    untold: (part.untold ?? [])
+                        .map((u) => ({ line: lineOf(u.node, reader), what: u.what }))
+                        .sort((a, b) => a.line - b.line || a.what.localeCompare(b.what))
+                        .map((u) => `${u.line}: ${u.what}`),
                 };
             });
         } finally {
             checked.dispose();
         }
     });
+}
+
+/** The line of a node in its module, from 1. */
+function lineOf(node: ParseNode, reader: AnalyzerNodeInfo.AnalyzerNodeInfoReader): number {
+    return convertOffsetToPosition(node.start, AnalyzerNodeInfo.getFileInfo(node, reader).lines).line + 1;
 }
 
 /** As Python's `json.dumps`: `", "` between items, `": "` after a key, non-ASCII kept; a `Poly` as its `toJSON`. */

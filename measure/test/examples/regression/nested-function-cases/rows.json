@@ -1,5 +1,5 @@
 [
-{"qualname": "m.outer", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["m.outer.<locals>.inner"]},
-{"qualname": "m.outer.<locals>.inner", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "m.flat", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
+{"qualname": "m.outer", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["m.outer.<locals>.inner"], "untold": []},
+{"qualname": "m.outer.<locals>.inner", "score": 11, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 4, "contract": 0}, "names": [], "untold": ["4: literal \"one\"", "5: literal 2", "6: literal \"two\"", "8: literal \"many\""]},
+{"qualname": "m.flat", "score": 11, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 4, "contract": 0}, "names": [], "untold": ["15: literal \"one\"", "16: literal 2", "17: literal \"two\"", "19: literal \"many\""]}
 ]

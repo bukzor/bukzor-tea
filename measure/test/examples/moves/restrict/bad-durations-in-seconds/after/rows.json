@@ -1,6 +1,6 @@
 [
-{"qualname": "settings.seconds", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2, "contract": 0}, "names": []},
-{"qualname": "settings.timeout", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["settings.seconds"]},
-{"qualname": "settings.retry_delay", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 2, "contract": 0}, "names": ["settings.seconds"]},
-{"qualname": "settings.session_lifetime", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 2, "contract": 0}, "names": ["settings.seconds"]}
+{"qualname": "settings.seconds", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "settings.timeout", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["settings.seconds"], "untold": []},
+{"qualname": "settings.retry_delay", "score": 14, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 2, "untold": 4, "contract": 0}, "names": ["settings.seconds"], "untold": ["15: literal \"m\"", "16: literal 60", "17: literal \"h\"", "18: literal 3600"]},
+{"qualname": "settings.session_lifetime", "score": 14, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 2, "untold": 4, "contract": 0}, "names": ["settings.seconds"], "untold": ["25: literal \"m\"", "26: literal 60", "27: literal \"h\"", "28: literal 3600"]}
 ]

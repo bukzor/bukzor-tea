@@ -9,7 +9,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
 
-import type { Row } from './columns';
+import { type Row, UNTOLD_PRICE } from './columns';
 import { compare } from './compare';
 import { Poly } from './poly';
 import { score } from './score';
@@ -73,11 +73,22 @@ async function scored(name: string): Promise<Row[]> {
     return withTree(path.join(EXAMPLES, name, 'pkg'), EXAMPLES, score);
 }
 
-/** A row less its `names`, `lookups` and `contract`, which the Python never counted: the columns dropped, and the
- * score less them. */
+/** A row less its `names`, `lookups`, `untold` and `contract`, which the Python never counted: the columns dropped,
+ * and the score less them. */
 function withoutNames(row: Row): Row {
-    const { names = Poly.ZERO, lookups = Poly.ZERO, contract = Poly.ZERO, ...columns } = row.columns;
-    return { qualname: row.qualname, columns, score: row.score.minus(names).minus(lookups).minus(contract) };
+    const {
+        names = Poly.ZERO,
+        lookups = Poly.ZERO,
+        untold = Poly.ZERO,
+        contract = Poly.ZERO,
+        ...columns
+    } = row.columns;
+    const priced = untold.times(Poly.of(UNTOLD_PRICE));
+    return {
+        qualname: row.qualname,
+        columns,
+        score: row.score.minus(names).minus(lookups).minus(priced).minus(contract),
+    };
 }
 
 describe('score, on each case of test/examples/, against its recorded rows save names', () => {

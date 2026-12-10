@@ -1,6 +1,6 @@
 [
-{"qualname": "names.check_username", "score": 8, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4, "contract": 0}, "names": []},
-{"qualname": "names.check_display_name", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4, "contract": 0}, "names": []},
-{"qualname": "names.check_tag", "score": 9, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 5, "contract": 0}, "names": []},
-{"qualname": "names.profile", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "contract": 0}, "names": ["names.Profile", "names.check_display_name", "names.check_tag", "names.check_username"]}
+{"qualname": "names.check_username", "score": 10, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4, "untold": 1, "contract": 0}, "names": [], "untold": ["12: literal 20"]},
+{"qualname": "names.check_display_name", "score": 7, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 4, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "names.check_tag", "score": 11, "columns": {"paths": 4, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 5, "untold": 1, "contract": 0}, "names": [], "untold": ["25: literal 20"]},
+{"qualname": "names.profile", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "untold": 0, "contract": 0}, "names": ["names.Profile", "names.check_display_name", "names.check_tag", "names.check_username"], "untold": []}
 ]

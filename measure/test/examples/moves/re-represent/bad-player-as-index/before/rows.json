@@ -1,6 +1,6 @@
 [
-{"qualname": "players.other", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["players.Player"]},
-{"qualname": "players.pawn_direction", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["players.Player"]},
-{"qualname": "players.home_rank", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["players.Player"]},
-{"qualname": "players.name", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1, "contract": 0}, "names": ["players.Player"]}
+{"qualname": "players.other", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["players.Player"], "untold": []},
+{"qualname": "players.pawn_direction", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["players.Player"], "untold": []},
+{"qualname": "players.home_rank", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["players.Player"], "untold": []},
+{"qualname": "players.name", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 1, "untold": 0, "contract": 0}, "names": ["players.Player"], "untold": []}
 ]

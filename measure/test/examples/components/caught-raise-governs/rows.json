@@ -1,4 +1,4 @@
 [
-{"qualname": "m.split", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 5, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "contract": 0}, "names": []},
-{"qualname": "m.without", "score": 10, "columns": {"paths": 7, "self_writes": 0, "branches": 4, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "contract": 0}, "names": []}
+{"qualname": "m.split", "score": 26, "columns": {"paths": 7, "self_writes": 0, "branches": 5, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "untold": 8, "contract": 0}, "names": [], "untold": ["7: literal \"a1\"", "8: literal 2", "9: literal \"a2\"", "11: literal \"a3\"", "13: literal \"b1\"", "14: literal 2", "15: literal \"b2\"", "17: literal \"b3\""]},
+{"qualname": "m.without", "score": 26, "columns": {"paths": 7, "self_writes": 0, "branches": 4, "objects": 0, "self_reads": 0, "names": 0, "lookups": 3, "untold": 8, "contract": 0}, "names": [], "untold": ["23: literal \"a1\"", "24: literal 2", "25: literal \"a2\"", "27: literal \"a3\"", "29: literal \"b1\"", "30: literal 2", "31: literal \"b2\"", "33: literal \"b3\""]}
 ]

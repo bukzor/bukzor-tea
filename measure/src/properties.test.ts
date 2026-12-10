@@ -114,6 +114,23 @@ def both(width: int, height: int, name: str) -> tuple[int, str]:
         await assertScoresMore(MERGED_ROUNDING, ROUNDING_APART);
     });
 
+    /** UNTOLD (`../claims.md`): an unannotated return leaves each output's type untold, once for each component that
+     * gives one. The case is `../test/examples/properties/merge-untold-return/`. */
+    it('does not lower the score where neither annotates its return', async () => {
+        const apart = `
+def area(width: int, height: int):
+    return width * height
+
+def greeting(name: str):
+    return "Hello, " + name
+`;
+        const merged = `
+def both(width: int, height: int, name: str):
+    return width * height, "Hello, " + name
+`;
+        await assertScoresMore(merged, apart);
+    });
+
     it("does not lower the score where both parameters' annotations name one definition", async () => {
         const apart = `
 type Meters = float

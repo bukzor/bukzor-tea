@@ -1,6 +1,6 @@
 [
-{"qualname": "m.guarded_wildcard", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "contract": 0}, "names": []},
-{"qualname": "m.capture", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "contract": 0}, "names": []},
-{"qualname": "m.or_pattern", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "contract": 0}, "names": []},
-{"qualname": "m.guard_with_branch", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "contract": 0}, "names": []}
+{"qualname": "m.guarded_wildcard", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "untold": 1, "contract": 0}, "names": [], "untold": ["4: literal \"one\""]},
+{"qualname": "m.capture", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "untold": 1, "contract": 0}, "names": [], "untold": ["12: literal \"one\""]},
+{"qualname": "m.or_pattern", "score": 5, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "untold": 1, "contract": 0}, "names": [], "untold": ["19: literal 2"]},
+{"qualname": "m.guard_with_branch", "score": 6, "columns": {"paths": 3, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "untold": 1, "contract": 0}, "names": [], "untold": ["26: literal \"one\""]}
 ]

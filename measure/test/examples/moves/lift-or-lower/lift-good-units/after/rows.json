@@ -1,8 +1,8 @@
 [
-{"qualname": "geometry.area", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "geometry.perimeter", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "geometry.diagonal", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "contract": 0}, "names": []},
-{"qualname": "sheet.to_mm", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["sheet.Unit"]},
-{"qualname": "sheet.parse", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 3, "contract": 0}, "names": ["sheet.Sheet", "sheet.to_mm"]},
-{"qualname": "sheet.describe", "score": 7, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 6, "lookups": 0, "contract": 0}, "names": ["geometry.area", "geometry.diagonal", "geometry.perimeter", "sheet.Sheet.height", "sheet.Sheet.width", "sheet.parse"]}
+{"qualname": "geometry.area", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "geometry.perimeter", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "geometry.diagonal", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 1, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "sheet.to_mm", "score": 3, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["sheet.Unit"], "untold": []},
+{"qualname": "sheet.parse", "score": 14, "columns": {"paths": 3, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 3, "untold": 3, "contract": 0}, "names": ["sheet.Sheet", "sheet.to_mm"], "untold": ["27: unpack", "28: literal \"in\"", "28: literal \"mm\""]},
+{"qualname": "sheet.describe", "score": 7, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 6, "lookups": 0, "untold": 0, "contract": 0}, "names": ["geometry.area", "geometry.diagonal", "geometry.perimeter", "sheet.Sheet.height", "sheet.Sheet.width", "sheet.parse"], "untold": []}
 ]

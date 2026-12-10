@@ -1,5 +1,5 @@
 [
-{"qualname": "vat.gross", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "vat.vat", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "vat.net_of", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
+{"qualname": "vat.gross", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["2: literal 0.2"]},
+{"qualname": "vat.vat", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["6: literal 0.2"]},
+{"qualname": "vat.net_of", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["10: literal 0.2"]}
 ]

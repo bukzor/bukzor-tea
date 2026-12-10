@@ -29,25 +29,17 @@ const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as s
  * counts as simpler"). Its comparison runs, but as a todo, so the count of todos is the distance to the end state.
  */
 const DISAGREE: Readonly<Record<string, string>> = {
-    'cut/good-report-flag': '20 = 20: the two functions cut from `report` each repeat its three lookups, 6 against 3',
-    're-represent/bad-config-as-tuple':
-        '22 = 22: each index is a lookup, one for one with the field reads it replaced; which field an index means is unseen',
-    'degrees/bad-localized-constant-restated':
-        '6 → 3: a named constant costs a name in each reader, and the literal it restates nothing',
-    'drop-or-defer/drop-bad-annotations':
-        '13 → 5: an unannotated parameter names no class, and its attributes resolve to nothing',
+    'cut/good-report-flag':
+        '20 → 24: the two functions cut from `report` each repeat its three lookups, 6 against 3, and its `"\\n"`, a constant restated',
     'equal/method-or-function':
         '10 → 12: a function names the class of its parameter, and the `self` of a method names none',
-    'fold/bad-unrelated-into-one':
-        '8 = 8: a fold of what shares nothing keeps its components, and the callers name one function, not two',
-    're-represent/bad-branches-as-arithmetic': '6 → 2: a choice made by arithmetic on booleans tells nothing apart',
     're-represent/bad-dispatch-by-name':
-        '15 → 13: an exporter looked up by a built string in `globals()` names nothing, a branch gone',
-    're-represent/bad-enum-as-ints': '11 → 6: each enum member is a name, and each magic int none',
+        '15 = 15: an exporter looked up by a built string in `globals()` is one untold destination, and a branch gone',
+    're-represent/bad-enum-as-ints':
+        '11 → 10: each enum member is a name, and each magic int an untold fact only where tested and not 0 or 1',
     're-represent/bad-functions-as-lambdas':
-        '10 = 10: each lambda tells apart the cases its function did, a conditional expression counting as its `if`',
-    're-represent/bad-names-as-letters': '27 = 27: names are counted, never spelled',
-    're-represent/bad-record-as-dict': '14 → 6: a field read is a name, and a string key into a dict of `Any` none',
+        '18 = 18: each lambda tells apart the cases its function did, a conditional expression counting as its `if`; a constant once in place hides no edge',
+    're-represent/bad-names-as-letters': '31 = 31: names are counted, never spelled',
 };
 
 /** Whether a pair is a tie. */

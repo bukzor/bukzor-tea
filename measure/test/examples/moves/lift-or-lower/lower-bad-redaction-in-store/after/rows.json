@@ -1,7 +1,7 @@
 [
-{"qualname": "store.LogStore.append", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 1, "contract": 0}, "names": ["store.LogStore.lines"]},
-{"qualname": "store.LogStore.read", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 1, "names": 2, "lookups": 2, "contract": 0}, "names": ["store.LogStore.lines", "store.SECRET"]},
-{"qualname": "uses.export", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1, "contract": 0}, "names": ["store.LogStore", "store.LogStore.read"]},
-{"qualname": "uses.audit", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["store.LogStore", "store.LogStore.read"]},
-{"qualname": "uses.leaked", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 2, "contract": 0}, "names": ["store.LogStore", "store.LogStore.read", "store.SECRET"]}
+{"qualname": "store.LogStore.append", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 1, "untold": 0, "contract": 0}, "names": ["store.LogStore.lines"], "untold": []},
+{"qualname": "store.LogStore.read", "score": 6, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 1, "names": 2, "lookups": 2, "untold": 0, "contract": 0}, "names": ["store.LogStore.lines", "store.SECRET"], "untold": []},
+{"qualname": "uses.export", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 1, "untold": 0, "contract": 0}, "names": ["store.LogStore", "store.LogStore.read"], "untold": []},
+{"qualname": "uses.audit", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["store.LogStore", "store.LogStore.read"], "untold": []},
+{"qualname": "uses.leaked", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 2, "untold": 0, "contract": 0}, "names": ["store.LogStore", "store.LogStore.read", "store.SECRET"], "untold": []}
 ]

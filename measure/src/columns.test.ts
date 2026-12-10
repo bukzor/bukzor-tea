@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { ParseTreeWalker } from '#pyright/analyzer/parseTreeWalker';
 import { type FunctionNode, type NameNode, ParseNodeType } from '#pyright/parser/parseNodes';
 
-import { branches, lookups, names, objects, paths, row, selfReads, selfWrites } from './columns';
+import { UNTOLD_PRICE, branches, lookups, names, objects, paths, row, selfReads, selfWrites } from './columns';
 import { type Component, components } from './components';
 import type { Part } from './part';
 import { Poly } from './poly';
@@ -385,6 +385,14 @@ describe('row', () => {
             'paths',
             'self_reads',
             'self_writes',
+            'untold',
         ]);
+    });
+
+    it('prices each untold fact at UNTOLD_PRICE', () => {
+        const plain = part('def f(a: int) -> int:\n    return a');
+        const untold = { ...plain, untold: [{ node: plain.node, what: 'return' }] };
+        assert.deepEqual(row(untold).columns['untold'], Poly.of(1));
+        assert.deepEqual(row(untold).score, row(plain).score.plus(Poly.of(UNTOLD_PRICE)));
     });
 });

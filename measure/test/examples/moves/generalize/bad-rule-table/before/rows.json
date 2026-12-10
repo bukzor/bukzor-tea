@@ -1,3 +1,3 @@
 [
-{"qualname": "grades.grade", "score": 5, "columns": {"paths": 5, "self_writes": 0, "branches": 4, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
+{"qualname": "grades.grade", "score": 5, "columns": {"paths": 5, "self_writes": 0, "branches": 4, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []}
 ]

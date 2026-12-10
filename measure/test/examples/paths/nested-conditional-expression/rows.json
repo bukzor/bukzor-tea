@@ -1,4 +1,4 @@
 [
-{"qualname": "m.nested", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "m.statement", "score": 3, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []}
+{"qualname": "m.nested", "score": 9, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 3, "contract": 0}, "names": [], "untold": ["2: literal \"a\"", "2: literal \"b\"", "2: literal \"c\""]},
+{"qualname": "m.statement", "score": 9, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 3, "contract": 0}, "names": [], "untold": ["7: literal \"a\"", "9: literal \"b\"", "11: literal \"c\""]}
 ]

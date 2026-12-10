@@ -1,7 +1,7 @@
 [
-{"qualname": "names.check", "score": 25, "columns": {"paths": 18, "self_writes": 0, "branches": 6, "objects": 0, "self_reads": 0, "names": 0, "lookups": 7, "contract": 0}, "names": []},
-{"qualname": "names.check_username", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["names.check"]},
-{"qualname": "names.check_display_name", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["names.check"]},
-{"qualname": "names.check_tag", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["names.check"]},
-{"qualname": "names.profile", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "contract": 0}, "names": ["names.Profile", "names.check_display_name", "names.check_tag", "names.check_username"]}
+{"qualname": "names.check", "score": 25, "columns": {"paths": 18, "self_writes": 0, "branches": 6, "objects": 0, "self_reads": 0, "names": 0, "lookups": 7, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "names.check_username", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 1, "contract": 0}, "names": ["names.check"], "untold": ["30: literal 20"]},
+{"qualname": "names.check_display_name", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["names.check"], "untold": []},
+{"qualname": "names.check_tag", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 1, "contract": 0}, "names": ["names.check"], "untold": ["38: literal 20"]},
+{"qualname": "names.profile", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "untold": 0, "contract": 0}, "names": ["names.Profile", "names.check_display_name", "names.check_tag", "names.check_username"], "untold": []}
 ]

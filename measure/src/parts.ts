@@ -30,6 +30,7 @@ import { type Scope, checkedReach } from './components';
 import { contracts } from './contracts';
 import type { Part } from './part';
 import type { CheckedPackage } from './program';
+import { untold } from './untold';
 
 /**
  * The parts of a package, in source order of its modules in order of path: each function, method and lambda,
@@ -57,6 +58,7 @@ export function parts(checked: CheckedPackage): Part[] {
     const land = lander(checked, modules);
     const declarations = declarer(checked);
     const reach = checkedReach(checked);
+    const untoldIn = untold(checked, reach);
     const found: Part[] = checked.modules.flatMap((module) =>
         scopes(module.tree.d.statements).map((node) => {
             const qualname = [module.name, ...path(node)].join('.');
@@ -82,8 +84,13 @@ export function parts(checked: CheckedPackage): Part[] {
                     }
                 }
             }
-            for (const [index, position] of positions(checked, node)) add(lookups, index, position);
-            return { qualname, node, names, references: named, lookups, reach };
+            const read = positions(checked, node);
+            for (const [index, position] of read) add(lookups, index, position);
+            const facts = untoldIn(
+                node,
+                read.map(([index]) => index),
+            );
+            return { qualname, node, names, references: named, lookups, reach, untold: facts };
         }),
     );
     const inside = (cls: ClassType) => modules.has(cls.shared.fileUri.key);

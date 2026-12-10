@@ -2,6 +2,7 @@ import type { NameNode, ParseNode } from '#pyright/parser/parseNodes';
 
 import type { Reach, Scope } from './components';
 import type { Poly } from './poly';
+import type { Untold } from './untold';
 
 /**
  * A function, method or lambda, wherever it stands: the unit scored. A nested one is a part of its own, and its code
@@ -18,7 +19,8 @@ import type { Poly } from './poly';
  * name names (`builtins.str.strip`, `json.loads`), and a position read in a value of a fixed-length tuple type
  * (`Page[0]`, its type as the checker prints it). `reach` is what the checker says of its control flow beyond its syntax; syntax alone where
  * it is absent. `contracts` holds the hidden contract of each function of the package that has one, by its qualname
- * (`./contracts`); none where it is absent.
+ * (`./contracts`); none where it is absent. `untold` holds each place in its own code that leaves its reader a fact to
+ * find elsewhere (`./untold`); none where it is absent.
  */
 export interface Part {
     readonly qualname: string;
@@ -28,4 +30,5 @@ export interface Part {
     readonly lookups: ReadonlyMap<ParseNode, ReadonlySet<string>>;
     readonly reach?: Reach;
     readonly contracts?: ReadonlyMap<string, Poly>;
+    readonly untold?: readonly Untold[];
 }

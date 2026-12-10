@@ -1,5 +1,5 @@
 [
-{"qualname": "signal.advance", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["signal.Light"]},
-{"qualname": "signal.may_go", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["signal.Light"]},
-{"qualname": "signal.describe", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["signal.Light"]}
+{"qualname": "signal.advance", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["signal.Light"], "untold": []},
+{"qualname": "signal.may_go", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["signal.Light"], "untold": []},
+{"qualname": "signal.describe", "score": 4, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["signal.Light"], "untold": []}
 ]

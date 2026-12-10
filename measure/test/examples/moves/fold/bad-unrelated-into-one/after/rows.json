@@ -1,5 +1,5 @@
 [
-{"qualname": "app.setup", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2, "contract": 0}, "names": []},
-{"qualname": "app.serve", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["app.setup"]},
-{"qualname": "app.welcome", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "contract": 0}, "names": ["app.setup"]}
+{"qualname": "app.setup", "score": 4, "columns": {"paths": 2, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 2, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "app.serve", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 1, "contract": 0}, "names": ["app.setup"], "untold": ["6: unpack"]},
+{"qualname": "app.welcome", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 1, "contract": 0}, "names": ["app.setup"], "untold": ["11: unpack"]}
 ]

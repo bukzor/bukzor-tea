@@ -1,0 +1,3 @@
+# merge, "merging two parts that share nothing never lowers the score": before, two parts that share no data, neither annotating its return, so each output's type untold; predicts a total no higher than ../after.
+[tool.pyright]
+pythonVersion = "3.14"

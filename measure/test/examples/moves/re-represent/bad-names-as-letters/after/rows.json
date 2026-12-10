@@ -1,8 +1,8 @@
 [
-{"qualname": "invoice.f", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["invoice.A", "invoice.A.b", "invoice.A.c"]},
-{"qualname": "invoice.g", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "contract": 0}, "names": ["invoice.B", "invoice.B.b", "invoice.f"]},
-{"qualname": "invoice.h", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "contract": 0}, "names": ["invoice.B", "invoice.B.c", "invoice.g"]},
-{"qualname": "invoice.k", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "contract": 0}, "names": []},
-{"qualname": "invoice.m", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0, "contract": 0}, "names": ["invoice.B", "invoice.g", "invoice.h", "invoice.k"]},
-{"qualname": "invoice.n", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "contract": 0}, "names": ["invoice.B", "invoice.B.a", "invoice.B.b", "invoice.m"]}
+{"qualname": "invoice.f", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "untold": 0, "contract": 0}, "names": ["invoice.A", "invoice.A.b", "invoice.A.c"], "untold": []},
+{"qualname": "invoice.g", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 1, "untold": 0, "contract": 0}, "names": ["invoice.B", "invoice.B.b", "invoice.f"], "untold": []},
+{"qualname": "invoice.h", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "untold": 1, "contract": 0}, "names": ["invoice.B", "invoice.B.c", "invoice.g"], "untold": ["27: literal 100"]},
+{"qualname": "invoice.k", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 1, "contract": 0}, "names": [], "untold": ["31: literal 100"]},
+{"qualname": "invoice.m", "score": 5, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 4, "lookups": 0, "untold": 0, "contract": 0}, "names": ["invoice.B", "invoice.g", "invoice.h", "invoice.k"], "untold": []},
+{"qualname": "invoice.n", "score": 8, "columns": {"paths": 3, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 4, "lookups": 1, "untold": 0, "contract": 0}, "names": ["invoice.B", "invoice.B.a", "invoice.B.b", "invoice.m"], "untold": []}
 ]

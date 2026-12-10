@@ -1,5 +1,5 @@
 [
-{"qualname": "sales.report", "score": 14, "columns": {"paths": 8, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 3, "lookups": 3, "contract": 0}, "names": ["sales.Sale", "sales.Sale.amount", "sales.Sale.region"]},
-{"qualname": "sales.dashboard", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["sales.Sale", "sales.report"]},
-{"qualname": "sales.console", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "contract": 0}, "names": ["sales.Sale", "sales.report"]}
+{"qualname": "sales.report", "score": 14, "columns": {"paths": 8, "self_writes": 0, "branches": 3, "objects": 0, "self_reads": 0, "names": 3, "lookups": 3, "untold": 0, "contract": 0}, "names": ["sales.Sale", "sales.Sale.amount", "sales.Sale.region"], "untold": []},
+{"qualname": "sales.dashboard", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["sales.Sale", "sales.report"], "untold": []},
+{"qualname": "sales.console", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["sales.Sale", "sales.report"], "untold": []}
 ]
