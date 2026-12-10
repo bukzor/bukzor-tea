@@ -192,7 +192,6 @@ and is kept whichever way the scorer went. The scorer is at `e2392a2`.
 | `restrict/good-mode-as-literal` | well | after | 8 → 6 | agree | the `raise` for an unknown mode goes |
 | `cut/bad-split-by-region` | badly | before | 12 → 18 | agree | a needless split: the cut by zone restates the four weight bands in each zone, which the paths see |
 | `equal/method-or-function` | a placement | neither | 10 → 12 | todo | a function names the class of its parameter, and the `self` of a method names none |
-| `equal/format-spellings` | a spelling | neither | 3 → 6 | todo | outside calls: `str.format` is a lookup in each part, and an f-string none |
 
 3 of 15 agree. The 12 misses, by cause: what lives outside the parts or
 the checker's view costs nothing (a lambda at module level, a table of

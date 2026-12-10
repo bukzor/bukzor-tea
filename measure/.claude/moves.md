@@ -73,8 +73,10 @@ Where the model stands now, and what each move would need: `../README.md`,
   - [x] [009](moves.kb/2026-12-09-009-break-the-scorer.md): the red team.
         Done 2026-12-09 (cfe0a49, accepted: coordinator): 15 pairs, 3 hits,
         12 misses as todos, unjudged.
-  - [ ] [010](moves.kb/2026-12-10-010-judge-adversarial.md): a blind judge
-        of 009's pairs, on `fable`, launched by the coordinator.
+  - [x] [010](moves.kb/2026-12-10-010-judge-adversarial.md): a blind judge
+        of 009's pairs, on `fable`. Done 2026-12-10 (31085c6..80fd249,
+        accepted: coordinator): 14 kept, `equal/format-spellings` dropped;
+        the scorer agrees on 3 of the 14.
 - [ ] **Widths**, the design ledger's WIDTHS theory: units briefed once 006
       lands.
 - [ ] **M2, kinds as parts.** Each class, protocol and type alias scored by

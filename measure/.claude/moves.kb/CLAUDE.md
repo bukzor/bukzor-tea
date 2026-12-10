@@ -38,3 +38,10 @@ live in their own homes, and a handoff file links to them.
   `trash/`.
 - The brief (frontmatter, Problem Statement) is the coordinator's; edit only
   your own sections, in place, ≤60 lines.
+
+## Models
+
+Sub-agents run on Opus. A unit asks for Fable only with a reason Opus won't
+do, which the coordinator `generalized-mvc-boss` weighs with the owner
+(the owner, 2026-12-10, through it: "only use fable where absolutely
+necessary").

@@ -34,7 +34,6 @@ const DISAGREE: Readonly<Record<string, string>> = {
         '6 → 3: a named constant costs a name in each reader, and the literal it restates nothing',
     'drop-or-defer/drop-bad-annotations':
         '13 → 5: an unannotated parameter names no class, and its attributes resolve to nothing',
-    'equal/format-spellings': '3 → 6: `str.format` is a lookup in each part, and an f-string none',
     'equal/method-or-function':
         '10 → 12: a function names the class of its parameter, and the `self` of a method names none',
     'fold/bad-unrelated-into-one':
