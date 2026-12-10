@@ -11,9 +11,6 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
   coordinator has a pointer to the line added to its `.envrc`.
-- A session named `simple-f11n` from before the role was written down may
-  still be listed, idle. The session that resumed the role on 2026-12-10 is
-  listed as `formalization.role.md resume`.
 
 ## Do first
 
