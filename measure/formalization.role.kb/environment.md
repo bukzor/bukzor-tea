@@ -22,8 +22,9 @@
   Retake it when `design-scorer` commits new columns, and expect BLIND_ALONE
   and UNTOLD_ADMITS to change.
 - Breaking a check on purpose: `sed` one line of the model into a copy under
-  `trash/simple-f11n/mutants/`, run pytest on the copy, and require a
-  failure. A mutation that survives wants an assertion.
+  `trash/simple-f11n/mutants/NAME/tests/`, run `uv run pytest --rootdir
+  .../NAME -c /dev/null` on the copy from the certification directory, and
+  require a failure. A mutation that survives wants an assertion.
 - Scratch is `trash/simple-f11n/` (ignored by git): the sub-agents' briefs
   and reports under `briefs/`, the blind copies of the pairs under `blind/`,
   the cone explorations `cone_*.py`.

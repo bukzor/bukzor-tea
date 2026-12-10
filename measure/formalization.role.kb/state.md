@@ -1,38 +1,31 @@
 # State at the end of the session of 2026-12-10
 
-Rewritten at each session's end. Checked against the tree at 14:20 -06:00.
+Rewritten at each session's end. Checked against the tree at 14:50 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passed at c6329cf: 39 of 73 claims
-  certified. Not rerun at 5f81968 by this role; its author says it passes.
-- `main` is ahead of `origin/main` by 5f81968 and by the commits of this
-  role's own record after it. They are unpushed because a push would carry
-  5f81968, which is unreviewed.
+- `recertify measure/formalization.md` passes at "formalization:
+  FIXED_PRICE_KEEPS_MOVES restated on the foundation": 39 of 73 claims
+  certified. `main` is pushed.
+- Checks at commit are reviewed and hold: `pyright` is basedpyright at
+  "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
+  removed: nothing ran under it, and it broke pytest on a scratch copy. The
+  coordinator has a pointer to the line added to its `.envrc`.
+- A session named `simple-f11n` from before the role was written down may
+  still be listed, idle. The session that resumed the role on 2026-12-10 is
+  listed as `formalization.role.md resume`.
 
 ## Do first
 
-- Review 5f81968, a sub-agent's second pass on checks at commit, made at the
-  owner's correction while this role was idle: `pyright` is the command and
-  runs basedpyright through the package `basedpyright-as-pyright` and
-  `PYRIGHT=basedpyright`; both `test_basedpyright.py` files are deleted;
-  `pytest-pyright` is installed with nothing to run. It also edited `.envrc`,
-  which is the coordinator's. Read its diff and its report
-  (`trash/simple-f11n/briefs/2026-12-10-checks-at-commit.md`, "second
-  pass"), rerun `direnv exec . pyright` in both projects and recertify, then
-  push, and point `generalized-mvc-boss` at the `.envrc` line. Its report
-  says the z3 stub is not black-clean; that was fixed in c6329cf.
-- The presentation ledger's commit 6526f9b in bukzor-agent-skills is not
-  pushed. Other sessions work there; whether to push is unasked.
+- The presentation ledger's commit in bukzor-agent-skills ("formalize:
+  presentation: a layer is a level of concern") is not pushed. Two commits
+  of other sessions lie beneath it, so a push carries theirs; whether to
+  push is unasked.
 
 ## Open, in the plan's order
 
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
-- FIXED_PRICE_KEEPS_MOVES: its uniqueness and its control are not in the
-  foundation; its text says a merge raises the score "by the price", which
-  the foundation corrects to bundle - part. A cited label: amend, do not
-  rename.
 - The countings of names as a parameter of the foundation's score, so that
   `test_properties.py`'s own small model can go.
 - The judged pairs stated in the foundation's terms (rules, copies,
