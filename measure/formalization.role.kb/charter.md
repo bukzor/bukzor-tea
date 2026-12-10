@@ -70,6 +70,16 @@ The fuller set of that day's rulings is quoted in
 > "does this help us figure out the deeper structure(s) policies that underly
 > the ones we're building?"
 
+> [!@bukzor] 2026-12-10, of what "deeper" means there, accepting the reading
+> "a theory and not a fit": "you have it already". A fit is weights that
+> reproduce the verdicts; a theory is a few principles from which they
+> follow.
+
+> [!@bukzor] 2026-12-10, of whether a well-derived principle that
+> contradicts a judged pair may overturn the judgment: "Yes, correct.
+> Especially since those judgements were made quickly without a ton of
+> thought or discussion."
+
 > [!@bukzor] 2026-12-10, of adding only what fixes a named example: "Too
 > conservative, too biased to status quo... But it's true that I much prefer
 > to see removal, reduction than addition. I hope you do too."
