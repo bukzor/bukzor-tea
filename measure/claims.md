@@ -20,7 +20,7 @@ Lean model of it holds open and proves is a third ledger, `formalization.md`.
 > WRITES_PER_ATTRIBUTE, with POLY_SCORES and UNITS_ONE restated.
 
 * SCORER+ <- SIMPLER: a package's score is what a reader must resolve to understand it, summed over its parts; lower is simpler -- ontology: part, score
-  * SPLIT_THRESHOLD_SCORED <- SPLIT_THRESHOLD SPLIT_ARITH: SPLIT_LOWERS holds past SPLIT_ARITH's threshold. COMPOSITE raises a 2 × 2 split from 4 to 7 (`regression/split-2x2`)
+  * SPLIT_THRESHOLD_SCORED <- SPLIT_ARITH: SPLIT_LOWERS holds past SPLIT_ARITH's threshold. COMPOSITE raises a 2 × 2 split from 4 to 7 (`regression/split-2x2`)
   * PART+ <- MISSES: a part is a function, method or lambda, wherever it stands. A class is the sum of its methods. A nested function or lambda is a part of its own. In the part enclosing it, a nested `def` that captures a local is a statement that binds its name and reads what it captures, so `def put` joins a later `return put`; one that captures nothing binds nothing, and a call names it as a module-level function's would, as LIFT_FREE needs: as a local, it would join the components that call it. A captured local costs nothing beyond the join. Module-level code outside them is no part yet
     * LIFT_FREE+ <- PART MOVE_KEEPS: moving a nested function that captures nothing to module level keeps the score
     * LAMBDA_BINDS+ (todo) <- PART: a lambda bound to a local binds that name as a nested `def` would, so a reference to it names it
