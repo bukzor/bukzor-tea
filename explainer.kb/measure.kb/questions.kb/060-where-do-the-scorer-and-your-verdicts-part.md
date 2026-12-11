@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/test/examples/threshold-judging/VERDICTS.md
   - measure/.claude/moves.kb/2026-12-11-018-file-the-owners-pairs.md

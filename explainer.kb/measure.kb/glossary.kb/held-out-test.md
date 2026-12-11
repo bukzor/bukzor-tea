@@ -1,7 +1,7 @@
 ---
 term: held-out test
 formal: [held out, threshold-judging, HELD_OUT]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.md#HELD_OUT
   - measure/formalization.unjudged-predictions.md

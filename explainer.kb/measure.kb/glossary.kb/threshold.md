@@ -1,9 +1,9 @@
 ---
 term: threshold
-formal: [threshold, THRESHOLDS_OPEN]
-checked-at: 80586fd
+formal: [threshold, THRESHOLDS_DECIDED]
+checked-at: 377de37
 cites:
-  - measure/formalization.md#THRESHOLDS_OPEN
+  - measure/formalization.md#THRESHOLDS_DECIDED
 ---
 
 # Threshold

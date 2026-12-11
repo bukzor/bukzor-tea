@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/simpler.md#GEOMETRIC
   - measure/simpler.md#SIMPLER
@@ -10,6 +10,8 @@ cites:
   - measure/formalization.md#FOUNDATION
   - measure/formalization.md#THREE_REFUTED
   - measure/formalization.md#BUNDLE_FORCED
+  - measure/formalization.md#FOUR_NEEDED
+  - measure/formalization.md#UNTANGLED_UNRANKED
 ---
 
 # What does "simpler" mean here?
@@ -22,22 +24,25 @@ implement" (question 040).
 
 In countable terms there is no theory at present. What stands is a model:
 a design's cost is a sum of *seven counts*, each at a *price*, and the
-lower total is simpler. Your verdicts on 55 pairs require three of those
-prices to be above nothing:
+lower total is simpler. Your verdicts on 55 pairs need four of those
+prices:
 
 - a *case*, for each situation a piece of code tells apart
 - a *traced fact*, for each thing a reader must find that the code does not
   tell
 - a bundle, for each *concern* a *part* holds beyond its first
+- a choice, for each one a caller passes
 
-They also require that a bundle costs more than the two parts, two *uses*
-and one case that separating it adds. So two concerns that share nothing
-are simpler apart, whether nobody uses them, each user needs one, or one
-user needs both.
+They also require that a bundle costs more than a part. So two concerns
+that share nothing are simpler apart when nobody uses them.
+
+The model does not rank everything you judged. You called a tangled rule
+split in two plainly simpler at two cases by two and at two by three, and
+nothing counted blind favours the split (question 050).
 
 ## Why it stands as supported
 
-The three prices are *forced* under every combination of the counts, by
+The four prices are needed under every combination of the counts, by
 pairs that include twelve judged after a prediction. It is not settled:
 the model has seven prices and no principle that says what any of them is.
 

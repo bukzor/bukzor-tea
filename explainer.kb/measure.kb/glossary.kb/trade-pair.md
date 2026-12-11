@@ -1,10 +1,10 @@
 ---
 term: trade pair
 formal: [trade]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.md#MOST_DOMINATED
-  - measure/formalization.md#THRESHOLDS_OPEN
+  - measure/formalization.md#THRESHOLDS_DECIDED
 ---
 
 # Trade pair

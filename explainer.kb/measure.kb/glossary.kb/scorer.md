@@ -1,7 +1,7 @@
 ---
 term: scorer
 formal: [scorer, score]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/README.md
   - measure/claims.md#COMPOSITE

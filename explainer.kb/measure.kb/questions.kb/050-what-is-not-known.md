@@ -1,9 +1,11 @@
 ---
 standing: supported
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#GRAIN_UNMODELLED
+  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#SEPARATION_ALWAYS
   - measure/formalization.md#THREE_REFUTED
   - measure/simpler.md#NAME_TELLS
   - measure/simpler.md#NAME_FLOOR
@@ -13,13 +15,22 @@ cites:
 
 # What is not known?
 
-- Why. The model that ranks the 55 pairs has seven *prices* and nothing
+- Why. The model has seven *prices* and nothing
   that explains any of them. The one attempt at an explanation was refuted.
-- Whether a part in itself costs, and whether a *use* costs.
-- Whether separation always pays. You suspect so. Your verdicts show it at
-  the smallest instance, and a sum of prices cannot express "always".
-- What your "unclear" ties mean. Whether a copy and a choice have a price
-  turns on whether those two pairs are equal or merely hard to call.
+- Why splitting a tangled rule is simpler at two cases by two and two by
+  three. You called both plain. The split has more parts, uses and cases,
+  and each blind counter read the unsplit whole as one job, not a bundle,
+  because its last step reads what both rules compute. The agent's own
+  count, made after your verdicts, had read it as a bundle. Owed: a rule
+  for what counts as one job that does not change when the same code is
+  redrawn, and a blind count by it.
+- Whether separation always pays. You suspect so. In the model it holds
+  for any number of users only if a use costs nothing, and then a waist
+  is free whatever crosses it, which is against your picture of thin
+  waists. The two fit together only if a use is counted once per concern
+  used and not once per part. No count does that yet.
+- Whether a part in itself costs.
+- What your "unclear" ties mean. They are left out of every result.
 - Names. Code with its names replaced by letters differs in nothing
   counted, and you judged it worse. The scorer's ledger now holds that a
   name too short to pick out what it names is an untold fact at each use,
@@ -29,7 +40,8 @@ cites:
 - Sections. Every count is made per function, and your picture is of
   sections that may hold many. Nothing models how functions group, and
   every judged pair is a single module.
-- What the formalization's finish line now is (question 080).
+- Whether the finish line the formalization's agent now names is the one
+  you want (question 080).
 
 ## Why it stands as supported
 

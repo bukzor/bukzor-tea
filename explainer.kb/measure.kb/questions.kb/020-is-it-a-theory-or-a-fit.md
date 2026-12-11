@@ -1,10 +1,12 @@
 ---
 standing: supported
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.md#THREE_REFUTED
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#HELD_OUT
+  - measure/formalization.md#SEVEN_ADMIT
+  - measure/formalization.role.kb/state.md
   - measure/formalization.unjudged-predictions.md
   - measure/formalization.role.kb/reversals.md
   - measure/simpler.md#BUNDLING_COSTS
@@ -23,9 +25,14 @@ blind to. You refuted four and called one a tie. All four refutations were
 the same: it called a bundle or an unsplit whole simpler or equal, and you
 called the separated side plainly simpler.
 
-What replaced it is the fuller model of *seven counts*. It ranks all 55
-pairs, using six of its seven prices. Nothing about it was predicted in
-advance, so that is a fit.
+What replaced it is the fuller model of *seven counts*. It ranks every
+pair you called clear but three, and has committed to no verdict in
+advance, so it is a fit.
+
+The formalization's agent now calls this model the theory, and the refuted
+one an attempt to cut it down. By the definition above it becomes a theory
+when it commits to verdicts before you give them. It has seven prices free
+to be set after the fact, and two of your plain verdicts it does not rank.
 
 ## Why the theory failed, by its agent's own account
 

@@ -1,7 +1,7 @@
 ---
 term: use
 formal: [use, names, lookups]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/claims.md#NAMES
   - measure/claims.md#LOOKUPS

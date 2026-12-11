@@ -1,7 +1,7 @@
 ---
 term: move
 formal: [move, MOVES_EXAMPLES]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/simpler.md#MOVES_EXAMPLES
   - measure/formalization.moves-derived.md

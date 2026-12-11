@@ -1,10 +1,12 @@
 ---
 standing: supported
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.moves-derived.md
   - measure/formalization.md#BUNDLE_FORCED
-  - measure/formalization.md#THRESHOLDS_OPEN
+  - measure/formalization.md#THRESHOLDS_DECIDED
+  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#SEPARATION_ALWAYS
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/simpler.md#SPLIT_SEPARABLE
   - measure/simpler.md#ENABLES_FURTHER
@@ -60,6 +62,13 @@ see, implement."
 The scorer's ledger proposes, unruled, that this needs nothing new in a
 measure, so long as no move's gain is hidden from it: the next
 simplification is then found by trying moves.
+
+## What the model makes of them
+
+The formalization's model reproduces three of these by every blind count:
+unrelated things are simpler apart with no user, the split at three cases
+by three pays, and lowering behind a flag costs. It does not reproduce
+your verdicts on the splits at two by two and two by three.
 
 ## Why it stands as supported
 

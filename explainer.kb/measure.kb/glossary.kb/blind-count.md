@@ -1,7 +1,7 @@
 ---
 term: blind count
 formal: [UNTOLD_COUNTS, STRUCTURE_COUNTS]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.md#UNTOLD_COUNTS
   - measure/formalization.md#STRUCTURE_COUNTS

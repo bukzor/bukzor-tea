@@ -1,7 +1,7 @@
 ---
 term: forced, permitted, contradicted
 formal: [standing, JUDGE_FORCES]
-checked-at: 80586fd
+checked-at: 377de37
 cites:
   - measure/formalization.md#JUDGE_FORCES
 ---
