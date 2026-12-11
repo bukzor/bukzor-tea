@@ -305,20 +305,22 @@ def forces(counts: Mapping[str, Counts], kept: Collection[str], pair: str) -> bo
 
 
 def test_few_pairs_bound():
-    """Eight to thirteen pairs are forced by no others, and five of them by
+    """Nine to thirteen pairs are forced by no others, and seven of them by
     every count, two of those among the twelve."""
     always: set[str] | None = None
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         alone = {pair for pair in pairs if not forces(counts, pairs - {pair}, pair)}
-        assert 8 <= len(alone) <= 13, (structure, count, alone)
+        assert 9 <= len(alone) <= 13, (structure, count, alone)
         always = alone if always is None else always & alone
     assert always == {
+        "cut/bad-split-by-region",
         "cut/good-untangled--2x2",
         "degrees/bad-localized-with-flags",
         "degrees/good-restated-to-localized--4-users",
         "lift-or-lower/lift-bad-stripping",
         "lift-or-lower/lower-bad-flag--2-of-3",
+        "re-represent/bad-branches-as-arithmetic",
     }
 
 
@@ -342,8 +344,8 @@ def test_untold_counts():
 
 
 def test_structure_counts():
-    """Two blind counts by one rule. Of the 55 pairs: jobs alike on 47, and
-    the same side holding more on 49; choices alike on 54, and the same side
+    """Two blind counts by one rule. Of the 55 pairs: jobs alike on 54, and
+    the same side holding more on all; choices alike on 54, and the same side
     holding more on all; copies alike on 47, and the same side holding more
     on 48."""
     first, second = (
@@ -360,7 +362,7 @@ def test_structure_counts():
         )
     )
     for kind, alike, same_side in (
-        ("jobs", 47, 49),
+        ("jobs", 54, 55),
         ("choices", 54, 55),
         ("copies", 47, 48),
     ):
@@ -397,7 +399,7 @@ def test_thresholds_decided():
     split of three cases by three inside one concern is open, and so are
     sharing a rule between two users and making two special rules one: the
     thresholds of the two pairs the owner called unclear. Of one price
-    against a multiple of another, to 8 times, they force six orders by
+    against a multiple of another, to 8 times, they force seven orders by
     every count."""
     decided = {
         "MERGE_BOUND, a cut that no user crosses": "forced",
@@ -432,16 +434,17 @@ def test_thresholds_decided():
         ("bundle", "case"): 1,
         ("case", "use"): 2,
         ("traced", "use"): 1,
+        ("traced", "case"): 2,
         ("choice", "agreement"): 4,
     }
 
 
 def test_most_dominated():
-    """Of the pairs ranked and judged unequal, 22 or 24 are dominated, no
-    count being higher on the simpler side, and 23 to 26 trade."""
+    """Of the pairs ranked and judged unequal, 23 or 24 are dominated, no
+    count being higher on the simpler side, and 23 to 25 trade."""
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         unequal = [pair for pair in pairs if verdict(pair)]
         dominated = sum(min(counts[pair].values()) >= 0 for pair in unequal)
-        assert dominated in (22, 24), (structure, count)
-        assert 23 <= len(unequal) - dominated <= 26, (structure, count)
+        assert dominated in (23, 24), (structure, count)
+        assert 23 <= len(unequal) - dominated <= 25, (structure, count)

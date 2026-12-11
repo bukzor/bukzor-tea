@@ -370,6 +370,15 @@ Open within the thesis, in the order I would settle them:
   parts, two uses and a case by every count (BUNDLE_FORCED); a split of
   three by three inside one concern is open again. The two splits are
   admitted, not predicted: the rule was amended after their verdicts
+- [~] a held-out test of GLUE (the owner, by
+  `/.claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md`),
+  ahead of the rest
+  - [x] step 1: its two gaps closed and the counting rules frozen at
+    75838a3, before any held-out pair was built; the 55's jobs recounted
+    by the frozen rule, moving no claim
+  - [ ] step 4: for each pair `design-scorer` builds and counts, the cone's
+    verdict, forced, permitted or contradicted, committed before the owner
+    judges; then `design-scorer` pointed at it
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

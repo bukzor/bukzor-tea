@@ -130,35 +130,39 @@ nothing counted.
 - Copies needs a way to tell a shared rule (round down, clamp at zero) apart
   from the parameters that differ around it (the divisor). 53 depends on it.
 
-## Jobs of the 55, recounted 2026-12-11 by the glue rule, by another counter
+## Jobs of the 55, recounted 2026-12-11 by the rule frozen at 75838a3, by another counter
 
-The jobs columns of the counts are replaced by this count; copies and choices stand. Numbered by `untold.key.tsv`.
+The jobs columns of the counts are this count; copies and choices stand. Numbered by `untold.key.tsv`.
 
+### Counted
 
-### Nonzero counts
-
-- 01 x `shipping(zone, weight_kg)`: `rate` from `zone`, `band` from `weight_kg`, multiplied (glue): 2 jobs, 1. y: the zone functions are each one job; `shipping` only dispatches, and every branch passes on the same `weight_kg`: 0.
-- 23 x `notify_billing`, `notify_support`, `notify_security`: each truncates `summary` and builds `body` from `detail`, two jobs joined only by the `send` call: 1 each, 3. y `notify`: truncating `summary` is one job; `body` and the subject's team tag read `team` (one job); the subject string and the `send` are glue: 1.
-- 31 x `midpoint`: the X coordinate from `ax, bx` and the Y from `ay, by`, returned as a tuple: 1. x `distance`: the x difference and the y difference, passed on to `hypot` (glue): 1. (`scale` shares `k`, so it is one job.) y: every function reads `a`/`b`/`p` for both coordinates: 0.
-- 36 y `setup(env, user)`: port from `env` and greeting from `user`, returned as a tuple: 1. x: 0.
-- 45 x `postage`: `rate` from `weight`, `fee` from `days`, added: 1. y: 0.
-- 47 x `postage`: same as 45 with more bands: 1. y: 0.
-- 48 x `prepare(fahrenheit, text)`: a conversion and a shout, returned as a tuple: 1. y: 0 (`bulletin` is glue).
-- 50 x `prepare`: as in 48: 1. y: 0.
-- 51 y `prepare`: as in 48: 1. x: 0.
-- 55 y `postage`: `rate` and `fee` inline, added: 1. x: 0.
+- 01 x `shipping`: `rate` from `zone`, `band` from `weight_kg`, product is glue: 2 jobs, 1. y: 0.
+- 09 x `discount`: the `total > 100` term and the `member` term, joined only by summing into the rate and the final `total * (1 - rate)`: 2 jobs, 1. y `discount`: the same two terms in one expression: 1. (`items` 0 both.)
+- 23 x `notify_billing`, `notify_support`, `notify_security`: each truncates `summary` (with its fixed subject text) and builds `body` from `detail`, both only passed on to `mailer.send`: 2 jobs each, 3. y `notify`: the same two jobs (the `summary` truncation; `body` from `detail` and `team`), with `team.name`/`team.address` read only inside the subject format and the send call: 1.
+- 29 x `price`: `base` from weight, then the `express` test doubles `base` (works on it, like the first `fare`): 0. y `price`: base expression times a factor set from `express`: 2 jobs, 1.
+- 31 x `distance`: `ax - bx` and `ay - by` on disjoint parameters, `hypot` is glue: 1; x `midpoint`: the X sum and the Y sum on disjoint parameters, tuple is glue: 1; total 2. y: both read `a` and `b`, 0. (`scale` x is joined by `k`: 0.)
+- 36 y `setup`: port from `env` and greeting from `user`, returned as a tuple: 2 jobs, 1. x: 0.
+- 45 x `postage`: `rate` from `weight`, `fee` from `days`, sum is glue: 1. y: 0.
+- 47 x `postage`: same shape as 45: 1. y: 0.
+- 48 x `prepare`: Celsius conversion and shout, tuple is glue: 1. y: `bulletin` is glue only, 0.
+- 50 x `prepare`: as 48: 1. y: 0.
+- 51 y `prepare`: as 48: 1. x: 0.
+- 55 y `postage`: `rate` from `weight`, `fee` from `days`, sum is glue: 1. x: 0.
 
 ### Judgment calls
 
-1. **Common data is matched by parameter, not by field.** Two pieces that read different fields of the same parameter (`note.author`/`note.text` in 22 x; `a.x`/`a.y` in 31 y; `invoice.lines`/`total(invoice)` in the `summary`/`n`/`headline` functions of 13, 16, 26, 30) are one job. I took "the same parameter" literally. Read the other way, 22 x `note_row` would be 1, and 31 y `midpoint` and `distance` would be 1 each.
-2. **A function that a selector splits into branches, where every branch works on the same argument, is one job.** Examples: 07 x `report(sales, html)`, 18 y `read(raw)`, 39 `round_price(amount, mode)`, 12 `export`, 01 y `shipping`. The rule's `report(kind, ...)` example says "different arguments", and these branches share theirs. Read the other way, 07 x and 18 y would be 1 each.
-3. **Arithmetic and library calls that only combine finished values are glue.** `rate * band` (01 x) is treated like "adding them", and `hypot(dx, dy)` (31 x `distance`) like "passing them on to a call". When `hypot` is fed raw fields (`norm`) there is only one job.
-4. **23 y subject line.** `f"[{team.name}] {summary}"` is glue, so it does not join the truncation of `summary` to the job that reads `team`.
-5. **A function that only calls other parts, one per argument, and puts the results together is 0.** Examples: 34 and 15 `profile`/`shop_json`, 48 y `bulletin`, 45/47 y and 55 x `postage`. The jobs are in the callees. The rule's `badge` example supports this.
-6. **36 y callers.** `serve` and `welcome` each use one half of `setup`'s result. Each is one job: 0. Only `setup` counts.
+1. Parts identical on both sides were not counted, per "What is not counted", even where they bundle jobs: 11 `shipping_label` (warehouse and customer, formatted together), 15 `shop_json` (prices and place), 34 `profile` (three checks into a record). Each would be the same nonzero count on both sides.
+2. 01 y `shipping`: a dispatcher on `zone` whose every branch passes `weight_kg` on to a different function. Took `zone` as only selecting and every branch as working on the common `weight_kg`: one job, 0.
+3. 09 x: `rate` is written by both pieces, which by the letter ("both write the same value") makes one job. Took the `rate +=` accumulator as the sum glue written through a variable, by the moving-glue test, so 2 jobs (1), matching y's single expression.
+4. 21 `Directory` (both sides): `link` touches no field of `self`. Did not treat a field-less method as a group of its own; `mention` joins it to `display_name` through `id`. 0 both sides.
+5. 23 y `notify`: `team.name` is read both in `body` (a job) and in the subject format string (glue). Took a raw field read inside glue as not joining jobs, so the `summary` job and the `body` job stay separate: 1. Reading it the other way (subject reads `team` and `summary`, so everything is one job) would give 0.
+6. 23 x / 23 y: the fixed `"[billing] "` text added to `summary` is work on `summary` (per the rule); the f-string `"[{team.name}] {summary}"` in y is treated as glue (see 5), not as work on `summary`.
+7. A raw parameter passed straight into glue (`shipping` in 28 `with_shipping`, `amount`/`order` in 23 `on_refund`) is not a job of its own. 0.
+8. 31 x `norm`: `hypot(x.value, y.value)` on two raw parameters. Took it as one job (or glue only); 0 either way.
+9. 22 x `note_row`: `author` and `text` are unpacked to separate locals and quoted separately, but both come from the one value `note`; counted one job, 0, per "any other value's fields are that one value".
 
-### Where the rule did not work
+### On the rule
 
-- Under call 1, the count depends on how the data is packaged. The same coordinate arithmetic scores 1 when x and y arrive as separate parameters (31 x) and 0 when they arrive in one `Point` (31 y). If fields count instead, objects stop hiding jobs, but then nearly every formatter that reads two fields of one record counts as two jobs. Neither reading is clearly what the rule means.
-- "Passing them on to a call" makes the result depend on notation. `hypot(dx, dy)` is glue, but the same thing written as `sqrt(dx*dx + dy*dy)` arguably is not. The glue list needs a criterion (for example "does not test them"), not a list of examples.
-- The phrase "a parameter that only selects which job runs is not common data" does not say whether the selected branches are separate jobs when they share their other arguments (call 2).
+- "Glue" is defined over finished results of jobs, but in practice glue expressions also read raw parameters and fields directly (calls 5, 7). The rule does not say whether such a read inside glue joins the glue to the job that reads the same value; the count for 23 y turns on it.
+- "Both write the same value" (one job) conflicts with the moving-glue test when the shared value is an accumulator of separate results (call 3). The moving-glue test seems the intended authority; the rule could say so.
+- "Count only where the sides differ" is ambiguous at part granularity when a file differs elsewhere but a bundling part is identical (call 1).

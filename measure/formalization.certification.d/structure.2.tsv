@@ -29,11 +29,11 @@ lift-or-lower/lower-bad-money-encoder	1	1	0	0	0	0
 lift-or-lower/lower-bad-redaction-in-store	0	0	0	0	0	2
 lift-or-lower/lower-good-builtins	0	0	0	0	0	0
 lift-or-lower/lower-good-retries	5	0	0	0	0	0
-re-represent/bad-branches-as-arithmetic	0	0	0	0	0	0
+re-represent/bad-branches-as-arithmetic	0	0	1	1	0	0
 re-represent/bad-config-as-tuple	0	6	0	0	0	0
 re-represent/bad-dispatch-by-name	0	0	0	0	0	0
 re-represent/bad-enum-as-ints	0	1	0	0	0	0
-re-represent/bad-functions-as-lambdas	0	0	0	0	0	0
+re-represent/bad-functions-as-lambdas	0	0	0	1	0	0
 re-represent/bad-names-as-letters	0	0	0	0	0	0
 re-represent/bad-player-as-index	0	3	0	0	0	0
 re-represent/bad-record-as-dict	0	5	0	0	0	0

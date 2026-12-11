@@ -30,10 +30,11 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 ## Open, in the plan's order
 
-- GLUE's two gaps (`structure.notes.md`): two fields of one parameter as
-  common data or not, where the counters split and no claim moves; and a
-  product of two results as glue, which both took and `fare` leans
-  against. Settle both before any recount.
+- The held-out test (`/.claude/todo.kb/2026-12-11-001-...`), ahead of the
+  rest: step 1 done, the rules frozen at 75838a3. Step 4 waits on
+  `design-scorer`'s pointer to the counted packet: the cone's verdict on
+  each pair, committed, then a pointer back. Do not read the pairs before
+  that pointer, and do not change either rule for this packet.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
 - Removal of what nothing needs: the plan's last item. The ledger is at 82
