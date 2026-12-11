@@ -4,6 +4,7 @@ facts it leaves to trace; put to the judged pairs and to FOUNDATION's moves.
 """
 
 from collections.abc import Mapping
+from dataclasses import replace
 from itertools import product
 
 from .test_foundation import (
@@ -27,6 +28,7 @@ from .test_foundation import (
 from .test_price_cone import (
     COUNTS,
     UNTOLD_COUNTS,
+    Counts,
     cone_of,
     forces,
     ranked,
@@ -181,3 +183,81 @@ def test_unneeded_traced__listed():
     for structure, count in COUNTS:
         margin = {f: n for f, n in seven(structure, count)[UNRELATED].items() if n}
         assert margin == {"bundle": 1, "part": -1, "traced": 4}, (structure, count)
+
+
+def chosen(structure: str, count: str) -> Mapping[str, Counts]:
+    """The three quantities of each pair, a choice counted as a use."""
+    return {
+        pair: {
+            "case": margin["case"],
+            "traced": margin["traced"],
+            "use": margin["use"] + margin["choice"],
+        }
+        for pair, margin in seven(structure, count).items()
+    }
+
+
+def test_choice_is_use():
+    """With a choice priced as a use, a rule that `wanting` of k users want,
+    lowered behind a flag, pays a case and a use in every user against the
+    copies saved, so two of enough users is a loss; and k rules made one
+    general rule pay a use in each user against the cases saved."""
+    for prices, size, k in product(THREE, SIZES, range(3, 12)):
+        prices = replace(prices, choice=prices.use)
+        for wanting in range(1, k):
+            before = layered(k, wanting)
+            found = score(prices, {RULE: size}, lower(before, RULE, CORE)) - score(
+                prices, {RULE: size}, before
+            )
+            saved = (wanting - 1) * prices.case * size
+            assert found == prices.case + k * prices.use - saved, (prices, k, wanting)
+        for general in SIZES:
+            found = score(prices, {RULE: general}, generalized(k)) - score(
+                prices, AnySize(size), specials(k)
+            )
+            saved = prices.case * (k * size - general)
+            assert found == k * prices.use - saved, (prices, k, general)
+
+
+def test_choice_is_use__judged():
+    """By every count the three quantities, a choice counted among the
+    uses, rank every pair the seven rank, and with one pair held out the
+    rest force it for all but three."""
+    for structure, count in COUNTS:
+        _, by_seven = cone_of(structure, count)
+        counts = chosen(structure, count)
+        pairs = ranked(counts)
+        assert pairs is not None and pairs == by_seven, (structure, count)
+        alone = {pair for pair in pairs if not forces(counts, pairs - {pair}, pair)}
+        assert len(alone) == 3, (structure, count, alone)
+
+
+def test_choice_is_use__two_ratios():
+    """What the theory leaves open is two ratios. By every count the pairs
+    force a fact traced above a use and a use below two cases, and leave
+    open a use against one case. So three cases by three entangled, split,
+    lowers the score at every price in the cone, 3 cases saved against 2
+    uses, where at seven prices it was open; and the moves that turn on a
+    use against a case stay open, each at its smallest instance lowering
+    the score at some price in the cone and raising it at another."""
+    turning = {
+        "a rule of one case shared by two users": {"case": 1, "use": -2},
+        "a rule of two cases shared by two users": {"case": 2, "use": -2},
+        "a rule of two cases that two of three users want, lowered": {
+            "case": 1,
+            "use": -3,
+        },
+        "two rules of two cases made one of three": {"case": 1, "use": -2},
+        "two cases by three, split": {"case": 1, "use": -2},
+    }
+    for structure, count in COUNTS:
+        counts = chosen(structure, count)
+        pairs = ranked(counts)
+        assert pairs is not None
+        assert standing(counts, pairs, {"traced": 1, "use": -1}) == "forced"
+        assert standing(counts, pairs, {"case": 2, "use": -1}) == "forced"
+        assert standing(counts, pairs, {"case": 3, "use": -2}) == "forced"
+        for name, form in turning.items():
+            against = {f: -n for f, n in form.items()}
+            found = standing(counts, pairs, form), standing(counts, pairs, against)
+            assert found == ("permitted", "permitted"), (count, name, found)

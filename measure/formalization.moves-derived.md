@@ -233,6 +233,79 @@ they are evidence that the things counted cost and none for the ratios
 between them. The conditions this file adds to `README.md`'s table are so
 far derived and untested.
 
+## By one theory
+
+> [!DRAFT] agent-authored 2026-12-11 by `simple-f11n`, vetoable; at the
+> owner's "That sounds like a theory we should build then stress test".
+> Open in the ledger (THREE_QUANTITIES, UNNEEDED_TRACED, CHOICE_IS_USE).
+
+A design costs its reader three things and nothing else:
+
+- a case, for each case a concern tells apart: cases multiply where rules
+  are entangled in one concern and add across concerns
+- a use, for each name a concern writes that is defined elsewhere, a choice
+  passed at a call among them
+- a fact traced, for each fact a user relies on that the part does not
+  tell, and for each concern of a part it uses and does not need
+
+The five principles above are these: CASES is the first; SPREAD of a rule is
+its cases paid in each copy; SPREAD of concerns in a part is the third's
+last clause; BREAK_EVEN is a use paid to save a copy's cases; SHOWN is the
+third. No part, no bundle, no agreement and no telling has a price of its
+own. The owner's picture is the third's last clause: a cut pays where few
+users cross it, a thin waist.
+
+Each move, with k users, by this theory, and what the judged pairs then
+decide (by every blind count):
+
+- cut, fold: a cut costs a use for each user that crosses it and saves a
+  tracing for each that does not. A fold of two parts that share a rule
+  saves the copy's cases besides.
+  - decided: a cut pays where at most half the users cross, and never where
+    all do. Between is open.
+  - against the table: its cut costs "the seam, more parts". Here a part
+    costs nothing and the seam is the crossings. Disagree on "more parts".
+- lower, lift: a rule of s cases that w of k users want, lowered, saves
+  (w - 1) s cases; where w < k it pays a case and k uses.
+  - decided: nothing; it turns on a use against a case.
+  - against the table: agree; the flag's cost is now in the same coin as
+    the saving.
+- generalize, restrict: k rules of s cases made one of g saves k s - g
+  cases and pays k uses. At k = 1 it loses wherever the general rule is
+  wider.
+  - decided: nothing at the smallest instance.
+  - against the table: agree. "Instances nobody asked for" are the general
+    rule's extra cases, and need no term of their own.
+- split inside: rules entangled in one concern, split into n parts, save the
+  product of their cases less the sum, and pay n uses.
+  - decided: three by three pays; two by two never does; two by three is
+    open.
+- re-represent: fewer cases always pays; a fact told where it was traced
+  always pays; the same cases the same way shown is a tie.
+  - against the table: agree, and "what must now be asserted" is cases.
+- drop, defer: what nothing uses costs its cases and saves them all. What k
+  users need comes back as a copy in each or as a fact each traces.
+  - against the table: agree.
+- the degrees: eliminated costs nothing; localized is the rule once and k
+  uses; restated is k copies. Checked, a copy kept with its agreement
+  shown, has no account here, since an agreement has no price.
+
+Where it stands as a theory and not a fit:
+
+- it was chosen with all 43 pairs in view. Held out one at a time, the rest
+  force each pair but three (THREE_PREDICT); most pairs are dominated, so
+  that is weak.
+- its commitment ahead of any judge: two concerns that share nothing are
+  simpler in two parts wherever a user needs one of them alone.
+  `design-scorer` has the pair to build.
+- what it cannot say: `re-represent/bad-names-as-letters`, which differs in
+  nothing counted; the checked degree; and the two ratios, a use against a
+  case and a fact traced against a case, which pairs built at one
+  threshold each would bound.
+- what it gives up: a price on a part (so a part nothing uses, holding no
+  case, is free), and a concern moved freely between bundles (it is free
+  only between parts with the same users).
+
 ## What this shows about the principles
 
 - all seven moves are derived in agreement with experience, each derivation

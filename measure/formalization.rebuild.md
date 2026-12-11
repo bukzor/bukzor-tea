@@ -340,8 +340,18 @@ Open within the thesis, in the order I would settle them:
     above, "two concerns that share nothing, in one part against two" is
     simpler cut wherever a user needs only one of them, and a tie where
     nothing uses either. That pair, judged, is the held-out test
-  - [ ] the second break: whether a flag a user does not want is the same
-    unneeded thing; then the two of 100 users case costs 98 tracings
+  - [x] the second break mended by an identification (CHOICE_IS_USE): a
+    choice at a use is a use. The pairs rank as before. What stays open is
+    two ratios, a use against a case and a fact traced against a case; the
+    pairs force a use below two cases and a fact traced above a use, which
+    decides a split of three by three
+  - [x] each move by the theory, against the scorer's table:
+    `formalization.moves-derived.md`, "By one theory". One disagreement, on
+    a price for a part
+  - [ ] cut the ledger to what that page rests on: FOUNDATION's moves, the
+    cone, and the theory; PIPELINE, ACCOUNTING and PROPERTY_CHECKS are the
+    scorer's own arithmetic and go to a file of their own or to
+    `design-scorer`, whose labels cite them
   - [ ] what the law gives up: a concern moved between bundles is free only
     between parts with the same users. FIXED_PRICE_KEEPS_MOVES stands as
     mathematics and loses its premise; `design-scorer`'s FIXED_BUNDLE_PRICE

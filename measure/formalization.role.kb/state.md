@@ -4,15 +4,17 @@ Rewritten at each session's end. Checked against the tree at 09:30 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: three
-  quantities as a theory": 51 of 84 claims certified. `main` is pushed.
+- `recertify measure/formalization.md` passes at "formalization: a choice is a
+  use": 52 of 85 claims certified. `main` is pushed.
 - The owner's worry, 2026-12-11: "i'm worried we're so focused on
   side-criteria that we lose track of the vision". The vision is the
   charter's: what simpler means, as a theory and not a fit. Closure is the
   theory stated on a page, each move derived from it and set against the
   scorer's table, and the ledger cut to what that page rests on. Counts of
   claims, of counters and of pairs are not goals.
-- The theory is THREE_QUANTITIES with UNNEEDED_TRACED, both open (`?`):
+- The theory is THREE_QUANTITIES with UNNEEDED_TRACED and CHOICE_IS_USE,
+  all open (`?`); each move by it is in `../formalization.moves-derived.md`,
+  "By one theory":
   the plan's item "the theory the cone points at" says what is built, what
   broke and what is next.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
