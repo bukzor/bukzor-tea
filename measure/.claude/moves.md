@@ -92,7 +92,9 @@ Where the model stands now, and what each move would need: `../README.md`,
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),
       done (6ba343c, accepted: coordinator): eight pairs; the blind counts
-      (step 3) by two fresh counters, then the packet (step 5).
+      (step 3) by two fresh counters (d4e6160); the model's verdicts
+      committed by `simple-f11n` (ae6468c, EIGHT_PREDICTED); the owner's
+      packet drawn, `test/examples/held-out/PACKET.md`.
 - [x] [019](moves.kb/2026-12-11-019-design-for-the-misses.md): the
       smallest change that ranks the owner's pairs, designed before built.
       Done 2026-12-11 (e611dc8, accepted: coordinator): six changes, 51 of
