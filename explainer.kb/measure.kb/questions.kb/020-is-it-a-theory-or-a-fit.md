@@ -12,6 +12,7 @@ cites:
   - measure/formalization.unjudged-predictions.md
   - measure/formalization.role.kb/reversals.md
   - measure/simpler.md#BUNDLING_COSTS
+  - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
 ---
 
 # Is it a theory or a fit?
@@ -36,6 +37,29 @@ none.
 
 The first are pending: its verdicts on eight new pairs are committed, and
 wait on your judging (question 070).
+
+## What a pass on the eight would and would not show
+
+This is the auditor's judgment, in its own record. That record names which
+way the committed verdicts go, so read it after you have judged the packet.
+
+- The model has two parts. Its structure is derived: a score that is a
+  sum over seven kinds of thing, and what each *move* gains at any prices.
+  Its prices are fitted to your verdicts. A verdict needs both, so as a
+  source of verdicts it is a fit.
+- A pass would give it predicted agreements and still nothing that says
+  why any price is what it is. Whether predicting alone makes a theory, or
+  the prices must also be explained, is yours to rule. Your wording of
+  2026-12-10 was "a few principles from which the verdicts follow".
+- Of the eight verdicts, six are *forced*. Three of the six are
+  *dominated*, so they test the counting rules and not the prices. The
+  other three rest on bounds the 55 pairs already require. So a pass
+  narrows no price.
+- A wrong forced verdict refutes the model as frozen. That is the most
+  the packet can show.
+- The formalization's verdicts and those of the scorer's unbuilt design
+  contradict each other on two of the eight. Those two pairs are the only
+  test of one account against the other.
 
 ## Why the theory failed, by its agent's own account
 

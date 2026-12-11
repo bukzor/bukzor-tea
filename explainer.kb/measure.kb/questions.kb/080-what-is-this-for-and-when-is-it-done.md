@@ -8,6 +8,7 @@ cites:
   - measure/.claude/moves.md
   - measure/formalization.md#THREE_REFUTED
   - measure/simpler.md#GEOMETRIC
+  - audit.kb/judgments.kb/what-is-this-for-and-when-is-it-done.md
 ---
 
 # What is this for, and when is it done?
@@ -30,7 +31,9 @@ on the finish lines themselves, so this stays open.
 
 ## What no plan yet holds
 
-This is the explainer's reading, not a record's.
+This is the auditor's judgment, in its own record. It finds that both
+finish lines above can be met without reaching what the work is for:
+neither says how many predicted agreements, nor how hard each must be.
 
 - Anything that derives a verdict from your principle. Both agents read it
   as a condition a measure already meets, not as a source of predictions.
@@ -38,7 +41,14 @@ This is the explainer's reading, not a record's.
   choices are uses.
 - What the scorer should now be, given that it ranked eight of twelve new
   pairs against you.
+- An explanation of the prices. The formalization's plan holds prices as
+  evidence by design, so no plan will say why a bundle costs what it does.
+- A way to decide between the two accounts. The formalization's model and
+  the scorer's unbuilt design are two models of the same verdicts, owned
+  by two agents, and neither plan says what its agent does when the other
+  is borne out.
 
 ## What would change it
 
-Your ruling on what done means now.
+Your ruling on what done means now, and on whether predicting alone is
+the whole of what you mean by a theory.
