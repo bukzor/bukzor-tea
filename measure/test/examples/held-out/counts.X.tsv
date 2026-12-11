@@ -1,0 +1,9 @@
+pair	copies_a	copies_b	jobs_a	jobs_b	choices_a	choices_b	untold_a	untold_b
+bundle-or-split--3-users-need-both	0	0	0	1	0	0	0	3
+named-or-bare--1-site	0	0	0	0	0	0	1	0
+sum-in-composer-or-callee	0	0	0	0	0	0	0	0
+whole-or-split--2x2-chained	0	0	0	0	0	0	0	0
+whole-or-split--2x2-one-parameter	0	0	0	0	0	0	0	0
+whole-or-split--2x2-one-record	0	0	0	0	0	0	0	0
+whole-or-split--2x2-product	0	0	0	1	0	0	0	0
+whole-or-split--3x3-chained	0	0	0	0	0	0	0	0
