@@ -1,0 +1,28 @@
+# The owner's verdicts, unblinded
+
+The owner judged [`PACKET.md`](PACKET.md) on 2026-12-11; their words are
+there, beside each pair. [`KEY.md`](KEY.md) maps the packet's A and B to
+the directories. The theory's predictions are `simple-f11n`'s, committed
+before the judging ([`formalization.unjudged-predictions.md`][pred]). The
+scorer's totals are each side's recorded `rows.json` at UNTOLD_PRICE 2,
+`a` against `b`, unchanged since abde0a3.
+
+> [!DRAFT] the join is agent-authored (2026-12-11, `design-scorer`),
+> vetoable; the verdicts are the owner's.
+
+| pair | owner: simpler | plain? | theory | scorer |
+| --- | --- | --- | --- | --- |
+| `bundle-or-split--no-user` | split | plainly | tie: refuted | 3 = 3: wrong |
+| `bundle-or-split--users-need-one` | split | narrowly but plainly | split: agrees, not blind to the theory | 11 > 7: agrees |
+| `bundle-or-split--user-needs-both` | split | plainly | bundle: refuted | 7 > 5, bundle: wrong |
+| `whole-or-split--2x2` | split | plainly | whole: refuted | 4 < 7, whole: wrong |
+| `whole-or-split--2x3` | split | plainly | whole: refuted | 8 > 6, whole: wrong |
+| `whole-or-split--3x3` | split | obvious | open: a case costs more than a use | 9 = 9: wrong |
+| `restated-or-shared--2-users` | tie | unclear | restated: not borne out | 6 > 4, restated: not borne out |
+| `restated-or-shared--4-users` | shared | plainly | open: a case costs more than two uses | 10 > 8, restated: wrong |
+| `special-or-general--2-rules` | tie | unclear | open, and committed to the same verdict as the 4-users pair: refuted | 5 < 6, general: not borne out |
+| `kept-or-lowered--2-of-3` | kept | roughly equal, not obvious | kept: agrees, weakly | 9 = 9 |
+| `annotated-or-not--1-field` | annotated | plainly | annotated: agrees | 3 = 3: wrong |
+| `annotated-or-not--2-fields` | annotated | plainly | annotated: agrees | 3 < 4, unannotated: wrong |
+
+[pred]: ../../../formalization.unjudged-predictions.md

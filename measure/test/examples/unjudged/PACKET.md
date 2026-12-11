@@ -2,7 +2,7 @@
 
 ## Pair 1
 
-A:
+A: worse, mixes clearly-separable concerns
 
 ```python
 def postage(weight: int, days: int) -> int:
@@ -21,7 +21,7 @@ def postage(weight: int, days: int) -> int:
     return rate + fee
 ```
 
-B:
+B: much better factored
 
 ```python
 def rate(weight: int) -> int:
@@ -46,7 +46,9 @@ def postage(weight: int, days: int) -> int:
     return rate(weight) + fee(days)
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+B simpler, it seemed obvious to me.
 
 ## Pair 2
 
@@ -97,11 +99,17 @@ def audit(credits: int, debits: int) -> str:
     return f"net: {balance(credits, debits, floor=False)}"
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+I think they're roughly equal, but A comes out ahead. It's not entirely obvious.
+The `floor` scattered everywhere is gross, and conflating that concern into `balance` just feels wrong.
+
+If we took A then wrote "statement" in terms of `balance`, as `audit` is, it
+would dominate both.
 
 ## Pair 3
 
-A:
+A: looks fine
 
 ```python
 def rate(weight: int) -> int:
@@ -122,7 +130,7 @@ def postage(weight: int, days: int) -> int:
     return rate(weight) + fee(days)
 ```
 
-B:
+B: oof
 
 ```python
 def postage(weight: int, days: int) -> int:
@@ -137,11 +145,19 @@ def postage(weight: int, days: int) -> int:
     return rate + fee
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+A simpler, plainly.
 
 ## Pair 4
 
-A:
+A: I'd often rather see a frozen-dataclass for the tuple with obviously-meaningful
+parts. It's not clear from this example that it would repay itself in simplicity
+however.
+
+On second look, the usages make this clear that it's two expression cosplaying a
+tuple function. I'd ask author to inline the two expression, remove `prepare`
+entirely.
 
 ```python
 def prepare(fahrenheit: float, text: str) -> tuple[float, str]:
@@ -158,7 +174,7 @@ def alarm(room: str) -> str:
     return loud
 ```
 
-B:
+B: Unless there's other usages, i'd ask author to inline these expressions.
 
 ```python
 def celsius(fahrenheit: float) -> float:
@@ -177,11 +193,13 @@ def alarm(room: str) -> str:
     return shout(f"fire in the {room}")
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+B simpler, narrowly but plainly.
 
 ## Pair 5
 
-A:
+A: I like it, I think.
 
 ```python
 def at_least_zero(amount: int) -> int:
@@ -204,7 +222,7 @@ def overdraft(balance: int) -> int:
     return at_least_zero(-balance)
 ```
 
-B:
+B: No, worse.
 
 ```python
 def refund(paid: int, price: int) -> int:
@@ -227,7 +245,9 @@ def overdraft(balance: int) -> int:
     return debt if debt > 0 else 0
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+A simpler, plainly.
 
 ## Pair 6
 
@@ -263,7 +283,10 @@ def label(order) -> str:
     return f"{order.quantity} x {order.item}"
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+I'd personally call A "simpler", since there's much less to consider.
+To me, it's plainly true. Although it was a bit hard to spot the difference :)
 
 ## Pair 7
 
@@ -285,7 +308,13 @@ def shout(text: str) -> str:
     return text.upper() + "!"
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+B simpler, plainly.
+Separation of separable concerns always simplifies, I suspect.
+
+This reminds me of the complexity talk by Rich Hickey where he proposes
+simplicity is to simplify as complexity is to complect ("Simple Made Easy" 2011).
 
 ## Pair 8
 
@@ -317,7 +346,11 @@ def shortfall(stock: int, ordered: int) -> int:
     return missing if missing > 0 else 0
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+Ah, I think it might be a tie. KISS and "rule of three" might argue for B. I'd
+probably write A automatically. It's unclear. A third `if, else 0` (or one less) would break
+the tie, plainly.
 
 ## Pair 9
 
@@ -353,7 +386,12 @@ def is_bulk(order: Order) -> bool:
     return order.quantity > 100
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+This seems like the same question again? Adding the type simplifies usage,
+reading, reasoning.
+
+B simpler, plainly.
 
 ## Pair 10
 
@@ -397,7 +435,11 @@ def postage(weight: int, days: int) -> int:
     return rate(weight) + fee(days)
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+B simpler, plainly.
+
+I don't see a material differnce from "Pair 1", here.
 
 ## Pair 11
 
@@ -427,7 +469,11 @@ def bulletin(fahrenheit: float, text: str) -> tuple[float, str]:
     return celsius(fahrenheit), shout(text)
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+Same commentary as "Pair 4". Am I missing something?
+
+B simpler, plainly.
 
 ## Pair 12
 
@@ -465,4 +511,9 @@ def tip(bill: int) -> int:
     return share(bill, 10)
 ```
 
-A simpler, B simpler, or equal; and was it plain?
+> A simpler, B simpler, or equal; and was it plain?
+
+I think it's roughly a tie. Unclear.
+
+But if this is truly the whole program, inlining the expression would dominate
+both.
