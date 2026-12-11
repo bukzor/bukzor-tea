@@ -90,8 +90,9 @@ Where the model stands now, and what each move would need: `../README.md`,
       coordinator): the scorer ranks 1 of 12; moves 39 of 55, 16 misses.
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
-      [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2);
-      the blind counts (step 3) and the packet (step 5) after it.
+      [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),
+      done (6ba343c, accepted: coordinator): eight pairs; the blind counts
+      (step 3) by two fresh counters, then the packet (step 5).
 - [x] [019](moves.kb/2026-12-11-019-design-for-the-misses.md): the
       smallest change that ranks the owner's pairs, designed before built.
       Done 2026-12-11 (e611dc8, accepted: coordinator): six changes, 51 of
