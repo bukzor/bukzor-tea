@@ -77,6 +77,11 @@ Where the model stands now, and what each move would need: `../README.md`,
         `../claims.md`). Done 2026-12-10 (4a107e9, accepted: coordinator):
         `generalize/bad-rule-table` fixed, the `put` and closure defects
         closed; `bad-functions-as-lambdas` still ties.
+- [ ] **Pairs at thresholds** (the owner, 2026-12-11: "minimalistic, small,
+      and \"obvious\" examples"):
+      [014](moves.kb/2026-12-11-014-pairs-at-thresholds.md): small pairs
+      the owner judges unlabelled, each at one threshold of the
+      formalization's theory.
 - [ ] **Widths**, the design ledger's WIDTHS theory:
   - [x] [012](moves.kb/2026-12-10-012-contracts.md): CONTRACT, a
         parameter paying what its type fails to tell; widths as polynomials
