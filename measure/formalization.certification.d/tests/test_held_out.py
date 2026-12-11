@@ -11,7 +11,6 @@ from .test_price_cone import (
     COUNTS,
     NEEDS_BOTH,
     SEVEN,
-    STRUCTURE_COUNTS,
     UNCLEAR,
     UNTANGLED,
     cone_of,
@@ -61,18 +60,23 @@ def test_three_refuted():
 
 
 def test_bundle_forced():
-    """By every count, a bundle costs more than a part; by the first
-    structure count, more than a part and two uses; by the second, more than
-    a part and one use is left open. The whole-or-split pairs at 2 by 2 and 2 by 3
-    are ranked by no count, and the cut a user needing both halves crosses
-    is ranked by the first structure count only."""
+    """By every count a bundle costs more than two parts, two uses and a
+    case: the 2 by 2 split's own inequality, and the most the pairs force of
+    that form. Held out, the two untangled splits are permitted by the rest,
+    which force a bundle above a part and a use; the cut a user needing both
+    halves crosses is forced by the rest."""
+    bound = {"bundle": 1, "part": -2, "use": -2, "case": -1}
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
-        assert standing(counts, pairs, {"bundle": 1, "part": -1}) == "forced"
-        wider = standing(counts, pairs, {"bundle": 1, "part": -1, "use": -2})
-        narrow = standing(counts, pairs, {"bundle": 1, "part": -1, "use": -1})
-        first = structure == STRUCTURE_COUNTS[0]
-        assert wider == ("forced" if first else "permitted"), (structure, count)
-        assert narrow == ("forced" if first else "permitted"), (structure, count)
-        assert not pairs & UNTANGLED
-        assert (NEEDS_BOTH in pairs) == first, (structure, count)
+        assert standing(counts, pairs, bound) == "forced", (structure, count)
+        for more in ("part", "use", "case"):
+            above = {**bound, more: bound[more] - 1}
+            assert standing(counts, pairs, above) == "permitted", (structure, more)
+        assert UNTANGLED | {NEEDS_BOTH} <= pairs, (structure, count)
+        rest = pairs - UNTANGLED
+        for pair in UNTANGLED:
+            assert standing(counts, rest, counts[pair]) == "permitted", pair
+        waist = {"bundle": 1, "part": -1, "use": -1}
+        assert standing(counts, rest, waist) == "forced", (structure, count)
+        alone = pairs - {NEEDS_BOTH}
+        assert standing(counts, alone, counts[NEEDS_BOTH]) == "forced", structure

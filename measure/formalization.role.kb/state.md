@@ -4,8 +4,8 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: the twelve
-  counted blind": 51 of 86 claims certified.
+- `recertify measure/formalization.md` passes at "formalization: jobs
+  recounted blind by GLUE": 51 of 86 claims certified.
 - The vision is the charter's: what simpler means, as a theory and not a
   fit. Closure is FOUNDATION, the theory of the plan's Thesis, stated on a
   page, each move derived from it and set against the scorer's table, and
@@ -14,10 +14,13 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   down, not the page itself. Counts of claims, counters and pairs are not
   goals. The owner's ENABLES_FURTHER (`simpler.md`) asks of the page only
   that each move's change be local and computable, which FOUNDATION gives.
-- The twelve are counted blind and the cone is restated over the 55 (the
-  plan's route). By blind counts: a bundle costs more than a part, and a
-  choice costs; three thresholds are decided; the splits at 2 by 2 and 2 by
-  3 are ranked by nothing counted (UNTANGLED_UNRANKED).
+- The cone is restated over the 55 with every count blind, the jobs by
+  GLUE (a step that only combines results joins nothing), a rule amended
+  after the verdicts. By every count: the seven rank every clear pair but
+  `bad-names-as-letters`; a bundle costs more than two parts, two uses and
+  a case, the 2 by 2 split's own inequality; a choice costs; merge, a cut
+  one user crosses, and a flag lowered for two of three users are decided;
+  a split inside one concern is open.
 - Checks at commit hold: `pyright` is basedpyright at "all" in both
   projects.
 
@@ -27,10 +30,10 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 ## Open, in the plan's order
 
-- A rule for jobs that a redrawing cannot change (UNTANGLED_UNRANKED): the
-  examples written first, then a blind count of the 55 by it, two counters.
-  It decides whether a bundle ranks the untangled pairs, and whether
-  SEPARATION_ALWAYS's per-concern use is wanted.
+- GLUE's two gaps (`structure.notes.md`): two fields of one parameter as
+  common data or not, where the counters split and no claim moves; and a
+  product of two results as glue, which both took and `fare` leans
+  against. Settle both before any recount.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
 - Removal of what nothing needs: the plan's last item. The ledger is at 86

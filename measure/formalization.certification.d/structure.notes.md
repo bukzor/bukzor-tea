@@ -81,3 +81,44 @@
 - Copies: the test "if the requirement changed, must every place change together?" settles almost nothing for a generic helper (clamp at zero, floor-divide). The answer depends on domain intent the code does not state. So pairs 44, 53 and 54 turn on the counter's reading, not on the code.
 - Jobs: "common data" does not say whether an expression that combines two results joins them into one job. A sum does join them (judgment call 5) and a tuple does not (6), but the rule leaves that line to the counter.
 - 46 and 52 differ only in an annotation, which the rule excludes, so they count 0 on every count.
+
+## Jobs of the 55, recounted 2026-12-11 by the glue rule, by another counter
+
+The jobs columns of the counts are replaced by this count; copies and choices stand. Numbered by `untold.key.tsv`.
+
+
+Pairs not listed are 0 on both sides.
+
+- 01 x: `shipping` sets `rate` from `zone` and `band` from `weight_kg`, multiplies (glue): 2 jobs, 1. y: `shipping` only dispatches to per-zone functions, 0.
+- 09 y: `discount`'s `0.05 * member` term is joined to the `total` work only by arithmetic glue: 2 jobs, 1. x: both conditions write the one variable `rate`, so one job, 0.
+- 10 x: `label` computes `unit` from `t.fahrenheit` and formats `t.degrees`, joined in one string: 2 jobs, 1. (`to_celsius`, `boils`, `freezes`: the test on `fahrenheit` works on `degrees`, one job.) y: 0.
+- 15 x: `price_json` rounds `p.usd` and rounds `p.tax`, assembled into a dict: 2 jobs, 1. y: `price_json` only assembles fields; `rounded` is one job; 0.
+- 22 x: `note_row` quotes `author` and quotes `text`, passed together to `row`: 2 jobs, 1. (`contact_row`: one quoting, `email` only passed: 0.) y: 0.
+- 23 x: each of `notify_billing`/`notify_support`/`notify_security` truncates `summary` into the subject and builds `body` from `detail`, both passed to `send`: 2 jobs each, 3; plus `on_failed_login` formats `user` and `address` separately: 1. Total 4. y: `notify`'s subject and body both read `team.name`, one job; `on_failed_login` 1. Total 1.
+- 29 y: `price` lambda: base from `weight_kg` times a factor from `express` (glue): 2 jobs, 1. x: the `express` test works on `base` (the rule's `fare` case): 0.
+- 31 x: `midpoint` builds the x mean and the y mean, returned as a tuple: 1. y: `midpoint` builds `(a.x+b.x)/2` and `(a.y+b.y)/2` from different fields: 1. (`scale` shares `k`, `distance` has `hypot` working on both: 0 each side.)
+- 36 y: `setup` parses the port from `env` and formats the greeting from `user`, returned as a tuple: 1. x: 0.
+- 43 x and y (identical): `cost` computes the fragile fee and the weight charge from different fields, added: 1 each.
+- 45 x, 47 x: `postage` sets `rate` from `weight`, `fee` from `days`, adds: 1. y: split, 0.
+- 48 x, 50 x: `prepare` converts `fahrenheit` and shouts `text`, returned as a tuple: 1. y: split, 0.
+- 51 y: `prepare` as above: 1. x: 0.
+- 55 y: `postage` rate + fee as in 45: 1. x: 0.
+
+### judgment calls
+
+1. Common data is judged at the field, not the record parameter: two pieces reading different fields of the same parameter are separate jobs (as the rule does for a class's methods). Decides 10 x, 15 x, 31 both, 43 both. Reading "same parameter" literally would make all of these 0.
+2. Arithmetic combination (`+`, `-`, `*`) of two finished results is glue, like "adding". Decides 01 x, 09 y, 29 y, 43, 45/47 x, 55 y. Only a piece that tests a value and then changes that value (the `fare` pattern, 29 x) joins it.
+3. Two conditionals that each accumulate into one variable (09 x `rate +=`) write common data, so one job, by the letter, though the accumulation is itself addition.
+4. A template that formats a raw input with literal text (`f"Hello, {user}!"`, `f"[billing] {summary}"`) is a job, since it states a format. Bare field reads assembled into a record, dict or tuple (15 y `price_json`, 33 `hire`, 14 `to_point`) are glue only.
+5. A part that only dispatches on a selector to other parts (01 y `shipping`, 12 `export`) counts 0.
+6. A selector-branched part whose branches all work on the same data (07 x `report`, 18 y `read`, 34 x `check`, 39 `round_price`, 49 y `balance`) is one job, since the branches share data and the selector "is not common data".
+7. Calling another part and using its result only in glue (`total(invoice)` in the invoice `summary`s, `describe` in 04 and 17, 34 `profile`) is glue, not a job of the caller.
+8. Constant pieces (07 x header line, the team literals in 23 x) are neither data nor jobs, so they join nothing and add nothing.
+9. A class method touching no field (21 `Directory.link`) forms no group of its own.
+10. Pieces identical on both sides are still counted on both sides (23 `on_failed_login`, 43 `cost`, 31 `midpoint` shape), so they cancel in any difference.
+
+### what in the rule was hard to apply
+
+- Whether multiplication is glue decides several pairs, and the rule's examples pull in two directions. `fare` (one job) and 29 y (two jobs by call 2) compute the same thing. Only the program's form differs: does the flag test touch the base value, or produce a factor?
+- "Same field, parameter or variable" is ambiguous for record parameters. The class clause suggests fields; the function clause says parameter. The two readings give different counts in 4 pairs.
+- The glue list ("formatting them into one string") leaves open whether formatting a raw input, not a job's result, is a job. Call 4 decides pair 36 and much of 23.

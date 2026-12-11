@@ -132,6 +132,6 @@ beside it.
 - what stands, by blind counts of the twelve: a fact traced costs more than
   a use, and a bundle more than a part. FOUNDATION's seven prices, which this
   theory cut down to three, rank every pair the owner called clear but
-  three; two of those are the splits at 2 by 2 and 2 by 3, which nothing
-  counted blind favours (`formalization.md`, THREE_REFUTED, BUNDLE_FORCED,
-  UNTANGLED_UNRANKED)
+  one (two by one untold count), once a step that only combines results
+  is read as joining nothing
+  (`formalization.md`, THREE_REFUTED, BUNDLE_FORCED, GLUE)

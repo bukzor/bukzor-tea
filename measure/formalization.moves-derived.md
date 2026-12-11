@@ -244,14 +244,15 @@ plainly simpler every time.
 Where the moves turn, the twelve decide three thresholds by every blind
 count (THRESHOLDS_DECIDED, BUNDLE_FORCED):
 
-- fold and cut: a merge of parts that share nothing raises the score, a
-  bundle costing more than a part; a cut one user crosses lowers it by one
-  structure count. The table's "a kind doing two jobs" is a real price. The
+- fold and cut: a merge of parts that share nothing raises the score, and
+  a cut one user crosses lowers it, a bundle costing more than two parts,
+  two uses and a case (BUNDLE_FORCED, by a jobs rule amended after the
+  verdicts, GLUE). The table's "a kind doing two jobs" is a real price. The
   owner: "Separation of separable concerns always simplifies, I suspect"
   (SEPARATION_ALWAYS, open).
-- split inside a concern: three cases by three lowers it. At two by two and
-  two by three the owner calls the split plainly simpler too, and nothing
-  counted blind favours it (UNTANGLED_UNRANKED).
+- split inside a concern: open. The splits at two by two, two by three and
+  three by three that the owner calls plainly simpler are, by GLUE, cuts
+  of a bundle too, and the bundle ranks them.
 - lower: a rule two of three users want, lowered behind a flag, raises it.
 - the degrees and generalize: sharing a rule of one case between two users,
   and two special rules against one general, stay open; the owner called

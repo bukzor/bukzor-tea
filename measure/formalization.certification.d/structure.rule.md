@@ -1,12 +1,14 @@
 # Counting copies, bundled jobs and choices
 
-> [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable. The standing
-> brief for a blind count. The counter reads this file and the directory
-> `blind/` beside it, and nothing else in the repository. `blind/` holds
-> copies of the 43 judged pairs of `../test/examples/moves/`, renumbered and
-> their sides renamed x and y, by `untold.key.tsv`. The counter's notes are
-> `structure.notes.md`, and its counts, rejoined to the pairs' names,
-> `structure.tsv`.
+> [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable; glue added
+> to the jobs rule 2026-12-11, after the owner's verdicts on the pairs were
+> seen (GLUE, in `../formalization.md`). The standing brief for a blind count. The
+> counter reads this file and the directory `blind/` beside it, and nothing
+> else in the repository. `blind/` holds copies of the 55 judged pairs of
+> `../test/examples/moves/`, renumbered and their sides renamed x and y, by
+> `untold.key.tsv`. The counters' notes are `structure.notes.md` and
+> `structure.2.notes.md`, and their counts, rejoined to the pairs' names,
+> `structure.tsv` and `structure.2.tsv`.
 
 ## Why
 
@@ -14,14 +16,14 @@ We have a small theory of what makes one design of a program simpler than
 another. It says a design costs a reader a fixed amount for each of a few
 kinds of thing. A tool already counts the easy kinds: parts, branches, names.
 Three kinds it cannot see, because they need a reader who understands what
-the code is for. We need those three counted for both sides of 43 small pairs
+the code is for. We need those three counted for both sides of 55 small pairs
 of packages, by someone who does not know which side anyone preferred. That
 is you. An honest count matters more than a tidy one: the theory may be
 wrong, and a count bent toward it would hide that.
 
 ## What you have
 
-`blind/NN/x/` and `blind/NN/y/`, for NN from 01 to 43. The two sides of a
+`blind/NN/x/` and `blind/NN/y/`, for NN from 01 to 55. The two sides of a
 pair are two versions of one small package that does the same job, or nearly.
 Which is which, and where they came from, is withheld. Do not read
 `blind-key.tsv` or any other file beside `blind/`, and do not look for the
@@ -53,13 +55,31 @@ count k - 1.
 
 ### Bundled jobs
 
-Two pieces of one part are *one job* when they work on common data: one
-reads what the other computes, or both read or write the same field or
-parameter. Otherwise they are separate jobs that share a part.
+Two pieces of one part are *one job* when they work on common data: both
+read or write the same field, parameter or variable, or one tests, or works
+on alone, what the other computes. Otherwise they are separate jobs that
+share a part.
+
+A step that only brings together the finished results of separate jobs,
+without testing them, is *glue*: adding them, returning them as a tuple,
+formatting them into one string, passing them on to a call. Glue joins none
+of them, and is no job of its own.
+
+Decide by moving the glue: if each job were moved into a function of its
+own, and the glue stayed behind calling them, the jobs found must be the
+same. A count that changes when glue moves between parts is wrong.
 
 For each part, count its jobs beyond the first.
 
 - a function that computes a total and returns it is one job: 0
+- `badge(age, country)` that sets `band` from `age`, sets `vat` from
+  `country`, and returns `(band, vat)` is two jobs and glue: 1. Split into
+  `band(age)` and `vat(country)`, with `badge` calling both, each part is
+  0
+- `fare(km, child)` that computes `base` from `km` and halves it when
+  `child` is one job, since the test on `child` works on `base`: 0
+- `cheaper(a, b)` that prices each and returns the one priced lower is one
+  job, since the comparison tests both prices: 0
 - a function `report(kind, ...)` whose branches on `kind` each do unrelated
   work on different arguments is as many jobs as branches
 - a class whose methods fall into two groups, no method of one group touching

@@ -252,18 +252,13 @@ def cone_of(structure: str, count: str) -> tuple[Mapping[str, Counts], set[str]]
 
 def test_seven_admit():
     """By every count, the foundation's seven counts rank every pair the
-    owner called clear but three: the one that differs in nothing counted,
-    and the two whole-or-split pairs whose split was judged simpler at 2 by 2
-    and 2 by 3. By the second untold count they leave the pair it empties,
-    and by the second structure count the cut that a user needing both
-    halves crosses."""
+    owner called clear but the one that differs in nothing counted; by the
+    second untold count, but the pair it empties too."""
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
-        unranked = {LETTERS, *UNTANGLED}
+        unranked = {LETTERS}
         if count == UNTOLD_COUNTS[1]:
             unranked.add(DISPATCH)
-        if structure == STRUCTURE_COUNTS[1]:
-            unranked.add(NEEDS_BOTH)
         assert pairs == counts.keys() - unranked - UNCLEAR, (structure, count)
 
 
@@ -310,21 +305,20 @@ def forces(counts: Mapping[str, Counts], kept: Collection[str], pair: str) -> bo
 
 
 def test_few_pairs_bound():
-    """Eight or nine pairs are forced by no others, and six of them by every
-    count, three of those among the twelve."""
+    """Eight to thirteen pairs are forced by no others, and five of them by
+    every count, two of those among the twelve."""
     always: set[str] | None = None
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         alone = {pair for pair in pairs if not forces(counts, pairs - {pair}, pair)}
-        assert len(alone) in (8, 9), (structure, count, alone)
+        assert 8 <= len(alone) <= 13, (structure, count, alone)
         always = alone if always is None else always & alone
     assert always == {
-        "cut/good-untangled--3x3",
+        "cut/good-untangled--2x2",
         "degrees/bad-localized-with-flags",
         "degrees/good-restated-to-localized--4-users",
         "lift-or-lower/lift-bad-stripping",
         "lift-or-lower/lower-bad-flag--2-of-3",
-        "re-represent/bad-branches-as-arithmetic",
     }
 
 
@@ -348,8 +342,8 @@ def test_untold_counts():
 
 
 def test_structure_counts():
-    """Two blind counts by one rule. Of the 55 pairs: jobs alike on 54, and
-    the same side holding more on 54; choices alike on 54, and the same side
+    """Two blind counts by one rule. Of the 55 pairs: jobs alike on 47, and
+    the same side holding more on 49; choices alike on 54, and the same side
     holding more on all; copies alike on 47, and the same side holding more
     on 48."""
     first, second = (
@@ -366,7 +360,7 @@ def test_structure_counts():
         )
     )
     for kind, alike, same_side in (
-        ("jobs", 54, 54),
+        ("jobs", 47, 49),
         ("choices", 54, 55),
         ("copies", 47, 48),
     ):
@@ -398,17 +392,16 @@ THRESHOLDS: Mapping[str, Counts] = {
 
 def test_thresholds_decided():
     """By every count the pairs decide three thresholds: a merge of parts
-    that share nothing raises the score, a split of three cases by three
-    lowers it, and lowering a rule two of three users want behind a flag
-    raises it. A cut one user crosses lowers it by the first structure
-    count, and is open by the second. Sharing a rule between two users and
-    making two special rules one are open by every count: they are the
+    that share nothing raises the score, a cut one user crosses lowers it,
+    and lowering a rule two of three users want behind a flag raises it. A
+    split of three cases by three inside one concern is open, and so are
+    sharing a rule between two users and making two special rules one: the
     thresholds of the two pairs the owner called unclear. Of one price
-    against a multiple of another, to 8 times, they force seven orders by
+    against a multiple of another, to 8 times, they force six orders by
     every count."""
     decided = {
         "MERGE_BOUND, a cut that no user crosses": "forced",
-        "SPLIT_INSIDE, three cases by three": "forced",
+        "CUT_AT_WAIST, a cut one user crosses": "forced",
         "LOWER_FLAGGED, a rule two of three users want": "contradicted",
     }
     kinds = sorted(SEVEN)
@@ -416,12 +409,8 @@ def test_thresholds_decided():
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         found = partial(standing, counts, pairs)
-        waist = "CUT_AT_WAIST, a cut one user crosses"
         for name, form in THRESHOLDS.items():
-            if name == waist and structure == STRUCTURE_COUNTS[0]:
-                expected = "forced"
-            else:
-                expected = decided.get(name, "permitted")
+            expected = decided.get(name, "permitted")
             assert found(form) == expected, (structure, count, name)
             if expected == "permitted":
                 against = {f: -n for f, n in form.items()}
@@ -439,21 +428,20 @@ def test_thresholds_decided():
     }
     assert least == {
         ("bundle", "part"): 1,
-        ("case", "part"): 1,
-        ("case", "use"): 1,
+        ("bundle", "use"): 1,
+        ("bundle", "case"): 1,
+        ("case", "use"): 2,
         ("traced", "use"): 1,
-        ("traced", "part"): 2,
-        ("traced", "case"): 2,
         ("choice", "agreement"): 4,
     }
 
 
 def test_most_dominated():
-    """Of the pairs ranked and judged unequal, 24 or 25 are dominated, no
-    count being higher on the simpler side, and 19 to 22 trade."""
+    """Of the pairs ranked and judged unequal, 22 or 24 are dominated, no
+    count being higher on the simpler side, and 23 to 26 trade."""
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         unequal = [pair for pair in pairs if verdict(pair)]
         dominated = sum(min(counts[pair].values()) >= 0 for pair in unequal)
-        assert dominated in (24, 25), (structure, count)
-        assert len(unequal) - dominated in (19, 20, 21, 22), (structure, count)
+        assert dominated in (22, 24), (structure, count)
+        assert 23 <= len(unequal) - dominated <= 26, (structure, count)

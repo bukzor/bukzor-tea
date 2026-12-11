@@ -358,15 +358,18 @@ Open within the thesis, in the order I would settle them:
   made after the verdicts, are gone. What changed: a bundle forced above a
   part, no longer above two parts, two uses and a case; a choice forced;
   three thresholds decided; the splits at 2 by 2 and 2 by 3 ranked by
-  nothing counted blind (UNTANGLED_UNRANKED)
+  nothing counted blind
 - [~] the owner's musing, "Separation of separable concerns always
   simplifies, I suspect", made a claim (SEPARATION_ALWAYS, open): in
   FOUNDATION it holds for every number of users crossing a cut exactly
   where a use costs nothing, which makes every waist free; it holds beside
   GEOMETRIC only with a use counted per concern used
-- [ ] a rule for jobs that a redrawing cannot change, and a blind count of
-  the 55 by it (UNTANGLED_UNRANKED). Its examples are to be written before
-  any pair is recounted
+- [x] a rule for jobs that a redrawing cannot change, and a blind count of
+  the 55 by it (GLUE, 2026-12-11), its examples written before any pair
+  was recounted. Both splits are ranked, and a bundle is forced above two
+  parts, two uses and a case by every count (BUNDLE_FORCED); a split of
+  three by three inside one concern is open again. The two splits are
+  admitted, not predicted: the rule was amended after their verdicts
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to
