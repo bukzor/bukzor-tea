@@ -127,9 +127,11 @@ which account of a bundle, a use and a tie is nearer.
 
 ## Success Criteria
 
-- [ ] The tie's width fixed under TIE_UNCLEAR, and the eight verdicts
-      restated by it (item 1).
-- [ ] The 019 design's scores on the eight committed (item 2).
+- [x] The tie's width fixed under TIE_UNCLEAR, and the eight verdicts
+      restated by it (item 1): a1190cd, no verdict moves.
+- [x] The 019 design's scores on the eight committed (item 2): 07a5b35,
+      tie width 1 from the 55. Packet released at 276486a, unchanged since
+      464f8ab; the 019 build held.
 
 - [x] `structure.rule.md` frozen at a named commit (step 1): 75838a3,
       with `untold.rule.md` unchanged. The 55's jobs are being recounted by
