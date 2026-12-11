@@ -26,3 +26,32 @@ scorer's totals are each side's recorded `rows.json` at UNTOLD_PRICE 2,
 | `annotated-or-not--2-fields` | annotated | plainly | annotated: agrees | 3 < 4, unannotated: wrong |
 
 [pred]: ../../../formalization.unjudged-predictions.md
+
+## The quality check, before filing
+
+At the owner's request, 2026-12-11: whether the verdicts are self-consistent,
+whether anything was missed, and what principles they indicate. [!DRAFT]
+`design-scorer`'s reading, vetoable.
+
+- **Consistent.** Each ladder points one way: split at 2x2, 2x3 and 3x3;
+  separated with no user, users needing one and a user needing both;
+  annotated at one field and two; shared at four users, a tie at two, and
+  the two-instance generalization a tie with it. Kept beats lowered behind
+  a flag, by a little: a two-copy restatement ties, and a flag mixes a
+  concern in. `users-need-one` "narrowly" against the others' "plainly" is
+  explained by the third design seen there: inline the two one-use helpers.
+- **Nothing missed.** The three "same question again?" pairs are rungs of
+  ladders by design; the verdict not moving with what users need is the
+  finding. One possible slip: in `kept-or-lowered`, `statement` written in
+  terms of `balance` would drop its floor; in terms of `spendable` it
+  dominates both sides.
+- **Principles indicated.**
+  1. Untangling simplifies at any size and whatever users need: the cost is
+     the tangle, a seam between separable concerns nearly free.
+  2. Told beats inferred: an annotation leaves less to consider.
+  3. Abstraction pays from about three instances; at two it ties.
+  4. Mixing a concern in (a flag) is worse than restating it.
+  5. A part pays when it separates something (cases untangled); a part
+     wrapping one expression for one user is indirection, and costs.
+  6. A verdict is relative to the whole program ("unless there are other
+     usages").
