@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: open
 ---
 
 # A held-out test of the amended counting rule
