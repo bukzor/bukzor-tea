@@ -69,6 +69,10 @@ session does not pay for it again.
 - Calling a trade "better".
 - Jargon in what the owner reads. Coinages are defined at first use or not
   used.
+- Stopping the work to ask. Of a question parked at the end of a report
+  (whether to push another repo): "that wasn't a blocking concern"
+  ([!@bukzor] 2026-12-11). A question that blocks nothing is asked in
+  passing, and the next item is started in the same turn.
 - Tests that pass first time and are taken as evidence. Every new check here
   is broken on purpose, in a scratch copy, before it is trusted
   (`environment.md` has the method).

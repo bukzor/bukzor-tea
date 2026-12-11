@@ -21,12 +21,9 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 - Checks at commit hold: `pyright` is basedpyright at "all" in both
   projects.
 
-## Do first
-
-- The presentation ledger's commit in bukzor-agent-skills ("formalize:
-  presentation: a layer is a level of concern") is still not pushed. Two
-  commits of other sessions lie beneath it, so a push carries theirs;
-  whether to push is unasked.
+- The presentation ledger's commit is pushed (bukzor-agent-skills
+  `6526f9b`, with two other sessions' commits beneath it, by the owner's
+  "yes, push" of 2026-12-11).
 
 ## Open, in the plan's order
 
