@@ -364,6 +364,10 @@ Open within the thesis, in the order I would settle them:
     cone, and the theory; PIPELINE, ACCOUNTING and PROPERTY_CHECKS are the
     scorer's own arithmetic and go to a file of their own or to
     `design-scorer`, whose labels cite them
+  - [x] `measure-explainer`'s two findings answered in the ledger: a flag
+    is how a user declines a concern, told, so a use and no tracing
+    (DECLINED_BY_FLAG); and counts are per function where the owner's
+    picture is of sections, open (GRAIN_UNMODELLED)
   - [ ] what the law gives up: a concern moved between bundles is free only
     between parts with the same users. FIXED_PRICE_KEEPS_MOVES stands as
     mathematics and loses its premise; `design-scorer`'s FIXED_BUNDLE_PRICE
