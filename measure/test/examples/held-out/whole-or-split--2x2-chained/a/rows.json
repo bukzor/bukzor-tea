@@ -1,0 +1,3 @@
+[
+{"qualname": "tolls.toll", "score": 8, "columns": {"paths": 4, "self_writes": 0, "branches": 2, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 2, "contract": 0}, "names": [], "untold": ["2: literal 2", "7: literal 2"]}
+]

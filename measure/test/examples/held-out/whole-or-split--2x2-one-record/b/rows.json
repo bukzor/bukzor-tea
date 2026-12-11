@@ -1,0 +1,5 @@
+[
+{"qualname": "orders.packing", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "orders.carriage", "score": 2, "columns": {"paths": 2, "self_writes": 0, "branches": 1, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "orders.delivery", "score": 6, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 5, "lookups": 0, "untold": 0, "contract": 0}, "names": ["orders.Order", "orders.Order.distance", "orders.Order.quantity", "orders.carriage", "orders.packing"], "untold": []}
+]
