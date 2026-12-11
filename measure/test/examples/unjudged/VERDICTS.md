@@ -51,10 +51,10 @@ whether anything was missed, and what principles they indicate. [!DRAFT]
      the tangle, a seam between separable concerns nearly free.
   2. Told beats inferred: an annotation leaves less to consider.
   3. Abstraction pays from about three instances. At two, the owner's
-     ties are their habit leaking in: "KISS and rule of 3 actually
+     ties may be habit: "my bad habits may be leaking in"; "KISS and rule of 3 actually
      encourage *against* generalizations that only have two cases, and
-     recommend un-doing them where you find them" (2026-12-11). The
-     principled verdict at two is restated (`restated-or-shared--2-users`)
+     recommend un-doing them where you find them" (2026-12-11). By that
+     rule, the verdict at two is restated (`restated-or-shared--2-users`)
      and the two special rules (`special-or-general--2-rules`).
   4. Mixing a concern in (a flag) is worse than restating it.
   5. A part pays when it separates something (cases untangled); a part
