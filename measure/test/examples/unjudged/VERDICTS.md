@@ -50,9 +50,19 @@ whether anything was missed, and what principles they indicate. [!DRAFT]
   1. Untangling simplifies at any size and whatever users need: the cost is
      the tangle, a seam between separable concerns nearly free.
   2. Told beats inferred: an annotation leaves less to consider.
-  3. Abstraction pays from about three instances; at two it ties.
+  3. Abstraction pays from about three instances. At two, the owner's
+     ties are their habit leaking in: "KISS and rule of 3 actually
+     encourage *against* generalizations that only have two cases, and
+     recommend un-doing them where you find them" (2026-12-11). The
+     principled verdict at two is restated (`restated-or-shared--2-users`)
+     and the two special rules (`special-or-general--2-rules`).
   4. Mixing a concern in (a flag) is worse than restating it.
   5. A part pays when it separates something (cases untangled); a part
      wrapping one expression for one user is indirection, and costs.
   6. A verdict is relative to the whole program ("unless there are other
      usages").
+
+The owner, 2026-12-11: "The deeper unifying principle is that these
+moves all make further simplifications easier to see, implement"
+(ENABLES_FURTHER in [`simpler.md`](../../../simpler.md)). The slip in
+`kept-or-lowered` is confirmed: `statement` in terms of `spendable`.
