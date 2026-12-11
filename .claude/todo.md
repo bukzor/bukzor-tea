@@ -14,6 +14,9 @@ list says what is owed; the detail is at each site it points to.
       by the session `design-scorer`. Its next increments, and two questions
       for the owner, are on its entry.
       <https:todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md>
+- [ ] An explainer for the owner, at `/explainer.*`, by the session
+      `measure-explainer`: what is known and how firmly, `measure/` first.
+      <https:todo.kb/2026-12-11-000-An-explainer-for-the-owner.md>
 - [x] How to layer Python: a sprint the owner ran with the session
       `python-layering`, in `/layering/`, closed 2026-12-09 (`c6cd70f`).
       <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
