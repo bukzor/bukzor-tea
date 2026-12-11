@@ -83,10 +83,11 @@ Where the model stands now, and what each move would need: `../README.md`,
       the owner judges unlabelled, each at one threshold of the
       formalization's theory. Built 2026-12-11 (abde0a3, accepted: coordinator):
       twelve pairs, the counts fixed there; `simple-f11n`'s predictions,
-      then the owner's verdicts on `test/examples/unjudged/PACKET.md`. Judged
+      then the owner's verdicts on `test/examples/threshold-judging/PACKET.md`. Judged
       2026-12-11 (f0919c8); the quality check `VERDICTS.md`.
-      [018](moves.kb/2026-12-11-018-file-the-owners-pairs.md): the twelve
-      filed as judged pairs.
+      [x] [018](moves.kb/2026-12-11-018-file-the-owners-pairs.md): the twelve
+      filed as judged pairs. Done 2026-12-11 (d699461, accepted:
+      coordinator): the scorer ranks 1 of 12; moves 39 of 55, 16 misses.
 - [x] [015](moves.kb/2026-12-11-015-what-no-price-ranks.md), on `fable`
       at the owner's word: why no price ranks `bad-functions-as-lambdas`
       and `bad-names-as-letters`, and what follows. Done 2026-12-11 (c92407d,
