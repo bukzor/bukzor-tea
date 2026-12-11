@@ -203,6 +203,35 @@ spelled; a fold of what shares nothing costs nothing, which MERGE_NEVER_LOWERS a
 or an annotation costs one spelling and not another (`str.format`,
 `rect: Rect`).
 
+### Pairs at thresholds, judged by the owner
+
+Built by unit 014 (`../../.claude/moves.kb/2026-12-11-014-pairs-at-thresholds.md`),
+each at one threshold, and judged blind by the owner on 2026-12-11; the
+record of the judging, and which side was which, is
+[`threshold-judging/`](threshold-judging/README.md). Each label is the
+owner's verdict, and how plain it was to them. The scorer is at `4b1e4d8`.
+
+| case | applied | simpler | before → after | | the owner; what the model sees or misses |
+| --- | --- | --- | --- | --- | --- |
+| `cut/good-unbundled--no-user` | well | after, plainly | 3 = 3 | todo | "separation of separable concerns always simplifies"; a bundle of what shares nothing keeps a component for each, and nothing prices the bundle |
+| `cut/good-unbundled--users-need-one` | well | after, narrowly but plainly | 11 → 7 | agree | each user's unpack of the bundle, an untold fact |
+| `cut/good-unbundled--user-needs-both` | well | after, plainly | 5 → 7 | todo | the user needing both names two functions where it named one |
+| `cut/good-untangled--2x2` | well | after, plainly | 4 → 7 | todo | a split pays the composer's path and a name per part, so gains only from 3 × 4 |
+| `cut/good-untangled--2x3` | well | after, plainly | 6 → 8 | todo | as at 2 × 2 |
+| `cut/good-untangled--3x3` | well | after, obviously | 9 = 9 | todo | as at 2 × 2, even (`properties/split-natural-3x3`) |
+| `degrees/good-restated-to-localized--4-users` | well | after, plainly | 8 → 10 | todo | each user's two cases become a path and a name, and the shared rule costs its two: sharing never gains |
+| `equal/restated-or-shared--2-users` | a sharing | neither, unclear | 4 → 6 | todo | as at 4 users; the owner notes the rule of three would decide for the restated side |
+| `equal/special-or-general--2-rules` | a generalization | neither, unclear | 6 → 5 | todo | one part where two were, the argument each caller chooses free; the owner notes the rule of three would decide for the special rules |
+| `lift-or-lower/lower-bad-flag--2-of-3` | badly | before, not obviously | 9 = 9 | todo | the flag's `and` costs the two cases the callers lose, and a `bool` passed names nothing |
+| `drop-or-defer/drop-bad-annotation--1-field` | badly | before, plainly | 3 = 3 | todo | two names told against one untold fact at UNTOLD_PRICE 2 |
+| `drop-or-defer/drop-bad-annotation--2-fields` | badly | before, plainly | 4 → 3 | todo | three names told against one untold fact, however many fields are read |
+
+The scorer agrees on 1 of the 12. By cause: a split, a sharing or a
+separation pays a part's path and a name per part, and no price falls on a
+tangle or a bundle (`threshold-judging/VERDICTS.md`, principle 1); a flag mixed in
+costs what it removes; and a told type is paid per field, an untold one
+once.
+
 ## Prior weaknesses
 
 Each kept as a case: in `regression/`, or where a falsification case shows

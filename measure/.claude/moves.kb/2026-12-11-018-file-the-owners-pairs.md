@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/.claude/moves.md
@@ -52,3 +52,29 @@ changed; edit nothing of it.
 
 Scope: `measure/test/examples/` (the moved pairs, the judging's record,
 its README), `DISAGREE` in `measure/src/moves.test.ts`, and this file.
+
+## Steps
+
+- [x] `git mv` each pair to its move, the sides oriented by `KEY.md` and the coin column; each `before/` checked against the packet.
+- [x] Labels (first line of both sides' `pyproject.toml`), written by a throwaway script in `trash/018/`.
+- [x] `unjudged/` (now only the record) moved to `test/examples/threshold-judging/`; its table slugs link the filed pairs.
+- [x] `DISAGREE`: 11 new entries; `README.md`: a table "Pairs at thresholds, judged by the owner".
+- [x] `pnpm run record:examples`, `pnpm run check`, `recertify measure/formalization.md`.
+
+## Decisions
+
+- Moves: bundle-or-split as `cut/good-unbundled--*`; whole-or-split as `cut/good-untangled--*`; restated-or-shared at 4 as `degrees/good-restated-to-localized--4-users` (stated once, the rest derived); kept-or-lowered as `lift-or-lower/lower-bad-flag--2-of-3`; annotated-or-not as `drop-or-defer/drop-bad-annotation--*`, beside `drop-bad-annotations`; the ties `equal/<old slug>`, restated or special as `before/`. The `--threshold` suffix keeps each tied to its rung.
+- The record's directory is `threshold-judging/`: what it is, the judging of pairs at thresholds. Its links were relative to a sibling, so unchanged; only the README's opening and its now-false "no moves test reads this" changed besides the table.
+- The labels quote the owner where they gave words and say plainness as they did; the rule-of-three note says "may be leaking in" (f939d9d).
+
+## Open Questions
+
+- `cut/good-unbundled--user-needs-both`'s owner comment was "Same commentary as Pair 4" (inline the helpers); the label says only "plainly".
+
+## Final report
+
+- Pairs: `measure/test/examples/moves/{cut,degrees,equal,lift-or-lower,drop-or-defer}/…--*` (12). The scorer agrees on 1 (`cut/good-unbundled--users-need-one`, 11 → 7); the other 11 are `DISAGREE` todos in `measure/src/moves.test.ts`. Moves now 39 of 55.
+- The judging's record: `measure/test/examples/threshold-judging/` (`README.md`, `PACKET.md`, `KEY.md`, `VERDICTS.md`). Outside scope and still citing `test/examples/unjudged/`: `measure/formalization.unjudged-predictions.md` (lines 4, 110), `measure/formalization.md:78`, `measure/simpler.md:64,67`, `explainer.kb/measure.kb/` (glossary `held-out-test.md`; questions 040, 060, 070).
+- `record:examples`: no `rows.json` or `diagnostics.json` changed. `pnpm run check`: 0 failures, 17 todos (`checker/excluded-file`, the 5 known moves, the 11 new).
+- `recertify measure/formalization.md`: unchanged, 50 of 84 certified, all passing. `formalization.certification.d/snapshot_judged.py` lists every pair under `moves/`, so a re-snapshot would take in the 12 (its counts would then be 55, not 43); not run.
+- Deviation: none from the brief's scope.

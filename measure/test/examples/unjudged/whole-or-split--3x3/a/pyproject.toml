@@ -1,3 +1,0 @@
-# unjudged (moves unit 014), side a: rules of 3 and 3 cases whose results are added, in one function or each in its own. See ../README.md.
-[tool.pyright]
-pythonVersion = "3.14"

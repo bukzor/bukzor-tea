@@ -1,3 +1,0 @@
-# unjudged (moves unit 014), side b: two concerns that share nothing, in one function or in two; nothing in the package calls either. See ../README.md.
-[tool.pyright]
-pythonVersion = "3.14"

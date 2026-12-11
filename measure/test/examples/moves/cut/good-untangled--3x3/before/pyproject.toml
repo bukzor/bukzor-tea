@@ -1,0 +1,3 @@
+# cut, applied well (moves unit 014's own, judged by the owner 2026-12-11): after is simpler, obviously, rules of 3 and 3 cases whose results are added, each in its own function with a composer; the owner: before "mixes clearly-separable concerns", after is "much better factored". A caller can still price postage by weight and days.
+[tool.pyright]
+pythonVersion = "3.14"

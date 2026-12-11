@@ -1,0 +1,3 @@
+# degrees, restated to localized, applied well (moves unit 014's own, judged by the owner 2026-12-11): after is simpler, plainly, a rule of two cases written once and called by 4 functions, where each restated it. A caller can still compute a refund, a shortfall, days late and an overdraft, each at least zero.
+[tool.pyright]
+pythonVersion = "3.14"

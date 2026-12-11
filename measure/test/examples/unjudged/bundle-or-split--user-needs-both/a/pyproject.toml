@@ -1,3 +1,0 @@
-# unjudged (moves unit 014), side a: two concerns that share nothing, in one function or in two; one caller, needing both. See ../README.md.
-[tool.pyright]
-pythonVersion = "3.14"

@@ -1,0 +1,3 @@
+# cut, applied well (moves unit 014's own, judged by the owner 2026-12-11): after is simpler, plainly, two concerns sharing nothing taken out of one function into two; the owner: "Separation of separable concerns always simplifies, I suspect". Nothing in the package calls either. A caller can still convert a temperature and shout a text.
+[tool.pyright]
+pythonVersion = "3.14"

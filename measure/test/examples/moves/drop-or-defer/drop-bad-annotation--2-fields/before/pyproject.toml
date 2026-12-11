@@ -1,0 +1,3 @@
+# drop or defer, a drop applied badly (moves unit 014's own, judged by the owner 2026-12-11): before is simpler, plainly, a parameter's annotation dropped where 2 of its fields are read; the owner: "there's much less to consider" annotated. A caller can still label an order.
+[tool.pyright]
+pythonVersion = "3.14"

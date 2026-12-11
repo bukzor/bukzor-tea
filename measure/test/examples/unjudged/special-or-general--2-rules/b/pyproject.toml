@@ -1,3 +1,0 @@
-# unjudged (moves unit 014), side b: two special rules, each with one caller, or one general rule each caller chooses an instance of. See ../README.md.
-[tool.pyright]
-pythonVersion = "3.14"

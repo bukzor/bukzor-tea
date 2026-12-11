@@ -31,6 +31,28 @@ const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as s
 const DISAGREE: Readonly<Record<string, string>> = {
     'cut/good-report-flag':
         '20 → 24: the two functions cut from `report` each repeat its three lookups, 6 against 3, and its `"\\n"`, a constant restated',
+    'cut/good-unbundled--no-user':
+        '3 = 3: a function returning two results that share nothing has a component for each, so the cut moves its paths and lookup apart unchanged; nothing prices the bundle',
+    'cut/good-unbundled--user-needs-both':
+        '5 → 7: the bundle costs what its two functions do, and the caller needing both names two functions and returns two elements, where it named one and passed the bundle through',
+    'cut/good-untangled--2x2':
+        '4 → 7: 2 × 2 cases against 2 + 2, plus the composer’s path and a name for each part; a split gains only from 3 × 4',
+    'cut/good-untangled--2x3':
+        '6 → 8: 2 × 3 cases against 2 + 3, plus the composer’s path and a name for each part; a split gains only from 3 × 4',
+    'cut/good-untangled--3x3':
+        '9 = 9: 3 × 3 cases against 3 + 3, plus the composer’s path and a name for each part, even (`properties/split-natural-3x3`)',
+    'degrees/good-restated-to-localized--4-users':
+        '8 → 10: each user trades the rule’s two cases for a path and a name, even, and the shared rule’s part costs its two: sharing never gains, at any count of users (2k + 2 against 2k)',
+    'drop-or-defer/drop-bad-annotation--1-field':
+        '3 = 3: annotated, the class and the field read are two names; unannotated, one untold fact at UNTOLD_PRICE 2',
+    'drop-or-defer/drop-bad-annotation--2-fields':
+        '4 → 3: annotated, the class and the two fields read are three names; unannotated, one untold fact at 2, however many fields are read',
+    'equal/restated-or-shared--2-users':
+        '4 → 6: as at 4 users, each user trades the rule’s two cases for a path and a name, and the shared rule’s part costs its two',
+    'equal/special-or-general--2-rules':
+        '6 → 5: two special rules are two parts, the general rule one; the argument each caller now chooses costs nothing',
+    'lift-or-lower/lower-bad-flag--2-of-3':
+        '9 = 9: the flag’s `and` costs `balance` two paths, the two the callers lose; a `bool` passed names nothing, so mixing the rule in costs what restating it did',
     're-represent/bad-dispatch-by-name':
         '15 = 15: an exporter looked up by a built string in `globals()` is one untold destination, and a branch gone',
     're-represent/bad-enum-as-ints':

@@ -1,3 +1,0 @@
-# unjudged (moves unit 014), side a: a rule of two cases written in each of 4 functions, or in one function they each call. See ../README.md.
-[tool.pyright]
-pythonVersion = "3.14"

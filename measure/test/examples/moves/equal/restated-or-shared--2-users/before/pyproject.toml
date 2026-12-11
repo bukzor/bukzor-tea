@@ -1,0 +1,3 @@
+# equal, restated or shared at 2 users (moves unit 014's own, judged by the owner 2026-12-11): the owner's tie, unclear (they would "probably write" the shared side "automatically"; a third copy, or one less, "would break the tie, plainly"); by KISS and the rule of three, which "encourage *against* generalizations that only have two cases", the owner notes the verdict would be before, the rule restated: "my bad habits may be leaking in". A caller can still compute a refund and a shortfall, each at least zero.
+[tool.pyright]
+pythonVersion = "3.14"

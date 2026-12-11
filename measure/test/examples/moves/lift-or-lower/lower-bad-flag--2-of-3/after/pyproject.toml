@@ -1,0 +1,3 @@
+# lift or lower, a lowering applied badly (moves unit 014's own, judged by the owner 2026-12-11): before is simpler, not obviously ("roughly equal", but before "comes out ahead"), a rule 2 of 3 callers want lowered behind a flag all three pass; the owner: "The `floor` scattered everywhere is gross, and conflating that concern into `balance` just feels wrong"; before, with `statement` written in terms of `spendable`, would dominate both. A caller can still compute what is spendable, a statement and an audit line.
+[tool.pyright]
+pythonVersion = "3.14"
