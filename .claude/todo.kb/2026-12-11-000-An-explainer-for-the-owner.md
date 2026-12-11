@@ -131,3 +131,44 @@ The coordinator, 2026-12-11. ([!DRAFT], vetoable.)
       not used.
 - [x] A check that fails when a cited claim is retracted or gone.
 - [ ] The owner keeps it; the coordinator then amends which reports stop.
+
+## The role is split: a librarian, and an auditor apart
+
+> [!@bukzor] 2026-12-11, to `measure-explainer`: "okay you are hereby
+> promoted to explainer-kb-librarian and we'll start (and periodically
+> restart) a separate auditor role".
+
+The occasion was advice the owner relayed from another session: "I would
+split the explainer's two jobs before they fuse: let a worker maintain
+explainer.kb, and keep the audit seat for a session that is periodically
+restarted fresh." And: "Pointers to one agent are fine; anything touching
+two agents goes through boss."
+
+What follows is the librarian's, [!DRAFT] 2026-12-11, vetoable. The
+licence, the row in `/CLAUDE.md` and the auditor's own licence are the
+coordinator's.
+
+- The librarian keeps `explainer.*` true of the records: it runs the
+  check, reads what changed, and rewrites. It no longer reviews another
+  agent's work or writes briefs that direct it. A citation gone stale is
+  still pointed out to the record's one agent.
+- A judgment of the work enters the explainer only as a citation of a
+  record that holds it, the auditor's included.
+
+### Handed to the auditor
+
+- Two judgments still sit in the explainer, each marked as the explainer's
+  reading: that the seven-count model is a fit and not a theory
+  (`explainer.kb/measure.kb/questions.kb/020-is-it-a-theory-or-a-fit.md`),
+  and what no plan yet holds
+  (`.../080-what-is-this-for-and-when-is-it-done.md`). They move to the
+  auditor's record once it has one, and the explainer then cites it.
+- The audit so far is eight briefs in `/trash/cone-overview/` (scratch,
+  untracked). Briefs 6, 7 and 8 are open with the coordinator: a held-out
+  test of the amended counting rule, keeping that test a test after the
+  owner's rulings on ties and on "told", and the owner's standing rule
+  that only a predicted agreement counts as progress.
+- What the librarian would have the auditor know: it steered some of the
+  work it then explained, which is the fusion the split ends. An auditor
+  starting cold from `/explainer.md` also tests whether the explainer is
+  enough to audit from.
