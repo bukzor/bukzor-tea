@@ -2,7 +2,11 @@
 
 > [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable; glue added
 > to the jobs rule 2026-12-11, after the owner's verdicts on the pairs were
-> seen (GLUE, in `../formalization.md`). The standing brief for a blind count. The
+> seen (GLUE, in `../formalization.md`), and its two gaps closed the same
+> day, before the held-out pairs of
+> `/.claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md`
+> were built. Frozen for that test at the commit that says so: a change
+> after it starts a new test. The standing brief for a blind count. The
 > counter reads this file and the directory `blind/` beside it, and nothing
 > else in the repository. `blind/` holds copies of the 55 judged pairs of
 > `../test/examples/moves/`, renumbered and their sides renamed x and y, by
@@ -56,14 +60,19 @@ count k - 1.
 ### Bundled jobs
 
 Two pieces of one part are *one job* when they work on common data: both
-read or write the same field, parameter or variable, or one tests, or works
-on alone, what the other computes. Otherwise they are separate jobs that
-share a part.
+read or write the same value, or one tests, or works on alone, what the
+other computes. Otherwise they are separate jobs that share a part. A
+*value* is a parameter, a variable, or a field of the part's own object
+(`self`). Any other value's fields are that one value, even where the
+pieces read different fields of it: the design that packed them together
+says they go together.
 
 A step that only brings together the finished results of separate jobs,
-without testing them, is *glue*: adding them, returning them as a tuple,
-formatting them into one string, passing them on to a call. Glue joins none
-of them, and is no job of its own.
+without testing them, is *glue*: any arithmetic on those results alone,
+products included; returning them as a tuple or record; formatting them
+into one string; passing them on to a call. Glue joins none of them, and is
+no job of its own. Fixed text added to one value is work on that value, not
+glue.
 
 Decide by moving the glue: if each job were moved into a function of its
 own, and the glue stayed behind calling them, the jobs found must be the
@@ -77,11 +86,18 @@ For each part, count its jobs beyond the first.
   `band(age)` and `vat(country)`, with `badge` calling both, each part is
   0
 - `fare(km, child)` that computes `base` from `km` and halves it when
-  `child` is one job, since the test on `child` works on `base`: 0
+  `child` is one job, since the test on `child` works on `base`: 0.
+  Written instead with a `factor` set from `child` and `base * factor`
+  returned, it is two jobs and glue: 1. The two are different graphs, for
+  in the second nothing the flag decides reads `base`
+- `corner(box)` returning `(box.left + box.width, box.top + box.height)`
+  is one job, since both pieces read `box`: 0. Given `left, width, top,
+  height` as four parameters, it is two jobs and glue: 1
 - `cheaper(a, b)` that prices each and returns the one priced lower is one
   job, since the comparison tests both prices: 0
 - a function `report(kind, ...)` whose branches on `kind` each do unrelated
-  work on different arguments is as many jobs as branches
+  work on different arguments is as many jobs as branches; where every
+  branch works on one common argument, it is one job: 0
 - a class whose methods fall into two groups, no method of one group touching
   a field the other touches, is two jobs: 1
 - a parameter that only selects which job runs is not common data
