@@ -212,7 +212,9 @@ owner called clear can (UNTOLD_ADMITS).
 
 Stated in the foundation's own prices, a pair is seven counts, three of them
 from a blind count of copies, jobs and choices, and the seven rank every
-clear pair but three (SEVEN_ADMIT). What the judged pairs then say of each
+clear pair but one, or two by one count (SEVEN_ADMIT). Every one of those
+agreements is admitted, not predicted (`CLAUDE.md` here): the prices are
+solved from the same verdicts. What the judged pairs then say of each
 principle, by every count (JUDGE_FORCES, FOUR_NEEDED):
 
 - CASES: forced. A case costs.

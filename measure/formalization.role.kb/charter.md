@@ -43,6 +43,13 @@ The fuller set of that day's rulings is quoted in
 
 ## What the owner wants of the work
 
+> [!@bukzor] 2026-12-11, binding this role by `../CLAUDE.md` ("Predicted
+> or admitted"): the work is for "a theory of what simpler means, one that
+> says beforehand what the owner will judge". An agreement with a verdict
+> is predicted only where everything deciding it (prices, counting rules,
+> a tie's width, the model) was committed before the verdict was seen, and
+> otherwise admitted. Only predicted agreements are progress.
+
 > [!@bukzor] 2026-12-10: simpler is "a nearly geometrical property. If we
 > diagram everything, is it a ball of hair or are there clusters with thin
 > 'waists' between? A simple design has sections that are read and 'grokked'

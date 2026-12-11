@@ -9,15 +9,19 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 - The vision is the charter's: what simpler means, as a theory and not a
   fit. Closure is FOUNDATION, the theory of the plan's Thesis, stated on a
   page, each move derived from it and set against the scorer's table, and
-  the ledger cut to what that page rests on. The three-quantity theory
+  the ledger cut to what that page rests on; and it is a theory only by
+  predicted agreements (`../CLAUDE.md`): verdicts it committed on pairs
+  not yet judged, borne out. Today there are none: EIGHT_PREDICTED waits
+  on the owner. The three-quantity theory
   refuted on 2026-12-11 (THREE_REFUTED) was an attempt to cut FOUNDATION
   down, not the page itself. Counts of claims, counters and pairs are not
   goals. The owner's ENABLES_FURTHER (`simpler.md`) asks of the page only
   that each move's change be local and computable, which FOUNDATION gives.
 - The cone is restated over the 55 with every count blind, the jobs by
   GLUE (a step that only combines results joins nothing), a rule amended
-  after the verdicts. By every count: the seven rank every clear pair but
-  `bad-names-as-letters`; a bundle costs more than two parts, two uses and
+  after the verdicts. By every count, and every agreement admitted, the
+  prices being solved from those verdicts: the seven rank every clear pair
+  but `bad-names-as-letters`; a bundle costs more than two parts, two uses and
   a case, the 2 by 2 split's own inequality; a choice costs; merge, a cut
   one user crosses, and a flag lowered for two of three users are decided;
   a split inside one concern is open.

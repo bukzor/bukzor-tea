@@ -410,4 +410,8 @@ the foundation fits a page; every surviving claim names what in the
 foundation it rests on; `recertify` passes; and the ledger is shorter than
 it was. And of the cone: for each principle one can read whether the judge
 forces it, permits it or contradicts it, and the fewest features and the
-fewest pairs that locate the region are named.
+fewest pairs that locate the region are named. And a claim that the page
+is a theory rests on predicted agreements only (`CLAUDE.md` here,
+"Predicted or admitted", the owner's of 2026-12-11): its verdicts on pairs
+not yet judged, committed first and then borne out. Agreement with the 55,
+however wide, is admitted.
