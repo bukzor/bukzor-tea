@@ -79,7 +79,8 @@ retracted or gone. ([!DRAFT] agent-authored 2026-12-09 by
 
 `docs/dev/subagent-handoffs.kb/` holds the plans in flight, and says how agents
 are briefed and how a live session is woken. `docs/dev/unruled.kb/` holds what
-waits for the owner.
+waits for the owner. `explainer.md` says, for the owner, what is known and how
+firmly, `measure/` first.
 
 From 2026-12-05 the owner reshaped the design in the Python, with the session
 `python-rationalize`: its plan, its todo list and its peers' notes are under
