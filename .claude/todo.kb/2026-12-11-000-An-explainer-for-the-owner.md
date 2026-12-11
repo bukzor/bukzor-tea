@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: not-started
+status: open
 ---
 
 # An explainer for the owner
@@ -126,8 +126,8 @@ The coordinator, 2026-12-11. ([!DRAFT], vetoable.)
 
 ## Success Criteria
 
-- [ ] The first set of `measure/` questions, each answered as above.
-- [ ] A glossary entry for each term those answers use that the owner had
+- [x] The first set of `measure/` questions, each answered as above.
+- [x] A glossary entry for each term those answers use that the owner had
       not used.
-- [ ] A check that fails when a cited claim is retracted or gone.
+- [x] A check that fails when a cited claim is retracted or gone.
 - [ ] The owner keeps it; the coordinator then amends which reports stop.
