@@ -3,6 +3,7 @@ standing: supported
 cites:
   - measure/test/examples/threshold-judging/VERDICTS.md
   - measure/.claude/moves.kb/2026-12-11-018-file-the-owners-pairs.md
+  - measure/.claude/moves.md
   - measure/claims.md#SHARE_NEVER_GAINS
   - measure/claims.md#BUNDLE_UNSCORED
   - measure/claims.md#UNTOLD_PRICE
@@ -18,7 +19,7 @@ your verdict. It agreed on one. On the other three it differs less: it
 ranks two that you called ties, and ties one where you put a side slightly
 ahead. The twelve are now filed with the other judged pairs, where eleven
 are recorded as disagreements, and the scorer ranks 39 of all 55 as you
-did.
+did. Of those 39, one is *predicted* and 38 are *admitted*.
 
 The eight fall into four causes.
 

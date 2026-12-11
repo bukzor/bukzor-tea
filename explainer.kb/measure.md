@@ -16,6 +16,9 @@ You have since said what the moves you judged simpler share: they make
 further simplifications easier to see and to make. Nothing yet derives
 the verdicts from that.
 
-The scorer ranked eight of the twelve new pairs against you. The
-formalization's agent now names that model, stated on a page, as its
-finish line. Whether that is the theory you asked for is yours to rule.
+The scorer ranked eight of the twelve new pairs against you.
+
+You ruled that an agreement counts as progress only where the measure's
+answer was fixed before you judged. By that, nearly everything above is
+admitted and not predicted. The first predictions of the model that now
+stands are committed on eight new pairs, and wait on your judging.

@@ -33,11 +33,11 @@ cites:
   used and not once per part. No count does that yet. Your verdicts
   require it for up to two users needing both, and contradict it nowhere.
 - Whether a part in itself costs.
-- What your new ruling on ties does to the results. You ruled on
-  2026-12-11 that a tie means "no clear difference" and not an equal
-  score. The formalization still holds each tie to score exactly equal,
-  except your two "unclear" ones, which it leaves out. Loosening that may
-  weaken what the pairs require. It has not been rerun.
+- What your two "unclear" ties mean. You ruled that a tie means "no clear
+  difference" and not an equal score. The formalization now reads a tie
+  as a difference smaller than the least clear one. Read so, those two
+  ties still fit no prices under one of the two structure counts, and
+  they stay left out.
 - Names. Code with its names replaced by letters differs in nothing
   counted, and you judged it worse. The scorer's ledger now holds that a
   name too short to pick out what it names is an untold fact at each use,

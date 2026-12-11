@@ -4,6 +4,8 @@ cites:
   - measure/formalization.role.kb/charter.md
   - measure/formalization.role.kb/state.md
   - measure/formalization.rebuild.md
+  - measure/CLAUDE.md
+  - measure/.claude/moves.md
   - measure/formalization.md#THREE_REFUTED
   - measure/simpler.md#GEOMETRIC
 ---
@@ -15,20 +17,21 @@ basis for a safety net under design changes, for exploring open choices,
 and for deciding what simpler means. You asked for the *moves* derived
 "from principles rather than experience", and for a theory and not a fit.
 
-When it is done is open, because you have not ruled on it. The
-formalization's agent now names its finish line: the model of *seven
-counts* stated on one page, each move derived from it and set against the
-scorer's table, and the ledger cut down to what the page rests on. It
-holds that your principle, that the simpler moves make further
-simplification easier, asks of that page only that each move's change be
-local and computable, which the model gives.
+When it is done is now stated in both agents' plans, after your ruling
+that only a *predicted* agreement counts as progress. You have not ruled
+on the finish lines themselves, so this stays open.
+
+- The formalization: the model of *seven counts* stated on one page, each
+  move derived from it and set against the scorer's table, the ledger cut
+  down to what the page rests on, and the page called a theory only on
+  verdicts it committed before you judged and that you bore out.
+- The scorer: it ranks rightly every pair of a packet judged after
+  everything deciding its answer was committed.
 
 ## What no plan yet holds
 
 This is the explainer's reading, not a record's.
 
-- Whether that page would be the theory you asked for. The model has
-  seven prices that nothing explains (question 020).
 - Anything that derives a verdict from your principle. Both agents read it
   as a condition a measure already meets, not as a source of predictions.
 - A use on a design in this repository. A safety net and a way to explore

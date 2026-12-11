@@ -5,6 +5,9 @@ cites:
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#HELD_OUT
   - measure/formalization.md#SEVEN_ADMIT
+  - measure/formalization.md#PRICE_CONE
+  - measure/formalization.md#EIGHT_PREDICTED
+  - measure/CLAUDE.md
   - measure/formalization.role.kb/state.md
   - measure/formalization.unjudged-predictions.md
   - measure/formalization.role.kb/reversals.md
@@ -25,16 +28,14 @@ the same: it called a bundle or an unsplit whole simpler or equal, and you
 called the separated side plainly simpler.
 
 What replaced it is the fuller model of *seven counts*. It ranks every
-pair you called clear but one, and has committed to no verdict in advance,
-so it is a fit. Two of those pairs it ranks only by a counting rule amended
-after your verdicts on them; the agent's ledger calls them "admitted, not
-predicted".
+pair you called clear but one. Its prices are solved from those same
+verdicts, so by your ruling every one of those agreements is *admitted*
+and none *predicted*. The formalization's records now say so, and say the
+model is a theory only by predicted agreements, of which today there are
+none.
 
-The formalization's agent now calls this model the theory, and the refuted
-one an attempt to cut it down. By the definition above it becomes a theory
-when it commits to verdicts before you give them. It has seven prices
-free to be set after the fact, and counting rules that have been amended
-to admit a verdict.
+The first are pending: its verdicts on eight new pairs are committed, and
+wait on your judging (question 070).
 
 ## Why the theory failed, by its agent's own account
 
@@ -46,9 +47,10 @@ silence of the evidence.
 ## Why it stands as supported
 
 The refutation rests on your verdicts, given after the predictions were
-committed. That the remainder is a fit is this explainer's reading of the
-records, by the definition you accepted.
+committed. That every agreement of what remains is admitted is stated in
+the formalization's ledger and in its agent's state.
 
 ## What would change it
 
-A new theory that commits to verdicts before you give them, and survives.
+Your verdicts on the eight pairs, or any later verdicts committed to in
+advance.

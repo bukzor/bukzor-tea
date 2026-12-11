@@ -164,10 +164,10 @@ coordinator's.
   (`.../080-what-is-this-for-and-when-is-it-done.md`). They move to the
   auditor's record once it has one, and the explainer then cites it.
 - The audit so far is eight briefs in `/trash/cone-overview/` (scratch,
-  untracked). Briefs 6, 7 and 8 are open with the coordinator: a held-out
-  test of the amended counting rule, keeping that test a test after the
-  owner's rulings on ties and on "told", and the owner's standing rule
-  that only a predicted agreement counts as progress.
+  untracked). Briefs 6 and 7 are done, in
+  `2026-12-11-001-A-held-out-test-of-the-amended-rule.md` beside this
+  entry, and brief 8, the owner's ruling that only a predicted agreement
+  counts as progress, is filed in `/measure/CLAUDE.md`.
 - What the librarian would have the auditor know: it steered some of the
   work it then explained, which is the fusion the split ends. An auditor
   starting cold from `/explainer.md` also tests whether the explainer is
