@@ -4,8 +4,8 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: jobs
-  recounted blind by GLUE": 51 of 86 claims certified.
+- `recertify measure/formalization.md` passes at "formalization:
+  four leaves removed": 51 of 82 claims certified.
 - The vision is the charter's: what simpler means, as a theory and not a
   fit. Closure is FOUNDATION, the theory of the plan's Thesis, stated on a
   page, each move derived from it and set against the scorer's table, and
@@ -36,7 +36,7 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   against. Settle both before any recount.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
-- Removal of what nothing needs: the plan's last item. The ledger is at 86
+- Removal of what nothing needs: the plan's last item. The ledger is at 82
   claims from 49, and its success measure says shorter.
 
 ## Open, and nobody's yet
