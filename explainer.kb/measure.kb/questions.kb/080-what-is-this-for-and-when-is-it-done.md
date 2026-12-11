@@ -1,6 +1,6 @@
 ---
 standing: open
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.role.kb/charter.md
   - measure/formalization.role.kb/state.md

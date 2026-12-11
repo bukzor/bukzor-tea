@@ -1,7 +1,7 @@
 ---
 term: traced fact
 formal: [traced, untold, UNTOLD]
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/claims.md#UNTOLD
   - measure/formalization.certification.d/untold.rule.md

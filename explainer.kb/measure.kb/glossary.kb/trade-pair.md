@@ -1,7 +1,7 @@
 ---
 term: trade pair
 formal: [trade]
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.md#MOST_DOMINATED
   - measure/formalization.md#THRESHOLDS_OPEN

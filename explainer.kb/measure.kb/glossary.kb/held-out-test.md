@@ -1,11 +1,11 @@
 ---
 term: held-out test
-formal: [held out, unjudged, HELD_OUT]
-checked-at: 0ea00da
+formal: [held out, threshold-judging, HELD_OUT]
+checked-at: 80586fd
 cites:
   - measure/formalization.md#HELD_OUT
   - measure/formalization.unjudged-predictions.md
-  - measure/test/examples/unjudged/README.md
+  - measure/test/examples/threshold-judging/README.md
 ---
 
 # Held-out test

@@ -11,5 +11,9 @@ and you called the separated side plainly simpler every time. What ranks
 the 55 pairs now is a model of seven priced counts with nothing that
 explains the prices.
 
+You have since said what the moves you judged simpler share: they make
+further simplifications easier to see and to make. Nothing yet derives
+the verdicts from that.
+
 The scorer ranked eight of the twelve new pairs against you. What the
 formalization's finish line is, now that its theory is gone, is open.

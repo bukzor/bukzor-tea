@@ -1,7 +1,7 @@
 ---
 term: threshold
 formal: [threshold, THRESHOLDS_OPEN]
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.md#THRESHOLDS_OPEN
 ---

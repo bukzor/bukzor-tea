@@ -1,13 +1,15 @@
 ---
 standing: supported
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.moves-derived.md
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#THRESHOLDS_OPEN
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/simpler.md#SPLIT_SEPARABLE
-  - measure/test/examples/unjudged/VERDICTS.md
+  - measure/simpler.md#ENABLES_FURTHER
+  - measure/simpler.md#THIRD_DESIGN
+  - measure/test/examples/threshold-judging/VERDICTS.md
 ---
 
 # When does each move pay?
@@ -40,16 +42,30 @@ and you have not ruled on them.
 1. Untangling simplifies at any size and whatever users need. The cost is
    the tangle, and a seam between separable concerns is nearly free.
 2. Told beats inferred.
-3. Abstraction pays from about three instances, and ties at two.
+3. Abstraction pays from about three instances. At two you called ties,
+   and then said of them "my bad habits may be leaking in": the rule of
+   three would decide both against the generalization. The pairs stay
+   filed as ties.
 4. Mixing a concern in behind a flag is worse than restating it.
 5. A part pays when it separates something. A part that wraps one
    expression for one user is indirection, and costs.
 6. A verdict is relative to the whole program.
 
+## The principle you gave for all of them
+
+Yours, 2026-12-11, of the moves you judged simpler: "The deeper unifying
+principle is that these moves all make further simplifications easier to
+see, implement."
+
+The scorer's ledger proposes, unruled, that this needs nothing new in a
+measure, so long as no move's gain is hidden from it: the next
+simplification is then found by trying moves.
+
 ## Why it stands as supported
 
-The decided items are your verdicts, each called plain. No principle yet
-derives them; the theory that derived a different set was refuted.
+The decided items are your verdicts, each called plain. Your principle
+says what they share. Nothing yet derives the verdicts from it; the theory
+that derived a different set was refuted.
 
 ## What would change it
 

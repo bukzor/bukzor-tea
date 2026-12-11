@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.md#SEVEN_ADMIT
   - measure/formalization.md#CASE_AND_TRACED_NEEDED

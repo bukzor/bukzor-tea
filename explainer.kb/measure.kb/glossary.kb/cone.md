@@ -1,7 +1,7 @@
 ---
 term: cone
 formal: [cone, admissible, PRICE_CONE]
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.md#PRICE_CONE
   - measure/formalization.certification.d/tests/test_price_cone.py

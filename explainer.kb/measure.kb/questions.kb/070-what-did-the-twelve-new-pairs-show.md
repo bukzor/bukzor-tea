@@ -1,9 +1,9 @@
 ---
 standing: supported
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
-  - measure/test/examples/unjudged/PACKET.md
-  - measure/test/examples/unjudged/VERDICTS.md
+  - measure/test/examples/threshold-judging/PACKET.md
+  - measure/test/examples/threshold-judging/VERDICTS.md
   - measure/formalization.unjudged-predictions.md
   - measure/formalization.md#HELD_OUT
   - measure/formalization.md#THREE_REFUTED
@@ -28,7 +28,9 @@ this work.
 - The *scorer* ranked eight of the twelve against you (question 060).
 
 Your words are beside each pair in the packet, and the join of your
-verdicts to the theory and the scorer is in `VERDICTS.md` beside it.
+verdicts to the theory and the scorer is in `VERDICTS.md` beside it. Both
+are under `measure/test/examples/threshold-judging/`. The pairs themselves
+are filed with the other judged pairs, under `measure/test/examples/moves/`.
 
 ## What made it a test
 

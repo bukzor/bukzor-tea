@@ -1,10 +1,11 @@
 ---
 standing: supported
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/simpler.md#GEOMETRIC
   - measure/simpler.md#SIMPLER
   - measure/simpler.md#BUNDLING_COSTS
+  - measure/simpler.md#ENABLES_FURTHER
   - measure/simpler.md#SPLIT_SEPARABLE
   - measure/formalization.md#FOUNDATION
   - measure/formalization.md#THREE_REFUTED
@@ -15,7 +16,9 @@ cites:
 
 Yours, which is settled because it is your ruling: a design is simpler as
 more of it lies in sections a reader grasps quickly and correctly alone,
-joined by thin *waists*.
+joined by thin *waists*. On 2026-12-11 you added what the moves you judged
+simpler share: they "all make further simplifications easier to see,
+implement" (question 040).
 
 In countable terms there is no theory at present. What stands is a model:
 a design's cost is a sum of *seven counts*, each at a *price*, and the

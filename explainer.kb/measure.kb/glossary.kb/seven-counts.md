@@ -1,7 +1,7 @@
 ---
 term: seven counts
 formal: [FOUNDATION, PRICES, SEVEN_ADMIT]
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
   - measure/formalization.md#FOUNDATION
   - measure/formalization.md#PRICES

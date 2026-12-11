@@ -1,8 +1,9 @@
 ---
 standing: supported
-checked-at: 0ea00da
+checked-at: 80586fd
 cites:
-  - measure/test/examples/unjudged/VERDICTS.md
+  - measure/test/examples/threshold-judging/VERDICTS.md
+  - measure/.claude/moves.kb/2026-12-11-018-file-the-owners-pairs.md
   - measure/claims.md#SHARE_NEVER_GAINS
   - measure/claims.md#BUNDLE_UNSCORED
   - measure/claims.md#UNTOLD_PRICE
@@ -14,8 +15,11 @@ cites:
 # Where do the scorer and your verdicts part?
 
 On the twelve new pairs the *scorer*, the program, ranked eight against
-your verdict. It agreed on one, and was near on one you called roughly
-equal. The other two you called ties.
+your verdict. It agreed on one. On the other three it differs less: it
+ranks two that you called ties, and ties one where you put a side slightly
+ahead. The twelve are now filed with the other judged pairs, where eleven
+are recorded as disagreements, and the scorer ranks 39 of all 55 as you
+did.
 
 The eight fall into four causes.
 
