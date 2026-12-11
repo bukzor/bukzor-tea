@@ -374,13 +374,13 @@ Open within the thesis, in the order I would settle them:
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to
     WHICH_OPEN
-  - [ ] of 80 claims, eight more have no test, no citation from the
-    scorer's ledgers and nothing resting on them: the roots MODEL, PIPELINE
-    and ACCOUNTING, the owner's SEPARATE, and ABSTRACTED, CASES_ARE_CLASSES,
-    SCORE_ALGEBRA, NO_CHAIN. The last four are 1,000 characters of 27,000,
-    so cutting leaves will not make the ledger shorter than the 49 claims
-    it began with. That takes PIPELINE, ACCOUNTING and PROPERTY_CHECKS
-    restated as consequences of FOUNDATION, claim by claim
+  - [x] four leaves with no test, no citation and nothing resting on them:
+    ABSTRACTED, CASES_ARE_CLASSES, SCORE_ALGEBRA, NO_CHAIN (2026-12-11)
+  - [ ] the roots MODEL, PIPELINE and ACCOUNTING, and the owner's SEPARATE,
+    have no test and nothing outside resting on them. Cutting leaves will
+    not make the ledger shorter than the 49 claims it began with. That
+    takes PIPELINE, ACCOUNTING and PROPERTY_CHECKS restated as consequences
+    of FOUNDATION, claim by claim
 
 `measure/claims.md` and `measure/simpler.md` cite 22 of the present labels.
 Each rename or retraction goes to `design-scorer` as a pointer naming old and
