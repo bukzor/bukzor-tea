@@ -1,7 +1,7 @@
 ---
 term: held-out test
 formal: [held out, unjudged]
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/formalization.unjudged-predictions.md
   - measure/test/examples/unjudged/README.md

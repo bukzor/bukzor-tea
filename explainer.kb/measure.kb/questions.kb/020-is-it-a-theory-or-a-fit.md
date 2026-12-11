@@ -1,6 +1,6 @@
 ---
 standing: open
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/formalization.md#THREE_PREDICT
   - measure/formalization.md#THREE_BREAKS

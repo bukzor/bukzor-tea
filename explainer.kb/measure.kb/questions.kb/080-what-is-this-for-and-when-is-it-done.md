@@ -1,6 +1,6 @@
 ---
 standing: proposed
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/formalization.role.kb/charter.md
   - measure/formalization.role.kb/state.md

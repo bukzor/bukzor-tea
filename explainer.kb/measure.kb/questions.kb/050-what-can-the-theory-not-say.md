@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/formalization.moves-derived.md
   - measure/formalization.unjudged-predictions.md
@@ -9,6 +9,8 @@ cites:
   - measure/formalization.md#CHOICE_IS_USE
   - measure/simpler.md#NAME_TELLS
   - measure/simpler.md#GEOMETRIC
+  - measure/formalization.md#DECLINED_BY_FLAG
+  - measure/formalization.md#GRAIN_UNMODELLED
 ---
 
 # What can the theory not say?
@@ -29,6 +31,10 @@ Its own records list these.
 - Whether two unrelated rules in one function multiply their cases. The
   scorer says yes. A reader may see them side by side.
 - Two ratios: a *use* against a case, and a *traced fact* against a case.
+- Sections. Every count is made per function, and your picture is of
+  sections that may hold many. The theory's last clause would read the same
+  of a module and its users, but nothing models how functions group, and
+  every judged pair is a single module.
 
 What it gives up, having once had it:
 
@@ -37,21 +43,17 @@ What it gives up, having once had it:
 - A score read from the code alone. What each user needs is an input, and
   nothing yet reads it from code.
 
-## Found by the explainer, and not yet answered by its agent
-
-- The theory's last clause says a user traces a fact for each concern of a
-  part it uses and does not need. The account of lowering a rule behind a
-  flag charges the users who do not want the rule a use, and no traced
-  fact. Either the flag is how a user declines the concern, or a cost is
-  missing.
-- Counts are made per function. Your picture is of sections, which may hold
-  many functions. Nothing models how functions group into a section.
+One thing it now says that it did not, in answer to this explainer: a user
+who does not need a concern pays a use where it says so with a named flag,
+and a traced fact where it fills a slot with a dummy. So a flag is the
+cheaper way to carry what some users do not need. This was written after
+the theory's verdicts on the unjudged pairs were committed, agrees with the
+counts used there, and has no check of its own.
 
 ## Why it stands as supported
 
-Each item but the last two is stated in the theory's own page, its ledger
-or its predictions. The last two are this explainer's reading and are
-marked so.
+Each item is stated in the theory's own page, its ledger or its
+predictions.
 
 ## What would change it
 

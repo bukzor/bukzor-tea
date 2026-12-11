@@ -1,7 +1,7 @@
 ---
 term: judged pair
 formal: [pair, moves example]
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/test/examples/moves
   - measure/simpler.md#MOVES_EXAMPLES

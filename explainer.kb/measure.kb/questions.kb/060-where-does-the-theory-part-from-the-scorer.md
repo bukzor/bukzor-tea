@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/formalization.moves-derived.md
   - measure/claims.md#SHARE_NEVER_GAINS

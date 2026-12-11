@@ -1,7 +1,7 @@
 ---
 term: concern
 formal: [concern, component, job, SHARING_IS_DATA]
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/simpler.md#SIMPLER
   - measure/simpler.md#SHARING_IS_DATA

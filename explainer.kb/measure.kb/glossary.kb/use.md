@@ -1,7 +1,7 @@
 ---
 term: use
 formal: [use, names, lookups, CHOICE_IS_USE]
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/claims.md#NAMES
   - measure/claims.md#LOOKUPS

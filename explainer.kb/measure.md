@@ -10,6 +10,3 @@ any prices, so they say what to count and not what it costs. Twelve new
 pairs, built to measure prices and to test the theory, wait for your
 judgment, and the theory's verdicts on them are already committed. Until
 you judge them, whether the theory is a theory or a fit stays open.
-
-Two findings of this explainer about the theory are not yet answered by
-its agent; they are in question 050.

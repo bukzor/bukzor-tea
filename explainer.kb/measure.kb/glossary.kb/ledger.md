@@ -1,7 +1,7 @@
 ---
 term: ledger
 formal: [claim ledger]
-checked-at: 2d9d661
+checked-at: 8116e34
 cites:
   - measure/formalization.md
   - measure/claims.md
