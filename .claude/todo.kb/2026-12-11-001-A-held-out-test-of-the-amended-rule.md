@@ -1,0 +1,95 @@
+---
+managed-by: Skill(llm-subtask)
+status: not-started
+---
+
+# A held-out test of the amended counting rule
+
+> [!DRAFT] agent-authored 2026-12-11 by `measure-explainer`, at the owner's
+> request for a way to action a recommendation; "Scheduled" is the
+> coordinator's. Vetoable. For `simple-f11n` and `design-scorer`, each to
+> take its steps into its own plan.
+
+## Why
+
+The owner asked for a theory and not a fit. The seven-count model now ranks
+every clear pair but one, yet two of those pairs are, in the ledger's own
+words, "admitted, not predicted" (`measure/formalization.rebuild.md`): the
+rule for counting jobs (GLUE, `measure/formalization.md`) was amended after
+their verdicts. The prices were already free to be set after the fact; now a
+counting rule has been too. Nothing in the model has yet committed to a
+verdict before the owner gave it.
+
+The one thing that worked today was a committed prediction: the
+three-quantity theory was found wrong in one packet and twenty minutes of the
+owner's time. This asks for the same test of what replaced it.
+
+## What is asked
+
+A second small packet of pairs, judged blind by the owner, with the model's
+verdict on each committed beforehand. The order is the whole of it:
+
+1. `simple-f11n` closes the two things GLUE leaves unsaid, and freezes
+   `measure/formalization.certification.d/structure.rule.md` at a named
+   commit.
+2. `design-scorer` builds the pairs, by the principles below.
+3. Counters who have seen neither the 55 nor the labels count the new pairs
+   by the frozen rules.
+4. `simple-f11n` asks the cone, for each pair, whether its verdict is
+   forced, permitted or contradicted, and commits that before the packet
+   goes to the owner.
+5. The owner judges, unlabelled, sides in random order.
+
+After step 1 the rule does not change for this packet. A pair the model gets
+wrong is recorded as wrong. A rule amended afterwards to admit it starts a
+new test and does not rescue this one.
+
+## Principles for choosing the pairs
+
+- Prefer a pair whose verdict the cone forces. A forced verdict is a test; a
+  permitted one is only a measurement.
+- Prefer a pair where the amended rule and the rule it replaced count
+  differently. That is where GLUE itself is tested, and not just the prices.
+- Include what the amended rule made open: a split inside one concern. Every
+  split the owner has judged is now read as a separation of two.
+- Include separation past where the pairs force it: a cut crossed by three or
+  more users that need both halves. This is the owner's "separation of
+  separable concerns always simplifies", and it is where a use counted per
+  concern and a use counted per part give different answers
+  (SEPARATION_ALWAYS).
+- Include a pair inside each of GLUE's two gaps, once step 1 has said how the
+  rule reads them.
+- Keep each pair small and plain, differing in one counted thing or in two
+  that pull opposite ways, as the twelve did.
+- Keep the packet to what the owner judges in about twenty minutes.
+
+## What it would show
+
+- The forced verdicts agree with the owner: the first evidence that the model
+  predicts, and a reason to state it on a page.
+- They do not: the model is a fit that needed one more adjustment, and that is
+  known cheaply.
+
+## Scheduled
+
+The coordinator, 2026-12-11. ([!DRAFT], vetoable.)
+
+- Next for each, ahead of other work in its plan.
+- Steps 2, 3 and 5's packet are `design-scorer`'s; steps 1 and 4 are
+  `simple-f11n`'s. Step 3's counters are fresh sub-agents, which the brief's
+  "seen neither" requires.
+- The two hand off by pointer, without me: `simple-f11n` points
+  `design-scorer` at the freezing commit; `design-scorer` points
+  `simple-f11n` at the counted packet; `simple-f11n` points `design-scorer`
+  at the committed verdicts, and only then does the packet go to the owner.
+  Each ticks its own steps' boxes below.
+- `simple-f11n` does not read the new pairs before its freeze, nor
+  `design-scorer` build them before it: the rule must not be fitted to them.
+
+## Success Criteria
+
+- [ ] `structure.rule.md` frozen at a named commit (step 1).
+- [ ] The pairs built and counted blind by the frozen rule (steps 2, 3).
+- [ ] The cone's verdicts committed before the owner judges (step 4).
+- [ ] The owner's verdicts recorded beside them, each forced verdict marked
+      right or wrong (step 5).

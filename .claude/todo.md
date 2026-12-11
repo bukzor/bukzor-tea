@@ -14,6 +14,9 @@ list says what is owed; the detail is at each site it points to.
       by the session `design-scorer`. Its next increments, and two questions
       for the owner, are on its entry.
       <https:todo.kb/2026-12-07-000-A-scorer-for-what-a-reader-must-resolve-per-part.md>
+  - [ ] A held-out test of the amended counting rule, by `simple-f11n` and
+        `design-scorer`, verdicts committed before the owner judges.
+        <https:todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md>
 - [ ] An explainer for the owner, at `/explainer.*`, by the session
       `measure-explainer`: what is known and how firmly, `measure/` first.
       <https:todo.kb/2026-12-11-000-An-explainer-for-the-owner.md>
