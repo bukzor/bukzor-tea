@@ -26,9 +26,10 @@ THREE = frozenset({"case", "use", "choice", "traced"})  # a choice priced as a u
 
 
 def test_held_out__unclear_ties():
-    """Held to score equal, the two pairs the owner called unclear ties
-    empty the cone by three of the four pairings of counts, and
-    `special-or-general--2-rules` is in every conflict that does."""
+    """Held as ties, differing by less than any pair judged clear, the two
+    pairs the owner called unclear ties empty the cone by both pairings of
+    the first structure count, and `special-or-general--2-rules` is in
+    every conflict that does."""
     empty = 0
     for structure, count in COUNTS:
         counts = seven(structure, count)
@@ -37,13 +38,14 @@ def test_held_out__unclear_ties():
         solver.add(*(p >= 0 for p in price.values()))
         for pair in sorted(counts.keys() - unrankable_alone(counts)):
             scored = weighed(price, counts[pair])
-            solver.assert_and_track(scored >= 1 if verdict(pair) else scored == 0, pair)
+            tied = z3.And(scored > -1, scored < 1)
+            solver.assert_and_track(scored >= 1 if verdict(pair) else tied, pair)
         if solver.check() == z3.unsat:
             empty += 1
             core = {str(name) for name in solver.unsat_core()}
             assert "equal/special-or-general--2-rules" in core, (structure, count)
             assert core & UNCLEAR, core
-    assert empty == 3
+    assert empty == 2
 
 
 def test_three_refuted():

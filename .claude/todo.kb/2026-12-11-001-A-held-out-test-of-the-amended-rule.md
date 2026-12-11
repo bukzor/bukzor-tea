@@ -103,6 +103,10 @@ EIGHT_PREDICTED (ae6468c) still reads a tie as "nothing counted differs".
    claims that rest on ties held equal, report what moves, and fix the tie's
    width, as a number or a rule that yields one from the 55, restating any
    of the eight verdicts it changes. One commit, before the owner judges.
+   Done by `simple-f11n` in the commit "formalization: a tie is less than
+   the least clear difference": the width is the least margin of any pair
+   judged clear; HELD_OUT and FEW_PAIRS_BOUND moved, no verdict of the
+   eight did.
 2. `design-scorer`: commit what unit 019's six-part design scores on each of
    the eight pairs, and under which tie width (TIE_TOLERANCE). It fits 51 of
    the 55; this makes it a prediction at no cost.

@@ -19,7 +19,7 @@ from .test_price_cone import (
     SEVEN,
     Counts,
     cone_of,
-    standing,
+    readings,
 )
 
 BLIND = ("held_out.counts.X.tsv", "held_out.counts.Y.tsv")
@@ -48,21 +48,11 @@ def margins(blind: str) -> Mapping[str, Counts]:
 
 
 def verdict(counts: Mapping[str, Counts], pairs: set[str], margin: Counts) -> str:
-    """The side simpler at every price in the cone; a side never simpler; a
-    tie, where nothing counted differs; or open."""
-    if not any(margin.values()):
-        return "tie"
-    against = {f: -n for f, n in margin.items()}
-    a_costs, b_costs = standing(counts, pairs, margin), standing(counts, pairs, against)
-    if a_costs == "forced":
-        return "b"
-    if b_costs == "forced":
-        return "a"
-    if b_costs == "contradicted":
-        return "b or tie"
-    if a_costs == "contradicted":
-        return "a or tie"
-    return "open"
+    """The readings the cone allows of a pair, side a less side b: `b` where
+    a costs clearly more, `a` where b does, and `tie` where they differ by
+    less than any difference judged clear (TIE_UNCLEAR)."""
+    named = {"above": "b", "tie": "tie", "below": "a"}
+    return " or ".join(sorted(named[r] for r in readings(counts, pairs, margin)))
 
 
 # a and b as `measure/test/examples/held-out/` holds them
@@ -82,15 +72,16 @@ PREDICTED = {
     # a: split; b: one function
     "whole-or-split--2x2-product": {"a"},
     # a: split; b: one function
-    "whole-or-split--3x3-chained": {"open"},
+    "whole-or-split--3x3-chained": {"a or b or tie"},
 }
 
 
 def test_eight_predicted():
     """By every pairing of the 55's counts and both counts of the eight:
-    six verdicts forced; `sum-in-composer-or-callee` a tie by one count, and
-    by the other its callee's side never the simpler; the split at 3 by 3
-    of a rule working on another's result, open."""
+    six verdicts forced, each a difference at least as clear as the least
+    judged clear; `sum-in-composer-or-callee` a tie by one count, and by the
+    other a tie or its composer's side; the split at 3 by 3 of a rule
+    working on another's result, open."""
     found: dict[str, set[str]] = {pair: set() for pair in PREDICTED}
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)

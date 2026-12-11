@@ -94,15 +94,16 @@ def cone(
     margins: Mapping[str, Counts], pairs: Collection[str]
 ) -> tuple[z3.Solver, Mapping[str, z3.ArithRef]]:
     """The prices, none negative, at which every pair of `pairs` judged
-    unequal scores lower on its simpler side and every pair judged equal
-    scores the same. Prices scale freely, so the least margin is 1."""
+    unequal scores lower on its simpler side, and every pair judged a tie
+    differs by less than any of those (TIE_UNCLEAR, TIES). Prices scale
+    freely, so the least margin judged clear is 1, and a tie is less."""
     features = sorted({f for margin in margins.values() for f in margin})
     price = {f: z3.Real(f) for f in features}
     solver = z3.Solver()
     solver.add(*(p >= 0 for p in price.values()))
     for pair in pairs:
         scored = weighed(price, margins[pair])
-        solver.add(scored >= 1 if verdict(pair) else scored == 0)
+        solver.add(scored >= 1 if verdict(pair) else z3.And(scored > -1, scored < 1))
     return solver, price
 
 
@@ -166,10 +167,33 @@ def test_untold_admits():
     assert all(price >= 0 for price in prices.values()), prices
     for pair in rest:
         scored = sum(prices[f] * count for f, count in counts[pair].items())
-        assert (scored >= 1) if verdict(pair) else (scored == 0), (pair, scored)
+        assert (scored >= 1) if verdict(pair) else (abs(scored) < 1), (pair, scored)
 
 
 type Standing = Literal["forced", "permitted", "contradicted"]
+
+
+type Reading = Literal["below", "tie", "above"]
+
+
+def readings(
+    margins: Mapping[str, Counts], pairs: Collection[str], form: Counts
+) -> frozenset[Reading]:
+    """Where `form`, weighed by the prices, can fall at some price in the
+    cone of `pairs`: at or below -1, within a tie of 0, or at or above 1."""
+    found: set[Reading] = set()
+    for reading in ("below", "tie", "above"):
+        solver, price = cone(margins, pairs)
+        scored = weighed(price, form)
+        if reading == "below":
+            solver.add(scored <= -1)
+        elif reading == "tie":
+            solver.add(scored > -1, scored < 1)
+        else:
+            solver.add(scored >= 1)
+        if solver.check() == z3.sat:
+            found.add(reading)
+    return frozenset(found)
 
 
 def standing(
@@ -293,31 +317,27 @@ def test_judge_forces():
 
 
 def forces(counts: Mapping[str, Counts], kept: Collection[str], pair: str) -> bool:
-    """Whether every price in the cone of `kept` ranks `pair` as judged."""
-    if verdict(pair):
-        return standing(counts, kept, counts[pair]) == "forced"
-    else:
-        minus = {f: -n for f, n in counts[pair].items()}
-        return "permitted" not in (
-            standing(counts, kept, counts[pair]),
-            standing(counts, kept, minus),
-        )
+    """Whether every price in the cone of `kept` reads `pair` as judged: a
+    clear difference on the side judged, or a tie."""
+    judged: Reading = "above" if verdict(pair) else "tie"
+    return readings(counts, kept, counts[pair]) == frozenset[Reading]({judged})
 
 
 def test_few_pairs_bound():
-    """Nine to thirteen pairs are forced by no others, and seven of them by
+    """Nine to fourteen pairs are forced by no others, and eight of them by
     every count, two of those among the twelve."""
     always: set[str] | None = None
     for structure, count in COUNTS:
         counts, pairs = cone_of(structure, count)
         alone = {pair for pair in pairs if not forces(counts, pairs - {pair}, pair)}
-        assert 9 <= len(alone) <= 13, (structure, count, alone)
+        assert 9 <= len(alone) <= 14, (structure, count, alone)
         always = alone if always is None else always & alone
     assert always == {
         "cut/bad-split-by-region",
         "cut/good-untangled--2x2",
         "degrees/bad-localized-with-flags",
         "degrees/good-restated-to-localized--4-users",
+        "drop-or-defer/defer-good-combined-flags",
         "lift-or-lower/lift-bad-stripping",
         "lift-or-lower/lower-bad-flag--2-of-3",
         "re-represent/bad-branches-as-arithmetic",
