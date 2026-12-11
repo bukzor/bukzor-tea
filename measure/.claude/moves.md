@@ -82,6 +82,9 @@ Where the model stands now, and what each move would need: `../README.md`,
       [014](moves.kb/2026-12-11-014-pairs-at-thresholds.md): small pairs
       the owner judges unlabelled, each at one threshold of the
       formalization's theory.
+- [ ] [015](moves.kb/2026-12-11-015-what-no-price-ranks.md), on `fable`
+      at the owner's word: why no price ranks `bad-functions-as-lambdas`
+      and `bad-names-as-letters`, and what follows.
 - [ ] **After 014**, briefed once it lands (its rows would be re-recorded
       under it): a method's `self` names its class, as the function's
       annotation does (TOLD_OR_READ; `formalization.md`, JUDGE_FORCES);

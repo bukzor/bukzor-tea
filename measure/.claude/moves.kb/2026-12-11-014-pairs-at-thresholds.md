@@ -30,7 +30,11 @@ THRESHOLDS_OPEN; THREE_QUANTITIES and its children; the one-page theory is
 six (`formalization.rebuild.md`, "the pairs to judge next"), one of which
 carries the theory's first committed prediction: two concerns that share
 nothing, in one part against two, simpler cut wherever a user needs only
-one of them, a tie where nothing uses either. Build that one. The rest is
+one of them, a tie where nothing uses either. Build that one, and a ladder at the scorer's price of an untold fact
+(UNTOLD_PRICE in `measure/claims.md`, 2 names, with 3 as admissible):
+one side leaving one undisputed fact untold (an unannotated parameter),
+the other telling it at a cost of extra names, two settings whose
+verdicts differ between a price of 2 and of 3. The rest is
 your choice, by these principles (written for this unit by the session
 "Cone overview" at the owner's word; [!DRAFT], vetoable):
 
