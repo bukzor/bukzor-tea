@@ -107,7 +107,7 @@ outside the three admitted.
 ## After the verdicts (2026-12-11)
 
 Nothing above was changed. The owner's words are in
-`test/examples/unjudged/PACKET.md`; `design-scorer`'s join is `VERDICTS.md`
+`test/examples/threshold-judging/PACKET.md`; `design-scorer`'s join is `VERDICTS.md`
 beside it.
 
 - committed, nine
@@ -129,7 +129,9 @@ beside it.
   and with a user of both. The fallback named above, that two rules sharing
   no data add in one function, is refuted with it: it had the whole simpler
   at every size
-- what stands: a fact traced costs more than a use, now more than three;
-  and FOUNDATION's seven prices, which this theory cut down to three, rank
-  all 55 pairs with a price forced on a bundle
-  (`formalization.md`, THREE_REFUTED and BUNDLE_FORCED)
+- what stands, by blind counts of the twelve: a fact traced costs more than
+  a use, and a bundle more than a part. FOUNDATION's seven prices, which this
+  theory cut down to three, rank every pair the owner called clear but
+  three; two of those are the splits at 2 by 2 and 2 by 3, which nothing
+  counted blind favours (`formalization.md`, THREE_REFUTED, BUNDLE_FORCED,
+  UNTANGLED_UNRANKED)

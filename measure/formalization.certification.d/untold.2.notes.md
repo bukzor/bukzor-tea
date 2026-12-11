@@ -96,3 +96,45 @@ for the second side only.
   encoded only in a docstring or comment (19 y's comment, 31 x's comment, 32
   y), a sign convention (03 y), and `Any`.
 - `0`/`1` exemption fails when they encode an enum (38 x).
+
+## Pairs 44 to 55, counted 2026-12-11 by another counter
+
+### Pairs with a nonzero count
+
+- 46: y `label(order)` -- parameter `order` unannotated (type:1).
+- 50: x `forecast` -- `""` passed to `prepare` only to fill the `text` slot (meaning:1);
+  `degrees, _ = prepare(...)` -- tuple position unpacked, nothing names the positions (meaning:1).
+  x `alarm` -- `0.0` passed only to fill the `fahrenheit` slot (meaning:1);
+  `_, loud = prepare(...)` -- unpacked position (meaning:1).
+- 52: y `is_bulk(order)` -- parameter `order` unannotated (type:1).
+
+### Judgment calls
+
+1. 45, 47, 55: the thresholds and rates (500, 2000, 7, 4, 12, 1, 3, 9, 5) are bare
+   numbers that deserve names, but the same literals sit on both sides; they cancel,
+   even though one side holds them in named functions and the other in named locals.
+   Not counted.
+2. 48: x's `prepare` returns an unnamed `(float, str)` tuple, but nothing unpacks it,
+   and both sides' `bulletin` return the same tuple type. Not counted.
+3. 49: y's `floor=True`/`floor=False` is a flag choosing a case, but it is passed by
+   keyword and chosen by a branch, so it is named. Not counted.
+4. 50: `""` is on the not-counted list as a literal that is plainly itself; here it is
+   a dummy argument, which the rule counts. Went with dummy: counted.
+5. 50: in `degrees, _ = ...` the target name `degrees` is the reader's label, not the
+   callee's; the tuple's positions are named nowhere. Counted, once per unpacking.
+6. 51: y's `prepare` returns an unnamed tuple with no unpacking in the package; the
+   types (float vs str) distinguish the positions. Not counted.
+7. 53: x's `share(price, 2)` / `share(bill, 10)` vs y's `amount // 2` inside `half` /
+   `tenth`. Both sides hold bare 2 and 10; in x the parameter `parts` names their role,
+   in y the function name does. Treated as plainly themselves (a count of parts).
+   Not counted on either side.
+
+### On the rule
+
+- "Identical on both sides cancels" is unclear when the same literal moves between
+  places (local variable vs function body, as in 45/47/53/55). I cancelled by literal
+  multiset, not by place.
+- `""` and `0` are both exempt as plain literals and countable as dummies; the rule
+  should say the dummy reading wins.
+- A tuple return is not counted unless unpacked, so a package that only defines the
+  tuple-returning function (51) scores nothing for it; the cost lands only on callers.

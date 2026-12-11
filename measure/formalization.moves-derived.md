@@ -206,32 +206,28 @@ and derives each move as a change in that score, at every price
   with its agreement shown and a check to pay for, is not modelled.
 
 Against the judged pairs, the theory PRICE_CONE asks whether any prices on
-what the scorer counts rank them as judged. Seven pairs none can
-(BLIND_ALONE); with a blind count of untold facts priced, 42 of 43 can
-(UNTOLD_ADMITS).
+what the scorer counts rank them as judged. Of the 55, fifteen none can
+(BLIND_ALONE); with a blind count of untold facts priced, 47 of the 53 the
+owner called clear can (UNTOLD_ADMITS).
 
 Stated in the foundation's own prices, a pair is seven counts, three of them
-from a blind count of copies, jobs and choices, and the seven rank the same
-pairs (SEVEN_ADMIT). What the judged pairs then say of each principle, by
-every count (JUDGE_FORCES, CASE_AND_TRACED_NEEDED):
+from a blind count of copies, jobs and choices, and the seven rank every
+clear pair but three (SEVEN_ADMIT). What the judged pairs then say of each
+principle, by every count (JUDGE_FORCES, FOUR_NEEDED):
 
 - CASES: forced. A case costs.
-- SHOWN: a fact traced costs. Told against traced is untested: no pair
-  counts a fact told.
-- SPREAD, of a rule: open. An agreement may cost or not; the pairs rank as
-  well by the names written as by the copies.
-- SPREAD, of concerns in a part: open. One pair shows a bundle.
-- BREAK_EVEN: open in each term, the copy's agreement, the fixed price and
-  the price per use.
+- SHOWN: a fact traced costs, more than a use, and an annotation that tells
+  it is plainly simpler (the two `drop-bad-annotation--*` pairs).
+- SPREAD, of a rule: open. An agreement may cost or not.
+- SPREAD, of concerns in a part: forced. A bundle costs more than a part.
+- a choice: forced, and four cost more than an agreement.
+- BREAK_EVEN: open at two users, the threshold of a pair the owner called
+  unclear.
 
-What the pairs do not say is where any move turns. Every threshold derived
-above is open: at its smallest instance each move lowers the score at some
-admissible price and raises it at another (THRESHOLDS_OPEN). Most of the
-judged pairs are dominated (MOST_DOMINATED), one side holding no more of
-anything counted, so
-they are evidence that the things counted cost and none for the ratios
-between them. The conditions this file adds to `README.md`'s table are so
-far derived and untested.
+Most judged pairs are dominated (MOST_DOMINATED), one side holding no more of
+anything counted, so they are evidence that the things counted cost and none
+for the ratios between them. The twelve, each built at one threshold, are
+the evidence for where moves turn (THRESHOLDS_DECIDED), below.
 
 ## By one theory, refuted
 
@@ -245,22 +241,21 @@ each move by it. The owner judged twelve pairs it had committed verdicts on
 concerns that no user needs apart, and the owner calls the separated side
 plainly simpler every time.
 
-What the twelve verdicts add to the accounts above, by every blind count
-(BUNDLE_FORCED):
+Where the moves turn, the twelve decide three thresholds by every blind
+count (THRESHOLDS_DECIDED, BUNDLE_FORCED):
 
-- fold and cut: decided at the smallest instance. A part that holds two
-  concerns sharing nothing costs more than the two parts, the two uses and
-  the case that separating them adds. The table's "a kind doing two jobs"
-  is a real price, and its "the seam, more parts" is the smaller one. The
-  owner: "Separation of separable concerns always simplifies, I suspect."
-- re-represent, of told against traced: an annotation is plainly simpler,
-  and a fact traced costs more than three of the scorer's names.
-- the degrees, lower and generalize: sharing a rule of two cases is a tie
-  at two users and plainly simpler at four; a flag two of three want is
-  near a tie; two special rules against one general is a tie. The owner
-  called each tie unclear, and an agreement and a choice have a price
-  exactly where those ties are held to mean equal scores.
-- a part and a use: still open.
+- fold and cut: a merge of parts that share nothing raises the score, a
+  bundle costing more than a part; a cut one user crosses lowers it by one
+  structure count. The table's "a kind doing two jobs" is a real price. The
+  owner: "Separation of separable concerns always simplifies, I suspect"
+  (SEPARATION_ALWAYS, open).
+- split inside a concern: three cases by three lowers it. At two by two and
+  two by three the owner calls the split plainly simpler too, and nothing
+  counted blind favours it (UNTANGLED_UNRANKED).
+- lower: a rule two of three users want, lowered behind a flag, raises it.
+- the degrees and generalize: sharing a rule of one case between two users,
+  and two special rules against one general, stay open; the owner called
+  both pairs unclear ties.
 
 ## What this shows about the principles
 

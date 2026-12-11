@@ -14,8 +14,10 @@ per checkpoint; no reply in prose to one received
   `formalization.md`; it asked for a pointer naming old and new at each
   rename or retraction, and said that retracting FIXED_PRICE_KEEPS_MOVES or
   EMPTYING_MOVE_IS_MERGE reopens its FIXED_BUNDLE_PRICE. It has pointers to
-  FOUNDATION (9c8f86e) and PRICE_CONE (79f0e34). No cited label has been
-  renamed or retracted.
+  FOUNDATION (9c8f86e) and PRICE_CONE (79f0e34). On 2026-12-11 the cone was
+  restated over the 55, THRESHOLDS_OPEN renamed THRESHOLDS_DECIDED and
+  CASE_AND_TRACED_NEEDED renamed FOUR_NEEDED; it and `measure-explainer`,
+  which cites them, have a pointer.
 - `python-rationalize`. Owns `python/` and `spec/`. It has a pointer to the
   MOVE_LIFT change, and has since renamed FORMAL_AND_FAST to
   MANY_PRESENTATIONS (ea08cf9).

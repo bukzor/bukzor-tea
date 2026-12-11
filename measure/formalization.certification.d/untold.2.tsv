@@ -42,3 +42,15 @@ re-represent/good-light-as-literal	0	0
 restrict/bad-durations-in-seconds	2	7
 restrict/good-ids-as-ints	0	0
 restrict/good-mode-as-literal	3	0
+degrees/good-restated-to-localized--4-users	0	0
+cut/good-untangled--2x2	0	0
+drop-or-defer/drop-bad-annotation--2-fields	0	1
+cut/good-untangled--3x3	0	0
+cut/good-unbundled--user-needs-both	0	0
+lift-or-lower/lower-bad-flag--2-of-3	0	0
+cut/good-unbundled--users-need-one	4	0
+cut/good-unbundled--no-user	0	0
+drop-or-defer/drop-bad-annotation--1-field	0	1
+equal/special-or-general--2-rules	0	0
+equal/restated-or-shared--2-users	0	0
+cut/good-untangled--2x3	0	0

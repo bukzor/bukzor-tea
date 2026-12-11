@@ -56,3 +56,28 @@
 - Choices count every call site that passes a selector, including internal pass-through calls (17 y). One design decision can therefore score many times.
 - "Names are not counted" sits badly beside "a constant written out at k sites". String keys and literal enum values (20, 28, 33, 38) fall between the two, and I had to decide case by case.
 - Copies requires guessing the requirement ("must every place change together?"). Pairs such as 01 and 21 turn on that guess, and the code alone does not settle it.
+
+## Pairs 44 to 55, counted 2026-12-11 by another counter
+
+### Nonzero counts
+
+- 48: x jobs 1 -- `prepare` returns a tuple of two computations (Fahrenheit-to-Celsius, shouting) that share no data.
+- 49: x copies 1 -- the clamp `if amount < 0: amount = 0` is stated in both `spendable` and `statement`. y choices 3 -- `balance(..., floor=True)` twice and `floor=False` once; `floor` has no default, so every call site selects.
+- 50: x jobs 1 -- `prepare`, as in 48.
+- 51: y jobs 1 -- `prepare`, as in 48.
+
+### Judgment calls
+
+1. 44 and 54, x: the clamp `v if v > 0 else 0` in refund, shortfall, days_late (and overdraft) counted 0, not 3 (or 1 in 54). Each floors a different quantity for a different requirement; a change to how refunds floor need not change lateness. Counting it as one rule would give 44 x 3, 54 x 1.
+2. 49, x: the two clamps counted as one rule (1). `statement` prints the same floored balance that `spendable` returns, so the two must change together.
+3. 53, y: `amount // 2` and `amount // 10` counted 0 copies. Rounding a deposit and rounding a tip are separate requirements. Counting floor-division as one rounding rule would give y 1.
+4. 53, x: the divisor passed to `share(price, 2)` and `share(bill, 10)` counted as plain data, not a choice (0).
+5. 45, 47, 55: in the inline `postage`, the rate branch and the fee branch counted as one job (0). They feed one sum, which reads both. Contrast judgment call 6.
+6. 48, 50, 51: `prepare` counted as two jobs (1). Its tuple only places side by side two results that nothing combines, so no piece reads both.
+7. 50, x: the dummy arguments `""` and `0.0` passed to `prepare` counted as plain data, not choices (0). They select nothing; they fill a slot whose result is thrown away.
+
+### On the rule itself
+
+- Copies: the test "if the requirement changed, must every place change together?" settles almost nothing for a generic helper (clamp at zero, floor-divide). The answer depends on domain intent the code does not state. So pairs 44, 53 and 54 turn on the counter's reading, not on the code.
+- Jobs: "common data" does not say whether an expression that combines two results joins them into one job. A sum does join them (judgment call 5) and a tuple does not (6), but the rule leaves that line to the counter.
+- 46 and 52 differ only in an annotation, which the rule excludes, so they count 0 on every count.

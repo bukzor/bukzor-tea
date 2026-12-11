@@ -93,3 +93,18 @@ session does not pay for it again.
   wrong and it is known to be wrong after one packet.
 - the lens: a price the judged pairs leave open is unknown, not zero. Where
   an owner's claim prices it, the claim stands until a pair says otherwise.
+
+## A bound reported from this role's own counts (2026-12-11)
+
+- what was said: by every count, a bundle costs more than two parts, two
+  uses and a case (BUNDLE_FORCED). "Every count" varied the blind counts of
+  the 43 only; the twelve's copies, jobs and choices were this role's,
+  made after the verdicts.
+- what happened: four blind counters counted the twelve. They read the
+  wholes of `cut/good-untangled--*` as one job, where this role had read a
+  bundle, and the bound fell to a bundle above a part.
+- the error: the one-counter rule of the entry above, broken again, and
+  worse: the one counter knew the verdicts.
+- the lens: data counted after the verdicts is not evidence of the same
+  kind; a claim resting on it says so, and the blind count is launched
+  before the claim is reported.

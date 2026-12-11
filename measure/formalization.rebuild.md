@@ -65,6 +65,14 @@ Quoted from the owner's replies to this session's `/align` pass.
 > building?" Of "deeper", accepting the reading "a theory and not a fit":
 > "you have it already".
 
+> [!@bukzor] 2026-12-11, of the moves judged simpler (`simpler.md`,
+> ENABLES_FURTHER): "The deeper unifying principle is that these moves all
+> make further simplifications easier to see, implement."
+
+That bears on success below: FOUNDATION derives each move's change locally,
+at every price, which is what `simpler.md`'s THIRD_DESIGN asks of a measure
+so that the next simplification is found by trying moves.
+
 > [!@bukzor] of whether a well-derived principle that contradicts a judged
 > pair may overturn the judgment: "Yes, correct. Especially since those
 > judgements were made quickly without a ton of thought or discussion."
@@ -268,9 +276,10 @@ Open within the thesis, in the order I would settle them:
       whether seven counts that each have a derivation rank what eleven
       columns and the untold count rank, 42 of 43; and which of the seven
       the pairs need
-    - found (SEVEN_ADMIT, CASE_AND_TRACED_NEEDED): the seven rank the same
-      pairs. A case and a fact traced are needed; a third count is, and the
-      scorer's names serve as well as the copies, or better
+    - found of the 43: the seven rank the same pairs. A case and a fact
+      traced are needed; a third count is, and the scorer's names serve as
+      well as the copies, or better. Over the 55 a bundle and a choice are
+      needed too (SEVEN_ADMIT, FOUR_NEEDED)
     - a second blind count of each kind, the untold facts (UNTOLD_COUNTS)
       and the structure (STRUCTURE_COUNTS): every check runs over the four
       pairings, and a claim says only what all four give
@@ -291,8 +300,8 @@ Open within the thesis, in the order I would settle them:
       method at the owner's word
       (`trash/cone-overview/brief-3-review-of-the-cone-method.md`)
     - [x] each threshold FOUNDATION derives, put to the query at its
-      smallest instance: all six are open by every count, and three orders
-      between prices are forced (THRESHOLDS_OPEN). Most judged pairs are
+      smallest instance: of the 43, all six are open by every count. Over
+      the 55, three are decided and two stay open (THRESHOLDS_DECIDED). Most judged pairs are
       dominated, so they say what costs and never where a move turns. SHOWN
       needs a count of facts told, which no pair has
     - [ ] the rule for copies: both counters found no line between a
@@ -344,16 +353,20 @@ Open within the thesis, in the order I would settle them:
     names counted before their verdicts
   - `measure-explainer`'s finding that counts are per function where the
     owner's picture is of sections stands open (GRAIN_UNMODELLED)
-- [ ] the owner's musing, to be made a claim or dropped: "Separation of
-  separable concerns always simplifies, I suspect", after Hickey's simple
-  against complected. A linear price says it of the smallest cut and
-  cannot say "always", since a cut's uses grow with its users. What would
-  say it: separability as a thing counted before anything is priced, the
-  score compared only between designs equally separated. A pair with many
-  users crossing a cut tests it
-- [ ] the counts of copies, jobs and choices in `unjudged.tsv` are this
-  role's, made after the verdicts; a blind count of the twelve by
-  `structure.rule.md` would make them evidence of the same kind as the 43
+- [x] the twelve counted blind as the 43 were, two counters of each kind,
+  and the cone restated over the 55 (2026-12-11). This role's own counts,
+  made after the verdicts, are gone. What changed: a bundle forced above a
+  part, no longer above two parts, two uses and a case; a choice forced;
+  three thresholds decided; the splits at 2 by 2 and 2 by 3 ranked by
+  nothing counted blind (UNTANGLED_UNRANKED)
+- [~] the owner's musing, "Separation of separable concerns always
+  simplifies, I suspect", made a claim (SEPARATION_ALWAYS, open): in
+  FOUNDATION it holds for every number of users crossing a cut exactly
+  where a use costs nothing, which makes every waist free; it holds beside
+  GEOMETRIC only with a use counted per concern used
+- [ ] a rule for jobs that a redrawing cannot change, and a blind count of
+  the 55 by it (UNTANGLED_UNRANKED). Its examples are to be written before
+  any pair is recounted
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

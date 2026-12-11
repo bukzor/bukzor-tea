@@ -18,9 +18,9 @@
   always; a new file is `git add -- PATH` first; never a bare commit, never
   a stash. `git push origin main` pushes whatever peers have committed too.
 - `judged.tsv` is a snapshot: `uv run python snapshot_judged.py REVISION >
-  judged.tsv` in the certification directory. It was taken at 7c145ae.
-  Retake it when `design-scorer` commits new columns, and expect BLIND_ALONE
-  and UNTOLD_ADMITS to change.
+  judged.tsv` in the certification directory. It was taken at d699461.
+  Retake it when `design-scorer` commits new columns or files a new pair; a
+  new pair also needs its blind counts in the four count files.
 - Breaking a check on purpose: `sed` one line of the model into a copy under
   `trash/simple-f11n/mutants/NAME/tests/`, run `uv run pytest --rootdir
   .../NAME -c /dev/null` on the copy from the certification directory, and

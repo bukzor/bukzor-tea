@@ -129,3 +129,26 @@ side cancels (see judgment call 2).
   All count zero.
 - `Any` and over-wide annotations (`str` for a two-value mode) are
   annotations, so "no annotation" lets them through.
+
+## Pairs 44 to 55, counted 2026-12-11 by another counter
+
+### Pairs with a nonzero count
+
+- 46: y `label(order)` -- parameter `order` unannotated (type:1).
+- 50: x `forecast`: `degrees, _ = prepare(...)` -- unnamed tuple position (meaning:1); `""` passed only to fill the `text` slot (dummy, meaning:1). x `alarm`: `_, loud = prepare(...)` -- unnamed tuple position (meaning:1); `0.0` passed only to fill the `fahrenheit` slot (dummy, meaning:1).
+- 52: y `is_bulk(order)` -- parameter `order` unannotated (type:1).
+- 53: x `deposit`: `share(price, 2)` -- bare `2` stands for the deposit fraction (meaning:1); x `tip`: `share(bill, 10)` -- bare `10` stands for the tip fraction (meaning:1).
+
+### Judgment calls
+
+1. 45, 47, 55: the bare thresholds and amounts (500, 7, 4, 1, 9, 3, 5, 2000, 12) appear with equal multiplicity on both sides, only moved between local variables and functions; treated as identical, cancelled. If counted, they would add the same amount to both sides.
+2. 48, 51: a function returning an unnamed `tuple[float, str]` was not counted, since nothing unpacks it (the rule names only unpacked positions).
+3. 49: y's `floor: bool` flag is passed by keyword (`floor=True`) and selects a real `if` branch; not counted as a meaning or a choice.
+4. 50: `""` counted as a dummy argument despite being an empty-string literal; the dummy clause takes precedence over "plainly itself".
+5. 50: each unpacking counted once per used position (two, one per statement); the discarded `_` positions not counted separately.
+6. 53: x's `2` and `10` counted as rates deserving a name; y's `// 2` in `half` and `// 10` in `tenth` counted as numbers in a formula that names itself.
+
+### On the rule itself
+
+- "Identical on both sides cancels" is unclear when the same literal moves from one context to another (pairs 45, 47, 55, 53); I cancelled by multiplicity of the literal, except in 53 where the naming context differs.
+- Tuple-returning functions whose positions go unnamed are only counted at an unpack site; a caller that passes the tuple through (48) or a package with no caller (51) gets zero, which may undercount.

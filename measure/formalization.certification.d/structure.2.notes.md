@@ -61,3 +61,71 @@ Counts are in `counts.tsv`. Only places where the sides differ were counted.
 - For choices, it is unclear whether a selecting value stored in a record field (10x, 17y) is a choice at construction or no choice at all. As it stands, the rule lets a flag escape the count by riding inside data.
 - For jobs, the test "they work on common data" is satisfied by almost any branch of a function that builds one output (07x), so a mode-split function rarely counts. The example of different arguments per branch is the only case that clearly counts.
 - Parametrised repetition (34y bounds, 01y ladders) does not fit "one statement could serve them all" cleanly, because the parameters differ while the form of the check is the same.
+
+## Pairs 44 to 55, counted 2026-12-11 by another counter
+
+### Counted
+
+- 44: x copies 3. The clamp at zero (`v if v > 0 else 0`) is written in
+  refund, shortfall, days_late and overdraft. y writes it once, in
+  at_least_zero, and the other four use it.
+- 48: x jobs 1. prepare returns a tuple of two computations on disjoint inputs
+  (fahrenheit to celsius; text to shout). y jobs 1. bulletin returns a tuple of
+  `celsius(fahrenheit)` and `shout(text)`, again disjoint inputs. x's bulletin
+  only forwards to prepare: 0.
+- 49: x copies 1. The floor `if amount < 0: amount = 0` is written in both
+  spendable and statement. y choices 3. Three call sites pass `floor=`
+  (True, True, False) to select a behaviour of balance.
+- 50: x jobs 1. prepare bundles celsius and shout, as in 48. forecast and alarm
+  each use only half of its result.
+- 51: y jobs 1. prepare bundles celsius and shout. x's two functions each have
+  one job.
+- 53: y copies 1. Integer division of an amount (`amount // n`) is written in
+  both half and tenth. x states it once, in share.
+- 54: x copies 1. The clamp at zero is written in refund and shortfall; y names
+  it once.
+
+Pairs 46 and 52 differ only in an annotation (`order: Order` against `order`):
+nothing counted.
+
+### Judgment calls
+
+1. Jobs in postage (45 x, 47 x, 55 y; and the delegating postage of 45 y,
+   47 y, 55 x). The rate piece (weight) and the fee piece (days) share no data,
+   but `rate + fee` reads both. I took "one job" as transitive (connected
+   pieces), so the sum joins them into one job: 0 on both sides. A reading
+   where a combining sum does not merge disjoint pieces would make every
+   postage function 1, on both sides alike: still no difference. A reading
+   where only pieces written inline count, not calls to helpers, would give
+   45 x 1, 47 x 1, 55 y 1, and the others 0.
+2. Tuple returns (48, 50, 51) do not read their elements together, so they do
+   not merge. prepare and y-48's bulletin are 2 jobs each (count 1).
+3. Calls count as pieces. y-48's bulletin is counted 1 even though it only
+   calls two helpers. Under the inline-only reading of call 1 it would be 0.
+4. 44 and 54: the four (or two) clamps answer to one requirement, that a
+   reported shortfall is never negative. So they are copies, not look-alikes.
+   One could argue refund and overdraft could change apart; I did not.
+5. 49 x: the floor in spendable and the one in statement serve one rule (the
+   shown balance is the spendable one), so they count as a copy.
+6. 53 y: `// 2` and `// 10` count as two statements of one rounding rule
+   (round down when dividing money), so 1. The divisors differ and belong to
+   different requirements; only the division and rounding are counted as the
+   copy. On a reading that counts only identical formulas this would be 0.
+7. 53 x: `share(price, 2)` and `share(bill, 10)` pass plain data, not a
+   selector: 0 choices.
+8. 50 x: `prepare(fahrenheit, "")` and `prepare(0.0, ...)` pass dummy values
+   to get at half of a bundled result. They are not selecting arguments: 0
+   choices. The cost shows up in jobs instead.
+9. 49 y: a `floor=` passed explicitly at every site counts, True or False.
+   None is left to a default, because there is no default.
+
+### On the rule itself
+
+- The jobs rule says when two pieces are one job but not whether that relation
+  is transitive, or what counts as a piece (an inline computation, or a call
+  as well). Any function that combines its results (a sum, a format) joins
+  everything under the transitive reading, so whether a piece is written
+  inline or called makes no difference to the count. That left 45, 47 and 55
+  invisible to all three counts.
+- Copies needs a way to tell a shared rule (round down, clamp at zero) apart
+  from the parameters that differ around it (the divisor). 53 depends on it.
