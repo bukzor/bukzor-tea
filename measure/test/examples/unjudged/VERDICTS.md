@@ -38,8 +38,9 @@ whether anything was missed, and what principles they indicate. [!DRAFT]
   annotated at one field and two; shared at four users, a tie at two, and
   the two-instance generalization a tie with it. Kept beats lowered behind
   a flag, by a little: a two-copy restatement ties, and a flag mixes a
-  concern in. `users-need-one` "narrowly" against the others' "plainly" is
-  explained by the third design seen there: inline the two one-use helpers.
+  concern in. `users-need-one` was as plain as the others ("narrowly but
+  plainly"); its narrow margin is explained by the third design seen there,
+  inlining the two one-use helpers, which shrinks what the split gains.
 - **Nothing missed.** The three "same question again?" pairs are rungs of
   ladders by design; the verdict not moving with what users need is the
   finding. One possible slip: in `kept-or-lowered`, `statement` written in
