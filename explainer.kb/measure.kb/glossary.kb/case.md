@@ -1,7 +1,7 @@
 ---
 term: case
 formal: [case, paths, CASES]
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.md#CASES
   - measure/formalization.moves-derived.md

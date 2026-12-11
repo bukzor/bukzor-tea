@@ -1,10 +1,10 @@
 ---
 standing: supported
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#GRAIN_UNMODELLED
-  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#GLUE
   - measure/formalization.md#SEPARATION_ALWAYS
   - measure/formalization.md#THREE_REFUTED
   - measure/simpler.md#NAME_TELLS
@@ -17,18 +17,19 @@ cites:
 
 - Why. The model has seven *prices* and nothing
   that explains any of them. The one attempt at an explanation was refuted.
-- Why splitting a tangled rule is simpler at two cases by two and two by
-  three. You called both plain. The split has more parts, uses and cases,
-  and each blind counter read the unsplit whole as one job, not a bundle,
-  because its last step reads what both rules compute. The agent's own
-  count, made after your verdicts, had read it as a bundle. Owed: a rule
-  for what counts as one job that does not change when the same code is
-  redrawn, and a blind count by it.
+- Whether the amended rule for counting bundles predicts anything. It
+  says a step that only combines finished results joins nothing. It was
+  written after your verdicts on the two splits it now ranks, so those two
+  are admitted and not predicted. Its two recounters agree on the jobs in
+  47 of 55 pairs, and it leaves two things unsaid: whether two fields of
+  one parameter are common data, and whether a product of two results is
+  only a combining.
 - Whether separation always pays. You suspect so. In the model it holds
   for any number of users only if a use costs nothing, and then a waist
   is free whatever crosses it, which is against your picture of thin
   waists. The two fit together only if a use is counted once per concern
-  used and not once per part. No count does that yet.
+  used and not once per part. No count does that yet. Your verdicts
+  require it for up to two users needing both, and contradict it nowhere.
 - Whether a part in itself costs.
 - What your "unclear" ties mean. They are left out of every result.
 - Names. Code with its names replaced by letters differs in nothing

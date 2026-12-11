@@ -1,7 +1,7 @@
 ---
 term: price
 formal: [price, PRICES]
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.md#PRICES
   - measure/formalization.md#FOUNDATION

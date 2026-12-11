@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/simpler.md#GEOMETRIC
   - measure/simpler.md#SIMPLER
@@ -11,7 +11,7 @@ cites:
   - measure/formalization.md#THREE_REFUTED
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#FOUR_NEEDED
-  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#GLUE
 ---
 
 # What does "simpler" mean here?
@@ -33,12 +33,14 @@ prices:
 - a bundle, for each *concern* a *part* holds beyond its first
 - a choice, for each one a caller passes
 
-They also require that a bundle costs more than a part. So two concerns
-that share nothing are simpler apart when nobody uses them.
+They also require that a bundle costs more than two parts, two *uses* and
+a case together. So two concerns that share nothing are simpler apart with
+no user, and with up to two users that need both.
 
-The model does not rank everything you judged. You called a tangled rule
-split in two plainly simpler at two cases by two and at two by three, and
-nothing counted blind favours the split (question 050).
+The model now ranks every pair you called clear but one, the pair whose
+names were replaced by letters. Two of those it ranks only since the rule
+for counting bundles was amended, after your verdicts on them were known
+(question 050).
 
 ## Why it stands as supported
 

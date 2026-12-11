@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.md#THREE_REFUTED
   - measure/formalization.md#BUNDLE_FORCED
@@ -26,13 +26,16 @@ the same: it called a bundle or an unsplit whole simpler or equal, and you
 called the separated side plainly simpler.
 
 What replaced it is the fuller model of *seven counts*. It ranks every
-pair you called clear but three, and has committed to no verdict in
-advance, so it is a fit.
+pair you called clear but one, and has committed to no verdict in advance,
+so it is a fit. Two of those pairs it ranks only by a counting rule amended
+after your verdicts on them; the agent's ledger calls them "admitted, not
+predicted".
 
 The formalization's agent now calls this model the theory, and the refuted
 one an attempt to cut it down. By the definition above it becomes a theory
-when it commits to verdicts before you give them. It has seven prices free
-to be set after the fact, and two of your plain verdicts it does not rank.
+when it commits to verdicts before you give them. It has seven prices
+free to be set after the fact, and counting rules that have been amended
+to admit a verdict.
 
 ## Why the theory failed, by its agent's own account
 

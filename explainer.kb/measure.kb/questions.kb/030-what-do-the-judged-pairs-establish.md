@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.md#SEVEN_ADMIT
   - measure/formalization.md#FOUR_NEEDED
@@ -9,7 +9,7 @@ cites:
   - measure/formalization.md#MOST_DOMINATED
   - measure/formalization.md#HELD_OUT
   - measure/formalization.md#BUNDLE_FORCED
-  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#GLUE
   - measure/formalization.md#UNTOLD_COUNTS
   - measure/formalization.md#STRUCTURE_COUNTS
   - measure/simpler.md#JUDGED_SEPARATED
@@ -26,30 +26,35 @@ Established under every combination of the counts:
 
 - Four things cost: a *case*, a *traced fact*, a bundle, and a choice
   passed at a call. Without any one of them fewer pairs are ranked.
-- A bundle costs more than a *part*. So two things that share nothing are
-  simpler apart when nobody uses them.
-- A case costs more than a part, and more than a *use*. A traced fact
-  costs more than a use, and two of them more than a part or a case.
+- A bundle costs more than two *parts*, two *uses* and a case together. So
+  two things that share nothing are simpler apart with no user, and with
+  up to two users that need both.
+- A traced fact costs more than a use, and two cases more than a use.
 - Three *thresholds* are decided at their smallest instance: merging two
-  unrelated parts costs; splitting rules of three cases by three pays;
-  lowering a rule behind a flag that two of three users want costs.
+  unrelated parts costs; a cut that one user crosses pays; lowering a rule
+  behind a flag that two of three users want costs.
 
-Established under one of the two counts of structure, open under the other:
-
-- That separating two concerns still pays when a user needs both.
+The second of these rests on a counting rule amended after your verdicts.
+By the first rule, each blind counter read a function that computes two
+rules and adds the results as one job, and nothing favoured splitting it.
+The amended rule says a step that only combines finished results joins
+nothing, so the function holds two jobs, a bundle. Its examples were
+written before anything was recounted, and two fresh counters recounted
+all 55 blind. Without the two splits it was written for, the other pairs
+require only that a bundle costs more than a part and a use.
 
 Not established:
 
-- Your verdicts on the splits at two cases by two and two by three. You
-  called the split plainly simpler, and nothing counted blind favours it
-  (question 050).
+- Whether splitting inside one concern pays. The one pair that seemed to
+  price it, three cases by three, is by the amended rule a separation of
+  two concerns.
 - Whether a part in itself costs anything.
 - When sharing a rule, or making two special rules one, pays at two
   instances. These are your two "unclear" ties.
 
 ## Why the first 43 said so little
 
-More than half of the pairs you judged unequal are *dominated*: the simpler
+About half of the pairs you judged unequal are *dominated*: the simpler
 side has no more of anything, so they are ranked rightly at any prices.
 The twelve new ones were each built at a threshold, and they decided what
 the 43 had left open.
@@ -63,4 +68,5 @@ quickly and may be overturned by a principle derived well.
 ## What would change it
 
 - A pair rejudged, or a count corrected.
-- A counting rule that changes what is read as a bundle (question 050).
+- A pair that separates two concerns, judged after the amended rule has
+  committed to its count.

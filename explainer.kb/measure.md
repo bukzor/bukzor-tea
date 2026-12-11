@@ -9,8 +9,8 @@ There is no theory. The one that was tried committed its verdicts before
 you judged the twelve new pairs, and you refuted it: it priced no bundle,
 and you called the separated side plainly simpler every time. What stands
 now is a model of seven priced counts with nothing that explains the
-prices. Counted blind, it does not rank two of your plain verdicts: the
-splits of a tangled rule at two cases by two and two by three.
+prices. It ranks every pair you called clear but one, two of them only by
+a counting rule amended after your verdicts on them.
 
 You have since said what the moves you judged simpler share: they make
 further simplifications easier to see and to make. Nothing yet derives

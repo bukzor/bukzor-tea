@@ -1,11 +1,11 @@
 ---
 standing: supported
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.moves-derived.md
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#THRESHOLDS_DECIDED
-  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#GLUE
   - measure/formalization.md#SEPARATION_ALWAYS
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/simpler.md#SPLIT_SEPARABLE
@@ -65,10 +65,11 @@ simplification is then found by trying moves.
 
 ## What the model makes of them
 
-The formalization's model reproduces three of these by every blind count:
-unrelated things are simpler apart with no user, the split at three cases
-by three pays, and lowering behind a flag costs. It does not reproduce
-your verdicts on the splits at two by two and two by three.
+The formalization's model reproduces all of the decided ones by every
+blind count. It reads each split of a tangled rule as a separation of two
+concerns, by a counting rule amended after your verdicts (question 050).
+Read so, you have judged no split inside a single concern, and when one
+pays is open.
 
 ## Why it stands as supported
 

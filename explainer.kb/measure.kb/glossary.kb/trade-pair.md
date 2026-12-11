@@ -1,7 +1,7 @@
 ---
 term: trade pair
 formal: [trade]
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/formalization.md#MOST_DOMINATED
   - measure/formalization.md#THRESHOLDS_DECIDED

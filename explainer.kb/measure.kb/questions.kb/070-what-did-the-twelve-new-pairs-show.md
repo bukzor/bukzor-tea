@@ -1,6 +1,6 @@
 ---
 standing: supported
-checked-at: 377de37
+checked-at: f049980
 cites:
   - measure/test/examples/threshold-judging/PACKET.md
   - measure/test/examples/threshold-judging/VERDICTS.md
@@ -8,7 +8,7 @@ cites:
   - measure/formalization.md#HELD_OUT
   - measure/formalization.md#THREE_REFUTED
   - measure/formalization.md#BUNDLE_FORCED
-  - measure/formalization.md#UNTANGLED_UNRANKED
+  - measure/formalization.md#GLUE
   - measure/formalization.md#STRUCTURE_COUNTS
   - measure/formalization.role.kb/reversals.md
 ---
@@ -25,10 +25,8 @@ this work.
 - Every refutation was about separation. You called the split or separated
   side plainly simpler in all six pairs that separate. The theory had held
   that a part costs nothing for holding two concerns.
-- A bundle has a price, above a *part*'s. A choice passed at a call has
-  one too (question 030).
-- Two of your plain verdicts are ranked by nothing counted blind: the
-  splits at two cases by two and two by three (question 050).
+- A bundle has a price, above two *parts*, two *uses* and a case
+  together. A choice passed at a call has one too (question 030).
 - The *scorer* ranked eight of the twelve against you (question 060).
 
 Your words are beside each pair in the packet, and the join of your
@@ -47,17 +45,16 @@ retracted the theory the same day instead of repairing it.
 - The sides were unlabelled and their order random. The first draw was
   spoiled by being reported and was redrawn.
 
-The counts of the twelve are blind. An earlier count by the
-formalization's agent, made after your verdicts, was replaced on the same
-day by two blind counters of each kind, and the stronger result that rested
-on it was withdrawn: that a bundle costs more than two parts, two uses and
-a case.
+The counts of the twelve are blind, by two counters of each kind. The
+rule for counting bundles was amended after your verdicts, because by the
+first rule nothing favoured the splits at two cases by two and two by
+three, which you called plain (question 050).
 
 ## What is tested next
 
-Nothing is committed. Named in the records and not done: a counting rule
-for what is one job, with a blind count of all 55 by it; a separation whose
-seams every user crosses; and pairs of short names.
+Nothing is committed. Named in the records and not done: the two things
+the amended counting rule leaves unsaid; a separation whose seams every
+user crosses; and pairs of short names.
 
 ## Why it stands as supported
 
