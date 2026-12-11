@@ -56,7 +56,8 @@ so a merge of parts that share nothing, or a component moved whole, keeps
 the count (2026-12-08; once per part, two parts that both called `log` cost
 one name less merged). The signature's names go to the components that use
 them: a parameter's annotation and default to each component that reads
-the parameter, the return annotation to each that returns, an element of a
+the parameter (a method's `self` or `cls` naming its class as an annotation
+would, `self.x` reading `self`), the return annotation to each that returns, an element of a
 returned tuple paying only its own element's type (`tuple[A, B]` charges `A`
 to the first), and decorators and type parameters to each. What no
 component uses counts on its own. A **lookup** outside the package is counted as a

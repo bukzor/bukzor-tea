@@ -93,10 +93,12 @@ Where the model stands now, and what each move would need: `../README.md`,
       on `fable`: done 2026-12-11 (accepted: coordinator): bits a name is short
       of log2 of its namespace bound mute names from below (NAME_NEED,
       NAME_FLOOR); with them the cone admits all 43 pairs at a hand count.
-- [ ] [016](moves.kb/2026-12-11-016-self-names-its-class.md), after 014: a method's `self` names its class, as the function's
+- [x] [016](moves.kb/2026-12-11-016-self-names-its-class.md), after 014: a method's `self` names its class, as the function's
       annotation does (TOLD_OR_READ; `formalization.md`, JUDGE_FORCES);
       and the checker blind to the repository's `.venv`, which it now
       finds under the default configuration (`program.test.ts` fails).
+      Done 2026-12-11 (e05fdfb, c401872, accepted: coordinator): both
+      kept; `equal/method-or-function` agrees, moves 38 of 43.
 - [ ] **Widths**, the design ledger's WIDTHS theory:
   - [x] [012](moves.kb/2026-12-10-012-contracts.md): CONTRACT, a
         parameter paying what its type fails to tell; widths as polynomials
