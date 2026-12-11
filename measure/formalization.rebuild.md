@@ -322,6 +322,30 @@ Open within the thesis, in the order I would settle them:
         against two parts and two uses
       These are `design-scorer`'s to build or decline and the owner's
       judge's to read; the coordinator forwarded them as a proposal
+- [~] the theory the cone points at, built and then broken (THREE_QUANTITIES;
+  the owner, 2026-12-11: "That sounds like a theory we should build then
+  stress test")
+  - [x] built: a design costs its reader the cases told apart, the uses
+    between parts and the facts left to trace, and nothing else
+  - [x] against the pairs (THREE_PREDICT): it ranks all the seven rank, and
+    with one pair held out the rest force it, but for three
+  - [x] against the moves (THREE_BREAKS): it never favours a cut, and a
+    choice is free. Both deny what the owner means by simpler
+  - [x] the first break mended by one law and no fourth price
+    (UNNEEDED_TRACED): a user traces a fact for each concern it uses and
+    does not need. The judged pairs then decide when a cut pays: where at
+    most half the users cross it. Its evidence is one pair, read after the
+    counts were in
+  - [ ] the theory's first commitment before a judge: of the pairs proposed
+    above, "two concerns that share nothing, in one part against two" is
+    simpler cut wherever a user needs only one of them, and a tie where
+    nothing uses either. That pair, judged, is the held-out test
+  - [ ] the second break: whether a flag a user does not want is the same
+    unneeded thing; then the two of 100 users case costs 98 tracings
+  - [ ] what the law gives up: a concern moved between bundles is free only
+    between parts with the same users. FIXED_PRICE_KEEPS_MOVES stands as
+    mathematics and loses its premise; `design-scorer`'s FIXED_BUNDLE_PRICE
+    cites it, so this goes to it as a pointer once the held-out pair agrees
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

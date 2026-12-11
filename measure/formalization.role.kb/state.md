@@ -1,11 +1,20 @@
-# State at the end of the session of 2026-12-10
+# State during the session of 2026-12-11
 
-Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
+Rewritten at each session's end. Checked against the tree at 09:30 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization:
-  PYTEST_PROJECT removed": 48 of 80 claims certified. `main` is pushed.
+- `recertify measure/formalization.md` passes at "formalization: three
+  quantities as a theory": 51 of 84 claims certified. `main` is pushed.
+- The owner's worry, 2026-12-11: "i'm worried we're so focused on
+  side-criteria that we lose track of the vision". The vision is the
+  charter's: what simpler means, as a theory and not a fit. Closure is the
+  theory stated on a page, each move derived from it and set against the
+  scorer's table, and the ledger cut to what that page rests on. Counts of
+  claims, of counters and of pairs are not goals.
+- The theory is THREE_QUANTITIES with UNNEEDED_TRACED, both open (`?`):
+  the plan's item "the theory the cone points at" says what is built, what
+  broke and what is next.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
@@ -19,6 +28,10 @@ Rewritten at each session's end. Checked against the tree at 14:44 -06:00.
   push is unasked.
 
 ## Open, in the plan's order
+
+- First: the theory's three open items in the plan, the held-out pair
+  before the others. `design-scorer` builds pairs; it has the six proposed
+  and does not yet know this one now carries a prediction.
 
 `../formalization.rebuild.md`, "Route", holds these with their detail.
 
