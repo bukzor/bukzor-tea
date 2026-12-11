@@ -322,74 +322,38 @@ Open within the thesis, in the order I would settle them:
         against two parts and two uses
       These are `design-scorer`'s to build or decline and the owner's
       judge's to read; the coordinator forwarded them as a proposal
-- [~] the theory the cone points at, built and then broken (THREE_QUANTITIES;
-  the owner, 2026-12-11: "That sounds like a theory we should build then
-  stress test")
-  - [x] built: a design costs its reader the cases told apart, the uses
-    between parts and the facts left to trace, and nothing else
-  - [x] against the pairs (THREE_PREDICT): it ranks all the seven rank, and
-    with one pair held out the rest force it, but for three
-  - [x] against the moves (THREE_BREAKS): it never favours a cut, and a
-    choice is free. Both deny what the owner means by simpler
-  - [x] the first break mended by one law and no fourth price
-    (UNNEEDED_TRACED): a user traces a fact for each concern it uses and
-    does not need. The judged pairs then decide when a cut pays: where at
-    most half the users cross it. Its evidence is one pair, read after the
-    counts were in
-  - [ ] the theory's first commitment before a judge: of the pairs proposed
-    above, "two concerns that share nothing, in one part against two" is
-    simpler cut wherever a user needs only one of them, and a tie where
-    nothing uses either. That pair, judged, is the held-out test
-    - `design-scorer` is building it first, with others, as its unit 014
-      (`measure/.claude/moves.kb/2026-12-11-014-pairs-at-thresholds.md`),
-      under `measure/test/examples/unjudged/`; it will point here when they
-      land. Owed then, before the owner reads `unjudged/PACKET.md`: each
-      pair's three quantities counted, and the theory's verdict committed
-      as forced, open or a tie
-    - [x] done before any verdict: `formalization.unjudged-predictions.md`,
-      nine verdicts committed and three open on one ratio. Next: the
-      owner's verdicts, read against that file and nothing else
-    - [x] the miscount on `equal/method-or-function` is fixed in the scorer
-      (its unit 016, "c401872"): `judged.tsv` is a new snapshot at that
-      revision, the correction in `seven()` and its check are gone, and
-      every cone result and every committed verdict on the unjudged pairs
-      is unchanged. The scorer's own untold column, new in the snapshot, is
-      left out of the cone, which prices the blind counts
-  - [x] the second break mended by an identification (CHOICE_IS_USE): a
-    choice at a use is a use. The pairs rank as before. What stays open is
-    two ratios, a use against a case and a fact traced against a case; the
-    pairs force a use below two cases and a fact traced above a use, which
-    decides a split of three by three
-  - [x] each move by the theory, against the scorer's table:
-    `formalization.moves-derived.md`, "By one theory". One disagreement, on
-    a price for a part
-  - [ ] cut the ledger to what that page rests on: FOUNDATION's moves, the
-    cone, and the theory; PIPELINE, ACCOUNTING and PROPERTY_CHECKS are the
-    scorer's own arithmetic and go to a file of their own or to
-    `design-scorer`, whose labels cite them
-  - [x] `measure-explainer`'s two findings answered in the ledger: a flag
-    is how a user declines a concern, told, so a use and no tracing
-    (DECLINED_BY_FLAG); and counts are per function where the owner's
-    picture is of sections, open (GRAIN_UNMODELLED)
-  - [x] `design-scorer`'s proposal of a name measure for the cone (its unit
-    017, `trash/017/for-simple-f11n.md`; NAME_NEED in `simpler.md`): bits a
-    name is short of log2 of its namespace, at 2 bits a character, ranks
-    all 43. Declined as a feature of the cone, taken as a reading of the
-    theory:
-    - as a feature it moves 3 pairs of 43 and newly ranks one, and its rate
-      is bracketed by two pairs (`bad-names-as-letters` and
-      `equal/renamed`): a parameter fitted to the pairs it then ranks, which
-      the plan's "What the cone is for" rules out
-    - as theory it needs no fourth price: a name too short to pick its
-      referent leaves a fact to trace at each use, the third quantity.
-      `untold.rule.md` excludes names outright, and that exclusion is what
-      the proposal corrects
-    - what would admit it: pairs of short names nobody has judged, counted
-      before their verdicts, as for unit 014
-  - [ ] what the law gives up: a concern moved between bundles is free only
-    between parts with the same users. FIXED_PRICE_KEEPS_MOVES stands as
-    mathematics and loses its premise; `design-scorer`'s FIXED_BUNDLE_PRICE
-    cites it, so this goes to it as a pointer once the held-out pair agrees
+- [x] the theory the cone pointed at, built, stress-tested, put to a judge,
+  and refuted (the owner, 2026-12-11: "That sounds like a theory we should
+  build then stress test")
+  - built: a design costs its reader only its cases, its uses and the facts
+    it leaves to trace. Its two breaks against the moves were mended by a
+    law and an identification, each fitted after the fact
+  - committed: nine verdicts on `design-scorer`'s twelve unjudged pairs, and
+    three open (`formalization.unjudged-predictions.md`), before the owner
+    judged
+  - judged: four of the nine refuted and one not borne out, all on
+    separation (THREE_REFUTED). `reversals.md` has the error: an open price
+    read as zero, against the owner's own BUNDLING_COSTS
+  - what the twelve force (BUNDLE_FORCED, HELD_OUT): a price on a bundle,
+    above two parts, two uses and a case; a fact traced above three uses.
+    FOUNDATION's seven prices rank all 55; six are needed where the unclear
+    ties are held equal, and a part's never
+  - declined on the way: `design-scorer`'s name measure as a feature of the
+    cone (its unit 017), a rate bracketed by the pairs it ranks; a name too
+    short to pick its referent is a fact traced. Admitted by pairs of short
+    names counted before their verdicts
+  - `measure-explainer`'s finding that counts are per function where the
+    owner's picture is of sections stands open (GRAIN_UNMODELLED)
+- [ ] the owner's musing, to be made a claim or dropped: "Separation of
+  separable concerns always simplifies, I suspect", after Hickey's simple
+  against complected. A linear price says it of the smallest cut and
+  cannot say "always", since a cut's uses grow with its users. What would
+  say it: separability as a thing counted before anything is priced, the
+  score compared only between designs equally separated. A pair with many
+  users crossing a cut tests it
+- [ ] the counts of copies, jobs and choices in `unjudged.tsv` are this
+  role's, made after the verdicts; a blind count of the twelve by
+  `structure.rule.md` would make them evidence of the same kind as the 43
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

@@ -4,19 +4,19 @@ Rewritten at each session's end. Checked against the tree at 09:30 -06:00.
 
 ## Standing
 
-- `recertify measure/formalization.md` passes at "formalization: a choice is a
-  use": 52 of 85 claims certified. `main` is pushed.
+- `recertify measure/formalization.md` passes at "formalization: the
+  three-quantity theory refuted": 50 of 84 claims certified. `main` is pushed.
 - The owner's worry, 2026-12-11: "i'm worried we're so focused on
   side-criteria that we lose track of the vision". The vision is the
   charter's: what simpler means, as a theory and not a fit. Closure is the
   theory stated on a page, each move derived from it and set against the
   scorer's table, and the ledger cut to what that page rests on. Counts of
   claims, of counters and of pairs are not goals.
-- The theory is THREE_QUANTITIES with UNNEEDED_TRACED and CHOICE_IS_USE,
-  all open (`?`); each move by it is in `../formalization.moves-derived.md`,
-  "By one theory":
-  the plan's item "the theory the cone points at" says what is built, what
-  broke and what is next.
+- A theory of three quantities was built, committed to nine verdicts on
+  twelve unjudged pairs, and refuted by the owner's judging the same day
+  (THREE_REFUTED; `reversals.md`, the last entry). What the twelve force is
+  BUNDLE_FORCED: a price on a bundle. FOUNDATION's seven prices rank all 55
+  pairs.
 - Checks at commit are reviewed and hold: `pyright` is basedpyright at
   "all" in both projects, and a wrong file is rejected. `pytest-pyright` is
   removed: nothing ran under it, and it broke pytest on a scratch copy. The
@@ -31,12 +31,9 @@ Rewritten at each session's end. Checked against the tree at 09:30 -06:00.
 
 ## Open, in the plan's order
 
-- First: the theory's three open items in the plan, the held-out pair
-  before the others. `design-scorer` builds pairs; it has the six proposed
-  and does not yet know this one now carries a prediction.
-
-`../formalization.rebuild.md`, "Route", holds these with their detail.
-
+- First: the plan's two open items after the refuted theory: the owner's
+  musing on separation, to be made a claim or dropped; and a blind count
+  of the twelve.
 - The cone, in `../formalization.rebuild.md`'s order, and to its section
   "What the cone is for": sharpen the rule for copies where the two
   counters part; and the six trade pairs proposed there, which are

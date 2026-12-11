@@ -72,3 +72,24 @@ session does not pay for it again.
 - Tests that pass first time and are taken as evidence. Every new check here
   is broken on purpose, in a scratch copy, before it is trusted
   (`environment.md` has the method).
+
+## A theory cut to three prices because the pairs "permitted" it (2026-12-11)
+
+- what was said: a design costs its reader only cases, uses and facts
+  traced; a part holding two concerns costs nothing unless a user needs one
+  alone (THREE_QUANTITIES, UNNEEDED_TRACED, CHOICE_IS_USE). Told to the
+  owner as "the theory" with nine verdicts committed on twelve unjudged
+  pairs.
+- what happened: the owner judged the twelve. Four of the nine were refuted
+  and one not borne out, all on separation: the separated side is plainly
+  simpler with no user and with a user of both.
+- the error: "permitted" was read as "may be dropped". The 43 pairs held
+  one pair that bundles, so they could not force a price on a bundle; the
+  owner's own claim BUNDLING_COSTS (`simpler.md`) said it costs, and a
+  theory was built that denied it on the silence of the evidence. The break
+  was found in the stress test (THREE_BREAKS) and then mended with a law
+  fitted to that one pair, read after its counts.
+- what held: committing the verdicts before the judging. The theory was
+  wrong and it is known to be wrong after one packet.
+- the lens: a price the judged pairs leave open is unknown, not zero. Where
+  an owner's claim prices it, the claim stands until a pair says otherwise.

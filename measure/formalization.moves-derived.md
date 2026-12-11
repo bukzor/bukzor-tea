@@ -233,80 +233,34 @@ they are evidence that the things counted cost and none for the ratios
 between them. The conditions this file adds to `README.md`'s table are so
 far derived and untested.
 
-## By one theory
+## By one theory, refuted
 
-> [!DRAFT] agent-authored 2026-12-11 by `simple-f11n`, vetoable; at the
-> owner's "That sounds like a theory we should build then stress test".
-> Open in the ledger (THREE_QUANTITIES, UNNEEDED_TRACED, CHOICE_IS_USE).
+> [!DRAFT] agent-authored 2026-12-11 by `simple-f11n`, vetoable.
 
-A design costs its reader three things and nothing else:
+This section held a theory of three quantities, a case, a use and a fact
+traced, with no price on a part, a bundle, an agreement or a telling; and
+each move by it. The owner judged twelve pairs it had committed verdicts on
+(`formalization.unjudged-predictions.md`), and it is refuted
+(`formalization.md`, THREE_REFUTED): it never favoured separating two
+concerns that no user needs apart, and the owner calls the separated side
+plainly simpler every time.
 
-- a case, for each case a concern tells apart: cases multiply where rules
-  are entangled in one concern and add across concerns
-- a use, for each name a concern writes that is defined elsewhere, a choice
-  passed at a call among them
-- a fact traced, for each fact a user relies on that the part does not
-  tell, and for each concern of a part it uses and does not need
+What the twelve verdicts add to the accounts above, by every blind count
+(BUNDLE_FORCED):
 
-The five principles above are these: CASES is the first; SPREAD of a rule is
-its cases paid in each copy; SPREAD of concerns in a part is the third's
-last clause; BREAK_EVEN is a use paid to save a copy's cases; SHOWN is the
-third. No part, no bundle, no agreement and no telling has a price of its
-own. The owner's picture is the third's last clause: a cut pays where few
-users cross it, a thin waist.
-
-Each move, with k users, by this theory, and what the judged pairs then
-decide (by every blind count):
-
-- cut, fold: a cut costs a use for each user that crosses it and saves a
-  tracing for each that does not. A fold of two parts that share a rule
-  saves the copy's cases besides.
-  - decided: a cut pays where at most half the users cross, and never where
-    all do. Between is open.
-  - against the table: its cut costs "the seam, more parts". Here a part
-    costs nothing and the seam is the crossings. Disagree on "more parts".
-- lower, lift: a rule of s cases that w of k users want, lowered, saves
-  (w - 1) s cases; where w < k it pays a case and k uses.
-  - decided: nothing; it turns on a use against a case.
-  - against the table: agree; the flag's cost is now in the same coin as
-    the saving.
-- generalize, restrict: k rules of s cases made one of g saves k s - g
-  cases and pays k uses. At k = 1 it loses wherever the general rule is
-  wider.
-  - decided: nothing at the smallest instance.
-  - against the table: agree. "Instances nobody asked for" are the general
-    rule's extra cases, and need no term of their own.
-- split inside: rules entangled in one concern, split into n parts, save the
-  product of their cases less the sum, and pay n uses.
-  - decided: three by three pays; two by two never does; two by three is
-    open. This takes the part that composes them as free. The scorer gives
-    it a path, and counted so three by three is open too
-    (`formalization.unjudged-predictions.md`).
-- re-represent: fewer cases always pays; a fact told where it was traced
-  always pays; the same cases the same way shown is a tie.
-  - against the table: agree, and "what must now be asserted" is cases.
-- drop, defer: what nothing uses costs its cases and saves them all. What k
-  users need comes back as a copy in each or as a fact each traces.
-  - against the table: agree.
-- the degrees: eliminated costs nothing; localized is the rule once and k
-  uses; restated is k copies. Checked, a copy kept with its agreement
-  shown, has no account here, since an agreement has no price.
-
-Where it stands as a theory and not a fit:
-
-- it was chosen with all 43 pairs in view. Held out one at a time, the rest
-  force each pair but three (THREE_PREDICT); most pairs are dominated, so
-  that is weak.
-- its commitment ahead of any judge: two concerns that share nothing are
-  simpler in two parts wherever a user needs one of them alone.
-  `design-scorer` has the pair to build.
-- what it cannot say: `re-represent/bad-names-as-letters`, which differs in
-  nothing counted; the checked degree; and the two ratios, a use against a
-  case and a fact traced against a case, which pairs built at one
-  threshold each would bound.
-- what it gives up: a price on a part (so a part nothing uses, holding no
-  case, is free), and a concern moved freely between bundles (it is free
-  only between parts with the same users).
+- fold and cut: decided at the smallest instance. A part that holds two
+  concerns sharing nothing costs more than the two parts, the two uses and
+  the case that separating them adds. The table's "a kind doing two jobs"
+  is a real price, and its "the seam, more parts" is the smaller one. The
+  owner: "Separation of separable concerns always simplifies, I suspect."
+- re-represent, of told against traced: an annotation is plainly simpler,
+  and a fact traced costs more than three of the scorer's names.
+- the degrees, lower and generalize: sharing a rule of two cases is a tie
+  at two users and plainly simpler at four; a flag two of three want is
+  near a tie; two special rules against one general is a tie. The owner
+  called each tie unclear, and an agreement and a choice have a price
+  exactly where those ties are held to mean equal scores.
+- a part and a use: still open.
 
 ## What this shows about the principles
 

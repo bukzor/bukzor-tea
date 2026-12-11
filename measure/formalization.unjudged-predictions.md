@@ -101,3 +101,35 @@ Nine committed verdicts. Each one the owner calls otherwise is a
 refutation, of the theory or of the count beneath it, and which is said
 then. The three open pairs refute it only together, by a combination
 outside the three admitted.
+
+---
+
+## After the verdicts (2026-12-11)
+
+Nothing above was changed. The owner's words are in
+`test/examples/unjudged/PACKET.md`; `design-scorer`'s join is `VERDICTS.md`
+beside it.
+
+- committed, nine
+  - agreed, four: both annotated pairs, plainly; `bundle-or-split--users-need-one`,
+    which the owner had read the theory's direction on; `kept-or-lowered--2-of-3`,
+    "roughly equal", kept ahead
+  - refuted, four: `bundle-or-split--no-user` (a tie committed; split,
+    plainly), `bundle-or-split--user-needs-both` (the bundle committed;
+    split, plainly), `whole-or-split--2x2` and `--2x3` (the whole committed;
+    split, plainly)
+  - not borne out, one: `restated-or-shared--2-users` (restated committed; a
+    tie, unclear)
+- open, three: split at 3 by 3, "obvious"; shared at 4 users, plainly;
+  special against general a tie, unclear. The theory admitted three
+  combinations and this is none of them: it had the last two agree
+- the theory is refuted, at its centre. It held that a part costs nothing
+  for holding two concerns, and the owner calls the separated side plainly
+  simpler in all six pairs that separate, with no user, with users of one,
+  and with a user of both. The fallback named above, that two rules sharing
+  no data add in one function, is refuted with it: it had the whole simpler
+  at every size
+- what stands: a fact traced costs more than a use, now more than three;
+  and FOUNDATION's seven prices, which this theory cut down to three, rank
+  all 55 pairs with a price forced on a bundle
+  (`formalization.md`, THREE_REFUTED and BUNDLE_FORCED)
