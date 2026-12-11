@@ -18,8 +18,10 @@ list says what is owed; the detail is at each site it points to.
         `design-scorer`, verdicts committed before the owner judges.
         <https:todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md>
 - [ ] An explainer for the owner, at `/explainer.*`, by the session
-      `measure-explainer`: what is known and how firmly, `measure/` first.
-      <https:todo.kb/2026-12-11-000-An-explainer-for-the-owner.md>
+      `explainer-kb-librarian`: what is known and how firmly, `measure/`
+      first. <https:todo.kb/2026-12-11-000-An-explainer-for-the-owner.md>
+  - [~] An auditor apart from it, a fresh session each run, at `/audit.*`.
+        <https:todo.kb/2026-12-11-002-An-auditor-apart-from-the-explainer.md>
 - [x] How to layer Python: a sprint the owner ran with the session
       `python-layering`, in `/layering/`, closed 2026-12-09 (`c6cd70f`).
       <https:todo.kb/2026-12-07-001-How-to-layer-Python.md>
