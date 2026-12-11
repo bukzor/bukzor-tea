@@ -1,6 +1,6 @@
 [
-{"qualname": "fetch.Fetcher.__init__", "score": 3, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["fetch.Fetcher.get"], "untold": []},
-{"qualname": "fetch.Fetcher.fetch", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["fetch.Fetcher.get"], "untold": []},
+{"qualname": "fetch.Fetcher.__init__", "score": 4, "columns": {"paths": 1, "self_writes": 1, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["fetch.Fetcher", "fetch.Fetcher.get"], "untold": []},
+{"qualname": "fetch.Fetcher.fetch", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 1, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["fetch.Fetcher", "fetch.Fetcher.get"], "untold": []},
 {"qualname": "fetch.page", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["fetch.Fetcher", "fetch.Fetcher.fetch"], "untold": []},
 {"qualname": "fetch.feed", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["fetch.Fetcher", "fetch.Fetcher.fetch"], "untold": []}
 ]

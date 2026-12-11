@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { row } from './columns';
 import { parts } from './parts';
 import { checkPackage } from './program';
 
@@ -99,7 +100,7 @@ describe('parts', () => {
                         return json.dumps(len(()))
                 `,
         });
-        assert.deepEqual(got['m.C.f'], []);
+        assert.deepEqual(got['m.C.f'], ['m.C']);
     });
 
     it('names nothing by an import, a `global` or a keyword argument alone', async () => {
@@ -136,7 +137,7 @@ describe('parts, shadowing', () => {
                             return gives(caused)
                 `,
         });
-        assert.deepEqual(got['m.SyncPerformer.__init__'], []);
+        assert.deepEqual(got['m.SyncPerformer.__init__'], ['m.SyncPerformer']);
     });
 
     it('shadows by locals of every kind', async () => {
@@ -189,7 +190,7 @@ describe('parts, shadowing', () => {
                             return y
                 `,
         });
-        assert.deepEqual(got['m.part.<locals>.Local.method'], ['m.y']);
+        assert.deepEqual(got['m.part.<locals>.Local.method'], ['m.part.<locals>.Local', 'm.y']);
     });
 
     it('shadows by a nested scope inside it only', async () => {
@@ -229,7 +230,7 @@ describe('parts, shadowing', () => {
                 def first[T](xs: list[T]) -> T: ...
                 `,
         });
-        assert.deepEqual(got['m.Box.get'], []);
+        assert.deepEqual(got['m.Box.get'], ['m.Box']);
         assert.deepEqual(got['m.first'], []);
     });
 });
@@ -264,8 +265,8 @@ describe('parts, self', () => {
                         return self.field, self.LIMIT, self.state, self.other()
                 `,
         });
-        assert.deepEqual(got['m.C.part'], ['m.C.LIMIT', 'm.C.field', 'm.C.other', 'm.C.state']);
-        assert.deepEqual(got['m.C.__init__'], ['m.C.state']);
+        assert.deepEqual(got['m.C.part'], ['m.C', 'm.C.LIMIT', 'm.C.field', 'm.C.other', 'm.C.state']);
+        assert.deepEqual(got['m.C.__init__'], ['m.C', 'm.C.state']);
     });
 
     it('names through a base class of the package', async () => {
@@ -284,8 +285,8 @@ describe('parts, self', () => {
                         return self.perform(), self.modules
                 `,
         });
-        assert.deepEqual(got['m.C.part'], ['base.Base.modules', 'base.Base.perform']);
-        assert.deepEqual(got['m.C.__init__'], ['base.Base.__init__']);
+        assert.deepEqual(got['m.C.part'], ['base.Base.modules', 'base.Base.perform', 'm.C']);
+        assert.deepEqual(got['m.C.__init__'], ['base.Base.__init__', 'm.C']);
     });
 
     it('finds self inside a nested function', async () => {
@@ -297,7 +298,7 @@ describe('parts, self', () => {
                         def inner(): return self.other()
                 `,
         });
-        assert.deepEqual(got['m.C.part'], []);
+        assert.deepEqual(got['m.C.part'], ['m.C']);
         assert.deepEqual(got['m.C.part.<locals>.inner'], ['m.C.other']);
     });
 
@@ -310,7 +311,46 @@ describe('parts, self', () => {
                         self.queue.append(1)
                 `,
         });
-        assert.deepEqual(got['m.C.part'], []);
+        assert.deepEqual(got['m.C.part'], ['m.C']);
+    });
+
+    it("names its class by self or cls, as a function's annotation names its parameter's class", async () => {
+        const got = await names({
+            'm.py': `
+                class C:
+                    def by_self(self): pass
+                    @classmethod
+                    def by_cls(cls): pass
+                    @staticmethod
+                    def by_none(x): pass
+                    def annotated(self: "C"): pass
+                `,
+        });
+        assert.deepEqual(got, {
+            'm.C.by_self': ['m.C'],
+            'm.C.by_cls': ['m.C'],
+            'm.C.by_none': [],
+            'm.C.annotated': ['m.C'],
+        });
+    });
+
+    it('scores a method as the function taking its object, self read or not', async () => {
+        const totals = async (source: string) =>
+            Object.fromEntries((await partsOf({ 'm.py': source })).map((p) => [p.qualname, `${row(p).score}`]));
+        const got = await totals(`
+            class C:
+                x: int
+                def read(self) -> int:
+                    return self.x
+                def unread(self, a: int) -> int:
+                    return a
+            def read(c: C) -> int:
+                return c.x
+            def unread(c: C, a: int) -> int:
+                return a
+            `);
+        assert.equal(got['m.C.read'], got['m.read']);
+        assert.equal(got['m.C.unread'], got['m.unread']);
     });
 
     it("takes a static method's first parameter as a plain one", async () => {
@@ -336,7 +376,7 @@ describe('parts, self', () => {
                         return cls.other
                 `,
         });
-        assert.deepEqual(got['m.C.part'], ['m.C.other']);
+        assert.deepEqual(got['m.C.part'], ['m.C', 'm.C.other']);
     });
 
     it("names the base class's declaration of an attribute a subclass assigns", async () => {
@@ -351,7 +391,7 @@ describe('parts, self', () => {
                         self.modules = (1,)
                 `,
         });
-        assert.deepEqual(got['m.Sub.__init__'], ['m.Base.__init__', 'm.Base.modules']);
+        assert.deepEqual(got['m.Sub.__init__'], ['m.Base.__init__', 'm.Base.modules', 'm.Sub']);
     });
 });
 
@@ -514,7 +554,7 @@ describe('parts, unreachable code', () => {
                     return c.method()
                 `,
         });
-        assert.deepEqual(got, { 'm.C.method': [], 'm.C.other': [], 'm.part': ['m.C'] });
+        assert.deepEqual(got, { 'm.C.method': ['m.C'], 'm.C.other': ['m.C'], 'm.part': ['m.C'] });
     });
 });
 

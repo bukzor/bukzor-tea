@@ -1,5 +1,5 @@
 [
-{"qualname": "core.machine.Machine.run", "score": 0, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "core.machine.Machine.run", "score": 1, "columns": {"paths": 0, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["core.machine.Machine"], "untold": []},
 {"qualname": "use.through_package", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["core.machine.Machine"], "untold": []},
 {"qualname": "use.through_module_alias", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["core.machine.Machine"], "untold": []},
 {"qualname": "use.through_from_module", "score": 3, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 2, "lookups": 0, "untold": 0, "contract": 0}, "names": ["core.machine.Machine", "core.machine.Machine.run"], "untold": []},

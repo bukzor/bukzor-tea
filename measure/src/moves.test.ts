@@ -31,8 +31,6 @@ const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as s
 const DISAGREE: Readonly<Record<string, string>> = {
     'cut/good-report-flag':
         '20 → 24: the two functions cut from `report` each repeat its three lookups, 6 against 3, and its `"\\n"`, a constant restated',
-    'equal/method-or-function':
-        '10 → 12: a function names the class of its parameter, and the `self` of a method names none',
     're-represent/bad-dispatch-by-name':
         '15 = 15: an exporter looked up by a built string in `globals()` is one untold destination, and a branch gone',
     're-represent/bad-enum-as-ints':

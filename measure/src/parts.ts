@@ -14,8 +14,16 @@ import {
     isUnboundedTupleClass,
     lookUpClassMember,
 } from '#pyright/analyzer/typeUtils';
-import { type ClassType, isClassInstance, isInstantiableClass, isModule, ModuleType } from '#pyright/analyzer/types';
 import {
+    type ClassType,
+    FunctionType,
+    isClassInstance,
+    isInstantiableClass,
+    isModule,
+    ModuleType,
+} from '#pyright/analyzer/types';
+import {
+    type ClassNode,
     type ExpressionNode,
     type FunctionNode,
     type IndexNode,
@@ -84,6 +92,12 @@ export function parts(checked: CheckedPackage): Part[] {
                     }
                 }
             }
+            const bound = boundClass(checked, node);
+            if (bound) {
+                const cls = [module.name, ...path(bound.cls)].join('.');
+                names.add(cls);
+                add(named, bound.name, cls);
+            }
             const read = positions(checked, node);
             for (const [index, position] of read) add(lookups, index, position);
             const facts = untoldIn(
@@ -96,6 +110,22 @@ export function parts(checked: CheckedPackage): Part[] {
     const inside = (cls: ClassType) => modules.has(cls.shared.fileUri.key);
     const hidden = contracts(found, checked.evaluator, inside);
     return found.map((part) => ({ ...part, contracts: hidden }));
+}
+
+/**
+ * A method's first parameter, `self` or `cls`, and the class it is bound to; undefined for a static method or a
+ * function outside a class body. A reader resolves its class as a function's reader resolves the annotation of the
+ * parameter taking the object (TOLD_OR_READ, `../simpler.md`), so the parameter names its class as that annotation
+ * would: in each component that reads it, or on its own where none does.
+ */
+function boundClass(checked: CheckedPackage, node: Scope): { name: NameNode; cls: ClassNode } | undefined {
+    if (node.nodeType !== ParseNodeType.Function) return undefined;
+    const cls = ParseTreeUtils.getEnclosingClass(node, /* stopAtFunction */ true);
+    const name = node.d.params[0]?.d.name;
+    if (!cls || !name) return undefined;
+    const type = checked.evaluator.getTypeOfFunction(node)?.functionType;
+    if (type && FunctionType.isStaticMethod(type) && !FunctionType.isConstructorMethod(type)) return undefined;
+    return { name, cls };
 }
 
 /** Each function and lambda among `nodes` and what they hold, at any depth, in source order, the outer first. */

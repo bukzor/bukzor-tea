@@ -452,9 +452,10 @@ function captured(scope: Scope, local: ReadonlySet<string>): Set<string> {
     return new Set([...free(scope)].filter((key) => local.has(baseOf(key))));
 }
 
-/** Whether the component mentions the local `name`, read or written, itself or by a nested function's capture. */
+/** Whether the component mentions the local `name`, read or written, itself, by an attribute (`self.x` mentions
+ * `self`) or by a nested function's capture. */
 export function mentions(component: Component, name: string): boolean {
-    return component.some((unit) => mentioned(roots(unit)).has(name));
+    return component.some((unit) => [...mentioned(roots(unit))].some((key) => baseOf(key) === name));
 }
 
 /** The elements of a tuple display, or undefined if `node` is no display. */
