@@ -101,6 +101,7 @@ split gains from 3 by 3, or 2 by 2 by 2).
 | `properties/split-natural-3x3` | after < before | 9 = 9 | refuted: a composer that calls its parts pays a name per part; the model now claims the gain from 3 × 4 and records 3 × 3 as even |
 | `properties/merge-shared-name` | after >= before | 8 = 8 | survived since names count per component; refuted at 6 < 7 while they counted once per part |
 | `properties/merge-hidden-contract` | after >= before | `14 len(str) + 8` = `14 len(str) + 8` | survived since a contract is paid per component that names it; refuted at `7 len(str) + 7` when paid once per part |
+| `properties/merge-untold-return` | after >= before | survived | survived since an unannotated output is paid once per output; refuted when paid once per part |
 | `properties/move-into-a-namer` | after = before | 9 = 9 | survived, the same; refuted at 6 < 7 before |
 
 **The checker** (the plan, after unit 001: `checkPackage` reports what the

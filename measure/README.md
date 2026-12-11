@@ -106,8 +106,8 @@ is two cases, as `a if a else b`, and `if a or b: … else: …` three, as
 
 Each quantity is a column, a function whose doc comment names what it stands
 in for; a better approximation replaces one. The composite uses `paths`, the
-attributes assigned, the names, the lookups and the contracts (WIDTHS' CONTRACT
-in [`claims.md`](claims.md)). Columns shown beside them for
+attributes assigned, the names, the lookups, the contracts (WIDTHS' CONTRACT
+in [`claims.md`](claims.md)) and the untold facts at 2 each (UNTOLD). Columns shown beside them for
 calibration (branch points, mentions of `object`, attributes read) feed
 nothing until calibration earns them a place. A mention of `object` costs
 nothing by itself: an input never inspected is like a type parameter, and one
