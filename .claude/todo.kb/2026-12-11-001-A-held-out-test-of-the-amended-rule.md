@@ -106,11 +106,14 @@ EIGHT_PREDICTED (ae6468c) still reads a tie as "nothing counted differs".
 2. `design-scorer`: commit what unit 019's six-part design scores on each of
    the eight pairs, and under which tie width (TIE_TOLERANCE). It fits 51 of
    the 55; this makes it a prediction at no cost.
+   Done: 07a5b35, `measure/test/examples/held-out/design-019.md`, tie width
+   1 by TIE_TOLERANCE's rule from the 55.
 3. `design-scorer`: hold the build of that design until the packet is
    judged. Two of its six parts, CODE_RESTATED and LOOKUP_CASES, each rank
    exactly one pair; the explainer reads them as fitted, and the owner
    prefers reduction to addition. The packet may say which of the other four
    are needed.
+   Held: no build until the packet is judged.
 4. Both: keep names out of this packet. A graded measure of names wants its
    own pairs, counted before their verdicts, as NAME_TELLS says.
 
