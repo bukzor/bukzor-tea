@@ -346,6 +346,9 @@ Open within the thesis, in the order I would settle them:
       land. Owed then, before the owner reads `unjudged/PACKET.md`: each
       pair's three quantities counted, and the theory's verdict committed
       as forced, open or a tie
+    - [x] done before any verdict: `formalization.unjudged-predictions.md`,
+      nine verdicts committed and three open on one ratio. Next: the
+      owner's verdicts, read against that file and nothing else
     - it takes the miscount on `equal/method-or-function` as its own
       (TOLD_OR_READ), queued after 014; when fixed, the correction in
       `seven()` goes

@@ -279,7 +279,9 @@ decide (by every blind count):
 - split inside: rules entangled in one concern, split into n parts, save the
   product of their cases less the sum, and pay n uses.
   - decided: three by three pays; two by two never does; two by three is
-    open.
+    open. This takes the part that composes them as free. The scorer gives
+    it a path, and counted so three by three is open too
+    (`formalization.unjudged-predictions.md`).
 - re-represent: fewer cases always pays; a fact told where it was traced
   always pays; the same cases the same way shown is a tie.
   - against the table: agree, and "what must now be asserted" is cases.
