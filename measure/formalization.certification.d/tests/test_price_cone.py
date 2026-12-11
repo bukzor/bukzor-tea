@@ -25,12 +25,16 @@ type Counts = Mapping[str, int]
 
 def judged() -> Mapping[str, Mapping[str, Counter[str]]]:
     """For each pair, each side's features: judged.tsv, which
-    snapshot_judged.py writes from the scorer's rows at a named revision."""
+    snapshot_judged.py writes from the scorer's rows at a named revision.
+    The scorer's own count of untold facts is left out: the cone prices the
+    blind counts in its place."""
     result: dict[str, dict[str, Counter[str]]] = {}
     with (DATA / "judged.tsv").open() as file:
         for row in csv.DictReader(file, delimiter="\t"):
             sides = result.setdefault(row["pair"], {})
-            sides.setdefault(row["side"], Counter())[row["feature"]] = int(row["count"])
+            counts = sides.setdefault(row["side"], Counter())
+            if row["feature"] != "untold":
+                counts[row["feature"]] = int(row["count"])
     return result
 
 
@@ -179,7 +183,6 @@ THREE = frozenset({"agreement", "case", "traced"})
 FOUR = THREE | {"choice"}
 LETTERS = "re-represent/bad-names-as-letters"
 DISPATCH = "re-represent/bad-dispatch-by-name"
-TIE = "equal/method-or-function"
 UNTOLD_COUNTS = ("untold.tsv", "untold.2.tsv")
 STRUCTURE_COUNTS = ("structure.tsv", "structure.2.tsv")
 COUNTS = tuple(product(STRUCTURE_COUNTS, UNTOLD_COUNTS))
@@ -189,14 +192,10 @@ def seven(
     structure: str = STRUCTURE_COUNTS[0],
     count: str = UNTOLD_COUNTS[0],
     features: Collection[str] = SEVEN,
-    as_scored: bool = False,
 ) -> Mapping[str, Counts]:
     """`margins`, in the foundation's terms: the scorer's parts, paths and
     names, one blind count of copies, jobs and choices, and one blind count of
-    the untold facts; kept to `features`. The sides of TIE use the class
-    `Rect` alike, its functions by an annotation and its methods through
-    `self`, and the scorer counts the two names written: unless `as_scored`,
-    its uses are counted equal."""
+    the untold facts; kept to `features`."""
     with (DATA / structure).open() as file:
         counted = {row["pair"]: row for row in csv.DictReader(file, delimiter="\t")}
     facts = untold(count)
@@ -212,9 +211,6 @@ def seven(
         sign = verdict(pair) or 1
         b, a = found["before"], found["after"]
         result[pair] = {f: sign * (b[f] - a[f]) for f in sorted(features)}
-    if "use" in features and not as_scored:
-        assert result[TIE]["use"] == -2, result[TIE]
-        result[TIE] = {**result[TIE], "use": 0}
     return result
 
 
@@ -270,19 +266,6 @@ def test_judge_forces():
             found = standing(counts, pairs, {feature: 1})
             forced = feature in ("case", "traced")
             assert found == ("forced" if forced else "permitted"), (count, feature)
-
-
-def test_judge_forces__as_scored():
-    """With the tie's two names counted as the scorer counts them, a use
-    costs nothing at any price in the cone, and an agreement is then forced
-    to cost: one pair's count, deciding two prices."""
-    for structure, count in COUNTS:
-        counts = seven(structure, count, as_scored=True)
-        assert {f: n for f, n in counts[TIE].items() if n} == {"use": -2}
-        pairs = ranked(counts)
-        assert pairs is not None
-        assert standing(counts, pairs, {"use": 1}) == "contradicted"
-        assert standing(counts, pairs, {"agreement": 1}) == "forced"
 
 
 def forces(counts: Mapping[str, Counts], kept: Collection[str], pair: str) -> bool:

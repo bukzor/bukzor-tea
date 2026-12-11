@@ -349,9 +349,12 @@ Open within the thesis, in the order I would settle them:
     - [x] done before any verdict: `formalization.unjudged-predictions.md`,
       nine verdicts committed and three open on one ratio. Next: the
       owner's verdicts, read against that file and nothing else
-    - it takes the miscount on `equal/method-or-function` as its own
-      (TOLD_OR_READ), queued after 014; when fixed, the correction in
-      `seven()` goes
+    - [x] the miscount on `equal/method-or-function` is fixed in the scorer
+      (its unit 016, "c401872"): `judged.tsv` is a new snapshot at that
+      revision, the correction in `seven()` and its check are gone, and
+      every cone result and every committed verdict on the unjudged pairs
+      is unchanged. The scorer's own untold column, new in the snapshot, is
+      left out of the cone, which prices the blind counts
   - [x] the second break mended by an identification (CHOICE_IS_USE): a
     choice at a use is a use. The pairs rank as before. What stays open is
     two ratios, a use against a case and a fact traced against a case; the
