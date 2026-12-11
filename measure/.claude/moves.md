@@ -88,6 +88,8 @@ Where the model stands now, and what each move would need: `../README.md`,
       [x] [018](moves.kb/2026-12-11-018-file-the-owners-pairs.md): the twelve
       filed as judged pairs. Done 2026-12-11 (d699461, accepted:
       coordinator): the scorer ranks 1 of 12; moves 39 of 55, 16 misses.
+- [ ] [019](moves.kb/2026-12-11-019-design-for-the-misses.md): the
+      smallest change that ranks the owner's pairs, designed before built.
 - [x] [015](moves.kb/2026-12-11-015-what-no-price-ranks.md), on `fable`
       at the owner's word: why no price ranks `bad-functions-as-lambdas`
       and `bad-names-as-letters`, and what follows. Done 2026-12-11 (c92407d,
