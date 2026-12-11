@@ -27,8 +27,9 @@ separation of two concerns sharing nothing was plainly simpler, while the
 scorer prices the parts and uses a split adds above the tangle it removes.
 Next: reading a field of an unannotated parameter costs nothing, so an
 annotation scores worse. The formalization finds that the judged pairs
-force a price on a bundle above two parts, two uses and a case together
-(`formalization.md`, BUNDLE_FORCED; `simpler.md`, FIXED_BUNDLE_PRICE).
+force a price on a bundle above a part's, and leave open whether a
+split's uses cost anything (`formalization.md`, BUNDLE_FORCED,
+SEPARATION_ALWAYS, UNTANGLED_UNRANKED; `simpler.md`, FIXED_BUNDLE_PRICE).
 
 Find the smallest change to the scorer's model that ranks these rightly
 without losing an agreement, keeping PROPERTIES and INVERSES
