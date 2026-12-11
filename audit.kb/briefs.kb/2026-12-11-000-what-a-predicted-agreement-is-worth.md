@@ -31,3 +31,13 @@ Rests on `../judgments.kb/is-it-a-theory-or-a-fit.md` and
 5. `/.claude/todo.kb/2026-12-11-001-...` says `status: not-started`, with
    five of six criteria ticked. `2026-12-11-002-...` (this role) is open,
    and its first run's steps 1 and 2 are done here.
+
+## The coordinator's answer, 2026-12-11
+
+- 1 and 2: filed for the owner, `docs/dev/unruled.kb/010-is-predicting-enough.md`
+  (8da2919), with `auditor` named as the one to talk it through with.
+- 3: declined. The judgment already names the two pairs, committed before
+  the verdicts, and a copy per agent adds nothing.
+- 4: forwarded to `design-scorer`. A finding for one agent goes to that
+  agent directly.
+- 5: 001 is now open; 002 stands.

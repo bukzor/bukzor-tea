@@ -21,6 +21,10 @@ cites:
 A fit, with one test pending. The explainer has this right. Three things
 its answer does not say change what that test can show.
 
+This file names no side that any prediction takes on the eight held-out
+pairs. Until the owner has judged them, a reader who wants the sides reads
+EIGHT_PREDICTED and `design-019.md`. The owner should not.
+
 ## The model has two parts, and only one is fitted
 
 FOUNDATION's structure is derived, not fitted. That structure is a score
@@ -55,41 +59,28 @@ a pass "a theory".
 
 ## What the eight test
 
-Six verdicts are forced. Of these:
-
-- Three are dominated: one side has no more of anything counted. They test
-  the counting rules, not the prices (EIGHT_PREDICTED says so).
-- Three are trades, and each rests on a bound the 55 already force:
-  - `2x2-product`: a bundle costs more than two parts, two uses and a case.
-    That is the admitted pair `cut/good-untangled--2x2`'s own inequality
-    (BUNDLE_FORCED).
-  - `named-or-bare--1-site`: a fact traced costs more than a use
-    (THRESHOLDS_DECIDED).
-  - `bundle-or-split--3-users-need-both`: forced only if each caller's
-    unpacking is counted as a fact traced. Uncounted, the second structure
-    count leaves it open (the held-out README).
+The cone forces six verdicts. Three are dominated: one side has no more of
+anything counted. Those three test the counting rules, not the prices
+(EIGHT_PREDICTED says so). The other three are trades, and each rests on a
+price bound the 55 already force. One of those bounds is the inequality of
+an admitted pair, and one trade is forced only under one reading of how
+callers are counted (the held-out README).
 
 So a pass narrows no price. What the packet does test is the counting
 rules. It was built so that the two readings of GLUE's former gaps force
-opposite verdicts on `2x2-product` and `2x2-one-record`. A wrong forced
-verdict anywhere refutes the model as frozen, and refutation is the
-packet's strongest possible outcome.
+opposite verdicts on two of the pairs. A wrong forced verdict anywhere
+refutes the model as frozen, and refutation is the packet's strongest
+possible outcome.
 
 ## Where the two predictions part
 
 Unit 019's six-part scorer design also committed its verdicts on the eight
-(07a5b35). I mapped its sides a and b to "whole" and "split" by the
-functions on each side. The two agree on four of the cone's six forced
-verdicts and contradict each other on two:
-
-- `whole-or-split--2x2-chained`: the cone forces the whole; 019 says split,
-  12 to 11.
-- `named-or-bare--1-site`: the cone forces the named rate; 019 says bare,
-  1 to 2.
-
-Both of 019's winning margins are exactly its tie width, 1. Agreement
-elsewhere favours neither account. These two verdicts are the packet's
-only test of the cone against a rival.
+(07a5b35). Matching its sides to the cone's shows that the two agree on
+four of the cone's six forced verdicts and contradict each other on two:
+`whole-or-split--2x2-chained` and `named-or-bare--1-site`. On both, 019's
+winning margin is exactly its tie width, 1. Agreement elsewhere favours
+neither account. These two verdicts are the packet's only test of the cone
+against a rival.
 
 ## Asks
 
