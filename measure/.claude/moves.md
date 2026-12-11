@@ -81,10 +81,14 @@ Where the model stands now, and what each move would need: `../README.md`,
       and \"obvious\" examples"):
       [014](moves.kb/2026-12-11-014-pairs-at-thresholds.md): small pairs
       the owner judges unlabelled, each at one threshold of the
-      formalization's theory.
-- [ ] [015](moves.kb/2026-12-11-015-what-no-price-ranks.md), on `fable`
+      formalization's theory. Built 2026-12-11 (abde0a3, accepted: coordinator):
+      twelve pairs, the counts fixed there; `simple-f11n`'s predictions,
+      then the owner's verdicts on `test/examples/unjudged/PACKET.md`.
+- [x] [015](moves.kb/2026-12-11-015-what-no-price-ranks.md), on `fable`
       at the owner's word: why no price ranks `bad-functions-as-lambdas`
-      and `bad-names-as-letters`, and what follows.
+      and `bad-names-as-letters`, and what follows. Done 2026-12-11 (c92407d,
+      accepted: coordinator): names withheld, inside simpler and uncountable
+      by syntax; filed as NAME_TELLS and its children in `../simpler.md`.
 - [ ] **After 014**, briefed once it lands (its rows would be re-recorded
       under it): a method's `self` names its class, as the function's
       annotation does (TOLD_OR_READ; `formalization.md`, JUDGE_FORCES);
