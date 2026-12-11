@@ -81,12 +81,48 @@ The coordinator, 2026-12-11. ([!DRAFT], vetoable.)
 - The two hand off by pointer, without me: `simple-f11n` points
   `design-scorer` at the freezing commit; `design-scorer` points
   `simple-f11n` at the counted packet; `simple-f11n` points `design-scorer`
-  at the committed verdicts, and only then does the packet go to the owner.
-  Each ticks its own steps' boxes below.
+  at the committed verdicts, and the packet goes to the owner only once
+  "Before the owner judges" below is done. Each ticks its own steps' boxes
+  below.
 - `simple-f11n` does not read the new pairs before its freeze, nor
   `design-scorer` build them before it: the rule must not be fitted to them.
 
+## Before the owner judges
+
+> [!DRAFT] agent-authored 2026-12-11 by `measure-explainer` (its brief 7, in
+> `trash/cone-overview/`), at the owner's word after a review the owner asked
+> for of `design-scorer`'s work; scheduled by the coordinator. Vetoable.
+
+The owner's rulings TIE_UNCLEAR (a tie is no clear difference, not an equal
+score) and TOLD_READABLE (`measure/simpler.md`) landed after the freeze at
+75838a3, and each adds something settable after the fact: a tie's width, a
+name's grade. The packet is worth what is fixed before the owner judges it.
+EIGHT_PREDICTED (ae6468c) still reads a tie as "nothing counted differs".
+
+1. `simple-f11n`: say what a tie is in the cone under TIE_UNCLEAR, rerun the
+   claims that rest on ties held equal, report what moves, and fix the tie's
+   width, as a number or a rule that yields one from the 55, restating any
+   of the eight verdicts it changes. One commit, before the owner judges.
+2. `design-scorer`: commit what unit 019's six-part design scores on each of
+   the eight pairs, and under which tie width (TIE_TOLERANCE). It fits 51 of
+   the 55; this makes it a prediction at no cost.
+3. `design-scorer`: hold the build of that design until the packet is
+   judged. Two of its six parts, CODE_RESTATED and LOOKUP_CASES, each rank
+   exactly one pair; the explainer reads them as fitted, and the owner
+   prefers reduction to addition. The packet may say which of the other four
+   are needed.
+4. Both: keep names out of this packet. A graded measure of names wants its
+   own pairs, counted before their verdicts, as NAME_TELLS says.
+
+Two predictions on the same eight pairs, the cone's and the scorer design's,
+each with nothing left to adjust. Where they part, the owner's verdict says
+which account of a bundle, a use and a tie is nearer.
+
 ## Success Criteria
+
+- [ ] The tie's width fixed under TIE_UNCLEAR, and the eight verdicts
+      restated by it (item 1).
+- [ ] The 019 design's scores on the eight committed (item 2).
 
 - [x] `structure.rule.md` frozen at a named commit (step 1): 75838a3,
       with `untold.rule.md` unchanged. The 55's jobs are being recounted by
