@@ -1,61 +1,61 @@
 ---
 standing: supported
-checked-at: 8116e34
+checked-at: 0ea00da
 cites:
   - measure/formalization.md#SEVEN_ADMIT
   - measure/formalization.md#CASE_AND_TRACED_NEEDED
   - measure/formalization.md#JUDGE_FORCES
   - measure/formalization.md#THRESHOLDS_OPEN
   - measure/formalization.md#MOST_DOMINATED
-  - measure/formalization.md#BLIND_ALONE
+  - measure/formalization.md#HELD_OUT
+  - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#UNTOLD_COUNTS
   - measure/formalization.md#STRUCTURE_COUNTS
-  - measure/formalization.certification.d/tests/test_price_cone.py
+  - measure/simpler.md#JUDGED_SEPARATED
   - measure/formalization.rebuild.md
 ---
 
-# What do the 43 judged pairs establish?
+# What do the judged pairs establish?
 
-They support what is counted, and say little about what anything costs.
+There are now 55: the first 43, and twelve small ones you judged on
+2026-12-11.
 
-- Established: a *case* costs, and a *traced fact* costs. Both are
-  *forced*, and no set of counts ranks the pairs as well without them.
-- Established: three orderings. A *use* costs less than a traced fact, and
-  less than two cases. A case costs less than two traced facts.
-- Not established: any *threshold*, when all seven things the fuller model
-  counts are priced. Each *move*, at its smallest instance, pays at some
-  allowed prices and costs at others.
-- Not established: that a copy of a rule, a part, or a bundle has a price
-  of its own. Each is *permitted* and so is its opposite.
+Established by all 55 together:
 
-## Why they say so little
+- A *case* costs, a *traced fact* costs, and a bundle costs. Each is
+  *forced*.
+- A bundle costs more than two parts, two *uses* and a case together.
+- A traced fact costs more than three uses.
 
-Of the pairs judged unequal, 24 or 25 are *dominated*: the simpler side
-has no more of anything. Those are ranked rightly at any *prices*. Only 12
-to 14 are *trade pairs*, and those alone bound prices.
+Not established:
+
+- Whether a part in itself, or a use, costs anything. Each is *permitted*
+  and so is its opposite.
+- Whether a copy that must agree, or a choice at a call, costs. Each has a
+  price exactly where your two "unclear" ties are taken to mean equal, and
+  need none where those two pairs are left out.
+
+## Why the first 43 said so little
+
+Most of them are *dominated*: the simpler side has no more of anything, so
+they are ranked rightly at any prices. Only 12 to 14 are *trade pairs*.
+The twelve new ones were built as trade pairs, which is why twelve moved
+more than 43 had.
 
 ## Why it stands as supported
 
-Each statement above is checked by a test that runs under all four
-combinations of the *blind counts*. It is not settled, for three reasons.
+Each statement is checked by a test under every combination of the *blind
+counts*. It is not settled, for these reasons.
 
-- You have said the verdicts were made quickly and may be overturned by a
-  principle derived well.
-- Three of the seven counts are made by agents following a written rule,
-  and the two counters disagreed on some pairs. One earlier report of what
-  was forced was withdrawn when the second counter came in.
-- One pair's count was corrected by hand. As the scorer counts it, that one
-  pair decided two prices.
-
-## What the pairs cannot rank at all
-
-One pair differs in nothing counted: the same code with its names replaced
-by letters. A second is unranked under one of the two counts of untold
-facts. The scorer's own work finds that both withhold what names told.
+- You have said the first 43 verdicts were made quickly and may be
+  overturned by a principle derived well.
+- For the twelve new pairs, the copies, bundles and choices were counted by
+  the formalization's own agent after your verdicts were in, not by a
+  blind counter. Only its count of untold facts was made before.
+- Two of the twelve you called ties and "unclear". Every result is given
+  both with them held equal and with them left out.
 
 ## What would change it
 
-- A pair rejudged.
-- A count corrected, as one already was.
-- New pairs. The twelve unjudged ones are *trade pairs* by design
-  (question 070).
+- A pair rejudged, or a count corrected.
+- A blind count of the twelve that disagrees with the agent's.

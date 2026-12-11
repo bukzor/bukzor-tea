@@ -1,7 +1,7 @@
 ---
 term: dominated pair
 formal: [dominated, MOST_DOMINATED]
-checked-at: 8116e34
+checked-at: 0ea00da
 cites:
   - measure/formalization.md#MOST_DOMINATED
 ---

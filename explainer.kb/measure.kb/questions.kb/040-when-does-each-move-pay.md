@@ -1,52 +1,58 @@
 ---
-standing: proposed
-checked-at: 8116e34
+standing: supported
+checked-at: 0ea00da
 cites:
   - measure/formalization.moves-derived.md
-  - measure/formalization.md#UNNEEDED_TRACED
-  - measure/formalization.md#CHOICE_IS_USE
+  - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#THRESHOLDS_OPEN
-  - measure/formalization.unjudged-predictions.md
+  - measure/simpler.md#JUDGED_SEPARATED
+  - measure/simpler.md#SPLIT_SEPARABLE
+  - measure/test/examples/unjudged/VERDICTS.md
 ---
 
 # When does each move pay?
 
-By the candidate theory, as follows. "Decided" means the judged pairs
-*force* it once the theory is assumed; "open" means they do not.
+What your verdicts decide, each at its smallest instance and no further.
 
-- Cut, and its opposite, fold. A cut costs a *use* for each user that
-  crosses it and saves a *traced fact* for each that does not.
-  - decided: it pays where at most half the users cross, and never where
-    all do. Between is open.
-- Lower, and its opposite, lift. Moving a rule into what all users share
-  saves its *cases* in each user that had a copy. Where only some want it,
-  it goes behind a flag, which costs a case and a use in every user.
-  - open.
-- Generalize, and its opposite, restrict. Several special rules made one
-  save cases and cost each user a use to say which. With one user it always
-  loses where the general rule is wider.
-  - open at the smallest instance.
-- Split a part whose rules are tangled. It saves the product of their cases
-  less the sum, and costs a use for each piece.
-  - decided: two by two never pays. Three by three pays if a part that only
-    calls the pieces costs nothing, and is open if it costs a case.
-- Re-represent. Fewer cases always pays. A fact told where it was traced
-  always pays. The same cases shown the same way is a tie.
-- Drop, and defer. What nothing uses is pure gain. What users needed comes
-  back as a copy in each, or as a fact each must trace.
-- The four degrees of holding a rule. Eliminated costs nothing; named once
-  costs the rule and a use per user; restated costs a copy per user. A copy
-  kept with a check that it agrees has no account.
+- Cut, and its opposite, fold. Two *concerns* that share nothing are
+  simpler in two parts than in one. This held with no user, with each user
+  needing one, and with one user needing both.
+- Split a part whose rules are tangled. Splitting was simpler at two cases
+  by two, two by three and three by three.
+- Tell a fact where it was left to trace. An annotation was plainly
+  simpler, and worth more than three *uses*.
+- Share a rule in place of restating it. For a rule of two cases, a tie at
+  two users and plainly simpler at four.
 
-Nearly everything open turns on one ratio: a use against a case.
+What they leave open:
 
-## Why it stands as proposed
+- Lower a rule behind a flag that two of three users want: you called
+  keeping it in the two roughly equal, slightly ahead.
+- Two special rules against one general rule: you called it a tie, and
+  unclear.
+- How any of these changes with size. Each verdict is one small instance.
 
-It is derived from a theory that is itself proposed (question 010). The
-derivations are checked in the model; no judge has seen them.
+## Principles read from your verdicts
+
+These are the scorer agent's reading, in the same file as the verdicts,
+and you have not ruled on them.
+
+1. Untangling simplifies at any size and whatever users need. The cost is
+   the tangle, and a seam between separable concerns is nearly free.
+2. Told beats inferred.
+3. Abstraction pays from about three instances, and ties at two.
+4. Mixing a concern in behind a flag is worse than restating it.
+5. A part pays when it separates something. A part that wraps one
+   expression for one user is indirection, and costs.
+6. A verdict is relative to the whole program.
+
+## Why it stands as supported
+
+The decided items are your verdicts, each called plain. No principle yet
+derives them; the theory that derived a different set was refuted.
 
 ## What would change it
 
-- Your verdicts on the three unjudged pairs that measure a use against a
-  case.
-- A change to the theory's last clause, on which the cut's rule rests.
+- A larger instance judged the other way. A separation whose new seams
+  every user must cross is the case the scorer's ledger names as the one
+  that would refute "separation always pays".

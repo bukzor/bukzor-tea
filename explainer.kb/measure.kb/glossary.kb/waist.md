@@ -1,7 +1,7 @@
 ---
 term: waist
 formal: [waist, GEOMETRIC, CUT_AT_WAIST]
-checked-at: 8116e34
+checked-at: 0ea00da
 cites:
   - measure/simpler.md#GEOMETRIC
   - measure/formalization.md#CUT_AT_WAIST

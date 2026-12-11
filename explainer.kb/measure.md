@@ -1,12 +1,15 @@
 # The work under `measure/`: where it stands
 
 What you mean by "simpler" is settled, because you said it. That a case
-costs and that a fact left untold costs is supported by the 43 pairs you
-judged. Everything beyond that is proposed: a theory of three quantities,
-when each move pays by it, and when the work is done.
+costs, that a fact left untold costs, and that a part holding two unrelated
+concerns costs, is supported by 55 pairs you judged, twelve of them after a
+prediction.
 
-The thin place is prices. Most of the judged pairs are ranked rightly at
-any prices, so they say what to count and not what it costs. Twelve new
-pairs, built to measure prices and to test the theory, wait for your
-judgment, and the theory's verdicts on them are already committed. Until
-you judge them, whether the theory is a theory or a fit stays open.
+There is no theory. The one that was tried committed its verdicts before
+you judged the twelve new pairs, and you refuted it: it priced no bundle,
+and you called the separated side plainly simpler every time. What ranks
+the 55 pairs now is a model of seven priced counts with nothing that
+explains the prices.
+
+The scorer ranked eight of the twelve new pairs against you. What the
+formalization's finish line is, now that its theory is gone, is open.

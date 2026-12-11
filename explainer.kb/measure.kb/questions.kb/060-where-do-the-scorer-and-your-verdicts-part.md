@@ -1,0 +1,44 @@
+---
+standing: supported
+checked-at: 0ea00da
+cites:
+  - measure/test/examples/unjudged/VERDICTS.md
+  - measure/claims.md#SHARE_NEVER_GAINS
+  - measure/claims.md#BUNDLE_UNSCORED
+  - measure/claims.md#UNTOLD_PRICE
+  - measure/simpler.md#SPLIT_SEPARABLE
+  - measure/simpler.md#JUDGED_SEPARATED
+  - measure/formalization.md#BUNDLE_FORCED
+---
+
+# Where do the scorer and your verdicts part?
+
+On the twelve new pairs the *scorer*, the program, ranked eight against
+your verdict. It agreed on one, and was near on one you called roughly
+equal. The other two you called ties.
+
+The eight fall into four causes.
+
+- It has no cost for a bundle. Two unrelated *concerns* in one part score
+  the same as two parts, or better. You called the separated side plainly
+  simpler all three times.
+- It never favours a split. Every part gets at least one *case*, which
+  acts as a charge for having a part. You called the split simpler at
+  every size tried.
+- For the same reason it never favours moving a small rule into one shared
+  function. You called sharing plainly simpler at four users.
+- It charges two names for an untold fact. You called the annotated side
+  plainly simpler in both pairs that test this, which needs a charge above
+  three.
+
+The scorer's ledger has withdrawn its claim that a split pays only past a
+size, and proposes in its place that a split along a clean cut pays at any
+size. A cost for a bundle is recorded there as owed.
+
+## Why it stands as supported
+
+Each row is in the table that joins your verdicts to the scorer's totals.
+
+## What would change it
+
+The scorer amended. This answer then lists what is left.
