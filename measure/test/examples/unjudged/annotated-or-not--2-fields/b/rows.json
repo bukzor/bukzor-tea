@@ -1,0 +1,3 @@
+[
+{"qualname": "orders.label", "score": 4, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 3, "lookups": 0, "untold": 0, "contract": 0}, "names": ["orders.Order", "orders.Order.item", "orders.Order.quantity"], "untold": []}
+]

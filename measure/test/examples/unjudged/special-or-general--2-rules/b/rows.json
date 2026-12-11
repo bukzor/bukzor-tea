@@ -1,0 +1,6 @@
+[
+{"qualname": "shares.half", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "shares.tenth", "score": 1, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 0, "lookups": 0, "untold": 0, "contract": 0}, "names": [], "untold": []},
+{"qualname": "shares.deposit", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["shares.half"], "untold": []},
+{"qualname": "shares.tip", "score": 2, "columns": {"paths": 1, "self_writes": 0, "branches": 0, "objects": 0, "self_reads": 0, "names": 1, "lookups": 0, "untold": 0, "contract": 0}, "names": ["shares.tenth"], "untold": []}
+]

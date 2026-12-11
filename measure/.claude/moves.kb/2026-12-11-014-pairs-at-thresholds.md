@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/.claude/moves.md
@@ -79,3 +79,40 @@ finds the repository's `.venv`); it must be the only one.
 
 Scope: `measure/test/examples/unjudged/` and this file. Not the scorer, the
 ledgers or the plan: report what they should say.
+
+## Steps
+
+- [x] Read the required reading, the plan and `measure/README.md`, at 98503f4. Then the amendment at 51bac5a.
+- [x] Chose 10 pairs by the principles, and later 2 for the amendment's ladder. Flipped a coin for each and shuffled the packet order.
+- [x] Built and recorded the 24 cases. The table is in `unjudged/README.md`, the packet in `unjudged/PACKET.md`.
+- [x] `pnpm run check`: 1 failure, the known `program.test.ts` one. 7 todos, all known. Every `unjudged/` case passes.
+
+## Decisions
+
+- I picked the pairs by these rules:
+  - each clause of the theory is set at its smallest instance
+  - a ladder only where the theory or the scorer decides the ends apart: users of the bundle (0, 1 or 2 crossing), entangled cases (2x2, 2x3, 3x3), users of a shared rule (2, 4)
+  - I left out the pairs listed under the README's table
+- The required pair is three rungs. Its "nothing uses either" and "each user needs one" are both the theory's committed case. "One user needs both" is the other end of the cut's ladder. The user-needs-one rung is `fold/bad-unrelated-into-one` again in new code: its unpack and dummy arguments are what UNNEEDED_TRACED charges, so it cannot be built without them.
+- No pair copies a constant. Each rule uses `0`, or numbers that appear once in the package.
+- Every slug is `X-or-Y--setting`, and heads puts X at `a/`. The first 10 coins were drawn in a fixed order before the slugs were renamed (scratch: `trash/014/coins.txt`). They came up 8 tails out of 10, so in the packet A is usually the side with the move applied. I kept the draw: it was honest, and it says nothing of any verdict.
+- The packet order of 10 was redrawn as an order of 12 when the brief was amended. Nothing had used the first order.
+- Each case's `pyproject.toml` first line gives what differs and no prediction. The README for `test/examples/` asks for a claim and a prediction there, and the brief forbids the prediction.
+- The ladder at UNTOLD_PRICE uses an unannotated parameter of a package class. Annotating it costs the class's name and one name per field read. That is 2 or 3 names against one fact untold, so each rung's scorer verdict differs between prices 2 and 3.
+
+## Open Questions
+
+- None blocking.
+
+## Final report
+
+Results: 12 pairs, 24 cases under `measure/test/examples/unjudged/`, with `README.md` and `PACKET.md`. Check: only the known failure. The scorer's verdicts on each pair are in the README.
+
+Deviation: two pairs beyond the first ten, from the amendment at 51bac5a. That makes 12, the brief's maximum.
+
+What the ledgers and the scorer's docs should say (not done here, as scoped):
+
+- `formalization.md`, CHOICE_IS_USE's note "the scorer already counts an argument written among its names": a literal `floor=True` counts no name. `kept-or-lowered--2-of-3` ties 9 = 9, with names 3 = 3.
+- `README.md`, "The model": a rule of one conditional shared by k callers scores 2k + 2 against 2k restated, so the scorer never favours sharing it. A part's own path prices a part, which the theory does not do. This is the disagreement `restated-or-shared--*` aims at.
+- `simpler.md`, FIXED_BUNDLE_PRICE: the scorer has no bundle price. Two concerns sharing nothing, with no user, tie 3 = 3.
+- For `simple-f11n`: the pairs are ready for the commitment its rebuild plan owes (each pair's three quantities, and the verdict as forced, open or a tie), before the owner reads `PACKET.md`.

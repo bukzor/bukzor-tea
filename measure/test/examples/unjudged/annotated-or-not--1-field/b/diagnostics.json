@@ -1,0 +1,6 @@
+[
+{"path": "orders.py", "range": {"start": {"line": 10, "character": 11}, "end": {"line": 10, "character": 25}}, "rule": "reportUnknownMemberType", "severity": "warning"},
+{"path": "orders.py", "range": {"start": {"line": 10, "character": 11}, "end": {"line": 10, "character": 31}}, "rule": "reportUnknownVariableType", "severity": "warning"},
+{"path": "orders.py", "range": {"start": {"line": 9, "character": 12}, "end": {"line": 9, "character": 17}}, "rule": "reportMissingParameterType", "severity": "warning"},
+{"path": "orders.py", "range": {"start": {"line": 9, "character": 12}, "end": {"line": 9, "character": 17}}, "rule": "reportUnknownParameterType", "severity": "warning"}
+]
