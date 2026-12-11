@@ -2,7 +2,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 description: A term of the work's own, in plain words.
 type: object
-required: [term, checked-at, cites]
+required: [term, cites]
 additionalProperties: false
 properties:
   term:
@@ -12,10 +12,6 @@ properties:
     description: The names the records use for it.
     type: array
     items: {type: string}
-  checked-at:
-    description: The commit the entry was last read against.
-    type: string
-    pattern: "^[0-9a-f]{7,40}$"
   cites:
     description: >
       Where the formal term lives, as a path from the repository's root;

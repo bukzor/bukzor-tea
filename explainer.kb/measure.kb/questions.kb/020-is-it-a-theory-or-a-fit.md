@@ -1,6 +1,5 @@
 ---
 standing: supported
-checked-at: f049980
 cites:
   - measure/formalization.md#THREE_REFUTED
   - measure/formalization.md#BUNDLE_FORCED

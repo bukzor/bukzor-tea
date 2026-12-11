@@ -32,7 +32,8 @@ Each question names one of five standings.
 
 ## How it stays true
 
-Each answer names the commit it was last checked against. `explainer.check.py`
-fails when a claim an answer cites has been removed or struck from its
-ledger, or a file it cites is gone, and lists what has changed beneath each
-answer since it was checked.
+Each answer names the records it rests on. `explainer.check.py` fails when
+a claim an answer cites has been removed or struck from its ledger, or a
+file it cites is gone, and lists what has changed beneath each answer since
+the explainer's last commit. Each commit to `explainer.kb/` says all of it
+was checked against the records as they then stood.

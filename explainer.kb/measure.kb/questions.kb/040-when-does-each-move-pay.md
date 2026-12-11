@@ -1,6 +1,5 @@
 ---
 standing: supported
-checked-at: f049980
 cites:
   - measure/formalization.moves-derived.md
   - measure/formalization.md#BUNDLE_FORCED

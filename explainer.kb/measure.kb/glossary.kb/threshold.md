@@ -1,7 +1,6 @@
 ---
 term: threshold
 formal: [threshold, THRESHOLDS_DECIDED]
-checked-at: f049980
 cites:
   - measure/formalization.md#THRESHOLDS_DECIDED
 ---

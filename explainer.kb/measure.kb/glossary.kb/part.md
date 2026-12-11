@@ -1,7 +1,6 @@
 ---
 term: part
 formal: [part, PART]
-checked-at: f049980
 cites:
   - measure/claims.md#PART
   - measure/simpler.md#SIMPLER

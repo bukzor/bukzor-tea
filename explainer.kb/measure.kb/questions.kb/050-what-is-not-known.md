@@ -1,6 +1,5 @@
 ---
 standing: supported
-checked-at: f049980
 cites:
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#GRAIN_UNMODELLED

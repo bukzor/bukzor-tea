@@ -1,6 +1,5 @@
 ---
 standing: supported
-checked-at: f049980
 cites:
   - measure/test/examples/threshold-judging/PACKET.md
   - measure/test/examples/threshold-judging/VERDICTS.md

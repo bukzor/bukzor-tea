@@ -1,6 +1,5 @@
 ---
 standing: supported
-checked-at: f049980
 cites:
   - measure/simpler.md#GEOMETRIC
   - measure/simpler.md#SIMPLER

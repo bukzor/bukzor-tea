@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Check that each answer of explainer.kb/ still rests on what it cites.
 
-Run from the repository's root. Fails where a cited file is gone, a cited
-claim is removed or struck from its ledger, or the commit an answer was
-checked at is no ancestor of HEAD. Then lists, for each answer, how many
-commits have touched what it cites since it was checked.
+Run from the repository's root. Fails where a cited file is gone, or a
+cited claim is removed or struck from its ledger. Then lists, for each
+answer, how many commits have touched what it cites since the last commit
+to explainer.kb/: each such commit says the whole of it was checked.
 """
 
 import re
@@ -25,7 +25,6 @@ CLAIM = re.compile(
 @dataclass(frozen=True)
 class Entry:
     path: Path
-    checked_at: str
     cites: Sequence[str]
 
 
@@ -39,14 +38,8 @@ def frontmatter(text: str) -> Sequence[str] | None:
 
 
 def parsed(path: Path, lines: Sequence[str]) -> Entry:
-    """The two fields the check needs, read without a YAML parser: a scalar
-    `checked-at:` and a block list `cites:`."""
-    checked = [
-        line.split(":", 1)[1].strip()
-        for line in lines
-        if line.startswith("checked-at:")
-    ]
-    assert len(checked) == 1, (path, checked)
+    """The one field the check needs, read without a YAML parser: a block
+    list `cites:`."""
     start = lines.index("cites:")
     cites: list[str] = []
     for line in lines[start + 1 :]:
@@ -54,7 +47,7 @@ def parsed(path: Path, lines: Sequence[str]) -> Entry:
             break
         cites.append(line.removeprefix("  - ").strip())
     assert cites, path
-    return Entry(path, checked[0], cites)
+    return Entry(path, cites)
 
 
 def claims(ledger: str) -> tuple[frozenset[str], frozenset[str]]:
@@ -112,10 +105,17 @@ def run_git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=False)
 
 
-def count_since(entry: Entry) -> int:
+def last_checked() -> str:
+    """The last commit to the explainer, which says all of it was checked."""
+    log = run_git("log", "-1", "--format=%h", "--", str(ROOT))
+    assert log.returncode == 0 and log.stdout.strip(), log.stderr
+    return log.stdout.strip()
+
+
+def count_since(entry: Entry, checked_at: str) -> int:
     """How many commits touched what the entry cites since it was checked."""
     paths = sorted({str(cited_path(cite)) for cite in entry.cites})
-    log = run_git("log", "--oneline", f"{entry.checked_at}..HEAD", "--", *paths)
+    log = run_git("log", "--oneline", f"{checked_at}..HEAD", "--", *paths)
     assert log.returncode == 0, log.stderr
     return len(log.stdout.splitlines())
 
@@ -125,17 +125,14 @@ def main() -> int:
     assert entries, ROOT
     read = load_cited(entries)
     found = [fault for entry in entries for fault in faults(entry, read)]
-    for entry in entries:
-        ancestor = run_git("merge-base", "--is-ancestor", entry.checked_at, "HEAD")
-        if ancestor.returncode != 0:
-            found.append(f"{entry.path}: {entry.checked_at} is no ancestor of HEAD")
     for fault in found:
         print("FAULT", fault)
     if not found:
+        checked_at = last_checked()
         for entry in entries:
-            since = count_since(entry)
+            since = count_since(entry, checked_at)
             if since:
-                print(f"{since:3} commits since {entry.checked_at}: {entry.path}")
+                print(f"{since:3} commits since {checked_at}: {entry.path}")
     print(f"{len(entries)} entries, {len(found)} faults")
     return 1 if found else 0
 

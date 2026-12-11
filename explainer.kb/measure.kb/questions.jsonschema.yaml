@@ -2,16 +2,12 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 description: A question the owner asks, with how its answer stands.
 type: object
-required: [standing, checked-at, cites]
+required: [standing, cites]
 additionalProperties: false
 properties:
   standing:
     description: How firmly the answer is held; defined in /explainer.md.
     enum: [settled, supported, proposed, open, withdrawn]
-  checked-at:
-    description: The commit the answer was last read against.
-    type: string
-    pattern: "^[0-9a-f]{7,40}$"
   cites:
     description: >
       Each record the answer rests on, as a path from the repository's root;

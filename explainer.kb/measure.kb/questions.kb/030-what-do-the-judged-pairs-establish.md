@@ -1,6 +1,5 @@
 ---
 standing: supported
-checked-at: f049980
 cites:
   - measure/formalization.md#SEVEN_ADMIT
   - measure/formalization.md#FOUR_NEEDED
