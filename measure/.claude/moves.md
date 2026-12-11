@@ -88,6 +88,8 @@ Where the model stands now, and what each move would need: `../README.md`,
       [x] [018](moves.kb/2026-12-11-018-file-the-owners-pairs.md): the twelve
       filed as judged pairs. Done 2026-12-11 (d699461, accepted:
       coordinator): the scorer ranks 1 of 12; moves 39 of 55, 16 misses.
+- [ ] [021](moves.kb/2026-12-11-021-naming-session.md): the naming
+      discussion as an interactive session for the owner (2026-12-11).
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2);
