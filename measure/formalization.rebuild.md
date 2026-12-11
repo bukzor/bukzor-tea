@@ -376,9 +376,10 @@ Open within the thesis, in the order I would settle them:
   - [x] step 1: its two gaps closed and the counting rules frozen at
     75838a3, before any held-out pair was built; the 55's jobs recounted
     by the frozen rule, moving no claim
-  - [ ] step 4: for each pair `design-scorer` builds and counts, the cone's
-    verdict, forced, permitted or contradicted, committed before the owner
-    judges; then `design-scorer` pointed at it
+  - [x] step 4: the cone's verdict on each of the eight, committed before
+    the owner judges (EIGHT_PREDICTED); six forced, three of them trades
+  - [ ] when the owner has judged: each forced verdict marked right or
+    wrong beside EIGHT_PREDICTED, and no rule changed to rescue one
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

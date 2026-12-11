@@ -1,7 +1,9 @@
 """Write judged.tsv: for each side of each judged pair, what the scorer counts
-in it, as committed at the revision given.
+in it, as committed at the revision given; or the same of another directory
+of pairs, such as the held-out pairs.
 
     uv run python snapshot_judged.py REVISION > judged.tsv
+    uv run python snapshot_judged.py REVISION measure/test/examples/held-out
 
 A feature is the number of parts, or a column summed over them; a column
 holding a polynomial in size units gives a feature per unit.
@@ -34,26 +36,25 @@ def counted(rows: list[Row]) -> Counter[str]:
     return total
 
 
-def snapshot(revision: str) -> list[str]:
+def snapshot(revision: str, pairs: str = MOVES) -> list[str]:
     top = read_git("rev-parse", "--show-toplevel").strip()
-    listed = read_git("-C", top, "ls-tree", "-r", "--name-only", revision, MOVES)
+    listed = read_git("-C", top, "ls-tree", "-r", "--name-only", revision, pairs)
     lines = ["pair\tside\tfeature\tcount"]
     for path in sorted(listed.splitlines()):
         if path.endswith("/rows.json"):
-            move, name, side = path.removeprefix(MOVES + "/").split("/")[:3]
+            *pair, side, _ = path.removeprefix(pairs + "/").split("/")
             shown = read_git("-C", top, "show", f"{revision}:{path}")
             # The scorer writes this shape; a guard would not narrow `object`.
             rows = cast("list[Row]", json.loads(shown))
             lines += [
-                f"{move}/{name}\t{side}\t{feature}\t{count}"
+                f"{'/'.join(pair)}\t{side}\t{feature}\t{count}"
                 for feature, count in sorted(counted(rows).items())
             ]
     return lines
 
 
 def main() -> None:
-    (revision,) = sys.argv[1:]
-    print("\n".join(snapshot(revision)))
+    print("\n".join(snapshot(*sys.argv[1:])))
 
 
 if __name__ == "__main__":

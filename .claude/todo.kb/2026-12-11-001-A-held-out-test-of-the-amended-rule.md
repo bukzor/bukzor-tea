@@ -94,6 +94,8 @@ The coordinator, 2026-12-11. ([!DRAFT], vetoable.)
 - [x] The pairs built and counted blind by the frozen rule (steps 2, 3):
       built at 6ba343c, counted by two fresh counters at d4e6160
       (`measure/test/examples/held-out/`).
-- [ ] The cone's verdicts committed before the owner judges (step 4).
+- [x] The cone's verdicts committed before the owner judges (step 4):
+      EIGHT_PREDICTED in `measure/formalization.md`, certified by
+      `tests/test_eight_predicted.py`, at the commit that adds them.
 - [ ] The owner's verdicts recorded beside them, each forced verdict marked
       right or wrong (step 5).
