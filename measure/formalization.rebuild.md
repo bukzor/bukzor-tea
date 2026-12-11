@@ -340,6 +340,15 @@ Open within the thesis, in the order I would settle them:
     above, "two concerns that share nothing, in one part against two" is
     simpler cut wherever a user needs only one of them, and a tie where
     nothing uses either. That pair, judged, is the held-out test
+    - `design-scorer` is building it first, with others, as its unit 014
+      (`measure/.claude/moves.kb/2026-12-11-014-pairs-at-thresholds.md`),
+      under `measure/test/examples/unjudged/`; it will point here when they
+      land. Owed then, before the owner reads `unjudged/PACKET.md`: each
+      pair's three quantities counted, and the theory's verdict committed
+      as forced, open or a tie
+    - it takes the miscount on `equal/method-or-function` as its own
+      (TOLD_OR_READ), queued after 014; when fixed, the correction in
+      `seven()` goes
   - [x] the second break mended by an identification (CHOICE_IS_USE): a
     choice at a use is a use. The pairs rank as before. What stays open is
     two ratios, a use against a case and a fact traced against a case; the
