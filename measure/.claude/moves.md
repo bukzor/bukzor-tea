@@ -103,7 +103,10 @@ but the one marked predicted (`../CLAUDE.md`).
       packet drawn, `test/examples/held-out/PACKET.md`. Released to the owner once the
       tie's width (a1190cd) and [022](moves.kb/2026-12-11-022-design-019-predicts.md),
       019's design scoring the eight (07a5b35), were committed; 019's build held until
-      the packet is judged.
+      the packet is judged. When built, its counts on the eight are compared
+      with `test/examples/held-out/design-019.md`; on a pair where they
+      differ, its agreement is admitted, not predicted (the auditor's
+      `audit.kb/briefs.kb/2026-12-11-000-*.md`, item 4).
 - [x] [019](moves.kb/2026-12-11-019-design-for-the-misses.md): the
       smallest change that ranks the owner's pairs, designed before built.
       Done 2026-12-11 (e611dc8, accepted: coordinator): six changes, 51 of
