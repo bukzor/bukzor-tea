@@ -88,7 +88,9 @@ The coordinator, 2026-12-11. ([!DRAFT], vetoable.)
 
 ## Success Criteria
 
-- [ ] `structure.rule.md` frozen at a named commit (step 1).
+- [x] `structure.rule.md` frozen at a named commit (step 1): 75838a3,
+      with `untold.rule.md` unchanged. The 55's jobs are being recounted by
+      it, so that step 4's cone rests on the frozen rule.
 - [ ] The pairs built and counted blind by the frozen rule (steps 2, 3).
 - [ ] The cone's verdicts committed before the owner judges (step 4).
 - [ ] The owner's verdicts recorded beside them, each forced verdict marked
