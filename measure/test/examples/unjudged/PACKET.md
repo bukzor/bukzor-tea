@@ -5,62 +5,23 @@
 A:
 
 ```python
-def celsius(fahrenheit: float) -> float:
-    return (fahrenheit - 32) * 5 / 9
-
-
-def shout(text: str) -> str:
-    return text.upper() + "!"
+def postage(weight: int, days: int) -> int:
+    if weight > 2000:
+        rate = 12
+    elif weight > 500:
+        rate = 7
+    else:
+        rate = 4
+    if days <= 1:
+        fee = 9
+    elif days <= 3:
+        fee = 5
+    else:
+        fee = 0
+    return rate + fee
 ```
 
 B:
-
-```python
-def prepare(fahrenheit: float, text: str) -> tuple[float, str]:
-    return (fahrenheit - 32) * 5 / 9, text.upper() + "!"
-```
-
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 2
-
-A:
-
-```python
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class Order:
-    item: str
-    quantity: int
-
-
-def label(order) -> str:
-    return f"{order.quantity} x {order.item}"
-```
-
-B:
-
-```python
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class Order:
-    item: str
-    quantity: int
-
-
-def label(order: Order) -> str:
-    return f"{order.quantity} x {order.item}"
-```
-
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 3
-
-A:
 
 ```python
 def rate(weight: int) -> int:
@@ -85,20 +46,92 @@ def postage(weight: int, days: int) -> int:
     return rate(weight) + fee(days)
 ```
 
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 2
+
+A:
+
+```python
+def balance(credits: int, debits: int) -> int:
+    return credits - debits
+
+
+def spendable(credits: int, debits: int) -> int:
+    amount = balance(credits, debits)
+    if amount < 0:
+        amount = 0
+    return amount
+
+
+def statement(credits: int, debits: int) -> str:
+    amount = balance(credits, debits)
+    if amount < 0:
+        amount = 0
+    return f"balance: {amount}"
+
+
+def audit(credits: int, debits: int) -> str:
+    return f"net: {balance(credits, debits)}"
+```
+
+B:
+
+```python
+def balance(credits: int, debits: int, floor: bool) -> int:
+    amount = credits - debits
+    if floor and amount < 0:
+        amount = 0
+    return amount
+
+
+def spendable(credits: int, debits: int) -> int:
+    return balance(credits, debits, floor=True)
+
+
+def statement(credits: int, debits: int) -> str:
+    return f"balance: {balance(credits, debits, floor=True)}"
+
+
+def audit(credits: int, debits: int) -> str:
+    return f"net: {balance(credits, debits, floor=False)}"
+```
+
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 3
+
+A:
+
+```python
+def rate(weight: int) -> int:
+    if weight > 500:
+        return 7
+    else:
+        return 4
+
+
+def fee(days: int) -> int:
+    if days <= 1:
+        return 9
+    else:
+        return 0
+
+
+def postage(weight: int, days: int) -> int:
+    return rate(weight) + fee(days)
+```
+
 B:
 
 ```python
 def postage(weight: int, days: int) -> int:
-    if weight > 2000:
-        rate = 12
-    elif weight > 500:
+    if weight > 500:
         rate = 7
     else:
         rate = 4
     if days <= 1:
         fee = 9
-    elif days <= 3:
-        fee = 5
     else:
         fee = 0
     return rate + fee
@@ -161,78 +194,6 @@ def refund(paid: int, price: int) -> int:
 
 def shortfall(stock: int, ordered: int) -> int:
     return at_least_zero(ordered - stock)
-```
-
-B:
-
-```python
-def refund(paid: int, price: int) -> int:
-    change = paid - price
-    return change if change > 0 else 0
-
-
-def shortfall(stock: int, ordered: int) -> int:
-    missing = ordered - stock
-    return missing if missing > 0 else 0
-```
-
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 6
-
-A:
-
-```python
-def postage(weight: int, days: int) -> int:
-    if weight > 500:
-        rate = 7
-    else:
-        rate = 4
-    if days <= 1:
-        fee = 9
-    else:
-        fee = 0
-    return rate + fee
-```
-
-B:
-
-```python
-def rate(weight: int) -> int:
-    if weight > 500:
-        return 7
-    else:
-        return 4
-
-
-def fee(days: int) -> int:
-    if days <= 1:
-        return 9
-    else:
-        return 0
-
-
-def postage(weight: int, days: int) -> int:
-    return rate(weight) + fee(days)
-```
-
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 7
-
-A:
-
-```python
-def at_least_zero(amount: int) -> int:
-    return amount if amount > 0 else 0
-
-
-def refund(paid: int, price: int) -> int:
-    return at_least_zero(paid - price)
-
-
-def shortfall(stock: int, ordered: int) -> int:
-    return at_least_zero(ordered - stock)
 
 
 def days_late(due: int, done: int) -> int:
@@ -268,7 +229,7 @@ def overdraft(balance: int) -> int:
 
 A simpler, B simpler, or equal; and was it plain?
 
-## Pair 8
+## Pair 6
 
 A:
 
@@ -282,11 +243,85 @@ class Order:
     quantity: int
 
 
-def is_bulk(order: Order) -> bool:
-    return order.quantity > 100
+def label(order: Order) -> str:
+    return f"{order.quantity} x {order.item}"
 ```
 
 B:
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    item: str
+    quantity: int
+
+
+def label(order) -> str:
+    return f"{order.quantity} x {order.item}"
+```
+
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 7
+
+A:
+
+```python
+def prepare(fahrenheit: float, text: str) -> tuple[float, str]:
+    return (fahrenheit - 32) * 5 / 9, text.upper() + "!"
+```
+
+B:
+
+```python
+def celsius(fahrenheit: float) -> float:
+    return (fahrenheit - 32) * 5 / 9
+
+
+def shout(text: str) -> str:
+    return text.upper() + "!"
+```
+
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 8
+
+A:
+
+```python
+def at_least_zero(amount: int) -> int:
+    return amount if amount > 0 else 0
+
+
+def refund(paid: int, price: int) -> int:
+    return at_least_zero(paid - price)
+
+
+def shortfall(stock: int, ordered: int) -> int:
+    return at_least_zero(ordered - stock)
+```
+
+B:
+
+```python
+def refund(paid: int, price: int) -> int:
+    change = paid - price
+    return change if change > 0 else 0
+
+
+def shortfall(stock: int, ordered: int) -> int:
+    missing = ordered - stock
+    return missing if missing > 0 else 0
+```
+
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 9
+
+A:
 
 ```python
 from dataclasses import dataclass
@@ -302,42 +337,20 @@ def is_bulk(order) -> bool:
     return order.quantity > 100
 ```
 
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 9
-
-A:
-
-```python
-def share(amount: int, parts: int) -> int:
-    return amount // parts
-
-
-def deposit(price: int) -> int:
-    return share(price, 2)
-
-
-def tip(bill: int) -> int:
-    return share(bill, 10)
-```
-
 B:
 
 ```python
-def half(amount: int) -> int:
-    return amount // 2
+from dataclasses import dataclass
 
 
-def tenth(amount: int) -> int:
-    return amount // 10
+@dataclass(frozen=True)
+class Order:
+    item: str
+    quantity: int
 
 
-def deposit(price: int) -> int:
-    return half(price)
-
-
-def tip(bill: int) -> int:
-    return tenth(bill)
+def is_bulk(order: Order) -> bool:
+    return order.quantity > 100
 ```
 
 A simpler, B simpler, or equal; and was it plain?
@@ -347,85 +360,21 @@ A simpler, B simpler, or equal; and was it plain?
 A:
 
 ```python
-def celsius(fahrenheit: float) -> float:
-    return (fahrenheit - 32) * 5 / 9
-
-
-def shout(text: str) -> str:
-    return text.upper() + "!"
-
-
-def bulletin(fahrenheit: float, text: str) -> tuple[float, str]:
-    return celsius(fahrenheit), shout(text)
+def postage(weight: int, days: int) -> int:
+    if weight > 500:
+        rate = 7
+    else:
+        rate = 4
+    if days <= 1:
+        fee = 9
+    elif days <= 3:
+        fee = 5
+    else:
+        fee = 0
+    return rate + fee
 ```
 
 B:
-
-```python
-def prepare(fahrenheit: float, text: str) -> tuple[float, str]:
-    return (fahrenheit - 32) * 5 / 9, text.upper() + "!"
-
-
-def bulletin(fahrenheit: float, text: str) -> tuple[float, str]:
-    return prepare(fahrenheit, text)
-```
-
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 11
-
-A:
-
-```python
-def balance(credits: int, debits: int, floor: bool) -> int:
-    amount = credits - debits
-    if floor and amount < 0:
-        amount = 0
-    return amount
-
-
-def spendable(credits: int, debits: int) -> int:
-    return balance(credits, debits, floor=True)
-
-
-def statement(credits: int, debits: int) -> str:
-    return f"balance: {balance(credits, debits, floor=True)}"
-
-
-def audit(credits: int, debits: int) -> str:
-    return f"net: {balance(credits, debits, floor=False)}"
-```
-
-B:
-
-```python
-def balance(credits: int, debits: int) -> int:
-    return credits - debits
-
-
-def spendable(credits: int, debits: int) -> int:
-    amount = balance(credits, debits)
-    if amount < 0:
-        amount = 0
-    return amount
-
-
-def statement(credits: int, debits: int) -> str:
-    amount = balance(credits, debits)
-    if amount < 0:
-        amount = 0
-    return f"balance: {amount}"
-
-
-def audit(credits: int, debits: int) -> str:
-    return f"net: {balance(credits, debits)}"
-```
-
-A simpler, B simpler, or equal; and was it plain?
-
-## Pair 12
-
-A:
 
 ```python
 def rate(weight: int) -> int:
@@ -448,21 +397,72 @@ def postage(weight: int, days: int) -> int:
     return rate(weight) + fee(days)
 ```
 
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 11
+
+A:
+
+```python
+def prepare(fahrenheit: float, text: str) -> tuple[float, str]:
+    return (fahrenheit - 32) * 5 / 9, text.upper() + "!"
+
+
+def bulletin(fahrenheit: float, text: str) -> tuple[float, str]:
+    return prepare(fahrenheit, text)
+```
+
 B:
 
 ```python
-def postage(weight: int, days: int) -> int:
-    if weight > 500:
-        rate = 7
-    else:
-        rate = 4
-    if days <= 1:
-        fee = 9
-    elif days <= 3:
-        fee = 5
-    else:
-        fee = 0
-    return rate + fee
+def celsius(fahrenheit: float) -> float:
+    return (fahrenheit - 32) * 5 / 9
+
+
+def shout(text: str) -> str:
+    return text.upper() + "!"
+
+
+def bulletin(fahrenheit: float, text: str) -> tuple[float, str]:
+    return celsius(fahrenheit), shout(text)
+```
+
+A simpler, B simpler, or equal; and was it plain?
+
+## Pair 12
+
+A:
+
+```python
+def half(amount: int) -> int:
+    return amount // 2
+
+
+def tenth(amount: int) -> int:
+    return amount // 10
+
+
+def deposit(price: int) -> int:
+    return half(price)
+
+
+def tip(bill: int) -> int:
+    return tenth(bill)
+```
+
+B:
+
+```python
+def share(amount: int, parts: int) -> int:
+    return amount // parts
+
+
+def deposit(price: int) -> int:
+    return share(price, 2)
+
+
+def tip(bill: int) -> int:
+    return share(bill, 10)
 ```
 
 A simpler, B simpler, or equal; and was it plain?
