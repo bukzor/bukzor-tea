@@ -21,11 +21,15 @@ moves in the formalize skill's ledger `claims.kb/presentation.md`; and,
    counterexample, the move badly applied, obviously worse after.
 2. The owner has read them and agrees with each label. They are labels: the
    scorer is never tuned against an example the owner has not seen.
-3. The scorer ranks every one rightly by its total, the brief's properties
-   still hold, and `calibrate` has not fallen.
+3. The scorer ranks rightly, by its total, every pair of a packet judged
+   after everything deciding its answer was committed: predicted, by the
+   owner's ruling in `../CLAUDE.md`. Its agreement with pairs judged before
+   is admitted, welcome, and no finish line. The brief's properties still
+   hold, and `calibrate` has not fallen.
 
 Where the model stands now, and what each move would need: `../README.md`,
-"What counts as simpler".
+"What counts as simpler". Every count of pairs ranked below is admitted
+but the one marked predicted (`../CLAUDE.md`).
 
 ## Milestones
 
@@ -87,7 +91,9 @@ Where the model stands now, and what each move would need: `../README.md`,
       2026-12-11 (f0919c8); the quality check `VERDICTS.md`.
       [x] [018](moves.kb/2026-12-11-018-file-the-owners-pairs.md): the twelve
       filed as judged pairs. Done 2026-12-11 (d699461, accepted:
-      coordinator): the scorer ranks 1 of 12; moves 39 of 55, 16 misses.
+      coordinator): the scorer ranks 1 of 12, predicted (its rules at
+      c401872, the verdicts at f0919c8); moves 39 of 55, 16 misses: 1
+      predicted, 38 admitted.
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),

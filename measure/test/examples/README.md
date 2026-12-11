@@ -163,7 +163,8 @@ todo.
 | `equal/reordered` | an order | neither | 27 = 27 | agree | parts are scored apart, and statements by their paths |
 | `equal/match-for-elif` | an idiom | neither | 27 = 27 | agree | a match's cases as the if, elif and else |
 
-24 of 26 pairs agree, and the 3 ties. The 2 misses, by cause: a lookup
+24 of 26 pairs agree, and the 3 ties, all admitted: the scorer was
+changed after their labels were seen (`../../CLAUDE.md`). The 2 misses, by cause: a lookup
 is paid by each part that makes it, so a cut whose two parts each make
 the original's three pays them twice (`good-report-flag`); and an index priced as a field read, so which
 field it means is unseen (`bad-config-as-tuple`).
