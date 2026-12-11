@@ -89,6 +89,10 @@ Where the model stands now, and what each move would need: `../README.md`,
       and `bad-names-as-letters`, and what follows. Done 2026-12-11 (c92407d,
       accepted: coordinator): names withheld, inside simpler and uncountable
       by syntax; filed as NAME_TELLS and its children in `../simpler.md`.
+      [017](moves.kb/2026-12-11-017-name-measures.md), the owner's follow-up
+      on `fable`: done 2026-12-11 (accepted: coordinator): bits a name is short
+      of log2 of its namespace bound mute names from below (NAME_NEED,
+      NAME_FLOOR); with them the cone admits all 43 pairs at a hand count.
 - [ ] [016](moves.kb/2026-12-11-016-self-names-its-class.md), after 014: a method's `self` names its class, as the function's
       annotation does (TOLD_OR_READ; `formalization.md`, JUDGE_FORCES);
       and the checker blind to the repository's `.venv`, which it now
