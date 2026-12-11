@@ -8,6 +8,9 @@ cites:
   - measure/formalization.md#THREE_REFUTED
   - measure/simpler.md#NAME_TELLS
   - measure/simpler.md#NAME_FLOOR
+  - measure/simpler.md#TOLD_READABLE
+  - measure/simpler.md#TIE_UNCLEAR
+  - measure/formalization.md#PRICE_CONE
   - measure/simpler.md#SPLIT_SEPARABLE
   - measure/formalization.role.kb/state.md
 ---
@@ -30,13 +33,19 @@ cites:
   used and not once per part. No count does that yet. Your verdicts
   require it for up to two users needing both, and contradict it nowhere.
 - Whether a part in itself costs.
-- What your "unclear" ties mean. They are left out of every result.
+- What your new ruling on ties does to the results. You ruled on
+  2026-12-11 that a tie means "no clear difference" and not an equal
+  score. The formalization still holds each tie to score exactly equal,
+  except your two "unclear" ones, which it leaves out. Loosening that may
+  weaken what the pairs require. It has not been rerun.
 - Names. Code with its names replaced by letters differs in nothing
   counted, and you judged it worse. The scorer's ledger now holds that a
   name too short to pick out what it names is an untold fact at each use,
-  and that nothing countable shows a name does tell. It waits on your
-  ruling whether "told" means readable in place or certified by the type
-  checker, and on pairs of short names to test it.
+  and that nothing countable shows a name does tell. You hold, as a
+  working hypothesis, that "told" means readable in place; the scorer
+  today counts a fact as told only where the type checker certifies it.
+  Nothing yet counts "readable in place", and pairs of names judged blind
+  are owed to test it.
 - Sections. Every count is made per function, and your picture is of
   sections that may hold many. Nothing models how functions group, and
   every judged pair is a single module.

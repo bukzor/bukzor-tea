@@ -10,6 +10,8 @@ cites:
   - measure/formalization.md#GLUE
   - measure/formalization.md#STRUCTURE_COUNTS
   - measure/formalization.role.kb/reversals.md
+  - measure/test/examples/held-out/README.md
+  - .claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md
 ---
 
 # What did the twelve new pairs show?
@@ -51,9 +53,14 @@ three, which you called plain (question 050).
 
 ## What is tested next
 
-Nothing is committed. Named in the records and not done: the two things
-the amended counting rule leaves unsaid; a separation whose seams every
-user crosses; and pairs of short names.
+A second held-out test is under way. The counting rules were frozen,
+eight new pairs were built after the freeze, and two counters who saw
+neither the 55 nor any label have counted them. Still to come: the
+model's verdict on each, committed, and then your judging. The eight
+include a separation that three users cross, a split inside one concern,
+and pairs where the amended rule's two former gaps decide the verdict.
+
+Named in the records and not built: pairs of names.
 
 ## Why it stands as supported
 
