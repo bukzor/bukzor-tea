@@ -76,8 +76,8 @@ export interface CheckedPackage {
  *
  * With `config`, a directory, the sources are seen in place of the directory `config/<package>` (whatever is on disk
  * there is not seen), under that directory's configuration and Python environment, as `cd config && basedpyright`
- * finds them. Without it, they are seen under a default project: an empty `pyproject.toml` (basedpyright's
- * defaults), no Python environment (typeshed's standard library alone), and Python 3.14.
+ * finds them. Without it, they are seen under a default project: a `pyrightconfig.json` of `{}` (basedpyright's
+ * defaults), no Python environment (typeshed's standard library alone), and Python 3.14, whatever lies around it.
  *
  * Every module is checked, whether or not the configuration excludes it.
  */
@@ -90,7 +90,9 @@ export async function checkPackage(sources: Sources, config?: string): Promise<C
     const root = path.join(project, sources.package);
     const paths = Object.keys(sources.modules).sort();
     const files = new Map(paths.map((p) => [path.join(root, p), sources.modules[p]!]));
-    if (config === undefined) files.set(path.join(project, 'pyproject.toml'), '');
+    // A configuration with no settings, but one: a `pyproject.toml` without a `[tool.pyright]` section is passed over,
+    // and the search goes on up the directories above, where it may find a repository's settings and `.venv`.
+    if (config === undefined) files.set(path.join(project, 'pyrightconfig.json'), '{}');
 
     const console = new Console();
     const tempFile = new RealTempFile();
@@ -180,7 +182,7 @@ class Console extends NullConsole {
 
 /**
  * The real file system, but with the directory `root` holding exactly `files` (absolute path to text), whatever is on
- * disk there. A file of `files` outside `root` is seen beside it (the default project's `pyproject.toml`). The
+ * disk there. A file of `files` outside `root` is seen beside it (the default project's `pyrightconfig.json`). The
  * directories that hold them are seen to exist, with them among their entries.
  */
 class Overlay extends PyrightFileSystem {
