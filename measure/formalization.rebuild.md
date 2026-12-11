@@ -368,6 +368,21 @@ Open within the thesis, in the order I would settle them:
     is how a user declines a concern, told, so a use and no tracing
     (DECLINED_BY_FLAG); and counts are per function where the owner's
     picture is of sections, open (GRAIN_UNMODELLED)
+  - [x] `design-scorer`'s proposal of a name measure for the cone (its unit
+    017, `trash/017/for-simple-f11n.md`; NAME_NEED in `simpler.md`): bits a
+    name is short of log2 of its namespace, at 2 bits a character, ranks
+    all 43. Declined as a feature of the cone, taken as a reading of the
+    theory:
+    - as a feature it moves 3 pairs of 43 and newly ranks one, and its rate
+      is bracketed by two pairs (`bad-names-as-letters` and
+      `equal/renamed`): a parameter fitted to the pairs it then ranks, which
+      the plan's "What the cone is for" rules out
+    - as theory it needs no fourth price: a name too short to pick its
+      referent leaves a fact to trace at each use, the third quantity.
+      `untold.rule.md` excludes names outright, and that exclusion is what
+      the proposal corrects
+    - what would admit it: pairs of short names nobody has judged, counted
+      before their verdicts, as for unit 014
   - [ ] what the law gives up: a concern moved between bundles is free only
     between parts with the same users. FIXED_PRICE_KEEPS_MOVES stands as
     mathematics and loses its premise; `design-scorer`'s FIXED_BUNDLE_PRICE
