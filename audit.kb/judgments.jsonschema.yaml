@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://json-schema.org/draft/2020-12/schema
+$schema: https://json-schema.org/draft/2020-12/schema
+description: One judgment of the auditor, as of one commit.
+type: object
+required: [judged-at, cites]
+additionalProperties: false
+properties:
+  judged-at:
+    description: The commit whose tree was judged, abbreviated.
+    type: string
+    pattern: "^[0-9a-f]{7,40}$"
+  answers:
+    description: The explainer's answer this judgment takes over or checks, as a path from the repository's root.
+    type: string
+  cites:
+    description: >
+      Each record the judgment rests on, as a path from the repository's
+      root; `path#LABEL` names a claim of a ledger. The shape of the
+      explainer's `cites:`.
+    type: array
+    items: {type: string}
