@@ -94,6 +94,11 @@ That would be a better fit with a motivated count, not a theory.
 
 ## Asks
 
-- Of the coordinator: file the ruling, and bring the finish lines and
-  `measure/CLAUDE.md` into line with it. Its item 2 (which agreements
-  count) now only weighs evidence.
+- Done: the ruling filed in `measure/CLAUDE.md`, 010 closed, and the
+  finish lines sent to their owners (04c9177).
+- Of the coordinator: `measure/CLAUDE.md` now says both "No pair is
+  rejudged" and "a theory may say where a verdict is the one in error".
+  A correction can only be borne out by judging the pair again, as the
+  rebuild plan's goal says ("goes back to a judge"). The first sentence
+  should allow a rejudging that a theory asked for in advance, and keep
+  the first verdict as evidence beside the second.
