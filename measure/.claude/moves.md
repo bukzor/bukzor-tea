@@ -103,7 +103,10 @@ but the one marked predicted (`../CLAUDE.md`).
       packet drawn, `test/examples/held-out/PACKET.md`. Released to the owner once the
       tie's width (a1190cd) and [022](moves.kb/2026-12-11-022-design-019-predicts.md),
       019's design scoring the eight (07a5b35), were committed; 019's build held until
-      the packet is judged. When built, its counts on the eight are compared
+      the packet is judged; judged (7b5c39e), and not built: BUNDLE, its one
+      part active on the eight, turned two right verdicts wrong; its other
+      parts are untested by a prediction, and go to new pairs before any
+      build (`../CLAUDE.md`). When built, its counts on the eight are compared
       with `test/examples/held-out/design-019.md`; on a pair where they
       differ, its agreement is admitted, not predicted (the auditor's
       `audit.kb/briefs.kb/2026-12-11-000-*.md`, item 4).
