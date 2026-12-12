@@ -260,3 +260,13 @@ it, there.
 | UTF-16 against UTF-8 columns | untested | | `regression/non-ascii-positions` |
 | names lost in code the checker judges unreachable | unit 005 | unit 007, by scope | `names/unreachable-code`, `regression/several-declarations` |
 | `KeyError` on dead code after `return ()` | unit 003 | open | `regression/dead-code-after-empty-return` |
+
+## Judging packets
+
+> [!@bukzor] 2026-12-12, sensatim: a packet for the owner is two files,
+> side A and side B, for `vimdiff`, with a cover letter saying what the
+> question is, a form that makes each choice plain, and room for
+> commentary.
+
+`python3 draw-packet.py DIR` draws one from a directory of pairs, blind:
+its docstring says what it writes.
