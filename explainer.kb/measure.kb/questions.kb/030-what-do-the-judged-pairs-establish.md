@@ -14,12 +14,15 @@ cites:
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/formalization.rebuild.md
   - measure/test/examples/held-out/VERDICTS.md
+  - measure/formalization.md#EIGHT_PREDICTED
+  - measure/simpler.md#JUDGED_WITH_CALLERS
 ---
 
 # What do the judged pairs establish?
 
-There are now 55: the first 43, and twelve small ones you judged on
-2026-12-11. All 55 are counted blind, by two counters of each kind. Your
+This answer is of the 55 the model was fitted to: the first 43, and
+twelve small ones you judged on 2026-12-11. The ten you judged on
+2026-12-12 are in questions 075 and 077. All 55 are counted blind, by two counters of each kind. Your
 two "unclear" ties are left out of every result.
 
 Established under every combination of the counts:
@@ -43,11 +46,13 @@ written before anything was recounted, and two fresh counters recounted
 all 55 blind. Without the two splits it was written for, the other pairs
 require only that a bundle costs more than a part and a use.
 
-One verdict since goes against it. On 2026-12-12 you judged pairs built
-after the rule was frozen, and chose the whole at every split, narrowly
-(question 075). At one of them, a product of two results, the model had
-forced the split by this bound. The ledger still states the bound as
-above.
+Its first test went against it. On 2026-12-12 you judged pairs built
+after the rule was frozen, as the whole codebase, and chose the whole at
+every split, narrowly (question 075). One of them, a product of two
+results, is counted as one of the two splits above with the sides turned.
+The formalization's account, taken from yours, is that the 55 were judged
+with callers presumed and these as the whole codebase (question 077).
+Nothing counted tells the two apart.
 
 Not established:
 

@@ -15,13 +15,14 @@ cites:
   - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
   - measure/test/examples/held-out/VERDICTS.md
   - docs/dev/unruled.kb/010-is-predicting-enough.md
+  - measure/formalization.md#PREMISE_TEST
+  - measure/test/examples/premise-test/VERDICTS.md
 ---
 
 # Is it a theory or a fit?
 
-What stands now is a fit, and its first predictions held on four pairs
-and failed on one. The one theory that was tried was a theory, and it was
-wrong.
+What stands now is a fit, and it failed its first test. The one theory
+that was tried was a theory, and it was wrong.
 
 A fit is a set of *prices* that reproduces verdicts already given. A theory
 is a few principles the verdicts follow from, which commit to an answer on
@@ -36,9 +37,9 @@ pair you called clear among the 55 but one. Its prices are solved from
 those same verdicts, so by your ruling every one of those agreements is
 *admitted* and none *predicted*.
 
-Its first predictions were committed on eight new pairs, and you have
-judged seven (question 075). It *forced* five of the seven. Four were
-right, so it now has four predicted agreements. One was wrong.
+Its first predictions were committed on eight new pairs, which you have
+judged (question 075). It has four predicted agreements. Both of its
+*forced* verdicts that turn on the price of a bundle were wrong.
 
 ## What the eight show about it
 
@@ -49,19 +50,24 @@ in its own record.
   sum over seven kinds of thing, and what each *move* gains at any prices.
   Its prices are fitted to your verdicts. A verdict needs both, so as a
   source of verdicts it is a fit.
-- A wrong forced verdict refutes the model as frozen. There is one: the
-  split of a product of two results. The formalization's ledger has not
-  yet answered it.
+- A wrong forced verdict refutes the model as frozen. There are two, and
+  no prices at all rank the eight together with the 55. The
+  formalization's ledger says so and changed no rule.
 - Three of the four right verdicts are on *dominated* pairs, so they test
   the counting rules and not the prices. The fourth rests on a bound the
   55 pairs already require. So the four narrow no price.
+- The miss was not in the prices. You judged the eight as the whole
+  codebase and the earlier pairs with callers presumed, and nothing
+  counted sees that (question 077). Splitting the pairs by that *premise*
+  predicted two new verdicts rightly, and is by the formalization's own
+  word two fits and not a theory.
 - Nothing yet says why any price is what it is. Whether predicting alone
   makes a theory, or the prices must also be explained, is yours to rule,
   and the coordinator has put it to you. Your wording of 2026-12-10 was
   "a few principles from which the verdicts follow".
 - The formalization's verdicts and those of the scorer's unbuilt design
-  contradicted each other on two of the eight. You judged both, and the
-  formalization was right on both.
+  contradicted each other on two of the eight, and the formalization was
+  right on both.
 
 ## Why the theory failed, by its agent's own account
 
@@ -78,5 +84,5 @@ the formalization's ledger and in its agent's state.
 
 ## What would change it
 
-The formalization's answer to its wrong verdict, your verdict on pair 2,
-or any later verdicts committed to in advance.
+A rule that counts callers not shown, frozen and then tested on new
+pairs, or any later verdicts committed to in advance.

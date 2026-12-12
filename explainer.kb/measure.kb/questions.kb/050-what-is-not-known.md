@@ -15,29 +15,28 @@ cites:
   - measure/formalization.role.kb/state.md
   - measure/test/examples/held-out/VERDICTS.md
   - measure/test/examples/held-out/packet/verdicts.md
-  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
+  - measure/simpler.md#JUDGED_WITH_CALLERS
+  - measure/simpler.md#WORLD_PREMISE
+  - measure/formalization.md#EIGHT_PREDICTED
 ---
 
 # What is not known?
 
 - Why. The model has seven *prices* and nothing
   that explains any of them. The one attempt at an explanation was refuted.
-- Which of your split verdicts says what you mean. On 2026-12-11 you
-  chose the split of independent concerns at two cases by two, two by
-  three and three by three, plainly. On 2026-12-12 you chose the whole at
-  every such split, narrowly or slightly. Nothing in the records tells
-  the two sets apart. The discussion's one candidate, that data crosses
-  the seam, covers two of the five new pairs.
+- How to count what lies outside the code shown. Your split verdicts of
+  2026-12-11 and 2026-12-12 part by whether you took the code as the
+  whole codebase, and two further pairs bore that out (question 077). No
+  count sees it, and whether a measure should is open.
 - What the amended rule for counting bundles is worth. It says a step
   that only combines finished results joins nothing. It was written after
-  your verdicts on the two splits it ranks, and its first forced verdict
-  on a new split, a product of two results, was wrong (question 075).
-- Whether separation always pays. You suspect so. In the model it holds
-  for any number of users only if a use costs nothing, and then a waist
-  is free whatever crosses it, which is against your picture of thin
-  waists. The two fit together only if a use is counted once per concern
-  used and not once per part. No count does that yet. Your verdicts
-  require it for up to two users needing both, and contradict it nowhere.
+  your verdicts on the two splits it ranks, and both verdicts it then
+  forced on new separations were wrong (question 075).
+- When separation pays. You suspected always. As the whole codebase you
+  have now judged one separation narrowly worse and one, at three users
+  needing both, no clear difference. In the model "always" needs a use to
+  cost nothing, and then a *waist* is free whatever crosses it, which is
+  against your picture of thin waists.
 - Whether a part in itself costs.
 - What your two "unclear" ties mean. You ruled that a tie means "no clear
   difference" and not an equal score. The formalization now reads a tie

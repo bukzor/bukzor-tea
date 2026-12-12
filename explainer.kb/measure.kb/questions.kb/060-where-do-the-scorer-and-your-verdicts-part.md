@@ -11,6 +11,7 @@ cites:
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/formalization.md#BUNDLE_FORCED
   - measure/test/examples/held-out/VERDICTS.md
+  - measure/test/examples/premise-test/VERDICTS.md
 ---
 
 # Where do the scorer and your verdicts part?
@@ -36,11 +37,14 @@ The eight fall into four causes.
   plainly simpler in both pairs that test this, which needs a charge above
   three.
 
-On the seven pairs you judged on 2026-12-12 the scorer, unchanged since
+On the eight pairs you judged on 2026-12-12 the scorer, unchanged since
 before they were built, ranked five as you did. All five are predicted.
-It missed the rate given a name at one site, and called a tie where you
-plainly chose a side. It ranked every split as you did, the whole ahead,
-which is the reverse of its failure on the twelve (question 075).
+It missed the rate given a name at one site, called a tie where you
+plainly chose a side, and chose a side where you called a tie. It ranked
+every split as you did, the whole ahead, which is the reverse of its
+failure on the twelve. The reason is the *premise* and not the scorer: on
+the two pairs built to test that, it chose the whole both times and was
+right once (question 077).
 
 The scorer's ledger has withdrawn its claim that a split pays only past a
 size, and proposes in its place that a split along a clean cut pays at any

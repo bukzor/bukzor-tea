@@ -55,8 +55,9 @@ pairs refuted it (question 070).
 
 ## What would change it
 
-- A pair in which separating two concerns is judged worse. The scorer's
-  ledger proposes that separation along a clean cut always pays, after your
-  remark "Separation of separable concerns always simplifies, I suspect".
-  A sum of prices cannot say "always": a cut's uses grow with its users.
+- What lies outside the code shown, counted. You judged separations of
+  two concerns worse, narrowly, where the code was the whole codebase, and
+  better, plainly, where callers were not shown (question 077). Your
+  remark of 2026-12-11, "Separation of separable concerns always
+  simplifies, I suspect", does not hold for the whole codebase.
 - A principle from which the prices follow.

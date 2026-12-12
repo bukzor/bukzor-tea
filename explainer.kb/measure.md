@@ -20,12 +20,15 @@ You ruled that an agreement counts as progress only where the measure's
 answer was fixed before you judged. By that, nearly everything above is
 admitted and not predicted.
 
-The first predictions of what now stands were made on eight new pairs, and
-you have judged seven. The model was right on four and wrong on one, a
-split it called simpler and you did not. The scorer, which had ranked
-eight of the twelve against you, ranked five of the seven with you. The
-design meant to mend it got two.
+The first predictions of what now stands were made on eight new pairs,
+which you judged on 2026-12-12. The model was right on four and wrong on
+both verdicts that turn on the price of a bundle. No prices now rank all
+your verdicts together. The scorer, which had ranked eight of the twelve
+against you, ranked five of the eight with you. The design meant to mend
+it got two.
 
-You chose the whole at every split among the seven, narrowly. On the
-twelve you chose the split at the same sizes, plainly. Nothing in the
-records reconciles the two, and it is yours to say which you mean.
+You chose the whole at every split among the eight, narrowly, where on
+the twelve you chose the split, plainly. You said why: you took the eight
+as the whole codebase, and the twelve with callers presumed. Two pairs
+built to check that bore it out. No measure here sees what lies outside
+the code shown, so what stands is two fits, one for each case.
