@@ -46,5 +46,28 @@ Kept out, and why:
   reads it open, the rule it replaced forced, but such a split adds two
   cases, so the pair tests a price before it tests GLUE
 
+## The cover letter changed while the owner judged
+
+The owner asked, while judging (2026-12-12, verbatim):
+
+> am i meant to take each of these exmaples as the entire world of code or
+> is there outside references not shown?
+
+The first answer, `design-scorer`'s in chat and in the letter at ef023c8,
+misread it as a question about imports. It said each side imports only
+the standard library, and that its uncalled functions are "its entry
+points, called from outside". The owner clarified (verbatim):
+
+> you've misunderstood the question entirely, i suspect.
+> is there more code that references *to* the given code, or not?
+> Not literally; I know there's literally no references to these code.
+> What I mean is,. in the hypothetical world of any particular example, is
+> the code shown meant to represent the *entire* codebase, or not?
+
+The second answer, in the letter at 2bb894e: each side is the whole
+program, no code outside it refers to it, and a function nothing in it
+calls is only where the program starts. The pairs were built, counted and
+predicted on that reading.
+
 [brief]: ../../../.claude/moves.kb/2026-12-11-020-held-out-pairs.md
 [todo]: ../../../../.claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md
