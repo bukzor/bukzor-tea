@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - measure/.claude/moves.kb/CLAUDE.md
   - measure/CLAUDE.md
@@ -50,3 +50,36 @@ differs, its twin).
 
 Scope: `measure/test/examples/premise-test/`, this file, scratch in
 `trash/023/`.
+
+## Steps
+
+- [x] Read the brief's required reading, at 3bb89ff
+- [x] Write both designs of each pair, sides by `secrets`; record them
+- [x] Check each against its twin: scorer rows, and a hand count
+- [x] `premise-test/README.md`; `pnpm run check`; commit
+
+## Decisions
+
+- Each pair mirrors its twin line for line (operators, a constant rule
+  then a constant or `x - 1` / `x` rule, parameter order), in a fresh
+  domain: dues at a gym (sum), boards of lumber (product). Copying the
+  shape is the cheapest way to be sure the counts match.
+- Sides drawn as 020's were; pyproject's first line is neutral
+  ("premise-test (moves unit 023), side a").
+
+## Open Questions
+
+- None. The match rests on my count; blind counters may still part.
+
+## Final report
+
+- Pairs: `measure/test/examples/premise-test/<slug>/{a,b}/`, each with
+  `premise.md` worded as the brief gives it; table in
+  `measure/test/examples/premise-test/README.md`.
+- Counts as twins: `trash/023/twins.py` finds each pair's rows and
+  diagnostics equal to its twin's as multisets (names aside). Hand count
+  in `trash/023/counts.md`: jobs 1 vs 0, copies, choices and untold 0
+  difference, as both twins. `trash/023/designs.py` holds both designs.
+- `pnpm run check`: 718 tests, 0 failing, 17 todos (the known ones);
+  every premise-test case passes. No packet or key drawn; `held-out/packet/`
+  and `VERDICTS.md` not read. No deviations from the brief.
