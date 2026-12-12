@@ -40,9 +40,12 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   (EIGHT_PREDICTED), the bundle included. Whatever
   reconciles the product with `cut/good-untangled--2x2` is admitted; the
   owner's account (JUDGED_WITH_CALLERS, a premise) is borne out by
-  PREMISE_TEST, 2 of 2 predicted, one of them only twins judged alike. Next: a rule that counts unseen callers,
-  frozen before `design-scorer` builds pairs to test it.
-  Its predictions, and any of a pair not yet judged, are committed in
+  PREMISE_TEST, 2 of 2 predicted, one of them only twins judged alike.
+  UNSEEN_CALLERS, frozen at d5b0906, failed its admitted fit on the 65.
+  Next: the count READ_FOR_ONE asks for (`../simpler.md`), of things read
+  per purpose, as the plan's "what explains the prices" says. Of the 55,
+  only twelve verdicts are the owner's; 43 are blind agent judges'.
+  Predictions of any pair not yet judged are committed in
   the unpushed repository `measure/held-out/` (`git -C`), each commit's
   hash sealed in `measure/held-out.seals` and pushed before the owner
   judges; into the ledger and the tests only after, citing the sealed hash

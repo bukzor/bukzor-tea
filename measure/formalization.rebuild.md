@@ -383,13 +383,13 @@ Open within the thesis, in the order I would settle them:
     right, the product wrong, and by one count the sum's tie wrong; the
     product is `cut/good-untangled--2x2`'s twin, judged the other way
   - [x] the bundle (packet 2): judged a tie, its forced split wrong (b6225dc)
-- [~] UNSEEN_CALLERS (`formalization.md`), the premise priced: what a
+- [x] UNSEEN_CALLERS (`formalization.md`), the premise priced: what a
   library's unseen callers take without needing, counted by
   `formalization.certification.d/callers.rule.md`, frozen at d5b0906 after
-  a trial on all 65 judged pairs (admitted). Then: the 65 recounted by the
-  frozen rule; `design-scorer` builds pairs after the freeze; their
-  verdicts are committed in `measure/held-out/` and sealed before the owner
-  judges
+  a trial on all 65 judged pairs (admitted). Recounted by the frozen rule,
+  the 65 admit no prices, its skip clause read of plain data; not refrozen,
+  since the count of things read per purpose (below) subsumes it. No pairs
+  built for it
 - [ ] what explains the prices ([!DRAFT] simple-f11n's route, 2026-12-12):
   the cone locates prices and explains none, and by the owner's ruling of
   2026-12-12 that is a fit. The route:
