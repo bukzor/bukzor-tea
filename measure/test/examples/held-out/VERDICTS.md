@@ -15,7 +15,7 @@ predicted (`../../../CLAUDE.md`):
 
 | packet | pair | owner | clarity | cone | 019 | scorer |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `sum-in-composer-or-callee` | sum in the composer | plainly, after some thought | open | tie ✗ | tie (7 = 7) ✗ |
+| 1 | `sum-in-composer-or-callee` | sum in the composer | plainly, after some thought | tie by count X ✗; open by Y | tie ✗ | tie (7 = 7) ✗ |
 | 2 | `bundle-or-split--3-users-need-both` | none yet: "needs discussion" | unclear | withheld | withheld | withheld |
 | 3 | `whole-or-split--2x2-one-parameter` | whole | unclear and slight | whole ✓ | whole ✓ | whole (4 < 7) ✓ |
 | 4 | `whole-or-split--2x2-one-record` | whole | unclear, slight | whole ✓ | whole ✓ | whole (7 < 10) ✓ |
@@ -26,8 +26,10 @@ predicted (`../../../CLAUDE.md`):
 
 Of the seven with a verdict:
 
-- **cone**: forced five, four right; the product split (5) wrong. It left
-  1 and 7 open.
+- **cone**: by count X it forced six, four right: the sum (1) a tie and
+  the product (5) split, both wrong. By count Y it forced five, four right,
+  leaving the sum open. It left 7 open by both (`formalization.md`,
+  EIGHT_PREDICTED, marked at 50fd074).
 - **019**: two of seven right.
 - **scorer**: five of seven right; it misses the named rate (6) and calls
   the sum (1) a tie.
@@ -42,6 +44,11 @@ Of the seven with a verdict:
   as glue, a bundle costing more than two parts, two uses and a case). The
   three dominated verdicts, which test the counting and not the prices,
   all hold. Its other forced trade, the named rate (6), holds.
+- The product (5) counts the same as `moves/cut/good-untangled--2x2`
+  with the sign turned, by every count, so no prices rank both as judged:
+  there the split won plainly, here the whole narrowly. The only difference
+  the cases show is that one multiplies the two results and the other adds
+  them. Whatever reconciles them is admitted (`simple-f11n`, 50fd074).
 - The owner chose the whole at every 2 by 2 and at 3 by 3, each narrowly or
   slightly, and in their notes by KISS "where it's otherwise a toss up".
   The previous packet's 2 by 2, 2 by 3 and 3 by 3 splits of independent
