@@ -1,36 +1,34 @@
 ---
-judged-at: 1d39760
+judged-at: 2faa485
 cites:
   - explainer.md
   - explainer.check.py
   - explainer.kb/measure.md
+  - explainer.kb/measure.kb/questions.kb/075-what-did-the-eight-held-out-pairs-show.md
+  - explainer.kb/measure.kb/questions.kb/077-why-did-the-eight-part-from-the-twelve.md
 ---
 
 # Is the explainer enough to audit from?
 
-Enough to start from, as an index. Not enough to judge from, and it should
-not be.
+It is enough to start from, as an index. It is not enough to judge from,
+and it should not be.
 
-- It found the right questions fast. Each answer names its records, and
-  those led straight to the claims that decide it.
-- It holds no evidence, by its own rule ("the record is right and this is
-  stale"). Every judgment here needed the ledgers, the plans, and `git log`
-  to establish the order of commits. Under the owner's predicted-or-admitted
-  ruling, that order decides what counts.
-- It was behind when this run started. At c2bb0bd, the explainer's last
-  commit (0efa350) predated the owner's ruling and EIGHT_PREDICTED. The
-  librarian caught up at e7e56d6 a minute later.
-  `explainer.check.py` flagged every entry as touched (3 to 8 commits
-  each), which cannot tell which answer is stale. A list of the changed
-  claims a given answer cites would be more useful.
-- On the second run, at 1d39760, it was current: `explainer.check.py`
-  flagged four entries, one commit each. What it could not show was the
-  one thing that had moved, the packet's instructions while you judged it
-  (`does-the-held-out-test-still-stand.md`). It records results, not the
-  state of a test in progress, and it should not.
-- What it lacks for an audit: when each cited record was committed
-  relative to the verdicts it bears on. That is the one fact the ruling
-  makes decisive, and only `git log` has it.
+- **Current.** This run began at 6e6a454. The explainer's last commit,
+  15d002f, came after the premise test. `explainer.check.py`: 31 entries,
+  0 faults. It flags four answers touched once each since then, all by
+  the ledger's later commits.
+- **Faithful to the records, and so to their framing.** 075 states the
+  sum pair's miss as a fact, but not that it was GLUE's own test, a miss
+  of the counting. It says "the unbuilt design failed its first test",
+  with no word that the premise confounds that failure as it does the
+  cone's. 077 says the premise was "right on both", and does not say
+  that one of the two copies a twin. Each follows the record it cites.
+  So the fix is in the records (my judgments, and the pointers they
+  send), not in the explainer.
+- **What it still lacks for an audit:** the order in which records were
+  committed relative to the verdicts they bear on. Today that settled
+  what counts: 15 minutes between your account and the pairs that tested
+  it. Only `git log` has it.
 
 What would overturn this: an audit made from the explainer alone that
 holds up against the records.

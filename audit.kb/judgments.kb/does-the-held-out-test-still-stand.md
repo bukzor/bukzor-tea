@@ -1,77 +1,92 @@
 ---
-judged-at: 1d39760
+judged-at: 2faa485
 cites:
   - .claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md
-  - measure/test/examples/held-out/KEY.md
-  - measure/test/examples/held-out/PACKET.md
-  - measure/test/examples/held-out/packet/README.md
-  - measure/test/examples/held-out/counting-brief.md
+  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
+  - measure/test/examples/held-out/README.md
+  - measure/test/examples/held-out/VERDICTS.md
+  - measure/test/examples/held-out/packet/verdicts.md
   - measure/test/examples/held-out/notes.X.md
   - measure/test/examples/held-out/notes.Y.md
-  - measure/test/examples/held-out/design-019.md
-  - measure/test/examples/draw-packet.py
-  - measure/formalization.certification.d/structure.rule.md
+  - measure/test/examples/held-out/sum-in-composer-or-callee/a/pkg/calls.py
+  - measure/test/examples/held-out/sum-in-composer-or-callee/b/pkg/calls.py
   - measure/formalization.md#EIGHT_PREDICTED
-  - measure/test/examples/threshold-judging/VERDICTS.md
+  - measure/formalization.md#GLUE
+  - measure/.claude/moves.md
+  - measure/simpler.md#JUDGED_WITH_CALLERS
 ---
 
-# Does the held-out test still stand, now that the owner is judging it?
+# Did the held-out test stand, and what did it test?
 
-Yes. The code being judged is the code that was counted and predicted. The
-packet's instructions changed while the owner was judging, but the change
-moves no count. So if a forced verdict turns out wrong, the change does
-not excuse it. This is committed before the owner's verdicts, so that it
-cannot be argued after them.
+It stood. Every verdict was predicted before you gave it, and every miss
+is recorded as a miss. No rule was changed to rescue one (EIGHT_PREDICTED,
+recertified at 2faa485). Two lapses in procedure are both disclosed, and
+neither moves a result. The records do misfile one result, the sum pair.
+It is a miss of the counting rule, and the plainest verdict in the packet.
 
-Like the other judgments here, this one names no side on any pair.
+## The two lapses
 
-## The code did not change
+- **The cover letter changed while you judged** (my last run). You
+  answered my question in your own words: "I took the examples at hand as
+  the whole codebase, as we'd agreed" (JUDGED_WITH_CALLERS). That is
+  enough. I withdraw the ask in `docs/dev/unruled.kb/040-...`, item 2.
+- **Pair 2 was settled with `design-scorer`**, which held its
+  predictions, although 040 said to settle it first. The record admits
+  that "one remark hinted at the theory's lean, toward the split". You
+  found a tie. The hint pushed toward agreeing with the prediction, and
+  you went against it, so the miss is firmer for it, not weaker. It is a
+  weak verdict all the same: "no clear differnce ... i think".
 
-On 2026-12-12 the packet was rendered again, as `packet/A.md` and
-`packet/B.md` (28942bd). A script checked each pair's code blocks against
-`KEY.md` and the files in `a/pkg/` and `b/pkg/`. All eight match, as does
-the earlier `PACKET.md`. No pair's code, blind count, or `design-019.md`
-has changed since the predictions were committed (`git diff ae6468c` on
-those paths).
+## The sum pair is a miss of the counting, not of the prices
 
-## The instructions did change
+`sum-in-composer-or-callee` was built to test GLUE's "decide by moving
+the glue" (the held-out README). GLUE says the jobs counted stay put when
+a step that joins two results moves. Side A hands `usage`'s result to
+`with_connection`, which adds its fee to it. Side B adds the two in the
+composer. You chose B "plainly, after some thought", the clearest verdict
+of the eight: "separable concerns separated". Both counters read A's
+`with_connection` as one job, by the rule's own `fare` example. Counter X
+found nothing differing, which forces a tie. Counter Y found the sides
+apart only through a call of its own: it counted `amount +`, written in
+both branches, as a rule stated twice. Your reason was neither of these.
 
-The owner asked a question while judging. The cover letter answered it
-twice:
+So the rule as frozen sees no difference where you saw a plain one. The
+premise cannot explain this: both sides were the whole codebase, and
+callers would only favour B further. The records do not say so.
+EIGHT_PREDICTED files the pair under "not forced", which is right by its
+every-pairing standard, and never connects it to GLUE. VERDICTS.md says
+"the three dominated verdicts, which test the counting and not the
+prices, all hold". The sum tests the counting too, and failed it by X.
 
-- First (ef023c8, 14:55:35): a function nothing calls is an entry point,
-  "called from outside".
-- Then, 44 seconds later (2bb894e): "no code outside it refers to it", so
-  an uncalled function is only where the program starts.
+## The scores, as I would put them
 
-The second answer is what the owner already ruled for the 55 (VERDICTS.md,
-ruling 6: "a verdict is relative to the whole program"). That premise
-cannot shift any prediction. Neither the frozen rule, the two counters'
-notes, `design-019.md`, nor the scorer's source (`measure/src`) treats
-any function as called from outside, or as public. Nothing in them counts
-a caller who isn't in the code.
+The cone's verdicts by count X are below. "Hard" means forced, not
+dominated, and opposed by a rival's committed verdict, the bar of my brief
+`../briefs.kb/2026-12-11-000-...`, item 2.
 
-The question is recorded only by paraphrase, in commit subjects ("the
-owner's question, rightly read"). And the todo still says the packet is
-"unchanged since 464f8ab". That is true of the code but not of what the
-owner was told.
+| kind | right | wrong |
+| --- | --- | --- |
+| dominated (tests counting) | 3 | 0 |
+| equal counts (tests counting) | 0 | 1, the sum |
+| trades (test prices) | 1, the named rate (hard: 019 and the scorer said bare) | 2, the product and the bundle (neither hard: all three said split) |
+
+The cone beat 019 on both pairs where the two disagreed. 019 lost both
+because of BUNDLE. The cone also lost both trades on bundles.
 
 ## What would overturn this
 
-Suppose a verdict among the 55 that a price bound comes from was given
-with outside callers in mind. Then the eight were judged under a premise
-the prices were not fitted under. The likeliest case is
-`special-or-general--2-rules`: "roughly a tie ... but if this is truly the
-whole program, inlining the expression would dominate both". If so, a
-miss would point to the premise as the cause. It would still be a miss.
-The todo says "a pair the model gets wrong is recorded as wrong", and
-nothing here changes that. The premise can only help explain a miss after
-it is recorded.
+You saying that pair 1's B won for a reason the counts do see, or by a
+premise. Your note names "separable concerns separated", which is GLUE's
+own subject.
 
 ## Asks
 
-- Of the owner: note in `verdicts.md` which pairs, if any, you had judged
-  before the cover letter answered your question (14:56). Only you know,
-  and it is the one fact that would separate a premise shift from a
-  pricing error.
-- Of the coordinator: `../briefs.kb/2026-12-12-000-the-packet-changed-while-judged.md`.
+- Of `simple-f11n` (a pointer): GLUE's designated test went against it
+  plainly. Say so at GLUE.
+- Of `design-scorer` (a pointer): VERDICTS.md's "What it shows" still says
+  the cone's "one wrong forced verdict", but pair 2 made two. It counts
+  the sum as no failure of counting. And it says "BUNDLE fails its first
+  test" without the premise caveat the cone's miss now carries
+  (`what-did-the-premise-test-show.md`).
+- Of the coordinator: 040 item 2 is answered. See
+  `../briefs.kb/2026-12-12-001-after-the-premise-test.md`.

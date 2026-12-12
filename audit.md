@@ -14,20 +14,30 @@ write the explainer, and it directs no agent.
 - `audit.kb/briefs.kb/`: what the auditor sent the coordinator, where a
   finding would direct work or touches two agents.
 
-## Where the measure stands, at 1d39760
+## Where the measure stands, at 2faa485
 
-The held-out test you are judging still stands. The code in `A.md` and
-`B.md` is the code that was counted and predicted (checked pair by pair).
-While you were judging, the cover letter gained an answer to your
-question: no code outside a side refers to it. That premise moves no
-count. Nothing in the rules, the counts, or the scorer charges for a
-caller outside the code. So a wrong forced verdict stays wrong. One fact
-only you have: which pairs, if any, you had judged before that answer
-landed. Noting them in `verdicts.md` would keep a premise shift apart
-from a pricing error.
+The held-out test stood. Every verdict was predicted, every miss is
+recorded, and no rule was rescued. The model as frozen is refuted, since
+no prices fit all your verdicts. Your account of why, that the code had
+unseen callers or not, held on both new pairs. I withdraw my question
+about which pairs you judged before the cover letter changed: your words
+answer it.
 
-The rest is as the first run left it. The model is a fit. A pass would
-test the counting rules well and the prices only slightly. On two pairs
-the model and the scorer's design predict opposite verdicts. Whether
-predicting is enough to make a theory is still yours to rule:
+Three things the records state more firmly than the evidence:
+
+- **The sum pair was a miss of the counting rule**, on the very move GLUE
+  was written for, and it is your plainest verdict of the eight. No
+  premise explains it. The records file it as a pricing note.
+- **The premise test's "two predicted agreements" are worth about one.**
+  You knew the hypothesis, since it was your own. One verdict copies a
+  twin you had judged an hour before. The other, the product with unseen
+  callers, is a real agreement.
+- **Your premise account covers the twelve of the prior packet.** The
+  records apply it to all 55. The next rule plans to tag each pair
+  library or application after the verdicts are known. One question
+  would settle that, and it went to the coordinator for you.
+
+It is still a fit. Under the bar I proposed it has two hard agreements:
+the named rate, and the product with unseen callers. Whether predicting is
+enough to make a theory is yours to rule:
 `docs/dev/unruled.kb/010-is-predicting-enough.md`.

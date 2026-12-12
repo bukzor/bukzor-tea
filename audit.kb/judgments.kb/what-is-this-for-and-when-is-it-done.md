@@ -1,59 +1,59 @@
 ---
-judged-at: 1d39760
+judged-at: 2faa485
 answers: explainer.kb/measure.kb/questions.kb/080-what-is-this-for-and-when-is-it-done.md
 cites:
   - measure/CLAUDE.md
   - measure/.claude/moves.md
   - measure/formalization.rebuild.md
-  - measure/formalization.role.kb/charter.md
   - measure/formalization.role.kb/state.md
+  - measure/formalization.md#UNSEEN_CALLERS
   - measure/simpler.md#ENABLES_FURTHER
-  - measure/test/examples/held-out/design-019.md
   - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
+  - audit.kb/judgments.kb/does-the-held-out-test-still-stand.md
+  - audit.kb/judgments.kb/what-did-the-premise-test-show.md
 ---
 
 # What is this for, and when is it done?
 
-Open, as the explainer says. What the work is for is the owner's and clear.
-Both finish lines can be met without reaching it.
+Open, as the explainer says. What the work is for is yours, and clear.
+Both finish lines can still be met without reaching it.
 
 ## What each finish line lets through
 
-- The formalization (`formalization.rebuild.md`, Success): a page, each
-  move derived, the ledger shorter, and "a claim that the page is a theory
-  rests on predicted agreements only". It names no number of agreements and
-  no bar on how hard each must be. Three dominated verdicts and three
-  trades on bounds already forced would meet it
-  (`is-it-a-theory-or-a-fit.md`).
-- The scorer (`measure/.claude/moves.md`, the end state, item 3): it "ranks
-  rightly every pair of a packet judged after everything deciding its
-  answer was committed". One packet suffices. Its proposed design is unbuilt
-  ("held"), and what it committed on the eight was scored by an
-  approximation (`trash/019/features.py`). A built scorer whose counts
-  differ from that approximation's on any of the eight has admitted
-  agreements there, not predicted ones.
+Unchanged since the last run. The formalization's line
+(`formalization.rebuild.md`, Success) asks for predicted agreements, with
+no number and no bar on how hard each is. The scorer's line
+(`moves.md`, end state, item 3) asks for one packet ranked rightly.
 
 ## What no plan holds
 
 The explainer's three items stand: nothing derives a verdict from
-ENABLES_FURTHER; nothing uses the measure on a design in this repository;
-nothing says what the scorer should now be. Two more:
+ENABLES_FURTHER, nothing uses the measure on a design in this repository,
+and nothing says what the scorer should now be. Two of my own:
 
-- Explaining the prices. The rebuild plan holds prices as evidence by
-  design, so no plan will ever say why a bundle costs what it does. If the
-  owner's "theory" includes that, as their 2026-12-10 wording ("a few
-  principles from which the verdicts follow") suggests, no plan reaches it.
-- Deciding between the two accounts. The cone and unit 019's design are
-  two models of the same verdicts, owned by two agents, and they contradict
-  each other on two of the eight. Neither plan says what its agent does
-  when the other is borne out.
+- **Explaining the prices.** No plan will ever say why a bundle costs
+  what it does. That matters if your "theory" means principles
+  (`is-it-a-theory-or-a-fit.md`).
+- **The counting miss on the sum pair.** The frozen rule sees nothing
+  where you saw a plain difference
+  (`does-the-held-out-test-still-stand.md`). UNSEEN_CALLERS adds a count
+  for libraries only. Nothing plans for this pair, which was judged as an
+  application.
 
-What would overturn this: the owner ruling that predicting alone is the
-whole of "theory", and that one passed packet is done. Then both finish
-lines are adequate and only the second item stands.
+One item from the last run is closed. The cone and unit 019 disagreed on
+two pairs, and the cone won both. `moves.md` holds 019's build and sends
+its other parts to new pairs first.
+
+New, and held by a plan but at risk: the premise of the 43 move pairs.
+UNSEEN_CALLERS has them tagged after the fact
+(`what-did-the-premise-test-show.md`).
+
+## What would overturn this
+
+You ruling that predicting alone is the whole of "theory", and that one
+packet passed is done. Then both finish lines would be enough, and only
+the counting item would stand.
 
 ## Asks
 
 - Of the owner: `docs/dev/unruled.kb/010-is-predicting-enough.md`, open.
-- Done: the explainer's 080 lists the two items (1976fe4); `moves.md`
-  checks 019's build against its committed approximation (d1e3514).

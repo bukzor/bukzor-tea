@@ -1,5 +1,5 @@
 ---
-judged-at: 1d39760
+judged-at: 2faa485
 answers: explainer.kb/measure.kb/questions.kb/020-is-it-a-theory-or-a-fit.md
 cites:
   - measure/CLAUDE.md
@@ -7,83 +7,65 @@ cites:
   - measure/formalization.role.kb/state.md
   - measure/formalization.md#FOUNDATION
   - measure/formalization.md#PRICE_CONE
-  - measure/formalization.md#JUDGE_FORCES
-  - measure/formalization.md#THRESHOLDS_DECIDED
-  - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#GLUE
   - measure/formalization.md#EIGHT_PREDICTED
-  - measure/test/examples/held-out/README.md
-  - measure/test/examples/held-out/design-019.md
+  - measure/formalization.md#PREMISE_TEST
+  - measure/formalization.md#UNSEEN_CALLERS
+  - measure/test/examples/held-out/VERDICTS.md
+  - measure/test/examples/premise-test/VERDICTS.md
+  - audit.kb/judgments.kb/does-the-held-out-test-still-stand.md
+  - audit.kb/judgments.kb/what-did-the-premise-test-show.md
 ---
 
 # Is it a theory or a fit?
 
-A fit, with one test pending. The explainer has this right. Three things
-its answer does not say change what that test can show.
+Still a fit. As frozen it is now refuted: its rules cannot match all of
+your verdicts at any prices. Its successor, the cone chosen by premise,
+is "two fits", in `simple-f11n`'s words, until a rule that counts unseen
+callers is frozen and tested. Two predicted agreements so far meet the
+bar I proposed, and three predicted verdicts that test the same bar or
+the counting are wrong.
 
-This file names no side that any prediction takes on the eight held-out
-pairs. Until the owner has judged them, a reader who wants the sides reads
-EIGHT_PREDICTED and `design-019.md`. The owner should not.
+## Why
 
-## The model has two parts, and only one is fitted
+The structure is derived. The prices are fitted, and no plan explains
+them (`formalization.rebuild.md`). That much is unchanged.
 
-FOUNDATION's structure is derived, not fitted. That structure is a score
-linear in seven kinds of thing a reader resolves, and what each move gains
-at every price (BREAK_EVEN, CUT_AT_WAIST and their siblings). The prices
-are fitted: the cone is the set of prices the 55 allow, and the rebuild
-plan declines to fix them by any principle ("decides by fiat what the
-judged pairs are the evidence for"). A verdict on a pair needs both parts.
-So as a source of verdicts the model is a fit.
+What changed on 2026-12-12:
 
-## Predicting is needed for a theory, and may not be enough
+- **Refuted as frozen.** The held-out product and its twin
+  `cut/good-untangled--2x2` have the same counts with the sign turned, and
+  you judged them opposite ways. No prices rank both, so the pooled cone
+  is empty (EIGHT_PREDICTED). Separately, the counting missed the sum pair
+  plainly (`does-the-held-out-test-still-stand.md`).
+- **Hard agreements, by the bar in unruled 010** (forced, not dominated,
+  a rival opposed): the named rate, and the product with unseen callers.
+  The hard misses are the two bundle trades, judged as the whole
+  codebase. No rival opposed those, so by the bar they are not hard. But
+  they are misses of forced trades, and they count against the model in
+  full.
+- **The premise.** It parts your verdicts
+  (`what-did-the-premise-test-show.md`). As run, it only chose which cone
+  to ask, and the whole-codebase "cone" is one pair. UNSEEN_CALLERS
+  proposes the theory's form: unseen callers counted as bundled jobs, with
+  no new price. It is a draft, not frozen, and it is to be fitted first
+  to the 55 as tagged after the fact.
 
-The owner has given two criteria.
+The records state all of this except the counting miss. The ledger and
+the agent's state call the four held-out agreements and the two premise
+agreements "predicted". They are, but only one of each set meets the bar.
 
-- On 2026-12-10, accepted in `formalization.rebuild.md` ("What the cone is
-  for"): "a few principles from which the verdicts follow, and which commit
-  to an answer on a design nobody has judged."
-- On 2026-12-11, `measure/CLAUDE.md`: only predicted agreements count as
-  progress.
+## What would overturn this
 
-The second criterion is a fit's to meet. A verdict the cone forces holds
-at every price the 55 allow, so it follows from verdicts already given. If
-the eight are borne out, the model will have predicted agreements and still
-nothing that says why any price is what it is. The agent's state reads the
-ruling as enough: "it is a theory only by predicted agreements". That
-reading is one step from calling the model a theory after a pass.
-
-What would overturn this: the owner saying the 12-11 ruling is the whole of
-what "theory" means to them, so that fitted constants count, as they do in
-physics. That is theirs to rule. Until they do, the records should not call
-a pass "a theory".
-
-## What the eight test
-
-The cone forces six verdicts. Three are dominated: one side has no more of
-anything counted. Those three test the counting rules, not the prices
-(EIGHT_PREDICTED says so). The other three are trades, and each rests on a
-price bound the 55 already force. One of those bounds is the inequality of
-an admitted pair, and one trade is forced only under one reading of how
-callers are counted (the held-out README).
-
-So a pass narrows no price. What the packet does test is the counting
-rules. It was built so that the two readings of GLUE's former gaps force
-opposite verdicts on two of the pairs. A wrong forced verdict anywhere
-refutes the model as frozen, and refutation is the packet's strongest
-possible outcome.
-
-## Where the two predictions part
-
-Unit 019's six-part scorer design also committed its verdicts on the eight
-(07a5b35). Matching its sides to the cone's shows that the two agree on
-four of the cone's six forced verdicts and contradict each other on two:
-`whole-or-split--2x2-chained` and `named-or-bare--1-site`. On both, 019's
-winning margin is exactly its tie width, 1. Agreement elsewhere favours
-neither account. These two verdicts are the packet's only test of the cone
-against a rival.
+UNSEEN_CALLERS frozen, then pairs built after it, whose forced trades go
+your way against a rival's opposite verdicts. That would make it a theory
+in the sense of your 2026-12-11 ruling. Your 2026-12-10 sense, "principles
+from which the verdicts follow", would still need the prices explained,
+and no plan holds that. Which sense you mean is
+`docs/dev/unruled.kb/010-is-predicting-enough.md`, still open.
 
 ## Asks
 
-- Of the owner: `docs/dev/unruled.kb/010-is-predicting-enough.md`, open.
-- Done: the explainer's 020 says what a pass would and would not show
-  (1976fe4); the coordinator answered the brief (its foot).
+- Of the owner: 010, open. The counts above show what its answer changes.
+  Under "every predicted agreement counts alike" the cone has 6; under the
+  bar, it has 2.
