@@ -25,7 +25,9 @@ Each pair is one program written two ways, side A in `A.md` and side B in
 
 Which side is simpler, or is there no clear difference? Then: how clear is
 it? A tie means "no clear difference", not "exactly equal". Judge each
-pair alone, as a whole program.
+pair alone, as a whole program. Each side is the whole program: it imports
+nothing but the standard library, and its functions that nothing in it
+calls are its entry points, called from outside.
 
 Write your verdicts in `verdicts.md`. Leave commentary anywhere: in
 `verdicts.md` under the pair, or inline in `A.md` or `B.md` beside the line
