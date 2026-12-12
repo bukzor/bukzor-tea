@@ -25,10 +25,11 @@ from .test_price_cone import (
 BLIND = ("held_out.counts.X.tsv", "held_out.counts.Y.tsv")
 
 
-def margins(blind: str) -> Mapping[str, Counts]:
-    """Each pair's seven counts, side a less side b."""
+def margins(blind: str, scorer: str = "held_out.tsv") -> Mapping[str, Counts]:
+    """Each pair's seven counts, side a less side b: the scorer's columns
+    from `scorer`, the rest from the blind count `blind`."""
     scored: dict[str, dict[str, Counter[str]]] = {}
-    with (DATA / "held_out.tsv").open() as file:
+    with (DATA / scorer).open() as file:
         for row in csv.DictReader(file, delimiter="\t"):
             side = scored.setdefault(row["pair"], {}).setdefault(row["side"], Counter())
             side[row["feature"]] += int(row["count"])
