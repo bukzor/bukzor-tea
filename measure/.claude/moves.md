@@ -96,9 +96,10 @@ but the one marked predicted (`../CLAUDE.md`).
       predicted, 38 admitted.
 - [ ] **PREMISE_TEST**, `simple-f11n`'s (`../formalization.md`, 3f9ed02): two
       crossed pairs, the join against the premise.
-      [023](moves.kb/2026-12-12-023-premise-pairs.md), the pairs; then two
-      blind counts, `simple-f11n`'s verdicts, and the packet by
-      `test/examples/draw-packet.py`.
+      [023](moves.kb/2026-12-12-023-premise-pairs.md), the pairs (732b5b3,
+      accepted: coordinator); two blind counts (b82d6ac); `simple-f11n`'s
+      verdicts (fe40276); the packet drawn (77c7d8b),
+      `test/examples/premise-test/packet/`.
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),
