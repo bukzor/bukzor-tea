@@ -150,9 +150,13 @@ list says what is owed; the detail is at each site it points to.
 We haven't (yet) decided where to place these in the task queue.
 Please read and consider slotting them.
 
-- [ ] The monitor's strict form in `/python/tea`, when the owner says it is
-      worth doing (the policy's DATA_READ_TWICE; `/layering/monitor.md`,
-      candidate A′): item 2 of the layering sprint's hand-on note.
+- [ ] The monitor's strict form in `/python/tea` (the policy's
+      DATA_READ_TWICE; `/layering/monitor.md`, candidate A′). [!@bukzor]
+      2026-12-12: "agreed, not now; close 030 with that trigger": build it
+      when `python/tea` next changes for another reason, so the account,
+      the Lean and the TypeScript follow both at once, or when a user of
+      monitoring needs it. Until then a monitor writes, inside
+      `monitoring(...)`, to the sink a ContextVar names (candidate C).
 
 - [ ] The TypeScript's layering is checked by nothing: with its record
       importing its host, `check` is clean and all 70 tests pass
