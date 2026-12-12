@@ -31,6 +31,16 @@ What that asks of each role. ([!DRAFT] agent-authored 2026-12-11 by
 No pair is rejudged, and no admitted result withdrawn: the 55 stay as
 evidence of what a theory must explain.
 
+> [!@bukzor] 2026-12-12, asked whether a model that predicts the verdicts,
+> with nothing explaining its prices, is the theory asked for: "no, that
+> would be simply a fit. A theory has something explanatory that *motivates*
+> a fit, may even suggest corrections to the thing that's being fit where it
+> disagrees."
+
+So predicting is needed and not enough. A finish line that names a theory
+also names what explains the prices, and a theory may say where a verdict
+is the one in error. ([!DRAFT] the coordinator's reading, vetoable.)
+
 ## Held out
 
 > [!@bukzor] 2026-12-12, of the explainer: "put held-out data in a
