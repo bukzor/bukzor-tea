@@ -94,6 +94,11 @@ but the one marked predicted (`../CLAUDE.md`).
       coordinator): the scorer ranks 1 of 12, predicted (its rules at
       c401872, the verdicts at f0919c8); moves 39 of 55, 16 misses: 1
       predicted, 38 admitted.
+- [ ] **PREMISE_TEST**, `simple-f11n`'s (`../formalization.md`, 3f9ed02): two
+      crossed pairs, the join against the premise.
+      [023](moves.kb/2026-12-12-023-premise-pairs.md), the pairs; then two
+      blind counts, `simple-f11n`'s verdicts, and the packet by
+      `test/examples/draw-packet.py`.
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),
