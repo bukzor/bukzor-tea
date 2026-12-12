@@ -36,10 +36,22 @@ evidence of what a theory must explain.
 > [!@bukzor] 2026-12-12, of the explainer: "put held-out data in a
 > cordoned-off path, where explainer can easily avoid it".
 
-([!DRAFT] the coordinator's, 2026-12-12, vetoable.) A pair the owner has yet
-to judge lives under `measure/held-out/<packet>/` with everything about it:
-its sides, key, counts, and every prediction of it. The packet the owner
-reads is its `packet/`. A commit there names the packet and nothing it
-holds. `explainer-kb-librarian` and `auditor` never read `measure/held-out/`.
-Once the owner has judged a packet, it moves out to `measure/test/examples/`,
-and its predictions go into the ledgers, citing the commit that made them.
+> [!@bukzor] 2026-12-12: "recommended: a separate repo for measure/held-out/".
+
+([!DRAFT] the coordinator's, 2026-12-12, vetoable.)
+
+- **Where:** `measure/held-out/` is its own git repository. This one
+  ignores it, and it is never pushed, so its history stays out of this
+  repository's log.
+- **What it holds:** each pair the owner has yet to judge, under
+  `<packet>/`, with everything about it: its sides, key, counts, and every
+  prediction of it. `design-scorer` builds the packets, and `simple-f11n`
+  writes its predictions there.
+- **What the owner reads:** `<packet>/packet/`.
+- **Sealing:** each commit there is sealed here before the owner judges.
+  Its hash goes on a line of `measure/held-out.seals`, and that is
+  committed and pushed. The hash fixes what was predicted, and when,
+  without saying what. A seal's commit says nothing else.
+- **Who never reads it:** `explainer-kb-librarian` and `auditor`.
+- **After judging:** the packet moves out to `measure/test/examples/`, and
+  its predictions go into the ledgers, citing the sealed hash.
