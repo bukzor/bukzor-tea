@@ -270,3 +270,9 @@ it, there.
 
 `python3 draw-packet.py DIR` draws one from a directory of pairs, blind:
 its docstring says what it writes.
+
+Each judged pair holds a `premise.md`: its first line the premise, the
+whole codebase or one part of a larger one, and below it where that came
+from (stated before judging, or the owner's account after). The 43 move
+pairs judged before packet 1 have none yet: `docs/dev/unruled.kb/040-*.md`,
+item 2, asks the owner.
