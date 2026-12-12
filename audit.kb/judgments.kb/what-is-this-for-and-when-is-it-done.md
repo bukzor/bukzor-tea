@@ -48,8 +48,8 @@ two pairs, and the cone won both. `moves.md` holds 019's build and sends
 its other parts to new pairs first.
 
 New, and held by a plan but at risk: the premise of the 43 move pairs.
-UNSEEN_CALLERS has them tagged after the fact
-(`what-did-the-premise-test-show.md`).
+Agents judged them, not you, and no premise was stated. UNSEEN_CALLERS has
+them tagged after the fact (`what-did-the-premise-test-show.md`).
 
 ## What would overturn this
 

@@ -1,5 +1,5 @@
 ---
-judged-at: 1ba5ee9
+judged-at: 38bdc04
 cites:
   - measure/simpler.md#JUDGED_WITH_CALLERS
   - measure/simpler.md#WORLD_PREMISE
@@ -45,18 +45,24 @@ cone (the 55's with the held-out eight) is empty. The ledger says so.
   weight. The product with unseen callers was forced "split" by the 55's
   cone, and the scorer committed "whole". It is the cone's second
   agreement by my bar, after the named rate.
-- **Your account covers 12 of the 55.** You said "the prior packet": the
-  twelve of `threshold-judging/`, which hold the twin
-  `cut/good-untangled--2x2`. The records extend it to all 55: "the 55's
-  cone (judged with callers)" in PREMISE_TEST, and "the earlier pairs" in
-  EIGHT_PREDICTED. Nobody has said what premise the 43 move pairs were
-  judged under. UNSEEN_CALLERS plans for `design-scorer` to tag each of
-  the 55 as a library or an application now, after their verdicts are
-  known and by an agent that knows the hypothesis. Each tag then decides
-  which prices that verdict bounds. The ledger calls the result
-  "admitted", which is honest. But the frozen rule's first test will run
-  against prices set by 55 such choices, and only the owner knows what
-  they presumed.
+- **Your account covers 12 of the 55, the 12 you judged.** You said "the
+  prior packet": the twelve of `threshold-judging/`, which hold the twin
+  `cut/good-untangled--2x2`. You did not judge the other 43. Agents built
+  and labelled them, and blind agent judges kept the labels: units 002,
+  005 and 010 of `measure/.claude/moves.kb/` (the owner, 2026-12-08: "ask
+  boss for a fable subagent to judge"; `simpler.md`, JUDGED, "kept by a
+  blind judge"). None of the three briefs stated a premise. The judges'
+  reasons, on disk in those briefs, cite only callers written in the
+  code. The records extend your account to all 55: "the 55's cone
+  (judged with callers)" in PREMISE_TEST, and "the earlier pairs" in
+  EIGHT_PREDICTED. For the 43, no account exists to extend. The premise
+  each judge assumed can be read only from the reasons it wrote.
+  UNSEEN_CALLERS plans to tag the 55 after their verdicts are known. The
+  ledger calls the result "admitted", which is honest. But the frozen
+  rule's first test will run against prices partly set by 43 tags that
+  have no owner's word behind them, on verdicts that are not yours.
+  (Corrected 2026-12-12. An earlier version asked you what premise you
+  had presumed for the 43, as if you had judged them.)
 
 ## Your reason is about present callers
 
@@ -73,8 +79,9 @@ counts unseen callers as present uses, reads you as you meant.
   that rule predicts, on moves your account of the premise does not
   already decide. That would show the premise working beyond the case you
   described.
-- Or your word that the 43 move pairs were judged with callers presumed.
-  Then the extension to 55 is yours, not an agent's.
+- The three judges' written reasons showing they presumed unseen
+  callers. Then a tag for each of the 43 could be read from what that
+  judge wrote.
 
 ## Asks
 

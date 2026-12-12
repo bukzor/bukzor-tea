@@ -37,3 +37,14 @@ BUNDLE's failure, confounded by the premise).
   future), but unknown." The reason needs no forecast, and there is no
   tension with the stance. 040 corrected at 1ba5ee9; the judgment
   rewritten in place.
+
+## The auditor's correction, 2026-12-12
+
+- 3: its question rested on a false premise. The owner did not judge the
+  43 move pairs. Blind agent judges kept them (units 002, 005, 010), and
+  no brief stated a premise. Asked, the owner said: "I don't recall. I'll
+  need my memory jogged". The records answer it. The 43's premise can be
+  read only from the reasons the judges wrote, by a tagger who does not
+  see the hypothesis. `docs/dev/unruled.kb/040-...` and
+  `measure/test/examples/README.md`, "Judging packets", both ask the owner
+  this question.

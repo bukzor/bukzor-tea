@@ -32,10 +32,12 @@ Three things the records state more firmly than the evidence:
   You knew the hypothesis, since it was your own. One verdict copies a
   twin you had judged an hour before. The other, the product with unseen
   callers, is a real agreement.
-- **Your premise account covers the twelve of the prior packet.** The
-  records apply it to all 55. The next rule plans to tag each pair
-  library or application after the verdicts are known. One question
-  would settle that, and it went to the coordinator for you.
+- **Your premise account covers the twelve pairs you judged.** The
+  records apply it to all 55, but you did not judge the other 43. Blind
+  agent judges kept them, and no premise was put to them. The next rule
+  plans to tag each pair library or application after the verdicts are
+  known. For the 43, only the judges' written reasons can say what they
+  presumed.
 
 It is still a fit. You ruled that predicting alone keeps it one: a theory
 "has something explanatory that *motivates* a fit, may even suggest
