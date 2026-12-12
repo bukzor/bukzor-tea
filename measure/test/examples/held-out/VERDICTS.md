@@ -16,7 +16,7 @@ predicted (`../../../CLAUDE.md`):
 | packet | pair | owner | clarity | cone | 019 | scorer |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `sum-in-composer-or-callee` | sum in the composer | plainly, after some thought | tie by count X ✗; open by Y | tie ✗ | tie (7 = 7) ✗ |
-| 2 | `bundle-or-split--3-users-need-both` | none yet: "needs discussion" | unclear | withheld | withheld | withheld |
+| 2 | `bundle-or-split--3-users-need-both` | tie, after discussion | "no clear differnce ... i think" | split ✗ | split ✗ | split (12 < 15) ✗ |
 | 3 | `whole-or-split--2x2-one-parameter` | whole | unclear and slight | whole ✓ | whole ✓ | whole (4 < 7) ✓ |
 | 4 | `whole-or-split--2x2-one-record` | whole | unclear, slight | whole ✓ | whole ✓ | whole (7 < 10) ✓ |
 | 5 | `whole-or-split--2x2-product` | whole | narrowly | split ✗ | split ✗ | whole (4 < 7) ✓ |
@@ -24,15 +24,15 @@ predicted (`../../../CLAUDE.md`):
 | 7 | `whole-or-split--3x3-chained` | whole | narrowly | open | tie ✗ | whole (15 < 19) ✓ |
 | 8 | `whole-or-split--2x2-chained` | whole | narrowly | whole ✓ | split ✗ | whole (8 < 11) ✓ |
 
-Of the seven with a verdict:
+Of the eight:
 
-- **cone**: by count X it forced six, four right: the sum (1) a tie and
-  the product (5) split, both wrong. By count Y it forced five, four right,
-  leaving the sum open. It left 7 open by both (`formalization.md`,
+- **cone**: by count X it forced seven, four right: the sum (1) a tie,
+  the bundle (2) and the product (5) split, all wrong. By count Y it forced
+  six, four right, leaving the sum open. It left 7 open by both (`formalization.md`,
   EIGHT_PREDICTED, marked at 50fd074).
-- **019**: two of seven right.
-- **scorer**: five of seven right; it misses the named rate (6) and calls
-  the sum (1) a tie.
+- **019**: two of eight right.
+- **scorer**: five of eight right; it misses the named rate (6), splits the
+  bundle (2) and calls the sum (1) a tie.
 
 ## What it shows
 
@@ -55,6 +55,8 @@ Of the seven with a verdict:
   concerns went the other way, plainly (JUDGED_SEPARATED in `simpler.md`).
   The sounding board raised this; it is the owner's to reconcile, and
   whatever reconciles it bears on BUNDLE_FORCED and SEPARATION_ALWAYS.
-- Pair 2 waits on the owner. Its predictions are withheld here until it is
-  judged; they stand committed where they were made (ae6468c, 07a5b35,
-  6ba343c).
+- Pair 2 was judged last, a tie, after a discussion with `design-scorer`
+  that quoted none of its predictions (though one remark hinted at the
+  theory's lean, toward the split). All three predicted the split: under the
+  whole-codebase premise, SEPARATION_ALWAYS at three users needing both
+  fails its first test.

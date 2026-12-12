@@ -37,6 +37,9 @@ Verdict: `A`, `B` or `tie`. Clarity: your words (e.g. plainly, narrowly).
 
 - verdict: I'm unsure, but I'm also unsure whether our theory should be unsure.
 - clarity: unclear; needs discussion.
+- verdict, after discussion (2026-12-12, to `design-scorer`, before seeing
+  this pair's predictions): "yes, there's no clear differnce, in pair 2, i
+  think" -- a tie.
 - notes: B's `prepare` is two functions masquerading as one. On the other hand,
   there are three usages where both values are needed at the same time... If
   this is the _entire_, stable program, then I feel like there's arguments to be
