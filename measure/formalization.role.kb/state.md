@@ -42,6 +42,11 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   owner's account (JUDGED_WITH_CALLERS, a premise) is borne out by
   PREMISE_TEST, 2 of 2 predicted, one of them only twins judged alike. Next: a rule that counts unseen callers,
   frozen before `design-scorer` builds pairs to test it.
+  Its predictions, and any of a pair not yet judged, go under
+  `measure/held-out/<packet>/` (the coordinator, at the owner's word,
+  `../CLAUDE.md` "Held out"), committed with a subject naming only the
+  packet; into the ledger and the tests only after judging, citing that
+  commit.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
 - Removal of what nothing needs: the plan's last item. The ledger is at 82
