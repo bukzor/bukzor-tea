@@ -383,6 +383,26 @@ Open within the thesis, in the order I would settle them:
     right, the product wrong, and by one count the sum's tie wrong; the
     product is `cut/good-untangled--2x2`'s twin, judged the other way
   - [x] the bundle (packet 2): judged a tie, its forced split wrong (b6225dc)
+- [~] UNSEEN_CALLERS (`formalization.md`), the premise priced: what a
+  library's unseen callers take without needing, counted by
+  `formalization.certification.d/callers.rule.md`, frozen at d5b0906 after
+  a trial on all 65 judged pairs (admitted). Then: the 65 recounted by the
+  frozen rule; `design-scorer` builds pairs after the freeze; their
+  verdicts are committed in `measure/held-out/` and sealed before the owner
+  judges
+- [ ] what explains the prices ([!DRAFT] simple-f11n's route, 2026-12-12):
+  the cone locates prices and explains none, and by the owner's ruling of
+  2026-12-12 that is a fit. The route:
+  - an account of a reader stated first: a reader comes for one thing and
+    pays for each thing they must read to get it. UNSEEN_CALLERS already
+    derives a bundle's cost to a library's caller from it
+  - each of the seven prices derived as a count in that one unit, so that
+    their ratios are fixed by the account and not free
+  - the derived prices set against the cone: inside it, the account
+    explains the fit; outside it, either the account is wrong or a verdict
+    is, named pair by pair for the owner, as the ruling allows
+  - committed before the next held-out packet, so that its verdicts test
+    the account and not only the prices
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to
@@ -417,4 +437,9 @@ fewest pairs that locate the region are named. And a claim that the page
 is a theory rests on predicted agreements only (`CLAUDE.md` here,
 "Predicted or admitted", the owner's of 2026-12-11): its verdicts on pairs
 not yet judged, committed first and then borne out. Agreement with the 55,
-however wide, is admitted.
+however wide, is admitted. And predicting is not enough: "that would be
+simply a fit. A theory has something explanatory that *motivates* a fit,
+may even suggest corrections to the thing that's being fit where it
+disagrees" (`CLAUDE.md` here, the owner's of 2026-12-12). So the page names
+what explains each price it uses, and where that explanation and a verdict
+disagree, it says which it holds in error.
