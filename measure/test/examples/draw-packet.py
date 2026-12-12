@@ -4,7 +4,8 @@
     python3 draw-packet.py DIR
 
 DIR holds one subdirectory per pair, each with `a/pkg/*.py` and
-`b/pkg/*.py`. Order and sides come from the system's random source and are
+`b/pkg/*.py`, and optionally `premise.md`, the world the pair lives in,
+shown under its heading on both sides (absent: the whole codebase). Order and sides come from the system's random source and are
 never printed. It writes `DIR/KEY.md` (open only after judging) and
 `DIR/packet/`, in the owner's format (2026-12-12): `A.md` and `B.md` for
 `vimdiff`, a cover letter `README.md`, and a form `verdicts.md`. It refuses
@@ -25,9 +26,10 @@ Each pair is one program written two ways, side A in `A.md` and side B in
 
 Which side is simpler, or is there no clear difference? Then: how clear is
 it? A tie means "no clear difference", not "exactly equal". Judge each
-pair alone, as a whole program. Each side is the whole program: no code
-outside it refers to it, and it imports nothing but the standard library.
-A function nothing in it calls is only where the program starts.
+pair alone, in the world its heading states. Where it states none, each
+side is the whole program: no code outside it refers to it, and it imports
+nothing but the standard library. A function nothing in it calls is only
+where the program starts.
 
 Write your verdicts in `verdicts.md`. Leave commentary anywhere: in
 `verdicts.md` under the pair, or inline in `A.md` or `B.md` beside the line
@@ -43,6 +45,8 @@ def side_md(label, rows):
     out = [f"# Side {label}", ""]
     for n, root, side in rows:
         out += [f"## Pair {n}", ""]
+        if (root / "premise.md").exists():
+            out += ["> " + (root / "premise.md").read_text().strip().replace("\n", "\n> "), ""]
         for m in sorted((root / side / "pkg").glob("*.py")):
             out += [f"`{m.name}`", "", "```python", m.read_text().rstrip("\n"), "```", ""]
     return "\n".join(out).rstrip("\n") + "\n"
