@@ -147,5 +147,6 @@ which account of a bundle, a use and a tie is nearer.
 - [x] The cone's verdicts committed before the owner judges (step 4):
       EIGHT_PREDICTED in `measure/formalization.md`, certified by
       `tests/test_eight_predicted.py`, at the commit that adds them.
-- [ ] The owner's verdicts recorded beside them, each forced verdict marked
-      right or wrong (step 5).
+- [x] The owner's verdicts recorded beside them, each forced verdict marked
+      right or wrong (step 5): `measure/test/examples/held-out/VERDICTS.md`;
+      the cone's forced verdicts four of five right, pair 2 awaiting the owner.
