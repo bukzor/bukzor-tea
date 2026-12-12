@@ -12,6 +12,8 @@ and whoever makes the run reads the markers into a strict machine whose
 output is the run's outputs and the records made. Whether to build it now,
 and with A′'s placement of the records, is yours.
 
-**If you say nothing:** it stays unbuilt; `Monitor` remains a no-op marker.
+**If you say nothing:** it stays unbuilt. A monitor keeps writing, inside
+`monitoring(...)`, to the sink a ContextVar names (`python/tea/record/monitor.py`,
+SINKS; `/layering/monitor.md`, candidate C).
 
 **Recorded in:** `python/.claude/rationalize.md`.
