@@ -12,9 +12,9 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   the ledger cut to what that page rests on; and it is a theory only by
   predicted agreements (`../CLAUDE.md`): verdicts it committed on pairs
   not yet judged, borne out. Today there are four (EIGHT_PREDICTED, judged
-  2026-12-12), all dominated or the named rate; its one forced trade on a
-  bundle is wrong, the twin of `cut/good-untangled--2x2` judged the other
-  way, which the owner is to reconcile. The three-quantity theory
+  2026-12-12), all dominated or the named rate; both its forced trades on
+  a bundle are wrong, the product (the twin of `cut/good-untangled--2x2`
+  judged the other way) and the bundle at three users, judged a tie. The three-quantity theory
   refuted on 2026-12-11 (THREE_REFUTED) was an attempt to cut FOUNDATION
   down, not the page itself. Counts of claims, counters and pairs are not
   goals. The owner's ENABLES_FURTHER (`simpler.md`) asks of the page only
@@ -37,7 +37,7 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 ## Open, in the plan's order
 
 - The held-out test (`/.claude/todo.kb/2026-12-11-001-...`): marked
-  (EIGHT_PREDICTED). The bundle waits on the owner; then mark it. Whatever
+  (EIGHT_PREDICTED), the bundle included. Whatever
   reconciles the product with `cut/good-untangled--2x2` is admitted; the
   owner's account (JUDGED_WITH_CALLERS, a premise) is under test by
   PREMISE_TEST?, its verdicts committed. When the owner judges its two

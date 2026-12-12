@@ -382,7 +382,7 @@ Open within the thesis, in the order I would settle them:
     wrong beside EIGHT_PREDICTED, and no rule changed to rescue one: four
     right, the product wrong, and by one count the sum's tie wrong; the
     product is `cut/good-untangled--2x2`'s twin, judged the other way
-  - [ ] the bundle (packet 2), when the owner rules on it
+  - [x] the bundle (packet 2): judged a tie, its forced split wrong (b6225dc)
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

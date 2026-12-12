@@ -93,8 +93,9 @@ def test_eight_predicted():
 
 
 # The owner's verdicts as turned in (`packet/verdicts.md`, 51fcfc5), as a or b
-# by `KEY.md`; the bundle (packet 2) has none yet: "needs discussion".
+# by `KEY.md`, and the bundle's after discussion (b6225dc).
 JUDGED = {
+    "bundle-or-split--3-users-need-both": "tie",  # packet 2: "no clear differnce"
     "named-or-bare--1-site": "b",  # packet 6, B, narrowly
     "sum-in-composer-or-callee": "b",  # packet 1, B, plainly
     "whole-or-split--2x2-chained": "a",  # packet 8, B, narrowly
@@ -108,7 +109,7 @@ JUDGED = {
 def test_eight_predicted__judged():
     """By every pairing of the 55's counts: the four forced verdicts on
     pairs since judged that are dominated or a named rate are right, the
-    product's split wrong; the sum's forced tie, by the count that finds its
+    product's split and the bundle's split wrong; the sum's forced tie, by the count that finds its
     sides alike, wrong, the owner calling it plainly; the rest open, each
     allowing the owner's verdict."""
     by_mark: dict[str, dict[str, set[str]]] = {
@@ -133,12 +134,19 @@ def test_eight_predicted__judged():
     assert by_mark == {
         "held_out.counts.X.tsv": {
             "right": right,
-            "wrong": {"whole-or-split--2x2-product", "sum-in-composer-or-callee"},
+            "wrong": {
+                "bundle-or-split--3-users-need-both",
+                "whole-or-split--2x2-product",
+                "sum-in-composer-or-callee",
+            },
             "open": {"whole-or-split--3x3-chained"},
         },
         "held_out.counts.Y.tsv": {
             "right": right,
-            "wrong": {"whole-or-split--2x2-product"},
+            "wrong": {
+                "bundle-or-split--3-users-need-both",
+                "whole-or-split--2x2-product",
+            },
             "open": {"whole-or-split--3x3-chained", "sum-in-composer-or-callee"},
         },
     }
