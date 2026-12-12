@@ -39,9 +39,9 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 - The held-out test (`/.claude/todo.kb/2026-12-11-001-...`): marked
   (EIGHT_PREDICTED), the bundle included. Whatever
   reconciles the product with `cut/good-untangled--2x2` is admitted; the
-  owner's account (JUDGED_WITH_CALLERS, a premise) is under test by
-  PREMISE_TEST?, its verdicts committed. When the owner judges its two
-  pairs, mark which of premise and join they bear out.
+  owner's account (JUDGED_WITH_CALLERS, a premise) is borne out by
+  PREMISE_TEST, 2 of 2 predicted. Next: a rule that counts unseen callers,
+  frozen before `design-scorer` builds pairs to test it.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
 - Removal of what nothing needs: the plan's last item. The ledger is at 82

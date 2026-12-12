@@ -65,3 +65,26 @@ def test_premise_test():
             PRODUCT: "a",
             SUM: "a",
         }
+
+
+# The owner's verdicts as turned in (`packet/verdicts.md`, 062b436), as a or b
+# by `KEY.md`.
+JUDGED = {
+    SUM: "a",  # packet 1, B: "clearly, in view of KISS/Ro3"
+    PRODUCT: "b",  # packet 2, A: "plainly"
+}
+
+
+def test_premise_test__judged():
+    """The premise's reading is right on both, the join's on neither, and the
+    55's cone, pooled with no premise, on the product alone."""
+    by_premise = {PRODUCT: "b", SUM: "a"}
+    by_join = {PRODUCT: "a", SUM: "b"}
+    pooled = {PRODUCT: "b", SUM: "b"}
+
+    def right(predicted: dict[str, str]) -> set[str]:
+        return {p for p, v in predicted.items() if JUDGED[p] == v}
+
+    assert right(by_premise) == {PRODUCT, SUM}
+    assert right(by_join) == set()
+    assert right(pooled) == {PRODUCT}
