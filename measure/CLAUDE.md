@@ -28,8 +28,10 @@ What that asks of each role. ([!DRAFT] agent-authored 2026-12-11 by
 - Where a change could be tested on pairs not yet judged, at little cost to
   the owner, propose that before building on the change.
 
-No pair is rejudged, and no admitted result withdrawn: the 55 stay as
-evidence of what a theory must explain.
+No admitted result is withdrawn: the 55 stay as evidence of what a theory
+must explain. A pair is judged again only where a theory, committed
+beforehand, says its verdict is in error, and the first verdict stays
+beside the second.
 
 > [!@bukzor] 2026-12-12, asked whether a model that predicts the verdicts,
 > with nothing explaining its prices, is the theory asked for: "no, that
