@@ -32,12 +32,12 @@ The coordinator's, 2026-12-11. ([!DRAFT], vetoable.)
   day's work begins or at the owner's word. It starts from `/explainer.md`
   and its own record, never from an earlier run's transcript.
 
-## The first run
+## Each run
 
-1. Start cold from `/explainer.md`, and record whether it is enough to audit
-   from.
-2. Take over the two judgments the explainer still holds as its own reading:
-   `explainer.kb/measure.kb/questions.kb/020-is-it-a-theory-or-a-fit.md` and
-   `.../080-what-is-this-for-and-when-is-it-done.md`. Judge each yourself,
-   record it, and point `explainer-kb-librarian` at the record.
+1. Start cold from `/explainer.md` and `/audit.md`.
+2. Judge what has changed since the commit your record last judged at:
+   whether each judgment still stands, and what new result needs one.
 3. Then the owner directs it.
+
+The first run (0eb4bae) also took over the explainer's two readings, 020 and
+080.

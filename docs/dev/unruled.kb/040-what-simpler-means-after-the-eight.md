@@ -12,16 +12,14 @@ both hold pair 2's predictions.
    is how code reads as it stands, not the code you would want and not ease
    of future change. Ease of change that can be checked now counts; ease that
    guesses at future edits does not. Is that your ruling?
-2. On pair 2 you wrote "I'm unsure, but I'm also unsure whether our theory
-   should be unsure", clarity "unclear; needs discussion". Is that your
-   verdict, a tie ("no clear difference", as you ruled a tie means), or do
-   you want to discuss it first and then judge?
+2. The cover letter gained "each side is the whole program" at 14:55-14:56,
+   while you judged. Which pairs, if any, had you judged before then? (The
+   auditor asks; only you know.)
 
-(Answered 2026-12-12: why the eight part from JUDGED_SEPARATED. The prior
-packet had "either in fact or presumed more callers"; `design-scorer` files
-your words beside JUDGED_SEPARATED.)
+(Answered 2026-12-12: why the eight part from JUDGED_SEPARATED, filed as
+JUDGED_WITH_CALLERS; pair 2, a tie, b6225dc.)
 
-**If you say nothing:** the stance stays a note, and pair 2 is left out, so
-the result is final at seven pairs.
+**If you say nothing:** the stance stays a note, and every pair stands as
+judged under the final letter.
 
 **Recorded in:** `measure/simpler.md`, beside GEOMETRIC.
