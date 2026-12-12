@@ -18,18 +18,23 @@ cites:
   - measure/simpler.md#JUDGED_WITH_CALLERS
   - measure/simpler.md#WORLD_PREMISE
   - measure/formalization.md#EIGHT_PREDICTED
+  - measure/formalization.md#UNSEEN_CALLERS
+  - measure/simpler.md#AGENTS_READ_WHOLE
+  - measure/simpler.md#READ_FOR_ONE
+  - measure/.claude/moves.md
 ---
 
 # What is not known?
 
-- Why. The model has seven *prices* and nothing
-  that explains any of them. The one attempt at an explanation was refuted.
-- How to count what lies outside the code shown. Your split verdicts of
-  2026-12-11 and 2026-12-12 part by whether you took the code as the
-  whole codebase, and two further pairs bore that out (question 077). No
-  count yet sees it. A rule that counts callers not shown is drafted and
-  not frozen, and it needs each of the 55 tagged a library or an
-  application. Nobody has said what the first 43 were judged under.
+- Why. The model has seven *prices* and nothing that explains any of
+  them, which by your ruling is what a theory would do. One explanation
+  was refuted, and one is drafted and untested (question 020).
+- Whether you agree with the first 43 verdicts. They are agents', and
+  most of what the model's prices rest on.
+- How to count what lies outside the code shown. Your split verdicts
+  part by whether you took the code as the whole codebase (question 077).
+  A rule that counted callers not shown was frozen and failed. The
+  drafted reader account is meant to cover it.
 - What the amended rule for counting bundles is worth. It says a step
   that only combines finished results joins nothing. It was written after
   your verdicts on the two splits it ranks, and both verdicts it then

@@ -20,8 +20,9 @@ On the twelve new pairs the *scorer*, the program, ranked eight against
 your verdict. It agreed on one. On the other three it differs less: it
 ranks two that you called ties, and ties one where you put a side slightly
 ahead. The twelve are now filed with the other judged pairs, where eleven
-are recorded as disagreements, and the scorer ranks 39 of all 55 as you
-did. Of those 39, one is *predicted* and 38 are *admitted*.
+are recorded as disagreements, and the scorer ranks 39 of all 55 as
+judged. Of the 55 verdicts, 43 are agents' and not yours. Of the 39
+agreements, one is *predicted* and 38 are *admitted*.
 
 The eight fall into four causes.
 

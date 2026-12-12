@@ -11,6 +11,9 @@ cites:
   - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#FOUR_NEEDED
   - measure/formalization.md#GLUE
+  - measure/formalization.md#PRICE_CONE
+  - measure/simpler.md#READ_FOR_ONE
+  - measure/CLAUDE.md
 ---
 
 # What does "simpler" mean here?
@@ -23,8 +26,9 @@ implement" (question 040).
 
 In countable terms there is no theory at present. What stands is a model:
 a design's cost is a sum of *seven counts*, each at a *price*, and the
-lower total is simpler. Your verdicts on 55 pairs need four of those
-prices:
+lower total is simpler. The 55 pairs it was fitted to need four of those
+prices. Twelve of the 55 are your verdicts, and 43 are agents' (question
+030).
 
 - a *case*, for each situation a piece of code tells apart
 - a *traced fact*, for each thing a reader must find that the code does not
@@ -36,16 +40,16 @@ They also require that a bundle costs more than two parts, two *uses* and
 a case together. So two concerns that share nothing are simpler apart with
 no user, and with up to two users that need both.
 
-The model now ranks every pair you called clear but one, the pair whose
-names were replaced by letters. Two of those it ranks only since the rule
-for counting bundles was amended, after your verdicts on them were known
-(question 050).
+The model ranks every clear pair of the 55 but one, the pair whose names
+were replaced by letters. On the pairs you have judged since, it failed
+(question 075).
 
 ## Why it stands as supported
 
-The four prices are needed under every combination of the counts, by
-pairs that include twelve judged after a prediction. It is not settled:
-the model has seven prices and no principle that says what any of them is.
+Your definition is your ruling. The four prices are needed under every
+combination of the counts, by the 55. It is not settled: nothing says
+what any price is, and by your ruling of 2026-12-12 that is what a theory
+would say (question 020).
 
 ## What was held before
 
@@ -60,4 +64,6 @@ pairs refuted it (question 070).
   better, plainly, where callers were not shown (question 077). Your
   remark of 2026-12-11, "Separation of separable concerns always
   simplifies, I suspect", does not hold for the whole codebase.
-- A principle from which the prices follow.
+- An account from which the prices follow. One is drafted: a reader comes
+  to a design for one thing, and pays for each thing they must read to
+  get it (question 020).

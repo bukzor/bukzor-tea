@@ -1,73 +1,82 @@
 ---
 standing: supported
 cites:
+  - measure/CLAUDE.md
   - measure/formalization.md#THREE_REFUTED
-  - measure/formalization.md#BUNDLE_FORCED
   - measure/formalization.md#HELD_OUT
   - measure/formalization.md#SEVEN_ADMIT
   - measure/formalization.md#PRICE_CONE
   - measure/formalization.md#EIGHT_PREDICTED
-  - measure/CLAUDE.md
+  - measure/formalization.md#PREMISE_TEST
   - measure/formalization.role.kb/state.md
+  - measure/formalization.rebuild.md
   - measure/formalization.unjudged-predictions.md
   - measure/formalization.role.kb/reversals.md
   - measure/simpler.md#BUNDLING_COSTS
-  - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
+  - measure/simpler.md#READ_FOR_ONE
   - measure/test/examples/held-out/VERDICTS.md
-  - docs/dev/unruled.kb/010-is-predicting-enough.md
-  - measure/formalization.md#PREMISE_TEST
   - measure/test/examples/premise-test/VERDICTS.md
+  - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
+  - audit.kb/judgments.kb/what-did-the-premise-test-show.md
 ---
 
 # Is it a theory or a fit?
 
-What stands now is a fit, and it failed its first test. The one theory
-that was tried was a theory, and it was wrong.
+A fit. You ruled on 2026-12-12 what the difference is, asked whether a
+model that predicts your verdicts with nothing explaining its prices is
+the theory you asked for: "no, that would be simply a fit. A theory has
+something explanatory that *motivates* a fit, may even suggest corrections
+to the thing that's being fit where it disagrees."
 
-A fit is a set of *prices* that reproduces verdicts already given. A theory
-is a few principles the verdicts follow from, which commit to an answer on
-a design nobody has judged. The three-quantity theory committed to nine
-answers before you judged. You agreed with four, one of which you were not
+So predicting is needed and not enough. Nothing in the records explains a
+price today. The fit also failed its first test.
+
+One theory was tried, and it was wrong. It held three quantities and no
+price on a bundle, and it committed to nine answers before you judged the
+twelve pairs of 2026-12-11. You agreed with four, one of which you were not
 blind to. You refuted four and called one a tie. All four refutations were
 the same: it called a bundle or an unsplit whole simpler or equal, and you
 called the separated side plainly simpler.
 
 What replaced it is the fuller model of *seven counts*. It ranks every
-pair you called clear among the 55 but one. Its prices are solved from
-those same verdicts, so by your ruling every one of those agreements is
-*admitted* and none *predicted*.
+clear pair but one among the 55 it was fitted to, so every one of those
+agreements is *admitted* and none *predicted*. Of the 55 verdicts, twelve
+are yours. The other 43 are labels agents wrote and blind agent judges
+kept.
 
-Its first predictions were committed on eight new pairs, which you have
-judged (question 075). It has four predicted agreements. Both of its
-*forced* verdicts that turn on the price of a bundle were wrong.
+## What its tests have shown
 
-## What the eight show about it
+This draws on the auditor's judgments, kept in its own record.
 
-This draws on the auditor's judgment, made before your verdicts and kept
-in its own record.
+- On the eight pairs of 2026-12-12 it has four predicted agreements, and
+  both of its *forced* verdicts that turn on the price of a bundle were
+  wrong (question 075). No prices rank the eight together with the 55.
+- Three of the four agreements are on *dominated* pairs, which test the
+  counting and not the prices.
+- On the two pairs of the premise test it has two more predicted
+  agreements. Each copies a pair you had already judged under the same
+  *premise*, so each shows that you judge twins alike (question 077).
+- By the auditor's bar, one of the six is a hard agreement: the rate given
+  a name at one site. The bar is that the model forces the verdict, the
+  pair is not dominated, a rival had committed the opposite, and it
+  copies no judged pair.
 
-- The model has two parts. Its structure is derived: a score that is a
-  sum over seven kinds of thing, and what each *move* gains at any prices.
-  Its prices are fitted to your verdicts. A verdict needs both, so as a
-  source of verdicts it is a fit.
-- A wrong forced verdict refutes the model as frozen. There are two, and
-  no prices at all rank the eight together with the 55. The
-  formalization's ledger says so and changed no rule.
-- Three of the four right verdicts are on *dominated* pairs, so they test
-  the counting rules and not the prices. The fourth rests on a bound the
-  55 pairs already require. So the four narrow no price.
-- The miss was not in the prices. You judged the eight as the whole
-  codebase and the earlier pairs with callers presumed, and nothing
-  counted sees that (question 077). Splitting the pairs by that *premise*
-  predicted two new verdicts rightly, and is by the formalization's own
-  word two fits and not a theory.
-- Nothing yet says why any price is what it is. Whether predicting alone
-  makes a theory, or the prices must also be explained, is yours to rule,
-  and the coordinator has put it to you. Your wording of 2026-12-10 was
-  "a few principles from which the verdicts follow".
-- The formalization's verdicts and those of the scorer's unbuilt design
-  contradicted each other on two of the eight, and the formalization was
-  right on both.
+## What would explain the prices
+
+The formalization has drafted an account and the scorer's ledger holds it,
+unruled: a design has a reader for each thing one may come to it for, a
+job, a fact or a case. Each reader pays for each thing they must read to
+get it, and the design costs the sum, in one unit: one thing read. Each of
+the seven prices would then be a derived count and not a free number.
+
+The plan is to derive the prices from it, set them against what the
+verdicts allow, and commit that before the next packet is judged. Where
+the derived prices disagree with a verdict, the account names the pair for
+you, as your ruling allows. None of this is done.
+
+The auditor's proposal on corrections, a draft: a verdict the theory calls
+wrong counts for the theory only if it committed to the correction before
+you judged the pair again, and you accept it on reflection.
 
 ## Why the theory failed, by its agent's own account
 
@@ -78,11 +87,10 @@ silence of the evidence.
 
 ## Why it stands as supported
 
-The refutation rests on your verdicts, given after the predictions were
-committed. That every agreement of what remains is admitted is stated in
-the formalization's ledger and in its agent's state.
+What a theory is, is your ruling. That nothing explains a price is stated
+by the formalization's plan and by the auditor.
 
 ## What would change it
 
-The drafted rule that counts callers not shown (question 077), frozen and
-then tested on new pairs, or any later verdicts committed to in advance.
+The reader account's prices derived, committed, and borne out on pairs
+judged afterwards.

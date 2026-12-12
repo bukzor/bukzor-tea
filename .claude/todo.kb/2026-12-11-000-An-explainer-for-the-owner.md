@@ -189,4 +189,7 @@ What follows is the librarian's, [!DRAFT] 2026-12-12, vetoable.
 - When a packet is judged and moves out to `measure/test/examples/`, the
   explainer takes it up from there.
 - The explainer is the owner's one overview, so it is brought up to date
-  as records land and not only when asked.
+  as records land. Nobody announces them (the coordinator, 2026-12-12):
+  at the end of each pass the librarian reads
+  `git log <its last commit>..origin/main -- measure/ audit.kb/ docs/dev/unruled.kb/`
+  and goes round again while it shows anything.

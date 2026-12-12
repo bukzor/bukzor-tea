@@ -4,15 +4,18 @@ formal: [pair, moves example]
 cites:
   - measure/test/examples/moves
   - measure/simpler.md#MOVES_EXAMPLES
+  - measure/simpler.md#AGENTS_READ_WHOLE
+  - measure/formalization.md#PRICE_CONE
 ---
 
 # Judged pair
 
 Two small versions of one program, a before and an after, with a verdict on
-which is simpler: the after, the before, or neither. There are 43. They are
-the only evidence of what "simpler" means that does not come from reasoning.
-The verdict is in the pair's directory name (`good-` the after, `bad-` the
-before, and neither for those under `equal/`).
+which is simpler: the after, the before, or neither. The verdict is in the
+pair's directory name (`good-` the after, `bad-` the before, and neither
+for those under `equal/`).
 
-The owner has said these verdicts were made quickly, and that a principle
-derived well may overturn one.
+Whose verdict matters. The first 43 are labels that agents wrote and blind
+agent judges kept, with no *premise* stated, and the owner has not ruled
+on them. Every pair since, from the twelve of 2026-12-11 on, is the
+owner's verdict.

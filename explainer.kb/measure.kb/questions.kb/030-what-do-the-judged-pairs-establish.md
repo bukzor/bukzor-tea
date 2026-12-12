@@ -16,13 +16,17 @@ cites:
   - measure/test/examples/held-out/VERDICTS.md
   - measure/formalization.md#EIGHT_PREDICTED
   - measure/simpler.md#JUDGED_WITH_CALLERS
+  - measure/simpler.md#AGENTS_READ_WHOLE
+  - measure/formalization.md#PRICE_CONE
+  - measure/CLAUDE.md
 ---
 
 # What do the judged pairs establish?
 
-This answer is of the 55 the model was fitted to: the first 43, and
-twelve small ones you judged on 2026-12-11. The ten you judged on
-2026-12-12 are in questions 075 and 077. All 55 are counted blind, by two counters of each kind. Your
+This answer is of the 55 the model was fitted to. Twelve are yours, small
+ones you judged on 2026-12-11. The first 43 are not: agents wrote their
+labels, blind agent judges kept them, and you have not ruled on them. The
+ten you judged on 2026-12-12 are in questions 075 and 077. All 55 are counted blind, by two counters of each kind. Your
 two "unclear" ties are left out of every result.
 
 Established under every combination of the counts:
@@ -50,9 +54,10 @@ Its first test went against it. On 2026-12-12 you judged pairs built
 after the rule was frozen, as the whole codebase, and chose the whole at
 every split, narrowly (question 075). One of them, a product of two
 results, is counted as one of the two splits above with the sides turned.
-The formalization's account, taken from yours, is that the 55 were judged
-with callers presumed and these as the whole codebase (question 077).
-Nothing counted tells the two apart.
+You judged the twelve with callers presumed and these as the whole
+codebase (question 077). The agents who judged the 43 read them as the
+whole codebase too, by your account and by the reasons they wrote. So the
+verdicts given with callers presumed are your twelve alone.
 
 Not established:
 
@@ -65,7 +70,7 @@ Not established:
 
 ## Why the first 43 said so little
 
-About half of the pairs you judged unequal are *dominated*: the simpler
+About half of the pairs judged unequal are *dominated*: the simpler
 side has no more of anything, so they are ranked rightly at any prices.
 The twelve new ones were each built at a threshold, and they decided what
 the 43 had left open.
@@ -73,8 +78,9 @@ the 43 had left open.
 ## Why it stands as supported
 
 Each statement is checked by a test under each combination of the *blind
-counts*. It is not settled: you have said the first 43 verdicts were made
-quickly and may be overturned by a principle derived well.
+counts*. It is not settled: 43 of the 55 verdicts are agents' and not
+yours, and a pair may be judged again where a theory committed beforehand
+says its verdict is in error.
 
 ## What would change it
 

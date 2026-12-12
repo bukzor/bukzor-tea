@@ -75,8 +75,7 @@ ruling.
 The auditor judged, before your verdicts, that the test stands. The code
 you judged is the code that was counted. The cover letter changed while
 you judged, in answer to your question, and the change moves no count.
-The coordinator has asked which pairs, if any, you judged before it
-changed.
+You have said you judged every pair of the eight as the whole codebase.
 
 ## What would change it
 
