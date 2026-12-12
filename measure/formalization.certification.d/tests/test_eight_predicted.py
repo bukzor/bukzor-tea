@@ -89,3 +89,70 @@ def test_eight_predicted():
             for pair, margin in margins(blind).items():
                 found[pair].add(verdict(counts, pairs, margin))
     assert found == PREDICTED
+
+
+# The owner's verdicts as turned in (`packet/verdicts.md`, 51fcfc5), as a or b
+# by `KEY.md`; the bundle (packet 2) has none yet: "needs discussion".
+JUDGED = {
+    "named-or-bare--1-site": "b",  # packet 6, B, narrowly
+    "sum-in-composer-or-callee": "b",  # packet 1, B, plainly
+    "whole-or-split--2x2-chained": "a",  # packet 8, B, narrowly
+    "whole-or-split--2x2-one-parameter": "b",  # packet 3, A, unclear and slight
+    "whole-or-split--2x2-one-record": "a",  # packet 4, A, unclear, slight
+    "whole-or-split--2x2-product": "b",  # packet 5, A, narrowly
+    "whole-or-split--3x3-chained": "b",  # packet 7, A, narrowly
+}
+
+
+def test_eight_predicted__judged():
+    """By every pairing of the 55's counts: the four forced verdicts on
+    pairs since judged that are dominated or a named rate are right, the
+    product's split wrong; the sum's forced tie, by the count that finds its
+    sides alike, wrong, the owner calling it plainly; the rest open, each
+    allowing the owner's verdict."""
+    by_mark: dict[str, dict[str, set[str]]] = {
+        blind: {"right": set(), "wrong": set(), "open": set()} for blind in BLIND
+    }
+    for structure, count in COUNTS:
+        counts, pairs = cone_of(structure, count)
+        for blind in BLIND:
+            scored = margins(blind)
+            for pair, judged in JUDGED.items():
+                found = set(verdict(counts, pairs, scored[pair]).split(" or "))
+                right = found == {judged}
+                by_mark[blind][
+                    "right" if right else "open" if judged in found else "wrong"
+                ].add(pair)
+    right = {
+        "named-or-bare--1-site",
+        "whole-or-split--2x2-chained",
+        "whole-or-split--2x2-one-parameter",
+        "whole-or-split--2x2-one-record",
+    }
+    assert by_mark == {
+        "held_out.counts.X.tsv": {
+            "right": right,
+            "wrong": {"whole-or-split--2x2-product", "sum-in-composer-or-callee"},
+            "open": {"whole-or-split--3x3-chained"},
+        },
+        "held_out.counts.Y.tsv": {
+            "right": right,
+            "wrong": {"whole-or-split--2x2-product"},
+            "open": {"whole-or-split--3x3-chained", "sum-in-composer-or-callee"},
+        },
+    }
+
+
+def test_eight_predicted__twins():
+    """The product's whole, judged simpler, and `cut/good-untangled--2x2`'s
+    split, judged plainly simpler, differ by the same counts with the sign
+    turned, by every count of either: no prices rank both. And by the count
+    that finds the sum's sides alike, none rank it."""
+    for structure, count in COUNTS:
+        untangled = cone_of(structure, count)[0]["cut/good-untangled--2x2"]
+        for blind in BLIND:
+            product = margins(blind)["whole-or-split--2x2-product"]
+            assert {f: -n for f, n in product.items()} == untangled
+    alike = {f: 0 for f in sorted(SEVEN)}
+    assert margins(BLIND[0])["sum-in-composer-or-callee"] == alike
+    assert margins(BLIND[1])["sum-in-composer-or-callee"] != alike

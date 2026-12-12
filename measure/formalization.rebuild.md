@@ -378,8 +378,11 @@ Open within the thesis, in the order I would settle them:
     by the frozen rule, moving no claim
   - [x] step 4: the cone's verdict on each of the eight, committed before
     the owner judges (EIGHT_PREDICTED); six forced, three of them trades
-  - [ ] when the owner has judged: each forced verdict marked right or
-    wrong beside EIGHT_PREDICTED, and no rule changed to rescue one
+  - [x] when the owner has judged: each forced verdict marked right or
+    wrong beside EIGHT_PREDICTED, and no rule changed to rescue one: four
+    right, the product wrong, and by one count the sum's tie wrong; the
+    product is `cut/good-untangled--2x2`'s twin, judged the other way
+  - [ ] the bundle (packet 2), when the owner rules on it
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to

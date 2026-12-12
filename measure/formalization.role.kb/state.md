@@ -11,8 +11,10 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   page, each move derived from it and set against the scorer's table, and
   the ledger cut to what that page rests on; and it is a theory only by
   predicted agreements (`../CLAUDE.md`): verdicts it committed on pairs
-  not yet judged, borne out. Today there are none: EIGHT_PREDICTED waits
-  on the owner. The three-quantity theory
+  not yet judged, borne out. Today there are four (EIGHT_PREDICTED, judged
+  2026-12-12), all dominated or the named rate; its one forced trade on a
+  bundle is wrong, the twin of `cut/good-untangled--2x2` judged the other
+  way, which the owner is to reconcile. The three-quantity theory
   refuted on 2026-12-11 (THREE_REFUTED) was an attempt to cut FOUNDATION
   down, not the page itself. Counts of claims, counters and pairs are not
   goals. The owner's ENABLES_FURTHER (`simpler.md`) asks of the page only
@@ -34,10 +36,11 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
 ## Open, in the plan's order
 
-- The held-out test (`/.claude/todo.kb/2026-12-11-001-...`): steps 1 and
-  4 done (75838a3; EIGHT_PREDICTED). When the owner's verdicts land, mark
-  each forced verdict right or wrong; a rule changed afterwards starts a
-  new test and rescues nothing.
+- The held-out test (`/.claude/todo.kb/2026-12-11-001-...`): marked
+  (EIGHT_PREDICTED). The bundle waits on the owner; then mark it. Whatever
+  reconciles the product with `cut/good-untangled--2x2` (a count that
+  tells them apart, or a verdict) is admitted, and is tested only on pairs
+  built after it.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
 - Removal of what nothing needs: the plan's last item. The ledger is at 82
