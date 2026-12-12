@@ -1,5 +1,5 @@
 ---
-judged-at: 2faa485
+judged-at: 38bdc04
 answers: explainer.kb/measure.kb/questions.kb/080-what-is-this-for-and-when-is-it-done.md
 cites:
   - measure/CLAUDE.md
@@ -15,15 +15,18 @@ cites:
 
 # What is this for, and when is it done?
 
-Open, as the explainer says. What the work is for is yours, and clear.
-Both finish lines can still be met without reaching it.
+Open, as the explainer says. What the work is for is yours, and clear:
+a theory, which by your ruling of 2026-12-12 is "something explanatory
+that *motivates* a fit" (`is-it-a-theory-or-a-fit.md`). Both finish lines
+can be met by a fit, so both fall short of it.
 
 ## What each finish line lets through
 
-Unchanged since the last run. The formalization's line
-(`formalization.rebuild.md`, Success) asks for predicted agreements, with
-no number and no bar on how hard each is. The scorer's line
-(`moves.md`, end state, item 3) asks for one packet ranked rightly.
+The formalization's line (`formalization.rebuild.md`, Success) rests a
+claim of theory on predicted agreements only. Its goal statement, which
+you accepted, asks for principles, but its success line does not. The
+scorer's line (`moves.md`, end state, item 3) asks for one packet ranked
+rightly. A fit can meet both.
 
 ## What no plan holds
 
@@ -32,8 +35,8 @@ ENABLES_FURTHER, nothing uses the measure on a design in this repository,
 and nothing says what the scorer should now be. Two of my own:
 
 - **Explaining the prices.** No plan will ever say why a bundle costs
-  what it does. That matters if your "theory" means principles
-  (`is-it-a-theory-or-a-fit.md`).
+  what it does, and by your ruling that is the theory itself. It is the
+  largest gap here.
 - **The counting miss on the sum pair.** The frozen rule sees nothing
   where you saw a plain difference
   (`does-the-held-out-test-still-stand.md`). UNSEEN_CALLERS adds a count
@@ -50,10 +53,11 @@ UNSEEN_CALLERS has them tagged after the fact
 
 ## What would overturn this
 
-You ruling that predicting alone is the whole of "theory", and that one
-packet passed is done. Then both finish lines would be enough, and only
-the counting item would stand.
+A plan, already in place, that motivates the prices and that I missed.
+I found only the goal statement, which asks for principles and is not
+a plan.
 
 ## Asks
 
-- Of the owner: `docs/dev/unruled.kb/010-is-predicting-enough.md`, open.
+- Of the coordinator: a plan, or a todo, for what motivates the prices,
+  and a success line that asks for it.

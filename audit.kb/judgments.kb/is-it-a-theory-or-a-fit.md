@@ -1,5 +1,5 @@
 ---
-judged-at: 2faa485
+judged-at: 38bdc04
 answers: explainer.kb/measure.kb/questions.kb/020-is-it-a-theory-or-a-fit.md
 cites:
   - measure/CLAUDE.md
@@ -18,6 +18,36 @@ cites:
 ---
 
 # Is it a theory or a fit?
+
+> [!@bukzor] 2026-12-12, to `auditor`, answering
+> `docs/dev/unruled.kb/010-is-predicting-enough.md`, item 1, verbatim:
+> "no, that would be simply a fit. A theory has something explanatory that
+> *motivates* a fit, may even suggest corrections to the thing that's being
+> fit where it disagrees."
+
+A fit, and by your ruling predicting alone will never make it more. The
+rebuild plan's own goal, which you accepted on 2026-12-10, already says
+this: "a few principles from which the verdicts follow", and a pair that
+contradicts a well-derived principle "goes back to a judge before the
+principle is doubted". What has drifted from it is downstream. The plan's
+success line, the agent's state ("a theory only by predicted
+agreements") and `measure/CLAUDE.md` ("A claim to have a theory ... rests
+on predicted agreements") let predicted agreements stand in for the
+theory. They are evidence for one, and a test of one. They are not what
+makes it a theory.
+
+What would make it a theory is something that motivates the prices. Today
+nothing does: the cone is the set of prices the verdicts allow, and the
+plan declines to fix them by any principle. The nearest thing in the
+records is UNSEEN_CALLERS's motive ("unseen callers each want one job
+alone"), and that motivates a count, not a price.
+
+On corrections (my proposal, [!DRAFT]): a verdict the theory says is
+wrong counts for the theory only if the theory committed to the
+correction before you re-judged the pair, and you accept it on reflection.
+Otherwise a correction is a rescue, which the work has so far refused.
+
+## Before your ruling
 
 Still a fit. As frozen it is now refuted: its rules cannot match all of
 your verdicts at any prices. Its successor, the cone chosen by premise,
@@ -57,15 +87,13 @@ agreements "predicted". They are, but only one of each set meets the bar.
 
 ## What would overturn this
 
-UNSEEN_CALLERS frozen, then pairs built after it, whose forced trades go
-your way against a rival's opposite verdicts. That would make it a theory
-in the sense of your 2026-12-11 ruling. Your 2026-12-10 sense, "principles
-from which the verdicts follow", would still need the prices explained,
-and no plan holds that. Which sense you mean is
-`docs/dev/unruled.kb/010-is-predicting-enough.md`, still open.
+A principle that fixes the prices, or bounds them more tightly than the
+verdicts do, written before the pairs that test it and borne out on
+them. UNSEEN_CALLERS frozen and borne out would not be enough by itself.
+That would be a better fit with a motivated count, not a theory.
 
 ## Asks
 
-- Of the owner: 010, open. The counts above show what its answer changes.
-  Under "every predicted agreement counts alike" the cone has 6; under the
-  bar, it has 2.
+- Of the coordinator: file the ruling, and bring the finish lines and
+  `measure/CLAUDE.md` into line with it. Its item 2 (which agreements
+  count) now only weighs evidence.

@@ -14,7 +14,7 @@ write the explainer, and it directs no agent.
 - `audit.kb/briefs.kb/`: what the auditor sent the coordinator, where a
   finding would direct work or touches two agents.
 
-## Where the measure stands, at 2faa485
+## Where the measure stands, at 2faa485 (your ruling on 010 at 38bdc04)
 
 The held-out test stood. Every verdict was predicted, every miss is
 recorded, and no rule was rescued. The model as frozen is refuted, since
@@ -37,7 +37,11 @@ Three things the records state more firmly than the evidence:
   library or application after the verdicts are known. One question
   would settle that, and it went to the coordinator for you.
 
-It is still a fit. Under the bar I proposed it has two hard agreements:
-the named rate, and the product with unseen callers. Whether predicting is
-enough to make a theory is yours to rule:
-`docs/dev/unruled.kb/010-is-predicting-enough.md`.
+It is still a fit. You ruled that predicting alone keeps it one: a theory
+"has something explanatory that *motivates* a fit, may even suggest
+corrections to the thing that's being fit where it disagrees" (2026-12-12).
+The rebuild plan's goal already says so. Its success line and
+`measure/CLAUDE.md` do not, and no plan motivates the prices, which is now
+the largest gap. Two predicted agreements meet the bar I proposed: the
+named rate, and the product with unseen callers. They are evidence, not
+a theory.
