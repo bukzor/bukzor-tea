@@ -66,6 +66,16 @@ ruling in the ledger.
 | any other session    | none                                                                                                                                                                              | Notes                                                                                                                                                                                                                                            |
 | nobody               | `docs/dev/SPEC.md`, the rest of `docs/dev/claims.kb/`, `docs/dev/design-space-exploration.*`, `spikes/`, frozen as evidence                                                        | The earlier TEA-spec effort                                                                                                                                                                                                                      |
 
+## Waiting on the owner
+
+> [!@bukzor] 2026-12-12, to the coordinator: "please do `alert` me if someone
+> is waiting on me. and/or teach them to do so".
+
+When an agent stops to wait on the owner (a question, a ruling, a judgment, a
+permission), it runs `alert "<what it needs, in one line>"` from its own pane,
+unless the owner has just written to it. The alert names its window and flags
+it in tmux's status bar. ([!DRAFT] the coordinator's wording, vetoable.)
+
 ## Certified claims
 
 A ledger `X.md` may have a pytest project beside it, `X.certification.d/`,
