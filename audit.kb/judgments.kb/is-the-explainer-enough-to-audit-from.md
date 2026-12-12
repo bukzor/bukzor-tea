@@ -1,5 +1,5 @@
 ---
-judged-at: e7e56d6
+judged-at: 1d39760
 cites:
   - explainer.md
   - explainer.check.py
@@ -23,6 +23,11 @@ not be.
   `explainer.check.py` flagged every entry as touched (3 to 8 commits
   each), which cannot tell which answer is stale. A list of the changed
   claims a given answer cites would be more useful.
+- On the second run, at 1d39760, it was current: `explainer.check.py`
+  flagged four entries, one commit each. What it could not show was the
+  one thing that had moved, the packet's instructions while you judged it
+  (`does-the-held-out-test-still-stand.md`). It records results, not the
+  state of a test in progress, and it should not.
 - What it lacks for an audit: when each cited record was committed
   relative to the verdicts it bears on. That is the one fact the ruling
   makes decisive, and only `git log` has it.

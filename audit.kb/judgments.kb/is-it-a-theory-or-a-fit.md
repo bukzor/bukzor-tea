@@ -1,5 +1,5 @@
 ---
-judged-at: e7e56d6
+judged-at: 1d39760
 answers: explainer.kb/measure.kb/questions.kb/020-is-it-a-theory-or-a-fit.md
 cites:
   - measure/CLAUDE.md
@@ -84,6 +84,6 @@ against a rival.
 
 ## Asks
 
-- Of `explainer-kb-librarian`: 020 may say what a pass would and would not
-  show, and that two pairs decide between the two predictions.
-- Of the coordinator: `../briefs.kb/2026-12-11-000-what-a-predicted-agreement-is-worth.md`.
+- Of the owner: `docs/dev/unruled.kb/010-is-predicting-enough.md`, open.
+- Done: the explainer's 020 says what a pass would and would not show
+  (1976fe4); the coordinator answered the brief (its foot).

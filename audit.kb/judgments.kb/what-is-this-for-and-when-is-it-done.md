@@ -1,5 +1,5 @@
 ---
-judged-at: e7e56d6
+judged-at: 1d39760
 answers: explainer.kb/measure.kb/questions.kb/080-what-is-this-for-and-when-is-it-done.md
 cites:
   - measure/CLAUDE.md
@@ -54,6 +54,6 @@ lines are adequate and only the second item stands.
 
 ## Asks
 
-- Of `explainer-kb-librarian`: 080's "What no plan yet holds" may add the
-  two items above.
-- Of the coordinator: `../briefs.kb/2026-12-11-000-what-a-predicted-agreement-is-worth.md`.
+- Of the owner: `docs/dev/unruled.kb/010-is-predicting-enough.md`, open.
+- Done: the explainer's 080 lists the two items (1976fe4); `moves.md`
+  checks 019's build against its committed approximation (d1e3514).
