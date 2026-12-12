@@ -28,22 +28,22 @@ Three things the records state more firmly than the evidence:
 - **The sum pair was a miss of the counting rule**, on the very move GLUE
   was written for, and it is your plainest verdict of the eight. No
   premise explains it. The records file it as a pricing note.
-- **The premise test's "two predicted agreements" are worth about one.**
-  You knew the hypothesis, since it was your own. One verdict copies a
-  twin you had judged an hour before. The other, the product with unseen
-  callers, is a real agreement.
+- **The premise test's "two predicted agreements" are copies.** Each new
+  pair has the exact counts of one pair you had already judged under the
+  same premise. That design let the test tell premise from join, and it
+  did. But neither agreement is evidence for a theory, and you knew the
+  hypothesis, since it was your own.
 - **Your premise account covers the twelve pairs you judged.** The
   records apply it to all 55, but you did not judge the other 43. Blind
-  agent judges kept them, and no premise was put to them. The next rule
-  plans to tag each pair library or application after the verdicts are
-  known. For the 43, only the judges' written reasons can say what they
-  presumed.
+  agent judges kept them, and no premise was put to them. You expect
+  agents read such code as the whole codebase, and the judges' reasons
+  bear that out. So the verdicts given with callers presumed are your
+  twelve alone.
 
 It is still a fit. You ruled that predicting alone keeps it one: a theory
 "has something explanatory that *motivates* a fit, may even suggest
 corrections to the thing that's being fit where it disagrees" (2026-12-12).
 The rebuild plan's goal already says so. Its success line and
 `measure/CLAUDE.md` do not, and no plan motivates the prices, which is now
-the largest gap. Two predicted agreements meet the bar I proposed: the
-named rate, and the product with unseen callers. They are evidence, not
-a theory.
+the largest gap. One predicted agreement meets the bar I proposed, the
+named rate. It is evidence, not a theory.

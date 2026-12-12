@@ -21,8 +21,9 @@ cites:
 That you now judge a 2 by 2 split by whether the code has unseen callers.
 That holds firmly. It also showed that the way the two results are joined
 (a sum or a product) does not part your verdicts, and that holds too. It
-shows little about the 55 that the cone is built from, and its "two
-predicted agreements" are worth about one.
+shows little about the 55 that the cone is built from. Its "two
+predicted agreements" each copy a twin, and as evidence for a theory
+they are worth little.
 
 ## What it establishes
 
@@ -38,14 +39,21 @@ cone (the 55's with the held-out eight) is empty. The ledger says so.
   before you judged, and each pair printed its premise in its heading. So
   this tested whether you judge by your stated principle, not whether the
   principle explains verdicts you gave before stating it.
-- **One agreement copies a twin.** The sum judged as the whole codebase
-  was predicted "whole" from a single pair: the held-out product, judged
-  whole an hour earlier, whose counts it has exactly. That tests whether
-  you judge twins alike, not any theory. The other agreement does carry
-  weight. The product with unseen callers was forced "split" by the 55's
-  cone, and the scorer committed "whole". It is the cone's second
-  agreement by my bar, after the named rate.
-- **Your account covers 12 of the 55, the 12 you judged.** You said "the
+- **Both agreements copy a twin.** Each new pair has exactly the counts
+  of one pair already judged under the same premise, and differs from it
+  only in the join. The sum judged as the whole codebase copies the
+  held-out product, judged whole an hour earlier. The product with unseen
+  callers copies `cut/good-untangled--2x2` (`test_eight_predicted__twins`),
+  judged split plainly with callers presumed. That is the test's design,
+  and it is what let the test tell premise from join. But a prediction
+  that copies one pair tests whether you judge twins alike, not any
+  theory. An earlier version of this judgment credited the product as a
+  real agreement, since the scorer had committed "whole". It
+  copies a twin as the sum does. Your account, below, that agents read
+  such code as the whole codebase is what showed this. It leaves the
+  twelve as the only verdicts given with callers presumed, and among
+  them one pair decides.
+- **Your account covers the 12 of the 55 you judged.** You said "the
   prior packet": the twelve of `threshold-judging/`, which hold the twin
   `cut/good-untangled--2x2`. You did not judge the other 43. Agents built
   and labelled them, and blind agent judges kept the labels: units 002,
@@ -57,12 +65,20 @@ cone (the 55's with the held-out eight) is empty. The ledger says so.
   (judged with callers)" in PREMISE_TEST, and "the earlier pairs" in
   EIGHT_PREDICTED. For the 43, no account exists to extend. The premise
   each judge assumed can be read only from the reasons it wrote.
-  UNSEEN_CALLERS plans to tag the 55 after their verdicts are known. The
-  ledger calls the result "admitted", which is honest. But the frozen
-  rule's first test will run against prices partly set by 43 tags that
-  have no owner's word behind them, on verdicts that are not yours.
   (Corrected 2026-12-12. An earlier version asked you what premise you
   had presumed for the 43, as if you had judged them.)
+
+  > [!@bukzor] 2026-12-12, to `auditor`, verbatim: "if that's the case,
+  > all prior behavior that I've seen suggests agents would read such code
+  > as \"the whole code base\""
+
+  The judges' reasons bear this out, as far as they go. None appeals to
+  callers outside the code, and two count only the callers in it as all
+  there are: "a cache and a clock that no caller uses" and "buys no caller
+  anything" (unit 002). So the 43 are best tagged as the whole codebase.
+  Then the records' "the 55's cone (judged with callers)" is wrong for 43
+  of the 55. The verdicts given with callers presumed are your twelve
+  alone.
 
 ## Your reason is about present callers
 
@@ -79,9 +95,8 @@ counts unseen callers as present uses, reads you as you meant.
   that rule predicts, on moves your account of the premise does not
   already decide. That would show the premise working beyond the case you
   described.
-- The three judges' written reasons showing they presumed unseen
-  callers. Then a tag for each of the 43 could be read from what that
-  judge wrote.
+- A reason, among the 43's, that appeals to callers outside the code.
+  That pair would then be tagged with callers, against your account.
 
 ## Asks
 

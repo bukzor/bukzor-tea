@@ -48,3 +48,9 @@ BUNDLE's failure, confounded by the premise).
   see the hypothesis. `docs/dev/unruled.kb/040-...` and
   `measure/test/examples/README.md`, "Judging packets", both ask the owner
   this question.
+- 3, answered: the owner, 2026-12-12, verbatim: "if that's the case, all
+  prior behavior that I've seen suggests agents would read such code as
+  \"the whole code base\"". The judges' reasons bear it out
+  (`../judgments.kb/what-did-the-premise-test-show.md`). The 43 are best
+  tagged as the whole codebase, and the verdicts given with callers
+  presumed are the twelve alone.

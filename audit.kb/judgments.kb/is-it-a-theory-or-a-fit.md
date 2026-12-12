@@ -1,5 +1,5 @@
 ---
-judged-at: 38bdc04
+judged-at: 9bf3496
 answers: explainer.kb/measure.kb/questions.kb/020-is-it-a-theory-or-a-fit.md
 cites:
   - measure/CLAUDE.md
@@ -52,9 +52,9 @@ Otherwise a correction is a rescue, which the work has so far refused.
 Still a fit. As frozen it is now refuted: its rules cannot match all of
 your verdicts at any prices. Its successor, the cone chosen by premise,
 is "two fits", in `simple-f11n`'s words, until a rule that counts unseen
-callers is frozen and tested. Two predicted agreements so far meet the
-bar I proposed, and three predicted verdicts that test the same bar or
-the counting are wrong.
+callers is frozen and tested. One predicted agreement meets the bar I
+proposed, and three predicted verdicts that test the same bar or the
+counting are wrong.
 
 ## Why
 
@@ -69,21 +69,25 @@ What changed on 2026-12-12:
   is empty (EIGHT_PREDICTED). Separately, the counting missed the sum pair
   plainly (`does-the-held-out-test-still-stand.md`).
 - **Hard agreements, by the bar in unruled 010** (forced, not dominated,
-  a rival opposed): the named rate, and the product with unseen callers.
-  The hard misses are the two bundle trades, judged as the whole
+  a rival opposed, and not a copy of one judged pair with the same
+  counts): the named rate. The product with unseen callers meets the
+  first three conditions, but it copies `cut/good-untangled--2x2`
+  (`what-did-the-premise-test-show.md`). The hard misses are the two bundle trades, judged as the whole
   codebase. No rival opposed those, so by the bar they are not hard. But
   they are misses of forced trades, and they count against the model in
   full.
 - **The premise.** It parts your verdicts
   (`what-did-the-premise-test-show.md`). As run, it only chose which cone
-  to ask, and the whole-codebase "cone" is one pair. UNSEEN_CALLERS
+  to ask. The cone with callers presumed is your twelve, and on these
+pairs one of them decides. UNSEEN_CALLERS
   proposes the theory's form: unseen callers counted as bundled jobs, with
   no new price. It is a draft, not frozen, and it is to be fitted first
   to the 55 as tagged after the fact.
 
 The records state all of this except the counting miss. The ledger and
 the agent's state call the four held-out agreements and the two premise
-agreements "predicted". They are, but only one of each set meets the bar.
+agreements "predicted". They are, but of the six only the named rate
+meets the bar.
 
 ## What would overturn this
 
