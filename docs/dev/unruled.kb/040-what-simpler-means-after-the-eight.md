@@ -15,17 +15,12 @@ both hold pair 2's predictions.
    premise test's product, "unknown code will want to address the separable
    concerns separately", is about callers "present (not future), but
    unknown", as you said 2026-12-12, so it needs no forecast.)
-2. Of the 55 judged pairs, your account (JUDGED_WITH_CALLERS) covers the
-   twelve of the prior packet. Were the 43 move pairs also judged with
-   callers presumed? `design-scorer` would tag the 55 by your answer. If you
-   cannot say, each tag is chosen blind: the rule first, then a tagger who
-   sees the code and not your verdicts.
-
 (Answered 2026-12-12: why the eight part from JUDGED_SEPARATED, filed as
 JUDGED_WITH_CALLERS; pair 2, a tie, b6225dc; and every pair of the eight
-judged as the whole codebase, "as we'd agreed".)
+judged as the whole codebase, "as we'd agreed". Settled by the record: the
+43 move pairs were judged by blind agents, not by you, with no premise
+stated, so their premise is not yours to recall (the auditor, 9bf3496).)
 
-**If you say nothing:** the stance stays a note, and the 55 are tagged
-blind.
+**If you say nothing:** the stance stays a note.
 
 **Recorded in:** `measure/simpler.md`, beside GEOMETRIC.
