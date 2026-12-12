@@ -4,9 +4,9 @@
 
 **Open:** the head of `measure/test/examples/held-out/packet/verdicts.md`,
 then `measure/simpler.md`, JUDGED_SEPARATED. **Talk it through with:**
-`eight-discussant`, which is blind to the predictions. Talk to
-`design-scorer` only once you have read the results in
-`measure/test/examples/held-out/VERDICTS.md`.
+`eight-discussant`, which is blind to the predictions. Judge pair 2 before
+you open `measure/test/examples/held-out/VERDICTS.md` or talk to
+`design-scorer`: both hold pair 2's predictions.
 
 1. Your stance from the discussion is recorded as "not yet a ruling": simpler
    is how code reads as it stands, not the code you would want and not ease
