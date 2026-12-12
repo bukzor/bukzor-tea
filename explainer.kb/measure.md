@@ -30,5 +30,8 @@ it got two.
 You chose the whole at every split among the eight, narrowly, where on
 the twelve you chose the split, plainly. You said why: you took the eight
 as the whole codebase, and the twelve with callers presumed. Two pairs
-built to check that bore it out. No measure here sees what lies outside
-the code shown, so what stands is two fits, one for each case.
+built to check that bore it out, though you knew the account when you
+judged them. No measure yet sees what lies outside the code shown, so
+what stands is two fits, one for each case. A rule that counts callers
+not shown is drafted, and will be tested only on pairs built after it is
+frozen.

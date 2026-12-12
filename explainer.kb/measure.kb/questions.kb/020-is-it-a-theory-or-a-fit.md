@@ -84,5 +84,5 @@ the formalization's ledger and in its agent's state.
 
 ## What would change it
 
-A rule that counts callers not shown, frozen and then tested on new
-pairs, or any later verdicts committed to in advance.
+The drafted rule that counts callers not shown (question 077), frozen and
+then tested on new pairs, or any later verdicts committed to in advance.

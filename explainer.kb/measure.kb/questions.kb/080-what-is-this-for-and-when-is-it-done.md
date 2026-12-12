@@ -46,8 +46,9 @@ neither says how many predicted agreements, nor how hard each must be.
 - What the scorer should now be. It ranked eight of the twelve pairs
   against you and five of the next eight with you, and the design meant
   to mend it did worse than the scorer left alone (question 075).
-- How either measure takes account of callers not shown, which parted
-  your verdicts (question 077).
+- A test of the drafted rule for callers not shown, which parted your
+  verdicts (question 077). The formalization plans one. The scorer's part
+  in it is to tag the 55.
 - An explanation of the prices. The formalization's plan holds prices as
   evidence by design, so no plan will say why a bundle costs what it does.
 - A way to decide between the two accounts. The formalization's model and

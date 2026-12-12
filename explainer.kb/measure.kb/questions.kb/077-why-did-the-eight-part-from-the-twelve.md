@@ -10,13 +10,17 @@ cites:
   - measure/test/examples/premise-test/packet/verdicts.md
   - measure/test/examples/premise-test/README.md
   - measure/test/examples/held-out/VERDICTS.md
+  - measure/simpler.md#PREMISE_DECLARED
+  - measure/formalization.md#UNSEEN_CALLERS
+  - measure/formalization.certification.d/callers.rule.md
+  - audit.kb/judgments.kb/what-did-the-premise-test-show.md
 ---
 
 # Why did the eight part from the twelve?
 
 Because of what you took to lie outside the code shown. That is your own
 account, and a test built to check it bore it out on two pairs of two.
-Nothing yet measures it.
+A rule that would measure it is drafted and not yet frozen.
 
 Your account, 2026-12-12: "I took the examples at hand as the whole
 codebase, as we'd agreed, and I'm not sure i did that before. There were
@@ -42,24 +46,52 @@ judged.
 The premise reading was right on both and the other reading on neither.
 Both agreements are predicted.
 
-## What it does not give
+## What it does and does not show
 
-- No measure prices the premise. The model fitted to the 55 pairs and the
-  *scorer* each got one of the two right, and each the one the other
-  missed.
-- The premise reading is, by the formalization's own caveat, two fits: one
-  set of *prices* for code with callers presumed and another for the whole
-  codebase. One theory would count the callers not shown, by a rule frozen
-  before the pairs that test it are built. Nobody has written that rule.
-- Whether a measure should take the premise as an input at all is open in
-  the scorer's ledger, for both agents to answer.
+This is the auditor's judgment, in its own record, and the
+formalization's ledger now says the same.
+
+- You now judge a two by two split by whether the code has callers not
+  shown, and not by how its two results are joined. That holds firmly.
+- You knew the account when you judged: it was yours, minutes old, and
+  each pair stated its *premise*. So the test shows that you judge by it.
+  It does not show that it explains verdicts you gave before you stated
+  it.
+- Of the two predicted agreements, one only copies a twin you had judged
+  an hour before. The other carries weight: the model fitted to the 55
+  forced the split, and the *scorer* had committed the whole.
+- Your account names the twelve of 2026-12-11. Nobody has said what the
+  first 43 pairs were judged under.
+- As run, the premise only chose which set of *prices* to ask, which the
+  formalization calls two fits.
+
+Your reason for the product, "unknown code will want to address the
+separable concerns separately", is about callers present now and unknown,
+by your own correction: "They're present (not future), but unknown".
+
+## The rule that would measure it
+
+You said that whether code is an application, with no unknown callers, or
+a library, with callers generally unknown, "could in practice be made
+available to the scorer and so in principle be made admissible to the
+theory".
+
+The formalization has drafted a count on that. In a library each caller
+not shown wants one job alone, and the count is how much else it is made
+to take with it. In an application the count is nothing. It adds no
+price. It is written after your verdicts on the two pairs, so its fit to
+them is *admitted*. Before it is frozen, each of the 55 pairs is to be
+tagged a library or an application: the twelve by your word, and the 43
+by your word if you can give it, else by a tagger who does not see the
+verdicts. Only pairs built after the freeze will test it.
 
 ## Why it stands as supported
 
-Two pairs, each called clear, against predictions committed beforehand.
-Two is few, and how you judged the earlier packet is your recollection.
+Two pairs, each called clear, against predictions committed beforehand,
+and the auditor's reading of what they are worth.
 
 ## What would change it
 
-A pair whose verdict the premise does not part, or a rule that counts the
-callers not shown and is tested on new pairs.
+- The rule frozen, and pairs built after it judged as it predicts, on
+  *moves* your account does not already decide.
+- Your word on what the first 43 pairs were judged under.

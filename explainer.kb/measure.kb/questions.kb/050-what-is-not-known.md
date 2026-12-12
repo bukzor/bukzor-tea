@@ -27,7 +27,9 @@ cites:
 - How to count what lies outside the code shown. Your split verdicts of
   2026-12-11 and 2026-12-12 part by whether you took the code as the
   whole codebase, and two further pairs bore that out (question 077). No
-  count sees it, and whether a measure should is open.
+  count yet sees it. A rule that counts callers not shown is drafted and
+  not frozen, and it needs each of the 55 tagged a library or an
+  application. Nobody has said what the first 43 were judged under.
 - What the amended rule for counting bundles is worth. It says a step
   that only combines finished results joins nothing. It was written after
   your verdicts on the two splits it ranks, and both verdicts it then
