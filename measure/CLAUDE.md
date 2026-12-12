@@ -30,3 +30,16 @@ What that asks of each role. ([!DRAFT] agent-authored 2026-12-11 by
 
 No pair is rejudged, and no admitted result withdrawn: the 55 stay as
 evidence of what a theory must explain.
+
+## Held out
+
+> [!@bukzor] 2026-12-12, of the explainer: "put held-out data in a
+> cordoned-off path, where explainer can easily avoid it".
+
+([!DRAFT] the coordinator's, 2026-12-12, vetoable.) A pair the owner has yet
+to judge lives under `measure/held-out/<packet>/` with everything about it:
+its sides, key, counts, and every prediction of it. The packet the owner
+reads is its `packet/`. A commit there names the packet and nothing it
+holds. `explainer-kb-librarian` and `auditor` never read `measure/held-out/`.
+Once the owner has judged a packet, it moves out to `measure/test/examples/`,
+and its predictions go into the ledgers, citing the commit that made them.
