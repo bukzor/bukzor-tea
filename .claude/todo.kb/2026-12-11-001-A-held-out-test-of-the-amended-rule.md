@@ -130,8 +130,13 @@ which account of a bundle, a use and a tie is nearer.
 - [x] The tie's width fixed under TIE_UNCLEAR, and the eight verdicts
       restated by it (item 1): a1190cd, no verdict moves.
 - [x] The 019 design's scores on the eight committed (item 2): 07a5b35,
-      tie width 1 from the 55. Packet released at 276486a, unchanged since
-      464f8ab; the 019 build held.
+      tie width 1 from the 55. Packet released at 276486a, drawn at
+      464f8ab; the 019 build held. On 12-12, after every prediction, the
+      sides were re-rendered for vimdiff from the same draw (28942bd; the
+      code unchanged, by `audit.kb/judgments.kb/does-the-held-out-test-still-stand.md`)
+      with a cover letter (a66fe7b). While the owner was judging, the letter
+      gained, in answer to the owner's question, that each side is the whole
+      program (ef023c8, misread; 2bb894e, 44 seconds later).
 
 - [x] `structure.rule.md` frozen at a named commit (step 1): 75838a3,
       with `untold.rule.md` unchanged. The 55's jobs are being recounted by
