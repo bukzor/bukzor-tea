@@ -13,6 +13,7 @@ cites:
   - measure/formalization.md#STRUCTURE_COUNTS
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/formalization.rebuild.md
+  - measure/test/examples/held-out/VERDICTS.md
 ---
 
 # What do the judged pairs establish?
@@ -41,6 +42,12 @@ nothing, so the function holds two jobs, a bundle. Its examples were
 written before anything was recounted, and two fresh counters recounted
 all 55 blind. Without the two splits it was written for, the other pairs
 require only that a bundle costs more than a part and a use.
+
+One verdict since goes against it. On 2026-12-12 you judged pairs built
+after the rule was frozen, and chose the whole at every split, narrowly
+(question 075). At one of them, a product of two results, the model had
+forced the split by this bound. The ledger still states the bound as
+above.
 
 Not established:
 

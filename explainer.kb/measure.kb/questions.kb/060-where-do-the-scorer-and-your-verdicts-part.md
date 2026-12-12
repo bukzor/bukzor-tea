@@ -10,6 +10,7 @@ cites:
   - measure/simpler.md#SPLIT_SEPARABLE
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/formalization.md#BUNDLE_FORCED
+  - measure/test/examples/held-out/VERDICTS.md
 ---
 
 # Where do the scorer and your verdicts part?
@@ -34,6 +35,12 @@ The eight fall into four causes.
 - It charges two names for an untold fact. You called the annotated side
   plainly simpler in both pairs that test this, which needs a charge above
   three.
+
+On the seven pairs you judged on 2026-12-12 the scorer, unchanged since
+before they were built, ranked five as you did. All five are predicted.
+It missed the rate given a name at one site, and called a tie where you
+plainly chose a side. It ranked every split as you did, the whole ahead,
+which is the reverse of its failure on the twelve (question 075).
 
 The scorer's ledger has withdrawn its claim that a split pays only past a
 size, and proposes in its place that a split along a clean cut pays at any

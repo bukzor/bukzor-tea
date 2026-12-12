@@ -10,9 +10,6 @@ cites:
   - measure/formalization.md#GLUE
   - measure/formalization.md#STRUCTURE_COUNTS
   - measure/formalization.role.kb/reversals.md
-  - measure/test/examples/held-out/README.md
-  - measure/formalization.md#EIGHT_PREDICTED
-  - .claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md
 ---
 
 # What did the twelve new pairs show?
@@ -52,22 +49,10 @@ rule for counting bundles was amended after your verdicts, because by the
 first rule nothing favoured the splits at two cases by two and two by
 three, which you called plain (question 050).
 
-## What is tested next
+## What was tested next
 
-A second held-out test waits on you. The counting rules and the width of
-a tie were fixed, eight new pairs were built after that and counted by two
-counters who saw neither the 55 nor any label, and two sets of verdicts
-were committed: the formalization's, and those of a design for the scorer
-that is not yet built. The packet is
-`measure/test/examples/held-out/PACKET.md`. Judge it before opening
-`KEY.md` beside it or the committed verdicts.
-
-The eight include a separation that three users cross, a split inside one
-concern, and pairs where the amended counting rule's two former gaps
-decide the verdict. This explainer does not say which way any verdict
-goes.
-
-Named in the records and not built: pairs of names.
+Eight more pairs, built after the counting rules were frozen (question
+075). Named in the records and not built: pairs of names.
 
 ## Why it stands as supported
 

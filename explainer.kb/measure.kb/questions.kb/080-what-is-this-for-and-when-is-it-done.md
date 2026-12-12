@@ -9,6 +9,9 @@ cites:
   - measure/formalization.md#THREE_REFUTED
   - measure/simpler.md#GEOMETRIC
   - audit.kb/judgments.kb/what-is-this-for-and-when-is-it-done.md
+  - docs/dev/unruled.kb/010-is-predicting-enough.md
+  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
+  - measure/test/examples/held-out/VERDICTS.md
 ---
 
 # What is this for, and when is it done?
@@ -39,8 +42,9 @@ neither says how many predicted agreements, nor how hard each must be.
   as a condition a measure already meets, not as a source of predictions.
 - A use on a design in this repository. A safety net and a way to explore
   choices are uses.
-- What the scorer should now be, given that it ranked eight of twelve new
-  pairs against you.
+- What the scorer should now be. It ranked eight of the twelve pairs
+  against you and five of the next seven with you, and the design meant
+  to mend it did worse than the scorer left alone (question 075).
 - An explanation of the prices. The formalization's plan holds prices as
   evidence by design, so no plan will say why a bundle costs what it does.
 - A way to decide between the two accounts. The formalization's model and
@@ -50,5 +54,6 @@ neither says how many predicted agreements, nor how hard each must be.
 
 ## What would change it
 
-Your ruling on what done means now, and on whether predicting alone is
-the whole of what you mean by a theory.
+Your rulings on two questions the coordinator has put to you under
+`docs/dev/unruled.kb/`: whether predicting alone is the whole of what you
+mean by a theory, and what simpler means after the eight.

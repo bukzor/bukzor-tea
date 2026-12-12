@@ -13,19 +13,25 @@ cites:
   - measure/formalization.md#PRICE_CONE
   - measure/simpler.md#SPLIT_SEPARABLE
   - measure/formalization.role.kb/state.md
+  - measure/test/examples/held-out/VERDICTS.md
+  - measure/test/examples/held-out/packet/verdicts.md
+  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
 ---
 
 # What is not known?
 
 - Why. The model has seven *prices* and nothing
   that explains any of them. The one attempt at an explanation was refuted.
-- Whether the amended rule for counting bundles predicts anything. It
-  says a step that only combines finished results joins nothing. It was
-  written after your verdicts on the two splits it now ranks, so those two
-  are admitted and not predicted. Its two recounters agree on the jobs in
-  47 of 55 pairs, and it leaves two things unsaid: whether two fields of
-  one parameter are common data, and whether a product of two results is
-  only a combining.
+- Which of your split verdicts says what you mean. On 2026-12-11 you
+  chose the split of independent concerns at two cases by two, two by
+  three and three by three, plainly. On 2026-12-12 you chose the whole at
+  every such split, narrowly or slightly. Nothing in the records tells
+  the two sets apart. The discussion's one candidate, that data crosses
+  the seam, covers two of the five new pairs.
+- What the amended rule for counting bundles is worth. It says a step
+  that only combines finished results joins nothing. It was written after
+  your verdicts on the two splits it ranks, and its first forced verdict
+  on a new split, a product of two results, was wrong (question 075).
 - Whether separation always pays. You suspect so. In the model it holds
   for any number of users only if a use costs nothing, and then a waist
   is free whatever crosses it, which is against your picture of thin
@@ -54,7 +60,8 @@ cites:
 
 ## Why it stands as supported
 
-Each item is stated in a ledger or in the formalization agent's state.
+Each item is stated in a ledger, in the formalization agent's state, or
+in the record of the eight pairs.
 
 ## What would change it
 
