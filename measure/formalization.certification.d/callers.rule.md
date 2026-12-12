@@ -22,8 +22,12 @@ much those callers are made to take that they do not need.
 
 ## What you have
 
-Each pair's two sides, and its `premise.md`, which says which of the two
-the package is. The premise is the same for both sides.
+Each pair's two sides, and, for some pairs, a `premise.md`, which says
+which of the two the package is. The premise is the same for both sides.
+Where a pair has no `premise.md`, the package is an application only where
+its code declares an entry point (`if __name__ == "__main__":`, a
+`__main__.py`, or `[project.scripts]` in its `pyproject.toml`), and
+otherwise a library.
 
 ## The count
 
