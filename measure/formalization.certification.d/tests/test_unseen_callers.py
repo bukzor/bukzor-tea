@@ -19,7 +19,21 @@ from .test_price_cone import COUNTS, DATA, SEVEN, Counts, cone_of, verdict, weig
 SUM = "held-out/sum-in-composer-or-callee"
 COUNTERS = ("callers.tsv", "callers.2.tsv")
 EXAMPLES = Path(__file__).parents[2] / "test" / "examples"
-KNOWN = {str(p.parent.relative_to(EXAMPLES)) for p in EXAMPLES.glob("**/premise.md")}
+LIBRARY = "This module is one part of a larger codebase"
+
+
+def stated(premise: Path) -> bool:
+    """Stated before the freeze: the eight's and the two's, and the twelve's,
+    the only libraries among the 55; the 43's were filed after it."""
+    pair = premise.parent.relative_to(EXAMPLES)
+    return pair.parts[0] != "moves" or premise.read_text().startswith(LIBRARY)
+
+
+KNOWN = {
+    str(p.parent.relative_to(EXAMPLES))
+    for p in EXAMPLES.glob("**/premise.md")
+    if stated(p)
+}
 type Constraint = tuple[str, Counts, bool]  # pair, margin, judged clear
 
 
