@@ -24,8 +24,14 @@ moves in the formalize skill's ledger `claims.kb/presentation.md`; and,
 3. The scorer ranks rightly, by its total, every pair of a packet judged
    after everything deciding its answer was committed: predicted, by the
    owner's ruling in `../CLAUDE.md`. Its agreement with pairs judged before
-   is admitted, welcome, and no finish line. The brief's properties still
-   hold, and `calibrate` has not fallen.
+   is admitted, welcome, and no finish line. Where it disagrees, item 4's
+   account may name the verdict as the error, if the owner, shown why,
+   agrees. The brief's properties still hold, and `calibrate` has not
+   fallen.
+4. Every price the total uses is motivated, not only fitted: each follows
+   from a principle in `../simpler.md` (what a reader must trace, GEOMETRIC's
+   waists), stated before the packet that tests it. Predicting without that
+   is a fit, not the theory asked for (`../CLAUDE.md`, 04c9177).
 
 Where the model stands now, and what each move would need: `../README.md`,
 "What counts as simpler". Every count of pairs ranked below is admitted
