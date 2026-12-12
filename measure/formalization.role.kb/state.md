@@ -40,7 +40,7 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   (EIGHT_PREDICTED), the bundle included. Whatever
   reconciles the product with `cut/good-untangled--2x2` is admitted; the
   owner's account (JUDGED_WITH_CALLERS, a premise) is borne out by
-  PREMISE_TEST, 2 of 2 predicted. Next: a rule that counts unseen callers,
+  PREMISE_TEST, 2 of 2 predicted, one of them only twins judged alike. Next: a rule that counts unseen callers,
   frozen before `design-scorer` builds pairs to test it.
 - The cone, in the plan's order: the rule for copies; the trade pairs not
   yet built (`design-scorer`'s).
