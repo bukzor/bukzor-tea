@@ -102,8 +102,9 @@ but the one marked predicted (`../CLAUDE.md`).
       `test/examples/premise-test/packet/`.
       Next, once UNSEEN_CALLERS is frozen: pairs that test it, the auditor's
       premise-flipped twins among them, built under `held-out/<packet>/`
-      by `../CLAUDE.md`, "Held out" (06d3444): sides, key, counts and every
-      prediction there, commit subjects naming only the packet.
+      by `../CLAUDE.md`, "Held out" (f546d0b): its own repository, never
+      pushed, each commit there sealed by its hash in `../held-out.seals`,
+      pushed here before the owner judges.
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),
