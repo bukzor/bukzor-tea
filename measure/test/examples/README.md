@@ -280,6 +280,6 @@ Each judged pair holds a `premise.md`: its first line the premise, the
 whole codebase or one part of a larger one, and below it where that came
 from (stated before judging, or the owner's account after). The 43 move
 pairs before packet 1 were judged by blind agents (units 002, 005, 010),
-not the owner, and no brief gave them a premise: theirs come from
-`simple-f11n`'s rule once frozen (UNSEEN_CALLERS, `../../formalization.md`),
-applied by a tagger who sees the code and not the verdicts.
+not the owner, and no brief gave them a premise: they are tagged the
+whole codebase, from the judges' reasons and the owner's account of how
+agents read such code (`../../simpler.md`, AGENTS_READ_WHOLE).
