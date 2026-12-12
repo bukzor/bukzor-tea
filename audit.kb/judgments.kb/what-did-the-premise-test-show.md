@@ -69,10 +69,10 @@ counts unseen callers as present uses, reads you as you meant.
 
 ## What would overturn this
 
-- A premise-flipped twin of a pair no account has spoken to, judged as
-  the premise predicts. The best candidates are the bundle at three users
-  and the named rate. That would show the premise working beyond the case
-  you described.
+- Pairs built after a rule that counts unseen callers is frozen, judged as
+  that rule predicts, on moves your account of the premise does not
+  already decide. That would show the premise working beyond the case you
+  described.
 - Or your word that the 43 move pairs were judged with callers presumed.
   Then the extension to 55 is yours, not an agent's.
 

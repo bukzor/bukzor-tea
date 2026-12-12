@@ -22,10 +22,11 @@ It rests on `../judgments.kb/does-the-held-out-test-still-stand.md` and
    after the verdicts, and the cone the frozen rule is tested from is
    fitted through 55 such choices. If the owner cannot say, tag blind:
    rule first, then a tagger who sees the code and not the verdicts.
-4. Consider a premise-flipped twin of the bundle at three users, or of
-   the named rate, once UNSEEN_CALLERS is frozen. On those pairs the owner
-   has stated no premise account, so they would test the premise where
-   the owner's own principle does not already give the answer.
+4. Once UNSEEN_CALLERS is frozen, test it on moves the owner's premise
+   account does not already decide. (Redacted 2026-12-12 by the auditor:
+   it named pair designs, and the owner, who reads this record, may yet
+   judge such pairs. `measure/CLAUDE.md`, "Held out". The original text
+   is in git, at 7f1ce34.)
 
 Pointers sent to `simple-f11n` (GLUE's test; PREMISE_TEST's tally and its
 "55") and to `design-scorer` (held-out VERDICTS.md's "What it shows";
