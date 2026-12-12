@@ -19,7 +19,9 @@ moves in the formalize skill's ledger `claims.kb/presentation.md`; and,
    localized, checked, restated), at least one example that a knowledgeable
    reader finds obviously simpler after the move, and at least one
    counterexample, the move badly applied, obviously worse after.
-2. The owner has read them and agrees with each label. They are labels: the
+2. The owner has read them and agrees with each label (unmet for the 43
+   move pairs before packet 1: their labels are blind agents' verdicts,
+   units 002, 005 and 010, which the owner has not ruled on). They are labels: the
    scorer is never tuned against an example the owner has not seen.
 3. The scorer ranks rightly, by its total, every pair of a packet judged
    after everything deciding its answer was committed: predicted, by the

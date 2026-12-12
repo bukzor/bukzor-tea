@@ -44,7 +44,8 @@ Of the eight:
   split winning.
 - The cone's wrong forced verdicts: two trades, the product (5, GLUE's
   product read as glue) and the bundle (2, SEPARATION_ALWAYS at three
-  users), both made from the 55, judged with callers presumed, and both
+  users), both made from the 55 (the owner's twelve, judged with callers
+  presumed, and 43 blind agents' verdicts, given no premise), and both
   wrong as the whole codebase; and, by count X, the sum (1), a miss of
   counting: X found the two sides alike where the owner saw a plain
   difference. The three dominated verdicts, which test the counting and

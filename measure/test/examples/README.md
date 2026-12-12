@@ -279,5 +279,7 @@ and its `pyproject.toml` comments carry its label and verdict.
 Each judged pair holds a `premise.md`: its first line the premise, the
 whole codebase or one part of a larger one, and below it where that came
 from (stated before judging, or the owner's account after). The 43 move
-pairs judged before packet 1 have none yet: `docs/dev/unruled.kb/040-*.md`,
-item 2, asks the owner.
+pairs before packet 1 were judged by blind agents (units 002, 005, 010),
+not the owner, and no brief gave them a premise: theirs come from
+`simple-f11n`'s rule once frozen (UNSEEN_CALLERS, `../../formalization.md`),
+applied by a tagger who sees the code and not the verdicts.
