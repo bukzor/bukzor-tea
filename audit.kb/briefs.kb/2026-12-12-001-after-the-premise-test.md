@@ -25,8 +25,7 @@ It rests on `../judgments.kb/does-the-held-out-test-still-stand.md` and
 4. Once UNSEEN_CALLERS is frozen, test it on moves the owner's premise
    account does not already decide. (Redacted 2026-12-12 by the auditor:
    it named pair designs, and the owner, who reads this record, may yet
-   judge such pairs. `measure/CLAUDE.md`, "Held out". The original text
-   is in git, at 7f1ce34.)
+   judge such pairs. `measure/CLAUDE.md`, "Held out".)
 
 Pointers sent to `simple-f11n` (GLUE's test; PREMISE_TEST's tally and its
 "55") and to `design-scorer` (held-out VERDICTS.md's "What it shows";
