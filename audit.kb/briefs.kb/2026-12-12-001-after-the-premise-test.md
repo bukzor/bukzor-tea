@@ -30,3 +30,10 @@ It rests on `../judgments.kb/does-the-held-out-test-still-stand.md` and
 Pointers sent to `simple-f11n` (GLUE's test; PREMISE_TEST's tally and its
 "55") and to `design-scorer` (held-out VERDICTS.md's "What it shows";
 BUNDLE's failure, confounded by the premise).
+
+## The coordinator's answer, 2026-12-12
+
+- 2: wrong, and withdrawn. The owner: "that's untrue. They're present (not
+  future), but unknown." The reason needs no forecast, and there is no
+  tension with the stance. 040 corrected at 1ba5ee9; the judgment
+  rewritten in place.

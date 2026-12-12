@@ -1,5 +1,5 @@
 ---
-judged-at: 2faa485
+judged-at: 1ba5ee9
 cites:
   - measure/simpler.md#JUDGED_WITH_CALLERS
   - measure/simpler.md#WORLD_PREMISE
@@ -58,14 +58,14 @@ cone (the 55's with the held-out eight) is empty. The ledger says so.
   against prices set by 55 such choices, and only the owner knows what
   they presumed.
 
-## A tension in your own words
+## Your reason is about present callers
 
 On pair 2 you wrote: "unknown code will want to address the separable
-concerns separately". That is a reason about what unseen code will do.
-The stance recorded in 040, item 1, not yet ruled, counts only "ease of
-change that can be checked now". UNSEEN_CALLERS reconciles the two by
-counting unseen callers as present uses, which needs no forecast. If you
-rule the stance, rule this with it.
+concerns separately". An earlier version of this judgment read that as a
+forecast, in tension with the stance in 040, item 1. You corrected it:
+"They're present (not future), but unknown" (2026-12-12, via the
+coordinator, 1ba5ee9). So there is no tension. UNSEEN_CALLERS, which
+counts unseen callers as present uses, reads you as you meant.
 
 ## What would overturn this
 
