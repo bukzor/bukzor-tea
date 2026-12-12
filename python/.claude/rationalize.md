@@ -77,6 +77,15 @@ worth a unit.
       facades (the owner's GROUP_FACADE, INSIDE, ONE_NAME; names theirs,
       2026-12-09). The same unit's two checks landed at `d41c1d7` and
       `20df77c`.
+- [ ] The monitor's strict form (`/layering/monitor.md`, candidate A′):
+      `Monitor` a marker, read by whoever makes the run into a strict
+      machine whose output is the run's outputs and the records made.
+      Deferred: [!@bukzor] 2026-12-12, "agreed, not now; close 030 with that
+      trigger". Built in the first unit that changes `python/tea` for
+      another reason, so the account, the Lean and the TypeScript follow
+      both at once, or when a user of monitoring needs it. Until then a
+      monitor writes, inside `monitoring(...)`, to the sink a ContextVar
+      names. Filed for the coordinator at `/.claude/todo.md` (`cdd28bd`).
 
 ## Acceptance criteria
 
