@@ -38,12 +38,18 @@ Of the eight:
 
 - 019's one active part on these pairs, BUNDLE, is what turned 5 and 8
   from right to wrong: the scorer without it ranks both rightly. Holding
-  the build until the packet was judged paid off; BUNDLE fails its first
-  test.
-- The cone's one wrong forced verdict is a trade (5, GLUE's product read
-  as glue, a bundle costing more than two parts, two uses and a case). The
-  three dominated verdicts, which test the counting and not the prices,
-  all hold. Its other forced trade, the named rate (6), holds.
+  the build until the packet was judged paid off. BUNDLE fails its first
+  test as the whole codebase; the eight say nothing of it with callers
+  unseen, where the premise test (`../premise-test/VERDICTS.md`) found the
+  split winning.
+- The cone's wrong forced verdicts: two trades, the product (5, GLUE's
+  product read as glue) and the bundle (2, SEPARATION_ALWAYS at three
+  users), both made from the 55, judged with callers presumed, and both
+  wrong as the whole codebase; and, by count X, the sum (1), a miss of
+  counting: X found the two sides alike where the owner saw a plain
+  difference. The three dominated verdicts, which test the counting and
+  not the prices, all hold. Its other forced trade, the named rate (6),
+  holds.
 - The product (5) counts the same as `moves/cut/good-untangled--2x2`
   with the sign turned, by every count, so no prices rank both as judged:
   there the split won plainly, here the whole narrowly. The only difference
