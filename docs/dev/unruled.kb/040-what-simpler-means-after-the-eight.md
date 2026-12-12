@@ -19,7 +19,8 @@ both hold pair 2's predictions.
 JUDGED_WITH_CALLERS; pair 2, a tie, b6225dc; and every pair of the eight
 judged as the whole codebase, "as we'd agreed". Settled by the record: the
 43 move pairs were judged by blind agents, not by you, with no premise
-stated, so their premise is not yours to recall (the auditor, 9bf3496).)
+stated; by your account and their reasons, as the whole codebase (the
+auditor, 5f3c38b).)
 
 **If you say nothing:** the stance stays a note.
 
