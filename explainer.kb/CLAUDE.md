@@ -13,6 +13,9 @@ sentence being true of the record it cites, today.
   no answer.
 - A term of the work's own is defined in the glossary before an answer uses
   it.
+- Never read or cite `measure/held-out/`: pairs the owner has yet to judge,
+  and every prediction of them (`/measure/CLAUDE.md`, "Held out"). The
+  owner reads this explainer, so what it knows can spoil a blind verdict.
 - Not here: plans, history, or what an agent did. Those are the agents'
   own records and `git log`.
 

@@ -172,3 +172,21 @@ coordinator's.
   work it then explained, which is the fusion the split ends. An auditor
   starting cold from `/explainer.md` also tests whether the explainer is
   enough to audit from.
+
+## The owner's one overview, and blind to what is held out
+
+> [!@bukzor] 2026-12-12, relayed by the coordinator: "put held-out data in a
+> cordoned-off path, where explainer can easily avoid it".
+
+> [!@bukzor] 2026-12-12, to the coordinator, relayed by it: "have you stop
+> giving overviews -- that's explainer's job".
+
+What follows is the librarian's, [!DRAFT] 2026-12-12, vetoable.
+
+- The librarian never reads or cites `measure/held-out/`
+  (`/measure/CLAUDE.md`, "Held out"). `explainer.check.py` fails on a
+  citation there and does not open it.
+- When a packet is judged and moves out to `measure/test/examples/`, the
+  explainer takes it up from there.
+- The explainer is the owner's one overview, so it is brought up to date
+  as records land and not only when asked.

@@ -65,11 +65,17 @@ def cited_path(cite: str) -> Path:
     return Path(cite.split("#", 1)[0])
 
 
+HELD_OUT = Path("measure/held-out")
+
+
 def faults(entry: Entry, read: dict[Path, str | None]) -> Iterator[str]:
     """What is wrong with one entry's cites, given each cited file's text
     (None where the file is gone; "" for a directory)."""
     for cite in entry.cites:
         path = cited_path(cite)
+        if path.is_relative_to(HELD_OUT):
+            yield f"{entry.path}: {path} is held out, and is never cited"
+            continue
         text = read[path]
         if text is None:
             yield f"{entry.path}: {path} is gone"
@@ -94,7 +100,7 @@ def load_entries() -> Sequence[Entry]:
 def load_cited(entries: Sequence[Entry]) -> dict[Path, str | None]:
     read: dict[Path, str | None] = {}
     for path in {cited_path(cite) for entry in entries for cite in entry.cites}:
-        if path.is_dir():
+        if path.is_dir() or path.is_relative_to(HELD_OUT):
             read[path] = ""
         else:
             read[path] = path.read_text() if path.is_file() else None
