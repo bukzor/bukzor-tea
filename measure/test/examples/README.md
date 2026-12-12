@@ -271,6 +271,11 @@ it, there.
 `python3 draw-packet.py DIR` draws one from a directory of pairs, blind:
 its docstring says what it writes.
 
+A blind copy of a pair, for a judge or a counter, takes each side's
+`pkg/*.py` and nothing else, under a drawn name: a pair's directory name
+and its `pyproject.toml` comments carry its label and verdict.
+`draw-packet.py` copies so.
+
 Each judged pair holds a `premise.md`: its first line the premise, the
 whole codebase or one part of a larger one, and below it where that came
 from (stated before judging, or the owner's account after). The 43 move
