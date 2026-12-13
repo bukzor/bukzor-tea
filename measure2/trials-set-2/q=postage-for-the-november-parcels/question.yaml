@@ -1,0 +1,15 @@
+question: |
+  The parcel file lists the parcels sent in November, each with its zone and
+  weight. A parcel's postage is the rate card's price for its zone and the
+  lightest weight band its weight fits in (a band takes weights up to and
+  including its max_kg). What was the total postage for the November parcels,
+  in cents?
+result-form: |
+  Per parcel: its zone, weight, the band used and its price in cents; then
+  the total in cents.
+givens:
+  - path: measure2/trials-set-2/parcels-nov.csv
+    commit: 1b6a3595
+  - path: measure2/trials-set-2/rate-card.csv
+    commit: 1b6a3595
+budget-minutes: 10

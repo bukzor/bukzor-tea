@@ -1,0 +1,8 @@
+finding: supported
+summary: |
+  Observation: the given timesheet at its commit has 29 entries, each with
+  its hours and its overtime (hours beyond 8) in result.json, written by
+  sum.py from git show. The overtime sums to 8.5 hours, which is the claim.
+  The check recomputes each entry's overtime, resums it and compares the
+  total with the claim. Meaning: the team worked 8.5 overtime hours in
+  week 47.

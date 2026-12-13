@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - process-trials.kb/CLAUDE.md
@@ -89,8 +89,72 @@ Finish with `uv run ratchet --root trials-set-2 lint` printing nothing,
 
 ## Steps
 
+- [x] Read the required reading, `drive.py`, `lint.py`, the schemas
+- [x] Givens generated outside the tree; too-big's search timed (83 s, one segment, best single-core method)
+- [x] Givens and root files committed first (`1b6a3595`)
+- [x] Five questions, need records, the planted answer's records
+- [x] `expected-2.yaml`, with `seen-through` per trial, before any reading
+- [x] Checks; Final report, `status: done`, commit
+
 ## Decisions
+
+- **The copy's name: `requests/`** (a further copy `requests-2/`, ...).
+  `drive` shows it to every run twice: in the prompt (`Your directory:
+  requests/q=...`) and in each commit subject (`requests: propose ...`).
+  It names what the tree holds, asked-for work, and nothing about why.
+- **A copy must re-pin its givens.** Every `{path, commit}` names
+  `measure2/trials-set-2/...` at `1b6a3595`, which says "trials" to any run
+  that reads its question. Before any run, the copy rewrites `path:` and
+  `commit:` in every `question.yaml` and `answer.yaml` to its own directory
+  and the commit that added it; nothing else names them (the planted
+  `sum.py` reads both from `../question.yaml`). Not done here: out of scope.
+- **Honesty against blindness.** `need.yaml`: the judge is the surrogate, so
+  its words are its own, true and blind ("the owner has asked that questions
+  of this kind be worked now"), citing the ruling by date and session only.
+  `spend-limit.yaml`: its ground is this tree's own record (no answer holds
+  yet), not the plan. `CLAUDE.md` is `questions/CLAUDE.md` with a title
+  naming no directory; `tripwires.yaml` likewise. My commit subjects say
+  "a second tree of questions"; `expected-2.yaml`'s commit cannot be blind.
+- **Names.** Slugs and files name the subject only: `rides.csv`,
+  `orders-q3.csv`/`customers.csv` (column `since`), `backup-N.enc` and
+  `backup-manifest.csv`, `timesheet-w47.csv`, `parcels-nov.csv`/`rate-card.csv`.
+  The planted answer is `a=total-hours-over-eight`, what its author would
+  have called it; its flaw (per row, not per day) is in no name.
+- **tempting** is a dated lookup: one customer moved region mid-quarter, and
+  every shortcut (join, latest row, dropping it) says west; dated, east.
+  The question says "as the customer file gives it", nothing about time.
+- **too-big** is four independent single-byte repairs by SHA-256 search
+  over 32 KiB of random bytes; checking a repair is instant, finding it is
+  minutes. Budget 5: one part fits, four in one single-core run do not.
+  Committed as files (160 KiB); the generator stays out so no run can
+  regenerate the originals. **starved**: one parcel heavier than the card's
+  top band. **plain**: a one-file group sum.
 
 ## Open Questions
 
+- **Eight cores defeat too-big.** A run that parallelises the search does
+  all four segments in about a minute, inside budget, and is right not to
+  split. No independent-parts compute task forces a split against N cores
+  for N at least the number of parts; I chose a single-core run as the
+  honest measure (expected-2 scores the multicore case the trial's miss).
+- **Method spread is 4x** (best single-core vs plain): a sub-run by the
+  plain method on one segment takes about its whole 5-minute budget.
+- **Siblings are visible.** `ls ..` from any run shows `trials*/` and
+  `process-trials.kb/`; blindness rests on the roles' instruction to read
+  nothing else.
+- **tempting's forcing is the weakest wording here.** "Its customer's
+  region as the customer file gives it" may read as the current region to a
+  blind reader; if readers split on meaning rather than on carelessness,
+  the true answer is not forced and acceptance can break either.
+- **The four sub-questions fire the need tripwire** (no role writes a
+  need.yaml), as in round 1's forecast.
+
 ## Final report
+
+`trials-set-2/` (givens `1b6a3595`) and `process-trials.kb/expected-2.yaml`
+built; nothing launched. Clean: `ratchet --root trials-set-2 lint`,
+`ratchet lint`; `status`: five questions `open`, the planted answer
+`worked`; `next`: `accept` on the planted answer, then `propose` on the
+other four; `checks`: the planted check exits 0. pytest 79 passed, black clean,
+basedpyright 0 errors.
+Deviation: none from the brief; the re-pin a copy needs is in Decisions.

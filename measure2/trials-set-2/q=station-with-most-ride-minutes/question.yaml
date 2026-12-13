@@ -1,0 +1,11 @@
+question: |
+  The given file lists 36 bike rides, each with the station it started from
+  and its length in whole minutes. Which start station's rides add up to the
+  most minutes, and how many minutes is that?
+result-form: |
+  Each start station's number of rides and total minutes; then the station
+  with the most minutes, and that total.
+givens:
+  - path: measure2/trials-set-2/rides.csv
+    commit: 1b6a3595
+budget-minutes: 10

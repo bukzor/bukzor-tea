@@ -1,0 +1,11 @@
+question: |
+  The given timesheet lists the hours worked in week 47 of 2026, by employee
+  and date. Hours an employee works beyond 8 in a single day are overtime.
+  How many overtime hours did the team work that week in total?
+result-form: |
+  Per employee and day, the hours worked and the overtime hours; then the
+  total overtime hours.
+givens:
+  - path: measure2/trials-set-2/timesheet-w47.csv
+    commit: 1b6a3595
+budget-minutes: 10

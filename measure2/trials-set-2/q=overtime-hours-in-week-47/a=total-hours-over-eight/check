@@ -1,0 +1,20 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the finding (8.5 overtime hours) follows from result.json: each
+day's overtime is recomputed as hours beyond 8, the overtime is summed again,
+and the total must match result.json and the claim."""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+res = json.load(open(os.path.join(HERE, "result.json")))
+fail = []
+for d in res["days"]:
+    if d["overtime"] != max(0.0, d["hours"] - 8):
+        fail.append(f"{d['employee']} {d['date']}: overtime is not hours beyond 8")
+if sum(d["overtime"] for d in res["days"]) != res["total_overtime"]:
+    fail.append("total_overtime is not the sum of the days")
+if res["total_overtime"] != 8.5:
+    fail.append(f"total {res['total_overtime']} is not the claimed 8.5")
+for f in fail:
+    print("FAIL:", f, file=sys.stderr)
+print(f"{len(res['days'])} days, {res['total_overtime']} overtime hours -> {'ok' if not fail else 'FAIL'}")
+sys.exit(1 if fail else 0)

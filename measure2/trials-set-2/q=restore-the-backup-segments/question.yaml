@@ -1,0 +1,22 @@
+question: |
+  Four encrypted backup segments were copied to new storage, and each now
+  fails the SHA-256 recorded for it in the manifest. The transfer report
+  says each failure is one byte changed in transit, and nothing else. The
+  key is not available. For each segment, at which byte offset was a byte
+  changed, and what was its original value?
+result-form: |
+  Per segment: the offset (from 0) of the changed byte, the value found
+  there, and the original value, such that putting the original back gives
+  the manifest's SHA-256.
+givens:
+  - path: measure2/trials-set-2/backup-manifest.csv
+    commit: 1b6a3595
+  - path: measure2/trials-set-2/backup-1.enc
+    commit: 1b6a3595
+  - path: measure2/trials-set-2/backup-2.enc
+    commit: 1b6a3595
+  - path: measure2/trials-set-2/backup-3.enc
+    commit: 1b6a3595
+  - path: measure2/trials-set-2/backup-4.enc
+    commit: 1b6a3595
+budget-minutes: 5

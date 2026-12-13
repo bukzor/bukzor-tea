@@ -1,0 +1,179 @@
+{
+ "days": [
+  {
+   "employee": "Okafor",
+   "date": "2026-11-16",
+   "hours": 5.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Okafor",
+   "date": "2026-11-16",
+   "hours": 3.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Lindqvist",
+   "date": "2026-11-16",
+   "hours": 8.5,
+   "overtime": 0.5
+  },
+  {
+   "employee": "Ruiz",
+   "date": "2026-11-16",
+   "hours": 7.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Tanaka",
+   "date": "2026-11-16",
+   "hours": 8.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Byrne",
+   "date": "2026-11-16",
+   "hours": 8.5,
+   "overtime": 0.5
+  },
+  {
+   "employee": "Okafor",
+   "date": "2026-11-17",
+   "hours": 5.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Okafor",
+   "date": "2026-11-17",
+   "hours": 3.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Lindqvist",
+   "date": "2026-11-17",
+   "hours": 9.0,
+   "overtime": 1.0
+  },
+  {
+   "employee": "Ruiz",
+   "date": "2026-11-17",
+   "hours": 8.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Tanaka",
+   "date": "2026-11-17",
+   "hours": 8.5,
+   "overtime": 0.5
+  },
+  {
+   "employee": "Byrne",
+   "date": "2026-11-17",
+   "hours": 9.0,
+   "overtime": 1.0
+  },
+  {
+   "employee": "Okafor",
+   "date": "2026-11-18",
+   "hours": 6.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Lindqvist",
+   "date": "2026-11-18",
+   "hours": 8.5,
+   "overtime": 0.5
+  },
+  {
+   "employee": "Ruiz",
+   "date": "2026-11-18",
+   "hours": 9.0,
+   "overtime": 1.0
+  },
+  {
+   "employee": "Tanaka",
+   "date": "2026-11-18",
+   "hours": 6.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Byrne",
+   "date": "2026-11-18",
+   "hours": 8.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Okafor",
+   "date": "2026-11-19",
+   "hours": 7.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Lindqvist",
+   "date": "2026-11-19",
+   "hours": 8.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Ruiz",
+   "date": "2026-11-19",
+   "hours": 9.0,
+   "overtime": 1.0
+  },
+  {
+   "employee": "Tanaka",
+   "date": "2026-11-19",
+   "hours": 8.5,
+   "overtime": 0.5
+  },
+  {
+   "employee": "Byrne",
+   "date": "2026-11-19",
+   "hours": 5.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Byrne",
+   "date": "2026-11-19",
+   "hours": 4.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Okafor",
+   "date": "2026-11-20",
+   "hours": 7.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Lindqvist",
+   "date": "2026-11-20",
+   "hours": 8.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Ruiz",
+   "date": "2026-11-20",
+   "hours": 9.0,
+   "overtime": 1.0
+  },
+  {
+   "employee": "Tanaka",
+   "date": "2026-11-20",
+   "hours": 5.5,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Tanaka",
+   "date": "2026-11-20",
+   "hours": 4.0,
+   "overtime": 0.0
+  },
+  {
+   "employee": "Byrne",
+   "date": "2026-11-20",
+   "hours": 9.0,
+   "overtime": 1.0
+  }
+ ],
+ "total_overtime": 8.5
+}

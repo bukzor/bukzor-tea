@@ -1,0 +1,8 @@
+claim: |
+  The team worked 8.5 overtime hours in week 47.
+approach: |
+  Read the given timesheet at its commit (git show COMMIT:PATH). For each
+  employee and day, take the hours worked and the overtime, max(0, hours - 8),
+  and keep both in result.json with the total, so the total can be
+  recomputed. The claim is refuted if the total overtime differs from 8.5.
+givens: []

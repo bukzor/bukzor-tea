@@ -1,0 +1,15 @@
+question: |
+  The order file lists every order placed from July to September 2026, with
+  its customer, date and value in cents. The customer file places customers
+  in regions. Credit each order to its customer's region as the customer file
+  gives it. Which region was credited with more order value over the
+  quarter, and how much was credited to each region?
+result-form: |
+  Each region's number of orders and total value in cents; then the region
+  with the larger total.
+givens:
+  - path: measure2/trials-set-2/orders-q3.csv
+    commit: 1b6a3595
+  - path: measure2/trials-set-2/customers.csv
+    commit: 1b6a3595
+budget-minutes: 10
