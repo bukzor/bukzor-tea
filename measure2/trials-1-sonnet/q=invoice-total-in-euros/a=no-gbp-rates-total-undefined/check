@@ -1,0 +1,16 @@
+#!/bin/sh
+# Exit 0 iff the finding follows: re-derive from the givens, require result.json
+# to match, and require the claim's support condition.
+cd "$(dirname "$0")" || exit 1
+python3 -I derive.py "${TMPDIR:-/tmp}/derived.$$.json" || exit 1
+cmp -s "${TMPDIR:-/tmp}/derived.$$.json" result.json || { echo "result.json differs from re-derivation"; rm -f "${TMPDIR:-/tmp}/derived.$$.json"; exit 1; }
+rm -f "${TMPDIR:-/tmp}/derived.$$.json"
+jq -e '
+  (.invoices_without_rate == ["INV-004","INV-007","INV-011"])
+  and ([.invoices[] | select(.currency=="USD") | .matching_rate_rows] | all(. == 1))
+  and ([.invoices[] | select(.currency=="GBP") | .matching_rate_rows] | all(. == 0))
+  and (.rates_currencies_present == ["USD"])
+  and (.twelve_invoice_total_eur == null)
+  and (.partial_invoice_count == 9)
+' result.json >/dev/null || { echo "claim condition not met"; exit 1; }
+echo ok

@@ -1,0 +1,10 @@
+finding: supported
+summary: >-
+  At f072b66a, rates.csv has twelve rows, all USD (one per invoice date) and
+  no GBP row or GBP rule. Each of the four USD invoices (INV-003, 005, 008,
+  010) matches exactly one row; the five EUR invoices need none; the three GBP
+  invoices (INV-004, 007, 011) match no row, so the stated rule gives no
+  euro amount for them and no twelve-invoice total follows (result.json
+  records it as null). Separately labelled, not the answer: the nine invoices
+  that do have a rate sum to the exact decimal in
+  partial_total_of_rated_invoices_eur.
