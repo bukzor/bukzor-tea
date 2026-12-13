@@ -5,11 +5,6 @@
 # A row the record cannot see yet passes always and names, in `upgrade`,
 # the record it would need.
 
-- simplification: runs are launched by hand
-  underserves: a driver who must launch every ready action, one at a time
-  outgrown-when: test "$(ratchet --root . next | wc -l)" -le 5
-  upgrade: a driver script
-
 - simplification: budgets are recorded, not enforced
   underserves: bounded work; a run may overrun with nothing to stop it
   outgrown-when: >-

@@ -33,18 +33,17 @@ run on `questions/q=read-footprint-tells-sides-apart`.
 One launch per call, as before. The script adds no enforcement that no
 tripwire has asked for: no timeout, no loop, no order of its own.
 
-The tripwire row "runs are launched by hand" has not fired. Its measure is
-how many actions wait, and the first pass showed a different cost: the
-session that drove. The row goes when the script is accepted.
+The tripwire row "runs are launched by hand" never fired: its measure was
+how many actions wait, and the first pass showed a different cost, the
+session that drove. Its upgrade is built, and the row is gone.
 
 ## Units
 
 Handoffs: [`driver-script.kb/`](driver-script.kb/CLAUDE.md).
 
-- [ ] [`ratchet drive`, and run records that carry what was billed](driver-script.kb/2026-12-13-000-ratchet-drive.md)
+- [x] [`ratchet drive`, and run records that carry what was billed](driver-script.kb/2026-12-13-000-ratchet-drive.md)
 
-Then the coordinator rewrites the driving occasion to call the command, and
-drops the tripwire row.
+The driving occasion now calls the command, and the tripwire row is gone.
 
 ## Success
 

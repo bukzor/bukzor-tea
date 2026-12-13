@@ -43,7 +43,7 @@ holds no state of the work.
   lint error, a fired tripwire, a failed run), bring the owner the output
   and what each choice would do. Raising a limit, granting an upgrade or
   fixing a record is theirs to rule.
-- Drive the tree only while no program does
+- Drive the tree by calling `uv run ratchet drive`
   (`architecture.kb/the-driver-is-a-program.md`); the trigger in `CLAUDE.md`
   gives the procedure. One run at a time.
 
