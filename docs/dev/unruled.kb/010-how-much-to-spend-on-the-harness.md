@@ -24,10 +24,10 @@ reports them.
 | option | what it covers | runs | cost |
 | --- | --- | --- | --- |
 | A, the full plan | all 71 pairs, changes and reverse refactorings, 20 repetitions | 96,560 | $1,840 |
-| B, recommended | your 28 pairs, changes only; 5 repetitions, then up to 20 where a difference is close | about 12,000 | about $230 |
+| B, recommended | your 28 pairs, changes only; 5 repetitions, then up to 20 where a difference is close | about 17,600 | about $340 |
 | C | nothing more | 0 | $0 |
 
-B checks your verdicts first and costs an eighth of A. The 43 pairs agents
+B checks your verdicts first and costs a fifth of A. Its estimate is 4,760 runs at 5 repetitions, then 15 more on each close cell; in both pilots, all but 1 of 8 differences were close, so nearly all are, and B is at most 19,040 runs, $360 (corrected by `design-scorer` from about 12,000 runs and $230, which took half as close). The 43 pairs agents
 judged, and the reverse refactorings, wait on what B shows. Every estimate
 assumes 17 decisions per pair, an agent's count that code is replacing now.
 
