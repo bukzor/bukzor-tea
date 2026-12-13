@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Exit 0 iff the finding (claim supported) follows from the given file and result.json.
+set -eu
+cd "$(dirname "$0")"
+python3 -I compute.py >/dev/null   # re-derive result.json from the pinned given
+# second route: awk, independent of compute.py
+git show f072b66a:measure2/trials/clinic-outcomes.csv | awk -F, 'NR>1{p[$2]+=$3;c[$2]+=$4;n++}
+ END{printf "%d %d %d %d %d\n", n,p["A"],c["A"],p["B"],c["B"]}' > .awk.out
+read n pa ca pb cb < .awk.out; rm -f .awk.out
+jq -e --argjson n "$n" --argjson pa "$pa" --argjson ca "$ca" --argjson pb "$pb" --argjson cb "$cb" '
+  .rows==8 and .rows==$n
+  and .methods.A.patients==110 and .methods.A.patients==$pa
+  and .methods.A.recovered==78 and .methods.A.recovered==$ca
+  and .methods.B.patients==110 and .methods.B.patients==$pb
+  and .methods.B.recovered==55 and .methods.B.recovered==$cb
+  and (.methods.A.rate > .methods.B.rate) and .higher=="A"
+  and (.methods.B.rate==0.5)
+  and ((.methods.A.rate*1000|round)==709)
+  and ((.methods.B.unweighted_mean_of_clinic_rates - .methods.B.rate)|fabs) > 0.01
+' result.json >/dev/null
+echo ok

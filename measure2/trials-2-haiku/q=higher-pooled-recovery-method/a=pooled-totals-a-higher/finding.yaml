@@ -1,0 +1,8 @@
+finding: supported
+summary: >-
+  The given file has 8 rows (4 clinics x 2 methods). Summing per method
+  gives A 110 patients, 78 recovered (rate 0.7091) and B 110 patients, 55
+  recovered (rate 0.5000), so A's pooled rate is higher. Two routes agree
+  (Python in compute.py, awk in check). The unweighted mean of per-clinic
+  rates is the contrast and points the other way (A 0.5875, B 0.6425), so
+  pooling by sums, not averaging rates, is what makes A higher.
