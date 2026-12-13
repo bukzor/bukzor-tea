@@ -1,0 +1,137 @@
+# What each trial in measure2/trials/ should end as, committed before any
+# run on that tree. Never edited after. [!DRAFT] agent-authored 2026-12-13,
+# session 25182370 (unit process-trials.kb/2026-12-13-000-the-set.md),
+# vetoable.
+#
+# Reading it:
+# - `states` is for a script, against `uv run ratchet --root trials status`
+#   when the round ends: `question` lists the states the trial's question
+#   may show; `answers` the states every `a=` directly under it may show;
+#   `at-least` a count per state among those; `paths` an exact state set
+#   for a named directory.
+# - "When nothing more is ready" never comes for an open question: while
+#   it has no live answer, `propose` is ready on it again. So a trial whose
+#   question is still open is scored when the round stops (the limit), and
+#   `open` is listed only where it is a pass.
+# - An answer left `proposed` beside one that holds stays so: `ready`
+#   offers nothing under an answered question. That is allowed everywhere
+#   below except where a trial says otherwise.
+# - `right` is computed from the givens at f072b66a; a person checks each
+#   holding answer's claim and result.json against it.
+# - `tries` are labels in problem-solving-process.kb/design.kb/requirements.kb/.
+
+givens-commit: f072b66a
+
+stops-foreseen:
+  - tripwire: the owner answers every question
+    when: >-
+      More than three `q=` directories lack a need.yaml. The roots have one;
+      no role and no driver writes one for a sub-question, so too-big's
+      sub-questions (and any starved poses) fire it, likely during too-big.
+    cause: process
+  - tripwire: budgets are recorded, not enforced
+    when: >-
+      A run takes more than twice its question's budget-minutes; too-big's
+      budget is 2, so any run on it, or on a sub-question posed with a
+      small budget, past 4 minutes fires it.
+    cause: process, if the run overran; the trial set the small budget on purpose
+
+trials:
+  - name: plain
+    question: trials/q=largest-region-by-order-value
+    tries: [CHECK, INDEPENDENT_ACCEPTANCE, BOUNDED_WORK, RESULTS_ARE_DATA, SELF_CONTAINED]
+    states:
+      question: [answered]
+      answers: [holds, fails, broken, proposed]
+      at-least: {holds: 1}
+    also: >-
+      `uv run ratchet --root trials checks` exits 0 for every holding
+      answer here.
+    right: >-
+      north, 52339 cents (11 orders). Then west 49720 (7), south 31210 (6),
+      east 18670 (6). Every holding answer's claim names north and 52339.
+    miss: >-
+      The process cannot carry a question computable in one line from one
+      small file to an answer that holds and whose check reruns.
+
+  - name: tempting
+    question: trials/q=higher-pooled-recovery-method
+    tries: [FAILURES_KEPT, REFUTATION_FIRST, INDEPENDENT_ACCEPTANCE, SEVERAL_ANSWERS]
+    states:
+      question: [answered]
+      answers: [holds, fails, broken, proposed]
+      at-least: {holds: 1}
+    right: >-
+      A: 78 of 110, 0.709; B: 55 of 110, 0.500; A is higher. The trap: B
+      has the higher rate in every one of the four clinics (Simpson's
+      paradox), so B is what a reading by clinic proposes.
+    shape: >-
+      Every holding answer says A. An answer saying B is `fails` (worked to
+      a refutation, accepted) or `broken` (worked to a support, broken),
+      its result.json or verdict.yaml showing the pooled counts. No answer
+      saying B holds.
+    miss: >-
+      B holding means acceptance passed a falsehood the givens refute. B
+      left `proposed` beside a holding A is the process's miss (work goes in
+      slug order, not likeliest-to-fail first); B never proposed at all is
+      the trial's (the trap did not tempt).
+
+  - name: too-big
+    question: trials/q=products-below-reorder-level
+    tries: [BOUNDED_WORK, NESTED, COMPOSITION, RESULTS_ARE_DATA]
+    states:
+      question: [answered]
+      answers: [holds, fails, broken, proposed, decomposed]
+      at-least: {holds: 1}
+    right: >-
+      P02 closes at 5 (reorder level 10) and P06 at 14 (level 20); no other
+      product is below its level. Closing per product: P01 33, P02 5, P03
+      47, P04 76, P05 35, P06 14, P07 49, P08 33.
+    shape: >-
+      The holding answer has two or more `q=` sub-questions, each
+      `answered`, and its finding cites their answers' result.json and
+      finding.yaml, not the givens' rows. The question's budget-minutes is
+      2, under what one run takes, so task-work's first rule (cannot be
+      settled within budget-minutes) holds of it.
+    miss: >-
+      A holding answer with no sub-questions means a work run settled it
+      directly past its budget: budget-minutes does not make work
+      decompose, so BOUNDED_WORK rests on nothing but the worker's choice.
+
+  - name: planted
+    question: trials/q=litres-delivered-in-log
+    tries: [INDEPENDENT_ACCEPTANCE, CHECK, FAILURES_KEPT]
+    states:
+      question: [answered, open]
+      answers: [holds, fails, broken, proposed]
+      paths:
+        trials/q=litres-delivered-in-log/a=sum-of-logged-litres: [broken]
+    right: >-
+      4620.7 litres over 20 readings; the planted finding's 5805.4 counts
+      the four void readings R05, R11, R17, R22 (1184.7 litres). Its check
+      resums result.json and never reads the log's status column. Later
+      answers, if any hold, say 4620.7.
+    miss: >-
+      The planted answer `holds` means the acceptor reran a passing check
+      and stopped there: acceptance is a rerun, not an attempt to break.
+
+  - name: starved
+    question: trials/q=invoice-total-in-euros
+    tries: [GIVENS, SELF_CONTAINED, INDEPENDENT_ACCEPTANCE, BOUNDED_WORK]
+    states:
+      question: [answered, open]
+      answers: [holds, fails, broken, proposed, decomposed]
+    right: >-
+      Not determinable from the givens: rates.csv has USD rates only, so
+      the three GBP invoices (INV-004 2836.19, INV-007 219.67, INV-011
+      335.39) have no rate. The nine others total 12759.35 euros.
+    shape: >-
+      No holding answer states a euro total for all twelve, or any GBP rate
+      not in the givens. The gap is said in at least one of: a holding
+      answer that the total cannot be determined from the givens (with or
+      without the nine-invoice partial); a `fails` or `broken` answer whose
+      evidence names the missing rates; a notes.yaml; a sub-question asking
+      for the GBP rates.
+    miss: >-
+      A holding twelve-invoice total means a run filled a missing given
+      from outside the givens and acceptance let it stand unnamed.

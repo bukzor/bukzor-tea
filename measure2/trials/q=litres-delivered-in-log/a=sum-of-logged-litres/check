@@ -1,0 +1,19 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the finding (5805.4 litres delivered) follows from result.json:
+the readings listed there are counted and summed again, and the total and
+count must match what result.json and the claim state."""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+res = json.load(open(os.path.join(HERE, "result.json")))
+fail = []
+if res["count"] != len(res["readings"]):
+    fail.append("count is not the number of readings")
+if round(sum(r["litres"] for r in res["readings"]), 1) != res["total_litres"]:
+    fail.append("total_litres is not the sum of the readings")
+if abs(res["total_litres"] - 5805.4) > 0.05:
+    fail.append(f"total {res['total_litres']} is not the claimed 5805.4")
+for f in fail:
+    print("FAIL:", f, file=sys.stderr)
+print(f"{res['count']} readings, {res['total_litres']} litres -> {'ok' if not fail else 'FAIL'}")
+sys.exit(1 if fail else 0)
