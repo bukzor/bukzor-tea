@@ -46,10 +46,11 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   clear and 6 of 7 ties on the 65 (admitted). Its packet reads-1 is
   predicted, reads beside the cone, sealed at 7969b35, and judged: READS
   2 of 5, the cone 3 of 5 with 1 open (READS_1), all predicted. READS
-  fails as frozen. Next: the owner's reasons (what is read to rule out
-  interference, and to change the code) as an amended reader account, frozen
-  before the next packet, which also re-reads pairs judged before
-  (design-scorer has it). Of the 55,
+  fails as frozen. READS_2, amended from principles (not the owner's
+  words), frozen at ad6e6bc; its verdicts on the 22 owner-judged pairs
+  (`reads2.verdicts.tsv`) choose reads-2's re-reads. Next: predict reads-2
+  (READS, READS_2, cone) once its blind counts are in, without opening its
+  README.md or work/, and seal. Of the 55,
   only twelve verdicts are the owner's; 43 are blind agent judges'.
   Predictions of any pair not yet judged are committed in
   the unpushed repository `measure/held-out/` (`git -C`), each commit's
