@@ -1,0 +1,22 @@
+question: >-
+  In the two given pilots, an agent made one small code change on each side of
+  a pair of equivalent programs, five times per side; each JSON line is one
+  run, keyed by `pair`, `change` and `side`. Take a run's context tokens as
+  its last request's input plus output, less its first request's input (from
+  `requests`, a list of [input, output] per request). Within each pilot, take
+  the noise margin as the median, over that pilot's (pair, change, side)
+  cells, of the cell's max minus min context tokens. At five runs per side, do
+  context tokens tell the two sides apart: in a majority of the eight (pair,
+  change) cells, does the absolute difference between the sides' median
+  context tokens exceed its pilot's margin?
+result-form: >-
+  A table with one row per (pilot, pair, change): median context tokens of
+  side a and of side b, their absolute difference, the pilot's margin, and
+  whether the difference exceeds it; then the count of rows that do, out of
+  eight, and yes if that count is at least five, else no.
+givens:
+  - path: measure/harness/runs/pilot-1.jsonl
+    commit: 6ca235d9
+  - path: measure/harness/runs/pilot-2.jsonl
+    commit: 18a4b357
+budget-minutes: 30
