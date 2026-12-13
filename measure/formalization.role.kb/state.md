@@ -2,6 +2,31 @@
 
 Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
 
+## Paused, 2026-12-12 about 23:40
+
+> The owner, of the harness: "it's clear to me that this process is bunk,
+> ill-conceived. we'll figure out something better tomorrow."
+> (`../goals.md`, c29fc4c). Launch nothing until the owner's rethink.
+
+Where it stopped, all committed and pushed, no sub-agent running:
+
+- **The goal is lower cost of change** (`../goals.md`). The plan is
+  `../formalization.cost-of-change.plan.md`, agreed with `design-scorer`:
+  counts by code (pyright), never by agents, and agent tables kept as test
+  data only.
+- **Certified in the ledger:** COST_OF_CHANGE, CALLERS_DROP_OUT, CROSSOVER
+  and READ_COLD (z3); UNIT, context tokens.
+- **Records** (agent-made): READS and READS_2 (the second frozen at
+  ad6e6bc), and OWNER_LOG, item 11 on paper (13 and 14 of 28).
+- **Specs for the scorer:** `s0.spec.md` (16628b3) and `decision.rule.md`
+  (6aa3236), not yet implemented.
+- **Open:**
+  - reads-2's predictions (held-out 422d1b3) await the owner's verdicts;
+  - the harness pilot puts resolvable differences at about 300 lines a
+    side.
+
+Everything below this section predates the goal change.
+
 ## Standing
 
 - `recertify measure/formalization.md` passes at "formalization:
