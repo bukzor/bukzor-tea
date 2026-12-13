@@ -53,10 +53,19 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
     return put
 
 
-def claude(put: Put, events: object, extra: str = "", status: int = 0) -> None:
-    """A `claude` that logs its arguments, runs `extra`, prints `events`, and exits `status`."""
+def claude(
+    put: Put, events: object, extra: str = "", status: int = 0, resume: str = "exit 1"
+) -> None:
+    """A `claude` that logs its arguments, runs `extra`, prints `events`, and exits `status`.
+
+    Called with `--resume`, it logs to `claude.resume.argv` and runs the shell `resume` instead.
+    """
     out = json.dumps(events).replace("'", "'\\''")
-    put("claude", f"printf '%s\\n' \"$@\" > claude.argv\n{extra}\necho '{out}'\nexit {status}")
+    put(
+        "claude",
+        f"""if [ "$2" = --resume ]; then printf '%s\\n' "$@" > claude.resume.argv; {resume}; fi
+printf '%s\\n' "$@" > claude.argv\n{extra}\necho '{out}'\nexit {status}""",
+    )
 
 
 def tree(tmp_path: Path, files: Mapping[str, object] = PROPOSED) -> Path:
@@ -97,13 +106,20 @@ def test_a_turn_launches_records_billed_totals_and_commits(
         *("-p", "--agent", "task-work", "--output-format", "json"),
         "Your directory: questions/q=x/a=y",
     ]
-    assert committed(tmp_path) == ["questions: work questions/q=x/a=y", "tree"]
+    assert committed(tmp_path) == ["questions: work q=x/a=y", "tree"]
     assert git(tmp_path, "status", "--porcelain", "--", "questions") == ""
     _, lines = cli_lines(capsys, "runs")
     assert lines[-1]["billed"] == {
         **{"input-tokens": 2, "output-tokens": 30, "cache-read-input-tokens": 400},
         **{"cache-creation-input-tokens": 1000, "dollars": 0.25},
     }
+
+
+def test_the_commit_subject_names_the_tree(tmp_path: Path, put: Put):
+    _ = build(tmp_path / "trials", PROPOSED)
+    _ = commit_all(tmp_path, "tree")
+    assert cli.main(["--root", "trials", "drive"]) == 0
+    assert committed(tmp_path)[0] == "trials: work q=x/a=y"
 
 
 def test_a_spent_limit_stops_before_a_launch(
@@ -153,17 +169,53 @@ def test_a_failed_run_is_still_recorded_and_committed_then_stops(
     claude(put, [*LAUNCHED, result], status=status)
     code, lines = drive(capsys)
     assert (code, [line.get("stop") for line in lines]) == (1, [None, "run-failed"])
-    assert committed(tmp_path)[0] == "questions: work questions/q=x/a=y"
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
 
 
-def test_a_lint_error_and_a_fired_tripwire_each_stop_after_the_commit(
+BAD = "questions/q=x/a=y/run.propose.9.yaml"
+RESUMED = {**RESULT, "total_cost_usd": 0.5, "usage": {"input_tokens": 1}}
+
+
+def test_a_lint_error_the_resume_fixes_goes_on_as_a_clean_turn(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
-    claude(put, [*LAUNCHED, RESULT], extra="echo x > questions/q=x/a=y/run.propose.9.yaml")
+    fix = f"rm {BAD}; echo '{json.dumps([RESUMED])}'; exit 0"
+    claude(put, [*LAUNCHED, RESULT], extra=f"echo x > {BAD}", resume=fix)
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
+    assert (lines[0]["tokens"], lines[0]["dollars"]) == (1433, 0.75)
+    resumed = (tmp_path / "claude.resume.argv").read_text().splitlines()
+    assert resumed[:5] == ["-p", "--resume", "s-1", "--output-format", "json"]
+    assert BAD in "\n".join(resumed[5:])
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+    _, lines = cli_lines(capsys, "runs")
+    assert (lines[-1]["resumed"], lines[-1]["tokens"]) == (True, 1433)
+    assert lines[-1]["billed"]["dollars"] == 0.75  # pyright: ignore[reportIndexIssue]
+
+
+def test_a_lint_error_the_resume_leaves_stops_uncommitted_with_the_tripwire(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    claude(put, [*LAUNCHED, RESULT], extra=f"echo x > {BAD}")
     put("tripwires", "echo '{\"fired\": true}'; exit 1")
     code, lines = drive(capsys)
     assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint", "tripwire"])
     assert lines[2]["stdout"] == '{"fired": true}\n'
-    tracked = git(tmp_path, "ls-files", "questions/q=x/a=y")
-    assert "questions/q=x/a=y/run.propose.9.yaml" in tracked.splitlines()
+    assert (tmp_path / "claude.resume.argv").exists()
+    assert committed(tmp_path) == ["tree"]
+    _, lines = cli_lines(capsys, "runs")
+    assert lines[-1]["resumed"] is True
+
+
+def test_a_failed_resume_stops_on_lint_even_if_the_tree_is_clean(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    claude(put, [*LAUNCHED, RESULT], extra=f"echo x > {BAD}", resume=f"rm {BAD}; exit 1")
+    code, lines = drive(capsys)
+    assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint"])
+    assert lines[1]["problems"] == []
+    assert lines[1]["resume-failed"]["exit"] == 1  # pyright: ignore[reportIndexIssue]
+    assert committed(tmp_path) == ["tree"]

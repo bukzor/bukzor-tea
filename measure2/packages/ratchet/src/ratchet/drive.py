@@ -8,7 +8,12 @@ The turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.
    `Your directory: PATH` and nothing else, from the current directory.
 4. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
-5. Lint the tree. 6. Commit the run's directory. 7. Run the tree's tripwires.
+5. Lint the tree. If it has problems, resume the run's session once
+   (`claude -p --resume SESSION --output-format json`) with them as the prompt,
+   add what the resume was billed to the run's record, mark it `resumed`, and
+   lint again.
+6. Commit the run's directory, only if the tree now lints clean.
+7. Run the tree's tripwires.
 
 Output is JSON lines. A turn that launched prints one line naming the run
 (`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
@@ -18,8 +23,10 @@ Each stop prints a line with `stop` (the reason) and the output that raised it:
   after a launch:   run-failed, lint, commit, tripwire
 
 After a launch every step is still taken, so the run is recorded and committed
-whatever it left; only then are the stops printed. Exit 0 if there was none,
-else 1. Nothing is repaired, retried or reverted.
+whatever it left, except that a tree that still fails lint is not committed:
+`lint` leaves the run's files in the working tree. Only then are the stops
+printed. Exit 0 if there was none, else 1. Beyond the one resume, nothing is
+repaired, retried or reverted.
 """
 
 from __future__ import annotations
@@ -33,7 +40,7 @@ from pathlib import Path
 
 import yaml
 
-from . import derive, git, lint, tree
+from . import derive, git, lint, schemas, tree
 from .tree import Json
 
 type Row = Mapping[str, object]
@@ -82,17 +89,26 @@ def billed(result: Mapping[str, Json]) -> Mapping[str, int | float]:
     }
 
 
-def write_run_record(directory: Path, record: Mapping[str, Json]) -> Path:
-    """Write `record` as the next `run.ROLE.N.yaml` in `directory`; it must validate."""
-    errors = [e.message for e in lint.validator("run").iter_errors(record)]
+def write_run_record(directory: Path, record: Mapping[str, Json], path: Path | None = None) -> Path:
+    """Write `record` at `path`, or as the next `run.ROLE.N.yaml` in `directory`; it must validate."""
+    errors = [e.message for e in schemas.validator("run").iter_errors(record)]
     assert not errors, (directory, errors)
-    role = record["role"]
-    n = 1
-    while (directory / f"run.{role}.{n}.yaml").exists():
-        n += 1
-    path = directory / f"run.{role}.{n}.yaml"
+    if path is None:
+        role = record["role"]
+        n = 1
+        while (directory / f"run.{role}.{n}.yaml").exists():
+            n += 1
+        path = directory / f"run.{role}.{n}.yaml"
     _ = path.write_text(yaml.safe_dump(dict(record), sort_keys=False))
     return path
+
+
+RESUME = """\
+`ratchet lint` reports these problems in the tree you just wrote to, one JSON
+line each. Correct your own records so that they pass, and change nothing
+else: no other file, and no conclusion of yours.
+
+"""
 
 
 def failure(done: subprocess.CompletedProcess[str], result: Mapping[str, Json]) -> Row | None:
@@ -152,26 +168,47 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     bill = billed(result)
     question = node if node.kind == "q" else tree.load_node(node.path.parent, "q")
     session = result.get("session_id")
-    record: Mapping[str, Json] = {
-        "role": role,
-        "agent": session if isinstance(session, str) and session else "unknown",
-        "started": started.isoformat(),
-        "ended": ended.isoformat(),
-        "minutes": round((ended - started).total_seconds() / 60, 2),
-        "tokens": sum(v for k, v in bill.items() if k != "dollars"),
-        "billed": bill,
-        "budget-minutes": derive.budget_minutes(question),
-    }
+    agent = session if isinstance(session, str) and session else "unknown"
+
+    def run_record(ended: datetime.datetime, bill: Mapping[str, int | float]) -> dict[str, Json]:
+        return {
+            "role": role,
+            "agent": agent,
+            "started": started.isoformat(),
+            "ended": ended.isoformat(),
+            "minutes": round((ended - started).total_seconds() / 60, 2),
+            "tokens": sum(v for k, v in bill.items() if k != "dollars"),
+            "billed": bill,
+            "budget-minutes": derive.budget_minutes(question),
+        }
+
+    record = run_record(ended, bill)
     written = write_run_record(node.path, record)
     stops: list[Row] = []
     if failed := failure(done, result):
         stops.append(failed)
-    problems = lint.lint(tree.load(root.path), git.toplevel(root.path))
-    if problems:
-        stops.append(
-            {"stop": "lint", "problems": [{**p, "path": shown(p["path"])} for p in problems]}
-        )
-    if committed := commit(path, f"questions: {role} {path}"):
+
+    def lint_problems() -> Sequence[Row]:
+        problems = lint.lint(tree.load(root.path), git.toplevel(root.path))
+        return [{**p, "path": shown(p["path"])} for p in problems]
+
+    problems = lint_problems()
+    resume_failed: Row | None = None
+    if problems and not failed:
+        lines = "".join(json.dumps(p) + "\n" for p in problems)
+        resume = ["claude", "-p", "--resume", agent, "--output-format", "json", RESUME + lines]
+        resumed = run(*resume)
+        _, again = result_event(resumed.stdout)
+        more: Mapping[str, int | float] = billed(again) if again else {}
+        bill = {k: v + more.get(k, 0) for k, v in bill.items()}
+        record = {**run_record(now(), bill), "resumed": True}
+        _ = write_run_record(node.path, record, written)
+        problems = lint_problems()
+        if again is None or failure(resumed, again):
+            resume_failed = {"command": resume[:-1], **output(resumed)}
+    if problems or resume_failed:
+        stops.append({"stop": "lint", "problems": problems, "resume-failed": resume_failed})
+    elif committed := commit(path, f"{root.path.name}: {role} {node.path.relative_to(root.path)}"):
         stops.append(committed)
     wires = run("tripwires", str(Path(root_arg) / "tripwires.yaml"))
     if wires.returncode != 0:
@@ -183,6 +220,6 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
         "agent": record["agent"],
         "minutes": record["minutes"],
         "tokens": record["tokens"],
-        "dollars": bill["dollars"],
+        "dollars": round(bill["dollars"], 6),
     }
     return [ran, *stops], 1 if stops else 0

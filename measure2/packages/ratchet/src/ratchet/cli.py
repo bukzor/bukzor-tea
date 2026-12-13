@@ -14,7 +14,7 @@ import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
-from . import derive, drive, git, lint, tree
+from . import derive, drive, git, lint, schemas, tree
 from .tree import Json
 
 type Show = Callable[[Path], str]
@@ -78,7 +78,7 @@ def record_run(args: argparse.Namespace) -> int:
         "tokens": args.tokens,
         "budget-minutes": derive.budget_minutes(tree.load_node(question, "q")),
     }
-    errors = list(lint.validator("run").iter_errors(record))
+    errors = list(schemas.validator("run").iter_errors(record))
     for error in errors:
         print(f"ratchet: {error.json_path}: {error.message}", file=sys.stderr)
     if errors:

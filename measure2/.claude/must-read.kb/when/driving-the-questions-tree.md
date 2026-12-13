@@ -15,7 +15,9 @@ nobody's bounded, checked run.
 ## What goes to the owner
 
 Every stop is asked, never acted on: nothing is repaired, retried, reverted
-or re-done by hand, including files a dead run left uncommitted. Raising a
+or re-done by hand, including files a run left uncommitted. A `lint` stop
+means the run, unless it also failed, was already resumed once to fix its
+records, and its files are left uncommitted. Raising a
 limit, granting an upgrade or fixing a record is the owner's to rule, on the
 record. Write the question with the output that raised the stop; alert per
 the repository's `blocked-on-the-owner` occasion only when nothing can go on.

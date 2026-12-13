@@ -2,7 +2,18 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from ratchet import derive, tree
-from .ratchet_trees import ANSWER, BROKEN, QUESTION, REFUTED, build, holding, judged, run, worked
+from .ratchet_trees import (
+    ACCEPTED,
+    ANSWER,
+    BROKEN,
+    QUESTION,
+    REFUTED,
+    build,
+    holding,
+    judged,
+    run,
+    worked,
+)
 
 
 def load(tmp_path: Path, files: Mapping[str, object]) -> tree.Node:
@@ -49,6 +60,11 @@ class TestAnswerState:
     def test_it_is_broken_when_the_verdict_says_so(self, tmp_path: Path):
         files = {**PROPOSED, **judged("q=x/a=y", verdict=BROKEN)}
         assert state_of(tmp_path, files) == "broken"
+
+    def test_a_verdict_that_fails_its_schema_counts_for_nothing(self, tmp_path: Path):
+        malformed = {**ACCEPTED, "tried": [{"Result": "it matched"}]}
+        files = {**PROPOSED, **judged("q=x/a=y", verdict=malformed)}
+        assert state_of(tmp_path, files) == "worked"
 
 
 class TestQuestionState:

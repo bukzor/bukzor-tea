@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Literal, TypedDict
 
+from .schemas import validator
 from .tree import Json, Node, walk
 
 type AnswerState = Literal["broken", "holds", "fails", "worked", "decomposed", "proposed"]
@@ -66,19 +67,31 @@ def questions(node: Node) -> Sequence[Node]:
     return [child for child in node.children if child.kind == "q"]
 
 
+def valid(node: Node, record: str) -> bool:
+    """Whether `record` is in `node`, parses, and obeys its schema (`record` minus `.yaml`)."""
+    if record not in node.records:
+        return False
+    schema = validator(record.removesuffix(".yaml"))
+    return schema.is_valid(node.records[record])  # pyright: ignore[reportUnknownMemberType]
+
+
 def answer_state(answer: Node) -> AnswerState:
-    """The first state of the plan's table that matches."""
-    verdict = field(answer, "verdict.yaml", "verdict")
-    finding = field(answer, "finding.yaml", "finding")
+    """The first state of the plan's table that matches.
+
+    A finding or verdict that does not parse or obey its schema counts as absent.
+    """
+    has_finding, has_verdict = valid(answer, "finding.yaml"), valid(answer, "verdict.yaml")
+    verdict = field(answer, "verdict.yaml", "verdict") if has_verdict else None
+    finding = field(answer, "finding.yaml", "finding") if has_finding else None
     if verdict == "broken":
         return "broken"
     elif verdict == "accepted" and finding == "supported":
         return "holds"
     elif verdict == "accepted" and finding == "refuted":
         return "fails"
-    elif "finding.yaml" in answer.files and "verdict.yaml" not in answer.files:
+    elif has_finding and not has_verdict:
         return "worked"
-    elif "finding.yaml" not in answer.files and questions(answer):
+    elif not has_finding and questions(answer):
         return "decomposed"
     else:
         return "proposed"

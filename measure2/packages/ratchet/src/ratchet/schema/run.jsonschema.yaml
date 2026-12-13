@@ -3,8 +3,8 @@ title: run.<role>.<n>.yaml
 description: >-
   One bounded run of a role, beside the question (propose) or answer (work,
   accept) it was pointed at. Written by the launcher through `ratchet
-  record-run`, never by the run itself, and never edited. `<n>` counts that
-  role's runs in that directory, from 1.
+  record-run`, never by the run itself, and never edited after its turn.
+  `<n>` counts that role's runs in that directory, from 1.
 type: object
 additionalProperties: false
 required: [role, agent, started, ended, minutes, tokens, budget-minutes]
@@ -36,6 +36,12 @@ properties:
     description: >-
       Tokens the run spent; the sum over all runs is what `ratchet spend`
       counts. For a run with `billed`, the sum of its four token counts.
+  resumed:
+    const: true
+    description: >-
+      Present when `ratchet drive` resumed the run's session once to correct
+      the records lint rejected; `minutes`, `tokens` and `billed` then include
+      the resume.
   budget-minutes:
     type: number
     exclusiveMinimum: 0

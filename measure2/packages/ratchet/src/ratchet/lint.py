@@ -24,22 +24,16 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from functools import cache
 from pathlib import Path
 from typing import Literal, TypedDict
 
-import jsonschema
-import yaml
-from referencing import Registry, Resource
-from referencing.jsonschema import Schema, SchemaRegistry
-
 from . import git
 from .derive import Role, answer_state, field, questions
+from .schemas import validator
 from .tree import Kind, Node, walk
 
 type Rule = Literal["record", "shape", "finding-evidence", "underdefined", "verdict-runs", "givens"]
 
-SCHEMAS = Path(__file__).parent / "schema"
 RUN = re.compile(r"run\.(?P<role>[a-z]+)\.[1-9][0-9]*\.yaml")
 OWN: Mapping[Kind, str] = {"q": "question.yaml", "a": "answer.yaml"}
 # The files each kind of directory may hold besides run records. At the root,
@@ -63,22 +57,6 @@ class Problem(TypedDict):
     path: Path
     rule: Rule
     error: str
-
-
-@cache
-def registry() -> SchemaRegistry:
-    resources = [
-        (path.name, Resource[Schema].from_contents(yaml.safe_load(path.read_text())))
-        for path in SCHEMAS.glob("*.jsonschema.yaml")
-    ]
-    return Registry[Schema]().with_resources(resources)
-
-
-@cache
-def validator(schema: str) -> jsonschema.Draft202012Validator:
-    contents = registry().contents(f"{schema}.jsonschema.yaml")
-    assert isinstance(contents, Mapping), schema
-    return jsonschema.Draft202012Validator(contents, registry=registry())
 
 
 def run_role(name: str) -> str | None:
