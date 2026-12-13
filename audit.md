@@ -14,7 +14,29 @@ write the explainer, and it directs no agent.
 - `audit.kb/briefs.kb/`: what the auditor sent the coordinator, where a
   finding would direct work or touches two agents.
 
-## Where the measure stands, at 2faa485 (your ruling on 010 at 38bdc04)
+## The clean room, at b411046
+
+Since 22:21 the goal has been lower cost of change, with agent-measured
+cost as the ground truth (`measure/goals.md`). The judgment is
+`audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md`, occasioned
+by the librarian's concerns. In short, the change is right: it gives the
+prices a source, which your ruling on theory asked for. Three faults
+matter:
+
+- **"No likely changes" fails for whole against split**, the question
+  most of your verdicts ask. Whether to factor is "a bet on how wide
+  changes tend to be". That is the major finding you asked to be told
+  about, and nobody has told you.
+- **Your trade-off verdicts can't fail yet.** Unless one weight is fixed
+  across them, each takes its own.
+- **The ground truth is checked against you only on your own small pairs**,
+  and those may fall below the harness's noise. Neither plan says what
+  checks it then.
+
+The rest of this file judges the route the clean room replaced. It stays
+as that route's record.
+
+## Where the measure stood, at 2faa485 (your ruling on 010 at 38bdc04)
 
 The held-out test stood. Every verdict was predicted, every miss is
 recorded, and no rule was rescued. The model as frozen is refuted, since
