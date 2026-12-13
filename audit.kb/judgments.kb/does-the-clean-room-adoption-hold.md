@@ -1,5 +1,5 @@
 ---
-judged-at: b411046
+judged-at: dfafe95
 cites:
   - trash/explainer-kb-librarian/2026-12-12-concerns-about-the-clean-room-adoption.md
   - measure/goals.md
@@ -19,7 +19,23 @@ cites:
 
 # Does the clean-room adoption hold?
 
-Mostly. The new goal gives the prices a source: what an agent pays to make
+> [!@bukzor] 2026-12-12, to `auditor`, verbatim, answering
+> `docs/dev/unruled.kb/010-does-a-uniform-weight-keep-likely-changes-out.md`:
+> "Yes. The main reason for my assertion of \"no likely changes in the
+> ontology\" was that, on the face of it, estimating and weighting such
+> would be terribly complex. If we can get the same effect for cheap, the
+> reason for the ruling goes away."
+
+The "yes" answered my recommendation: an equal weight over every
+single-decision change, enumerated, with what counts as one decision fixed
+before any pair is scored. The condition is mine ([!DRAFT]). The ruling
+settles 1, 2 and 3 below in principle. The weight is now fixed in advance
+rather than measured, so the proposer's taste no longer enters it. And your
+trade-off verdicts can fail against it, once each is read at its premise's
+number of callers. What remains open is 4, the noise floor, and 5, the
+quotation marks.
+
+Before your ruling: mostly. The new goal gives the prices a source: what an agent pays to make
 a change. That is what your ruling on theory asked for, and the cost model
 explains more than the old cone did. Three faults matter. The fourth is a
 fault of fidelity.

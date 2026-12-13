@@ -21,14 +21,15 @@ cost as the ground truth (`measure/goals.md`). The judgment is
 `audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md`, occasioned
 by the librarian's concerns. In short, the change is right: it gives the
 prices a source, which your ruling on theory asked for. Three faults
-matter:
+mattered; one remains:
 
-- **"No likely changes" fails for whole against split**, the question
-  most of your verdicts ask. Whether to factor is "a bet on how wide
-  changes tend to be". That is the major finding you asked to be told
-  about, and nobody has told you.
-- **Your trade-off verdicts can't fail yet.** Unless one weight is fixed
-  across them, each takes its own.
+- **"No likely changes", settled by your ruling.** Whole against split
+  needed a weight on how wide changes run. You accepted an equal weight
+  over every single-decision change, fixed in advance, as keeping likely
+  changes out: "If we can get the same effect for cheap, the reason for
+  the ruling goes away." That also lets your trade-off verdicts fail
+  against it. One condition, mine: fix what counts as one decision before
+  any pair is scored.
 - **The ground truth is checked against you only on your own small pairs**,
   and those may fall below the harness's noise. Neither plan says what
   checks it then.
