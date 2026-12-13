@@ -18,9 +18,17 @@ that goal.
 
 So every count is computed by code from basedpyright and the syntax tree
 (the prior art: `src/`). A prose rule is a spec for that code, never a brief
-for agents to count by. The agent-made tables stay as records and support
-nothing new. Agents making changes, the ruled ground truth in `goals.md`,
-are another matter. ([!DRAFT] the coordinator's reading, vetoable.)
+for agents to count by. Agents making changes, the ruled ground truth in
+`goals.md`, are another matter. ([!DRAFT] the coordinator's reading,
+vetoable.)
+
+> [!@bukzor] 2026-12-12, to the coordinator: "if/as necessary use the prior
+> agent-generated numbers to test a pyright-based mechanisation / they may
+> make more data to that end, if/as needed".
+
+So the agent-made tables are test data for the code that replaces them, and
+agents may count more where a test needs it. No measure result rests on an
+agent's count.
 
 ## Predicted or admitted
 
