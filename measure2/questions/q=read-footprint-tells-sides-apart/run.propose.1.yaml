@@ -1,0 +1,13 @@
+role: propose
+agent: f36b4b35-965c-425a-b731-8d91793d96e4
+started: '2026-12-13T12:39:11-06:00'
+ended: '2026-12-13T12:39:48-06:00'
+minutes: 0.62
+tokens: 113564
+billed:
+  input-tokens: 14
+  output-tokens: 3632
+  cache-read-input-tokens: 89270
+  cache-creation-input-tokens: 20648
+  dollars: 0.12786699999999998
+budget-minutes: 30

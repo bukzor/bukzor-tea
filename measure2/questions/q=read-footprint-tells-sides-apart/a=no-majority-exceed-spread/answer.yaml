@@ -1,0 +1,12 @@
+claim: >-
+  No. Four or fewer of the eight (pilot, pair, change) rows have a
+  between-side difference in median read footprint (program-source lines
+  seen) that exceeds the larger within-side spread over five repetitions.
+  Reading, like context tokens, is dominated by the same few files on both
+  sides at this program size, so footprint tells the sides apart in about as
+  few cells as context tokens did (1 of 8).
+approach: >-
+  Read each given pilot file at its commit (`git show COMMIT:PATH`); each line is one run, keyed by pair, change, side, with a session_id. Open the transcript at ~/.claude/projects/*/<session_id>.jsonl (parse with `python3 -I`); assistant `tool_use` blocks carry the call, and the matching user `tool_result` block (same tool_use_id) carries what came back. Define read footprint per run as two numbers. (1) source lines seen = total lines of `tool_result` text returned for every call that shows file content: Read, Grep with output_mode content, and Bash commands that print files or matches (cat, sed -n, head, tail, grep, rg, nl, awk) -- not Bash commands that only edit or run tests, and not the edit-confirming output of Edit/Write; state in result.json how each call was classified, and count lines of test files separately from lines of program source (path under the package directory, not tests/). (2) names searched = number of distinct search patterns issued, from Grep `pattern` and from the pattern argument of Bash grep/rg. Per (pilot, pair, change, side) cell take the five runs' values, their median, and spread = max - min. Per row: difference = |median_a - median_b|, row spread = the larger of the two sides' spreads, and the row exceeds when difference > row spread. Make footprint (1) on program-source lines the primary count; report footprint (2) and the all-lines variant of (1) as additional columns and counts, and report if the primary count would change under the alternative spread (median of the pilot's eight cell spreads, as the context-tokens answer used). Report the table in the question's result-form, put every run's footprint in result.json, and report any deviation from eight rows, five runs per cell, or any run whose transcript is missing or unparseable (a missing transcript is reported, not imputed). The claim is refuted if five or more rows exceed on the primary
+  footprint. The competing answer a=yes-majority-exceed-spread is its
+  complement, so one check settles both.
+givens: []
