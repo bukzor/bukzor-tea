@@ -407,6 +407,21 @@ Open within the thesis, in the order I would settle them:
     is, named pair by pair for the owner, as the ruling allows
   - committed before the next held-out packet, so that its verdicts test
     the account and not only the prices
+  - READS_2 (ad6e6bc) predicted reads-2 (held-out 422d1b3); scored when
+    judged
+  - a second candidate, waiting on the owner's ruling of unruled 040 item 1
+    (whether the goal is "lower cost of change"): the clean-room design
+    (`~/claude/blind/clean-room-design-2026-12-12/compare.md`) reached
+    READ_FOR_ONE independently, and prices each count at its marginal cost
+    of change, measured on a reference agent carrying out changes. That
+    would derive the prices from something other than the verdicts, and
+    without the owner's time: agents changing each side of the 71 judged
+    pairs, their reads and edits counted, the measured prices then set
+    against the cone. Its account of a scope, "read is the whole scope",
+    is READS_2's locals check (3), which READS_2 found against all six
+    small wholes the owner chose; the clean room puts the owner's KISS/Ro3
+    reasons in a weight, how widely changes run against size. Not started
+    before that ruling, as the coordinator directs (2026-12-12)
 - [~] what remains that nothing needs, removed
   - [x] PYTEST_PROJECT, which described the test project the ledger's head
     and the repository's `CLAUDE.md` describe; its one open fact moved to
