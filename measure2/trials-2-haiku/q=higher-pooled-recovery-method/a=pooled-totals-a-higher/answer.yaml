@@ -1,0 +1,20 @@
+claim: >-
+  Pooled over all four clinics, method A has the higher recovery rate: A
+  treated 110 patients and 78 recovered (78/110, about 70.9%); B treated 110
+  patients and 55 recovered (55/110, exactly 50.0%). The pooled rates come
+  from summing patients and recovered per method across the file first and
+  dividing second, not from averaging the per-clinic rates.
+approach: >-
+  Read the given file at its pinned commit (`git show
+  f072b66a:measure2/trials/clinic-outcomes.csv`). For each method, sum the
+  `patients` column and the `recovered` column over every row of that method,
+  then divide recovered by patients. Report both totals and both rates, and
+  name the method with the larger rate. Recompute by a second route, for
+  example a different tool or by hand, and compare. Also compute the
+  unweighted mean of the four per-clinic rates for each method as a
+  contrast: it is not the asked quantity, and for B it differs from the
+  pooled rate (per-clinic B rates are 0.90, 0.80, 0.55, 0.32). The claim is
+  refuted if either method's totals or rate differ from those above, if the
+  file has rows beyond the eight shown, or if the higher pooled rate
+  belongs to B.
+givens: []
