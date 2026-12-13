@@ -1,0 +1,12 @@
+finding: supported
+summary: >-
+  Observation: recomputed from the two given files, context tokens = last
+  request input + output - first request input; each pilot has 40 runs in
+  eight cells of five, giving four (pair, change) rows per pilot, eight in
+  all. Pilot-1's margin (median of cell ranges) is 525 and pilot-2's is
+  1058.5. Only one row has the sides' median difference above its margin
+  (pilot-1 whole-codebase longer-cool, 690 vs 525); the other seven are below
+  (differences 59 to 874; pilot-2's largest, 874, is under 1058.5). One of
+  eight is short of the five needed, so the answer is no. Meaning: at five
+  runs per side, the sides' medians mostly differ by less than the run-to-run
+  spread, so context tokens do not tell the sides apart in these pilots.

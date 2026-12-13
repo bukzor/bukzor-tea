@@ -1,0 +1,293 @@
+{
+ "pilots": {
+  "pilot-1": {
+   "runs": 40,
+   "margin": 525.0,
+   "cells": [
+    {
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "caption-without-colon",
+     "side": "a",
+     "context_tokens": [
+      1066,
+      1091,
+      1351,
+      1447,
+      1785
+     ]
+    },
+    {
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "caption-without-colon",
+     "side": "b",
+     "context_tokens": [
+      1123,
+      1140,
+      1156,
+      1176,
+      1187
+     ]
+    },
+    {
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "cup-240-ml",
+     "side": "a",
+     "context_tokens": [
+      1397,
+      1481,
+      1737,
+      1901,
+      1943
+     ]
+    },
+    {
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "cup-240-ml",
+     "side": "b",
+     "context_tokens": [
+      1250,
+      1959,
+      2210,
+      2268,
+      2662
+     ]
+    },
+    {
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "longer-cool",
+     "side": "a",
+     "context_tokens": [
+      1515,
+      1749,
+      1751,
+      1941,
+      2046
+     ]
+    },
+    {
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "longer-cool",
+     "side": "b",
+     "context_tokens": [
+      1005,
+      1038,
+      1061,
+      1196,
+      1246
+     ]
+    },
+    {
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "third-heat",
+     "side": "a",
+     "context_tokens": [
+      1167,
+      1255,
+      1329,
+      1367,
+      1686
+     ]
+    },
+    {
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "third-heat",
+     "side": "b",
+     "context_tokens": [
+      1133,
+      1246,
+      1270,
+      1341,
+      1465
+     ]
+    }
+   ]
+  },
+  "pilot-2": {
+   "runs": 40,
+   "margin": 1058.5,
+   "cells": [
+    {
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "slower-heavy-bisque",
+     "side": "a",
+     "context_tokens": [
+      3770,
+      4088,
+      4193,
+      4241,
+      4949
+     ]
+    },
+    {
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "slower-heavy-bisque",
+     "side": "b",
+     "context_tokens": [
+      2794,
+      3097,
+      3335,
+      3592,
+      3602
+     ]
+    },
+    {
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "thick-above-12-mm",
+     "side": "a",
+     "context_tokens": [
+      3538,
+      3701,
+      3763,
+      4335,
+      4476
+     ]
+    },
+    {
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "thick-above-12-mm",
+     "side": "b",
+     "context_tokens": [
+      4110,
+      4113,
+      4117,
+      4187,
+      4444
+     ]
+    },
+    {
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "cup-240-ml",
+     "side": "a",
+     "context_tokens": [
+      2845,
+      3797,
+      3896,
+      4791,
+      4822
+     ]
+    },
+    {
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "cup-240-ml",
+     "side": "b",
+     "context_tokens": [
+      3613,
+      3860,
+      4196,
+      4211,
+      4309
+     ]
+    },
+    {
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "serving-60-g",
+     "side": "a",
+     "context_tokens": [
+      1826,
+      2041,
+      2478,
+      2567,
+      3483
+     ]
+    },
+    {
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "serving-60-g",
+     "side": "b",
+     "context_tokens": [
+      1390,
+      1417,
+      1604,
+      2709,
+      3581
+     ]
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "median_a": 1351,
+   "median_b": 1156,
+   "abs_diff": 195,
+   "margin": 525.0,
+   "exceeds": false
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "median_a": 1737,
+   "median_b": 2210,
+   "abs_diff": 473,
+   "margin": 525.0,
+   "exceeds": false
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "median_a": 1751,
+   "median_b": 1061,
+   "abs_diff": 690,
+   "margin": 525.0,
+   "exceeds": true
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "median_a": 1329,
+   "median_b": 1270,
+   "abs_diff": 59,
+   "margin": 525.0,
+   "exceeds": false
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "median_a": 4193,
+   "median_b": 3335,
+   "abs_diff": 858,
+   "margin": 1058.5,
+   "exceeds": false
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "median_a": 3763,
+   "median_b": 4117,
+   "abs_diff": 354,
+   "margin": 1058.5,
+   "exceeds": false
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "median_a": 3896,
+   "median_b": 4196,
+   "abs_diff": 300,
+   "margin": 1058.5,
+   "exceeds": false
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "median_a": 2478,
+   "median_b": 1604,
+   "abs_diff": 874,
+   "margin": 1058.5,
+   "exceeds": false
+  }
+ ],
+ "count_exceeding": 1,
+ "rows_total": 8,
+ "answer": "no"
+}
