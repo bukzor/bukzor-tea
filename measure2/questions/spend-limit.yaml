@@ -8,3 +8,15 @@
     Scale), set before any answer holds, so nothing on the record has yet
     earned more. Only the owner raises it, on answers that hold and that
     the owner judged needed.
+- dollars: 25
+  by: agent, on the owner's instruction
+  at: 2026-12-13
+  ground: >-
+    The owner, 2026-12-13, to session 25182370: "dollars is good" and "use
+    the above claude-usage output to set a nominal limit". Nominal: 1% of
+    the weekly allowance. Measured the same day over every local session
+    since the week began (79 dollars against a reading of 4.6%), a dollar
+    billed to a run that is not on Fable moves the weekly line by about
+    1/25 of a percent. The three runs recorded before this row carry no
+    cost and count as zero. No answer has yet earned more; only the owner
+    raises it.

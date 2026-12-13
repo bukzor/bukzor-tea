@@ -31,5 +31,15 @@ larger context, recorded nothing.
 > The two together give what a dollar is in allowance, the unit the owner
 > pays in. Nothing is built on this yet.
 
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: the two were
+> compared once, over every local session from the week's start to a
+> reading of 4.6%. A dollar billed off Fable moved the weekly line by
+> about 1/25 of a percent; a dollar billed on Fable moved it about 2.3
+> times as far, and moved the separate Fable line by about 1/6 of a
+> percent. So a sitting, which runs on Fable, draws about four times the
+> allowance per dollar that a task run does, on the line that binds it.
+> Use from other machines was not counted, which makes these low. The
+> limit in force is sized from the first figure, as 1% of the week.
+
 Closed by run records that carry billed totals, for every party that
 spends.
