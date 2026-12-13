@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: superseded by cost-of-change.md
 ---
 
 # Plan: the scorer agrees with the moves of a change of presentation

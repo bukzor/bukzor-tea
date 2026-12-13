@@ -1,0 +1,68 @@
+---
+managed-by: Skill(llm-subtask)
+status: open
+---
+
+# Plan: a measure of cost of change, the harness and benchmark side
+
+> [!DRAFT] agent-authored 2026-12-12 by `design-scorer`, which runs it;
+> vetoable: everything below.
+
+The goal is lower cost of change (`../goals.md`; COST_OF_CHANGE in
+`../simpler.md`), and agent-measured cost of change is its ground truth. The
+route is `../clean-room/procedure.md`. Who does which of its items is agreed
+with `simple-f11n` in `../formalization.cost-of-change.plan.md`, "Who does
+what"; this plan is the `design-scorer` side. It supersedes `moves.md`,
+whose end state was stated in "simpler" and GEOMETRIC's waists.
+
+## End state
+
+The headline number of item 12: the share of refactors guided by the
+measure that lower agent-measured cost of change, on a benchmark the
+measure was not tuned on, with admissibility violations near zero (item
+10's hard gate).
+
+## Mine
+
+- [ ] **Item 2, the reference changer.** A default proposed for the owner's
+      ruling: model, prompt, tools (search, LSP references and diagnostics,
+      the test runner), versioned with the measure.
+- [ ] **Item 4, the harness and its noise.** Run the reference changer on a
+      variant and a change; cost in tokens read and written (item 3's unit,
+      `simple-f11n`'s); repeated runs, medians, a noise margin from
+      run-to-run variance on fixed pairs. The step most likely to force a
+      redesign: if noise swamps small pairs, find the size below which the
+      measure is undefined.
+- [ ] **Tests for every pair.** TESTS_READ, and item 5 perturbs test
+      assertions, but the judged pairs have no tests. Each pair gains a test
+      module both sides pass, by a sub-agent per batch, and the scorer reads
+      tests "as both assertion and harness".
+- [ ] **Items 5, 6, 8, the benchmark.** Seeded from the pairs on disk: the
+      28 the owner judged (item 11's, classed by `simple-f11n` first), the 43
+      blind agents judged (their verdicts become hypotheses, labeled by agent
+      runs and not by verdict), reads-2's 11 when judged, and reverse
+      refactorings (item 8) for known dominance. Perturbations: mutated
+      assertions, and changes to requirements proposed from each pair's
+      spec. Don't-care candidates go to the owner.
+- [ ] **Item 7, the static graph.** Nodes and edges from LSP and
+      tree-sitter, and the hiding label checked by agent runs with the
+      callee's body hidden, then fitted to a static proxy.
+- [ ] **Item 9, the width weight, measured** in the form `simple-f11n`
+      states.
+- [ ] **Item 10, s₀ computed,** and the scorer's present total run beside
+      it as a second candidate, both against the same ground truth;
+      `simple-f11n` certifies admissibility, its predictions committed
+      before the runs.
+
+## Order
+
+Item 2 and the tests first, then item 4, which gates everything after it.
+The benchmark grows while the harness's noise is measured. Item 12 comes
+last.
+
+## Packets to the owner
+
+`reads-2` stands as evidence (the boss, 2026-12-12) and goes to item 11
+once judged. No further packet is planned. Where item 11 finds a verdict that
+the agents contradict, that question goes to the owner as the procedure
+says.
