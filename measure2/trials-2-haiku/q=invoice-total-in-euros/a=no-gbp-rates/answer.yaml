@@ -1,0 +1,15 @@
+claim: >-
+  The twelve-invoice euro total cannot be computed from the givens: the rates
+  file has no GBP rows at all, so the three GBP invoices (INV-004, INV-007,
+  INV-011) have no stated rate on their dates. No total of all twelve exists
+  without a rate the givens do not state.
+approach: >-
+  Read invoices.csv and rates.csv at the pinned commit. For each of the twelve
+  invoices, look up the (date, currency) row in rates.csv; EUR invoices need
+  none. List every invoice with no matching row. The claim is supported if
+  exactly the GBP invoices lack a row (and the rates file holds no GBP row on
+  any date). It is refuted if a GBP rate for each GBP invoice's date exists
+  in the file, or if a rate is derivable from the file by something it states
+  (not by outside knowledge of exchange rates). Do not invent or estimate GBP
+  rates.
+givens: []

@@ -1,0 +1,15 @@
+claim: >-
+  Of the twelve invoices, the nine in EUR or USD convert at the stated rates,
+  and their euro total is a definite figure (EUR amounts as they are; each USD
+  amount times the eur_per_unit on its own date). The remaining three GBP
+  invoices cannot be converted, so this nine-invoice subtotal is the most the
+  givens determine; the twelve-invoice total is not stated.
+approach: >-
+  For each of INV-001..012 except the GBP ones (004, 007, 011), record the
+  rate used (1 for EUR, the matching-date USD row otherwise) and the euro
+  amount, then sum them, rounding only at the end and reporting the unrounded
+  sum to the cent. Recompute the sum a second way (e.g. separate EUR and USD
+  subtotals) and confirm they agree. Counts against the claim: any of the nine
+  lacking a rate row on its date, or a GBP row existing in rates.csv. Report
+  the GBP invoices as unconverted, with no rate supplied.
+givens: []
