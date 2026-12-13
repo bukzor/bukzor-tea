@@ -89,57 +89,115 @@ The other three differences, 59 to 473 context tokens, are inside the
 margin. The noise swamps them, so the pilot cannot say which side they
 favour.
 
-## The program size at which differences would clear the noise
+## The second pilot: pairs of about 300 lines
 
-The coordinator asked for this, since the noise swamps most of the pairs'
-differences. My estimate is **about 300 lines per side**, ten times these
-pairs, which have 17 to 30 lines in `pkg/` and 12 to 29 in tests. It rests
-on three numbers:
+The first pilot's estimate was that differences would clear the noise at
+about 300 lines per side, if the noise did not grow with the code. This
+pilot tested that (`../.claude/cost-of-change.kb/2026-12-12-005-pilot-at-size.md`):
+40 runs on 2026-12-12, on two new pairs grown from the first pilot's
+designs, with the same harness, changer and isolation. Records:
+[runs/pilot-2.jsonl]; tables: `uv run measure/harness/report.py pilot-2`.
 
-- **Noise.** The context noise is about 200 tokens sd, 525 range. It comes
-  from the changer's choices: `sed` or Edit, reading the tests or not,
-  how long its last message is. I assume it does not grow with the code.
-- **Code.** Code costs about 7 tokens a line (25 characters a line here).
-- **Difference.** I take the sides to differ, in what one change must read
-  or write, by a quarter of the program (f = 0.25).
+| pair ([pairs/]) | lines in `pkg/`, a / b | change | its decision |
+| --- | --- | --- | --- |
+| `firing-steps-whole-or-split`: five chained steps as functions, or inline in one | 318 / 284 | `slower-heavy-bisque` | a case's outcome: the bisque rate for a heavy load |
+| | | `thick-above-12-mm` | a value: the thickness above which a load is thick, bound to two steps |
+| `label-measures-bundle-or-split`: seven label parts as functions, or one `prepare` giving all | 291 / 275 | `cup-240-ml` | a value: millilitres per cup, bound to six labels |
+| | | `serving-60-g` | a value: grams per serving, bound to one label |
 
-To clear the margin, f × lines × 7 ≥ 525, so lines ≥ 75 / f: 300 lines at
-f = 0.25, 750 at f = 0.1, 150 at f = 0.5. Lines are what the numbers
-support. Parts are not: these pairs have 1 to 5 parts of 2 to 6 lines each,
-too few to price a part.
+The code under test is one or two modules, 27% and 42% of side a's lines;
+the rest is the same on both sides. The pilot cost $1.24, and every run
+passed its acceptance tests with no isolation problem and no permission
+denial. The largest run read and wrote 66k tokens in total.
 
-The weak assumption is the first. If the noise grows with the code, for
-instance because a changer reads a file whole in some runs and in part in
-others, the size rises with it. A second pilot of 40 runs on one or two
-pairs of about 300 lines would settle it, for about $1.50 and 5 minutes.
+| pair | change | side | total: median (min-max) | context: median (min-max) |
+| --- | --- | --- | --- | --- |
+| firing-steps | slower-heavy-bisque | a | 35,335 (34,602-47,235) | 4,193 (3,770-4,949) |
+| firing-steps | slower-heavy-bisque | b | 33,745 (32,559-43,964) | 3,335 (2,794-3,602) |
+| firing-steps | thick-above-12-mm | a | 44,466 (43,716-45,925) | 3,763 (3,538-4,476) |
+| firing-steps | thick-above-12-mm | b | 45,208 (44,900-45,971) | 4,117 (4,110-4,444) |
+| label-measures | cup-240-ml | a | 45,060 (41,180-65,860) | 3,896 (2,845-4,822) |
+| label-measures | cup-240-ml | b | 53,375 (43,209-54,861) | 4,196 (3,613-4,309) |
+| label-measures | serving-60-g | a | 38,382 (33,250-63,445) | 2,478 (1,826-3,483) |
+| label-measures | serving-60-g | b | 40,605 (36,304-54,575) | 1,604 (1,390-3,581) |
+
+| change | context b - a | pooled sd | all runs of one side below the other's | runs per side to detect |
+| --- | --- | --- | --- | --- |
+| slower-heavy-bisque | -858 | 391 | yes | 3 |
+| thick-above-12-mm | +354 | 311 | no | 12 |
+| cup-240-ml | +300 | 615 | no | 66 |
+| serving-60-g | -874 | 822 | no | 14 |
+
+### The noise grows with the code
+
+| | pilot 1 | pilot 2 | ratio |
+| --- | --- | --- | --- |
+| lines in `pkg/`, mean of the sides | 21 | 292 | 14.2 |
+| context, median of the cells' medians | 1,340 | 3,830 | 2.9 |
+| context sd, median over cells | 201 | 424 | 2.1 |
+| **margin**: median within-cell range | 525 | 1,058 | 2.0 |
+| side difference, median of the four sizes | 334 | 606 | 1.8 |
+| that difference over the margin | 0.64 | 0.57 | |
+
+So the assumption failed: the noise doubled. The changer reads the whole
+module a change is in, and the edits, the test runs and its last message
+vary with the code it read. Over this range the noise grows as about the
+0.28 power of the lines (2.1 = 14.2^0.28) and the side differences as about
+the 0.22 power.
+
+### How many differences clear the margin
+
+None of the four exceeds the margin of 1,058 context tokens. One is
+separated: in `slower-heavy-bisque`, all 5 runs on side a cost more than
+all 5 on side b, by 858. Side a's `firing.py` has 83 lines against 47, and
+in every run the changer read the whole of it. In the first pilot, too, one
+of four was separated, and that one cleared its margin.
+
+### The size, revised
+
+**No size clears the noise at 5 repetitions.** The differences grow more
+slowly than the noise, so their ratio falls with size, from 0.64 to 0.57
+here. The fitted powers rest on two sizes and four differences each, but
+even if the differences grew as fast as the noise, the ratio would stay
+near 0.6 and never reach 1. Repetitions are what resolves differences, at
+any size: 20 per side would detect 6 of the 8 differences seen across both
+pilots (the "runs per side" columns: 1 to 18). The other two need 66 and
+122.
+
+### What a benchmark costs
+
+Since repetitions buy resolution and size does not, a benchmark should stay
+at the owner's pairs' size and run 20 repetitions. Over items 5 and 8 that
+is 96,560 runs, 2.8G total tokens and about $1,840 (the table below). At
+300 lines it would cost more and resolve no more: $0.031 and 44k tokens a
+run, so at least $2,990 and 4.2G tokens, and more, since a larger spec has
+more decisions to change.
 
 ## What the benchmark needs
 
 The changes are those of items 5 and 8 over the 71 pairs (28 judged by the
 owner, 43 by blind agents). By `decision.rule.md`, each pair has one change
-per decision. By my count the two specs here have 16 decisions
-(bundle-or-split) and 18 (four-steps), so I take 17 per pair. For item 8, I assume one reverse
-refactoring per pair, with as many decisions. The costs per run are the
-pilot's: 29k total tokens and $0.019 on average.
+per decision. I assume 17 decisions per pair, near the two first-pilot
+specs, until the decision counter in `../src/` gives the number. For item 8, I
+assume one reverse refactoring per pair, with as many decisions. The costs
+per run are the first pilot's: 29k total tokens and $0.019 on average.
 
 | plan | runs | total tokens | cost | wall, 8 at a time |
 | --- | --- | --- | --- | --- |
 | item 5 at 5 repetitions: 71 × 17 × 2 × 5 | 12,070 | 350M | $230 | 5 h |
 | items 5 and 8 at 5 repetitions | 24,140 | 700M | $460 | 10 h |
-| items 5 and 8 at 20 repetitions, to resolve ~200-token differences | 96,560 | 2.8G | $1,840 | 41 h |
+| **items 5 and 8 at 20 repetitions** | 96,560 | 2.8G | $1,840 | 41 h |
 
-At 5 repetitions, a difference counts as dominance only above the margin,
-525 context tokens. At these pairs' size that leaves most single-decision
-differences tied, as it left 3 of 4 here. Twenty repetitions bring the
-smallest resolvable difference down to about 200 tokens (the 12 and 18 in
-the second table).
+At 5 repetitions, most single-decision differences are ties: across both
+pilots, 7 of 8 fell inside the margin. At 20, most are resolved.
 
-**My recommendation**: run the benchmark on context at 5 repetitions, and
-rerun at 20 only the cells whose difference falls within twice the margin.
-Settle the size question first with the second pilot. If it holds, pairs of
-about 300 lines (about $0.03 a run) give dominance at 5 repetitions, and a
-packet of them could go to the owner.
+**My recommendation**: run the benchmark on context, at the owner's pairs'
+size, at 20 repetitions per side ($1,840). Or run it at 5 repetitions and
+rerun at 20 only the cells whose difference falls within twice the margin,
+which costs less by the share of cells already clear.
 
 [REFERENCE.md]: REFERENCE.md
 [runs/pilot-1.jsonl]: runs/pilot-1.jsonl
 [runs/pilot-1.superseded.jsonl]: runs/pilot-1.superseded.jsonl
+[runs/pilot-2.jsonl]: runs/pilot-2.jsonl
+[pairs/]: pairs/

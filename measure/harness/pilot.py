@@ -4,7 +4,9 @@
 # ///
 """The pilot: every pair, change and side in `changes/`, repeated, in a shuffled order.
 
-    uv run measure/harness/pilot.py PILOT REPS [WORKERS]
+    uv run measure/harness/pilot.py PILOT REPS WORKERS [PAIR ...]
+
+With PAIRs named, only their changes run.
 
 Appends a record per run to `runs/<PILOT>.jsonl`, and on a rerun does only the
 runs still missing. Stops when the first runs show the isolation failing, or
@@ -19,15 +21,16 @@ from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from harness import CHANGES, EXAMPLES, HERE, run_one
+from harness import CHANGES, HERE, MEASURE, PAIR_DIRS, run_one
 
 TOKEN_LIMIT = 300_000
 FIRST_CHECKED = 4
 Cell = tuple[str, str, str]
 
 
-def cells() -> list[Cell]:
-    """(pair, side, change) for each change's acceptance tests on disk."""
+def cells(pairs: Sequence[str]) -> list[Cell]:
+    """(pair, side, change) for each change's acceptance tests on disk, of the
+    named pairs, or of all when none is named; a pair is a path from `measure/`."""
     found = []
     for accept in sorted(CHANGES.glob("*/*/accept/*")):
         side, change, pair = (
@@ -35,8 +38,14 @@ def cells() -> list[Cell]:
             accept.parent.parent.name,
             accept.parent.parent.parent.name,
         )
-        (pair_rel,) = [p.relative_to(EXAMPLES) for p in EXAMPLES.glob(f"*/{pair}")]
-        found.append((str(pair_rel), side, change))
+        if pairs and pair not in pairs:
+            continue
+        (found_pair,) = [
+            p
+            for d in PAIR_DIRS
+            for p in MEASURE.glob(f"{d.relative_to(MEASURE)}/{pair}")
+        ]
+        found.append((str(found_pair.relative_to(MEASURE)), side, change))
     return found
 
 
@@ -103,7 +112,7 @@ def run_jobs(
 
 
 def main(argv: Sequence[str]) -> None:
-    pilot, reps, workers = argv[0], int(argv[1]), int(argv[2]) if len(argv) > 2 else 4
+    pilot, reps, workers, pairs = argv[0], int(argv[1]), int(argv[2]), argv[3:]
     out = HERE / "runs" / f"{pilot}.jsonl"
     out.parent.mkdir(exist_ok=True)
     records = (
@@ -112,7 +121,7 @@ def main(argv: Sequence[str]) -> None:
         else []
     )
     done = Counter((r["pair"], r["side"], r["change"]) for r in records)
-    jobs = schedule(cells(), reps, done, seed=len(records))
+    jobs = schedule(cells(pairs), reps, done, seed=len(records))
     n_first = max(0, FIRST_CHECKED - len(records))
     print(
         f"{len(jobs)} runs to do, the first {n_first} checked for isolation",

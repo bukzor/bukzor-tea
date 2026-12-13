@@ -28,7 +28,9 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EXAMPLES = HERE.parent / "test" / "examples"
+MEASURE = HERE.parent
+# Where pairs live: the judged ones, and those made for the harness.
+PAIR_DIRS = (MEASURE / "test" / "examples" / "*", HERE / "pairs")
 CHANGES = HERE / "changes"
 RUN_ROOT = Path.home() / "trash" / "cost-of-change"
 CANARY = "PARROTFISH-4471"
@@ -307,7 +309,7 @@ def run_one(
     pilot: str, pair_rel: str, side: str, change: str, rep: int
 ) -> dict[str, object]:
     """Run the changer once and judge it; the record of the run."""
-    pair = EXAMPLES / pair_rel
+    pair = MEASURE / pair_rel
     change_dir = CHANGES / pair.name / change
     run_id = secrets.token_hex(4)
     root = RUN_ROOT / "r" / run_id
