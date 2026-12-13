@@ -62,16 +62,17 @@ def output(done: subprocess.CompletedProcess[str]) -> Row:
 
 def allowance(since: datetime.datetime | None) -> tuple[str, Row | None]:
     """How the allowance gate went ("logged", "young" or "under"), and a stop if it is over."""
+    young = since is not None and now() - since < YOUNG
     try:
         done = run("claude-usage-rate", *(["--since", since.isoformat()] if since else []))
     except OSError as error:
-        return "unread", {"stop": "allowance", "error": str(error)}
+        return ("young", None) if young else ("unread", {"stop": "allowance", "error": str(error)})
+    if young:  # the run is for the sample it logs; no baseline yet is no reason to stop
+        return "young", None
     if done.returncode != 0:
         return "unread", {"stop": "allowance", **output(done)}
     if since is None:
         return "logged", None
-    if now() - since < YOUNG:
-        return "young", None
     projected = [float(match) for match in PROJECTED.findall(done.stdout)]
     if any(p > 100 for p in projected):
         return "over", {"stop": "allowance", "since": since.isoformat(), **output(done)}

@@ -143,6 +143,26 @@ def test_an_allowance_projected_over_stops_once_since_is_30_minutes_old(
     assert (tmp_path / "claude.argv").exists() != bool(expected)
 
 
+def test_a_young_since_launches_though_the_usage_rate_has_no_baseline(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    put("claude-usage-rate", 'echo "no reading recorded" >&2\nexit 1')
+    code, lines = drive(capsys, "--since", ago(1))
+    assert (code, lines[0]["allowance"]) == (0, "young")
+    assert (tmp_path / "claude.argv").exists()
+
+
+def test_a_failing_usage_rate_stops_once_since_is_30_minutes_old(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    put("claude-usage-rate", "exit 1")
+    code, lines = drive(capsys, "--since", ago(60))
+    assert (code, [line["stop"] for line in lines]) == (1, ["allowance"])
+    assert not (tmp_path / "claude.argv").exists()
+
+
 def test_an_allowance_under_100_percent_lets_the_turn_go_on(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
