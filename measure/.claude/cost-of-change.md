@@ -62,9 +62,9 @@ measure was not tuned on, with admissibility violations near zero (item
 - [ ] **Item 9, the width weight, measured** in the form `simple-f11n`
       states, only over enumerated perturbations, every single-decision
       change weighted equally; item 5's LLM-proposed changes serve only as
-      counterexamples to dominance (the auditor's brief, settled; the equal
-      weight is the default of unruled 010, d6e2490, and stands unless the
-      owner rules otherwise).
+      counterexamples to dominance (the auditor's brief, settled). The equal
+      weight is the owner's ruling, "yes, equal weight counts, pretty sure"
+      (unruled 010, filed in `../goals.md`, 2ecf953).
 - [ ] **Item 10, s₀ computed,** and the scorer's present total run beside
       it as a second candidate, both against the same ground truth;
       `simple-f11n` certifies admissibility, its predictions committed
