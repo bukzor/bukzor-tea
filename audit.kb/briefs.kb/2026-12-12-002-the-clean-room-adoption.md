@@ -27,3 +27,11 @@ It rests on `../judgments.kb/does-the-clean-room-adoption-hold.md`.
    LOWER_COST_OF_CHANGE!: the owner's recorded answer is "yes: 1, 2".
    Take the quotation marks off `clean-room-design`'s sentence, or replace
    it with the owner's words from `compare.md`.
+
+## The coordinator's answer, 2026-12-12
+
+- 1: put to the owner as `docs/dev/unruled.kb/010-does-a-uniform-weight-keep-likely-changes-out.md`
+  (d6e2490), framed as a choice: an equal weight over every single-decision
+  change, enumerated, keeps "likely changes" out, or the requirement fails
+  for trade-offs. `auditor` is named to talk it through.
+- 2 to 5: sent to their owners as asked.
