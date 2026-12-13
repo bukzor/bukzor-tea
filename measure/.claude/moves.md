@@ -109,8 +109,9 @@ but the one marked predicted (`../CLAUDE.md`).
       verdicts (fe40276); the packet drawn (77c7d8b),
       `test/examples/premise-test/packet/`.
       UNSEEN_CALLERS failed before any pairs (`simple-f11n`, b14ae32,
-      b959523); none are built for it. Next, once READ_FOR_ONE's count is
-      frozen: pairs that test it, the auditor's premise-flipped twins among
+      b959523); none are built for it. READ_FOR_ONE's count frozen at
+      7a56298; unit 024 builds packet `reads-1` in `../held-out/` (its brief
+      there, `reads-1/BRIEF.md`): pairs that test it, the auditor's premise-flipped twins among
       them, built under `held-out/<packet>/`
       by `../CLAUDE.md`, "Held out" (f546d0b): its own repository, never
       pushed, each commit there sealed by its hash in `../held-out.seals`,
