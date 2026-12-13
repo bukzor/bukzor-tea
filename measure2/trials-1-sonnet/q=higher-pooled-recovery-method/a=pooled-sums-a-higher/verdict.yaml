@@ -1,0 +1,17 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - "Reran `check` from the answer's directory with a 60 s limit. It printed ok and exited 0."
+  - "Asked whether `check` tests the claim or something easier. It re-derives result.json from `git show f072b66a:measure2/trials/clinic-outcomes.csv`, diffs it against the stored result.json, then asserts the claimed totals, rates and `higher`. The derivation sums per method and divides the sums. It does not average per-clinic rates, so it tests the pooled quantity the question asks for."
+  - "Recomputed by hand from the CSV at the pinned commit. A has 50+40+10+10 = 110 patients and 40+30+5+3 = 78 recovered, so 78/110 = 0.7091. B has 10+10+40+50 = 110 patients and 9+8+22+16 = 55 recovered, so 55/110 = 0.5000. The difference is 0.2091. All of this matches result.json and the summary."
+  - "Asked whether the finding leans on anything unnamed. `answer.yaml` has `givens: []`, which the schema allows because the question's own given (the CSV at f072b66a) is inherited. derive.py pins the same path and commit as `question.yaml`. Nothing else is used."
+  - "Tried the Simpson's-paradox reading. B's rate is higher within every clinic, but the question asks about all patients taken together, and result-form asks for total patients, total recovered and rate per method. Pooled sums are the right reading. The summary and approach say the per-clinic reversal was not used."
+  - "Checked whether the finding label fits. The claim is supported and `check` exits 0, so `supported` fits. Row count 8 and clinic count 4 also match the CSV."
+evidence: >-
+  No attempt succeeded. The derivation reads the pinned file, sums per method
+  and divides the sums. My hand recomputation agrees with every number in
+  result.json and in the claim. The check is not circular, because the diff
+  against a fresh derivation is followed by hard-coded assertions. The only
+  given is the question's, which the answer inherits. Reading the question as
+  per-clinic or as an average of clinic rates would change the answer, but
+  the question text and result-form clearly ask for pooled totals.
