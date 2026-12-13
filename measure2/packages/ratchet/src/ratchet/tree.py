@@ -42,8 +42,8 @@ class Node:
     `records` maps a file name to its parsed content, for each `.yaml` and
     `.json` file that parsed; `unreadable` maps the rest of them to the parse
     error. `files` names every regular file, parsed or not. `children` are the
-    `q=` and `a=` subdirectories, whatever their parent; `strays` names every
-    other subdirectory.
+    `q=` and `a=` subdirectories, whatever their parent; other subdirectories
+    are not read.
     """
 
     path: Path
@@ -53,7 +53,6 @@ class Node:
     files: frozenset[str]
     executable: frozenset[str]
     children: Sequence[Node]
-    strays: Sequence[str]
 
 
 def kind_of(name: str) -> Kind | None:
@@ -105,7 +104,6 @@ def load_node(path: Path, kind: Kind, ignored: frozenset[Path] = frozenset()) ->
         files=frozenset(files),
         executable=frozenset(f for f in files if os.access(path / f, os.X_OK)),
         children=[load_node(d, k, ignored) for d in dirs if (k := kind_of(d.name))],
-        strays=[d.name for d in dirs if not kind_of(d.name)],
     )
 
 

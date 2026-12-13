@@ -4,15 +4,13 @@ The tree is what `tree.load` reads: an untracked path git ignores is not in it,
 so no rule sees it.
 
 Rules:
-  record            every file in a `q=` directory is a known record for it, and
-                    every named record in a `q=`/`a=` directory parses and
-                    validates against its schema; an `a=` directory also holds
-                    any other regular file (the code its `check` runs and the
-                    code that produced its `result.json`), but not a run
-                    record of the wrong role; each directory has its own
-                    record; and `spend-limit.yaml` at the root validates
-  shape             `q=` and `a=` alternate, roots are `q=`, and no other
-                    directories exist
+  record            every named record in a `q=`/`a=` directory parses and
+                    validates against its schema, and no run record is of a
+                    role its directory does not hold; each directory has its
+                    own record; and `spend-limit.yaml` at the root validates.
+                    Any other file or directory is not ratchet's (the code an
+                    answer's `check` runs, a draft)
+  shape             `q=` and `a=` alternate, and roots are `q=`
   finding-evidence  `finding.yaml` requires an executable `check` and a
                     `result.json`
   underdefined      an answer to a question with `result-form: null` has a
@@ -39,8 +37,8 @@ type Rule = Literal["record", "shape", "finding-evidence", "underdefined", "verd
 
 RUN = re.compile(r"run\.(?P<role>[a-z]+)\.[1-9][0-9]*\.yaml")
 OWN: Mapping[Kind, str] = {"q": "question.yaml", "a": "answer.yaml"}
-# The files each kind of directory may hold besides run records. At the root,
-# files not named here (the tripwire register, a CLAUDE.md) are not ratchet's.
+# The records each kind of directory holds besides run records. A file not
+# named here (the tripwire register, a CLAUDE.md) is not ratchet's.
 RECORDS: Mapping[Kind, frozenset[str]] = {
     "root": frozenset({"spend-limit.yaml"}),
     "q": frozenset({"question.yaml", "need.yaml", "notes.yaml"}),
@@ -84,8 +82,8 @@ def record_problems(node: Node) -> Iterator[tuple[Path, str]]:
         schema = schema_of(node.kind, name)
         if node.kind == "root" and schema is None:
             continue
-        elif schema is None and node.kind == "a" and run_role(name) is None:
-            continue  # the code beside the check, not a record
+        elif schema is None and run_role(name) is None:
+            continue
         elif schema is None:
             yield node.path / name, f"not a record a {node.kind}= directory holds"
         elif name in node.unreadable:
@@ -106,8 +104,6 @@ def shape_problems(node: Node) -> Iterator[tuple[Path, str]]:
     for child in node.children:
         if child.kind != expected:
             yield child.path, f"a {child.kind}= directory inside a {node.kind} directory"
-    for stray in node.strays:
-        yield node.path / stray, "a directory that is neither q= nor a="
 
 
 def finding_problems(node: Node) -> Iterator[tuple[Path, str]]:

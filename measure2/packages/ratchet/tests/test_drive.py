@@ -194,6 +194,20 @@ def test_a_run_with_a_permission_denial_and_clean_records_goes_on(
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
 
 
+def test_a_directory_a_run_leaves_beside_its_records_is_committed_with_them(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    claude(
+        put,
+        [*LAUNCHED, RESULT],
+        extra="mkdir questions/q=x/a=y/cache; : > questions/q=x/a=y/cache/f",
+    )
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
+    assert git(tmp_path, "status", "--porcelain", "--", "questions") == ""
+
+
 BAD = "questions/q=x/a=y/run.propose.9.yaml"
 RESUMED = {**RESULT, "total_cost_usd": 0.5, "usage": {"input_tokens": 1}}
 

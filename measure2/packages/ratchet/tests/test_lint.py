@@ -83,13 +83,23 @@ def test_every_record_is_known_and_valid(tmp_path: Path, files: Mapping[str, obj
     assert rules(tmp_path, files) == {"record"}
 
 
+def test_files_and_directories_that_are_not_records_are_not_ratchets(tmp_path: Path):
+    files = {
+        **HOLDING,
+        "q=x/draft.md": "thinking\n",
+        "q=x/a=y/cache/f.json": {},
+        "q=x/scratch/notes.yaml": "[unclosed\n",
+        "scratch/f": "\n",
+    }
+    assert rules(tmp_path, files) == set()
+
+
 @pytest.mark.parametrize(
     "files",
     [
         pytest.param({**HOLDING, "a=z/answer.yaml": ANSWER}, id="answer-at-root"),
         pytest.param({**HOLDING, "q=x/a=y/a=z/answer.yaml": ANSWER}, id="answer-in-answer"),
         pytest.param({**HOLDING, "q=x/q=z/question.yaml": QUESTION}, id="question-in-question"),
-        pytest.param({**HOLDING, "q=x/a=y/data/f.json": {}}, id="stray-directory"),
     ],
 )
 def test_q_and_a_alternate_beneath_the_root(tmp_path: Path, files: Mapping[str, object]):
@@ -165,11 +175,10 @@ def test_a_given_resolves(tmp_path: Path, given: Mapping[str, object]):
 
 def test_what_git_ignores_is_not_in_the_tree(tmp_path: Path):
     ignored = {
-        ".gitignore": "__pycache__/\n*.log\n",
-        "questions/q=x/a=y/__pycache__/m.pyc": "",
-        "questions/q=x/stray.log": "",
+        ".gitignore": "/questions/q=x/notes.yaml\n",
+        "questions/q=x/notes.yaml": "[unclosed\n",
     }
     _ = commit_all(build(tmp_path, {"README": "\n"}), "a repository")
     _ = build(tmp_path, ignored)
     assert rules(tmp_path, HOLDING, tmp_path) == set()
-    assert rules(tmp_path, {"q=x/a=y/data/f.json": {}}, tmp_path) == {"shape"}
+    assert rules(tmp_path, {"q=x/a=y/notes.yaml": "[unclosed\n"}, tmp_path) == {"record"}
