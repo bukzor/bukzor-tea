@@ -39,5 +39,14 @@ larger context, recorded nothing.
 > percent; a dollar on Fable moved it about 2.3 times as far, and the
 > separate Fable line by about 1/6 of a percent.
 
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: every party
+> was costed once, from transcripts, for 2026-12-13 up to 13:10: 33.96
+> dollars over 11 sessions. The four sittings on Fable and their
+> sub-agents were 32.69 of it (23.61 on Fable, about 4.0% of the week's
+> Fable line); the seven headless runs were 1.24. The recorded spend, 0.58,
+> is the three runs `ratchet drive` launched. So the limit bounds under a
+> fiftieth of what the work cost, and the sittings are the spend to bound.
+> Recompute: `trash/cost-by-pool/cost_by_pool.py` at the repository root.
+
 Closed by run records that carry billed totals, for every party that
 spends.
