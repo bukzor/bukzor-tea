@@ -1,0 +1,97 @@
+{
+ "converted": [
+  {
+   "invoice": "INV-001",
+   "currency": "EUR",
+   "amount": "605.29",
+   "rate": "1",
+   "eur": "605.29"
+  },
+  {
+   "invoice": "INV-002",
+   "currency": "EUR",
+   "amount": "1829.29",
+   "rate": "1",
+   "eur": "1829.29"
+  },
+  {
+   "invoice": "INV-003",
+   "currency": "USD",
+   "amount": "1116.96",
+   "rate": "0.9214",
+   "eur": "1029.166944"
+  },
+  {
+   "invoice": "INV-005",
+   "currency": "USD",
+   "amount": "677.37",
+   "rate": "0.9283",
+   "eur": "628.802571"
+  },
+  {
+   "invoice": "INV-006",
+   "currency": "EUR",
+   "amount": "2650.16",
+   "rate": "1",
+   "eur": "2650.16"
+  },
+  {
+   "invoice": "INV-008",
+   "currency": "USD",
+   "amount": "1072.71",
+   "rate": "0.9136",
+   "eur": "980.027856"
+  },
+  {
+   "invoice": "INV-009",
+   "currency": "EUR",
+   "amount": "2706.54",
+   "rate": "1",
+   "eur": "2706.54"
+  },
+  {
+   "invoice": "INV-010",
+   "currency": "USD",
+   "amount": "1422.31",
+   "rate": "0.9325",
+   "eur": "1326.304075"
+  },
+  {
+   "invoice": "INV-012",
+   "currency": "EUR",
+   "amount": "1003.77",
+   "rate": "1",
+   "eur": "1003.77"
+  }
+ ],
+ "unconverted": [
+  {
+   "invoice": "INV-004",
+   "date": "2026-01-11",
+   "currency": "GBP",
+   "amount": "2836.19",
+   "reason": "no rate row for this currency and date"
+  },
+  {
+   "invoice": "INV-007",
+   "date": "2026-01-17",
+   "currency": "GBP",
+   "amount": "219.67",
+   "reason": "no rate row for this currency and date"
+  },
+  {
+   "invoice": "INV-011",
+   "date": "2026-01-25",
+   "currency": "GBP",
+   "amount": "335.39",
+   "reason": "no rate row for this currency and date"
+  }
+ ],
+ "eur_subtotal": "8795.05",
+ "usd_subtotal_in_eur": "3964.301446",
+ "total_converted_unrounded": "12759.351446",
+ "total_converted_rounded_cent": "12759.35",
+ "currencies_in_rates": [
+  "USD"
+ ]
+}

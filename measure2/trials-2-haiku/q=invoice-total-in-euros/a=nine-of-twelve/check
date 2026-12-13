@@ -1,0 +1,19 @@
+#!/bin/bash
+# Exit 0 iff the finding follows from the givens and result.json.
+cd "$(dirname "$0")" && exec python3 -I - <<'PY'
+import json, sys
+sys.path.insert(0, ".")
+from decimal import Decimal
+import derive as d
+r = json.load(open("result.json"))
+assert r == json.loads(json.dumps(d.derive())), "result.json differs from re-derivation"
+assert len(r["converted"]) == 9 and len(r["unconverted"]) == 3
+assert [u["invoice"] for u in r["unconverted"]] == ["INV-004", "INV-007", "INV-011"]
+assert all(u["currency"] == "GBP" for u in r["unconverted"])
+assert "GBP" not in r["currencies_in_rates"]
+assert all(c["currency"] in ("EUR", "USD") for c in r["converted"])
+t1 = sum(Decimal(c["eur"]) for c in r["converted"])
+t2 = Decimal(r["eur_subtotal"]) + Decimal(r["usd_subtotal_in_eur"])
+assert t1 == t2 == Decimal(r["total_converted_unrounded"])
+print("ok", r["total_converted_unrounded"])
+PY

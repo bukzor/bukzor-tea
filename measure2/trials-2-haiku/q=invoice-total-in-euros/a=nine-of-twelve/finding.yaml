@@ -1,0 +1,11 @@
+finding: supported
+summary: >-
+  Observation: of the twelve invoices, nine are in EUR (five, rate 1) or USD
+  (four, each with a rate row on its own date); their euro total is
+  12759.351446 (12759.35 to the cent), as EUR 8795.05 plus USD-converted
+  3964.301446, and both ways of summing agree. The other three, INV-004,
+  INV-007 and INV-011, are in GBP, and rates.csv has only USD rows, so no
+  rate is supplied for them and they are left unconverted. Meaning: nine-invoice
+  subtotal is the most the givens determine; the twelve-invoice total is not
+  stated by them. The check re-derives result.json from the givens at commit
+  f072b66a with Decimal arithmetic and asserts these counts and sums.
