@@ -1,0 +1,4 @@
+- >-
+  answer.yaml lists `givens: []` although its claim rests on orders.csv at f072b66a, which only the question names. Anyone searching answers by given would miss this one.
+- >-
+  `check` needs python3, jq and awk on PATH and a git repo containing f072b66a. None of these are named as givens.

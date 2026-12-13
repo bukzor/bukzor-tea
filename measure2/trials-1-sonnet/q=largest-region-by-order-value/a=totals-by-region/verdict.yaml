@@ -1,0 +1,19 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - Reran `check` from the answer's directory with a 60 s limit. It printed `ok` and exited 0 in under 0.1 s.
+  - Read `check` to see whether it tests the claim or something easier. It re-derives result.json from `git show f072b66a:...` (the commit the question names, not the working copy). It cross-checks against an awk computation, then asserts every figure in the claim, including row count 30, exactly four region keys, counts summing to 30, and the largest region.
+  - Recomputed the totals myself with a bash `read` loop and awk, separate from derive.py, the awk in `check`, and jq. I used the raw CSV at f072b66a. The result was east 6 orders 18670, west 7 49720, south 6 31210, north 11 52339, the same as the claim.
+  - Looked for region spelling or case variants, whitespace, and CRLF line endings that could split or hide a region. The CSV has no CR characters, and the independent grouping gave exactly four regions.
+  - Checked that result.json matches the finding's summary. All figures match, and north leads west by 52339 - 49720 = 2619, as stated.
+  - Checked that the finding follows from the givens alone. The question names `measure2/trials/orders.csv` at f072b66a, and `git diff` shows the working copy has not drifted from that commit. The claim uses nothing else.
+  - Tried an alternative reading of the question. "Order value" as qty times unit_price_cents per order, summed per region, is what the question defines. The ranking is not sensitive to anything else, such as per-order versus per-row. Ties are not an issue because the lead is 2619 cents.
+evidence: >-
+  No attempt broke it. The rerun of `check` exits 0. My independent bash and
+  awk recomputation from the committed CSV reproduces every per-region count
+  and total in the claim and in result.json (north 11/52339, west 7/49720,
+  south 6/31210, east 6/18670, 30 rows). The CSV has no case variants,
+  stray whitespace or CR characters. `check` reads the pinned commit, not the
+  working copy, and asserts every claimed figure instead of something
+  weaker. The finding does not rely on anything the question and its named
+  given do not supply.
