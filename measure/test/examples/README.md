@@ -287,3 +287,7 @@ agents read such code (`../../simpler.md`, AGENTS_READ_WHOLE).
 Where, in a library, one side has a function that the other leaves to
 its callers, the premise also says how many callers use it. The owner
 rules by that count (RULE_OF_THREE, `reads-1/VERDICTS.md`, pair 5).
+
+Describe no unjudged pair to the owner, not even its subject: where re-reads
+are mixed in, every pair described exposes the rest by elimination (reads-2,
+where three undescribed new pairs were added to repair it).
