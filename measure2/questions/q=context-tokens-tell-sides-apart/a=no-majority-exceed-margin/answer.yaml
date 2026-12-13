@@ -1,0 +1,15 @@
+claim: >-
+  No. Four or fewer of the eight (pilot, pair, change) rows have an absolute
+  difference between the sides' median context tokens that exceeds the
+  pilot's noise margin.
+approach: >-
+  Same computation as the competing answer a=yes-majority-exceed-margin: read
+  each given file at its commit (`git show COMMIT:PATH`); a run's context
+  tokens = last request's input + output - first request's input; a pilot's
+  margin = median over its cells of (max - min) of the cell's five runs; a
+  row's difference = absolute difference of the sides' median context tokens.
+  The claim is refuted if five or more rows have difference > margin. Report
+  the table in the question's result-form, and any deviation from eight rows
+  or five runs per cell. The two answers are complements, so one check
+  settles both.
+givens: []

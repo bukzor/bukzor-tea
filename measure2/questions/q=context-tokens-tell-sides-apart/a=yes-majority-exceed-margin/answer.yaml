@@ -1,0 +1,16 @@
+claim: >-
+  Yes. At least five of the eight (pilot, pair, change) rows have an absolute
+  difference between the sides' median context tokens that exceeds the
+  pilot's noise margin.
+approach: >-
+  Read each given file at its commit (`git show COMMIT:PATH`); each line is
+  one run. Context tokens of a run = last request's input + last request's
+  output - first request's input (from `requests`). Per pilot, per
+  (pair, change, side) cell take max - min of the five runs' context tokens,
+  then the pilot's margin = median of those cell ranges. Per (pair, change)
+  row take each side's median context tokens and the absolute difference.
+  Count rows with difference > the pilot's margin. Report the table in the
+  question's result-form. The claim is refuted if the count is four or fewer;
+  also check that each pilot has exactly four (pair, change) rows, five runs
+  per cell, and report any deviation (it would change what "eight" means).
+givens: []
