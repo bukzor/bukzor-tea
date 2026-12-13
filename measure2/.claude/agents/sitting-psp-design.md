@@ -29,6 +29,11 @@ record and not from you.
    is this directory, read its open checkboxes, and add your session to
    it. It holds only what has no home in the three steps above.
 
+Then add your session id to `session.uuid` in
+`~/.claude/sessions.kb/penguin.kb/make-the-problem-solving-process-actionable.md`,
+so the owner can find your transcript later. That entry lists who sat; it
+holds no state of the work.
+
 ## What you do
 
 - Weigh every proposal for more process against what it costs, the owner's

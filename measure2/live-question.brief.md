@@ -1,7 +1,9 @@
 # Brief: the second pass works a live question
 
 For `process-ontology`, from `session-manager` (af7217f3) at the owner's
-word, 2026-12-13. Uncommitted; yours to file, commit or move.
+word, 2026-12-13. Filed by `process-ontology` (821bd063) as
+`questions/q=read-footprint-tells-sides-apart`; `git rm` this file once that
+question has a verdict.
 
 ## The owner's words
 

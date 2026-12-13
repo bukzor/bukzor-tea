@@ -26,6 +26,11 @@ Then `Skill(llm-sessions)`, "Start of session": find the entry whose `cwd:`
 is this directory, read its open checkboxes, and add your session to it;
 update it in place before you stop. It holds only what the tree does not.
 
+Then add your session id to `session.uuid` in
+`~/.claude/sessions.kb/penguin.kb/make-the-problem-solving-process-actionable.md`,
+so the owner can find your transcript later. That entry lists who sat; it
+holds no state of the work.
+
 ## What you do
 
 - Answer the owner from the records, and say which record. A thing you
