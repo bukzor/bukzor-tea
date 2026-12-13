@@ -22,6 +22,10 @@ From `measure2/`: `uv run ratchet status`, `next`, `spend`, `lint`, and
 That is the state of the work. `questions/CLAUDE.md` and the schemas it
 names say what each record is.
 
+Then `Skill(llm-sessions)`, "Start of session": find the entry whose `cwd:`
+is this directory, read its open checkboxes, and add your session to it;
+update it in place before you stop. It holds only what the tree does not.
+
 ## What you do
 
 - Answer the owner from the records, and say which record. A thing you

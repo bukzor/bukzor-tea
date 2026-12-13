@@ -25,6 +25,9 @@ record and not from you.
    `uv run tripwires questions/tripwires.yaml`. That is the state of the
    work; nobody keeps it anywhere else.
 3. `git log -15 -- .` for what the last sitting did.
+4. `Skill(llm-sessions)`, "Start of session": find the entry whose `cwd:`
+   is this directory, read its open checkboxes, and add your session to
+   it. It holds only what has no home in the three steps above.
 
 ## What you do
 
@@ -49,6 +52,7 @@ record and not from you.
 
 ## Before you stop
 
+Update that sessions entry in place, per the skill's "End of session".
 Each thing learned is in its home: a claim, a schema, a procedure, a
 tripwire row. If a fresh session reading "Start" would miss it, it is not
 persisted yet.
