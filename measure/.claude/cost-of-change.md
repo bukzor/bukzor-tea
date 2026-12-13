@@ -55,7 +55,10 @@ measure was not tuned on, with admissibility violations near zero (item
       packet pairs, drawn by `secrets`; a third agent, seeing neither
       verdicts nor which spec is which, reads decisions from both by
       `decision.rule.md`. If any pair's decisions differ, every spec shares
-      the cause: all are rewritten blind and the blind ones are used.
+      the cause: all are rewritten blind and the blind ones are used. The 16:
+      all same, 4 of 4 (`../test/examples/blind-specs-1/`). The 55 under
+      `moves/`, whose writers differ: the same check on four of them once
+      units 001 and 002 land.
 - [ ] **Items 5, 6, 8, the benchmark.** Seeded from the pairs on disk: the
       28 the owner judged (item 11's, classed by `simple-f11n` first), the 43
       blind agents judged (their verdicts become hypotheses, labeled by agent
