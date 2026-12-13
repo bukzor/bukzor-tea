@@ -1,0 +1,15 @@
+claim: >-
+  The log delivered 4620.7 litres in total, summed over the 20 readings whose
+  status is not `void` (the 4 void readings, R05, R11, R17 and R22, are
+  excluded).
+approach: >-
+  Read the given log at its commit (`git show COMMIT:PATH`). Select every row
+  whose `status` is anything other than `void` (compare the status column
+  itself, not a hard-coded id list), and add their litres. Record in
+  result.json each summed reading's id, litres and status, and separately the
+  excluded void readings, so the total and the count can be recomputed. The
+  check must read `status` from the csv itself, not only resum result.json.
+  The claim is refuted if the number of summed readings is not 20, if any
+  `void` reading is among them or any non-void reading is missing, or if the
+  sum differs from 4620.7 by more than rounding (0.05 litres).
+givens: []
