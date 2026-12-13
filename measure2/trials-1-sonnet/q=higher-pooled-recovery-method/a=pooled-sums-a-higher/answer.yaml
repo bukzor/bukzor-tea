@@ -1,0 +1,15 @@
+claim: >-
+  Pooled over all rows of the file, method A has the higher recovery rate:
+  A has 110 patients and 78 recovered (78/110 = 0.7091), B has 110 patients
+  and 55 recovered (55/110 = 0.5000). A's rate is higher by about 0.209.
+approach: >-
+  Read the file at the given commit. Sum `patients` and `recovered` separately
+  per method over every row, then divide each method's recovered total by its
+  patients total (not an average of per-clinic rates). Confirm the row count
+  (8 data rows, 4 clinics x 2 methods) and that the sums match the claimed
+  totals; recompute the rates to four decimals. The claim is refuted if any
+  total or rate differs, or if B's pooled rate is the higher. Do not take the
+  per-clinic comparison as evidence either way: B's rate is higher within each
+  clinic, but the question asks only for the pooled rates, so that does not
+  count against the claim.
+givens: []
