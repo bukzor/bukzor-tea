@@ -1,0 +1,9 @@
+finding: supported
+summary: >-
+  Re-deriving from the three CSVs at f072b66a (git show), summing every
+  matching row per product, gives the claimed table cell for cell (8 products,
+  opening/received/sold/closing/reorder level). Strictly-below flags only P02
+  (5 < 10) and P06 (14 < 20); P05 (35 vs 20) and the rest are above. Every
+  product in sales/deliveries is in stock-start, and all dates fall within
+  one week (span <= 6 days). `check` re-derives and compares to result.json
+  and to the claim.

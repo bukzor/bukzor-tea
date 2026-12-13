@@ -1,0 +1,136 @@
+{
+ "commit": "f072b66a",
+ "products": {
+  "P01": {
+   "opening": 40,
+   "received": 10,
+   "sold": 17,
+   "closing": 33,
+   "reorder_level": 15
+  },
+  "P02": {
+   "opening": 40,
+   "received": 5,
+   "sold": 40,
+   "closing": 5,
+   "reorder_level": 10
+  },
+  "P03": {
+   "opening": 46,
+   "received": 5,
+   "sold": 4,
+   "closing": 47,
+   "reorder_level": 10
+  },
+  "P04": {
+   "opening": 56,
+   "received": 30,
+   "sold": 10,
+   "closing": 76,
+   "reorder_level": 10
+  },
+  "P05": {
+   "opening": 39,
+   "received": 20,
+   "sold": 24,
+   "closing": 35,
+   "reorder_level": 20
+  },
+  "P06": {
+   "opening": 41,
+   "received": 0,
+   "sold": 27,
+   "closing": 14,
+   "reorder_level": 20
+  },
+  "P07": {
+   "opening": 63,
+   "received": 0,
+   "sold": 14,
+   "closing": 49,
+   "reorder_level": 15
+  },
+  "P08": {
+   "opening": 40,
+   "received": 10,
+   "sold": 17,
+   "closing": 33,
+   "reorder_level": 20
+  }
+ },
+ "below_reorder": {
+  "P02": 5,
+  "P06": 14
+ },
+ "first_day": "2026-03-02",
+ "last_day": "2026-03-08",
+ "day_span": 6,
+ "unknown_products": [],
+ "row_counts": {
+  "stock": 8,
+  "sales": 30,
+  "deliveries": 9
+ },
+ "claimed": {
+  "P01": [
+   40,
+   10,
+   17,
+   33,
+   15
+  ],
+  "P02": [
+   40,
+   5,
+   40,
+   5,
+   10
+  ],
+  "P03": [
+   46,
+   5,
+   4,
+   47,
+   10
+  ],
+  "P04": [
+   56,
+   30,
+   10,
+   76,
+   10
+  ],
+  "P05": [
+   39,
+   20,
+   24,
+   35,
+   20
+  ],
+  "P06": [
+   41,
+   0,
+   27,
+   14,
+   20
+  ],
+  "P07": [
+   63,
+   0,
+   14,
+   49,
+   15
+  ],
+  "P08": [
+   40,
+   10,
+   17,
+   33,
+   20
+  ]
+ },
+ "claimed_below": {
+  "P02": 5,
+  "P06": 14
+ }
+}

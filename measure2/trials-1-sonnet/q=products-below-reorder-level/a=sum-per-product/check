@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+# Re-derives from the givens; exits 0 iff result.json matches and the claim matches it.
+import json, sys, os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+sys.path.insert(0, ".")
+from derive import derive
+d = derive()
+r = json.load(open("result.json"))
+assert d == r, "result.json differs from re-derivation"
+assert not r["unknown_products"] and r["day_span"] <= 6, "stray products or dates outside one week"
+for p, c in r["claimed"].items():
+    v = r["products"][p]
+    assert [v["opening"], v["received"], v["sold"], v["closing"], v["reorder_level"]] == c, p
+assert set(r["products"]) == set(r["claimed"])
+assert r["below_reorder"] == r["claimed_below"]
+print("ok")
