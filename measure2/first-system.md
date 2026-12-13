@@ -143,7 +143,7 @@ the top model's allowance is the tightest.
 Handoffs: [`first-system.kb/`](first-system.kb/CLAUDE.md).
 
 Wave 1
-- [ ] [ratchet package](first-system.kb/2026-12-13-000-ratchet-package.md)
+- [x] [ratchet package](first-system.kb/2026-12-13-000-ratchet-package.md)
 
 Wave 2 (consumes the schemas and command line of wave 1)
 - [ ] [role and driver instructions, tripwire register, spend limit](first-system.kb/2026-12-13-001-role-and-driver-instructions.md)
