@@ -36,6 +36,11 @@ the acceptance criteria, lower is better.
   [!@bukzor] 2026-12-12
 - **No "likely changes" in the ontology,** if that can be done. If it can't,
   that is a major finding in itself. [!@bukzor] 2026-12-12
+  - Held by an equal weight over every single-decision change, enumerated
+    and fixed in advance. Trade-offs need some weight on how wide changes
+    run, and this one carries no likelihood. [!@bukzor] 2026-12-12, asked
+    whether that weight keeps "likely changes" out: "yes, equal weight
+    counts, pretty sure".
 
 ## Rulings on specifics
 
