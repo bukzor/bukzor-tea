@@ -51,11 +51,24 @@ def test_a_tree_using_every_record_and_given_passes(tmp_path: Path):
     assert rules(tmp_path, files, tmp_path) == set()
 
 
+def test_an_answer_directory_admits_the_code_beside_its_check(tmp_path: Path):
+    files = {
+        **HOLDING,
+        "q=x/a=y/result.json": {},
+        "q=x/a=y/check": "#!/bin/sh\npython3 measure.py\n",
+        "q=x/a=y/measure.py": "print(1)\n",
+        "q=x/a=y/table.py": "print(2)\n",
+    }
+    assert "record" not in rules(tmp_path, files)
+
+
 @pytest.mark.parametrize(
     "files",
     [
         pytest.param({**HOLDING, "q=x/question.yaml": {"question": "?"}}, id="invalid"),
-        pytest.param({**HOLDING, "q=x/a=y/answer.yml": ANSWER}, id="unknown-file"),
+        pytest.param(
+            {**HOLDING, "q=x/a=y/run.propose.1.yaml": run("propose", "p")}, id="role-at-a"
+        ),
         pytest.param(without(HOLDING, "q=x/question.yaml"), id="no-question"),
         pytest.param({**HOLDING, "q=x/notes.yaml": "[unclosed\n"}, id="unparseable"),
         pytest.param({**HOLDING, "q=x/run.work.1.yaml": run("work", "w")}, id="role-at-q"),

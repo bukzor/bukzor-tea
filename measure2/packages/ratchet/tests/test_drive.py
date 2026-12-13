@@ -160,10 +160,10 @@ def test_a_lint_error_and_a_fired_tripwire_each_stop_after_the_commit(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
-    claude(put, [*LAUNCHED, RESULT], extra="echo x > questions/q=x/a=y/stray.txt")
+    claude(put, [*LAUNCHED, RESULT], extra="echo x > questions/q=x/a=y/run.propose.9.yaml")
     put("tripwires", "echo '{\"fired\": true}'; exit 1")
     code, lines = drive(capsys)
     assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint", "tripwire"])
     assert lines[2]["stdout"] == '{"fired": true}\n'
     tracked = git(tmp_path, "ls-files", "questions/q=x/a=y")
-    assert "questions/q=x/a=y/stray.txt" in tracked.splitlines()
+    assert "questions/q=x/a=y/run.propose.9.yaml" in tracked.splitlines()

@@ -1,10 +1,13 @@
 """The rules a record tree obeys. Each problem names the rule it breaks.
 
 Rules:
-  record            every file in a `q=`/`a=` directory is a known record for
-                    that kind of directory, parses, and validates against its
-                    schema; each directory has its own record; and
-                    `spend-limit.yaml` at the root validates
+  record            every file in a `q=` directory is a known record for it, and
+                    every named record in a `q=`/`a=` directory parses and
+                    validates against its schema; an `a=` directory also holds
+                    any other regular file (the code its `check` runs and the
+                    code that produced its `result.json`), but not a run
+                    record of the wrong role; each directory has its own
+                    record; and `spend-limit.yaml` at the root validates
   shape             `q=` and `a=` alternate, roots are `q=`, and no other
                     directories exist
   finding-evidence  `finding.yaml` requires an executable `check` and a
@@ -100,6 +103,8 @@ def record_problems(node: Node) -> Iterator[tuple[Path, str]]:
         schema = schema_of(node.kind, name)
         if node.kind == "root" and schema is None:
             continue
+        elif schema is None and node.kind == "a" and run_role(name) is None:
+            continue  # the code beside the check, not a record
         elif schema is None:
             yield node.path / name, f"not a record a {node.kind}= directory holds"
         elif name in node.unreadable:

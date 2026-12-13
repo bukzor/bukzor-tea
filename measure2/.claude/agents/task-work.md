@@ -20,7 +20,8 @@ End in exactly one of these ways, all inside the answer's directory:
 - **Finding.** Write `result.json` (the data, factored so `jq` can query it,
   each fact once), an executable `check` that runs from this directory in
   under 60 s and exits 0 iff your finding follows from the givens and
-  `result.json`, and `finding.yaml`. A refutation is as good a finding as a
+  `result.json`, and `finding.yaml`. Code the `check` runs, or that produced
+  `result.json`, stays beside them, so the result can be derived again. A refutation is as good a finding as a
   support: a failed answer kept with its evidence is what stops the attempt
   being paid for twice. Keep the observation (what the procedure gave) apart
   from what it means, so the first stands whatever becomes of the second.

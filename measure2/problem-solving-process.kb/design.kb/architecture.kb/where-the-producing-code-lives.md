@@ -1,7 +1,6 @@
 ---
 label: PRODUCING_CODE_HOME
-standing: open
-holder: agent
+standing: agent
 why:
   - ../requirements.kb/failures-kept.md
   - ../requirements.kb/rerunnable-check.md
@@ -10,29 +9,26 @@ why:
 
 # Where does the code that produced a result live?
 
-Held meanwhile: an `a=` directory holds only the named records. The lint
-error stands, since records are never edited: `uv run ratchet lint` rejects
-`measure.py` and `table.py` in
+Beside the answer's `check` and `result.json`, in its `a=` directory. An
+`a=` directory holds, beside its named records, the files its `check`
+runs and the code that produced its `result.json`. Lint admits any
+regular file there; the named records are validated as ever, and what
+may be a directory there is unchanged. `.claude/agents/task-work.md`
+tells the work role to keep such code beside the check.
+
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: the check names
+> the code, and CHECK requires the check to rerun, so the code the check
+> names must be where the check runs. Code that produced `result.json`
+> is kept for the same reason the failed answer is: a `result.json`
+> whose producing code is gone can be checked for consistency but not
+> re-derived (FAILURES_KEPT).
+
+Declined: a named sub-directory for such code. Moving the two files
+already beside `result.json` in
 `questions/q=read-footprint-tells-sides-apart/a=no-majority-exceed-spread/`
-with rule `record` ("not a record a a= directory holds"), and
-`ratchet drive` stops with `stop: lint`.
+edits a record and its `check`, for a tidiness no answer has yet needed.
+One or two files beside the check is the case that has shown; a
+directory waits for an answer that needs it.
 
-Ground: the first pass's work run needed no helper, so the gap did not show.
-The second question's work run did, and wrote its code beside the
-`result.json` it produced. `.claude/agents/task-work.md` lists what a work
-run ends in (`result.json`, `check`, `finding.yaml`) and `questions/CLAUDE.md`
-says nothing else is written, so the run had no place to put it. The process
-keeps a failed answer with its evidence so the attempt is not paid for
-twice; a `result.json` whose producing code is gone can be checked for
-consistency (`check`) but not re-derived.
-
-> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: keep the code, in
-> one named place in the `a=` directory that lint admits whatever it holds,
-> and tell the work role so. The alternative, telling the role to leave no
-> such file, loses the derivation.
-
-Waiting for the owner: the ruling on that, and on what becomes of the two
-files already there (moving them edits a record).
-
-Closed by the owner's ruling, with lint and the role definition then
-agreeing.
+Declined: telling the role to leave no such file. It loses the
+derivation.
