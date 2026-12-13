@@ -40,7 +40,13 @@ the acceptance criteria, lower is better.
     and fixed in advance. Trade-offs need some weight on how wide changes
     run, and this one carries no likelihood. [!@bukzor] 2026-12-12, asked
     whether that weight keeps "likely changes" out: "yes, equal weight
-    counts, pretty sure".
+    counts, pretty sure". And to `auditor`, giving the requirement's
+    purpose: "The main reason for my assertion of \"no likely changes in
+    the ontology\" was that, on the face of it, estimating and weighting
+    such would be terribly complex. If we can get the same effect for
+    cheap, the reason for the ruling goes away." What counts as one
+    decision is fixed before any pair is scored. ([!DRAFT] the auditor's
+    condition, vetoable.)
 
 ## Rulings on specifics
 
