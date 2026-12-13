@@ -147,7 +147,7 @@ Wave 1
 - [x] [ratchet package](first-system.kb/2026-12-13-000-ratchet-package.md)
 
 Wave 2 (consumes the schemas and command line of wave 1)
-- [ ] [role and driver instructions, tripwire register, spend limit](first-system.kb/2026-12-13-001-role-and-driver-instructions.md)
+- [x] [role and driver instructions, tripwire register, spend limit](first-system.kb/2026-12-13-001-role-and-driver-instructions.md)
 - [x] [the first question, seeded from `measure/`](first-system.kb/2026-12-13-002-first-question.md)
 
 Then the coordinator drives the first question to a verdict by hand.
