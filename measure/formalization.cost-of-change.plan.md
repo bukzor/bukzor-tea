@@ -76,6 +76,15 @@ packets.
 | 11 the owner's log | `simple-f11n` | each verdict classed dominance or trade-off from existing counts, before agents check it |
 | 12 Goodhart | later | after a stand-in passes the gate |
 
+## Accepted
+
+The coordinator accepted both plans on 2026-12-12, on three conditions.
+The one that binds this plan: where item 11 finds agents contradicting one
+of the owner's verdicts, `simple-f11n` names the pair to `design-scorer`.
+It is re-read in disguise before the owner is asked whether a goal is
+missing. The other two: the harness is piloted before the benchmark scales,
+with its size put to the owner; and the judged pairs stay byte-identical.
+
 ## First steps, mine
 
 1. Score reads-2 when it is judged, as planned.
