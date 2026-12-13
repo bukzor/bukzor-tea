@@ -1,0 +1,18 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - "Reran check from the answer's directory: exit 0, printed ok 12759.351446, in about 0.05 s."
+  - "Read the givens myself at f072b66a (git show). invoices.csv has 12 rows: 5 EUR, 4 USD and 3 GBP (INV-004, 007, 011). rates.csv has 12 rows, all USD, and grep finds no GBP in it. So the three GBP invoices have no stated rate, as the finding says."
+  - "Recomputed the sums outside derive.py, with Decimal and the figures typed from the csv. EUR is 8795.05, USD converted is 3964.301446 and the total is 12759.351446. All match result.json and the summary."
+  - "Checked that each USD invoice used the rate on its own date: INV-003 0.9214, INV-005 0.9283, INV-008 0.9136, INV-010 0.9325. Each matches the rates.csv row for that date."
+  - "Asked whether check tests the claim or something easier. It re-derives result.json from the pinned commit, so it is partly self-referential. It also asserts independently that there are 9 converted and 3 unconverted invoices, that the unconverted ones are the GBP ones, that GBP is absent from the rates currencies and that the two ways of summing agree. That covers every part of the claim."
+  - "Asked whether the finding leans on anything unnamed. derive.py reads only the question's two givens at their commit, and the answer adds none (givens: [])."
+  - "Tried a different reading of the question. 'The rate the given rates file states for that invoice's currency' cannot be met for GBP under any reading, and the question gives no cross-rate or fallback. A stated twelve-invoice total would have to invent a GBP rate. So the finding that the total is not determined, with the nine-invoice subtotal as the most the givens fix, holds."
+  - "Checked that the pinned commit exists and that the trials/ givens are unchanged since it (git diff f072b66a). The pin is therefore stable."
+evidence: >-
+  None of the attempts broke it. check is not a weaker test than the claim. It
+  exits 0 and its asserts cover the nine/three split, the GBP-only unconverted
+  set, the absence of GBP rates and the agreement of the two sums. My own
+  arithmetic reproduces 12759.351446 from the csv rows at f072b66a. The finding
+  follows from the question's two givens alone. The rates file has only USD, so
+  a twelve-invoice total is not determined, and the finding states exactly that.
