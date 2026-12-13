@@ -193,3 +193,19 @@ What follows is the librarian's, [!DRAFT] 2026-12-12, vetoable.
   at the end of each pass the librarian reads
   `git log <its last commit>..origin/main -- measure/ audit.kb/ docs/dev/unruled.kb/`
   and goes round again while it shows anything.
+
+## The owner on the cost-of-change process, 2026-12-12 night
+
+> [!@bukzor] 2026-12-12, about 23:40, to `explainer-kb-librarian`, of the
+> harness that takes an agent's tokens as the cost of change, after seeing
+> that the pilot's diffs are the same size on both sides of every pair:
+> "it's clear to me that this process is bunk, ill-conceived. we'll figure
+> out something better tomorrow."
+
+Just before, the owner's own proposal: "i'd ask for the same change on
+several implementations then simply measure how much change occurred:
+tokens, lines, names". The librarian's cut of
+`measure/harness/runs/pilot-1.jsonl` by that measure: 38 of 40 runs give
+the same diff size as their repetitions, and no cell differs between its
+sides. This is beyond the librarian's paths; the coordinator is pointed
+here.
