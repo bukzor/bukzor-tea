@@ -1,0 +1,13 @@
+role: work
+agent: 8f1bb1c1-8e26-43f0-b0af-13f014befbb6
+started: '2026-12-13T14:33:09-06:00'
+ended: '2026-12-13T14:33:25-06:00'
+minutes: 0.27
+tokens: 58244
+billed:
+  input-tokens: 10
+  output-tokens: 2029
+  cache-read-input-tokens: 46022
+  cache-creation-input-tokens: 10183
+  dollars: 0.0656442
+budget-minutes: 10

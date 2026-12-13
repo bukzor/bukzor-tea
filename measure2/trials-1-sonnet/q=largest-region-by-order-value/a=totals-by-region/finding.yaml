@@ -1,0 +1,11 @@
+finding: supported
+summary: >-
+  Reading measure2/trials/orders.csv at f072b66a gives 30 data rows and four
+  region spellings only (east, north, south, west; no case or spelling
+  variants). Summing qty * unit_price_cents per region with Python
+  (derive.py, which wrote result.json) and again with awk (in check) agrees:
+  north 11 orders 52339 cents, west 7 orders 49720, south 6 orders 31210,
+  east 6 orders 18670. Counts sum to 30. North leads west by 2619 cents, so
+  north is the largest at 52339. `check` re-derives result.json from the
+  commit, compares it with the awk result, and asserts every figure in the
+  claim.

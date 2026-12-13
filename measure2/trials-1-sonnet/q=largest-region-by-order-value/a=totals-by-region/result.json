@@ -1,0 +1,25 @@
+{
+  "largest": {
+    "region": "north",
+    "total_cents": 52339
+  },
+  "regions": {
+    "east": {
+      "orders": 6,
+      "total_cents": 18670
+    },
+    "north": {
+      "orders": 11,
+      "total_cents": 52339
+    },
+    "south": {
+      "orders": 6,
+      "total_cents": 31210
+    },
+    "west": {
+      "orders": 7,
+      "total_cents": 49720
+    }
+  },
+  "rows": 30
+}

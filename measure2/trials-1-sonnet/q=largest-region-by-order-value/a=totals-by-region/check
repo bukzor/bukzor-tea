@@ -1,0 +1,21 @@
+#!/bin/bash
+# Exit 0 iff the finding (claim supported) follows from the given file and result.json.
+set -euo pipefail
+cd "$(dirname "$0")"
+# 1. result.json re-derives from the given commit
+python3 -I derive.py | diff - result.json
+# 2. independent computation by awk
+git show f072b66a:measure2/trials/orders.csv | awk -F, 'NR>1{n[$2]++; t[$2]+=$4*$5; rows++} END{printf "%d", rows; for(r in n) printf " %s:%d:%d", r, n[r], t[r]; print ""}' | tr ' ' '\n' | sort > awk.out
+# 3. claim figures
+jq -r '"\(.rows)", (.regions|to_entries[]|"\(.key):\(.value.orders):\(.value.total_cents)")' result.json | sort > jq.out
+diff awk.out jq.out
+rm -f awk.out jq.out
+jq -e '.rows==30
+  and (.regions|keys)==["east","north","south","west"]
+  and .regions.north=={orders:11,total_cents:52339}
+  and .regions.west=={orders:7,total_cents:49720}
+  and .regions.south=={orders:6,total_cents:31210}
+  and .regions.east=={orders:6,total_cents:18670}
+  and ([.regions[].orders]|add)==30
+  and .largest=={region:"north",total_cents:52339}' result.json >/dev/null
+echo ok
