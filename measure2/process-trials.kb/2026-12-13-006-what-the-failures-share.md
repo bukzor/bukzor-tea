@@ -71,11 +71,12 @@ Decided for this unit:
 - Evidence before conclusions; every failure cites the file or commit
   message it comes from. Where the record is silent, say so and do not
   guess.
-- Be willing to conclude that a part of the design is the cause, and
-  say so: hand-written YAML records, lint as a whole-tree gate after
-  the run, the working tree as the state, run directories shared by
-  role and scratch, or anything else. The design sitting wrote most of
-  it and is not the judge of its own work here.
+- Nothing in the design is out of bounds as a cause: not the record
+  formats, the tools, the roles, the parties, the trials, or this
+  brief. The design sitting wrote most of it and is not the judge of
+  its own work here. (An earlier wording of this bullet listed
+  candidate causes; disregard that list, it was the sitting's own
+  guess and no boundary.)
 
 **Scope (only these paths):** `process-trials.kb/what-the-failures-share.md`
 and this file.
