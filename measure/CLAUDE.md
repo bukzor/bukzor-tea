@@ -8,6 +8,20 @@ The measure's goal is **lower cost of change**, not "simpler" (the owner,
 `goals.md`. Where "simpler" appears below or in older records, read it as
 that goal.
 
+## Counts come from code
+
+> [!@bukzor] 2026-12-12, to `explainer-kb-librarian`, told that the
+> formalization's counts were agents following prose rules: "holy hell, i
+> had no idea it was using agents for this. Yes, of course it should be
+> using pyright for this. We already have prior art for this, i'm pretty
+> sure. tell boss, cancel the wasteful stuff asap."
+
+So every count is computed by code from basedpyright and the syntax tree
+(the prior art: `src/`). A prose rule is a spec for that code, never a brief
+for agents to count by. The agent-made tables stay as records and support
+nothing new. Agents making changes, the ruled ground truth in `goals.md`,
+are another matter. ([!DRAFT] the coordinator's reading, vetoable.)
+
 ## Predicted or admitted
 
 > [!@bukzor] 2026-12-11, sensatim (the wording is `measure-explainer`'s; the
