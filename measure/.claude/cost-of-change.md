@@ -15,6 +15,10 @@ with `simple-f11n` in `../formalization.cost-of-change.plan.md`, "Who does
 what"; this plan is the `design-scorer` side. It supersedes `moves.md`,
 whose end state was stated in "simpler" and GEOMETRIC's waists.
 
+Accepted by the boss 2026-12-12 (621e308, 942ae12) on three conditions,
+folded in below: a pilot before scale, the judged pairs byte-identical, and
+re-reads at item 11.
+
 ## End state
 
 The headline number of item 12: the share of refactors guided by the
@@ -27,16 +31,21 @@ measure was not tuned on, with admissibility violations near zero (item
 - [ ] **Item 2, the reference changer.** A default proposed for the owner's
       ruling: model, prompt, tools (search, LSP references and diagnostics,
       the test runner), versioned with the measure.
-- [ ] **Item 4, the harness and its noise.** Run the reference changer on a
+- [ ] **Item 4, the harness and its noise, piloted first.** A few pairs, a
+      few changes, each repeated: the noise margin and the tokens per run.
+      Then, before any run at scale, this plan states how many runs the
+      benchmark needs and roughly how many tokens. The boss puts that, with
+      item 2, to the owner as one question. Run the reference changer on a
       variant and a change; cost in tokens read and written (item 3's unit,
       `simple-f11n`'s); repeated runs, medians, a noise margin from
       run-to-run variance on fixed pairs. The step most likely to force a
       redesign: if noise swamps small pairs, find the size below which the
       measure is undefined.
 - [ ] **Tests for every pair.** TESTS_READ, and item 5 perturbs test
-      assertions, but the judged pairs have no tests. Each pair gains a test
-      module both sides pass, by a sub-agent per batch, and the scorer reads
-      tests "as both assertion and harness".
+      assertions, but the judged pairs have no tests. Each pair gains tests
+      of the same requirements for each side, beside its sides, never in
+      them: the code the owner and the agents judged stays byte-identical.
+      The scorer reads tests "as both assertion and harness".
 - [ ] **Items 5, 6, 8, the benchmark.** Seeded from the pairs on disk: the
       28 the owner judged (item 11's, classed by `simple-f11n` first), the 43
       blind agents judged (their verdicts become hypotheses, labeled by agent
@@ -63,6 +72,11 @@ last.
 ## Packets to the owner
 
 `reads-2` stands as evidence (the boss, 2026-12-12) and goes to item 11
-once judged. No further packet is planned. Where item 11 finds a verdict that
-the agents contradict, that question goes to the owner as the procedure
-says.
+once judged. No further packet is planned. Where agents contradict one of
+the owner's verdicts, `simple-f11n` names the pair, and I build it as a
+disguised re-read before the owner is asked whether a goal is missing (the
+owner's "yes" to re-reads, landed at item 11).
+
+## Units
+
+`cost-of-change.kb/`, the protocol in its `CLAUDE.md`.

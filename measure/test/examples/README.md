@@ -291,3 +291,25 @@ rules by that count (RULE_OF_THREE, `reads-1/VERDICTS.md`, pair 5).
 Describe no unjudged pair to the owner, not even its subject: where re-reads
 are mixed in, every pair described exposes the rest by elimination (reads-2,
 where three undescribed new pairs were added to repair it).
+
+## Tests and specs beside a pair
+
+> [!DRAFT] agent-authored 2026-12-12 by `design-scorer`, vetoable: the
+> layout. The constraint is the boss's: the judged code stays byte-identical.
+
+For cost of change (`../../goals.md`), each judged pair carries the
+requirements both sides meet and tests of them, beside its sides and never in
+them:
+
+    <pair>/
+      <side>/                 unchanged: pkg/, pyproject.toml, rows.json, ...
+      spec.md                 the requirements, in plain words: the behaviours
+                              any acceptable variant has, whatever its API
+      tests/<side>/test_*.py  those requirements, tested through that side's API
+
+`<side>` is each side's own directory name (`a`/`b`, or `before`/`after`).
+Each side's tests pass in a process of their own, from the repository root:
+`uv run pytest -q <pair>/tests/<side>`. A test's name says which requirement of
+`spec.md` it checks, and the two sides' tests check the same ones. Nothing
+under `tests/` holds a `pyproject.toml`, so the scorer's record of cases is
+unchanged.

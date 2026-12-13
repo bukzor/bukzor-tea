@@ -25,8 +25,12 @@ status: open
 > - [ ] The moves of a change of presentation, each a simplification
 >       ([!@bukzor] 2026-12-08: "it would be excellent if our scorer
 >       would/could make them quantitative"): the plan
->       `measure/.claude/moves.md` holds the scorer's work toward it, in
->       order; the design ledger `measure/claims.md` its claims and open
+>       `measure/.claude/moves.md` held the scorer's work toward it,
+>       superseded 2026-12-12 when the goal became lower cost of change
+>       (`measure/goals.md`): the work in flight is now
+>       `measure/.claude/cost-of-change.md` (`design-scorer`'s side) and
+>       `measure/formalization.cost-of-change.plan.md` (`simple-f11n`'s);
+>       the design ledger `measure/claims.md` holds its claims and open
 >       questions.
 > - [ ] A cut found from the scorer's evidence, and the scorer's heaviest
 >       part lighter after the cut than before: two criteria moved here from
