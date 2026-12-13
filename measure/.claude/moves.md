@@ -115,6 +115,11 @@ but the one marked predicted (`../CLAUDE.md`).
       commit sealed, judged (held-out 41b7a71, sealed 60e4a96), moved to
       `test/examples/reads-1/`: of five single verdicts, READ_FOR_ONE's count
       2, the cone 3, the scorer 3, all predicted (`VERDICTS.md`).
+      Packet `reads-2` (`../held-out/`): new pairs and disguised re-reads
+      chosen by READS_2 (ad6e6bc), counted blind, predicted by `simple-f11n`
+      (READS, READS_2, the cone), drawn, every commit sealed (a147a21); out to
+      the owner. After judging: ask the owner about each flip, keep both
+      verdicts.
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),
