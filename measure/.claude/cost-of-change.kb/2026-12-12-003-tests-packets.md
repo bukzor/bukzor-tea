@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 required-reading:
   - measure/goals.md
   - measure/simpler.md (COST_OF_CHANGE, TESTS_READ)
@@ -46,3 +46,14 @@ file. Commit them (not pushing), as the protocol says.
 ## Open Questions
 
 ## Final report
+
+16 pairs (held-out 8, premise-test 2, reads-1 6) each have `spec.md` and
+`tests/{a,b}/` (a per-side `conftest.py` puts that side on `sys.path`, since
+both sides' modules are `pkg.<name>`). Every side passes alone, 0 failures.
+Tests check the shared entry point on each branch outcome, then the
+side-specific helpers or names under "Where the sides differ" (`test_differ_*`).
+Notes: `four-steps` a has dead-through-`firing` branches, tested only via a's
+helpers; `postage` has different APIs, so side b's tests adapt it; the `blind/`
+copies in reads-1 and `held-out/` non-pair files were left alone.
+`pnpm run check` fails in `checker/excluded-file` (legacy.py), outside the
+scope and touching none of the new files.
