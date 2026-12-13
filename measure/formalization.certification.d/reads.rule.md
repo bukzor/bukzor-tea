@@ -1,7 +1,12 @@
 # Counting what each reader must read
 
-> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable; not yet
-> frozen. The count READ_FOR_ONE asks for (`../simpler.md`): a reader for
+> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable. Frozen
+> for its held-out test at the commit that says so: a change after it
+> starts a new test. Tried first on the 65 judged pairs by two counters
+> (`reads.trial.tsv`); four places it left open were then closed, each by
+> READ_FOR_ONE's own terms: one reader per job across both sides, straight
+> work stepped past, names read and not followed, and when a call is
+> followed. The count READ_FOR_ONE asks for (`../simpler.md`): a reader for
 > each job, each paying one for each thing they must read to get it. No
 > price is fitted: a design's cost is the number. The standing brief for a
 > blind count, beside `structure.rule.md`, whose *part*, *job* and *glue*
@@ -26,7 +31,8 @@ for *part*, *job* and *glue*; count nothing it asks for.
 ## The count
 
 **Readers.** Each job of the package has one reader, who comes for that job
-alone. The package's jobs are the jobs `structure.rule.md` finds in its
+alone. A job either side does has its reader on both sides, the same
+reader, so both sides are read for the same jobs. The package's jobs are the jobs `structure.rule.md` finds in its
 parts, one job wherever it runs. Work on one value, as fixed text added to
 it or a clamp testing it, is part of the job on that value, and pieces that
 differ only in fixed text or constants are one job.
@@ -45,18 +51,21 @@ a part it calls.
 **What a reader reads,** each counted 1, once per reader:
 
 - each part they open: the one they enter, and each part they follow a
-  call into because their job runs there
-- in each part they open, each branch: every arm of every test (an `if`
-  and its `else` are two, an `if` with no `else` is two, each `case`, each
-  entry of a table that selects behaviour), whether or not it is their
-  job's; a part with no test counts 1. A reader cannot skip an arm without
-  reading it, whatever they pass
-- each name they look up: a call or reference to something defined
-  elsewhere in the package that they follow, or must follow to know what it
-  gives them. Python's own names cost nothing
+  call into
+- in each part they open, each piece: every arm of every test (an `if` and
+  its `else` are two, an `if` with no `else` is two, each `case`, each
+  entry of a table that selects behaviour), and each job's work outside
+  any test, whether or not it is their job's; a part with no piece, only
+  glue, counts 1. A reader cannot skip a piece without reading it, whatever
+  they pass
+- each name of the package's own they read in a part they open: a call or
+  reference to something defined elsewhere in the package, 1 whether they
+  follow it or not. They follow it, opening what it names, where their job
+  runs there, or where the name does not say what it gives, as a letter or
+  a word like `process` does not. Python's own names cost nothing
 - each fact they must trace, which the code does not tell where it is
-  used: a string key, a position in a tuple, a number standing for a case,
-  an unannotated parameter whose kind they must infer
+  used: a string key, a position in a tuple, a number standing for a case
+  or a bare rate, an unannotated parameter whose kind they must infer
 - each other place a rule they read is written again, which they must check
   agrees with it
 
@@ -72,16 +81,22 @@ jobs, rate and fee.
 - split into `rate(weight)` and `fee(days)`, each with its two arms, and
   `postage` returning `rate(weight) + fee(days)`, as a library: each reader
   enters their own part: 1 and 2 arms: 3. Total 6
-- the same split, as the whole codebase: each reader enters `postage`
-  (1, and 1 for having no test), looks up their name (1), opens their part
-  (1, and 2 arms): 6. Total 12; the whole, as the whole codebase, is 10
+- the same split, as the whole codebase: each reader enters `postage` (1,
+  and 1 for holding only glue), reads both names (2), follows their own
+  (1, and 2 arms): 7. Total 14; the whole, as the whole codebase, is 10
 
-`prepare(f, text)` returning `(celsius, shouted)`, called by three
-formatters that each use both, as the whole codebase: two jobs. The
-celsius reader enters a formatter (1, and 1), looks up `prepare` (1), opens
-it (1, and 1): 5. With `celsius(f)` and `shout(text)` apart and each
-formatter calling both, the same reader enters a formatter (2), looks up
-`celsius` (1), opens it (2): 5.
+`prepare(f, text)` returning `(celsius, shouted)` with no test, called by
+three formatters that each use both, as the whole codebase: two jobs. The
+celsius reader enters a formatter (1, and 1 for holding only glue), reads
+`prepare` and follows it (1), opens it (1, and 2 pieces, its two jobs'
+work): 6. With `celsius(f)` and `shout(text)` apart and each formatter
+calling both, the same reader enters a formatter (2), reads both names
+(2), follows `celsius` (1, and 1 piece): 6.
+
+`price(amount)` returning `amount * 1.2`, or `amount * (1 + VAT_RATE)`
+with `VAT_RATE = 0.2` beside it, as the whole codebase: the bare `1.2` is
+a fact the code does not tell (1); `VAT_RATE` is a name read (1), not
+followed, since it says what it gives.
 
 ## What is not counted
 
