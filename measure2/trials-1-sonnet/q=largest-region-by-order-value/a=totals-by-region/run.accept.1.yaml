@@ -1,0 +1,13 @@
+role: accept
+agent: d4783e02-82cc-45e7-9dde-7d241ec3d306
+started: '2026-12-13T14:33:30-06:00'
+ended: '2026-12-13T14:33:54-06:00'
+minutes: 0.4
+tokens: 93749
+billed:
+  input-tokens: 16
+  output-tokens: 2695
+  cache-read-input-tokens: 75953
+  cache-creation-input-tokens: 15085
+  dollars: 0.0949173
+budget-minutes: 10

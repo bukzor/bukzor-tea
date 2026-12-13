@@ -1,0 +1,22 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - Reran `check` from the answer's directory under a 60 s limit. It printed `ok` and exited 0.
+  - Asked whether `check` tests the claim or something easier. It re-derives result.json from `git show f072b66a:measure2/trials/orders.csv`, the commit the question names, and not from the working copy. It then diffs an awk computation against result.json and asserts every figure in the claim, including the row count, the exact region set, the counts summing to 30, and the largest region. No step is vacuous.
+  - Recomputed the totals with my own `python3 -I` script that splits lines on commas, so it shares no code with derive.py's csv module or the awk. Result: east 6 orders 18670, west 7 orders 49720, north 11 orders 52339, south 6 orders 31210. These match result.json.
+  - Looked for region variants (case, spelling, whitespace) and CRLF line endings that could split or hide a region. The file is plain ASCII CSV with no carriage returns, and the only regions are east, north, south and west. There are 30 data rows.
+  - Compared result.json with the summary and the claim. Every figure agrees. The finding is "supported", and the claim and result.json carry the same numbers.
+  - Asked whether the finding leans on anything unnamed. The question's givens name the file at f072b66a. The answer adds no givens, and none are needed. I also confirmed that the working copy in trials-1-sonnet/orders.csv is byte-identical to the given commit, so reading the wrong copy would change nothing.
+  - Tried other readings of the question. Order value is qty times unit_price_cents, as the question defines it. "Largest region" means largest total value, not order count. North leads on both total value and order count. The margin over west is 2619 cents, and no single row's value is ambiguous.
+  - Looked for tampering. `git status` shows the answer directory clean, and derive.py is deterministic.
+evidence: >-
+  No attempt broke the finding. `check` exits 0 and tests the claim itself:
+  it reads the given file at the named commit, compares two independent
+  computations, and asserts every number in the claim. My own third
+  computation, using plain comma splitting, reproduces the same per-region
+  counts and totals (north 11 / 52339, west 7 / 49720, south 6 / 31210,
+  east 6 / 18670). The input has no case, spelling or whitespace variants
+  and no CRLF. The row count is 30, and result.json matches both the
+  summary and the claim. The finding depends only on the givens the
+  question names. The question's definition of order value gives one
+  reading, and the ranking is not close enough to flip on a misread row.
