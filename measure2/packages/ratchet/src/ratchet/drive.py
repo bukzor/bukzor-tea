@@ -118,13 +118,11 @@ else: no other file, and no conclusion of yours.
 
 
 def failure(done: subprocess.CompletedProcess[str], result: Mapping[str, Json]) -> Row | None:
-    denials = result.get("permission_denials")
-    if result.get("is_error") is True or done.returncode != 0 or denials:
+    if result.get("is_error") is True or done.returncode != 0:
         return {
             "stop": "run-failed",
             "exit": done.returncode,
             "is_error": result.get("is_error"),
-            "permission_denials": denials,
             "result": result.get("result"),
             "stderr": done.stderr,
         }

@@ -170,7 +170,6 @@ def test_a_launch_that_never_started_stops_and_records_nothing(
 @pytest.mark.parametrize(
     ("result", "status"),
     [
-        pytest.param({**RESULT, "permission_denials": [{"tool_name": "Write"}]}, 0, id="denied"),
         pytest.param({**RESULT, "is_error": True}, 0, id="is-error"),
         pytest.param(RESULT, 1, id="exit"),
     ],
@@ -182,6 +181,16 @@ def test_a_failed_run_is_still_recorded_and_committed_then_stops(
     claude(put, [*LAUNCHED, result], status=status)
     code, lines = drive(capsys)
     assert (code, [line.get("stop") for line in lines]) == (1, [None, "run-failed"])
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+
+
+def test_a_run_with_a_permission_denial_and_clean_records_goes_on(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    claude(put, [*LAUNCHED, {**RESULT, "permission_denials": [{"tool_name": "Bash"}]}])
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
 
 
