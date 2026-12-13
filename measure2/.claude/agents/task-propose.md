@@ -1,5 +1,5 @@
 ---
-name: propose
+name: task-propose
 description: Propose answers to one question in measure2's questions/ tree. Launched by the driving session with the question's q= directory; never for other work.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet

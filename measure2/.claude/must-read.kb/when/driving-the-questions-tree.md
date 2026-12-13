@@ -23,8 +23,8 @@ rest on nobody's bounded, checked run. Every command runs from `measure2/`.
 3. `uv run ratchet next`. Take the first line; none means nothing is ready,
    so report that to the owner and stop.
 4. `STARTED=$(date -Is)`, then launch the Agent tool with `subagent_type`
-   the line's `role` (`propose`, `work` or `accept`, from
-   `.claude/agents/`) and a one-line prompt naming the directory only:
+   `task-` plus the line's `role` (`task-propose`, `task-work` or
+   `task-accept`, from `.claude/agents/`) and a one-line prompt naming the directory only:
    `Your directory: <path>`, the line's `path` as printed. Give the run
    nothing else: its view is fixed by its definition, and anything you add
    is a given nobody named.

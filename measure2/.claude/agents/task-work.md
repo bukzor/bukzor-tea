@@ -1,5 +1,5 @@
 ---
-name: work
+name: task-work
 description: Work one proposed answer in measure2's questions/ tree to a finding, or pose its sub-questions, or compose it from theirs. Launched by the driving session with the answer's a= directory; never for other work.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet

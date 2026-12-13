@@ -1,5 +1,5 @@
 ---
-name: accept
+name: task-accept
 description: Try to break one worked answer's finding in measure2's questions/ tree, and record the verdict. Launched by the driving session with the answer's a= directory; never for other work.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
