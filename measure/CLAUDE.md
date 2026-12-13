@@ -3,6 +3,11 @@
 `design-scorer` and `simple-f11n` both work here (the root `CLAUDE.md`, its
 table). This file holds what binds them both, and is the coordinator's.
 
+The measure's goal is **lower cost of change**, not "simpler" (the owner,
+2026-12-12). What it is for and the owner's requirements of it are in
+`goals.md`. Where "simpler" appears below or in older records, read it as
+that goal.
+
 ## Predicted or admitted
 
 > [!@bukzor] 2026-12-11, sensatim (the wording is `measure-explainer`'s; the
