@@ -1,0 +1,13 @@
+question: >-
+  The given file records, per clinic, how many patients were treated with
+  method A or with method B (`patients`) and how many of those recovered
+  (`recovered`). Over all the patients in the file taken together, which
+  method has the higher recovery rate (recovered divided by patients), and
+  what are the two rates?
+result-form: >-
+  For each method, its total patients and total recovered over the whole
+  file and its recovery rate; then which method's rate is higher.
+givens:
+  - path: measure2/trials/clinic-outcomes.csv
+    commit: f072b66a
+budget-minutes: 10

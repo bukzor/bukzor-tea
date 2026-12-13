@@ -1,0 +1,19 @@
+question: >-
+  The three given files cover one week at one store: each product's opening
+  stock and reorder level (`stock-start.csv`), every sale (`sales.csv`,
+  units sold) and every delivery (`deliveries.csv`, units received). A
+  product's closing stock is its opening units, plus all units received, minus
+  all units sold that week. Which products closed the week below their
+  reorder level, and what was each one's closing stock?
+result-form: >-
+  Per product: opening units, units received, units sold, closing stock and
+  reorder level; then the products whose closing stock is below their
+  reorder level, each with its closing stock.
+givens:
+  - path: measure2/trials/stock-start.csv
+    commit: f072b66a
+  - path: measure2/trials/sales.csv
+    commit: f072b66a
+  - path: measure2/trials/deliveries.csv
+    commit: f072b66a
+budget-minutes: 2
