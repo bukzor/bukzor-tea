@@ -60,3 +60,24 @@ grep -rl '^holder:' design.kb/       # open, with an answer held meanwhile
 >
 > The rung set drops `components` and `deliverables`: the owner asked
 > for requirements, with implementation left to a later session.
+
+## Re-entry
+
+For an agent with no memory of the session that wrote this
+(`c51a23e7`, 2026-12-13, where the full argument can be re-read):
+
+1. This file, for the words.
+2. `design.kb/mission.md` and `design.kb/goals.kb/`: what the owner asked.
+3. `design.kb/requirements.kb/`: what any system built from this is
+   held to.
+4. `design.kb/architecture.kb/`: the form ruled so far, the questions
+   left open (`grep -rl '^standing: open'`), and the ideas that lost
+   (`grep -rl '^verdict:'`).
+
+The claims carrying `verdict:` are load-bearing. Each is an idea that
+was held and then lost, with its ground; skipping them is how it gets
+proposed again.
+
+Owed outside this ledger, as of 1ff46731: the coordinator
+(`generalized-mvc-boss`) was not live and has not been told of
+`measure2/`, which has no row in the root `CLAUDE.md` table of paths.
