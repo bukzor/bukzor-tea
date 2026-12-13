@@ -22,6 +22,8 @@ cites:
   - measure/simpler.md#READ_FOR_ONE
   - measure/simpler.md#WORLD_PREMISE
   - measure/goals.md
+  - measure/harness/PILOT.md
+  - measure/formalization.md#OWNER_LOG
   - audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md
   - measure/clean-room/procedure.md
   - measure/clean-room/split-test.md
@@ -30,27 +32,23 @@ cites:
 
 # What is not known?
 
-- Whether "no likely changes" can be kept. The auditor judges that it
-  already fails for the question most of your verdicts ask, a whole
-  against a split. The clean room's own example makes that "a bet on how
-  wide changes tend to be", which is a distribution over likely changes.
-  You asked to be told if it could not be kept. `measure/goals.md` still
-  lists it as open, and no plan has reported it to you.
-- What the width weight would measure. Changes are to be sampled partly
-  by a model proposing them, and the weight read from agents' rankings
-  over that sample. For a trade, the auditor finds, that measures the
-  proposer's taste in changes.
-- Whether your verdicts can test the new model outside dominance. Each is
-  to be re-read as a dominance or as a trade with a stated weight. If
-  each trade gets its own weight, none can fail. The auditor's remedy is
-  one weight fitted across all of them and committed before any agent
-  run.
-- Whether measured cost of change can tell small programs apart. The
-  clean room puts at about 40% the chance that noise leaves the measure
-  defined only above some size. Your 28 pairs are 8 to 16 lines, and
-  re-reading them against agents is the one place the route checks its
-  ground truth against you. If the floor lies above them, nothing does.
-  A pilot is to find out first.
+- What checks the measuring against you. The pilot ran: 40 runs on two
+  of your pairs. Run-to-run noise is about 525 tokens of what the agent
+  read and wrote, and one difference of four cleared it. Its estimate is
+  that differences clear the noise at about 300 lines a side, ten times
+  the size of your pairs. Re-reading your 28 verdicts against agents was
+  the route's one check of its ground truth against you, and at their
+  size it cannot run. The plan's answer is a packet of larger pairs for
+  you to judge.
+- Whether noise grows with the size of the code. The 300-line estimate
+  assumes not. A second pilot at that size is to settle it.
+- Whether your small wholes hold a goal the cost model lacks. On paper,
+  every small whole you chose as the whole codebase is cheaper to change
+  split, by both classifiers. Either KISS values something an equal
+  weight over changes leaves out, or the paper estimates are wrong. Only
+  agent runs can tell, and at that size they cannot.
+- What one number of callers fits your trades. On paper none ranks every
+  trade you judged with callers unknown.
 - How your verdicts given as the whole codebase now count: the eight, and
   one of the six. The goal drops their *premise*.
 - Why any price is what it is. Two explanations failed their tests, and

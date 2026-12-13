@@ -20,8 +20,12 @@ with no fitted price, of what each reader must read, was frozen and failed
 its first test too, on six pairs: two right of five. Its amended form is
 frozen, and its packet of eleven pairs is sealed and waits on you.
 
-The auditor finds the adoption mostly sound, with one thing you asked to
-be told: the requirement that the measure need no "likely changes"
-already fails for a whole against a split, the question most of your
-verdicts ask. Measured cost may also be too noisy on programs as small as
-the judged pairs. A pilot of the measuring comes first.
+The first measurement is in. A pilot of the measuring cost under a
+dollar and found that pairs as small as the ones you judged sit below its
+noise: differences would clear it at about 300 lines a side. So the one
+planned check of the new ground truth against your verdicts cannot run on
+them, and the plan now leans on larger pairs.
+
+At your word every count is to come from code and not from agents, and
+the agents that counted were stopped. Nothing more runs until you answer
+one question on the agent, the unit and the size of the benchmark.

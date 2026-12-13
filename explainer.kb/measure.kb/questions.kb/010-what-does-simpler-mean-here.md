@@ -2,6 +2,7 @@
 standing: supported
 cites:
   - measure/goals.md
+  - measure/CLAUDE.md
   - measure/simpler.md#COST_OF_CHANGE
   - measure/simpler.md#SIMPLER
   - measure/simpler.md#WAIST_OVERFIT
@@ -31,8 +32,15 @@ What you ruled with it:
 - The measure must be computable with no human judge, cheaply, from the
   code. An agent actually making changes is the ground truth, and cheap
   counts are checked against it.
-- No "likely changes" in its terms, if that can be done. If it cannot,
-  that is itself a finding.
+- No "likely changes" in its terms. You ruled this held by an equal
+  weight over every single change of one decision, listed in advance:
+  "yes, equal weight counts, pretty sure". Your reason for the
+  requirement was cost: estimating likely changes "would be terribly
+  complex".
+- Every count comes from code, from the type checker and the syntax
+  tree, and never from agents reading a prose rule. Until 2026-12-12 the
+  formalization's counts were agents'. Those tables are now kept as test
+  data for the code that replaces them.
 - A function can justify itself by hiding its body, whatever its number
   of callers.
 - Tests are read as both an assertion and a caller.

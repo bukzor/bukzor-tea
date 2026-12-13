@@ -5,6 +5,8 @@ cites:
   - measure/.claude/cost-of-change.md
   - measure/formalization.cost-of-change.plan.md
   - measure/clean-room/procedure.md
+  - measure/harness/PILOT.md
+  - measure/formalization.md#OWNER_LOG
   - measure/clean-room/compare.md
   - measure/CLAUDE.md
   - measure/simpler.md#COST_OF_CHANGE
@@ -38,40 +40,43 @@ this stays open.
 
 The clean room's procedure, in five stages: definitions on paper; a
 harness that measures an agent making changes, and its noise; a benchmark
-of pairs and changes; the cheap measure, checked against the harness; then
-letting an agent game the measure and adding each trick to the benchmark.
+of pairs and changes; the cheap measure, computed by the scorer from the
+code and checked against the harness; then letting an agent game the
+measure and adding each trick to the benchmark.
 
-The coordinator's three conditions: the harness is piloted on a few pairs
-before anything runs at scale, and its size and the choice of agent are
-put to you as one question; the judged pairs are not altered; and where
-agents contradict a verdict of yours, the pair is shown to you again in
-disguise before anyone asks whether a goal is missing.
+Where it stands:
+
+- The harness exists and its pilot ran, for under a dollar. Your small
+  pairs sit below the size it can measure (question 050).
+- The baseline measure is specified, for the scorer to compute.
+- Your 28 verdicts are classed on paper, by agents, as dominance or
+  trade. The classes agree with you on about half.
+- Agents that counted or wrote specs and tests were stopped at your word.
+- Nothing more runs until you answer one question, which the coordinator
+  is to put to you: the agent that defines the measuring, the unit, and
+  the size of the benchmark. The pilot's estimate for the benchmark is
+  $460 at five repetitions.
 
 ## What you will be asked
 
-- Which agent, prompt and tools define the measuring, and how many runs.
-- To judge the sealed packet of eleven pairs (question 078). No plan names
-  a decision that turns on it.
+- The one question above.
+- To judge a packet of larger pairs, if the plan's answer to the noise
+  stands.
 - To re-read any pair where agents contradict you.
 - To rule on each behaviour proposed as one you do not care about.
+
+The sealed packet of eleven pairs still waits (question 078). No plan
+names a decision that turns on it.
 
 ## Whether the adoption holds
 
 The auditor's judgment, in its own record: mostly. The new goal gives the
-prices a source, which is what your ruling on theory asked for. It finds
-four faults in the route (question 050 has each):
-
-- "No likely changes" fails for a whole against a split, and you have not
-  been told, though you asked to be.
-- The width weight would be measured from changes the procedure itself
-  proposes.
-- Your verdicts on trades cannot fail unless one weight is committed for
-  all of them.
-- The only check of the ground truth against you runs on the pairs most
-  likely to fall below its noise.
-
-It also finds that nothing turns on the sealed packet yet, and that it
-loses nothing by waiting. Its brief on these is with the coordinator.
+prices a source, which is what your ruling on theory asked for. Of the
+faults it found, three were settled in principle within the hour: you
+ruled the equal weight, changes are to be listed and not proposed, and
+one weight is fixed for all your trades before they meet your verdicts.
+The fourth has since come true: the only check of the ground truth
+against you sat on pairs below the noise.
 
 ## What the auditor found before the goal changed
 
