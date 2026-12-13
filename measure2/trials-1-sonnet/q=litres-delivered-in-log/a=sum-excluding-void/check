@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Exit 0 iff the claim (4620.7 litres over 20 non-void readings; void R05,
+R11, R17, R22 excluded) follows from the given csv and result.json."""
+import csv, io, json, subprocess, sys
+from decimal import Decimal
+
+res = json.load(open("result.json"))
+g = res["given"]
+text = subprocess.run(["git", "show", f"{g['commit']}:{g['path']}"], check=True,
+                      capture_output=True, text=True).stdout
+rows = list(csv.DictReader(io.StringIO(text)))   # status read from the csv itself
+nonvoid = {r["reading_id"]: Decimal(r["litres"]) for r in rows if r["status"] != "void"}
+void = sorted(r["reading_id"] for r in rows if r["status"] == "void")
+
+errs = []
+if len(nonvoid) != 20: errs.append(f"count {len(nonvoid)} != 20")
+if void != ["R05", "R11", "R17", "R22"]: errs.append(f"void ids {void}")
+total = sum(nonvoid.values())
+if abs(total - Decimal("4620.7")) > Decimal("0.05"): errs.append(f"total {total} != 4620.7")
+# result.json must agree with the csv
+rj = {s["id"]: Decimal(s["litres"]) for s in res["summed"]}
+if rj != nonvoid: errs.append("result.json summed set differs from csv non-void rows")
+if any(s["status"] == "void" for s in res["summed"]): errs.append("void in summed")
+if sorted(s["id"] for s in res["excluded_void"]) != void: errs.append("result.json void set differs")
+if res["summed_count"] != len(res["summed"]) or abs(Decimal(res["total_litres"]) - total) > Decimal("0.05"):
+    errs.append("result.json totals inconsistent")
+if errs:
+    print("FAIL:", "; ".join(errs)); sys.exit(1)
+print(f"OK: {len(nonvoid)} readings, {total} litres, void excluded {void}")

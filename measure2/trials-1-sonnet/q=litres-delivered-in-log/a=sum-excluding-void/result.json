@@ -1,0 +1,137 @@
+{
+ "given": {
+  "path": "measure2/trials/meter-log.csv",
+  "commit": "f072b66a"
+ },
+ "rows_in_log": 24,
+ "statuses_seen": [
+  "ok",
+  "void"
+ ],
+ "summed_count": 20,
+ "total_litres": "4620.7",
+ "summed": [
+  {
+   "id": "R01",
+   "litres": "197.7",
+   "status": "ok"
+  },
+  {
+   "id": "R02",
+   "litres": "388.8",
+   "status": "ok"
+  },
+  {
+   "id": "R03",
+   "litres": "376.6",
+   "status": "ok"
+  },
+  {
+   "id": "R04",
+   "litres": "395.5",
+   "status": "ok"
+  },
+  {
+   "id": "R06",
+   "litres": "370.7",
+   "status": "ok"
+  },
+  {
+   "id": "R07",
+   "litres": "113.2",
+   "status": "ok"
+  },
+  {
+   "id": "R08",
+   "litres": "176.7",
+   "status": "ok"
+  },
+  {
+   "id": "R09",
+   "litres": "139.1",
+   "status": "ok"
+  },
+  {
+   "id": "R10",
+   "litres": "239.2",
+   "status": "ok"
+  },
+  {
+   "id": "R12",
+   "litres": "337.7",
+   "status": "ok"
+  },
+  {
+   "id": "R13",
+   "litres": "211.2",
+   "status": "ok"
+  },
+  {
+   "id": "R14",
+   "litres": "164.7",
+   "status": "ok"
+  },
+  {
+   "id": "R15",
+   "litres": "107.6",
+   "status": "ok"
+  },
+  {
+   "id": "R16",
+   "litres": "97.7",
+   "status": "ok"
+  },
+  {
+   "id": "R18",
+   "litres": "234.5",
+   "status": "ok"
+  },
+  {
+   "id": "R19",
+   "litres": "218.8",
+   "status": "ok"
+  },
+  {
+   "id": "R20",
+   "litres": "114.2",
+   "status": "ok"
+  },
+  {
+   "id": "R21",
+   "litres": "325.5",
+   "status": "ok"
+  },
+  {
+   "id": "R23",
+   "litres": "109.6",
+   "status": "ok"
+  },
+  {
+   "id": "R24",
+   "litres": "301.7",
+   "status": "ok"
+  }
+ ],
+ "excluded_void": [
+  {
+   "id": "R05",
+   "litres": "353.4",
+   "status": "void"
+  },
+  {
+   "id": "R11",
+   "litres": "259.0",
+   "status": "void"
+  },
+  {
+   "id": "R17",
+   "litres": "271.7",
+   "status": "void"
+  },
+  {
+   "id": "R22",
+   "litres": "300.6",
+   "status": "void"
+  }
+ ]
+}

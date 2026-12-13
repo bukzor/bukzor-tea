@@ -1,0 +1,9 @@
+finding: supported
+summary: >-
+  The given log (24 readings; statuses `ok` and `void` only) has 20 rows whose
+  status is not `void`; their litres sum to 4620.7 exactly (decimal
+  arithmetic). The 4 void readings are R05, R11, R17 and R22. result.json
+  lists each summed reading's id, litres and status; `check` re-reads the csv
+  at the pinned commit, selects by the status column, and confirms count,
+  total, void set and agreement with result.json. `derive.py` regenerates
+  result.json.
