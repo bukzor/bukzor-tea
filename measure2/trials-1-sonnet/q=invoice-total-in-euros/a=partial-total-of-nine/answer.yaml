@@ -1,0 +1,19 @@
+claim: >-
+  The most the givens support is a partial total: the nine invoices that are
+  in EUR (INV-001, 002, 006, 009, 012; face value) or in USD (INV-003, 005,
+  008, 010; at the stated same-date USD rate) sum to a definite figure in
+  euros, and the three GBP invoices (INV-004, 007, 011, face amounts 2836.19,
+  219.67, 335.39 GBP) are left out for want of a stated rate. The EUR
+  invoices alone sum to 8795.05.
+approach: >-
+  Using exact decimal arithmetic on the files at the pinned commit, compute
+  each EUR invoice's amount as given and each USD invoice's amount as amount
+  times the rates.csv eur_per_unit for that invoice's date; list rate and
+  euro amount per invoice, and sum the nine. Check the EUR subtotal equals
+  8795.05. Count against the claim: a rate row missing or duplicated for any
+  USD invoice, a different EUR subtotal, or a GBP rate in the file that makes
+  the three omitted invoices convertible (then the nine-invoice scope is
+  wrong). State the rounding rule used (round each invoice to cents, or only
+  the sum) and give both sums if they differ. For the three GBP invoices
+  report "no rate stated", not an estimate.
+givens: []

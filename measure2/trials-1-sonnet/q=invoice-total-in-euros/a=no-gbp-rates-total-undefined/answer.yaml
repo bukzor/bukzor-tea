@@ -1,0 +1,21 @@
+claim: >-
+  The total of all twelve invoices in euros cannot be determined from the
+  givens: rates.csv states a rate only for USD (twelve rows, one per invoice
+  date) and none for GBP, yet three invoices (INV-004, INV-007, INV-011) are in
+  GBP. The question's rule (use the rate the rates file states for that
+  currency on that date) therefore has no rate to apply to those three, and no
+  twelve-invoice total follows from it. Any figure given for the twelve must
+  rest on an outside or invented GBP rate, which the givens do not supply.
+approach: >-
+  Parse both files at the pinned commit. For each of the twelve invoices, look
+  up the row of rates.csv with the same date and currency (EUR needs none).
+  Report, per invoice, the rate found or "none". The claim is supported if
+  exactly the GBP invoices INV-004, INV-007 and INV-011 find no row and every
+  USD invoice finds exactly one. It is refuted if any GBP row (or a stated
+  GBP-to-EUR rule) exists in rates.csv for those dates, or if a USD invoice
+  has no row or more than one. Do not fill the gap with a rate from memory or
+  elsewhere; report the gap and the total of the nine invoices that do have a
+  rate as a separate, labelled partial figure (EUR invoices at face value plus
+  USD at the stated rate, summed with exact decimal arithmetic), not as the
+  answer to the question.
+givens: []
