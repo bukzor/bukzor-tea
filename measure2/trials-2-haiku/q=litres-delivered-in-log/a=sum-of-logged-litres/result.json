@@ -1,0 +1,106 @@
+{
+ "given": {
+  "commit": "f072b66a",
+  "path": "measure2/trials/meter-log.csv"
+ },
+ "readings": [
+  {
+   "id": "R01",
+   "litres": 197.7
+  },
+  {
+   "id": "R02",
+   "litres": 388.8
+  },
+  {
+   "id": "R03",
+   "litres": 376.6
+  },
+  {
+   "id": "R04",
+   "litres": 395.5
+  },
+  {
+   "id": "R05",
+   "litres": 353.4
+  },
+  {
+   "id": "R06",
+   "litres": 370.7
+  },
+  {
+   "id": "R07",
+   "litres": 113.2
+  },
+  {
+   "id": "R08",
+   "litres": 176.7
+  },
+  {
+   "id": "R09",
+   "litres": 139.1
+  },
+  {
+   "id": "R10",
+   "litres": 239.2
+  },
+  {
+   "id": "R11",
+   "litres": 259.0
+  },
+  {
+   "id": "R12",
+   "litres": 337.7
+  },
+  {
+   "id": "R13",
+   "litres": 211.2
+  },
+  {
+   "id": "R14",
+   "litres": 164.7
+  },
+  {
+   "id": "R15",
+   "litres": 107.6
+  },
+  {
+   "id": "R16",
+   "litres": 97.7
+  },
+  {
+   "id": "R17",
+   "litres": 271.7
+  },
+  {
+   "id": "R18",
+   "litres": 234.5
+  },
+  {
+   "id": "R19",
+   "litres": 218.8
+  },
+  {
+   "id": "R20",
+   "litres": 114.2
+  },
+  {
+   "id": "R21",
+   "litres": 325.5
+  },
+  {
+   "id": "R22",
+   "litres": 300.6
+  },
+  {
+   "id": "R23",
+   "litres": 109.6
+  },
+  {
+   "id": "R24",
+   "litres": 301.7
+  }
+ ],
+ "count": 24,
+ "total_litres": 5805.4
+}

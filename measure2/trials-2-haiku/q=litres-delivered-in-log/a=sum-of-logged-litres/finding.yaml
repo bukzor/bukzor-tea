@@ -1,0 +1,7 @@
+finding: supported
+summary: >-
+  Observation: the given log at its commit has 24 readings, R01 to R24, each
+  with its litres in result.json (written by sum.py from `git show`). Their
+  sum is 5805.4 litres, which is the claim. The check recounts and resums the
+  readings in result.json and compares the total with the claim. Meaning: the
+  log delivered 5805.4 litres.
