@@ -1,7 +1,7 @@
 """ratchet [--root DIR] SUBCOMMAND: read a tree of questions and answers; JSON lines on stdout.
 
 Every path printed is `DIR` joined with the path beneath it, so it is usable
-from where ratchet was run. Only `record-run` writes anything.
+from where ratchet was run. Only `record-run` and `drive` write anything.
 """
 
 from __future__ import annotations
@@ -14,9 +14,8 @@ import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
-import yaml
-
-from . import derive, git, lint, tree
+from . import derive, drive, git, lint, tree
+from .tree import Json
 
 type Show = Callable[[Path], str]
 
@@ -31,7 +30,10 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         ("next", "one line per ready action: action, role, path; accept first, propose last"),
         ("checks", "rerun every check; exit 1 if one disagrees with a holding or failing answer"),
         ("runs", "one line per run record"),
-        ("spend", "limit, spent, remaining tokens; exit 1 if none remain or there is no limit"),
+        (
+            "spend",
+            "the limit in force, in its unit, and both sums; exit 1 if none remains or no limit",
+        ),
         ("edits-after-acceptance", "records changed in git after their verdict; exit 1 if any"),
     ]:
         _ = commands.add_parser(name, help=summary)
@@ -42,6 +44,17 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     _ = record.add_argument("--started", required=True, help="ISO 8601 timestamp")
     _ = record.add_argument("--minutes", required=True, type=float)
     _ = record.add_argument("--tokens", required=True, type=int)
+    drive_ = commands.add_parser(
+        "drive",
+        help="one turn: launch the first ready action and record it",
+        description=drive.__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    _ = drive_.add_argument(
+        "--since",
+        type=lambda text: datetime.datetime.fromisoformat(text).astimezone(),
+        help="ISO 8601 time the allowance's pace is measured from: the `since` of the first turn",
+    )
     return parser.parse_args(argv)
 
 
@@ -61,7 +74,7 @@ def record_run(args: argparse.Namespace) -> int:
         print(f"ratchet: {directory}: a {args.role} run is not recorded here", file=sys.stderr)
         return 1
     question = directory if kind == "q" else directory.parent
-    record = {
+    record: Mapping[str, Json] = {
         "role": args.role,
         "agent": args.agent,
         "started": args.started,
@@ -75,12 +88,7 @@ def record_run(args: argparse.Namespace) -> int:
         print(f"ratchet: {error.json_path}: {error.message}", file=sys.stderr)
     if errors:
         return 1
-    n = 1
-    while (directory / f"run.{args.role}.{n}.yaml").exists():
-        n += 1
-    path = directory / f"run.{args.role}.{n}.yaml"
-    _ = path.write_text(yaml.safe_dump(record, sort_keys=False))
-    emit([{"path": str(path)}])
+    emit([{"path": str(drive.write_run_record(directory, record))}])
     return 0
 
 
@@ -115,6 +123,10 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
     args = parse_args(argv)
     if args.command == "record-run":
         return record_run(args)
+    if args.command == "drive":
+        rows, status = drive.turn(args.root, args.since)
+        emit(rows)
+        return status
     root = tree.load(Path(args.root).resolve())
 
     def shown(path: Path) -> str:

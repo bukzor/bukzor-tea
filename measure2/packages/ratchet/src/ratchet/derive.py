@@ -29,10 +29,24 @@ LIVE: frozenset[AnswerState] = frozenset({"proposed", "decomposed", "worked"})
 DEFAULT_BUDGET_MINUTES = 30
 
 
+type Unit = Literal["tokens", "dollars"]
+UNITS: Sequence[Unit] = ("tokens", "dollars")
+
+
 class Spend(TypedDict):
-    limit: int | None
-    spent: int
-    remaining: int | None
+    """The limit in force, in its `unit`, against both sums over every run record.
+
+    `spent` and `remaining` are in `unit`; `uncosted` counts the records with
+    no `billed.dollars`, which count as zero dollars.
+    """
+
+    unit: Unit | None
+    limit: float | None
+    spent: float
+    remaining: float | None
+    tokens: int
+    dollars: float
+    uncosted: int
 
 
 def field(node: Node, record: str, key: str) -> Json:
@@ -125,14 +139,43 @@ def tokens(record: Json) -> int:
     return value if isinstance(value, int) else 0
 
 
-def spend(root: Node) -> Spend:
-    """The limit in force (the last row of `spend-limit.yaml`), and the tokens all runs spent."""
-    spent = sum(tokens(node.records[name]) for node, name in run_records(root))
-    rows = root.records.get("spend-limit.yaml")
+def dollars(record: Json) -> float | None:
+    """A run record's `billed.dollars`, or None if it has none."""
+    billed = record.get("billed") if isinstance(record, Mapping) else None
+    value = billed.get("dollars") if isinstance(billed, Mapping) else None
+    return value if isinstance(value, (int, float)) else None
+
+
+def limit_in_force(rows: Json) -> tuple[Unit, float] | None:
+    """The unit and amount of the last row of `spend-limit.yaml`, if it names one."""
     last = rows[-1] if isinstance(rows, list) and rows else None
-    limit = tokens(last) if isinstance(last, Mapping) else None
-    remaining = None if limit is None else limit - spent
-    return {"limit": limit, "spent": spent, "remaining": remaining}
+    if not isinstance(last, Mapping):
+        return None
+    for unit in UNITS:
+        value = last.get(unit)
+        if isinstance(value, (int, float)):
+            return unit, value
+    return None
+
+
+def spend(root: Node) -> Spend:
+    """The limit in force (the last row of `spend-limit.yaml`), and what all runs spent."""
+    records = [node.records[name] for node, name in run_records(root)]
+    costs = [dollars(record) for record in records]
+    spent_tokens = sum(tokens(record) for record in records)
+    spent_dollars = round(sum(cost for cost in costs if cost is not None), 6)
+    force = limit_in_force(root.records.get("spend-limit.yaml"))
+    unit, limit = force if force else (None, None)
+    spent = spent_dollars if unit == "dollars" else spent_tokens
+    return {
+        "unit": unit,
+        "limit": limit,
+        "spent": spent,
+        "remaining": None if limit is None else limit - spent,
+        "tokens": spent_tokens,
+        "dollars": spent_dollars,
+        "uncosted": costs.count(None),
+    }
 
 
 def budget_minutes(question: Node) -> float:

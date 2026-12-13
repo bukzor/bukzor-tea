@@ -18,8 +18,11 @@ BROKEN = {"verdict": "broken", "check-exit": 1, "tried": ["recount"], "evidence"
 CHECK = "#!/bin/sh\nexit 0\n"
 
 
-def run(role: str, agent: str, tokens: int = 100) -> Mapping[str, object]:
-    return {
+def run(
+    role: str, agent: str, tokens: int = 100, dollars: float | None = None
+) -> Mapping[str, object]:
+    """A run record; with `dollars`, one launched by `ratchet drive`, its tokens all input."""
+    record = {
         "role": role,
         "agent": agent,
         "started": "2026-12-13T10:00:00-06:00",
@@ -28,6 +31,10 @@ def run(role: str, agent: str, tokens: int = 100) -> Mapping[str, object]:
         "tokens": tokens,
         "budget-minutes": 30,
     }
+    if dollars is None:
+        return record
+    tally = {"output-tokens": 0, "cache-read-input-tokens": 0, "cache-creation-input-tokens": 0}
+    return {**record, "billed": {"input-tokens": tokens, **tally, "dollars": dollars}}
 
 
 def worked(answer: str, finding: Mapping[str, object] = SUPPORTED) -> Mapping[str, object]:

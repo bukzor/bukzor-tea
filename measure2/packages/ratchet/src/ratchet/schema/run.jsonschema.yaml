@@ -33,8 +33,29 @@ properties:
   tokens:
     type: integer
     minimum: 0
-    description: Tokens the run spent; the sum over all runs is what `ratchet spend` counts.
+    description: >-
+      Tokens the run spent; the sum over all runs is what `ratchet spend`
+      counts. For a run with `billed`, the sum of its four token counts.
   budget-minutes:
     type: number
     exclusiveMinimum: 0
     description: The governing question's `budget-minutes` when the run was recorded.
+  billed:
+    type: object
+    additionalProperties: false
+    required:
+      - input-tokens
+      - output-tokens
+      - cache-read-input-tokens
+      - cache-creation-input-tokens
+      - dollars
+    description: >-
+      What the run was billed, as its headless result reported it (`usage`
+      and `total_cost_usd`). Present on runs launched by `ratchet drive`;
+      absent on runs recorded by hand, whose `tokens` is a context size.
+    properties:
+      input-tokens: {type: integer, minimum: 0}
+      output-tokens: {type: integer, minimum: 0}
+      cache-read-input-tokens: {type: integer, minimum: 0}
+      cache-creation-input-tokens: {type: integer, minimum: 0}
+      dollars: {type: number, minimum: 0}

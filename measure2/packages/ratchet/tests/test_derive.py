@@ -111,18 +111,39 @@ class TestNextActions:
 
 
 class TestSpend:
+    LIMIT = {"by": "owner", "at": "2026-12-13", "ground": "g"}
+
     def test_it_sums_every_run_against_the_last_limit(self, tmp_path: Path):
-        limit = {"by": "owner", "at": "2026-12-13", "ground": "g"}
         files = {
-            "spend-limit.yaml": [{**limit, "tokens": 10}, {**limit, "tokens": 1000}],
+            "spend-limit.yaml": [{**self.LIMIT, "tokens": 10}, {**self.LIMIT, "tokens": 1000}],
             "q=x/question.yaml": QUESTION,
             "q=x/run.propose.1.yaml": run("propose", "p", tokens=300),
             "q=x/a=y/answer.yaml": ANSWER,
             "q=x/a=y/run.work.1.yaml": run("work", "w", tokens=200),
         }
         spend = derive.spend(load(tmp_path, files))
-        assert spend == {"limit": 1000, "spent": 500, "remaining": 500}
+        assert spend == {
+            **{"unit": "tokens", "limit": 1000, "spent": 500, "remaining": 500},
+            **{"tokens": 500, "dollars": 0, "uncosted": 2},
+        }
+
+    def test_a_dollar_limit_counts_a_record_without_a_cost_as_zero(self, tmp_path: Path):
+        files = {
+            "spend-limit.yaml": [{**self.LIMIT, "tokens": 10}, {**self.LIMIT, "dollars": 2}],
+            "q=x/question.yaml": QUESTION,
+            "q=x/run.propose.1.yaml": run("propose", "p", tokens=300),
+            "q=x/a=y/answer.yaml": ANSWER,
+            "q=x/a=y/run.work.1.yaml": run("work", "w", tokens=200, dollars=0.5),
+        }
+        spend = derive.spend(load(tmp_path, files))
+        assert spend == {
+            **{"unit": "dollars", "limit": 2, "spent": 0.5, "remaining": 1.5},
+            **{"tokens": 500, "dollars": 0.5, "uncosted": 1},
+        }
 
     def test_it_has_no_limit_without_a_limit_record(self, tmp_path: Path):
         spend = derive.spend(load(tmp_path, PROPOSED))
-        assert spend == {"limit": None, "spent": 0, "remaining": None}
+        assert spend == {
+            **{"unit": None, "limit": None, "spent": 0, "remaining": None},
+            **{"tokens": 0, "dollars": 0, "uncosted": 0},
+        }

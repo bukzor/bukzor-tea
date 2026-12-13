@@ -15,6 +15,7 @@ from .ratchet_trees import (
 )
 
 HOLDING = holding("q=x/a=y")
+LIMIT = {"by": "owner", "at": "2026-12-13", "ground": "g"}
 
 
 def rules(tmp_path: Path, files: Mapping[str, object], repo: Path | None = None) -> set[str]:
@@ -40,8 +41,12 @@ def test_a_tree_using_every_record_and_given_passes(tmp_path: Path):
         "q=x/need.yaml": {"needed": True, "by": "owner", "words": "yes", "at": "2026-12-13"},
         "q=x/notes.yaml": ["noticed"],
         "q=x/run.propose.1.yaml": run("propose", "proposer"),
+        "q=x/run.propose.2.yaml": run("propose", "proposer", dollars=0.25),
         "q=x/a=y/answer.yaml": {**ANSWER, "givens": givens},
-        "spend-limit.yaml": [{"tokens": 1, "by": "agent", "at": "2026-12-13", "ground": "g"}],
+        "spend-limit.yaml": [
+            {"tokens": 1, "by": "agent", "at": "2026-12-13", "ground": "g"},
+            {"dollars": 2.5, "by": "owner", "at": "2026-12-13", "ground": "g"},
+        ],
     }
     assert rules(tmp_path, files, tmp_path) == set()
 
@@ -56,6 +61,9 @@ def test_a_tree_using_every_record_and_given_passes(tmp_path: Path):
         pytest.param({**HOLDING, "q=x/run.work.1.yaml": run("work", "w")}, id="role-at-q"),
         pytest.param({**HOLDING, "q=x/a=y/run.work.2.yaml": run("accept", "w")}, id="role-name"),
         pytest.param({**HOLDING, "spend-limit.yaml": [{"tokens": 1}]}, id="spend-limit"),
+        pytest.param(
+            {**HOLDING, "spend-limit.yaml": [{**LIMIT, "tokens": 1, "dollars": 1}]}, id="both-units"
+        ),
     ],
 )
 def test_every_record_is_known_and_valid(tmp_path: Path, files: Mapping[str, object]):

@@ -1,8 +1,9 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 title: spend-limit.yaml
 description: >-
-  The token limits on all runs together, at the root of the tree, newest last.
-  The last row is in force. Rows are appended, never edited; only the owner
+  The limits on all runs together, at the root of the tree, newest last.
+  Each row is in tokens or in dollars; the last row is in force, in its own
+  unit. Rows are appended, never edited; only the owner
   raises the limit, on the record of answers that hold and were judged
   needed.
 type: array
@@ -10,12 +11,21 @@ minItems: 1
 items:
   type: object
   additionalProperties: false
-  required: [tokens, by, at, ground]
+  required: [by, at, ground]
+  oneOf:
+    - required: [tokens]
+    - required: [dollars]
   properties:
     tokens:
       type: integer
       minimum: 0
       description: The limit on tokens spent by all runs, summed over every run record.
+    dollars:
+      type: number
+      minimum: 0
+      description: >-
+        The limit on dollars spent by all runs, summed over every run
+        record's `billed.dollars`; a record without one counts as zero.
     by:
       type: string
       minLength: 1
