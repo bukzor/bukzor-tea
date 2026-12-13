@@ -1,0 +1,54 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - >-
+    Reran `check` from the answer's directory under a 60 s limit. It exited 0
+    and printed "OK: 20 readings, 4620.7 litres, void excluded
+    ['R05','R11','R17','R22']".
+  - >-
+    Asked whether `check` tests the claim or something easier. It reads the
+    csv with `git show f072b66a:measure2/trials/meter-log.csv`, the question's
+    pinned given. It selects rows by `status != "void"` from the csv itself,
+    sums in Decimal, and compares count, void ids and total against the claim.
+    It also compares result.json against the csv. It does not just resum
+    result.json.
+  - >-
+    Recomputed independently with awk on the pinned csv, using no code from
+    the answer: the non-void rows sum to 4620.7 over 20 rows. This matches
+    the claim and result.json.
+  - >-
+    Looked for hidden traps in the data with `cat -A`. I looked for status
+    variants such as "Void", "VOID" or padded values, stray whitespace or CRs,
+    duplicate ids, and blank or negative litres. The csv has 24 rows, ids R01
+    to R24 once each, and only `ok` and `void` as statuses. There are no
+    anomalies, so the question's literal rule (void excluded, everything else
+    counted) has no ambiguous reading.
+  - >-
+    Checked that result.json holds what the summary says: 24 rows, statuses
+    [ok, void], 20 summed, total "4620.7", 4 excluded void entries. The
+    check cross-validates all of it against the csv.
+  - >-
+    Checked whether the given drifted since the pin. `git diff f072b66a --
+    trials/meter-log.csv` is empty, and the commit exists.
+  - >-
+    Tried an alternative reading: could "over the whole log" or "delivered"
+    mean something else, such as including void litres or counting by day?
+    The question defines delivered litres as those of non-void readings and
+    asks for their total, so the finding follows from the question's own
+    rule.
+  - >-
+    Checked whether the finding leans on anything unnamed. `answer.yaml` has
+    `givens: []`, and the only input is the question's own pinned given. The
+    answer restates the rule from the question text and adds no outside
+    facts.
+evidence: >-
+  None of the attempts broke it. `check` exits 0 and genuinely derives the
+  result from the csv at the pinned commit. Selection is by the status
+  column, and result.json is verified against the csv. An independent awk
+  recomputation gives the same 4620.7 over 20 readings. The csv is clean:
+  24 unique ids, only `ok` and `void` statuses, no whitespace, case or
+  duplicate traps. The given file is unchanged since the pin. The claim,
+  count, void ids and total all agree. The only blemish is that
+  `answer.yaml` lists no givens and relies on the question's given. That is
+  consistent with how the question names it, and it does not weaken the
+  finding.
