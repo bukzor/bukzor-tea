@@ -1,0 +1,30 @@
+all-lists-three-or-one--library
+    reads X : b (20 vs 12)
+    cone X : tie
+    reads Y : b (20 vs 12)
+    cone Y : tie
+bundle-or-split--3-users-need-both--library
+    reads X : a (6 vs 8)
+    cone X : a
+    reads Y : a (6 vs 10)
+    cone Y : a
+four-steps-whole-or-split--whole-codebase
+    reads X : b (30 vs 21)
+    cone X : a or b or tie
+    reads Y : b (30 vs 21)
+    cone Y : a or b or tie
+named-or-bare--1-site--library
+    reads X : tie (3 vs 3)
+    cone X : b
+    reads Y : tie (3 vs 3)
+    cone Y : b
+two-functions-or-one-with-flag--library
+    reads X : a (4 vs 7)
+    cone X : b or tie
+    reads Y : a (4 vs 7)
+    cone Y : b or tie
+with-or-without-composer--library
+    reads X : tie (14 vs 14)
+    cone X : a
+    reads Y : tie (0 vs 0)
+    cone Y : a

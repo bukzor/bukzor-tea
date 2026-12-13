@@ -283,3 +283,7 @@ pairs before packet 1 were judged by blind agents (units 002, 005, 010),
 not the owner, and no brief gave them a premise: they are tagged the
 whole codebase, from the judges' reasons and the owner's account of how
 agents read such code (`../../simpler.md`, AGENTS_READ_WHOLE).
+
+Where, in a library, one side has a function that the other leaves to
+its callers, the premise also says how many callers use it. The owner
+rules by that count (RULE_OF_THREE, `reads-1/VERDICTS.md`, pair 5).

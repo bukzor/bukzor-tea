@@ -102,7 +102,7 @@ but the one marked predicted (`../CLAUDE.md`).
       coordinator): the scorer ranks 1 of 12, predicted (its rules at
       c401872, the verdicts at f0919c8); moves 39 of 55, 16 misses: 1
       predicted, 38 admitted.
-- [ ] **PREMISE_TEST**, `simple-f11n`'s (`../formalization.md`, 3f9ed02): two
+- [x] **PREMISE_TEST**, `simple-f11n`'s (`../formalization.md`, 3f9ed02): two
       crossed pairs, the join against the premise.
       [023](moves.kb/2026-12-12-023-premise-pairs.md), the pairs (732b5b3,
       accepted: coordinator); two blind counts (b82d6ac); `simple-f11n`'s
@@ -110,13 +110,11 @@ but the one marked predicted (`../CLAUDE.md`).
       `test/examples/premise-test/packet/`.
       UNSEEN_CALLERS failed before any pairs (`simple-f11n`, b14ae32,
       b959523); none are built for it. READ_FOR_ONE's count frozen at
-      7a56298; packet `reads-1` in `../held-out/`: built by unit 024 (accepted:
-      coordinator), counted blind, predicted by `simple-f11n`, drawn, every
-      commit sealed (`../held-out.seals`, 2b18c70): pairs that test it, the auditor's premise-flipped twins among
-      them, built under `held-out/<packet>/`
-      by `../CLAUDE.md`, "Held out" (f546d0b): its own repository, never
-      pushed, each commit there sealed by its hash in `../held-out.seals`,
-      pushed here before the owner judges.
+      7a56298; packet `reads-1`, built by unit 024 (accepted: coordinator)
+      under `../held-out/`, counted blind, predicted by `simple-f11n`, every
+      commit sealed, judged (held-out 41b7a71, sealed 60e4a96), moved to
+      `test/examples/reads-1/`: of five single verdicts, READ_FOR_ONE's count
+      2, the cone 3, the scorer 3, all predicted (`VERDICTS.md`).
 - [ ] **A held-out test of the amended rule**, the owner's, scheduled
       ahead of the rest (`/.claude/todo.kb/2026-12-11-001-*.md`):
       [020](moves.kb/2026-12-11-020-held-out-pairs.md), the pairs (step 2),

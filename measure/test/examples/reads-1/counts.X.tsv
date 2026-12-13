@@ -1,0 +1,7 @@
+pair	copies_a	copies_b	jobs_a	jobs_b	choices_a	choices_b	untold_a	untold_b	reads_a	reads_b
+all-lists-three-or-one--library	0	0	0	0	0	0	0	0	20	12
+bundle-or-split--3-users-need-both--library	0	0	0	1	0	0	0	3	6	8
+four-steps-whole-or-split--whole-codebase	0	0	0	0	0	0	0	0	30	21
+named-or-bare--1-site--library	0	0	0	0	0	0	1	0	3	3
+two-functions-or-one-with-flag--library	0	0	0	0	0	0	0	0	4	7
+with-or-without-composer--library	0	0	0	0	0	0	0	0	14	14
