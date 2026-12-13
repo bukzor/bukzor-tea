@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Exit 0 iff result.json matches a fresh derivation from the given and supports the claim.
+set -e
+cd "$(dirname "$0")"
+python3 -I derive.py | jq -S . > "${TMPDIR:-/tmp}/derived.$$.json"
+trap 'rm -f "${TMPDIR:-/tmp}/derived.$$.json"' EXIT
+diff <(jq -S . result.json) "${TMPDIR:-/tmp}/derived.$$.json"
+jq -e '.data_rows==8 and .clinics==4
+  and .methods.A.patients==110 and .methods.A.recovered==78 and .methods.A.rate==0.7091
+  and .methods.B.patients==110 and .methods.B.recovered==55 and .methods.B.rate==0.5
+  and .higher=="A" and (.rate_difference>0.208 and .rate_difference<0.210)' result.json >/dev/null
+echo ok

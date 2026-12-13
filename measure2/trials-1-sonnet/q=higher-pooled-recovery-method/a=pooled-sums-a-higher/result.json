@@ -1,0 +1,18 @@
+{
+  "data_rows": 8,
+  "clinics": 4,
+  "methods": {
+    "A": {
+      "patients": 110,
+      "recovered": 78,
+      "rate": 0.7091
+    },
+    "B": {
+      "patients": 110,
+      "recovered": 55,
+      "rate": 0.5
+    }
+  },
+  "higher": "A",
+  "rate_difference": 0.2091
+}

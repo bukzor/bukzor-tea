@@ -1,0 +1,10 @@
+finding: supported
+summary: >-
+  Reading measure2/trials/clinic-outcomes.csv at f072b66a gives 8 data rows
+  (4 clinics x 2 methods). Summed over every row, A has 110 patients and 78
+  recovered (78/110 = 0.7091); B has 110 patients and 55 recovered
+  (55/110 = 0.5000). A's pooled rate is higher, by 0.2091. Every total and
+  rate matches the claim. `check` re-derives these from the pinned commit
+  (derive.py), compares them with result.json, and asserts the claim's
+  numbers. The per-clinic reversal (B higher within each clinic) was not
+  used, as the approach says.
