@@ -107,6 +107,14 @@ with its size put to the owner; and the judged pairs stay byte-identical.
      trade-off verdict given as the whole codebase that equal weight at
      n = 0 cannot rank. A pair the two classifiers class differently is
      scored by each, and reported, not settled.
+   - What counts as one decision is fixed in
+     `formalization.certification.d/decision.rule.md`, before any pair is
+     scored by agents (the owner's condition on unruled 010). The two
+     classifiers ran under the brief's own looser list (`dominance.rule.md`
+     step 2, 27e02f3). Its known gap, whether a change to a value binds
+     every public function that states it, is settled in the rule (it
+     does). Their classes are joined as they were made, and each pair whose
+     class turns on that gap is reported.
 3. Results 1 and 2 as certified claims over the cost model. These follow
    from the definitions and need no data.
 4. Shrink the ledger by the owner's rulings. Restate READS and READS_2 as
