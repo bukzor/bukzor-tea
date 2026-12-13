@@ -20,3 +20,15 @@
     1/25 of a percent. The three runs recorded before this row carry no
     cost and count as zero. No answer has yet earned more; only the owner
     raises it.
+- dollars: 5
+  by: agent, on the owner's instruction
+  at: 2026-12-13
+  ground: >-
+    The owner, 2026-12-13, to session 25182370, of the row before this:
+    "you weren't meant to rely on claude-usage-rate, itself. only as prior
+    art to convert tokens to dollars." So this row is the first row
+    converted: it allowed about 20 runs at the size then recorded, and the
+    first two runs with a bill cost 0.13 and 0.45 dollars
+    (q=read-footprint-tells-sides-apart: run.propose.1.yaml, and
+    run.work.1.yaml under a=no-majority-exceed-spread). No answer has yet
+    earned more; only the owner raises it.
