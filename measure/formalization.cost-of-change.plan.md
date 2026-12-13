@@ -90,6 +90,23 @@ with its size put to the owner; and the judged pairs stay byte-identical.
 1. Score reads-2 when it is judged, as planned.
 2. Item 11 on paper. Class each of the 28 owner verdicts as dominance or
    trade-off, with its weight named. Commit before any agent run.
+   - Done blind: two classifiers, by `formalization.certification.d/dominance.rule.md`
+     (27e02f3), on copies without verdicts. Each also gives every change's
+     read+edit and leak on each side (`costs.tsv`).
+   - Fixed before the classes are joined to the verdicts (the auditor's
+     brief 2026-12-12-002, settled): one weight per premise. Over the
+     changes, the weight is equal per single-decision change, as `s₀` is,
+     the measure's weight by the owner's ruling of unruled 010 ("yes, equal
+     weight counts, pretty sure"; `goals.md`, 2ecf953). For callers, n = 0 for a verdict given
+     as the whole codebase (the eight, the premise test's sum, and reads-1's
+     four steps; the twelve were judged with callers presumed). Every other verdict shares one n. That
+     n is taken from the interval of n that ranks each such trade-off as
+     the owner did. If the intervals meet, n is the least whole number in
+     their meet. If they don't, n is the whole number that ranks the most.
+     The trade-off verdicts that n cannot rank are findings, and so is any
+     trade-off verdict given as the whole codebase that equal weight at
+     n = 0 cannot rank. A pair the two classifiers class differently is
+     scored by each, and reported, not settled.
 3. Results 1 and 2 as certified claims over the cost model. These follow
    from the definitions and need no data.
 4. Shrink the ledger by the owner's rulings. Restate READS and READS_2 as
