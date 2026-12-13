@@ -86,6 +86,12 @@ def cli_lines(
     return code, [json.loads(line) for line in capsys.readouterr().out.splitlines()]
 
 
+def paths(problems: object) -> list[object]:
+    """The `path` of each problem in a list of them, as a stop line or run record holds it."""
+    assert isinstance(problems, list)
+    return [p["path"] for p in problems]  # pyright: ignore[reportUnknownVariableType]
+
+
 def committed(tmp_path: Path) -> list[str]:
     return git(tmp_path, "log", "--format=%s").splitlines()
 
@@ -192,6 +198,7 @@ def test_a_lint_error_the_resume_fixes_goes_on_as_a_clean_turn(
     _, lines = cli_lines(capsys, "runs")
     assert (lines[-1]["resumed"], lines[-1]["tokens"]) == (True, 1433)
     assert lines[-1]["billed"]["dollars"] == 0.75  # pyright: ignore[reportIndexIssue]
+    assert paths(lines[-1]["resumed-for"]) == [BAD]
 
 
 def test_a_lint_error_the_resume_leaves_stops_uncommitted_with_the_tripwire(
@@ -216,6 +223,46 @@ def test_a_failed_resume_stops_on_lint_even_if_the_tree_is_clean(
     claude(put, [*LAUNCHED, RESULT], extra=f"echo x > {BAD}", resume=f"rm {BAD}; exit 1")
     code, lines = drive(capsys)
     assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint"])
-    assert lines[1]["problems"] == []
+    assert (lines[1]["own"], lines[1]["elsewhere"]) == ([], [])
     assert lines[1]["resume-failed"]["exit"] == 1  # pyright: ignore[reportIndexIssue]
     assert committed(tmp_path) == ["tree"]
+
+
+ELSEWHERE = "questions/q=x/notes.yaml"
+
+
+def test_a_lint_error_outside_the_runs_directory_stops_without_a_resume(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    claude(put, [*LAUNCHED, RESULT], extra=f"echo '[unclosed' > {ELSEWHERE}")
+    code, lines = drive(capsys)
+    assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint"])
+    assert lines[1]["own"] == []
+    assert paths(lines[1]["elsewhere"]) == [ELSEWHERE]
+    assert not (tmp_path / "claude.resume.argv").exists()
+    assert committed(tmp_path) == ["tree"]
+
+
+def test_a_tree_that_fails_lint_stops_before_a_launch(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path, {**PROPOSED, "q=x/notes.yaml": "[unclosed\n"})
+    code, lines = drive(capsys)
+    assert (code, [line.get("stop") for line in lines]) == (1, ["lint"])
+    assert paths(lines[0]["elsewhere"]) == [ELSEWHERE]
+    assert not (tmp_path / "claude.argv").exists()
+
+
+def test_records_an_earlier_turn_left_are_committed_before_a_launch(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = build(tree(tmp_path), {"q=x/notes.yaml": ["noticed"]})
+    code, _ = drive(capsys)
+    assert code == 0
+    assert committed(tmp_path) == [
+        "questions: work q=x/a=y",
+        "questions: commit what an earlier turn left",
+        "tree",
+    ]
+    assert git(tmp_path, "status", "--porcelain", "--", "questions") == ""

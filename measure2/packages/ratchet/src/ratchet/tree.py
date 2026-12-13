@@ -1,6 +1,7 @@
 """Read a record tree from disk into plain values; nothing else here touches the filesystem.
 
-The tree's root holds `q=<slug>/` directories and `spend-limit.yaml`. A `q=`
+The tree is what git would keep: an untracked path git ignores (a
+`__pycache__/` a check left) is not in it. The tree's root holds `q=<slug>/` directories and `spend-limit.yaml`. A `q=`
 directory holds a question's records and its `a=` directories; an `a=`
 directory holds an answer's records and its `q=` directories.
 """
@@ -15,6 +16,8 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
+
+from . import git
 
 type Kind = Literal["root", "q", "a"]
 type Json = str | int | float | bool | None | Sequence[Json] | Mapping[str, Json]
@@ -87,8 +90,9 @@ def load_records(path: Path, names: Sequence[str]) -> tuple[dict[str, Json], dic
     return records, unreadable
 
 
-def load_node(path: Path, kind: Kind) -> Node:
-    entries = sorted(path.iterdir())
+def load_node(path: Path, kind: Kind, ignored: frozenset[Path] = frozenset()) -> Node:
+    """The node at `path` and everything beneath it, but no path in `ignored`."""
+    entries = sorted(e for e in path.iterdir() if e not in ignored)
     files = [e.name for e in entries if e.is_file()]
     dirs = [e for e in entries if e.is_dir()]
     parsed = [f for f in files if f in ROOT_RECORDS] if kind == "root" else files
@@ -100,14 +104,14 @@ def load_node(path: Path, kind: Kind) -> Node:
         unreadable=unreadable,
         files=frozenset(files),
         executable=frozenset(f for f in files if os.access(path / f, os.X_OK)),
-        children=[load_node(d, k) for d in dirs if (k := kind_of(d.name))],
+        children=[load_node(d, k, ignored) for d in dirs if (k := kind_of(d.name))],
         strays=[d.name for d in dirs if not kind_of(d.name)],
     )
 
 
 def load(root: Path) -> Node:
     """The whole tree beneath `root`, which is itself the node of kind `root`."""
-    return load_node(root, "root")
+    return load_node(root, "root", git.ignored(root))
 
 
 def walk(node: Node) -> Iterator[Node]:

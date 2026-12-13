@@ -1,5 +1,8 @@
 """The rules a record tree obeys. Each problem names the rule it breaks.
 
+The tree is what `tree.load` reads: an untracked path git ignores is not in it,
+so no rule sees it.
+
 Rules:
   record            every file in a `q=` directory is a known record for it, and
                     every named record in a `q=`/`a=` directory parses and

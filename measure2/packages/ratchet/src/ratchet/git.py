@@ -29,6 +29,17 @@ def toplevel(path: Path) -> Path | None:
     return Path(done.stdout.strip()) if done.returncode == 0 else None
 
 
+def ignored(path: Path) -> frozenset[Path]:
+    """The untracked files and directories beneath `path` that git ignores; none outside a work tree.
+
+    A `path` that is itself ignored is listed whole (as `path`), not by its contents.
+    """
+    done = git(path, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+    if done.returncode != 0:
+        return frozenset()
+    return frozenset(path / name for name in done.stdout.split("\0") if name)
+
+
 def object_exists(repo: Path, commit: str, path: str) -> bool:
     return git(repo, "cat-file", "-e", f"{commit}:{path}").returncode == 0
 

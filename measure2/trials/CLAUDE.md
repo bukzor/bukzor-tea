@@ -26,15 +26,17 @@ rests on. Nothing else is a directory here.
   state of every answer is computed from these files.
 - Run records (`run.*.yaml`), `need.yaml` and the files at this root are
   written by the driver and the owner, never by a role.
-- Prose in a record changes the YAML if it holds `: ` or starts with one of
-  `[ { & * # > |`: double-quote it, or use a `>-` block. A verdict:
+- Every prose value in a record is a `|` block, list items included. A
+  verdict:
 
   ```yaml
   verdict: accepted
   check-exit: 0
   tried:
-    - "Reran check from the answer's directory: exit 0, as claimed."
-    - "Changed the input so the totals differ: the finding's result changed too."
-  evidence: >-
+    - |
+      Reran check from the answer's directory: exit 0, as claimed.
+    - |
+      Changed the input so the totals differ: the finding's result changed too.
+  evidence: |
     Both attempts failed to break it: the result follows the input.
   ```

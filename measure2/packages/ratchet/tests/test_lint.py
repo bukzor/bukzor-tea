@@ -161,3 +161,15 @@ def test_a_given_resolves(tmp_path: Path, given: Mapping[str, object]):
         **worked("q=w/a=v"),
     }
     assert rules(tmp_path, files, tmp_path) == {"givens"}
+
+
+def test_what_git_ignores_is_not_in_the_tree(tmp_path: Path):
+    ignored = {
+        ".gitignore": "__pycache__/\n*.log\n",
+        "questions/q=x/a=y/__pycache__/m.pyc": "",
+        "questions/q=x/stray.log": "",
+    }
+    _ = commit_all(build(tmp_path, {"README": "\n"}), "a repository")
+    _ = build(tmp_path, ignored)
+    assert rules(tmp_path, HOLDING, tmp_path) == set()
+    assert rules(tmp_path, {"q=x/a=y/data/f.json": {}}, tmp_path) == {"shape"}

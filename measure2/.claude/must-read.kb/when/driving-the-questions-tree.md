@@ -16,8 +16,11 @@ nobody's bounded, checked run.
 
 Every stop is asked, never acted on: nothing is repaired, retried, reverted
 or re-done by hand, including files a run left uncommitted. A `lint` stop
-means the run, unless it also failed, was already resumed once to fix its
-records, and its files are left uncommitted. Raising a
+means the tree has problems; after a launch, the run, unless it also failed,
+was already resumed once for those under its own directory, and its files
+are left uncommitted. The first turn that finds the tree clean commits them
+before it launches; until then each turn stops on `lint` before launching.
+Raising a
 limit, granting an upgrade or fixing a record is the owner's to rule, on the
 record. Write the question with the output that raised the stop; alert per
 the repository's `blocked-on-the-owner` occasion only when nothing can go on.

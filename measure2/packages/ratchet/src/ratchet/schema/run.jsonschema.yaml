@@ -42,6 +42,21 @@ properties:
       Present when `ratchet drive` resumed the run's session once to correct
       the records lint rejected; `minutes`, `tokens` and `billed` then include
       the resume.
+  resumed-for:
+    type: array
+    minItems: 1
+    description: >-
+      The lint problems the resume was sent, as `ratchet lint` printed them.
+      Written with `resumed` by `ratchet drive`; absent from runs resumed
+      before it kept them.
+    items:
+      type: object
+      additionalProperties: false
+      required: [path, rule, error]
+      properties:
+        path: {type: string}
+        rule: {type: string}
+        error: {type: string}
   budget-minutes:
     type: number
     exclusiveMinimum: 0

@@ -2,31 +2,38 @@
 
 The turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
 
-1. The spend limit: none left, or no limit, stops.
-2. `next`: the first ready action, or a stop when there is none.
-3. Launch `claude -p --agent task-ROLE --output-format json`, with the prompt
+1. Lint the tree: a problem stops the turn before anything is launched. Then
+   commit whatever in the tree is uncommitted: records an earlier turn left
+   when it stopped on `lint`, which `next` and `spend` already count.
+2. The spend limit: none left, or no limit, stops.
+3. `next`: the first ready action, or a stop when there is none.
+4. Launch `claude -p --agent task-ROLE --output-format json`, with the prompt
    `Your directory: PATH` and nothing else, from the current directory.
-4. Record the run, from the result event: its `session_id` is the agent, and
+5. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
-5. Lint the tree. If it has problems, resume the run's session once
-   (`claude -p --resume SESSION --output-format json`) with them as the prompt,
-   add what the resume was billed to the run's record, mark it `resumed`, and
-   lint again.
-6. Commit the run's directory, only if the tree now lints clean.
-7. Run the tree's tripwires.
+6. Lint the tree. If it has problems under the run's directory, resume the
+   run's session once (`claude -p --resume SESSION --output-format json`)
+   with those as the prompt, add what the resume was billed to the run's
+   record, keep the problems sent in it (`resumed-for`), and lint again.
+   Problems elsewhere are not the run's, and are not sent to it.
+7. Commit the run's directory, only if the tree now lints clean.
+8. Run the tree's tripwires.
 
 Output is JSON lines. A turn that launched prints one line naming the run
 (`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
-  before a launch:  limit, nothing-ready, launch
+  before a launch:  lint, commit, limit, nothing-ready, launch
   after a launch:   run-failed, lint, commit, tripwire
 
+A `lint` stop holds the problems under the run's directory in `own` and the
+rest in `elsewhere` (before a launch, all of them), and `resume-failed`.
 After a launch every step is still taken, so the run is recorded and committed
 whatever it left, except that a tree that still fails lint is not committed:
-`lint` leaves the run's files in the working tree. Only then are the stops
-printed. Exit 0 if there was none, else 1. Beyond the one resume, nothing is
-repaired, retried or reverted.
+`lint` leaves the run's files in the working tree, for the first turn that
+finds the tree clean to commit. Only then are the stops printed. Exit 0 if
+there was none, else 1. Beyond the one resume, nothing is repaired, retried or
+reverted.
 """
 
 from __future__ import annotations
@@ -144,6 +151,24 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     def shown(path: Path) -> str:
         return os.path.normpath(os.path.join(root_arg, path.relative_to(root.path)))
 
+    def lint_problems(under: Path | None) -> tuple[Sequence[Row], Sequence[Row]]:
+        """The tree's problems: those under `under`, and the rest."""
+        problems = lint.lint(tree.load(root.path), git.toplevel(root.path))
+        rows = [
+            (bool(under and p["path"].is_relative_to(under)), {**p, "path": shown(p["path"])})
+            for p in problems
+        ]
+        return [r for own, r in rows if own], [r for own, r in rows if not own]
+
+    def lint_stop(own: Sequence[Row], elsewhere: Sequence[Row], failed: Row | None) -> Row:
+        return {"stop": "lint", "own": own, "elsewhere": elsewhere, "resume-failed": failed}
+
+    _, problems = lint_problems(None)
+    if problems:
+        return [lint_stop([], problems, None)], 1
+    if run("git", "status", "--porcelain", "--", root_arg).stdout:
+        if committed := commit(root_arg, f"{root.path.name}: commit what an earlier turn left"):
+            return [committed], 1
     spend = derive.spend(root)
     if spend["remaining"] is None or spend["remaining"] <= 0:
         return [{"stop": "limit", **spend}], 1
@@ -188,26 +213,23 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     if failed := failure(done, result):
         stops.append(failed)
 
-    def lint_problems() -> Sequence[Row]:
-        problems = lint.lint(tree.load(root.path), git.toplevel(root.path))
-        return [{**p, "path": shown(p["path"])} for p in problems]
-
-    problems = lint_problems()
+    own, elsewhere = lint_problems(node.path)
     resume_failed: Row | None = None
-    if problems and not failed:
-        lines = "".join(json.dumps(p) + "\n" for p in problems)
+    if own and not failed:
+        lines = "".join(json.dumps(p) + "\n" for p in own)
         resume = ["claude", "-p", "--resume", agent, "--output-format", "json", RESUME + lines]
         resumed = run(*resume)
         _, again = result_event(resumed.stdout)
         more: Mapping[str, int | float] = billed(again) if again else {}
         bill = {k: v + more.get(k, 0) for k, v in bill.items()}
-        record = {**run_record(now(), bill), "resumed": True}
+        sent: list[Json] = [{str(k): str(v) for k, v in p.items()} for p in own]
+        record = {**run_record(now(), bill), "resumed": True, "resumed-for": sent}
         _ = write_run_record(node.path, record, written)
-        problems = lint_problems()
+        own, elsewhere = lint_problems(node.path)
         if again is None or failure(resumed, again):
             resume_failed = {"command": resume[:-1], **output(resumed)}
-    if problems or resume_failed:
-        stops.append({"stop": "lint", "problems": problems, "resume-failed": resume_failed})
+    if own or elsewhere or resume_failed:
+        stops.append(lint_stop(own, elsewhere, resume_failed))
     elif committed := commit(path, f"{root.path.name}: {role} {node.path.relative_to(root.path)}"):
         stops.append(committed)
     wires = run("tripwires", str(Path(root_arg) / "tripwires.yaml"))
