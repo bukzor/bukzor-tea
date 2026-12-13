@@ -40,7 +40,10 @@ measure was not tuned on, with admissibility violations near zero (item
       `simple-f11n`'s); repeated runs, medians, a noise margin from
       run-to-run variance on fixed pairs. The step most likely to force a
       redesign: if noise swamps small pairs, find the size below which the
-      measure is undefined.
+      measure is undefined. If that size sits above the owner's judged pairs,
+      the ground truth is checked against the owner another way: a larger
+      packet for the owner to judge, its pairs at a size the pilot shows is
+      measurable, offered with the pilot question.
 - [ ] **Tests for every pair.** TESTS_READ, and item 5 perturbs test
       assertions, but the judged pairs have no tests. Each pair gains tests
       of the same requirements for each side, beside its sides, never in
@@ -57,7 +60,11 @@ measure was not tuned on, with admissibility violations near zero (item
       tree-sitter, and the hiding label checked by agent runs with the
       callee's body hidden, then fitted to a static proxy.
 - [ ] **Item 9, the width weight, measured** in the form `simple-f11n`
-      states.
+      states, only over enumerated perturbations, every single-decision
+      change weighted equally; item 5's LLM-proposed changes serve only as
+      counterexamples to dominance (the auditor's brief, settled; the equal
+      weight is the default of unruled 010, d6e2490, and stands unless the
+      owner rules otherwise).
 - [ ] **Item 10, s₀ computed,** and the scorer's present total run beside
       it as a second candidate, both against the same ground truth;
       `simple-f11n` certifies admissibility, its predictions committed
