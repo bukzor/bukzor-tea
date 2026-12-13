@@ -1,0 +1,24 @@
+[project]
+name = "measure2-workspace"
+version = "0"
+description = "The problem-solving process's own tools, from packages/, installed into .venv"
+requires-python = ">=3.13"
+dependencies = ["ratchet", "tripwires"]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+ratchet = { workspace = true }
+tripwires = { workspace = true }
+
+[dependency-groups]
+dev = ["basedpyright", "black", "pytest"]
+
+[tool.pyright]
+include = ["packages"]
+venvPath = "."
+venv = ".venv"
+
+[tool.black]
+line-length = 100
