@@ -1,0 +1,23 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - >-
+    Reran `check` from the answer's directory with a 60 s limit. It printed "ok" and exited 0 in under 0.1 s.
+  - >-
+    Read `check` and `derive.py` for a weak test. `derive.py` reads the givens with `git show f072b66a:measure2/trials/<name>.csv`, so it does not use the working copy. It sums every matching row per product. It flags strictly below, `closing < reorder_level`. `check` asserts that the fresh derivation equals `result.json`, that the claimed table equals the derived cells, and that the claimed below-reorder set equals the derived set.
+  - >-
+    Recomputed all 8 products by hand from `git show` of the three CSVs, without using `derive.py`. P01 40+10-17=33. P02 40+5-40=5. P03 46+5-4=47. P04 56+30-10=76. P05 39+20-24=35. P06 41+0-27=14. P07 63+0-14=49. P08 40+10-17=33. Against the reorder levels 15, 10, 10, 10, 20, 20, 15 and 20, only P02 (5<10) and P06 (14<20) are below. P08 (33 vs 20) and P05 (35 vs 20) are not. This matches `result.json` and `answer.yaml`.
+  - >-
+    Checked that `result.json` holds what the summary says. Row counts are 8 stock, 30 sales and 9 deliveries, which match the CSVs. `unknown_products` is empty. The dates run 2026-03-02 to 2026-03-08, a span of 6 days, which is one week. Nothing is dropped or double-counted.
+  - >-
+    Compared `answer.yaml` with `check`. The claimed table is hard-coded in `derive.py` and is not parsed from `answer.yaml`, so I compared the two by hand. All 8 rows and the two-product below-reorder set are identical.
+  - >-
+    Looked for a different reading of the question that would undo the finding. "Below" is strictly below, and no product has closing stock equal to its reorder level, so a non-strict reading gives the same set. Multiple sale rows per product per day are real sales and were summed, which is the question's definition ("all units sold"). There is no ambiguity about which commit to use, because the question names f072b66a. The givens are the question's own three files at that commit, and the answer adds none (`givens: []` is valid).
+  - >-
+    Checked that the pinned commit exists and that the three files are unchanged between f072b66a and HEAD. The pin is not stale and nothing outside the givens is used.
+evidence: >-
+  None of the attempts broke the finding. The independent hand recomputation reproduces every cell of the claimed table
+  and the below-reorder set (P02 at 5, P06 at 14). `check` really tests the claim: it re-derives from the pinned givens, and it compares
+  that to `result.json` and to the claimed values. `result.json` matches the summary. The only weakness is that `check` compares
+  against a claim table copied into `derive.py` and not read from `answer.yaml`. I verified by hand that the copy is identical, so it
+  does not change the verdict.
