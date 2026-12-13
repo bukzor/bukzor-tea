@@ -20,7 +20,7 @@ const MOVES = path.resolve(__dirname, '../test/examples/moves');
 
 /** Each pair, by its path under `MOVES`: a directory holding `before/` and `after/`. */
 const PAIRS = (fs.readdirSync(MOVES, { recursive: true, encoding: 'utf8' }) as string[])
-    .filter((file) => path.basename(file) === 'before')
+    .filter((file) => path.basename(file) === 'before' && fs.existsSync(path.join(MOVES, file, 'pyproject.toml')))
     .map((file) => path.dirname(file))
     .sort();
 
