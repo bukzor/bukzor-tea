@@ -64,7 +64,10 @@ measure was not tuned on, with admissibility violations near zero (item
       change weighted equally; item 5's LLM-proposed changes serve only as
       counterexamples to dominance (the auditor's brief, settled). The equal
       weight is the owner's ruling, "yes, equal weight counts, pretty sure"
-      (unruled 010, filed in `../goals.md`, 2ecf953).
+      (unruled 010, filed in `../goals.md`, 2ecf953). What counts as one
+      decision is fixed by `simple-f11n` before any pair is scored
+      (2025491); the perturbations are enumerated by that definition, and
+      none is enumerated before it is committed.
 - [ ] **Item 10, s₀ computed,** and the scorer's present total run beside
       it as a second candidate, both against the same ground truth;
       `simple-f11n` certifies admissibility, its predictions committed
