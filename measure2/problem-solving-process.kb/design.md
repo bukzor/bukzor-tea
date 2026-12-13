@@ -73,6 +73,7 @@ For an agent with no memory of the session that wrote this
 4. `design.kb/architecture.kb/`: the form ruled so far, the questions
    left open (`grep -rl '^standing: open'`), and the ideas that lost
    (`grep -rl '^verdict:'`).
+5. `measure2/process-cases.md`: the work in flight.
 
 The claims carrying `verdict:` are load-bearing. Each is an idea that
 was held and then lost, with its ground; skipping them is how it gets

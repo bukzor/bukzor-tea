@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - process-cases.kb/CLAUDE.md
@@ -87,8 +87,47 @@ file.
 
 ## Steps
 
+- [x] Required reading; the ledger's conventions; owner quotes grepped
+      in plans and confirmed in transcript 25182370
+- [x] TRUST_SHOWN rewritten; the lost answer filed
+- [x] Owner rulings, the four causes, the four gaps
+- [x] DRIVER_IS_A_PROGRAM, SPEND_COUNTS_EVERY_PARTY, BUDGET, `design.md`
+- [x] Integrity tools; commit
+
 ## Decisions
+
+- The lost answer is a sibling file with `verdict: superseded`, as the
+  ledger's other lost ideas are, not a decision-point directory: keeps
+  it in the `grep -rl '^verdict:'` scan the Re-entry names.
+- The half budget is linked from BUDGET, the open claim on budget size.
+- The box's second quote is the transcript's: `"unlikely"` in double
+  quotes, where the box brief has single quotes.
+- The block-scalar ruling quotes both of the owner's recommended options
+  ("one or both"), so the qualifier survives; that the second was taken
+  is `[!DRAFT]`.
+- "Handled stops as briefed" holds for the Haiku manager only; the
+  Sonnet managers' lapses are stated in DRIVER_IS_A_PROGRAM.
+- TRUST_SHOWN keeps convergence as a third undecided item: the plan
+  does not say what shows it.
 
 ## Open Questions
 
+- DRIVER_IS_A_PROGRAM's closing condition ("a pass driven by the
+  script") looks met by round 1; left open for the owner to close.
+
 ## Final report
+
+11 files added, 6 amended, all under `problem-solving-process.kb/`.
+Added in `design.kb/architecture.kb/`: `trust-by-whole-problem-rounds.md`,
+`prose-values-are-block-scalars.md`, `a-run-sees-only-its-binds.md`,
+`look-for-common-cause-before-more-rounds.md`, `what-writes-the-tree.md`,
+`how-a-stop-is-reported.md`, `what-a-run-can-see.md`,
+`rules-written-before-their-case.md`, `is-unanswerable-a-state.md`,
+`what-is-worked-next.md`, `which-rules-a-role-reads.md`. Amended:
+`what-shows-the-process-trustworthy.md`, `who-poses-and-who-judges-need.md`,
+`how-large-a-budget.md`, `the-driver-is-a-program.md`,
+`spend-counts-every-party.md`, `design.md`.
+`llm-claims-kb-mentions`: 0 findings. `llm-claims-kb-graph`: acyclic,
+79 nodes, 3 components; the two singletons are `design` and
+`design/background`, unlinked before this unit. `llm-claims-kb-flatten`:
+nothing on stderr.

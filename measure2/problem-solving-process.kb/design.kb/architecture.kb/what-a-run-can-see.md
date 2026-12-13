@@ -1,0 +1,24 @@
+---
+label: RUN_WORLD
+standing: open
+holder: agent
+why:
+  - ../requirements.kb/independent-acceptance.md
+  - ../requirements.kb/self-contained-question.md
+  - party-kinds.md
+---
+
+# What bounds what a run can see and write?
+
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: held
+> meanwhile, the review's cause C3 ([failures], section 2). A run's
+> world is the whole repository, limited only by the prose of its role.
+> Runs saw a sibling round's answers, worked in the wrong tree, ran on
+> a model a shared definition pinned, and a test bed lacked pieces a
+> run needed. Its predictions are P8 to P10 there.
+
+Acting on it: `measure2/process-cases.kb/2026-12-13-001-the-box.md`,
+on the owner's ruling `a-run-sees-only-its-binds.md`. Closed by a role
+case run in the box that leaves its records with nothing else visible.
+
+[failures]: ../../../process-trials.kb/what-the-failures-share.md

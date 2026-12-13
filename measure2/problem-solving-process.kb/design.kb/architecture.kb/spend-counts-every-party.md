@@ -48,5 +48,12 @@ larger context, recorded nothing.
 > fiftieth of what the work cost, and the sittings are the spend to bound.
 > Recompute: `trash/cost-by-pool/cost_by_pool.py` at the repository root.
 
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: from 12:36 to
+> 15:04, of $31.63 across every `measure2/` session, the design sitting
+> and its sub-agents were about 85%, and every task run and manager at
+> most $4.53 (`measure2/process-trials.kb/what-the-failures-share.md`,
+> "What the window cost"). A headless manager costs cents a round, so
+> the spend to bound is still the sittings'.
+
 Closed by run records that carry billed totals, for every party that
 spends.

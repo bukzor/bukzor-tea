@@ -10,8 +10,8 @@ why:
 
 # Is the driver a program, with oversight only by exception?
 
-Held meanwhile: a session drives by hand, following
-`measure2/.claude/must-read.kb/when/driving-the-questions-tree.md`.
+Held meanwhile: `ratchet drive`, called turn by turn by a headless
+`sitting-psp-manager` launched for one bounded unit.
 
 The owner proposed (821bd063) a standing `psp-driver` agent, with
 `psp-design`, `psp-implementation` and perhaps a manager session to chat
@@ -42,7 +42,17 @@ minutes. Design is a sitting, convened when a pass shows a gap.
 
 A headless run launches as a named agent definition and reports its billed
 tokens and cost (`measure2/driver-script.md`, "What was tested first").
-Not yet tested: a headless run that uses tools.
+
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: headless
+> managers drove both trial rounds with tools. Each launch on Sonnet
+> cost $0.21 or $0.27, and the one on Haiku $0.0145
+> (`measure2/process-trials.kb/what-the-failures-share.md`, "What the
+> window cost"). The Haiku manager handled its one stop as briefed
+> (`measure2/process-trials.kb/2026-12-13-004-round-2-haiku.md`, Stops).
+> The Sonnet managers handled theirs as briefed except that they lost
+> two stop lines to a pipe and a `$(...)` capture, and read their own
+> files under `trash/` against the brief
+> (`measure2/process-trials.kb/round-1.md`, section 2).
 
 Closed by a pass driven by the script, or by the owner ruling that
 driving needs judgment.
