@@ -11,9 +11,13 @@ rest on nobody's bounded, checked run. Every command runs from `measure2/`.
 1. `uv run ratchet spend`. Exit 1 means the limit is spent (or absent):
    launch nothing, and ask the owner.
 2. `claude-usage-rate --since "$WHEN"`, with `WHEN` the `date -Is` of your
-   first launch this session (skip this step before that launch: you have
-   no pace of your own yet). If any `projected at reset:` line is over
-   100%, launch nothing, and ask the owner. The weekly allowance is shared
+   first launch this session. Before that launch, run plain
+   `claude-usage-rate` instead, only to log the reading the pace is
+   measured from, and skip the gate. Skip it too while the `since` the
+   output prints is under 30 minutes old: readings step by 0.1%, so one
+   step over a few minutes projects thousands of percent. If any
+   `projected at reset:` line is over 100%, launch nothing, and ask the
+   owner. The weekly allowance is shared
    with every other session; the whole-week pace is theirs too, so it is
    not yours to gate on.
 3. `uv run ratchet next`. Take the first line; none means nothing is ready,
