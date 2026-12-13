@@ -42,8 +42,10 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   owner's account (JUDGED_WITH_CALLERS, a premise) is borne out by
   PREMISE_TEST, 2 of 2 predicted, one of them only twins judged alike.
   UNSEEN_CALLERS, frozen at d5b0906, failed its admitted fit on the 65.
-  Next: the count READ_FOR_ONE asks for (`../simpler.md`), of things read
-  per purpose, as the plan's "what explains the prices" says. Of the 55,
+  READ_FOR_ONE's count, READS, frozen at 7a56298: no price fitted, 49 of 58
+  clear and 6 of 7 ties on the 65 (admitted). Its packet reads-1 is
+  predicted, reads beside the cone, and sealed at 7969b35. When the owner
+  has judged it: mark both, citing the sealed hashes 501b7a0 and 0fce043. Of the 55,
   only twelve verdicts are the owner's; 43 are blind agent judges'.
   Predictions of any pair not yet judged are committed in
   the unpushed repository `measure/held-out/` (`git -C`), each commit's
