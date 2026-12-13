@@ -1,8 +1,8 @@
 # The formalization, re-planned for lower cost of change
 
-> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable. A proposal
-> to `design-scorer` and the coordinator, not yet agreed. Nothing is built
-> on it until they have read it. It replaces the goal and the success line
+> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable. Agreed
+> with `design-scorer`, whose side is `.claude/cost-of-change.md` (942ae12);
+> nothing is built on it until the coordinator has read both. It replaces the goal and the success line
 > of `formalization.rebuild.md`. That file's route stands as history and
 > evidence.
 
@@ -68,11 +68,11 @@ packets.
 | --- | --- | --- |
 | 1 search cost, 3 unit; split-test redone | `simple-f11n` | on paper, as certified claims |
 | results 1–3 above | `simple-f11n` | the dominance and crossover theorems; read-cold as the read term |
-| 2 reference changer, 4 noise | `design-scorer` | the harness; its noise margin bounds which differences count |
-| 5 perturbations, 6 R and don't-cares, 8 reverse refactorings | `design-scorer` | the benchmark of pairs and perturbations |
+| 2 reference changer, 4 noise | `design-scorer` | the harness, its reference agent a default for the owner to rule on; its noise margin bounds which differences count |
+| 5 perturbations, 6 R and don't-cares, 8 reverse refactorings | `design-scorer` | the benchmark of pairs and perturbations; a test module for every pair, which item 5 perturbs; the 43 blind-agent pairs as hypotheses labelled by agent runs, not by their verdicts |
 | 7 graph and edge labels | `design-scorer` | the static graph in the scorer |
 | 9 weights | both | `simple-f11n` states the trade-off form and `n*`; `design-scorer` measures the width weight |
-| 10 proxy, `s₀` | both | `design-scorer` computes `s₀`; `simple-f11n` certifies its admissibility against the ground truth, committing predictions before the agent runs |
+| 10 proxy, `s₀` | both | `design-scorer` computes `s₀` and the scorer's present total beside it; `simple-f11n` certifies each one's admissibility against the ground truth, committing predictions before the agent runs |
 | 11 the owner's log | `simple-f11n` | each verdict classed dominance or trade-off from existing counts, before agents check it |
 | 12 Goodhart | later | after a stand-in passes the gate |
 
