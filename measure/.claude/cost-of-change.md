@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: paused
 ---
 
 # Plan: a measure of cost of change, the harness and benchmark side
@@ -18,6 +18,11 @@ whose end state was stated in "simpler" and GEOMETRIC's waists.
 Accepted by the boss 2026-12-12 (621e308, 942ae12) on three conditions,
 folded in below: a pilot before scale, the judged pairs byte-identical, and
 re-reads at item 11.
+
+> **Paused, 2026-12-12 ~23:40.** The owner, of the harness: "it's clear to
+> me that this process is bunk, ill-conceived. we'll figure out something
+> better tomorrow" (`../goals.md`, c29fc4c). Nothing runs or is launched;
+> unit 006 is stopped and kept as a record. Unruled 010 is moot.
 
 ## Counts by code, not by agents (2026-12-12)
 

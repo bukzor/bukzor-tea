@@ -1,0 +1,99 @@
+diff --git a/src/parts.ts b/src/parts.ts
+index 91759bec..ce320906 100644
+--- a/src/parts.ts
++++ b/src/parts.ts
+@@ -170,7 +170,7 @@ function references(node: Scope): NameNode[] {
+     return found;
+ }
+ 
+-function isReference(name: NameNode): boolean {
++export function isReference(name: NameNode): boolean {
+     const parent = name.parent;
+     switch (parent?.nodeType) {
+         case undefined:
+@@ -198,7 +198,7 @@ function isReference(name: NameNode): boolean {
+ }
+ 
+ /** The declarations of a reference: the checker's, or, in code it judges unreachable, by scope. */
+-function declarer(checked: CheckedPackage) {
++export function declarer(checked: CheckedPackage) {
+     const { evaluator } = checked;
+     const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
+ 
+@@ -253,7 +253,7 @@ function declarer(checked: CheckedPackage) {
+ /** Where a declaration lands: the qualname of a definition of the package (a module's by `modules`, uri key to
+  * dotted name), or of a member outside it (its module by the checker's name for it), `outside`; or undefined, for a
+  * module, a parameter, a local, a type parameter. */
+-function lander(checked: CheckedPackage, modules: ReadonlyMap<string, string>) {
++export function lander(checked: CheckedPackage, modules: ReadonlyMap<string, string>) {
+     const nodeInfo = AnalyzerNodeInfo.getInfoReader(checked.program);
+     return (decl: Declaration): { qualname: string; outside: boolean } | undefined => {
+         const resolved = checked.evaluator.resolveAliasDeclaration(decl, /* resolveLocalNames */ true, {
+@@ -343,7 +343,7 @@ function constant(expr: ExpressionNode): number | undefined {
+ /** The `__qualname__` of `node` within its module, as names: each class, function and lambda holding it or being
+  * it, a function's or lambda's locals under `<locals>`, a lambda as `<lambda>`, a comprehension holding nothing
+  * (PEP 709). Empty at module level. */
+-function path(node: ParseNode): string[] {
++export function path(node: ParseNode): string[] {
+     const names: string[] = [];
+     for (let n: ParseNode | undefined = node; n; n = n.parent) {
+         const locals = n === node ? [] : ['<locals>'];
+diff --git a/src/record.ts b/src/record.ts
+index b179998e..24f399c7 100644
+--- a/src/record.ts
++++ b/src/record.ts
+@@ -8,6 +8,8 @@
+  * - `rows.json`: the scorer's rows (`score`) for the package as `withTree` reads it, test code excluded, each with the
+  *   qualnames its part names (`parts`), which a row counts but does not hold, and its untold facts, each with its
+  *   line; or the error `score` raised.
++ * - `s0.json`: s₀ (`./s0`) of the package, with the case's tests (`testsOf`): its total, then each site with its sets'
++ *   sizes and the lines holding them; or the error `s0` raised.
+  *
+  * Each is a JSON list, an element per line, so a change is reviewed as a diff.
+  *
+@@ -25,6 +27,7 @@ import type { ParseNode } from '#pyright/parser/parseNodes';
+ import { parts } from './parts';
+ import { Poly } from './poly';
+ import { type Sources, checkPackage } from './program';
++import { recorded, s0, testsOf } from './s0';
+ import { score } from './score';
+ import { withTree } from './trees';
+ 
+@@ -124,6 +127,16 @@ async function rows(dir: string): Promise<unknown[]> {
+     });
+ }
+ 
++async function s0Of(dir: string): Promise<unknown[]> {
++    return withTree(packageOf(dir), MEASURE, async (sources: Sources, config: string) => {
++        try {
++            return recorded(await s0(sources, testsOf(dir), config));
++        } catch (error) {
++            return [{ error: `${(error as Error).name}: ${(error as Error).message}` }];
++        }
++    });
++}
++
+ /** The line of a node in its module, from 1. */
+ function lineOf(node: ParseNode, reader: AnalyzerNodeInfo.AnalyzerNodeInfoReader): number {
+     return convertOffsetToPosition(node.start, AnalyzerNodeInfo.getFileInfo(node, reader).lines).line + 1;
+@@ -157,6 +170,7 @@ async function main(argv: readonly string[]): Promise<void> {
+     for (const dir of argv.length ? argv.map((arg) => path.resolve(arg)) : cases()) {
+         write(path.join(dir, 'diagnostics.json'), diagnostics(cli, dir));
+         write(path.join(dir, 'rows.json'), await rows(dir));
++        write(path.join(dir, 's0.json'), await s0Of(dir));
+         process.stdout.write(`${path.relative(EXAMPLES, dir)}\n`);
+     }
+ }
+diff --git a/src/score.ts b/src/score.ts
+index eb4868cf..a88c7ed9 100644
+--- a/src/score.ts
++++ b/src/score.ts
+@@ -20,7 +20,7 @@ export async function score(sources: Sources, config?: string): Promise<Row[]> {
+ 
+ /** Throws a `SyntaxError` naming the first syntax error of each module that has one. Pyright scores the tree it
+  * recovers from a syntax error, whose counts no reader would recognise; `ast`, the reference's parser, refuses it. */
+-function refuseSyntaxErrors(checked: CheckedPackage): void {
++export function refuseSyntaxErrors(checked: CheckedPackage): void {
+     const errors = checked.modules.flatMap((m) => {
+         const parsing = checked.program.getSourceFileInfo(m.uri)?.sourceFile.getParseDiagnostics() ?? [];
+         const first = parsing.find((d) => d.category === DiagnosticCategory.Error);
