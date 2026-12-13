@@ -1,0 +1,17 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - "Reran check from the answer's directory under a 60 s limit: exit 0, prints '1 of 8 rows exceed their pilot's margin -> ok'."
+  - "Read check's source to see whether it tests the claim: it re-derives every cell, margin, row and count from `git show COMMIT:PATH` of the two givens, requires result.json to equal the recomputation, requires 5 runs per cell and 4 (pair, change) rows per pilot, and fails if 5 or more rows exceed. It tests the claim and not something easier."
+  - "Recomputed independently with my own script from the two givens at their pinned commits (6ca235d9, 18a4b357): margins 525 and 1058.5; row differences 195, 473, 690, 59 and 858, 354, 300, 874. Only pilot-1 whole-codebase longer-cool (690 > 525) exceeds. Matches result.json exactly."
+  - "Checked result.json against the finding summary: margins, the single exceeding row, the 59-to-874 range of the other seven, and the count of 1 of 8 all agree."
+  - "Looked for data traps that would change the reading: each file has 40 lines, all with the matching `pilot` field, unique run_ids, no is_error, all subtype success, non-empty requests; 8 cells of 5 per pilot. Nothing to exclude, so no filtering choice could change the count."
+  - "Tried alternative readings: median of 8 cell ranges uses the even-count mean of the middle two (1058.5), as the question's 'median' implies; the other choices, lower or upper middle value, would not move any row across its margin enough to reach five. Pilot-2's largest difference is 874, under any margin choice near 1058. Strict versus non-strict inequality is irrelevant, since no difference equals a margin. Five of eight is the question's stated threshold."
+  - "Checked whether it leans on anything unnamed: answer.yaml givens is empty, which the schema allows, since the question's two file givens carry everything. The finding is schema-valid (finding: supported, summary present)."
+evidence: >-
+  No attempt broke it. check exits 0 and does test the claim from the pinned
+  givens. My own recomputation reproduced result.json exactly: one of eight
+  rows exceeds its pilot's margin, so the count is below the five needed and
+  the answer is no. The data has no oddities (40 clean runs per file, five per
+  cell), and no plausible variant of the median or the inequality moves the
+  count to five.
