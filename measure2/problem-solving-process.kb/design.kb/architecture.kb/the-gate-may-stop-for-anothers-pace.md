@@ -1,6 +1,6 @@
 ---
 label: GATE_OTHERS_PACE
-standing: user
+standing: agent
 verdict: retired
 why:
   - spend-counts-every-party.md
