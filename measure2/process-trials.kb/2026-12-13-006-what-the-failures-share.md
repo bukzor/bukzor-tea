@@ -74,9 +74,7 @@ Decided for this unit:
 - Nothing in the design is out of bounds as a cause: not the record
   formats, the tools, the roles, the parties, the trials, or this
   brief. The design sitting wrote most of it and is not the judge of
-  its own work here. (An earlier wording of this bullet listed
-  candidate causes; disregard that list, it was the sitting's own
-  guess and no boundary.)
+  its own work here.
 
 **Scope (only these paths):** `process-trials.kb/what-the-failures-share.md`
 and this file.
