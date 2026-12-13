@@ -1,0 +1,18 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - "Reran `check` from the answer's directory under a 60 s limit: exit 0, prints ok."
+  - "Asked whether `check` tests the claim or something easier. It re-derives from `git show f072b66a:...` for both givens and requires byte-equality with result.json. The jq condition then checks the no-GBP-row facts, one row per USD invoice and the three unrated invoices. `twelve_invoice_total_eur == null` is hardcoded in derive.py, so that jq clause is vacuous. The claim does not rest on it, though: it follows from the zero GBP matches, which are computed."
+  - "Read both givens independently at f072b66a. rates.csv has 12 header-less rows, all USD, and `grep -ci gbp` gives 0. invoices.csv has GBP invoices INV-004, 007 and 011. No GBP row and no GBP rule or cross-rate exists."
+  - "Checked the summary against result.json. The four USD matches (one row each) and the five EUR face values agree. I recomputed the partial figure by hand: EUR 8795.05 plus USD 3964.301446 gives 12759.351446, which matches result.json."
+  - "Tried a different reading of the question: could the GBP rate be derived from the givens (cross-rate via USD, or a rule in the files)? No GBP-USD or GBP-EUR figure appears in either file. A rate from memory would be an unnamed outside given, so the reading does not undo the finding."
+  - "Checked for an unnamed given. answer.yaml has `givens: []`, which the schema permits since the question already names both files at f072b66a, and the derivation uses only those. The commit exists."
+  - "Checked whether the partial figure is smuggled in as the answer. finding.yaml and result.json label it separately, and the twelve-invoice total is null."
+evidence: >-
+  No attempt broke it. `check` exits 0 and genuinely re-derives from the pinned
+  givens. The core fact, that rates.csv has no GBP row while three invoices are
+  in GBP, is directly visible in the pinned files, so the question's rule gives
+  no total for the twelve. The one weak spot is the hardcoded null total in
+  derive.py. It is a restatement of the claim, not its support, and the
+  supporting counts are computed from the data. The partial total is correct
+  and clearly labelled as not the answer.
