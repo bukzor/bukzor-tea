@@ -21,25 +21,23 @@ larger context, recorded nothing.
 > [!@bukzor] 2026-12-13, 25182370: "dollars is good. prior art:
 > `claude-usage-rate`". The limit is counted in dollars.
 
-> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: the reading of
-> "prior art". A dollar sum over run records covers only the parties that
-> leave a run record. The allowance reading from `claude-usage-rate`
-> counts every party, sittings included, with no record needed, so the
-> difference in its weekly percentage across a pass is the candidate
-> measure of the whole pass. Its limits: it also counts every other
-> session the owner ran meanwhile, and it reads to a tenth of a percent.
-> The two together give what a dollar is in allowance, the unit the owner
-> pays in. Nothing is built on this yet.
+> [!@bukzor] 2026-12-13, 25182370: "you weren't meant to rely on
+> claude-usage-rate, itself. only as prior art to convert tokens to
+> dollars."
 
-> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: the two were
-> compared once, over every local session from the week's start to a
-> reading of 4.6%. A dollar billed off Fable moved the weekly line by
-> about 1/25 of a percent; a dollar billed on Fable moved it about 2.3
-> times as far, and moved the separate Fable line by about 1/6 of a
-> percent. So a sitting, which runs on Fable, draws about four times the
-> allowance per dollar that a task run does, on the line that binds it.
-> Use from other machines was not counted, which makes these low. The
-> limit in force is sized from the first figure, as 1% of the week.
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: a run launched
+> by `ratchet drive` needs no conversion, since its result reports its own
+> dollars beside its four token counts. A party with no result event (a
+> sitting, or a sub-agent a sitting launched) has only its transcript, and
+> the conversion for that exists: `claude-tokens | claude-tokens-cost`.
+> `claude-usage-rate` itself holds no prices.
+
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: measured once,
+> and relied on by nothing but the ground of the limit row then in force.
+> Over every local session from the week's start to a reading of 4.6%, a
+> dollar billed off Fable moved the weekly allowance by about 1/25 of a
+> percent; a dollar on Fable moved it about 2.3 times as far, and the
+> separate Fable line by about 1/6 of a percent.
 
 Closed by run records that carry billed totals, for every party that
 spends.
