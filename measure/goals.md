@@ -31,6 +31,14 @@ the acceptance criteria, lower is better.
 - **Cheap and mechanical.** Static analysis, not running an agent per change.
   Measured cost of change (an agent actually making changes) is the ground
   truth; cheap proxies are checked against it. [!@bukzor] 2026-12-12
+  - Withdrawn in practice, pending the owner's rethink. [!@bukzor]
+    2026-12-12 ~23:40, of the harness that takes an agent's tokens as the
+    cost of change, after seeing that the pilot's diffs were the same size
+    on both sides of every pair: "it's clear to me that this process is
+    bunk, ill-conceived. we'll figure out something better tomorrow."
+    Their own proposal just before: "i'd ask for the same change on several
+    implementations then simply measure how much change occurred: tokens,
+    lines, names" (`/.claude/todo.kb/2026-12-11-000-An-explainer-for-the-owner.md`).
 - **Callers are presumed impossible to list.** Callers are often unknown
   people or future code, so the measure must not depend on enumerating them.
   [!@bukzor] 2026-12-12
