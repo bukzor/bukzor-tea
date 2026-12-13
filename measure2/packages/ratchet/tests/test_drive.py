@@ -1,10 +1,9 @@
-"""`ratchet drive`, with stand-ins for `claude`, `claude-usage-rate` and `tripwires` on PATH.
+"""`ratchet drive`, with stand-ins for `claude` and `tripwires` on PATH.
 
 PATH holds only the stand-ins and the system's own directories, so no test can
 reach a real `claude`.
 """
 
-import datetime
 import json
 import shutil
 from collections.abc import Callable, Mapping
@@ -48,7 +47,6 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
         _ = path.write_text(f"#!/bin/sh\n{body}\n")
         path.chmod(0o755)
 
-    put("claude-usage-rate", 'echo "  projected at reset:      50.0% ±3.6"')
     put("tripwires", "exit 0")
     claude(put, [*LAUNCHED, RESULT])
     assert shutil.which("claude") == str(bin / "claude")
@@ -79,11 +77,6 @@ def cli_lines(
     return code, [json.loads(line) for line in capsys.readouterr().out.splitlines()]
 
 
-def ago(minutes: int) -> str:
-    moment = datetime.datetime.now().astimezone() - datetime.timedelta(minutes=minutes)
-    return moment.isoformat(timespec="seconds")
-
-
 def committed(tmp_path: Path) -> list[str]:
     return git(tmp_path, "log", "--format=%s").splitlines()
 
@@ -95,9 +88,9 @@ def test_a_turn_launches_records_billed_totals_and_commits(
     code, lines = drive(capsys)
     record = "questions/q=x/a=y/run.work.1.yaml"
     assert (code, len(lines)) == (0, 1)
-    assert {**lines[0], "minutes": "-", "since": "-"} == {
+    assert {**lines[0], "minutes": "-"} == {
         **{"ran": "work", "path": "questions/q=x/a=y", "record": record, "agent": "s-1"},
-        **{"minutes": "-", "tokens": 1432, "dollars": 0.25, "allowance": "logged", "since": "-"},
+        **{"minutes": "-", "tokens": 1432, "dollars": 0.25},
     }
     argv = (tmp_path / "claude.argv").read_text().splitlines()
     assert argv == [
@@ -123,53 +116,11 @@ def test_a_spent_limit_stops_before_a_launch(
     assert not (tmp_path / "claude.argv").exists()
 
 
-@pytest.mark.parametrize(
-    ("since", "expected"),
-    [
-        pytest.param(60, ["allowance"], id="over"),
-        pytest.param(10, [], id="young"),
-    ],
-)
-def test_an_allowance_projected_over_stops_once_since_is_30_minutes_old(
-    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str], since: int, expected: list[str]
-):
+def test_since_is_rejected(tmp_path: Path, put: Put):
     _ = tree(tmp_path)
-    put("claude-usage-rate", 'echo "  projected at reset:     164.0% ±3.6"')
-    code, lines = drive(capsys, "--since", ago(since))
-    assert (code, [line["stop"] for line in lines if "stop" in line]) == (
-        int(bool(expected)),
-        expected,
-    )
-    assert (tmp_path / "claude.argv").exists() != bool(expected)
-
-
-def test_a_young_since_launches_though_the_usage_rate_has_no_baseline(
-    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
-):
-    _ = tree(tmp_path)
-    put("claude-usage-rate", 'echo "no reading recorded" >&2\nexit 1')
-    code, lines = drive(capsys, "--since", ago(1))
-    assert (code, lines[0]["allowance"]) == (0, "young")
-    assert (tmp_path / "claude.argv").exists()
-
-
-def test_a_failing_usage_rate_stops_once_since_is_30_minutes_old(
-    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
-):
-    _ = tree(tmp_path)
-    put("claude-usage-rate", "exit 1")
-    code, lines = drive(capsys, "--since", ago(60))
-    assert (code, [line["stop"] for line in lines]) == (1, ["allowance"])
+    with pytest.raises(SystemExit):
+        _ = cli.main(["drive", "--since", "2026-12-13T00:00:00+00:00"])
     assert not (tmp_path / "claude.argv").exists()
-
-
-def test_an_allowance_under_100_percent_lets_the_turn_go_on(
-    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
-):
-    _ = tree(tmp_path)
-    since = ago(60)
-    code, lines = drive(capsys, "--since", since)
-    assert (code, lines[0]["allowance"], lines[0]["since"]) == (0, "under", since)
 
 
 def test_nothing_ready_stops(tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]):

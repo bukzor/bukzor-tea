@@ -44,16 +44,11 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     _ = record.add_argument("--started", required=True, help="ISO 8601 timestamp")
     _ = record.add_argument("--minutes", required=True, type=float)
     _ = record.add_argument("--tokens", required=True, type=int)
-    drive_ = commands.add_parser(
+    _ = commands.add_parser(
         "drive",
         help="one turn: launch the first ready action and record it",
         description=drive.__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    _ = drive_.add_argument(
-        "--since",
-        type=lambda text: datetime.datetime.fromisoformat(text).astimezone(),
-        help="ISO 8601 time the allowance's pace is measured from: the `since` of the first turn",
     )
     return parser.parse_args(argv)
 
@@ -124,7 +119,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
     if args.command == "record-run":
         return record_run(args)
     if args.command == "drive":
-        rows, status = drive.turn(args.root, args.since)
+        rows, status = drive.turn(args.root)
         emit(rows)
         return status
     root = tree.load(Path(args.root).resolve())

@@ -3,23 +3,18 @@
 The turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
 
 1. The spend limit: none left, or no limit, stops.
-2. The allowance: `claude-usage-rate --since SINCE`; a `projected at reset:`
-   over 100% stops. Without `--since`, plain `claude-usage-rate` is run only
-   to log the reading the pace will be measured from, and nothing is gated;
-   while SINCE is under 30 minutes old, nothing is gated either.
-3. `next`: the first ready action, or a stop when there is none.
-4. Launch `claude -p --agent task-ROLE --output-format json`, with the prompt
+2. `next`: the first ready action, or a stop when there is none.
+3. Launch `claude -p --agent task-ROLE --output-format json`, with the prompt
    `Your directory: PATH` and nothing else, from the current directory.
-5. Record the run, from the result event: its `session_id` is the agent, and
+4. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
-6. Lint the tree. 7. Commit the run's directory. 8. Run the tree's tripwires.
+5. Lint the tree. 6. Commit the run's directory. 7. Run the tree's tripwires.
 
 Output is JSON lines. A turn that launched prints one line naming the run
-(`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`,
-`allowance`, `since`); pass its `since` as `--since` on the next call. Each
-stop prints a line with `stop` (the reason) and the output that raised it:
+(`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
+Each stop prints a line with `stop` (the reason) and the output that raised it:
 
-  before a launch:  limit, allowance, nothing-ready, launch
+  before a launch:  limit, nothing-ready, launch
   after a launch:   run-failed, lint, commit, tripwire
 
 After a launch every step is still taken, so the run is recorded and committed
@@ -32,7 +27,6 @@ from __future__ import annotations
 import datetime
 import json
 import os
-import re
 import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -43,9 +37,6 @@ from . import derive, git, lint, tree
 from .tree import Json
 
 type Row = Mapping[str, object]
-
-YOUNG = datetime.timedelta(minutes=30)
-PROJECTED = re.compile(r"projected at reset:\s*([0-9.]+)%")
 
 
 def now() -> datetime.datetime:
@@ -58,25 +49,6 @@ def run(*argv: str) -> subprocess.CompletedProcess[str]:
 
 def output(done: subprocess.CompletedProcess[str]) -> Row:
     return {"exit": done.returncode, "stdout": done.stdout, "stderr": done.stderr}
-
-
-def allowance(since: datetime.datetime | None) -> tuple[str, Row | None]:
-    """How the allowance gate went ("logged", "young" or "under"), and a stop if it is over."""
-    young = since is not None and now() - since < YOUNG
-    try:
-        done = run("claude-usage-rate", *(["--since", since.isoformat()] if since else []))
-    except OSError as error:
-        return ("young", None) if young else ("unread", {"stop": "allowance", "error": str(error)})
-    if young:  # the run is for the sample it logs; no baseline yet is no reason to stop
-        return "young", None
-    if done.returncode != 0:
-        return "unread", {"stop": "allowance", **output(done)}
-    if since is None:
-        return "logged", None
-    projected = [float(match) for match in PROJECTED.findall(done.stdout)]
-    if any(p > 100 for p in projected):
-        return "over", {"stop": "allowance", "since": since.isoformat(), **output(done)}
-    return "under", None
 
 
 def result_event(stdout: str) -> tuple[bool, Mapping[str, Json] | None]:
@@ -149,7 +121,7 @@ def commit(path: str, message: str) -> Row | None:
     return None
 
 
-def turn(root_arg: str, since: datetime.datetime | None) -> tuple[Sequence[Row], int]:
+def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     """Take one turn on the tree at `root_arg`; return the lines to print and the exit status."""
     root = tree.load(Path(root_arg).resolve())
 
@@ -159,9 +131,6 @@ def turn(root_arg: str, since: datetime.datetime | None) -> tuple[Sequence[Row],
     spend = derive.spend(root)
     if spend["remaining"] is None or spend["remaining"] <= 0:
         return [{"stop": "limit", **spend}], 1
-    gate, stop = allowance(since)
-    if stop:
-        return [stop], 1
     ready = derive.next_actions(root)
     if not ready:
         return [{"stop": "nothing-ready"}], 1
@@ -215,7 +184,5 @@ def turn(root_arg: str, since: datetime.datetime | None) -> tuple[Sequence[Row],
         "minutes": record["minutes"],
         "tokens": record["tokens"],
         "dollars": bill["dollars"],
-        "allowance": gate,
-        "since": (since or started).isoformat(),
     }
     return [ran, *stops], 1 if stops else 0
