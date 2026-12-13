@@ -14,6 +14,10 @@ cites:
   - measure/formalization.role.kb/reversals.md
   - measure/simpler.md#BUNDLING_COSTS
   - measure/simpler.md#READ_FOR_ONE
+  - measure/formalization.md#READS_1
+  - measure/formalization.md#READS_2
+  - measure/formalization.cost-of-change.plan.md
+  - measure/clean-room/design.md
   - measure/test/examples/held-out/VERDICTS.md
   - measure/test/examples/premise-test/VERDICTS.md
   - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
@@ -29,7 +33,8 @@ something explanatory that *motivates* a fit, may even suggest corrections
 to the thing that's being fit where it disagrees."
 
 So predicting is needed and not enough. Nothing in the records explains a
-price today. The fit also failed its first test.
+price today. The fit failed its first test, and so did the first account
+written to explain it.
 
 One theory was tried, and it was wrong. It held three quantities and no
 price on a bundle, and it committed to nine answers before you judged the
@@ -61,22 +66,21 @@ This draws on the auditor's judgments, kept in its own record.
   pair is not dominated, a rival had committed the opposite, and it
   copies no judged pair.
 
-## What would explain the prices
+## The first account that would explain the prices, and its test
 
-The formalization has drafted an account and the scorer's ledger holds it,
-unruled: a design has a reader for each thing one may come to it for, a
-job, a fact or a case. Each reader pays for each thing they must read to
-get it, and the design costs the sum, in one unit: one thing read. Each of
-the seven prices would then be a derived count and not a free number.
+The formalization's account: a design has a reader for each thing one may
+come to it for, and each pays for each thing they must read to get it. Its
+count has one unit and no fitted price. It was frozen and tested on six
+new pairs, and failed (question 078). Its amended form is frozen and its
+packet waits on you.
 
-The plan is to derive the prices from it, set them against what the
-verdicts allow, and commit that before the next packet is judged. Where
-the derived prices disagree with a verdict, the account names the pair for
-you, as your ruling allows. None of this is done.
+## The second: cost of change
 
-The auditor's proposal on corrections, a draft: a verdict the theory calls
-wrong counts for the theory only if it committed to the correction before
-you judged the pair again, and you accept it on reflection.
+The clean room's design, which both plans now follow, says a count's
+price is what it adds to the *cost of change*, measured on an agent making
+changes (question 080). That would be an explanation of the kind your
+ruling asks for. Nothing has been measured, so today it explains no price
+either.
 
 ## Why the theory failed, by its agent's own account
 
@@ -92,5 +96,5 @@ by the formalization's plan and by the auditor.
 
 ## What would change it
 
-The reader account's prices derived, committed, and borne out on pairs
-judged afterwards.
+A price derived or measured as a cost of change, committed before the
+agent runs that test it, and borne out.

@@ -1,62 +1,73 @@
 ---
 standing: open
 cites:
-  - measure/formalization.role.kb/charter.md
-  - measure/formalization.role.kb/state.md
-  - measure/formalization.rebuild.md
+  - measure/goals.md
+  - measure/.claude/cost-of-change.md
+  - measure/formalization.cost-of-change.plan.md
+  - measure/clean-room/procedure.md
+  - measure/clean-room/compare.md
   - measure/CLAUDE.md
-  - measure/.claude/moves.md
-  - measure/simpler.md#GEOMETRIC
+  - measure/simpler.md#COST_OF_CHANGE
   - measure/simpler.md#ENABLES_FURTHER
   - audit.kb/judgments.kb/what-is-this-for-and-when-is-it-done.md
-  - audit.kb/judgments.kb/does-the-held-out-test-still-stand.md
-  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
-  - measure/test/examples/held-out/VERDICTS.md
 ---
 
 # What is this for, and when is it done?
 
-What it is for is settled, in your words to the formalization's agent: a
-basis for a safety net under design changes, for exploring open choices,
-and for deciding what simpler means. You asked for the *moves* derived
-"from principles rather than experience", and for a theory and not a fit.
-On 2026-12-12 you ruled what a theory is: something that explains and so
-motivates a fit, and may correct a verdict (question 020).
+What it is for, you restated on 2026-12-12: a measure that guides
+refactoring and redesign, used by unsupervised agents among others. Among
+versions that all behave acceptably, the one with lower *cost of change*
+is better (question 010).
 
-When it is done is stated in both agents' plans, each amended after that
-ruling. You have not ruled on the finish lines themselves, so this stays
-open.
+When it is done is stated in both agents' plans, rewritten that night and
+accepted by the coordinator. You have not ruled on the finish lines, so
+this stays open.
 
-- The formalization: the model of *seven counts* stated on one page, each
-  move derived from it and set against the scorer's table. The page is
-  called a theory only on verdicts it committed before you judged and
-  that you bore out, and it names what explains each *price* it uses.
-  Where an explanation and a verdict disagree, it says which is in error.
-- The scorer: it ranks rightly every pair of a packet judged after
-  everything deciding its answer was committed, and every price in its
-  total follows from a principle stated before that packet. It also asks
-  that you agree with each example's label, which is unmet for the 43
-  pairs agents judged.
+- The scorer's: the share of refactors guided by the measure that lower
+  the cost of change an agent then pays, on a benchmark the measure was
+  not tuned on, with almost no case where one version *dominates* and the
+  measure ranks it worse.
+- The formalization's: the cost model stated, with three results you
+  asked be made precise certified by test; every price explained as a
+  cost of change, derived or measured, none fitted to verdicts; and each
+  of your 28 verdicts re-read as a dominance or as a trade with a named
+  weight.
 
-## What no plan yet holds
+## The route
 
-This is the auditor's judgment, in its own record, made a few minutes
-before the two plans took in your ruling. It found that both finish lines
-could be met by a fit. Its largest gap, that no plan explains the prices,
-is the one both plans have since written in. The others stand unanswered.
+The clean room's procedure, in five stages: definitions on paper; a
+harness that measures an agent making changes, and its noise; a benchmark
+of pairs and changes; the cheap measure, checked against the harness; then
+letting an agent game the measure and adding each trick to the benchmark.
 
-- Anything that derives a verdict from your principle that simplifying
-  moves make further ones easier.
-- A use on a design in this repository. A safety net and a way to explore
-  choices are uses.
-- What the scorer should now be. It ranked eight of the twelve pairs
-  against you and five of the next eight with you, and the design meant
-  to mend it did worse than the scorer left alone (question 075).
-- The sum pair of the eight. The frozen counting rule sees no difference
-  where you saw a plain one, and nothing plans for it.
+The coordinator's three conditions: the harness is piloted on a few pairs
+before anything runs at scale, and its size and the choice of agent are
+put to you as one question; the judged pairs are not altered; and where
+agents contradict a verdict of yours, the pair is shown to you again in
+disguise before anyone asks whether a goal is missing.
+
+## What you will be asked
+
+- Which agent, prompt and tools define the measuring, and how many runs.
+- To judge the sealed packet of eleven pairs (question 078).
+- To re-read any pair where agents contradict you.
+- To rule on each behaviour proposed as one you do not care about.
+
+## What the route's authors call its risks
+
+- Noise. Runs vary, and if the variation swamps differences on small
+  programs the measure is defined only above some size. The clean room
+  gives about 40% that this forces a redesign.
+- Your verdicts. A verdict on a dominance pair that agents contradict is
+  the likeliest thing to change the goals.
+
+## What the auditor found before the goal changed
+
+Its judgment predates the new plans. Of what it listed as held by no
+plan, these still are: anything that derives a verdict from your remark
+that simplifying moves make further ones easier, and a use of the measure
+on a design in this repository.
 
 ## What would change it
 
-Your ruling on the finish lines, or on your stance after the eight, that
-simpler is how the code reads as it stands. The coordinator has put the
-second to you under `docs/dev/unruled.kb/`.
+Your ruling on the finish lines, or the pilot's result.

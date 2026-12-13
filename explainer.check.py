@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path("explainer.kb")
 # A claim's line in a ledger of Skill(llm-claims), as `recertify` reads it.
 CLAIM = re.compile(
-    r"^\s*[*-]\s+(~~)?([A-Z][A-Z0-9_]*)[?!+]*(?:~~)?(?:\s+\([^)]*\))*\s*(?::|<-)",
+    r"^\s*[*-]\s+(~~)?([A-Z][A-Z0-9_]*)[?!+]*(?:~~)?[?!+]*(?:\s+\([^)]*\))*\s*(?::|<-)",
     re.MULTILINE,
 )
 

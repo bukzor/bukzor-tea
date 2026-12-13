@@ -13,7 +13,8 @@ cites:
   - measure/simpler.md#JUDGED_SEPARATED
   - audit.kb/judgments.kb/does-the-held-out-test-still-stand.md
   - audit.kb/judgments.kb/is-it-a-theory-or-a-fit.md
-  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
+  - measure/simpler.md#COST_OF_CHANGE
+  - measure/simpler.md#WORLD_PREMISE
   - .claude/todo.kb/2026-12-11-001-A-held-out-test-of-the-amended-rule.md
 ---
 
@@ -65,10 +66,10 @@ three, each narrowly or slightly. Your notes give the reason as KISS
 by two, two by three and three by three, plainly each time. You have since
 said why, and a further test bore you out (question 077).
 
-Your stance in the discussion is recorded as not yet a ruling: simpler is
-how the code reads as it stands, and ease of a future change counts only
-where it can be checked now. The coordinator has asked whether it is your
-ruling.
+Since then you have ruled that the goal is lower *cost of change* and
+that callers are always presumed unknown. These eight were judged as the
+whole codebase, a *premise* the goal drops, and how they count is for the
+new plans to sort.
 
 ## Whether the test was fair
 

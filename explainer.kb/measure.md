@@ -1,27 +1,26 @@
 # The work under `measure/`: where it stands
 
-What you mean by "simpler" is settled, because you said it. What a theory
-of it is, you ruled on 2026-12-12: something that explains the *prices*
-and so motivates a fit, and may correct a verdict. Predicting your
-verdicts is needed and is not enough.
+On the night of 2026-12-12 you changed what the measure is for. Its goal
+is lower *cost of change*, in place of "simpler". You reached that in a
+session kept blind to this work, the clean room, and both agents
+re-planned on it within minutes. Nothing on the new route is built or
+measured yet.
 
-By that ruling there is no theory. What stands is a fit: a model of seven
-priced counts, with nothing that explains any price. An account that
-would derive the prices is drafted and untested.
+What changed with the goal:
 
-The evidence is thinner than this explainer said until today. Of the 55
-pairs the model was fitted to, twelve are your verdicts. The other 43 are
-labels that agents wrote and blind agent judges kept, and you have not
-ruled on them.
+- The ground truth is now an agent actually making changes, with its cost
+  counted. Your verdicts check the goals and no longer set the prices.
+- Callers are always presumed unknown. The verdicts you gave on code taken
+  as the whole codebase were given under a premise the goal drops.
+- Your picture of thin waists is withdrawn at your word, as overfit.
 
-The fit failed its first test, on the eight pairs you judged on
-2026-12-12. It was right on four and wrong on both verdicts that turn on
-the price of a bundle, and no prices now rank all the verdicts together.
-One of its agreements is hard, by the auditor's bar. The scorer ranked
-five of the eight with you, and the design meant to mend it got two.
+What the old route had reached by then: a fit and no theory. The model of
+seven priced counts failed its first test, on the eight pairs. A count
+with no fitted price, of what each reader must read, was frozen and failed
+its first test too, on six pairs: two right of five. Its amended form is
+frozen, and its packet of eleven pairs is sealed and waits on you.
 
-You chose the whole at every split among the eight, narrowly, where on
-the twelve you chose the split, plainly. You said why: you took the eight
-as the whole codebase, and the twelve with callers presumed. Two pairs
-built to check that went your way. A rule that counted callers not shown
-was frozen and then failed before any pair was built for it.
+The new design's own account says where it is weakest. Whether to factor
+a small program at all is a trade it cannot decide without a weight, and
+measured cost may be too noisy on programs as small as the judged pairs.
+A pilot of the measuring comes first.

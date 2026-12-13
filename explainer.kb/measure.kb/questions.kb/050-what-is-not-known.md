@@ -16,25 +16,34 @@ cites:
   - measure/test/examples/held-out/VERDICTS.md
   - measure/test/examples/held-out/packet/verdicts.md
   - measure/simpler.md#JUDGED_WITH_CALLERS
-  - measure/simpler.md#WORLD_PREMISE
   - measure/formalization.md#EIGHT_PREDICTED
   - measure/formalization.md#UNSEEN_CALLERS
   - measure/simpler.md#AGENTS_READ_WHOLE
   - measure/simpler.md#READ_FOR_ONE
+  - measure/simpler.md#WORLD_PREMISE
+  - measure/goals.md
+  - measure/clean-room/procedure.md
+  - measure/clean-room/split-test.md
   - measure/.claude/moves.md
 ---
 
 # What is not known?
 
-- Why. The model has seven *prices* and nothing that explains any of
-  them, which by your ruling is what a theory would do. One explanation
-  was refuted, and one is drafted and untested (question 020).
+- Whether measured cost of change can tell small programs apart. The
+  clean room puts at about 40% the chance that run-to-run noise forces a
+  redesign, and the judged pairs are small. A pilot is to find out before
+  anything is built at scale.
+- When to factor a small program at all. By the clean room's own worked
+  example that is a trade, decided by how wide changes run against the
+  program's size, and the measure cannot rank it without that weight.
+- Whether "no likely changes" can be kept. Possible changes are to be
+  sampled, in part by a model proposing them.
+- How your verdicts given as the whole codebase now count: the eight, and
+  one of the six. The goal drops their *premise*.
+- Why any price is what it is. Two explanations failed their tests, and
+  the third, cost of change, is unmeasured (question 020).
 - Whether you agree with the first 43 verdicts. They are agents', and
   most of what the model's prices rest on.
-- How to count what lies outside the code shown. Your split verdicts
-  part by whether you took the code as the whole codebase (question 077).
-  A rule that counted callers not shown was frozen and failed. The
-  drafted reader account is meant to cover it.
 - What the amended rule for counting bundles is worth. It says a step
   that only combines finished results joins nothing. It was written after
   your verdicts on the two splits it ranks, and both verdicts it then

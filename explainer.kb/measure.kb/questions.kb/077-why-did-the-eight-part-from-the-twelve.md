@@ -5,7 +5,7 @@ cites:
   - measure/simpler.md#CALLERS_PRESENT
   - measure/simpler.md#AGENTS_READ_WHOLE
   - measure/simpler.md#WORLD_PREMISE
-  - measure/simpler.md#PREMISE_DECLARED
+  - measure/simpler.md#CALLERS_UNKNOWN
   - measure/simpler.md#JUDGED_SEPARATED
   - measure/simpler.md#READ_FOR_ONE
   - measure/formalization.md#PREMISE_TEST
@@ -17,14 +17,16 @@ cites:
   - measure/test/examples/premise-test/README.md
   - measure/test/examples/held-out/VERDICTS.md
   - audit.kb/judgments.kb/what-did-the-premise-test-show.md
-  - docs/dev/unruled.kb/040-what-simpler-means-after-the-eight.md
+  - measure/goals.md
+  - measure/test/examples/reads-1/VERDICTS.md
 ---
 
 # Why did the eight part from the twelve?
 
 Because of what you took to lie outside the code shown. That is your own
 account, and a test built to check it went your way on two pairs of two.
-Nothing measures it: a rule written to was frozen and then failed.
+You have since settled it by ruling: callers are always presumed unknown,
+so the whole-codebase *premise* goes.
 
 Your account, 2026-12-12: "I took the examples at hand as the whole
 codebase, as we'd agreed, and I'm not sure i did that before. There were
@@ -84,12 +86,7 @@ So the verdicts given with callers presumed are your twelve alone.
 
 ## The rule that was to measure it, and failed
 
-You said that whether code is an application, with no unknown callers, or
-a library, with callers generally unknown, "could in practice be made
-available to the scorer and so in principle be made admissible to the
-theory".
-
-The formalization wrote a count on that and froze it: in a library, how
+The formalization wrote a count of callers not shown and froze it: in a library, how
 much each caller not shown must take beyond the one job it wants. It
 failed before any pair was built to test it.
 
@@ -103,15 +100,27 @@ The formalization did not repair and refreeze it. Its reason: a reader
 pays for what they read and not for what runs. The reader account drafted
 in its place is in question 020.
 
+## How you settled it
+
+On 2026-12-12, in the clean room: "Callers are always presumed unknown,
+so the whole-codebase premise goes." Callers "are often unknown people or
+future code, so the measure must not depend on enumerating them."
+
+One later pair agrees with the premise reading. The bundle three users
+need both halves of was a tie as the whole codebase, and you chose the
+split when it was a library.
+
+What it leaves open: your verdicts given as the whole codebase, the eight
+and one of the six, were judged under a premise the goal drops, and so
+were the 43. The clean room's proposal is that they stay as evidence of
+how wide changes run against a program's size. How they count is for the
+new plans to sort.
+
 ## Why it stands as supported
 
-That the premise parts your verdicts rests on two pairs, each called
-clear, against predictions committed beforehand, and on your own account.
-The premise of the 43 rests on your account and the judges' written
-reasons.
+That the premise parted your verdicts rests on your account and three
+pairs. That it now goes is your ruling.
 
 ## What would change it
 
-- A count frozen first, and pairs built after it judged as it predicts, on
-  *moves* your account does not already decide.
-- A reason among the 43 judges' that appeals to a caller outside the code.
+Nothing in the records would reopen it short of your word.
