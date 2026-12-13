@@ -26,8 +26,11 @@ why:
   (`measure2/.claude/agents/`). It is launched, never chatted with.
 - A sitting is a session a person is in, convened for an occasion and
   ended when the occasion is met. It holds no work in its own context
-  that the record lacks: `sitting-psp-design`, started with
-  `claude --agent sitting-psp-design` from `measure2/`.
+  that the record lacks. `sitting-psp-manager` works the problem with
+  the owner: poses questions, answers theirs, handles what stopped the
+  driver. `sitting-psp-design` works the process: changes it where a
+  pass showed a gap. Each starts with `claude --agent <name>` from
+  `measure2/`.
 - A program is code with no judgment. None exists yet.
 
 The kind goes in the name, so a party's name says how much continuity
