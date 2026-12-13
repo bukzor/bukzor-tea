@@ -2,11 +2,10 @@
 
 > [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable.
 
-A turn is one call of `uv run ratchet drive`, from `measure2/`. What it does
+A turn is one call of `uv run ratchet drive`, from `measure2/`, with nothing
+carried from the turn before. What it does
 inside a turn, and what each stop is, is `uv run ratchet drive --help`.
 
-- The first call takes no `--since`. Each later call passes the `since` the
-  previous launching turn printed.
 - Exit 0: a run was launched, recorded and committed. Call again.
 - Exit 1: a stop, named in the JSON. Ask the owner, with that output.
 
