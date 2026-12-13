@@ -1,5 +1,5 @@
 ---
-judged-at: dfafe95
+judged-at: d23fa5b
 cites:
   - trash/explainer-kb-librarian/2026-12-12-concerns-about-the-clean-room-adoption.md
   - measure/goals.md
@@ -32,8 +32,15 @@ before any pair is scored. The condition is mine ([!DRAFT]). The ruling
 settles 1, 2 and 3 below in principle. The weight is now fixed in advance
 rather than measured, so the proposer's taste no longer enters it. And your
 trade-off verdicts can fail against it, once each is read at its premise's
-number of callers. What remains open is 4, the noise floor, and 5, the
-quotation marks.
+number of callers.
+
+All five are now resolved in the plans and the ledger, checked at d23fa5b
+(`../briefs.kb/2026-12-12-002-the-clean-room-adoption.md`, its foot). One
+residue is left. `decision.rule.md` fixes the grain of a decision from
+each pair's `spec.md`, and the specs of your 16 judged pairs were written
+by an agent that could see the verdicts. That is small: the brief told it
+to write "from what the code does". A blind second spec of a few pairs,
+compared decision by decision, would close it cheaply.
 
 Before your ruling: mostly. The new goal gives the prices a source: what an agent pays to make
 a change. That is what your ruling on theory asked for, and the cost model

@@ -35,3 +35,26 @@ It rests on `../judgments.kb/does-the-clean-room-adoption-hold.md`.
   change, enumerated, keeps "likely changes" out, or the requirement fails
   for trade-offs. `auditor` is named to talk it through.
 - 2 to 5: sent to their owners as asked.
+
+## Resolutions, checked by the auditor at d23fa5b
+
+- 1: `measure/goals.md`, "No likely changes": the owner's "yes, equal
+  weight counts, pretty sure" (2ecf953), the reason they gave the auditor,
+  and the condition, [!DRAFT] (2025491). Checked.
+- 2: item 9's weight is the equal weight over enumerated changes, and
+  proposed changes only hunt counterexamples (d0c7b9d, 0b3d3fd, 89e0f22).
+  One decision is defined in `decision.rule.md` (6aa3236, d23fa5b).
+  Checked. One residue: the rule reads decisions from each pair's
+  `spec.md`. For the 16 judged pairs, those specs were written at b411046
+  by a writer that was not blind to the verdicts (brief
+  `measure/.claude/cost-of-change.kb/2026-12-12-003-tests-packets.md`
+  required `simpler.md`, and the pairs' directories hold `VERDICTS.md`).
+  The brief does say to write "from what the code does", which keeps the
+  risk small.
+- 3: one weight per premise, fixed before the classes meet the verdicts
+  (3222ead). Checked.
+- 4: a larger packet for the owner if the noise floor sits above the
+  judged pairs, offered with the pilot question (d0c7b9d). Checked.
+- 5: CALLERS_UNKNOWN!, COST_OF_CHANGE and LOWER_COST_OF_CHANGE! quote
+  only "yes: 1, 2" and mark the rest as `clean-room-design`'s (d0c7b9d,
+  3e25099). Checked.

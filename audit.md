@@ -14,14 +14,14 @@ write the explainer, and it directs no agent.
 - `audit.kb/briefs.kb/`: what the auditor sent the coordinator, where a
   finding would direct work or touches two agents.
 
-## The clean room, at b411046
+## The clean room, at d23fa5b
 
 Since 22:21 the goal has been lower cost of change, with agent-measured
 cost as the ground truth (`measure/goals.md`). The judgment is
 `audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md`, occasioned
 by the librarian's concerns. In short, the change is right: it gives the
 prices a source, which your ruling on theory asked for. Three faults
-mattered; one remains:
+mattered, and all are settled:
 
 - **"No likely changes", settled by your ruling.** Whole against split
   needed a weight on how wide changes run. You accepted an equal weight
@@ -30,9 +30,13 @@ mattered; one remains:
   the ruling goes away." That also lets your trade-off verdicts fail
   against it. One condition, mine: fix what counts as one decision before
   any pair is scored.
-- **The ground truth is checked against you only on your own small pairs**,
-  and those may fall below the harness's noise. Neither plan says what
-  checks it then.
+- **The ground truth checked against you below its noise:** resolved.
+  If the pilot finds your pairs too small, you get a larger packet at a
+  size it can measure.
+
+All five items of the brief have landed (checked at d23fa5b). One residue:
+the specs that set each pair's decisions were written by an agent that
+could see your verdicts, though told to write "from what the code does".
 
 The rest of this file judges the route the clean room replaced. It stays
 as that route's record.
