@@ -17,14 +17,6 @@
   outgrown-when: ratchet --root . edits-after-acceptance
   upgrade: a pre-commit gate
 
-- simplification: acceptor independence is by convention
-  underserves: an answer is accepted by someone other than its author
-  outgrown-when: >-
-    ratchet --root . checks >/dev/null
-    && ! ratchet --root . lint
-    | jq -e -s 'any(.[]; .rule == "verdict-runs" and (.error | test("both")))' >/dev/null
-  upgrade: an acceptor launched with no access to the worker's session
-
 - simplification: the owner answers every question
   underserves: the owner's attention, which every question without a judgment of need waits on
   outgrown-when: >-

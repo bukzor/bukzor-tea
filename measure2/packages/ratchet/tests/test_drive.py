@@ -1,6 +1,6 @@
-"""`ratchet drive`, with stand-ins for `claude` and `tripwires` on PATH.
+"""`ratchet drive`, with a stand-in for `claude` on PATH.
 
-PATH holds only the stand-ins and the system's own directories, so no test can
+PATH holds only the stand-in and the system's own directories, so no test can
 reach a real `claude`.
 """
 
@@ -18,7 +18,6 @@ type Put = Callable[[str, str], None]
 LIMIT = {"by": "owner", "at": "2026-12-13", "ground": "g"}
 PROPOSED = {
     "spend-limit.yaml": [{**LIMIT, "tokens": 1_000_000}],
-    "tripwires.yaml": "[]\n",
     "q=x/question.yaml": QUESTION,
     "q=x/a=y/answer.yaml": ANSWER,
 }
@@ -47,7 +46,6 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
         _ = path.write_text(f"#!/bin/sh\n{body}\n")
         path.chmod(0o755)
 
-    put("tripwires", "exit 0")
     claude(put, [*LAUNCHED, RESULT])
     assert shutil.which("claude") == str(bin / "claude")
     return put
@@ -119,6 +117,15 @@ def test_a_turn_launches_records_billed_totals_and_commits(
         **{"input-tokens": 2, "output-tokens": 30, "cache-read-input-tokens": 400},
         **{"cache-creation-input-tokens": 1000, "dollars": 0.25},
     }
+
+
+def test_a_turn_runs_no_tripwire(tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]):
+    """The register's `ratchet checks` ran every answer's check, which may write (a `cache/`)."""
+    _ = tree(tmp_path)
+    put("tripwires", "mkdir questions/q=x/a=y/cache; exit 1")
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
+    assert not (tmp_path / "questions/q=x/a=y/cache").exists()
 
 
 def test_the_commit_subject_names_the_tree(tmp_path: Path, put: Put):
@@ -201,15 +208,13 @@ def test_a_lint_error_the_resume_fixes_goes_on_as_a_clean_turn(
     assert paths(lines[-1]["resumed-for"]) == [BAD]
 
 
-def test_a_lint_error_the_resume_leaves_stops_uncommitted_with_the_tripwire(
+def test_a_lint_error_the_resume_leaves_stops_uncommitted(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
     claude(put, [*LAUNCHED, RESULT], extra=f"echo x > {BAD}")
-    put("tripwires", "echo '{\"fired\": true}'; exit 1")
     code, lines = drive(capsys)
-    assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint", "tripwire"])
-    assert lines[2]["stdout"] == '{"fired": true}\n'
+    assert (code, [line.get("stop") for line in lines]) == (1, [None, "lint"])
     assert (tmp_path / "claude.resume.argv").exists()
     assert committed(tmp_path) == ["tree"]
     _, lines = cli_lines(capsys, "runs")
