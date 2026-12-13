@@ -44,8 +44,12 @@ Rewritten at each session's end. Checked against the tree at 14:30 -06:00.
   UNSEEN_CALLERS, frozen at d5b0906, failed its admitted fit on the 65.
   READ_FOR_ONE's count, READS, frozen at 7a56298: no price fitted, 49 of 58
   clear and 6 of 7 ties on the 65 (admitted). Its packet reads-1 is
-  predicted, reads beside the cone, and sealed at 7969b35. When the owner
-  has judged it: mark both, citing the sealed hashes 501b7a0 and 0fce043. Of the 55,
+  predicted, reads beside the cone, sealed at 7969b35, and judged: READS
+  2 of 5, the cone 3 of 5 with 1 open (READS_1), all predicted. READS
+  fails as frozen. Next: the owner's reasons (what is read to rule out
+  interference, and to change the code) as an amended reader account, frozen
+  before the next packet, which also re-reads pairs judged before
+  (design-scorer has it). Of the 55,
   only twelve verdicts are the owner's; 43 are blind agent judges'.
   Predictions of any pair not yet judged are committed in
   the unpushed repository `measure/held-out/` (`git -C`), each commit's

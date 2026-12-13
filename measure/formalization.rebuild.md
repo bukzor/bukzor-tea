@@ -392,7 +392,9 @@ Open within the thesis, in the order I would settle them:
   built for it
 - [~] what explains the prices ([!DRAFT] simple-f11n's route, 2026-12-12;
   READ_FOR_ONE filed in `simpler.md`, its count READS frozen at 7a56298,
-  and its first packet, reads-1, predicted and sealed at 7969b35):
+  its first packet, reads-1, predicted and sealed at 7969b35, judged
+  against it: 2 of 5, the cone 3, READS_1; the owner's reasons point at
+  what a reader reads to rule out interference, now and after a change):
   the cone locates prices and explains none, and by the owner's ruling of
   2026-12-12 that is a fit. The route:
   - an account of a reader stated first: a reader comes for one thing and

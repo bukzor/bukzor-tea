@@ -31,7 +31,8 @@ def stated(premise: Path) -> bool:
 
 KNOWN = {
     str(p.parent.relative_to(EXAMPLES))
-    for p in EXAMPLES.glob("**/premise.md")
+    for where in ("moves", "held-out", "premise-test")
+    for p in (EXAMPLES / where).glob("**/premise.md")
     if stated(p)
 }
 type Constraint = tuple[str, Counts, bool]  # pair, margin, judged clear
