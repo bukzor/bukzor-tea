@@ -1,0 +1,21 @@
+finding: refuted
+summary: >-
+  Observation: all 80 transcripts of the two given pilots were present and
+  parsed (eight rows, sixteen cells of five runs, no deviation). Read
+  footprint per run = lines of program source (pkg/) shown by Read, Grep
+  content mode and Bash show-commands (definition in result.json). Five of
+  the eight rows have |median_a - median_b| above the larger within-side
+  spread: pilot-1 caption-without-colon (18 vs 17, spread 0), longer-cool
+  (35 vs 23, spread 1), third-heat (34 vs 22, spread 6); pilot-2
+  slower-heavy-bisque (90 vs 55, spread 3) and serving-60-g (50 vs 6, spread
+  9). Under the alternative spread (median of the pilot's cell spreads) it is
+  7 of 8; counting all shown lines it is 3 of 8; counting distinct names
+  searched it is 0 of 8 (1 under the alternative spread). Context tokens gave
+  1 of 8. Meaning: on program-source lines the claim "four or fewer" fails,
+  so footprint tells sides apart in more cells than context tokens did, but
+  the result is fragile: the first row exceeds only by 1 line over a spread of
+  0, and with the all-lines count or names searched the answer would be "no".
+  The count depends on the measure; program-source lines was fixed as primary
+  before computing. Line attribution of Bash output is by path prefix or exact
+  match to the run's own pkg/ and tests/ lines, so a line edited before it
+  was printed can fall in other_lines.

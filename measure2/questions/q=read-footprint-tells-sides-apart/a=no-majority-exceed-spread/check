@@ -1,0 +1,73 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the finding (claim refuted: five or more of eight rows exceed on
+program-source lines) follows from the givens and result.json.
+
+Re-derives from the two given pilot files (git show COMMIT:PATH) that result.json
+holds exactly their 80 runs, five per cell; recomputes medians, spreads,
+differences and counts from result.json's per-run footprints. The footprints
+themselves come from transcripts outside the repository (measure.py).
+"""
+import json, os, subprocess, sys
+from statistics import median
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GIVENS = {
+    "pilot-1": ("6ca235d9", "measure/harness/runs/pilot-1.jsonl"),
+    "pilot-2": ("18a4b357", "measure/harness/runs/pilot-2.jsonl"),
+}
+res = json.load(open(os.path.join(HERE, "result.json")))
+fail = []
+def need(ok, msg):
+    if not ok:
+        fail.append(msg)
+
+# 1. result.json's runs are exactly the given runs
+given = {}
+for pilot, (commit, path) in GIVENS.items():
+    txt = subprocess.run(["git", "-C", HERE, "show", f"{commit}:{path}"],
+                         capture_output=True, text=True, check=True).stdout
+    for l in txt.splitlines():
+        if l.strip():
+            r = json.loads(l)
+            given[r["run_id"]] = (pilot, r["pair"], r["change"], r["side"], r["rep"], r["session_id"])
+mine = {r["run_id"]: (r["pilot"], r["pair"], r["change"], r["side"], r["rep"], r["session_id"])
+        for r in res["runs"]}
+need(len(res["runs"]) == 80 and mine == given, "result.json runs differ from the given pilot runs")
+for r in res["runs"]:
+    need(r["program_lines"] + r["test_lines"] + r["other_lines"] == r["all_lines"],
+         f"{r['run_id']}: all_lines is not the sum")
+    need(r["names_searched"] == len(r["patterns"]), f"{r['run_id']}: names_searched != len(patterns)")
+
+# 2. recompute each table
+cells = {}
+for r in res["runs"]:
+    cells.setdefault((r["pilot"], r["pair"], r["change"], r["side"]), []).append(r)
+need(len(cells) == 16 and all(len(v) == 5 for v in cells.values()), "not 16 cells of 5")
+counts = {}
+for metric, tab in res["tables"].items():
+    sp = {k: max(x[metric] for x in v) - min(x[metric] for x in v) for k, v in cells.items()}
+    alt = {p: median(s for k, s in sp.items() if k[0] == p) for p in GIVENS}
+    n = na = 0
+    rows = sorted({k[:3] for k in cells})
+    need(len(rows) == 8 and len(tab["rows"]) == 8, f"{metric}: not 8 rows")
+    for p, pair, ch in rows:
+        a = [x[metric] for x in cells[(p, pair, ch, "a")]]
+        b = [x[metric] for x in cells[(p, pair, ch, "b")]]
+        d = abs(median(a) - median(b)); rs = max(max(a) - min(a), max(b) - min(b))
+        got = [x for x in tab["rows"] if (x["pilot"], x["pair"], x["change"]) == (p, pair, ch)]
+        need(len(got) == 1 and (got[0]["median_a"], got[0]["median_b"], got[0]["abs_diff"],
+             got[0]["row_spread"], got[0]["exceeds"], got[0]["alt_spread"], got[0]["exceeds_alt"])
+             == (median(a), median(b), d, rs, d > rs, alt[p], d > alt[p]),
+             f"{metric} {p} {ch}: row differs from recomputation")
+        n += d > rs; na += d > alt[p]
+    need(tab["count_exceeding"] == n and tab["count_exceeding_alt_spread"] == na,
+         f"{metric}: counts differ")
+    counts[metric] = (n, na)
+
+need(res["primary"] == "program_lines" and res["count_exceeding"] == counts["program_lines"][0],
+     "primary count differs")
+need(counts["program_lines"][0] >= 5, f"refutation fails: only {counts['program_lines'][0]} of 8 exceed")
+for f in fail:
+    print("FAIL:", f, file=sys.stderr)
+print(f"program-source lines: {counts['program_lines'][0]} of 8 rows exceed -> {'ok' if not fail else 'FAIL'}; all: {counts}")
+sys.exit(1 if fail else 0)

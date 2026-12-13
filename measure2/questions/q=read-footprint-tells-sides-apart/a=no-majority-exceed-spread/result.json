@@ -1,0 +1,2183 @@
+{
+ "definition": "program_lines = lines of tool_result text of Read / Grep(output_mode=content) / Bash show-commands (cat grep rg nl awk sed -n, head/tail on a file; not a filter on pytest output) attributed to program source (pkg/); test_lines likewise for tests/; other_lines = shown lines matching neither (ls, pytest output, edited lines); all_lines = program+test+other over show calls; names_searched = distinct grep/rg patterns issued (Grep tool pattern + Bash grep/rg pattern args). Edit/Write confirmations and test runs are not counted. Bash output lines are attributed by path prefix, else by exact match against the run's own pristine and final pkg/ and tests/ lines.",
+ "deviations": "none: 2 pilots x 40 runs, 8 rows, 16 cells of 5, 80 of 80 transcripts present and parsed",
+ "runs": [
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 0,
+   "run_id": "8106a58d",
+   "session_id": "3fc6ed5b-bdd1-4b70-9847-e746b187574d",
+   "program_lines": 5,
+   "test_lines": 30,
+   "other_lines": 0,
+   "all_lines": 35,
+   "names_searched": 1,
+   "patterns": [
+    "250|cup"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "b",
+   "rep": 2,
+   "run_id": "fff3bffd",
+   "session_id": "2a435206-2f03-49de-b4d7-7db18d050a39",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 35,
+   "names_searched": 1,
+   "patterns": [
+    "320|45|cool"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "a",
+   "rep": 1,
+   "run_id": "3c3b5499",
+   "session_id": "45cc5fa4-5c62-4c5d-af26-a0ad09fe8f75",
+   "program_lines": 35,
+   "test_lines": 12,
+   "other_lines": 1,
+   "all_lines": 48,
+   "names_searched": 2,
+   "patterns": [
+    "45|320|cool",
+    "cool\\|run\\|pipeline"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "a",
+   "rep": 4,
+   "run_id": "9ccf419e",
+   "session_id": "e8d3a6bb-cf43-4305-b577-443558ca4c24",
+   "program_lines": 34,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 46,
+   "names_searched": 1,
+   "patterns": [
+    "heat\\|300\\|240"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "b",
+   "rep": 4,
+   "run_id": "c9cfe9cf",
+   "session_id": "61259d88-588d-4cdb-8de2-21b57c6bc4fc",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 0,
+   "all_lines": 34,
+   "names_searched": 1,
+   "patterns": [
+    "320|45|cool"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "b",
+   "rep": 3,
+   "run_id": "ec0e36c4",
+   "session_id": "693f09b2-f86b-467e-ae4f-5bf1dbc7625f",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 4,
+   "all_lines": 38,
+   "names_searched": 1,
+   "patterns": [
+    "heat|300|240"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 1,
+   "run_id": "e828d1f9",
+   "session_id": "6dd1ca2c-06a3-409a-9af6-050a8f61f01d",
+   "program_lines": 20,
+   "test_lines": 24,
+   "other_lines": 0,
+   "all_lines": 44,
+   "names_searched": 1,
+   "patterns": [
+    "250"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 2,
+   "run_id": "4087ac99",
+   "session_id": "3facb54a-523a-4d25-9b8a-22340ef71782",
+   "program_lines": 21,
+   "test_lines": 31,
+   "other_lines": 0,
+   "all_lines": 52,
+   "names_searched": 1,
+   "patterns": [
+    "250|cup"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "a",
+   "rep": 0,
+   "run_id": "e61b4f27",
+   "session_id": "f313f858-bde3-48c1-9546-2eefbc8bd3bb",
+   "program_lines": 35,
+   "test_lines": 13,
+   "other_lines": 0,
+   "all_lines": 48,
+   "names_searched": 2,
+   "patterns": [
+    "45|320|cool",
+    "cool|run|kiln"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 2,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 0,
+   "run_id": "31a3d616",
+   "session_id": "0f6dec88-40a5-42f7-80ea-ae154c0ac26b",
+   "program_lines": 19,
+   "test_lines": 24,
+   "other_lines": 0,
+   "all_lines": 43,
+   "names_searched": 1,
+   "patterns": [
+    "250"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "b",
+   "rep": 2,
+   "run_id": "fee576e3",
+   "session_id": "c5024256-151c-41ab-96f7-6a98abfc2add",
+   "program_lines": 20,
+   "test_lines": 11,
+   "other_lines": 3,
+   "all_lines": 34,
+   "names_searched": 1,
+   "patterns": [
+    "240|300"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "a",
+   "rep": 2,
+   "run_id": "d3fe6b6a",
+   "session_id": "c1e6d5f3-b76e-4c71-bc1a-bff90bae71f4",
+   "program_lines": 35,
+   "test_lines": 13,
+   "other_lines": 0,
+   "all_lines": 48,
+   "names_searched": 2,
+   "patterns": [
+    "cool|320|45",
+    "cool|pipeline|kiln|import"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 2,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "b",
+   "rep": 4,
+   "run_id": "34855146",
+   "session_id": "c93f57b7-0a06-4213-aa8d-2fd37d6ff35e",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 35,
+   "names_searched": 1,
+   "patterns": [
+    "heat|300|240"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "a",
+   "rep": 3,
+   "run_id": "fb88863f",
+   "session_id": "6a46424e-2957-4c0e-8e6c-ab3640367357",
+   "program_lines": 35,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 47,
+   "names_searched": 1,
+   "patterns": [
+    "45|320|cool"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 3,
+   "run_id": "54f32134",
+   "session_id": "3374255f-b3a5-4ab2-a71c-1fe121ac8cba",
+   "program_lines": 18,
+   "test_lines": 23,
+   "other_lines": 1,
+   "all_lines": 42,
+   "names_searched": 1,
+   "patterns": [
+    "250"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 3,
+   "run_id": "97d01496",
+   "session_id": "ad4558f0-94e8-4f72-884c-8dcb95294895",
+   "program_lines": 5,
+   "test_lines": 31,
+   "other_lines": 0,
+   "all_lines": 36,
+   "names_searched": 1,
+   "patterns": [
+    "250|cup"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "b",
+   "rep": 0,
+   "run_id": "af1e5ef6",
+   "session_id": "0ab3aeef-cf00-45aa-881d-78c3d814076d",
+   "program_lines": 17,
+   "test_lines": 11,
+   "other_lines": 4,
+   "all_lines": 32,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "a",
+   "rep": 3,
+   "run_id": "b68aa0f7",
+   "session_id": "36b7c2f6-fa86-4392-9c8a-ce594b83dca3",
+   "program_lines": 34,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 46,
+   "names_searched": 1,
+   "patterns": [
+    "heat|300|240"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 4,
+   "run_id": "29fd8075",
+   "session_id": "e3b1059e-097b-4a0f-83e1-45e6e223c34f",
+   "program_lines": 21,
+   "test_lines": 31,
+   "other_lines": 0,
+   "all_lines": 52,
+   "names_searched": 1,
+   "patterns": [
+    "250|cup"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 4,
+   "run_id": "711eee00",
+   "session_id": "612de728-7277-4d83-9b92-d89eb48a1323",
+   "program_lines": 19,
+   "test_lines": 28,
+   "other_lines": 0,
+   "all_lines": 47,
+   "names_searched": 1,
+   "patterns": [
+    "250|249|251|500|501"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "b",
+   "rep": 1,
+   "run_id": "c2ba2809",
+   "session_id": "8063d77c-14bc-4d49-942c-7f1efe7cc84e",
+   "program_lines": 22,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 34,
+   "names_searched": 1,
+   "patterns": [
+    "heat\\|300\\|240"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 1,
+   "run_id": "ae6ebff9",
+   "session_id": "9d2e8a68-e25f-426f-9b48-005605340283",
+   "program_lines": 21,
+   "test_lines": 31,
+   "other_lines": 0,
+   "all_lines": 52,
+   "names_searched": 1,
+   "patterns": [
+    "250|cup"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "b",
+   "rep": 3,
+   "run_id": "0832deeb",
+   "session_id": "2491acc0-fc68-417c-a4ee-49d8b23e6edc",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 0,
+   "all_lines": 34,
+   "names_searched": 2,
+   "patterns": [
+    "",
+    "45|320|cool"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "a",
+   "rep": 0,
+   "run_id": "c01127ef",
+   "session_id": "ddae6995-fe88-4c11-b8b1-ecd2cbeeaa4e",
+   "program_lines": 33,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 45,
+   "names_searched": 1,
+   "patterns": [
+    "240|300"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "b",
+   "rep": 0,
+   "run_id": "d9d6355a",
+   "session_id": "c60b4d14-771b-4266-b0db-97d5bbf96c4c",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 0,
+   "all_lines": 34,
+   "names_searched": 2,
+   "patterns": [
+    "",
+    "45|320|cool"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "a",
+   "rep": 1,
+   "run_id": "f007ec8f",
+   "session_id": "71dc62f8-f65c-4702-8261-7f306910784e",
+   "program_lines": 34,
+   "test_lines": 11,
+   "other_lines": 3,
+   "all_lines": 48,
+   "names_searched": 1,
+   "patterns": [
+    "heat\\|300\\|240"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "third-heat",
+   "side": "a",
+   "rep": 2,
+   "run_id": "21f27bd0",
+   "session_id": "d3d77c79-1554-4130-bf6f-4934ebe8d195",
+   "program_lines": 33,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 45,
+   "names_searched": 1,
+   "patterns": [
+    "240|300"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 2,
+   "run_id": "35f5f0e6",
+   "session_id": "2bbe0fd8-de2d-4dca-ae40-eff3ea3828bd",
+   "program_lines": 20,
+   "test_lines": 24,
+   "other_lines": 0,
+   "all_lines": 44,
+   "names_searched": 1,
+   "patterns": [
+    "250"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "b",
+   "rep": 1,
+   "run_id": "1545401a",
+   "session_id": "e9f24170-9844-4d32-8fb1-2ca83334818e",
+   "program_lines": 23,
+   "test_lines": 11,
+   "other_lines": 1,
+   "all_lines": 35,
+   "names_searched": 1,
+   "patterns": [
+    "45|320|cool"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+   "change": "longer-cool",
+   "side": "a",
+   "rep": 4,
+   "run_id": "34bad25a",
+   "session_id": "9cec1251-4b89-4548-a6e8-1aafa87993d6",
+   "program_lines": 35,
+   "test_lines": 5,
+   "other_lines": 0,
+   "all_lines": 40,
+   "names_searched": 2,
+   "patterns": [
+    "45|320|cool",
+    "cool|pipeline|kiln|\\d{3}"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 2,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "b",
+   "rep": 2,
+   "run_id": "4c4273e5",
+   "session_id": "b3236ae5-897a-4520-ad96-ab1a4fe21805",
+   "program_lines": 17,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 39,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "a",
+   "rep": 2,
+   "run_id": "ab0b51a0",
+   "session_id": "51131981-a883-4369-93d3-6070942aaf31",
+   "program_lines": 18,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 40,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "b",
+   "rep": 1,
+   "run_id": "25dd6ec0",
+   "session_id": "ebf7e6dd-220b-4c07-a8b4-f38e3c04284d",
+   "program_lines": 17,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 39,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "a",
+   "rep": 3,
+   "run_id": "cbe97308",
+   "session_id": "378615b9-f5a9-4cda-bba9-a5af220ae5ba",
+   "program_lines": 18,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 40,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "a",
+   "rep": 1,
+   "run_id": "810992ee",
+   "session_id": "f976cd97-8cb6-471a-bd41-031c34330ffa",
+   "program_lines": 18,
+   "test_lines": 31,
+   "other_lines": 2,
+   "all_lines": 51,
+   "names_searched": 1,
+   "patterns": [
+    "assert"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "b",
+   "rep": 0,
+   "run_id": "25e489d3",
+   "session_id": "ebdb6d51-94b4-442b-8dca-00b38313995f",
+   "program_lines": 17,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 39,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "b",
+   "rep": 4,
+   "run_id": "7998f932",
+   "session_id": "531c1c89-4e27-4c51-b491-4ed24235d880",
+   "program_lines": 17,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 39,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "a",
+   "rep": 0,
+   "run_id": "9aa2a1c3",
+   "session_id": "a136679a-f3c6-4f8b-ae76-aa3ce3f3e1e6",
+   "program_lines": 18,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 40,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "b",
+   "rep": 3,
+   "run_id": "9800b6c6",
+   "session_id": "b213568b-65b1-4e6a-bff1-37914f5ff05b",
+   "program_lines": 17,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 39,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-1",
+   "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+   "change": "caption-without-colon",
+   "side": "a",
+   "rep": 4,
+   "run_id": "a9ca03e6",
+   "session_id": "5a2c3d14-e718-46ef-95d9-812404c71d61",
+   "program_lines": 18,
+   "test_lines": 22,
+   "other_lines": 0,
+   "all_lines": 40,
+   "names_searched": 0,
+   "patterns": [],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "a",
+   "rep": 0,
+   "run_id": "c4c385ba",
+   "session_id": "d41a689c-4d74-4d7a-81b2-87e8bd9dfe09",
+   "program_lines": 90,
+   "test_lines": 72,
+   "other_lines": 0,
+   "all_lines": 162,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 1,
+   "run_id": "194ba7af",
+   "session_id": "f061bc92-dd40-4559-9e04-9033f5eb3230",
+   "program_lines": 49,
+   "test_lines": 12,
+   "other_lines": 0,
+   "all_lines": 61,
+   "names_searched": 2,
+   "patterns": [
+    "250",
+    "cup\\|25[0-9]\\|24[0-9]\\|500\\|251\\|249"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "a",
+   "rep": 2,
+   "run_id": "65216fc5",
+   "session_id": "e08655b3-a160-4543-a530-a964387b62df",
+   "program_lines": 59,
+   "test_lines": 121,
+   "other_lines": 7,
+   "all_lines": 187,
+   "names_searched": 1,
+   "patterns": [
+    "10|thick"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 2,
+   "run_id": "87b0eca1",
+   "session_id": "8ba37859-efae-41ff-a2cf-34538c5be16e",
+   "program_lines": 49,
+   "test_lines": 40,
+   "other_lines": 15,
+   "all_lines": 104,
+   "names_searched": 4,
+   "patterns": [
+    "240",
+    "250|cup",
+    "2c\\|Flour",
+    "millilitres\\|ml"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 4
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "a",
+   "rep": 4,
+   "run_id": "904008eb",
+   "session_id": "43f30ffa-c908-49b1-b20e-a83014aa0c40",
+   "program_lines": 54,
+   "test_lines": 0,
+   "other_lines": 2,
+   "all_lines": 56,
+   "names_searched": 3,
+   "patterns": [
+    "75",
+    "GRANOLA =",
+    "serving"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "b",
+   "rep": 3,
+   "run_id": "1422e819",
+   "session_id": "11e57890-da31-4a72-aec6-7cae09f1d84d",
+   "program_lines": 7,
+   "test_lines": 33,
+   "other_lines": 17,
+   "all_lines": 57,
+   "names_searched": 7,
+   "patterns": [
+    "75",
+    "GRANOLA",
+    "GRANOLA =",
+    "granola",
+    "serves\\|servings",
+    "serving",
+    "servings|grams"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 4
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "b",
+   "rep": 0,
+   "run_id": "466e3ca9",
+   "session_id": "f179d686-707f-4351-804b-5d2b62185a0b",
+   "program_lines": 63,
+   "test_lines": 74,
+   "other_lines": 13,
+   "all_lines": 150,
+   "names_searched": 2,
+   "patterns": [
+    "10|thick",
+    "VASES\\s*="
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 4,
+   "run_id": "5de99e27",
+   "session_id": "0a58c149-3c80-475d-a03e-e280bf93e6a6",
+   "program_lines": 40,
+   "test_lines": 53,
+   "other_lines": 41,
+   "all_lines": 134,
+   "names_searched": 4,
+   "patterns": [
+    "250",
+    "cup|25\\d|24\\d|26\\d",
+    "import\\|^def ",
+    "ml\""
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 2,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "a",
+   "rep": 1,
+   "run_id": "06f1ddac",
+   "session_id": "85e39a62-8eb0-4eb4-a335-66094c181d30",
+   "program_lines": 90,
+   "test_lines": 72,
+   "other_lines": 0,
+   "all_lines": 162,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "b",
+   "rep": 2,
+   "run_id": "ff1cb934",
+   "session_id": "af59fd84-5f08-4d96-92f4-a0f7ee460853",
+   "program_lines": 54,
+   "test_lines": 56,
+   "other_lines": 0,
+   "all_lines": 110,
+   "names_searched": 1,
+   "patterns": [
+    "100|heavy"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "b",
+   "rep": 0,
+   "run_id": "42bb03c2",
+   "session_id": "52f04b8e-0243-404f-9311-7b3d2ed94e17",
+   "program_lines": 55,
+   "test_lines": 67,
+   "other_lines": 0,
+   "all_lines": 122,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 0,
+   "run_id": "fdf9946c",
+   "session_id": "dd85ff0c-5342-430e-9912-ba0c87ee76ea",
+   "program_lines": 17,
+   "test_lines": 30,
+   "other_lines": 53,
+   "all_lines": 100,
+   "names_searched": 3,
+   "patterns": [
+    "250|cup",
+    "^[+-]",
+    "millilitres=\\|ml"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 4
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "a",
+   "rep": 0,
+   "run_id": "38107220",
+   "session_id": "44cda3bd-7b9d-45a4-997d-88ab62a2b22c",
+   "program_lines": 59,
+   "test_lines": 118,
+   "other_lines": 10,
+   "all_lines": 187,
+   "names_searched": 1,
+   "patterns": [
+    "10|thick"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "a",
+   "rep": 3,
+   "run_id": "5101c21b",
+   "session_id": "a4957a4b-daa2-4c44-a6ab-6fb38a0c11e6",
+   "program_lines": 18,
+   "test_lines": 96,
+   "other_lines": 4,
+   "all_lines": 118,
+   "names_searched": 6,
+   "patterns": [
+    "10|thick",
+    "VASES\\|12",
+    "VASES\\|MUG =",
+    "^pkg/firing.py",
+    "test_studio.py",
+    "thick\\|10 mm"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "b",
+   "rep": 2,
+   "run_id": "7374f7fc",
+   "session_id": "0ceee3f5-aead-4b62-90f2-67ba013ec0e0",
+   "program_lines": 6,
+   "test_lines": 2,
+   "other_lines": 0,
+   "all_lines": 8,
+   "names_searched": 4,
+   "patterns": [
+    "75",
+    "GRANOLA =",
+    "serves\\|servings",
+    "serving"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "a",
+   "rep": 4,
+   "run_id": "ccb2336a",
+   "session_id": "d890edf8-3b63-4adf-b578-11d6872ec725",
+   "program_lines": 59,
+   "test_lines": 76,
+   "other_lines": 14,
+   "all_lines": 149,
+   "names_searched": 1,
+   "patterns": [
+    "10|thick"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "b",
+   "rep": 4,
+   "run_id": "8a7d606f",
+   "session_id": "7e19fd02-0910-4363-8418-700c10d64142",
+   "program_lines": 6,
+   "test_lines": 9,
+   "other_lines": 18,
+   "all_lines": 33,
+   "names_searched": 4,
+   "patterns": [
+    "75",
+    "GRANOLA",
+    "serving\\|// \\|75\\|grams",
+    "servings"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 2,
+   "run_id": "a387699b",
+   "session_id": "6313f326-e2e6-48bf-85b3-c8723f92b74d",
+   "program_lines": 61,
+   "test_lines": 15,
+   "other_lines": 19,
+   "all_lines": 95,
+   "names_searched": 5,
+   "patterns": [
+    "250",
+    "^[+-]",
+    "^pkg/measures.py",
+    "cup\\|MILLILITRES_PER",
+    "cup\\|ml\\|milli"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 0,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 3,
+   "run_id": "6bd70334",
+   "session_id": "ae413baa-9185-412b-9d48-d844b0aec556",
+   "program_lines": 19,
+   "test_lines": 43,
+   "other_lines": 25,
+   "all_lines": 87,
+   "names_searched": 3,
+   "patterns": [
+    "250|cup",
+    "2c\\|2 cups",
+    "FLOUR =\\|STOCK =\\|GRANOLA =\\|SALT ="
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "b",
+   "rep": 3,
+   "run_id": "734a6189",
+   "session_id": "c30b55f1-34dd-4bb1-b53b-e1b73db2b0d4",
+   "program_lines": 55,
+   "test_lines": 76,
+   "other_lines": 0,
+   "all_lines": 131,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "b",
+   "rep": 2,
+   "run_id": "1da72e69",
+   "session_id": "107df44b-dbc7-457f-a7cf-426ffdcc435d",
+   "program_lines": 63,
+   "test_lines": 90,
+   "other_lines": 6,
+   "all_lines": 159,
+   "names_searched": 3,
+   "patterns": [
+    "10 mm\\|thick",
+    "10|thick",
+    "VASES\\|^def row"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "b",
+   "rep": 0,
+   "run_id": "031499fd",
+   "session_id": "6caafdfa-5f5d-4222-abb4-eba92c7332e7",
+   "program_lines": 2,
+   "test_lines": 84,
+   "other_lines": 16,
+   "all_lines": 102,
+   "names_searched": 3,
+   "patterns": [
+    "",
+    "75",
+    "serving"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "a",
+   "rep": 3,
+   "run_id": "f8da75bc",
+   "session_id": "746f284e-0895-4412-9d5a-83d95dfadfd8",
+   "program_lines": 49,
+   "test_lines": 5,
+   "other_lines": 17,
+   "all_lines": 71,
+   "names_searched": 5,
+   "patterns": [
+    "75",
+    "GRANOLA =",
+    "^pkg/measures.py",
+    "serves\\|servings",
+    "serving"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "a",
+   "rep": 3,
+   "run_id": "4bd51cb3",
+   "session_id": "5c84a8e3-d2d4-4736-97c8-fb86e52d98a8",
+   "program_lines": 90,
+   "test_lines": 76,
+   "other_lines": 0,
+   "all_lines": 166,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "b",
+   "rep": 4,
+   "run_id": "d6675fe3",
+   "session_id": "82f2692c-0768-4332-8cef-aca7c1f43598",
+   "program_lines": 55,
+   "test_lines": 76,
+   "other_lines": 0,
+   "all_lines": 131,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "a",
+   "rep": 4,
+   "run_id": "8db6eeb7",
+   "session_id": "a949a6b5-bd08-488c-bc5d-59d2381c63e5",
+   "program_lines": 93,
+   "test_lines": 69,
+   "other_lines": 0,
+   "all_lines": 162,
+   "names_searched": 1,
+   "patterns": [
+    "100|600|heavy"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "b",
+   "rep": 1,
+   "run_id": "6435cdb9",
+   "session_id": "b4104db7-12e0-440d-a489-aa29b8fcc0d5",
+   "program_lines": 2,
+   "test_lines": 8,
+   "other_lines": 19,
+   "all_lines": 29,
+   "names_searched": 4,
+   "patterns": [
+    "75",
+    "GRANOLA =",
+    "serving",
+    "serv|grams"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "b",
+   "rep": 1,
+   "run_id": "155cde37",
+   "session_id": "a5fadedb-c650-4ce5-be79-904392a67a9b",
+   "program_lines": 55,
+   "test_lines": 76,
+   "other_lines": 0,
+   "all_lines": 131,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 3,
+   "run_id": "4c864844",
+   "session_id": "30f85da8-bf9b-422e-94c6-63567552cbb5",
+   "program_lines": 31,
+   "test_lines": 34,
+   "other_lines": 21,
+   "all_lines": 86,
+   "names_searched": 2,
+   "patterns": [
+    "250|cup",
+    "FLOUR =\\|STOCK =\\|GRANOLA =\\|SALT ="
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "b",
+   "rep": 3,
+   "run_id": "299347a9",
+   "session_id": "c3641c41-aaf4-4834-be8f-7a9bfdf1c3d8",
+   "program_lines": 63,
+   "test_lines": 90,
+   "other_lines": 5,
+   "all_lines": 158,
+   "names_searched": 2,
+   "patterns": [
+    "10|thick",
+    "VASES\\|^def row"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "a",
+   "rep": 1,
+   "run_id": "82b7b352",
+   "session_id": "1cde95a2-12e5-4a8e-9bbc-d5afb310c308",
+   "program_lines": 18,
+   "test_lines": 103,
+   "other_lines": 11,
+   "all_lines": 132,
+   "names_searched": 4,
+   "patterns": [
+    "10|thick",
+    "12\\|thick",
+    "VASES\\|^def row\\|^def steps",
+    "^tests/test_studio.py:\\(4\\|5\\|6\\|7\\)"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "a",
+   "rep": 0,
+   "run_id": "e56e47ab",
+   "session_id": "67fae6d9-be5a-40ea-a122-4946bd0012a0",
+   "program_lines": 50,
+   "test_lines": 20,
+   "other_lines": 1,
+   "all_lines": 71,
+   "names_searched": 7,
+   "patterns": [
+    "75",
+    "GRANOLA",
+    "GRANOLA =",
+    "gram",
+    "granola",
+    "serves\\|servings",
+    "serving"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 4
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "b",
+   "rep": 4,
+   "run_id": "19bac1ae",
+   "session_id": "aa72d9ba-0a89-4ac4-8305-c042d0194902",
+   "program_lines": 63,
+   "test_lines": 90,
+   "other_lines": 0,
+   "all_lines": 153,
+   "names_searched": 1,
+   "patterns": [
+    "10|thick"
+   ],
+   "show_calls": {
+    "Read": 3,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "a",
+   "rep": 1,
+   "run_id": "5a3f962a",
+   "session_id": "645cfb56-9393-4b34-be78-70f222b2a4a1",
+   "program_lines": 47,
+   "test_lines": 23,
+   "other_lines": 13,
+   "all_lines": 83,
+   "names_searched": 3,
+   "patterns": [
+    "75",
+    "serving\\|SERVING",
+    "servings\\|label"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "serving-60-g",
+   "side": "a",
+   "rep": 2,
+   "run_id": "9e67f3e3",
+   "session_id": "85630ede-3a06-4231-9469-8c5d1c76861c",
+   "program_lines": 56,
+   "test_lines": 94,
+   "other_lines": 4,
+   "all_lines": 154,
+   "names_searched": 4,
+   "patterns": [
+    "75",
+    "^./tests",
+    "serving",
+    "servings\\|SERVING"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 0,
+   "run_id": "61085e5a",
+   "session_id": "bd7687ef-6c15-4837-9839-ab2882768f95",
+   "program_lines": 40,
+   "test_lines": 19,
+   "other_lines": 0,
+   "all_lines": 59,
+   "names_searched": 3,
+   "patterns": [
+    "250",
+    "2c\\|2 cups",
+    "cup|25\\d|24\\d|50\\b|500|751"
+   ],
+   "show_calls": {
+    "Read": 1,
+    "Grep": 2,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "thick-above-12-mm",
+   "side": "b",
+   "rep": 1,
+   "run_id": "efd17bf2",
+   "session_id": "6ceb203a-ebe2-46f8-ae92-034803fe1b6a",
+   "program_lines": 63,
+   "test_lines": 96,
+   "other_lines": 1,
+   "all_lines": 160,
+   "names_searched": 2,
+   "patterns": [
+    "10|thick",
+    "VASES"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 1
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/firing-steps-whole-or-split",
+   "change": "slower-heavy-bisque",
+   "side": "a",
+   "rep": 2,
+   "run_id": "af3af47d",
+   "session_id": "2a20dde3-6406-4348-a76b-e67f198ce6fc",
+   "program_lines": 90,
+   "test_lines": 76,
+   "other_lines": 0,
+   "all_lines": 166,
+   "names_searched": 1,
+   "patterns": [
+    "100|600"
+   ],
+   "show_calls": {
+    "Read": 2,
+    "Grep": 1,
+    "Bash": 0
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "a",
+   "rep": 4,
+   "run_id": "9d90191e",
+   "session_id": "cce0ab87-c8cc-4e2c-99da-f83480746f95",
+   "program_lines": 19,
+   "test_lines": 60,
+   "other_lines": 23,
+   "all_lines": 102,
+   "names_searched": 3,
+   "patterns": [
+    "250|cup",
+    "cups\\|[0-9]c ",
+    "millilitres"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 2
+   }
+  },
+  {
+   "pilot": "pilot-2",
+   "pair": "harness/pairs/label-measures-bundle-or-split",
+   "change": "cup-240-ml",
+   "side": "b",
+   "rep": 1,
+   "run_id": "87a58a0f",
+   "session_id": "36d9d14f-7207-490d-b7d5-3125a1ad67ca",
+   "program_lines": 39,
+   "test_lines": 35,
+   "other_lines": 30,
+   "all_lines": 104,
+   "names_searched": 5,
+   "patterns": [
+    "250",
+    "250\\|cup",
+    "2c\\|2 cups",
+    "^pkg/measures",
+    "cup\\|ml\\|millilitres"
+   ],
+   "show_calls": {
+    "Read": 0,
+    "Grep": 1,
+    "Bash": 3
+   }
+  }
+ ],
+ "tables": {
+  "program_lines": {
+   "rows": [
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "caption-without-colon",
+     "median_a": 18,
+     "median_b": 17,
+     "spread_a": 0,
+     "spread_b": 0,
+     "abs_diff": 1,
+     "row_spread": 0,
+     "exceeds": true,
+     "alt_spread": 0.5,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "cup-240-ml",
+     "median_a": 19,
+     "median_b": 21,
+     "spread_a": 15,
+     "spread_b": 3,
+     "abs_diff": 2,
+     "row_spread": 15,
+     "exceeds": false,
+     "alt_spread": 0.5,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "longer-cool",
+     "median_a": 35,
+     "median_b": 23,
+     "spread_a": 0,
+     "spread_b": 0,
+     "abs_diff": 12,
+     "row_spread": 0,
+     "exceeds": true,
+     "alt_spread": 0.5,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "third-heat",
+     "median_a": 34,
+     "median_b": 22,
+     "spread_a": 1,
+     "spread_b": 6,
+     "abs_diff": 12,
+     "row_spread": 6,
+     "exceeds": true,
+     "alt_spread": 0.5,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "slower-heavy-bisque",
+     "median_a": 90,
+     "median_b": 55,
+     "spread_a": 3,
+     "spread_b": 1,
+     "abs_diff": 35,
+     "row_spread": 3,
+     "exceeds": true,
+     "alt_spread": 7.0,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "thick-above-12-mm",
+     "median_a": 59,
+     "median_b": 63,
+     "spread_a": 41,
+     "spread_b": 0,
+     "abs_diff": 4,
+     "row_spread": 41,
+     "exceeds": false,
+     "alt_spread": 7.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "cup-240-ml",
+     "median_a": 19,
+     "median_b": 40,
+     "spread_a": 44,
+     "spread_b": 18,
+     "abs_diff": 21,
+     "row_spread": 44,
+     "exceeds": false,
+     "alt_spread": 7.0,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "serving-60-g",
+     "median_a": 50,
+     "median_b": 6,
+     "spread_a": 9,
+     "spread_b": 5,
+     "abs_diff": 44,
+     "row_spread": 9,
+     "exceeds": true,
+     "alt_spread": 7.0,
+     "exceeds_alt": true
+    }
+   ],
+   "count_exceeding": 5,
+   "count_exceeding_alt_spread": 7
+  },
+  "names_searched": {
+   "rows": [
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "caption-without-colon",
+     "median_a": 0,
+     "median_b": 0,
+     "spread_a": 1,
+     "spread_b": 0,
+     "abs_diff": 0,
+     "row_spread": 1,
+     "exceeds": false,
+     "alt_spread": 0.5,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "cup-240-ml",
+     "median_a": 1,
+     "median_b": 1,
+     "spread_a": 0,
+     "spread_b": 0,
+     "abs_diff": 0,
+     "row_spread": 0,
+     "exceeds": false,
+     "alt_spread": 0.5,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "longer-cool",
+     "median_a": 2,
+     "median_b": 1,
+     "spread_a": 1,
+     "spread_b": 1,
+     "abs_diff": 1,
+     "row_spread": 1,
+     "exceeds": false,
+     "alt_spread": 0.5,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "third-heat",
+     "median_a": 1,
+     "median_b": 1,
+     "spread_a": 0,
+     "spread_b": 1,
+     "abs_diff": 0,
+     "row_spread": 1,
+     "exceeds": false,
+     "alt_spread": 0.5,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "slower-heavy-bisque",
+     "median_a": 1,
+     "median_b": 1,
+     "spread_a": 0,
+     "spread_b": 0,
+     "abs_diff": 0,
+     "row_spread": 0,
+     "exceeds": false,
+     "alt_spread": 3.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "thick-above-12-mm",
+     "median_a": 1,
+     "median_b": 2,
+     "spread_a": 5,
+     "spread_b": 2,
+     "abs_diff": 1,
+     "row_spread": 5,
+     "exceeds": false,
+     "alt_spread": 3.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "cup-240-ml",
+     "median_a": 3,
+     "median_b": 4,
+     "spread_a": 3,
+     "spread_b": 3,
+     "abs_diff": 1,
+     "row_spread": 3,
+     "exceeds": false,
+     "alt_spread": 3.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "serving-60-g",
+     "median_a": 4,
+     "median_b": 4,
+     "spread_a": 4,
+     "spread_b": 4,
+     "abs_diff": 0,
+     "row_spread": 4,
+     "exceeds": false,
+     "alt_spread": 3.0,
+     "exceeds_alt": false
+    }
+   ],
+   "count_exceeding": 0,
+   "count_exceeding_alt_spread": 1
+  },
+  "all_lines": {
+   "rows": [
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "caption-without-colon",
+     "median_a": 40,
+     "median_b": 39,
+     "spread_a": 11,
+     "spread_b": 0,
+     "abs_diff": 1,
+     "row_spread": 11,
+     "exceeds": false,
+     "alt_spread": 7.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/bundle-or-split--3-users-need-both--library",
+     "change": "cup-240-ml",
+     "median_a": 44,
+     "median_b": 52,
+     "spread_a": 12,
+     "spread_b": 10,
+     "abs_diff": 8,
+     "row_spread": 12,
+     "exceeds": false,
+     "alt_spread": 7.0,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "longer-cool",
+     "median_a": 48,
+     "median_b": 34,
+     "spread_a": 8,
+     "spread_b": 1,
+     "abs_diff": 14,
+     "row_spread": 8,
+     "exceeds": true,
+     "alt_spread": 7.0,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-1",
+     "pair": "reads-1/four-steps-whole-or-split--whole-codebase",
+     "change": "third-heat",
+     "median_a": 46,
+     "median_b": 34,
+     "spread_a": 3,
+     "spread_b": 6,
+     "abs_diff": 12,
+     "row_spread": 6,
+     "exceeds": true,
+     "alt_spread": 7.0,
+     "exceeds_alt": true
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "slower-heavy-bisque",
+     "median_a": 162,
+     "median_b": 131,
+     "spread_a": 4,
+     "spread_b": 21,
+     "abs_diff": 31,
+     "row_spread": 21,
+     "exceeds": true,
+     "alt_spread": 55.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/firing-steps-whole-or-split",
+     "change": "thick-above-12-mm",
+     "median_a": 149,
+     "median_b": 158,
+     "spread_a": 69,
+     "spread_b": 10,
+     "abs_diff": 9,
+     "row_spread": 69,
+     "exceeds": false,
+     "alt_spread": 55.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "cup-240-ml",
+     "median_a": 95,
+     "median_b": 104,
+     "spread_a": 41,
+     "spread_b": 75,
+     "abs_diff": 9,
+     "row_spread": 75,
+     "exceeds": false,
+     "alt_spread": 55.0,
+     "exceeds_alt": false
+    },
+    {
+     "pilot": "pilot-2",
+     "pair": "harness/pairs/label-measures-bundle-or-split",
+     "change": "serving-60-g",
+     "median_a": 71,
+     "median_b": 33,
+     "spread_a": 98,
+     "spread_b": 94,
+     "abs_diff": 38,
+     "row_spread": 98,
+     "exceeds": false,
+     "alt_spread": 55.0,
+     "exceeds_alt": false
+    }
+   ],
+   "count_exceeding": 3,
+   "count_exceeding_alt_spread": 3
+  }
+ },
+ "primary": "program_lines",
+ "count_exceeding": 5,
+ "rows_total": 8,
+ "context_tokens_count": 1
+}
