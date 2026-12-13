@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# boxed TREE_ROOT WRITABLE_DIR -- COMMAND...
+#
+# Run COMMAND inside bubblewrap so that what it can see and write is decided
+# by this launch, not by its instructions. COMMAND runs in measure2/ with:
+# the toolchain, the role definitions and CLAUDE.md files, TREE_ROOT
+# read-only, WRITABLE_DIR (under TREE_ROOT) read-write, one login file and
+# one transcript directory of ~/.claude, a private /tmp and home, and the
+# network as it is. Nothing else exists. Everything is read-only except
+# /tmp, the private ~/.claude (lost at exit), WRITABLE_DIR, and the
+# transcript directory.
+#
+# A path this script binds that does not exist is an error naming it, before
+# anything is launched. A Claude Code update that needs another path shows as
+# an early, clear failure of the first run: add the bind below.
+#
+# Environment: BOXED_TRANSCRIPTS = host directory kept as the run's session
+# store (default measure2/trash/boxed-transcripts). Give each run or each
+# tree its own to keep boxed runs from seeing each other's transcripts.
+#
+# The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
+# redirect `< /dev/null` unless the prompt is meant to arrive that way.
+set -euo pipefail
+
+here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)  # measure2/
+home=$HOME
+claude_bin=$home/.local/share/claude/versions/2.1.346   # `readlink -f $(command -v claude)`
+uv_python=$home/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu  # .venv/pyvenv.cfg `home =`
+brew=/home/linuxbrew/.linuxbrew                          # `ldd` of the uv binary
+
+usage() { echo "usage: boxed TREE_ROOT WRITABLE_DIR -- COMMAND..." >&2; exit 2; }
+[[ $# -ge 4 && $3 == -- ]] || usage
+tree=$(readlink -f "$1"); writable=$(readlink -f "$2"); shift 3
+[[ -d $tree ]] || { echo "boxed: tree root is not a directory: $tree" >&2; exit 1; }
+[[ -d $writable ]] || { echo "boxed: writable dir is not a directory: $writable" >&2; exit 1; }
+case $writable in "$tree"/*) ;; *) echo "boxed: $writable is not under $tree" >&2; exit 1;; esac
+
+args=(--unshare-all --share-net --die-with-parent --new-session --clearenv)
+need() { [[ -e $1 ]] || { echo "boxed: cannot bind, path does not exist: $1" >&2; exit 1; }; }
+ro()   { need "$1"; args+=(--ro-bind "$1" "${2:-$1}"); }
+rw()   { need "$1"; args+=(--bind "$1" "${2:-$1}"); }
+
+# Each bind: why it is needed -- how it was found. Order matters: a bind
+# inside another mount (or after --remount-ro) must come after its parent.
+
+# BINDLIST-BEGIN
+# Root and base system: bash, coreutils, git, libc for the claude binary --
+# without /usr nothing executes. (symlinks: the usual merged-/usr layout.)
+ro /usr
+args+=(--symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/sbin /sbin)
+# /proc and /dev: tools expect them; --dev gives only null, tty, urandom etc.
+# /tmp: private, empty (TMPDIR, uv cache). Home: private, empty tmpfs; the
+# real repository paths needed below are made under it as bare mount points.
+# ~/.claude: its own writable tmpfs, because claude writes session-env,
+# sessions, shell-snapshots there at start and the rest of home is read-only.
+args+=(--proc /proc --dev /dev --tmpfs /tmp --tmpfs "$home" --tmpfs "$home/.claude")
+# claude: a native ELF needing only libc (`--version` ran with just /usr).
+# Found with `readlink -f`; ~/.local/bin/claude is a symlink to it.
+ro "$claude_bin"
+args+=(--symlink "$claude_bin" "$home/.local/bin/claude")
+# Role definitions: dropped -> `--agent 'task-propose' not found`.
+ro "$here/.claude/agents"
+# CLAUDE.md of measure2/ and of each ancestor directory (what a run from
+# measure2/ would load). Not needed to start; asked for by the brief.
+# ~/.claude/CLAUDE.md (personal global instructions) is deliberately NOT bound.
+d=$here
+while [[ $d != / ]]; do
+  [[ -e $d/CLAUDE.md ]] && ro "$d/CLAUDE.md"
+  d=${d%/*}; d=${d:-/}
+done
+# The tree under test, read-only; the one directory the run may write, over it.
+ro "$tree"
+rw "$writable"
+# Login: ~/.claude/.credentials.json. Dropped -> "Not logged in".
+# Nothing else under ~/.claude is needed (settings.json, ~/.claude.json,
+# projects/, history, plugins all absent and the run starts and answers).
+# Read-only: see the expiry guard below.
+cred=$home/.claude/.credentials.json
+ro "$cred"
+# Transcripts: the run writes its session as <session_id>.jsonl under
+# ~/.claude/projects/<cwd with non-alphanumerics as ->/. A private host
+# directory is shown there, so no other session's transcript is visible and
+# `--resume` run boxed finds this one. Dropped -> the run works, its
+# transcript is lost with the private ~/.claude.
+tdir=${BOXED_TRANSCRIPTS:-$here/trash/boxed-transcripts}
+mkdir -p "$tdir"
+enc=${here//[^A-Za-z0-9]/-}
+rw "$tdir" "$home/.claude/projects/$enc"
+# uv is a Homebrew binary whose interpreter, libc and rpath are all under
+# the linuxbrew prefix (`ldd`, `readelf -l`): dropped -> "cannot execute:
+# required file not found". The whole prefix, read-only, is the broadest bind
+# here; a narrower list (lib, Cellar/{uv,glibc,gcc}, opt/{bzip2,xz}) is
+# possible but fragile across `brew upgrade`.
+ro "$brew"
+# The Python that .venv was made for (pyvenv.cfg `home =`, a symlink name
+# and its target).
+ro "$uv_python"
+args+=(--symlink "$uv_python" "$home/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu")
+# The uv workspace, so `uv run ratchet ...` works from measure2/: project
+# file, lock, the editable-installed packages (.pth files in .venv point at
+# packages/) and the venv. Read-only: nothing here is written by running it.
+for f in pyproject.toml uv.lock packages .venv; do ro "$here/$f"; done
+# BINDLIST-END
+
+# Make the root and home read-only so a write to a mount-point directory
+# (the repository, measure2/, ~) fails with EROFS instead of seeming to
+# succeed and vanishing. /tmp, ~/.claude and the rw binds are their own
+# mounts and stay writable. Must follow every bind that needs a writable parent.
+args+=(--remount-ro "$home" --remount-ro /)
+
+# Expiry guard: the login file is read-only, so a token refresh in the box
+# cannot be saved and would use up the refresh token the host holds. Refuse to
+# launch within 15 minutes of expiry (only expiresAt is read, never printed
+# with anything else): renew by running claude outside once.
+python3 -I - "$cred" <<'PY'
+import json, sys, time
+exp = json.load(open(sys.argv[1]))["claudeAiOauth"]["expiresAt"] / 1000
+left = exp - time.time()
+if left < 900:
+    sys.exit(f"boxed: login expires in {int(left)}s; run claude outside the box once to renew it")
+PY
+
+# Environment: nothing is inherited. ANTHROPIC_BASE_URL (a local proxy here)
+# is needed: dropped -> the run hangs past 120 s with no output (no resolver
+# or certificates are bound). PATH reaches uv; UV_CACHE_DIR is under /tmp.
+[[ -z ${ANTHROPIC_BASE_URL:-} ]] || args+=(--setenv ANTHROPIC_BASE_URL "$ANTHROPIC_BASE_URL")
+args+=(--setenv HOME "$home" --setenv TMPDIR /tmp --setenv UV_CACHE_DIR /tmp/uv-cache
+       --setenv PATH "$brew/Cellar/uv/0.11.29/bin:/usr/bin:/bin")
+args+=(--chdir "$here")
+exec bwrap "${args[@]}" "$@"
