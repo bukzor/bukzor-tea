@@ -1,0 +1,30 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: answer.yaml
+description: >-
+  A proposed answer, in an `a=<slug>/` directory beside the question's own
+  `question.yaml`. Written once, by the propose role, and never edited. The
+  answer's other records (finding, check, verdict) come later, from other
+  roles.
+type: object
+additionalProperties: false
+required: [claim, approach, givens]
+properties:
+  claim:
+    type: string
+    minLength: 1
+    description: >-
+      What this answer asserts, stated so that a check could show it supported
+      or refuted.
+  approach:
+    type: string
+    minLength: 1
+    description: >-
+      How the work role should establish or refute the claim: what to compute,
+      measure or derive, and what would count against it.
+  givens:
+    type: array
+    description: >-
+      What the answer takes as settled beyond its question's givens. May be
+      empty.
+    items:
+      $ref: given.jsonschema.yaml

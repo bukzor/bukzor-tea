@@ -1,0 +1,35 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: verdict.yaml
+description: >-
+  The accept role's judgment of a finding, written once and never edited.
+  The acceptor sees the question, givens, answer and finding, never the
+  worker's transcript; reruns `check` itself; and tries to break the finding
+  before judging it.
+type: object
+additionalProperties: false
+required: [verdict, check-exit, tried, evidence]
+properties:
+  verdict:
+    enum: [accepted, broken]
+    description: >-
+      `accepted` if every attempt to break the finding failed; `broken` if one
+      succeeded. Judges the finding, not the claim: a refuting finding that
+      survives is accepted.
+  check-exit:
+    type: [integer, "null"]
+    description: >-
+      The exit status of the acceptor's own rerun of `check`, from the
+      answer's directory. Null if it did not finish within 60 seconds.
+  tried:
+    type: array
+    minItems: 1
+    description: Each attempt made to break the finding, one per item.
+    items:
+      type: string
+      minLength: 1
+  evidence:
+    type: string
+    minLength: 1
+    description: >-
+      What the attempts showed: for `broken`, the attempt that broke it and
+      how; for `accepted`, why none did.

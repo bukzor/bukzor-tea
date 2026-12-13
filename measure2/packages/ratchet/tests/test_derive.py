@@ -1,0 +1,128 @@
+from collections.abc import Mapping
+from pathlib import Path
+
+from ratchet import derive, tree
+from .ratchet_trees import ANSWER, BROKEN, QUESTION, REFUTED, build, holding, judged, run, worked
+
+
+def load(tmp_path: Path, files: Mapping[str, object]) -> tree.Node:
+    return tree.load(build(tmp_path / "questions", files))
+
+
+def answer_at(root: tree.Node, name: str) -> tree.Node:
+    (found,) = [node for node in tree.walk(root) if node.path.name == name]
+    return found
+
+
+def state_of(tmp_path: Path, files: Mapping[str, object]) -> str:
+    return derive.answer_state(answer_at(load(tmp_path, files), "a=y"))
+
+
+def actions(tmp_path: Path, files: Mapping[str, object]) -> list[tuple[str, str]]:
+    root = load(tmp_path, files)
+    return [
+        (action, str(node.path.relative_to(root.path)))
+        for action, node in derive.next_actions(root)
+    ]
+
+
+PROPOSED = {"q=x/question.yaml": QUESTION, "q=x/a=y/answer.yaml": ANSWER}
+DECOMPOSED = {**PROPOSED, "q=x/a=y/q=z/question.yaml": QUESTION}
+
+
+class TestAnswerState:
+    def test_it_is_proposed_with_only_an_answer(self, tmp_path: Path):
+        assert state_of(tmp_path, PROPOSED) == "proposed"
+
+    def test_it_is_decomposed_with_sub_questions_and_no_finding(self, tmp_path: Path):
+        assert state_of(tmp_path, DECOMPOSED) == "decomposed"
+
+    def test_it_is_worked_with_a_finding_and_no_verdict(self, tmp_path: Path):
+        assert state_of(tmp_path, {**PROPOSED, **worked("q=x/a=y")}) == "worked"
+
+    def test_it_holds_when_a_supporting_finding_is_accepted(self, tmp_path: Path):
+        assert state_of(tmp_path, holding("q=x/a=y")) == "holds"
+
+    def test_it_fails_when_a_refuting_finding_is_accepted(self, tmp_path: Path):
+        assert state_of(tmp_path, {**PROPOSED, **judged("q=x/a=y", REFUTED)}) == "fails"
+
+    def test_it_is_broken_when_the_verdict_says_so(self, tmp_path: Path):
+        files = {**PROPOSED, **judged("q=x/a=y", verdict=BROKEN)}
+        assert state_of(tmp_path, files) == "broken"
+
+
+class TestQuestionState:
+    def test_it_is_answered_when_an_answer_holds(self, tmp_path: Path):
+        files = {**holding("q=x/a=y"), "q=x/a=w/answer.yaml": ANSWER}
+        assert derive.question_state(load(tmp_path, files).children[0]) == "answered"
+
+    def test_it_is_open_while_no_answer_holds(self, tmp_path: Path):
+        files = {**PROPOSED, **judged("q=x/a=y", REFUTED)}
+        assert derive.question_state(load(tmp_path, files).children[0]) == "open"
+
+
+class TestNextActions:
+    def test_it_accepts_a_worked_answer(self, tmp_path: Path):
+        assert actions(tmp_path, {**PROPOSED, **worked("q=x/a=y")}) == [("accept", "q=x/a=y")]
+
+    def test_it_composes_a_decomposed_answer_whose_sub_questions_are_answered(self, tmp_path: Path):
+        files = {**PROPOSED, **holding("q=x/a=y/q=z/a=v")}
+        assert actions(tmp_path, files) == [("compose", "q=x/a=y")]
+
+    def test_it_works_a_proposed_answer(self, tmp_path: Path):
+        assert actions(tmp_path, PROPOSED) == [("work", "q=x/a=y")]
+
+    def test_it_proposes_for_an_unanswered_question_with_no_live_answer(self, tmp_path: Path):
+        files = {**PROPOSED, **judged("q=x/a=y", verdict=BROKEN)}
+        assert actions(tmp_path, files) == [("propose", "q=x")]
+
+    def test_it_orders_accept_compose_work_propose_across_the_tree(self, tmp_path: Path):
+        files = {
+            "q=a/question.yaml": QUESTION,
+            "q=b/question.yaml": QUESTION,
+            "q=b/a=y/answer.yaml": ANSWER,
+            **holding("q=c/a=y/q=z/a=v"),
+            "q=c/a=y/answer.yaml": ANSWER,
+            "q=d/question.yaml": QUESTION,
+            **worked("q=d/a=y"),
+        }
+        assert actions(tmp_path, files) == [
+            ("accept", "q=d/a=y"),
+            ("compose", "q=c/a=y"),
+            ("work", "q=b/a=y"),
+            ("propose", "q=a"),
+        ]
+
+    def test_it_lists_nothing_beneath_an_answered_question(self, tmp_path: Path):
+        files = {**holding("q=x/a=y"), "q=x/a=w/answer.yaml": ANSWER}
+        assert actions(tmp_path, files) == []
+
+    def test_it_lists_nothing_beneath_a_finished_answer(self, tmp_path: Path):
+        files = {**PROPOSED, **judged("q=x/a=y", REFUTED), "q=x/a=y/q=z/question.yaml": QUESTION}
+        assert actions(tmp_path, files) == [("propose", "q=x")]
+
+    def test_it_names_the_role_that_does_each_action(self):
+        assert derive.ROLE == {
+            "accept": "accept",
+            "compose": "work",
+            "work": "work",
+            "propose": "propose",
+        }
+
+
+class TestSpend:
+    def test_it_sums_every_run_against_the_last_limit(self, tmp_path: Path):
+        limit = {"by": "owner", "at": "2026-12-13", "ground": "g"}
+        files = {
+            "spend-limit.yaml": [{**limit, "tokens": 10}, {**limit, "tokens": 1000}],
+            "q=x/question.yaml": QUESTION,
+            "q=x/run.propose.1.yaml": run("propose", "p", tokens=300),
+            "q=x/a=y/answer.yaml": ANSWER,
+            "q=x/a=y/run.work.1.yaml": run("work", "w", tokens=200),
+        }
+        spend = derive.spend(load(tmp_path, files))
+        assert spend == {"limit": 1000, "spent": 500, "remaining": 500}
+
+    def test_it_has_no_limit_without_a_limit_record(self, tmp_path: Path):
+        spend = derive.spend(load(tmp_path, PROPOSED))
+        assert spend == {"limit": None, "spent": 0, "remaining": None}

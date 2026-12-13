@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: finding.yaml
+description: >-
+  What the work role found about the answer's claim. Written once, by the work
+  role, and never edited; always beside an executable `check` and the
+  `result.json` it reads. A refutation is as good a finding as a support.
+type: object
+additionalProperties: false
+required: [finding, summary]
+properties:
+  finding:
+    enum: [supported, refuted]
+    description: >-
+      `supported` if the claim follows from the givens and `result.json`;
+      `refuted` if its negation does. Either way, `check` exits 0 when this
+      finding follows.
+  summary:
+    type: string
+    minLength: 1
+    description: >-
+      Why the finding follows, in a few sentences an acceptor can try to
+      break.

@@ -1,0 +1,56 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: given
+description: >-
+  One thing a question or answer takes as settled, so that its reader need not
+  re-derive it. Exactly one of three shapes. `ratchet lint` checks that a file
+  given exists at its commit and that an answer given holds.
+oneOf:
+  - type: object
+    title: a file at a fixed commit
+    description: >-
+      A file in this repository as it stood at one commit. Pin the commit so
+      that later edits to the file cannot change what was given.
+    additionalProperties: false
+    required: [path, commit]
+    properties:
+      path:
+        type: string
+        minLength: 1
+        description: The file's path from the repository root.
+      commit:
+        type: string
+        minLength: 1
+        description: A commit (full or abbreviated hash) at which the file exists.
+  - type: object
+    title: an accepted answer
+    description: >-
+      Another answer in the tree, which must hold (accepted, finding supported)
+      for this given to be valid.
+    additionalProperties: false
+    required: [answer]
+    properties:
+      answer:
+        type: string
+        minLength: 1
+        description: >-
+          The answer's `a=` directory, as a path from the repository root.
+  - type: object
+    title: a ruling
+    description: >-
+      A decision made by a person, quoted, which no run may revisit.
+    additionalProperties: false
+    required: [ruling, by, at]
+    properties:
+      ruling:
+        type: string
+        minLength: 1
+        description: What was ruled, in the ruler's words where they exist.
+      by:
+        enum: [owner, surrogate]
+        description: >-
+          Who ruled: the owner, or a surrogate the owner appointed to rule in
+          their place.
+      at:
+        type: string
+        minLength: 1
+        description: When it was ruled, as an ISO 8601 date or timestamp.

@@ -1,0 +1,40 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: run.<role>.<n>.yaml
+description: >-
+  One bounded run of a role, beside the question (propose) or answer (work,
+  accept) it was pointed at. Written by the launcher through `ratchet
+  record-run`, never by the run itself, and never edited. `<n>` counts that
+  role's runs in that directory, from 1.
+type: object
+additionalProperties: false
+required: [role, agent, started, ended, minutes, tokens, budget-minutes]
+properties:
+  role:
+    enum: [propose, work, accept]
+    description: The role run; the same as `<role>` in the file name.
+  agent:
+    type: string
+    minLength: 1
+    description: >-
+      The run's own identity (an agent or session id). The work and accept
+      runs on one answer have different agents.
+  started:
+    type: string
+    minLength: 1
+    description: When the run started, as an ISO 8601 timestamp.
+  ended:
+    type: string
+    minLength: 1
+    description: When the run's record was written, as an ISO 8601 timestamp.
+  minutes:
+    type: number
+    minimum: 0
+    description: Minutes the run took.
+  tokens:
+    type: integer
+    minimum: 0
+    description: Tokens the run spent; the sum over all runs is what `ratchet spend` counts.
+  budget-minutes:
+    type: number
+    exclusiveMinimum: 0
+    description: The governing question's `budget-minutes` when the run was recorded.

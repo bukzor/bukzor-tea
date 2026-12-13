@@ -1,0 +1,36 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: question.yaml
+description: >-
+  A question, in a `q=<slug>/` directory: at the root of the tree, or beneath
+  the answer that rests on it. Written once, by whoever poses it, and never
+  edited. Its answers are the `a=<slug>/` directories beside it.
+type: object
+additionalProperties: false
+required: [question, result-form, givens]
+properties:
+  question:
+    type: string
+    minLength: 1
+    description: The question, in one or a few sentences a stranger could act on.
+  result-form:
+    type: [string, "null"]
+    minLength: 1
+    description: >-
+      What a result looks like: what an answer must produce for the question to
+      count as answered. Null when the poser cannot yet say; the question is
+      then underdefined, and an answer to it may reach a finding only by first
+      posing sharper sub-questions.
+  givens:
+    type: array
+    description: >-
+      What the question takes as settled; each answer inherits these. May be
+      empty.
+    items:
+      $ref: given.jsonschema.yaml
+  budget-minutes:
+    type: number
+    exclusiveMinimum: 0
+    default: 30
+    description: >-
+      Minutes one run on this question or any of its answers may take. Copied
+      into each run record. 30 when absent.

@@ -1,0 +1,142 @@
+from collections.abc import Mapping
+from pathlib import Path
+
+import pytest
+from ratchet import lint, tree
+from .ratchet_trees import (
+    ANSWER,
+    QUESTION,
+    build,
+    commit_all,
+    holding,
+    judged,
+    run,
+    worked,
+)
+
+HOLDING = holding("q=x/a=y")
+
+
+def rules(tmp_path: Path, files: Mapping[str, object], repo: Path | None = None) -> set[str]:
+    root = tree.load(build(tmp_path / "questions", files))
+    return {problem["rule"] for problem in lint.lint(root, repo)}
+
+
+def without(files: Mapping[str, object], name: str) -> Mapping[str, object]:
+    return {path: content for path, content in files.items() if path != name}
+
+
+def test_a_tree_using_every_record_and_given_passes(tmp_path: Path):
+    commit = commit_all(build(tmp_path, {"README": "given\n"}), "a file to give")
+    givens = [
+        {"path": "README", "commit": commit},
+        {"answer": "questions/q=w/a=v"},
+        {"ruling": "Use the count.", "by": "owner", "at": "2026-12-13"},
+    ]
+    files = {
+        **HOLDING,
+        **holding("q=w/a=v"),
+        "q=x/question.yaml": {**QUESTION, "givens": givens, "budget-minutes": 20},
+        "q=x/need.yaml": {"needed": True, "by": "owner", "words": "yes", "at": "2026-12-13"},
+        "q=x/notes.yaml": ["noticed"],
+        "q=x/run.propose.1.yaml": run("propose", "proposer"),
+        "q=x/a=y/answer.yaml": {**ANSWER, "givens": givens},
+        "spend-limit.yaml": [{"tokens": 1, "by": "agent", "at": "2026-12-13", "ground": "g"}],
+    }
+    assert rules(tmp_path, files, tmp_path) == set()
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        pytest.param({**HOLDING, "q=x/question.yaml": {"question": "?"}}, id="invalid"),
+        pytest.param({**HOLDING, "q=x/a=y/answer.yml": ANSWER}, id="unknown-file"),
+        pytest.param(without(HOLDING, "q=x/question.yaml"), id="no-question"),
+        pytest.param({**HOLDING, "q=x/notes.yaml": "[unclosed\n"}, id="unparseable"),
+        pytest.param({**HOLDING, "q=x/run.work.1.yaml": run("work", "w")}, id="role-at-q"),
+        pytest.param({**HOLDING, "q=x/a=y/run.work.2.yaml": run("accept", "w")}, id="role-name"),
+        pytest.param({**HOLDING, "spend-limit.yaml": [{"tokens": 1}]}, id="spend-limit"),
+    ],
+)
+def test_every_record_is_known_and_valid(tmp_path: Path, files: Mapping[str, object]):
+    assert rules(tmp_path, files) == {"record"}
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        pytest.param({**HOLDING, "a=z/answer.yaml": ANSWER}, id="answer-at-root"),
+        pytest.param({**HOLDING, "q=x/a=y/a=z/answer.yaml": ANSWER}, id="answer-in-answer"),
+        pytest.param({**HOLDING, "q=x/q=z/question.yaml": QUESTION}, id="question-in-question"),
+        pytest.param({**HOLDING, "q=x/a=y/data/f.json": {}}, id="stray-directory"),
+    ],
+)
+def test_q_and_a_alternate_beneath_the_root(tmp_path: Path, files: Mapping[str, object]):
+    assert rules(tmp_path, files) == {"shape"}
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        pytest.param(without(HOLDING, "q=x/a=y/check"), id="no-check"),
+        pytest.param(without(HOLDING, "q=x/a=y/result.json"), id="no-result"),
+    ],
+)
+def test_a_finding_has_a_check_and_a_result(tmp_path: Path, files: Mapping[str, object]):
+    assert rules(tmp_path, files) == {"finding-evidence"}
+
+
+def test_a_check_is_executable(tmp_path: Path):
+    (build(tmp_path / "questions", HOLDING) / "q=x/a=y/check").chmod(0o644)
+    assert rules(tmp_path, {}) == {"finding-evidence"}
+
+
+def test_an_underdefined_question_is_answered_only_through_sub_questions(tmp_path: Path):
+    underdefined = {"q=x/question.yaml": {**QUESTION, "result-form": None}}
+    assert rules(tmp_path / "1", {**HOLDING, **underdefined, **holding("q=x/a=y/q=z/a=v")}) == set()
+    assert rules(tmp_path / "2", {**HOLDING, **underdefined}) == {"underdefined"}
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        pytest.param(without(HOLDING, "q=x/a=y/run.work.1.yaml"), id="no-work-run"),
+        pytest.param(without(HOLDING, "q=x/a=y/run.accept.1.yaml"), id="no-accept-run"),
+        pytest.param({**HOLDING, "q=x/a=y/run.accept.2.yaml": run("accept", "worker")}, id="same"),
+    ],
+)
+def test_a_verdict_follows_a_work_run_and_a_separate_accept_run(
+    tmp_path: Path, files: Mapping[str, object]
+):
+    assert rules(tmp_path, files) == {"verdict-runs"}
+
+
+def test_a_verdict_follows_a_finding(tmp_path: Path):
+    files = {
+        "q=x/question.yaml": QUESTION,
+        "q=x/a=y/answer.yaml": ANSWER,
+        "q=x/a=y/verdict.yaml": judged("q=x/a=y")["q=x/a=y/verdict.yaml"],
+        "q=x/a=y/run.work.1.yaml": run("work", "worker"),
+        "q=x/a=y/run.accept.1.yaml": run("accept", "acceptor"),
+    }
+    assert rules(tmp_path, files) == {"verdict-runs"}
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        pytest.param({"path": "README", "commit": "HEAD~5"}, id="no-such-commit"),
+        pytest.param({"path": "MISSING", "commit": "HEAD"}, id="no-such-path"),
+        pytest.param({"answer": "questions/q=w/a=v"}, id="answer-not-holding"),
+        pytest.param({"answer": "questions/q=nowhere/a=v"}, id="answer-missing"),
+    ],
+)
+def test_a_given_resolves(tmp_path: Path, given: Mapping[str, object]):
+    _ = commit_all(build(tmp_path, {"README": "given\n"}), "a file to give")
+    files = {
+        **HOLDING,
+        "q=x/a=y/answer.yaml": {**ANSWER, "givens": [given]},
+        "q=w/question.yaml": QUESTION,
+        **worked("q=w/a=v"),
+    }
+    assert rules(tmp_path, files, tmp_path) == {"givens"}

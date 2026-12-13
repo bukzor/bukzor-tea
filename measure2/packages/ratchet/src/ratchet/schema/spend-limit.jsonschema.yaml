@@ -1,0 +1,30 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: spend-limit.yaml
+description: >-
+  The token limits on all runs together, at the root of the tree, newest last.
+  The last row is in force. Rows are appended, never edited; only the owner
+  raises the limit, on the record of answers that hold and were judged
+  needed.
+type: array
+minItems: 1
+items:
+  type: object
+  additionalProperties: false
+  required: [tokens, by, at, ground]
+  properties:
+    tokens:
+      type: integer
+      minimum: 0
+      description: The limit on tokens spent by all runs, summed over every run record.
+    by:
+      type: string
+      minLength: 1
+      description: Who set this row (the owner, or the agent that drafted the first row).
+    at:
+      type: string
+      minLength: 1
+      description: When it was set, as an ISO 8601 date or timestamp.
+    ground:
+      type: string
+      minLength: 1
+      description: Why this limit, citing the record that earned it.

@@ -1,0 +1,11 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: notes.yaml
+description: >-
+  Things a run noticed that its question did not ask, beside the question or
+  answer they arose at. Any role may write one; written once, never edited.
+type: array
+minItems: 1
+items:
+  type: string
+  minLength: 1
+  description: One thing noticed, in a sentence or a few.

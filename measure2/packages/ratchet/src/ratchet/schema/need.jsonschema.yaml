@@ -1,0 +1,24 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: need.yaml
+description: >-
+  The owner's judgment of whether the question beside it is needed: answering
+  it serves the owner. Written once, by the owner or a surrogate, and never
+  edited. A role never writes this.
+type: object
+additionalProperties: false
+required: [needed, by, words, at]
+properties:
+  needed:
+    type: boolean
+    description: True if the question is needed.
+  by:
+    enum: [owner, surrogate]
+    description: Who judged.
+  words:
+    type: string
+    minLength: 1
+    description: The judge's own words, quoted, that the judgment rests on.
+  at:
+    type: string
+    minLength: 1
+    description: When it was judged, as an ISO 8601 date or timestamp.
