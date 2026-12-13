@@ -58,3 +58,8 @@ It rests on `../judgments.kb/does-the-clean-room-adoption-hold.md`.
 - 5: CALLERS_UNKNOWN!, COST_OF_CHANGE and LOWER_COST_OF_CHANGE! quote
   only "yes: 1, 2" and mark the rest as `clean-room-design`'s (d0c7b9d,
   3e25099). Checked.
+- The residue, the coordinator's answer: `design-scorer` writes blind second
+  specs for a few of the 16 and compares their decisions; where they
+  differ, the blind spec is used. The auditor's note: if any sampled pair
+  differs, the unsampled pairs' specs share the cause, so all 16 should
+  then be specified blind, not only the pairs that differed.
