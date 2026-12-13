@@ -1,0 +1,73 @@
+# [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable.
+# What the first system skips, and when that stops serving. Run from
+# measure2/: `uv run tripwires questions/tripwires.yaml`. Each
+# `outgrown-when` runs from this directory and exits nonzero once fired.
+# A row the record cannot see yet passes always and names, in `upgrade`,
+# the record it would need.
+
+- simplification: runs are launched by hand
+  underserves: a driver who must launch every ready action, one at a time
+  outgrown-when: test "$(ratchet --root . next | wc -l)" -le 5
+  upgrade: a driver script
+
+- simplification: budgets are recorded, not enforced
+  underserves: bounded work; a run may overrun with nothing to stop it
+  outgrown-when: >-
+    ratchet --root . runs
+    | jq -e -s 'all(.[]; .minutes <= 2 * .["budget-minutes"])' >/dev/null
+  upgrade: a timeout on launch
+
+- simplification: nothing stops an edit to an accepted answer
+  underserves: an accepted answer does not change
+  outgrown-when: ratchet --root . edits-after-acceptance
+  upgrade: a pre-commit gate
+
+- simplification: acceptor independence is by convention
+  underserves: an answer is accepted by someone other than its author
+  outgrown-when: >-
+    ratchet --root . checks >/dev/null
+    && ! ratchet --root . lint
+    | jq -e -s 'any(.[]; .rule == "verdict-runs" and (.error | test("both")))' >/dev/null
+  upgrade: an acceptor launched with no access to the worker's session
+
+- simplification: the owner answers every question
+  underserves: the owner's attention, which every question without a judgment of need waits on
+  outgrown-when: >-
+    ratchet --root . status
+    | jq -r 'select(.path | test("(^|/)q=[^/]*$")) | .path'
+    | { n=0; while read -r q; do test -e "$q/need.yaml" || n=$((n+1)); done; test "$n" -le 3; }
+  upgrade: a surrogate role
+
+- simplification: the driver picks the order
+  underserves: what is likeliest to fail, and cheapest to try, is tried first
+  outgrown-when: >-
+    ratchet --root . status
+    | jq -e -s '[.[] | select(.state == "holds" or .state == "fails") | .path] as $accepted
+    | all(.[] | select(.state == "fails") | .path;
+          . as $p | [$accepted[] | select(startswith($p + "/"))] | length < 3)' >/dev/null
+  upgrade: cost and value estimates on questions
+
+- simplification: role prompts are prose
+  underserves: prose is for what is underdefined, and a role is defined
+  outgrown-when: >-
+    for f in ../.claude/agents/*.md; do
+    test "$(awk '/^---$/ { n++; next } n >= 2' "$f" | wc -l)" -le 40 || exit 1;
+    done
+  upgrade: split the role
+
+- simplification: lint runs after the run
+  underserves: a run that ends in a known way, with records that validate
+  outgrown-when: >-
+    true  # not visible yet: no record says which run left a lint error
+  upgrade: >-
+    a hook that lints before the agent stops; to see this row fire, each
+    run record needs the count of lint errors its run left
+    (`lint-errors`, written by `ratchet record-run`)
+
+- simplification: the procedure is one occasion file
+  underserves: a second repository driving a questions tree
+  outgrown-when: >-
+    true  # not visible yet: no record names a repository that wants the procedure
+  upgrade: >-
+    a skill; to see this row fire, a record naming the second repository
+    that wants it (an owner ruling given to a question there)

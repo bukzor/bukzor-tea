@@ -1,0 +1,10 @@
+# [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable: the first row
+# awaits the owner. Rows are appended, newest last; the last is in force.
+- tokens: 500000
+  by: agent
+  at: 2026-12-13
+  ground: >-
+    Draft awaiting the owner: the plan's first limit (first-system.md,
+    Scale), set before any answer holds, so nothing on the record has yet
+    earned more. Only the owner raises it, on answers that hold and that
+    the owner judged needed.

@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by:
   - 2026-12-13-000-ratchet-package.md
 required-reading:
@@ -83,8 +83,53 @@ Mark agent-authored standing text `[!DRAFT]` with date and `821bd063`.
 
 ## Steps
 
+- [x] Required reading; frontmatter format via claude-code-guide
+- [x] `questions/CLAUDE.md`
+- [x] `.claude/agents/{propose,work,accept}.md`
+- [x] `.claude/must-read.kb/when/driving-the-questions-tree.md`
+- [x] measure2 `CLAUDE.md` trigger
+- [x] `questions/spend-limit.yaml`
+- [x] `questions/tripwires.yaml`, run with `tripwires`
+- [x] checks, commit
+
 ## Decisions
+
+- Roles: `model: sonnet` (below the driver, never `fable`); `tools: Read,
+  Grep, Glob, Bash, Write`: no `Edit`, since records are never edited, and
+  no `Agent`, since whether a sub-agent can spawn is open (`NESTED_SPAWN`).
+  Bash is for `git show COMMIT:PATH` (a given is the file at its commit).
+- Agent id, tokens, minutes: the docs (per claude-code-guide) name only the
+  agent id. Taken from what this session saw: the launch result's
+  `agentId:`, the completion notice's `<usage>` (`subagent_tokens`,
+  `duration_ms`). Unverified for a foreground launch.
+- Allowance gate: skipped before the driver's first launch (no pace of its
+  own yet; the whole-week line counts other sessions, per 153d6877).
+- A lint error after a run: reported, and driving goes on; otherwise the
+  "1 run in 5" tripwire could never be measured.
+- `tripwires.yaml` needs an `underserves` field (`register.py`); the table
+  gave none, so each names the requirement or cost the skip underserves.
+- "accepted answer later broken": records are immutable, so read as a
+  holding or failing answer whose check now exits nonzero (`ratchet checks`).
+- "an answer fails with 3+ accepted answers resting on it": lint forbids an
+  `{answer}` given that does not hold, so read as accepted answers beneath a
+  `fails` answer in the tree (work spent before the refutation).
+- Two rows (lint per run, second repository) always pass; their `upgrade`
+  names the record each would need.
 
 ## Open Questions
 
+- Should the role definitions say how to self-check with `ratchet lint`
+  before stopping? Left out: the brief keeps "lint runs after the run".
+
 ## Final report
+
+From `measure2/`: pytest 59 passed; black clean; basedpyright 0 errors;
+`ratchet lint` clean; `ratchet spend` reads limit 500000.
+`uv run tripwires questions/tripwires.yaml`: all 9 rows run, none fired.
+On a fixture (`/trash/2026-12-13-001-tripwire-fixture/`) rows 1, 2, 4 (both
+ways), 5, 6, 7 were seen firing; row 3 is `edits-after-acceptance`'s own
+exit, covered by ratchet's tests. Role bodies: 31-33 lines.
+
+Results: `questions/{CLAUDE.md,spend-limit.yaml,tripwires.yaml}`,
+`.claude/agents/{propose,work,accept}.md`,
+`.claude/must-read.kb/when/driving-the-questions-tree.md`, `CLAUDE.md`.

@@ -1,3 +1,9 @@
+--- # workaround: anthropics/claude-code#13003
+triggers:
+    - when: you drive the questions tree, launching role runs on `questions/`
+      read: .claude/must-read.kb/when/driving-the-questions-tree.md
+---
+
 # measure2/
 
 > [!@bukzor] 2026-12-13, c51a23e7: "we'll keep it under measure2/ the
@@ -7,5 +13,6 @@
 
 The re-attempt is worked by the process in
 `problem-solving-process.kb/`: start at its `design.md`, "Re-entry".
-The systems that carry the process out are not built yet. ([!DRAFT]
-agent-authored 2026-12-13, vetoable.)
+It is carried out on `questions/` by the role agents in `.claude/agents/`,
+launched one at a time by a driving session. ([!DRAFT] agent-authored
+2026-12-13, 821bd063, vetoable.)
