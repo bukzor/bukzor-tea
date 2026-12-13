@@ -1,5 +1,8 @@
 # Rebuilding the scorer's formalization from its foundation
 
+> Superseded in its goal and success line by `formalization.cost-of-change.plan.md`
+> (2026-12-12), after the owner made the goal lower cost of change.
+
 > [!DRAFT] agent-authored 2026-12-10 by `simple-f11n`, vetoable. This
 > session's plan for `measure/formalization.*`. It replaces a first plan of
 > the same morning ("reshape"), which proposed before changing, wrote for the

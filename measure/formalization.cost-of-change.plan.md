@@ -1,0 +1,88 @@
+# The formalization, re-planned for lower cost of change
+
+> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable. A proposal
+> to `design-scorer` and the coordinator, not yet agreed. Nothing is built
+> on it until they have read it. It replaces the goal and the success line
+> of `formalization.rebuild.md`. That file's route stands as history and
+> evidence.
+
+## Why
+
+The owner has ruled that the measure's goal is **lower cost of change**,
+not "simpler" (`goals.md`, unruled 040, 68eca59). Three more rulings came
+with it:
+
+- callers are always presumed unknown;
+- the thin waist "has been vastly overfit";
+- entropy measures stay only where they serve the goal.
+
+The old success line rested on "a theory of what simpler means", told by
+predicted agreement with the owner's verdicts. `goals.md` now names its own
+ground truth: agents actually making changes, with cheap static proxies
+checked against it. The clean room's `clean-room/procedure.md` is the
+candidate route.
+
+## Success, restated against `goals.md`
+
+The formalization succeeds when it states the clean room's cost model
+(`clean-room/design.md`), and certifies by test the three results the owner
+asked be made precise (`goals.md`, "Results must make precise"):
+
+1. **Callers and dominance.** Where one variant dominates another over
+   every perturbation, the number of callers and the weighting over changes
+   have no bearing. Where neither dominates, the ranking turns on a named
+   weight, at a crossover `n*` that is stated.
+2. **Reading cold.** Cost of change relates to reading cold as its read
+   term, including search. A warm reader pays no more than a cold one.
+3. **Admissibility.** Whenever one variant beats another for every
+   single-decision change, the stand-in ranks it lower. This is checked for
+   `s₀` and for each candidate proxy, on the dominance pairs, against the
+   agents' ground truth.
+
+Also:
+
+- **Each price explained.** Every price the stand-in uses is explained as
+  a marginal cost of change: derived on paper, or measured on the
+  reference agent. None is fitted to verdicts. This is the owner's "a
+  theory … motivates a fit", now with a ground truth to motivate it.
+- **The owner's verdicts re-read** (procedure item 11). Each of the 28
+  owner verdicts is a dominance claim or a trade-off with a named weight.
+  Where agents contradict a dominance verdict, the page says whether it is
+  a missing goal or a gap in the harness.
+- **Predicted, not admitted.** The predicted/admitted rule
+  (`CLAUDE.md` here) carries over with a new ground truth. A proxy's
+  ranking, or a derived price, counts only if it was committed before the
+  agent runs that test it.
+- **Housekeeping.** `recertify` passes, and the ledger is shorter. Claims
+  that rest on the whole-codebase premise, the thin waist or an entropy
+  term that serves no goal are retracted. The judged pairs stay as
+  evidence.
+
+## Who does what (proposed)
+
+By the root `CLAUDE.md` table. `simple-f11n` holds the formal claims and
+their certification; `design-scorer` holds the scorer, the pairs and the
+packets.
+
+| procedure item | who | what |
+| --- | --- | --- |
+| 1 search cost, 3 unit; split-test redone | `simple-f11n` | on paper, as certified claims |
+| results 1–3 above | `simple-f11n` | the dominance and crossover theorems; read-cold as the read term |
+| 2 reference changer, 4 noise | `design-scorer` | the harness; its noise margin bounds which differences count |
+| 5 perturbations, 6 R and don't-cares, 8 reverse refactorings | `design-scorer` | the benchmark of pairs and perturbations |
+| 7 graph and edge labels | `design-scorer` | the static graph in the scorer |
+| 9 weights | both | `simple-f11n` states the trade-off form and `n*`; `design-scorer` measures the width weight |
+| 10 proxy, `s₀` | both | `design-scorer` computes `s₀`; `simple-f11n` certifies its admissibility against the ground truth, committing predictions before the agent runs |
+| 11 the owner's log | `simple-f11n` | each verdict classed dominance or trade-off from existing counts, before agents check it |
+| 12 Goodhart | later | after a stand-in passes the gate |
+
+## First steps, mine
+
+1. Score reads-2 when it is judged, as planned.
+2. Item 11 on paper. Class each of the 28 owner verdicts as dominance or
+   trade-off, with its weight named. Commit before any agent run.
+3. Results 1 and 2 as certified claims over the cost model. These follow
+   from the definitions and need no data.
+4. Shrink the ledger by the owner's rulings. Restate READS and READS_2 as
+   candidate read terms, since `clean-room/compare.md` finds READ_FOR_ONE
+   to be the design's read term.
