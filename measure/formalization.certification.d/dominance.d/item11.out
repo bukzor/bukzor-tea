@@ -1,0 +1,70 @@
+## out-1
+
+rows left out: ['04 cross: parity label depends on sign', "21 none listed: class different (y's schedule)", '27 one kind gains an input (y lower)', '28 one part gains an input (x lower)']
+
+shared n for the library trade-offs: 3
+
+| held-out/named-or-bare--1-site | x | equal | tie | CONTRADICTS |
+| held-out/whole-or-split--3x3-chained | x | trade-off | y | NOT RANKED at n=0 |
+| reads-1/named-or-bare--1-site--library | y | equal | tie | CONTRADICTS |
+| held-out/whole-or-split--2x2-one-parameter | x | y dominates | y | CONTRADICTS |
+| moves/drop-or-defer/drop-bad-annotation--1-field | y | trade-off | A=-2 B=1 | ranked at n=3 |
+| moves/cut/good-untangled--3x3 | y | trade-off | A=70 B=-2 | ranked at n=3 |
+| moves/cut/good-unbundled--no-user | y | trade-off | A=3 B=0 | ranked at n=3 |
+| reads-1/four-steps-whole-or-split--whole-codebase | x | trade-off | x | ranked |
+| reads-1/all-lists-three-or-one--library | tie | equal | tie | agrees |
+| reads-1/bundle-or-split--3-users-need-both--library | x | trade-off | A=10 B=3/2 | NOT RANKED at n=3 |
+| moves/cut/good-untangled--2x2 | x | trade-off | A=-24 B=2 | ranked at n=3 |
+| premise-test/whole-or-split--2x2-sum--whole-codebase | x | trade-off | y | NOT RANKED at n=0 |
+| moves/degrees/good-restated-to-localized--4-users | y | y dominates | y | agrees |
+| moves/cut/good-untangled--2x3 | x | trade-off | A=-48 B=2 | ranked at n=3 |
+| moves/equal/restated-or-shared--2-users | tie | x dominates | x | CONTRADICTS |
+| moves/lift-or-lower/lower-bad-flag--2-of-3 | y | trade-off | A=-61/2 B=0 | NOT RANKED at n=3 |
+| moves/drop-or-defer/drop-bad-annotation--2-fields | x | trade-off | A=2 B=-1 | ranked at n=3 |
+| held-out/bundle-or-split--3-users-need-both | tie | trade-off | x | NOT RANKED at n=0 |
+| moves/cut/good-unbundled--user-needs-both | x | trade-off | A=0 B=0 | NOT RANKED at n=3 |
+| premise-test/whole-or-split--2x2-product--unseen-callers | x | trade-off | A=-21 B=2 | ranked at n=3 |
+| reads-1/with-or-without-composer--library | depends | different | by n=0..4: ['tie', 'tie', 'tie', 'tie', 'tie'] (with the composer: y) | depends |
+| held-out/whole-or-split--2x2-chained | y | trade-off | x | NOT RANKED at n=0 |
+| held-out/whole-or-split--2x2-product | x | trade-off | y | NOT RANKED at n=0 |
+| moves/equal/special-or-general--2-rules | tie | y dominates | y | CONTRADICTS |
+| held-out/sum-in-composer-or-callee | y | trade-off | y | ranked |
+| held-out/whole-or-split--2x2-one-record | x | trade-off | y | NOT RANKED at n=0 |
+| reads-1/two-functions-or-one-with-flag--library | y | y dominates | y | agrees |
+| moves/cut/good-unbundled--users-need-one | x | trade-off | A=-7 B=1 | ranked at n=3 |
+
+## out-2
+
+rows left out: ["21 schedule's text"]
+
+shared n for the library trade-offs: 4
+
+| held-out/named-or-bare--1-site | x | x dominates | x | agrees |
+| held-out/whole-or-split--3x3-chained | x | trade-off | y | NOT RANKED at n=0 |
+| reads-1/named-or-bare--1-site--library | y | y dominates | y | agrees |
+| held-out/whole-or-split--2x2-one-parameter | x | trade-off | y | NOT RANKED at n=0 |
+| moves/drop-or-defer/drop-bad-annotation--1-field | y | trade-off | A=-9 B=3 | ranked at n=4 |
+| moves/cut/good-untangled--3x3 | y | trade-off | A=100 B=-1 | ranked at n=4 |
+| moves/cut/good-unbundled--no-user | y | trade-off | A=4 B=-2 | NOT RANKED at n=4 |
+| reads-1/four-steps-whole-or-split--whole-codebase | x | trade-off | x | ranked |
+| reads-1/all-lists-three-or-one--library | tie | equal | tie | agrees |
+| reads-1/bundle-or-split--3-users-need-both--library | x | trade-off | A=8 B=2 | NOT RANKED at n=4 |
+| moves/cut/good-untangled--2x2 | x | trade-off | A=-52 B=1 | ranked at n=4 |
+| premise-test/whole-or-split--2x2-sum--whole-codebase | x | trade-off | y | NOT RANKED at n=0 |
+| moves/degrees/good-restated-to-localized--4-users | y | y dominates | y | agrees |
+| moves/cut/good-untangled--2x3 | x | trade-off | A=-64 B=1 | ranked at n=4 |
+| moves/equal/restated-or-shared--2-users | tie | x dominates | x | CONTRADICTS |
+| moves/lift-or-lower/lower-bad-flag--2-of-3 | y | trade-off | A=-6 B=0 | NOT RANKED at n=4 |
+| moves/drop-or-defer/drop-bad-annotation--2-fields | x | trade-off | A=9 B=-3 | ranked at n=4 |
+| held-out/bundle-or-split--3-users-need-both | tie | trade-off | x | NOT RANKED at n=0 |
+| moves/cut/good-unbundled--user-needs-both | x | trade-off | A=-4 B=0 | ranked at n=4 |
+| premise-test/whole-or-split--2x2-product--unseen-callers | x | trade-off | A=-46 B=1 | ranked at n=4 |
+| reads-1/with-or-without-composer--library | depends | different | by n=0..4: ['x', 'x', 'x', 'x', 'x'] (with the composer: y) | depends |
+| held-out/whole-or-split--2x2-chained | y | trade-off | x | NOT RANKED at n=0 |
+| held-out/whole-or-split--2x2-product | x | trade-off | y | NOT RANKED at n=0 |
+| moves/equal/special-or-general--2-rules | tie | y dominates | y | CONTRADICTS |
+| held-out/sum-in-composer-or-callee | y | trade-off | x | NOT RANKED at n=0 |
+| held-out/whole-or-split--2x2-one-record | x | trade-off | y | NOT RANKED at n=0 |
+| reads-1/two-functions-or-one-with-flag--library | y | trade-off | A=12 B=1 | ranked at n=4 |
+| moves/cut/good-unbundled--users-need-one | x | x dominates | x | agrees |
+

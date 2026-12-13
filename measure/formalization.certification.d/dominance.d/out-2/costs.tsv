@@ -1,0 +1,136 @@
+pair	change	x_re	x_leak	y_re	y_leak	count
+01	the rate's value	4	0	3	0	1
+01	the result's form (e.g. rounded to cents)	4	0	3	0	1
+01	the rate rule (tiered or by category; VAT_RATE kept as the standard rate)	5	0	4	0	1
+01	the rate wanted alone	0	0	4	0	1
+02	a base price or axle threshold	13	0	17	0	5
+02	an hour threshold or factor	13	0	10	0	4
+02	base or hour adjustment wanted alone	20	0	0	0	2
+02	night rule depends on axles (cross-stage)	13	0	18	1	1
+02	composite: both stages change	14	0	18	0	1
+03	the rate's value	3	0	4	0	1
+03	the result's form (e.g. rounded to cents)	3	0	4	0	1
+03	the rate rule (tiered; COMMISSION_RATE kept as the standard rate)	4	0	5	0	1
+03	the rate wanted alone	4	0	0	0	1
+04	the sign threshold or a sign text	11	0	8	0	3
+04	the parity rule or a parity text	11	0	8	0	3
+04	sign or parity wanted alone	16	0	0	0	2
+04	parity reported only for non-negatives (cross-stage)	11	0	13	0	1
+04	output form (one string instead of a pair)	11	0	3	0	1
+04	composite: both stages change	12	0	14	0	1
+05	the bulk threshold	3	0	3	0	1
+05	an Order field renamed or retyped	9	1	9	0	2
+05	is_bulk reads another field	9	1	9	0	1
+05	is_bulk accepts another order-like type	0	0	9	0	1
+06	a weight band value or threshold	15	0	10	0	5
+06	a days band value or threshold	15	0	10	0	5
+06	a band added	16	0	11	0	2
+06	rate or fee wanted alone	22	0	0	0	2
+06	express fee waived for heavy items (cross-stage)	15	0	17	1	1
+06	composite: both stages change	16	0	18	0	1
+07	the conversion or the shout rule	3	0	3	0	2
+07	celsius or shout wanted alone	5	0	0	0	2
+07	shout includes the temperature, or conversion depends on text (cross)	3	0	6	1	2
+07	one part gains an input	3	1	3	1	2
+08	finish threshold or increment	8	0	18	0	3
+08	heat value or threshold (cascades through later thresholds)	23	0	18	0	3
+08	soak or cool threshold or increment	23	0	18	0	6
+08	a stage wanted alone	0	0	23	0	4
+08	composite: several stages change	24	0	19	0	1
+09	a late-fee or replacement value or threshold	8	0	8	0	6
+09	penalty combination rule (e.g. max instead of sum)	3	0	3	0	1
+09	a helper's contract changes (late fee depends on pages)	15	1	15	1	2
+09	a helper wanted alone	1	0	0	0	2
+10	cup size or rounding	4	0	4	0	1
+10	heading form (casing, colon)	3	0	3	0	2
+10	one formatter's form	3	0	4	0	3
+10	cups or heading wanted alone	0	0	5	0	2
+10	amount depends on name, or heading on amount (cross)	14	1	3	0	2
+10	a new formatter	6	0	7	0	1
+11	a weight band value or threshold	8	0	11	0	3
+11	a days band value or threshold	8	0	11	0	3
+11	a band added	9	0	12	0	2
+11	rate or fee wanted alone	0	0	16	0	2
+11	express fee waived for heavy items (cross-stage)	13	1	11	0	1
+11	composite: both stages change	14	0	12	0	1
+12	a tier band value or threshold	11	0	8	0	3
+12	a joining band value or threshold	11	0	8	0	3
+12	a band added	12	0	9	0	2
+12	tier or joining wanted alone	16	0	0	0	2
+12	joining fee waived for top tier (cross-stage)	11	0	13	1	1
+12	composite: both stages change	12	0	14	0	1
+13	clamp policy for all four (e.g. floor at 1; y inlines rather than leak)	16	0	14	0	1
+13	clamp policy for one function only	4	0	5	0	4
+13	one function's arithmetic	4	0	3	0	4
+13	the clamp wanted alone	5	0	0	0	1
+14	a weight band value or threshold	8	0	13	0	3
+14	a days band value or threshold	10	0	13	0	5
+14	rate or fee wanted alone	0	0	19	0	2
+14	express fee waived for heavy items (cross-stage)	15	1	13	0	1
+14	composite: both stages change	16	0	14	0	1
+15	clamp policy for both (x inlines rather than leak)	8	0	8	0	1
+15	clamp policy for one function only	5	0	4	0	2
+15	one function's arithmetic	3	0	4	0	2
+15	the clamp wanted alone	0	0	5	0	1
+16	floor policy for both floored outputs	5	0	12	0	1
+16	floor policy for one floored output only	9	0	6	0	2
+16	the net arithmetic	5	0	3	0	1
+16	audit becomes floored	3	0	7	0	1
+16	statement's text	3	0	6	0	1
+16	audit's text	3	0	3	0	1
+16	net or floored value wanted alone	0	0	0	0	2
+17	label's form (order, separator)	3	0	3	0	2
+17	an Order field renamed or retyped	9	0	9	1	2
+17	label reads another field	9	0	9	1	1
+17	label accepts another order-like type	9	0	0	0	1
+18	the conversion or the shout rule	3	0	3	0	2
+18	one formatter's form	4	0	3	0	3
+18	celsius or shout wanted alone	5	0	0	0	2
+18	title includes the temperature, or conversion depends on text (cross)	3	0	14	1	2
+18	shout gains an input	15	1	14	1	1
+19	the conversion or the shout rule	5	0	5	0	2
+19	bulletin's form	3	0	3	0	1
+19	celsius or shout wanted alone	0	0	5	0	2
+19	shout includes the temperature (cross)	8	0	5	0	1
+19	composite: conversion, shout and bulletin all change	9	0	6	0	1
+20	a unit band value or threshold	8	0	11	0	3
+20	the board-count rule	8	0	11	0	3
+20	unit or counted wanted alone	0	0	16	0	2
+20	board discount depends on length (cross-stage)	13	1	11	0	1
+20	composite: both stages change	14	0	12	0	1
+21	a water band value or threshold	6	0	8	0	3
+21	a light band value or threshold	8	0	10	0	5
+21	schedule's text	NA	NA	3	0	1
+22	a base price or axle threshold	13	0	9	0	3
+22	the night rule	8	0	9	0	2
+22	base or adjustment wanted alone	0	0	14	0	2
+22	no night discount for big vehicles (cross-stage)	13	1	9	0	1
+22	composite: both stages change	14	0	10	0	1
+23	a guest rate band	11	0	8	0	3
+23	the nights rule	11	0	8	0	3
+23	rate or billed wanted alone	16	0	0	0	2
+23	free night only for small parties (cross-stage)	11	0	13	1	1
+23	composite: both stages change	12	0	14	0	1
+24	the deposit or tip fraction	5	0	5	0	2
+24	rounding for every share	10	0	7	0	1
+24	rounding for one job only	5	0	5	0	2
+24	a share by arbitrary parts wanted alone	7	0	0	0	1
+24	a half or a tenth wanted alone	0	0	0	0	2
+25	a usage band value or cap	8	0	8	0	3
+25	a zone band value or threshold	8	0	8	0	3
+25	the connection fee wanted alone	11	0	0	0	1
+25	connection charge depends on usage (proportional, or waived at the cap)	8	0	14	1	2
+26	a packing band value or threshold	11	0	8	0	3
+26	a carriage band value or threshold	11	0	8	0	3
+26	packing or carriage wanted alone	16	0	0	0	2
+26	free carriage for big orders (cross-stage)	11	0	13	1	1
+26	composite: both stages change	12	0	14	0	1
+27	a base or per-gram rate	6	0	3	0	4
+27	a third kind added	9	1	4	0	1
+27	a rule shared by all kinds (rounding, surcharge)	7	0	6	0	2
+27	dispatch on kind wanted by a caller	0	0	7	0	1
+28	the conversion rule	5	0	9	0	1
+28	the shout rule	5	0	9	0	1
+28	forecast's or alarm's form	3	0	4	0	2
+28	celsius or shout wanted alone	0	0	5	0	2
+28	conversion or shout gains an input or rejects some inputs	6	1	11	1	2

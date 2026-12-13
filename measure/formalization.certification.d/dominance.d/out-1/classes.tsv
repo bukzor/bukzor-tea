@@ -1,0 +1,29 @@
+pair	class	weight
+01	equal	
+02	trade-off	width
+03	equal	
+04	y dominates	
+05	trade-off	changes
+06	trade-off	n (n*=3)
+07	trade-off	changes
+08	trade-off	width (n*=8)
+09	equal	
+10	trade-off	changes
+11	trade-off	changes
+12	trade-off	changes
+13	y dominates	
+14	trade-off	changes
+15	x dominates	
+16	trade-off	changes
+17	trade-off	changes
+18	trade-off	changes
+19	trade-off	changes
+20	trade-off	changes
+21	different	
+22	trade-off	width
+23	trade-off	changes
+24	y dominates	
+25	trade-off	changes
+26	trade-off	changes
+27	y dominates	
+28	trade-off	n (n*=3)

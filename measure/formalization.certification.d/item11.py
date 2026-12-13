@@ -87,60 +87,68 @@ def sign(v: Fraction) -> str:
     return "x" if v < 0 else "y" if v > 0 else "tie"
 
 
-def main(root: Path) -> None:
+type Row = tuple[str, str, str, str, str]  # pair, owner, class, said, mark
+
+
+def marks(root: Path, out: str) -> tuple[int, list[Row], list[str]]:
+    """The shared n, each pair's row, and the cost rows left out."""
     key = {
         r["nn"]: r for r in csv.DictReader((root / "key.tsv").open(), delimiter="\t")
     }
-    for out in ("out-1", "out-2"):
-        classes = {
-            r["pair"].zfill(2): r
-            for r in csv.DictReader((root / out / "classes.tsv").open(), delimiter="\t")
-        }
-        delta, dropped = margins(root / out)
-        print(f"## {out}\n\nrows left out: {dropped or 'none'}\n")
-        library: dict[str, set[int]] = {}
-        lines: list[str] = []
-        for nn, k in sorted(key.items()):
-            pair, owner_side = k["pair"], first(k["pair"])
-            owner = {k["x"]: "x", k["y"]: "y"}.get(owner_side, owner_side)
-            kind = classes[nn]["class"]
-            a, b = delta.get(nn, (Fraction(0), Fraction(0)))
-            if pair == COMPOSER:
-                ranks = [sign(a + n * b) for n in range(5)]
-                with_side = "x" if k["x"] == "b" else "y"
-                lines.append(
-                    f"| {pair} | depends | {kind} | by n=0..4: {ranks} (with the composer: {with_side}) |"
-                )
-                continue
-            if kind.endswith("dominates"):
-                said = kind[0]
-                mark = "agrees" if owner == said else "CONTRADICTS"
-            elif kind == "equal":
-                said, mark = "tie", "agrees" if owner == "tie" else "CONTRADICTS"
-            elif kind == "different":
-                said, mark = "-", "unscored"
-            elif whole(pair):
-                said = sign(a)
-                mark = "ranked" if said == owner else "NOT RANKED at n=0"
-            else:
-                library[pair] = {n for n in SEARCH if sign(a + n * b) == owner}
-                said = f"A={a} B={b}"
-                mark = "library"
-            lines.append(f"| {pair} | {owner} | {kind} | {said} | {mark} |")
-        best = max(SEARCH, key=lambda n: (sum(n in s for s in library.values()), -n))
-        common = set(SEARCH).intersection(*library.values()) if library else set(SEARCH)
-        n = min(common) if common else best
-        print(
-            f"shared n for the library trade-offs: {n} ({'all ranked' if common else 'the most ranked'})\n"
+    classes = {
+        r["pair"].zfill(2): r
+        for r in csv.DictReader((root / out / "classes.tsv").open(), delimiter="\t")
+    }
+    delta, dropped = margins(root / out)
+    library: dict[str, set[int]] = {}
+    rows: list[Row] = []
+    for nn, k in sorted(key.items()):
+        pair, owner_side = k["pair"], first(k["pair"])
+        owner = {k["x"]: "x", k["y"]: "y"}.get(owner_side, owner_side)
+        kind = classes[nn]["class"]
+        a, b = delta.get(nn, (Fraction(0), Fraction(0)))
+        if pair == COMPOSER:
+            ranks = [sign(a + n * b) for n in range(5)]
+            with_side = "x" if k["x"] == "b" else "y"
+            said = f"by n=0..4: {ranks} (with the composer: {with_side})"
+            rows.append((pair, "depends", kind, said, "depends"))
+            continue
+        if kind.endswith("dominates"):
+            said = kind[0]
+            mark = "agrees" if owner == said else "CONTRADICTS"
+        elif kind == "equal":
+            said, mark = "tie", "agrees" if owner == "tie" else "CONTRADICTS"
+        elif kind == "different":
+            said, mark = "-", "unscored"
+        elif whole(pair):
+            said = sign(a)
+            mark = "ranked" if said == owner else "NOT RANKED at n=0"
+        else:
+            library[pair] = {n for n in SEARCH if sign(a + n * b) == owner}
+            said = f"A={a} B={b}"
+            mark = "library"
+        rows.append((pair, owner, kind, said, mark))
+    best = max(SEARCH, key=lambda n: (sum(n in s for s in library.values()), -n))
+    common = set(SEARCH).intersection(*library.values()) if library else set(SEARCH)
+    n = min(common) if common else best
+    rows = [
+        (
+            (p, o, c, s, ("ranked" if n in library[p] else "NOT RANKED") + f" at n={n}")
+            if m == "library"
+            else (p, o, c, s, m)
         )
-        for line in lines:
-            pair = line.split(" | ")[0].lstrip("| ")
-            if pair in library:
-                line = line.replace(
-                    "| library |",
-                    f"| {'ranked' if n in library[pair] else 'NOT RANKED'} at n={n} |",
-                )
-            print(line)
+        for p, o, c, s, m in rows
+    ]
+    return n, rows, dropped
+
+
+def main(root: Path) -> None:
+    for out in ("out-1", "out-2"):
+        n, rows, dropped = marks(root, out)
+        print(f"## {out}\n\nrows left out: {dropped or 'none'}\n")
+        print(f"shared n for the library trade-offs: {n}\n")
+        for row in rows:
+            print("| " + " | ".join(row) + " |")
         print()
 
 
