@@ -18,6 +18,7 @@ cites:
   - measure/test/examples/held-out/VERDICTS.md
   - audit.kb/judgments.kb/what-did-the-premise-test-show.md
   - measure/goals.md
+  - audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md
   - measure/test/examples/reads-1/VERDICTS.md
 ---
 
@@ -102,9 +103,15 @@ in its place is in question 020.
 
 ## How you settled it
 
-On 2026-12-12, in the clean room: "Callers are always presumed unknown,
-so the whole-codebase premise goes." Callers "are often unknown people or
-future code, so the measure must not depend on enumerating them."
+On 2026-12-12, in the clean room, you ruled that callers are always
+presumed impossible to list: they are often unknown people or future
+code, so the measure must not depend on enumerating them. The wording is
+that session's and the sense is yours. With it the whole-codebase premise
+goes.
+
+The auditor reads the cost model as keeping a place for it: a verdict
+given as the whole codebase is a verdict at no callers, and a verdict
+where one side *dominates* holds at any number.
 
 One later pair agrees with the premise reading. The bundle three users
 need both halves of was a tie as the whole codebase, and you chose the

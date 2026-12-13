@@ -22,6 +22,7 @@ cites:
   - measure/simpler.md#READ_FOR_ONE
   - measure/simpler.md#WORLD_PREMISE
   - measure/goals.md
+  - audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md
   - measure/clean-room/procedure.md
   - measure/clean-room/split-test.md
   - measure/.claude/moves.md
@@ -29,15 +30,27 @@ cites:
 
 # What is not known?
 
+- Whether "no likely changes" can be kept. The auditor judges that it
+  already fails for the question most of your verdicts ask, a whole
+  against a split. The clean room's own example makes that "a bet on how
+  wide changes tend to be", which is a distribution over likely changes.
+  You asked to be told if it could not be kept. `measure/goals.md` still
+  lists it as open, and no plan has reported it to you.
+- What the width weight would measure. Changes are to be sampled partly
+  by a model proposing them, and the weight read from agents' rankings
+  over that sample. For a trade, the auditor finds, that measures the
+  proposer's taste in changes.
+- Whether your verdicts can test the new model outside dominance. Each is
+  to be re-read as a dominance or as a trade with a stated weight. If
+  each trade gets its own weight, none can fail. The auditor's remedy is
+  one weight fitted across all of them and committed before any agent
+  run.
 - Whether measured cost of change can tell small programs apart. The
-  clean room puts at about 40% the chance that run-to-run noise forces a
-  redesign, and the judged pairs are small. A pilot is to find out before
-  anything is built at scale.
-- When to factor a small program at all. By the clean room's own worked
-  example that is a trade, decided by how wide changes run against the
-  program's size, and the measure cannot rank it without that weight.
-- Whether "no likely changes" can be kept. Possible changes are to be
-  sampled, in part by a model proposing them.
+  clean room puts at about 40% the chance that noise leaves the measure
+  defined only above some size. Your 28 pairs are 8 to 16 lines, and
+  re-reading them against agents is the one place the route checks its
+  ground truth against you. If the floor lies above them, nothing does.
+  A pilot is to find out first.
 - How your verdicts given as the whole codebase now count: the eight, and
   one of the six. The goal drops their *premise*.
 - Why any price is what it is. Two explanations failed their tests, and

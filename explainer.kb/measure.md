@@ -20,7 +20,8 @@ with no fitted price, of what each reader must read, was frozen and failed
 its first test too, on six pairs: two right of five. Its amended form is
 frozen, and its packet of eleven pairs is sealed and waits on you.
 
-The new design's own account says where it is weakest. Whether to factor
-a small program at all is a trade it cannot decide without a weight, and
-measured cost may be too noisy on programs as small as the judged pairs.
-A pilot of the measuring comes first.
+The auditor finds the adoption mostly sound, with one thing you asked to
+be told: the requirement that the measure need no "likely changes"
+already fails for a whole against a split, the question most of your
+verdicts ask. Measured cost may also be too noisy on programs as small as
+the judged pairs. A pilot of the measuring comes first.

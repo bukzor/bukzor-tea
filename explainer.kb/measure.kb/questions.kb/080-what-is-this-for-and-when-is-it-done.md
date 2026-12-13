@@ -9,6 +9,7 @@ cites:
   - measure/CLAUDE.md
   - measure/simpler.md#COST_OF_CHANGE
   - measure/simpler.md#ENABLES_FURTHER
+  - audit.kb/judgments.kb/does-the-clean-room-adoption-hold.md
   - audit.kb/judgments.kb/what-is-this-for-and-when-is-it-done.md
 ---
 
@@ -49,17 +50,28 @@ disguise before anyone asks whether a goal is missing.
 ## What you will be asked
 
 - Which agent, prompt and tools define the measuring, and how many runs.
-- To judge the sealed packet of eleven pairs (question 078).
+- To judge the sealed packet of eleven pairs (question 078). No plan names
+  a decision that turns on it.
 - To re-read any pair where agents contradict you.
 - To rule on each behaviour proposed as one you do not care about.
 
-## What the route's authors call its risks
+## Whether the adoption holds
 
-- Noise. Runs vary, and if the variation swamps differences on small
-  programs the measure is defined only above some size. The clean room
-  gives about 40% that this forces a redesign.
-- Your verdicts. A verdict on a dominance pair that agents contradict is
-  the likeliest thing to change the goals.
+The auditor's judgment, in its own record: mostly. The new goal gives the
+prices a source, which is what your ruling on theory asked for. It finds
+four faults in the route (question 050 has each):
+
+- "No likely changes" fails for a whole against a split, and you have not
+  been told, though you asked to be.
+- The width weight would be measured from changes the procedure itself
+  proposes.
+- Your verdicts on trades cannot fail unless one weight is committed for
+  all of them.
+- The only check of the ground truth against you runs on the pairs most
+  likely to fall below its noise.
+
+It also finds that nothing turns on the sealed packet yet, and that it
+loses nothing by waiting. Its brief on these is with the coordinator.
 
 ## What the auditor found before the goal changed
 
