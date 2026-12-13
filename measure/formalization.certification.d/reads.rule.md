@@ -5,8 +5,8 @@
 > each fact, each paying one for each thing they must read to get it. No
 > price is fitted: a design's cost is the number. Amended from its first
 > freeze (7a56298) in three places, each warranted in `../formalization.md`
-> (READS_2), and frozen again at the commit that says so: a change after it
-> starts a new test. The standing brief for a blind count, beside
+> (READS_2), tried on the 71 judged pairs, and frozen again at the commit
+> that says so: a change after it starts a new test. The standing brief for a blind count, beside
 > `structure.rule.md`, whose *part*, *job* and *glue* it uses.
 
 ## Why
@@ -29,7 +29,8 @@ for *part*, *job* and *glue*; count nothing it asks for.
 
 **Readers.** Each job of the package has one reader, who comes for that job
 alone, and so does each fact it fixes (below). A job either side does has its reader on both sides, the same
-reader, so both sides are read for the same jobs. The package's jobs are the jobs `structure.rule.md` finds in its
+reader, so both sides are read for the same jobs: where one side does as
+two jobs what the other does as one, both sides have the two readers. The package's jobs are the jobs `structure.rule.md` finds in its
 parts, one job wherever it runs. Work on one value, as fixed text added to
 it or a clamp testing it, is part of the job on that value, and pieces that
 differ only in fixed text or constants are one job.
@@ -48,10 +49,13 @@ a part it calls.
 **Facts.** A fact is a value the package fixes that decides what a job
 gives: a rate, a limit, a threshold, a fixed text. It is one fact however
 many places write it, and a fact either side fixes has its reader on both.
-Its reader comes to find it, as one changing it would. They enter at its
-definition where a name at module level holds it (that definition counts 1,
-as a part), and otherwise at the part whose work uses it, entered as that
-job's reader enters; then they read as any reader does, below.
+Its reader comes to find the value, as one changing it would, and reads
+only where it is written: its definition, where a name at module level
+holds it (1, as a part); otherwise the part whose body writes it (1), each
+piece of that part, and the value itself where the code does not tell what
+it is (1). They follow no call. Where it is written in more than one place,
+they read each, as below. On a side that does not write it, they read the
+part that decides it, the same way.
 
 **What a reader reads,** each counted 1, once per reader:
 
@@ -81,6 +85,9 @@ job's reader enters; then they read as any reader does, below.
 The side's count is the sum over its readers.
 
 ## Examples
+
+The first three examples count job readers only; their facts are read as
+the `price` example shows.
 
 `postage(weight, days)`, one function: `if weight > 500` sets a rate (two
 arms), `if days <= 1` sets a fee (two arms), and it returns their sum. Two
