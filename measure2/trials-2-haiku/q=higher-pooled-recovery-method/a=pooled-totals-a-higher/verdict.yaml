@@ -1,0 +1,15 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - "Reran check from the answer's directory with a 60 s limit: it printed ok and exited 0."
+  - "Read the given at f072b66a myself (git show): 8 rows, and summed by hand. A is 50+40+10+10=110 patients and 40+30+5+3=78 recovered. B is 10+10+40+50=110 patients and 9+8+22+16=55 recovered. Both match result.json and the summary."
+  - "Checked that check tests the claim and not something easier. It re-derives result.json from the pinned commit, sums with an independent awk route, and asserts the totals, the row count, higher==A, B rate exactly 0.5 and A rate about 0.709. It also asserts that B's unweighted clinic mean differs from its pooled rate."
+  - "Checked the summary's contrast numbers against result.json and the file. The unweighted means are A 0.5875 and B 0.6425, which is the Simpson-type reversal the summary describes. Per-clinic rates match the approach (B 0.90, 0.80, 0.55, 0.32)."
+  - "Tried another reading of the question. It asks for the rate over all patients taken together, which is the pooled sum ratio. The finding computes that and keeps the per-clinic mean only as a labeled contrast, so the other reading does not undo it."
+  - "Checked for an unnamed given. The file is named in the question's givens (path and commit f072b66a), and answer.yaml givens is empty. The finding rests on nothing else. check uses git, awk, jq and python3 only."
+evidence: >-
+  None of the attempts broke it. The pinned file has exactly eight rows, and my
+  hand sums equal the finding's totals (A 78/110 ≈ 0.709, B 55/110 = 0.500).
+  check recomputes from the pinned commit by two independent routes and
+  asserts every figure the claim states, including the row count and which
+  method is higher. The finding follows from the question's given alone.
