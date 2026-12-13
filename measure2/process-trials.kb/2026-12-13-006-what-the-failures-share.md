@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - process-trials.kb/CLAUDE.md
@@ -81,8 +81,42 @@ and this file.
 
 ## Steps
 
+- [x] Read the record: the handoffs, `round-1.md`, the Stops tables, the day's log, the `verdict:` claims
+- [x] Read the process as it stands: the roles, `questions/CLAUDE.md`, the schemas, `ratchet`, `tripwires`, the procedure
+- [x] Read the run and manager transcripts, and cost the window
+- [x] Verify predictions on trees of my own (`trash/failures-share/verify.sh`), with a stand-in `claude`
+- [x] Write the finding; final report; commit
+
 ## Decisions
+
+- **Transcripts are part of the record.** The run records name session ids,
+  and the transcripts settle what no handoff says: which model ran each
+  role (F17), what round 2's runs read (F18, F19), and how turn 14's stop
+  line was lost (F7). Read-only.
+- **Unit 006 of `driver-script.kb/` is counted as done** (8991e61c, 15:03),
+  not in flight: the brief predates that commit.
+- **Read `trials-set-2/`, wrote nothing there.** I read it to ground P5 and
+  P13, and timed SHA-256 on random bytes, not on its givens.
+- **Window costs come from `claude-tokens | claude-tokens-cost`** over
+  `measure2/` sessions after 18:36Z. The design sitting's sub-agents
+  ($14.81) include this unit. I did not apportion cost per failure: the
+  record cannot.
 
 ## Open Questions
 
+- Round 2's intent: were the roles meant to run on Haiku (F17)? The record
+  is silent.
+- `round-1.md` §2 says the turn-14 stop line was lost because "a nonzero
+  `drive` returned nothing". The manager's transcript shows the cause was
+  its own `out=$(…)` capture under errexit. That finding is frozen, so it
+  is corrected here, not there.
+
 ## Final report
+
+Finding: `process-trials.kb/what-the-failures-share.md`. It records 22
+failures, four causes (C1 to C4), and 13 predictions; 7 were shown by
+running, all on trees under repo-root `trash/failures-share/`, with no
+model launched. Ranked changes: delete drive's tripwire step and the
+`checks` row; take scored rounds out of the working tree and delete
+the tree-level `CLAUDE.md` copies; delete the rules no case has demanded.
+Deviations: none. No package code changed, so no checks were run.
