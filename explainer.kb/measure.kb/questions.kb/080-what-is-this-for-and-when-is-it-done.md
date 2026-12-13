@@ -22,9 +22,8 @@ refactoring and redesign, used by unsupervised agents among others. Among
 versions that all behave acceptably, the one with lower *cost of change*
 is better (question 010).
 
-When it is done is stated in both agents' plans, rewritten that night and
-accepted by the coordinator. You have not ruled on the finish lines, so
-this stays open.
+When it is done was stated in both agents' plans, rewritten that night.
+Both rest on the harness you have since rejected, so this is open again.
 
 - The scorer's: the share of refactors guided by the measure that lower
   the cost of change an agent then pays, on a benchmark the measure was
@@ -44,28 +43,21 @@ of pairs and changes; the cheap measure, computed by the scorer from the
 code and checked against the harness; then letting an agent game the
 measure and adding each trick to the benchmark.
 
-Where it stands:
+Where it stands: stopped. On 2026-12-12, after the pilots, you called
+the harness process "bunk, ill-conceived. we'll figure out something
+better tomorrow." Both agents are paused until you have.
 
-- The harness exists and its pilot ran, for under a dollar. Your small
-  pairs sit below the size it can measure (question 050).
-- The baseline measure is specified, for the scorer to compute.
+- The harness exists and two pilots ran, for about two dollars. Agent
+  tokens proved mostly noise at 20 lines and at 300 (question 050).
+- The baseline measure is specified, for the scorer to compute from code.
 - Your 28 verdicts are classed on paper, by agents, as dominance or
   trade. The classes agree with you on about half.
 - Agents that counted or wrote specs and tests were stopped at your word.
-- Nothing more runs until you answer one question, which the coordinator
-  is to put to you: the agent that defines the measuring, the unit, and
-  the size of the benchmark. The pilot's estimate for the benchmark is
-  $460 at five repetitions.
 
-## What you will be asked
+## What waits on you
 
-- The one question above.
-- To judge a packet of larger pairs, if the plan's answer to the noise
-  stands.
-- To re-read any pair where agents contradict you.
-- To rule on each behaviour proposed as one you do not care about.
-
-The sealed packet of eleven pairs still waits (question 078). No plan
+What replaces the harness as the ground truth. Until then nothing runs.
+The sealed packet of eleven pairs also waits (question 078), and no plan
 names a decision that turns on it.
 
 ## Whether the adoption holds
@@ -87,4 +79,4 @@ on a design in this repository.
 
 ## What would change it
 
-Your ruling on the finish lines, or the pilot's result.
+Your rethink of the ground truth.

@@ -32,16 +32,16 @@ cites:
 
 # What is not known?
 
-- What checks the measuring against you. The pilot ran: 40 runs on two
-  of your pairs. Run-to-run noise is about 525 tokens of what the agent
-  read and wrote, and one difference of four cleared it. Its estimate is
-  that differences clear the noise at about 300 lines a side, ten times
-  the size of your pairs. Re-reading your 28 verdicts against agents was
-  the route's one check of its ground truth against you, and at their
-  size it cannot run. The plan's answer is a packet of larger pairs for
-  you to judge.
-- Whether noise grows with the size of the code. The 300-line estimate
-  assumes not. A second pilot at that size is to settle it.
+- What the ground truth is to be. The harness took the tokens an agent
+  reads and writes as the cost of a change. Two pilots found that mostly
+  noise: larger programs did not help, since the noise grew with the
+  code, and only more repetitions did. On 2026-12-12 you called the
+  process "bunk, ill-conceived", to be rethought. Your own proposal is to
+  ask for the same change on several versions and measure how much change
+  occurred, in tokens, lines and names. On the first pilot's runs that
+  measure has almost no noise and shows no difference between the sides
+  of any pair, so by itself it would not see what must be read to make a
+  change safely.
 - Whether your small wholes hold a goal the cost model lacks. On paper,
   every small whole you chose as the whole codebase is cheaper to change
   split, by both classifiers. Either KISS values something an equal

@@ -3,8 +3,7 @@
 On the night of 2026-12-12 you changed what the measure is for. Its goal
 is lower *cost of change*, in place of "simpler". You reached that in a
 session kept blind to this work, the clean room, and both agents
-re-planned on it within minutes. Nothing on the new route is built or
-measured yet.
+re-planned on it within minutes.
 
 What changed with the goal:
 
@@ -20,12 +19,10 @@ with no fitted price, of what each reader must read, was frozen and failed
 its first test too, on six pairs: two right of five. Its amended form is
 frozen, and its packet of eleven pairs is sealed and waits on you.
 
-The first measurement is in. A pilot of the measuring cost under a
-dollar and found that pairs as small as the ones you judged sit below its
-noise: differences would clear it at about 300 lines a side. So the one
-planned check of the new ground truth against your verdicts cannot run on
-them, and the plan now leans on larger pairs.
+The route is stopped. Two pilots of the measuring ran, for about two
+dollars, and found an agent's token count mostly noise, on pairs of 20
+lines and of 300 alike. You called the process "bunk, ill-conceived", to
+be rethought, and proposed measuring how much change occurred instead.
+Both agents are paused until then.
 
-At your word every count is to come from code and not from agents, and
-the agents that counted were stopped. Nothing more runs until you answer
-one question on the agent, the unit and the size of the benchmark.
+Also at your word, every count is to come from code and not from agents.
