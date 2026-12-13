@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 required-reading:
   - measure/goals.md
   - measure/clean-room/procedure.md (items 2, 3, 4; "Stages"; "Biggest risks")
@@ -66,8 +66,62 @@ note it in Open Questions. Commit (not pushing), as the protocol says.
 
 ## Steps
 
+- [x] Isolation found and checked: probes in `~/trash/cost-of-change/probe-{1,2,3}`.
+- [x] Harness (`measure/harness/harness.py`), its test, two smoke runs.
+- [x] Changes for 2 pairs; acceptance tests red on each side, green on a
+      hand-made solution (`trash/harness-verify/verify.py`).
+- [x] Pilot `pilot-1`, 40 runs; `jar` replaced by `caption-without-colon`.
+- [x] REFERENCE.md, PILOT.md (with the coordinator's size estimate).
+
 ## Decisions
+
+- Pairs: `bundle-or-split--3-users-need-both--library` (two helpers or one
+  bundled) and `four-steps-whole-or-split--whole-codebase` (four functions
+  and a composer, or one function). Both keep one public API across sides,
+  so each change's acceptance tests are the same file for `a` and `b`.
+- The run directory drops each test module's docstring ("through side a's
+  API") as well as `test_differ_*`: it names the side and the spec.
+- Bash is allowed whole. With `Bash(pytest:*)` only, smoke run 6df159ae
+  had a compound command denied and then never ran the tests.
+- The changer gets no `spec.md` (its "Where the sides differ" would leak);
+  the request and the tests are its requirements.
+- `jar` (a new function) was not one decision by `decision.rule.md`; its
+  runs moved to `runs/pilot-1.superseded.jsonl`.
 
 ## Open Questions
 
+- Context tokens as the unit is item 3, `simple-f11n`'s by the plan;
+  PILOT.md proposes it, and it needs their word.
+- `--bare` would drop the account email still injected under login, but
+  needs an API key the owner holds (REFERENCE.md, alternatives).
+- No requirement test of the pairs looked wrong.
+
 ## Final report
+
+All checks pass: `harness_test.py`; each change's acceptance tests fail on
+each original side and pass on a hand-made solution; 40/40 runs had no
+isolation problem. `pnpm run check` is not clean, none of it mine: 56
+failures, the known `checker/excluded-file` and 55 under
+`test/examples/moves/`, whose untracked `tests/` and `spec.md` (units
+001-002, in flight) the scorer reads as cases.
+
+Results: `measure/harness/REFERENCE.md` (the stipulation, isolation and its
+evidence), `measure/harness/PILOT.md` (the results, margin, size estimate
+and benchmark estimate), `measure/harness/runs/pilot-1.jsonl`.
+
+In short: the margin is 525 context tokens (4,459 total); 1 of 4 side
+differences clears it (`longer-cool`, where side a's public `cool` makes
+the changer search for callers); the noise swamps the rest, and differences
+would clear it at about 300 lines per side. The benchmark at 5 repetitions
+is 24,140 runs, 700M tokens, about $460.
+
+Deviations: Bash allowed whole, not just the test runner (Decisions); the
+changer reads no `spec.md`; a fifth change, `jar`, was dropped for the added
+one-decision constraint, its runs kept apart.
+
+Left outside the repository: run directories and probes under
+`~/trash/cost-of-change/`; a transcript per run in `~/.claude/projects/`
+(`-home-bukzor-trash-cost-of-change-*`, copied into each run directory);
+one `.git` that the owner's `git` wrapper relocated to
+`~/.local/state/git-localhost-store/` in the first smoke run, before the
+harness used `/usr/bin/git`.
