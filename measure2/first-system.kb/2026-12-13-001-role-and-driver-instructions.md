@@ -49,6 +49,9 @@ Files, each with its one audience:
   the directory); how to get a run's agent id, minutes and tokens into
   `ratchet record-run`; when to run `tripwires`; that a fired row or an
   exceeded limit goes to the owner as a question and is never acted on.
+  Include the `claude-usage-rate` gate from the plan's Scale section (run
+  the command to see its output), and give each role definition a `model:`
+  per that section: the cheapest that can do the role, never `fable`.
 - `CLAUDE.md` (measure2's): add the `triggers:` line for that occasion,
   in the form the repository root's `CLAUDE.md` uses, and replace the "not
   built yet" sentence. This file binds every agent beneath it, so add

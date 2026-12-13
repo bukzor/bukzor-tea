@@ -131,6 +131,13 @@ repeats. It never does a role's work itself.
 is 500 000 tokens; only the owner raises it, on the record of answers that
 hold and that the owner judged needed.
 
+Tokens are what a run can be charged with; the scarce thing is the account's
+weekly allowance, shared with every other session and counted per model.
+`claude-usage-rate` reports it. So the driver runs it before each launch and
+launches nothing while any line projects over 100% at reset: that is a
+question for the owner. Role agents name a model below the driver's, since
+the top model's allowance is the tightest.
+
 ## Units
 
 Handoffs: [`first-system.kb/`](first-system.kb/CLAUDE.md).
