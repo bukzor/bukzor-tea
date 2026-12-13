@@ -16,9 +16,7 @@ triggers:
 A generalization of MVC that applies to any subsystem, with a TEA-style library
 as its first use.
 
-Several sessions work this tree at once. Change only what your task names, and
-name the paths in every `git add` and commit. ([!DRAFT] agent-authored
-2026-12-13, vetoable.)
+Several sessions work this tree at once. Change only what your task names.
 
 > [!@bukzor] 2026-12-13: "each parent-directory CLAUDE.md should, MUST apply to
 > **all** agents launched in subdirectories / to the extent it doesn't, content
