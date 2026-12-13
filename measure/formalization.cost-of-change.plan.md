@@ -111,10 +111,18 @@ So, from now on ([!DRAFT] proposed to `design-scorer`, not yet agreed):
     finds (result 3);
   - item 11 redone from the computed costs per decision, under the weight
     fixed above.
-- **Records, counting for nothing new:** every agent-made table:
-  `reads*.tsv`, `callers*.tsv`, the blind structure and untold counts,
-  and item 11's paper classes (`dominance.d/`, OWNER_LOG). The cone's
-  agent-counted features are dropped from any new fit. Only
+- **Agent-made tables become test data** for the code that replaces
+  them:
+  - `reads*.tsv`, `callers*.tsv`, the blind structure and untold counts,
+    and item 11's paper classes (`dominance.d/`, OWNER_LOG);
+  - the owner: "if/as necessary use the prior agent-generated numbers to
+    test a pyright-based mechanisation / they may make more data to that
+    end, if/as needed" (`CLAUDE.md` here, 7345056).
+
+  A spec's worked examples, and where the code and the agents' counts
+  part, a list of pairs for the spec to settle. Agents may count more
+  where a test needs it. No measure result rests on an agent's count. The
+  cone's agent-counted features are dropped from any new fit, and only
   scorer-computed columns enter one. The counter briefs
   (`reads.rule.md`, `callers.rule.md`, `dominance.rule.md`) are retired
   as briefs; each is mined for its spec or left as history.
