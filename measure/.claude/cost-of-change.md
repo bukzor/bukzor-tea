@@ -59,6 +59,16 @@ measure was not tuned on, with admissibility violations near zero (item
       all same, 4 of 4 (`../test/examples/blind-specs-1/`). The 55 under
       `moves/`, whose writers differ: the same check on four of them once
       units 001 and 002 land.
+- [ ] **First agent runs after the pilot: item 11's candidates**
+      (`simple-f11n`, OWNER_LOG, cc77815), run before the rest of the
+      benchmark: owner ties both blind classes call a dominance
+      (`moves/equal/restated-or-shared--2-users`,
+      `moves/equal/special-or-general--2-rules`: if agents confirm, each
+      becomes a disguised re-read); the small wholes judged as the whole
+      codebase (the eight's 2x2 chained, product, one-record and 3x3
+      chained, premise-test's sum: the paper finds the split cheaper); and
+      the trade-offs no n ranks (reads-1's bundle as a library,
+      `lower-bad-flag--2-of-3`).
 - [ ] **Items 5, 6, 8, the benchmark.** Seeded from the pairs on disk: the
       28 the owner judged (item 11's, classed by `simple-f11n` first), the 43
       blind agents judged (their verdicts become hypotheses, labeled by agent
