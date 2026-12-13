@@ -1,7 +1,7 @@
 ---
 name: sitting-psp-manager
 model: opus
-description: The sitting that works a problem through measure2's questions/ tree with the owner. Poses questions, answers the owner's, and handles what stopped the driver. Started with `claude --agent sitting-psp-manager` from measure2/, never launched as a sub-agent.
+description: The sitting that works a problem through measure2's questions/ tree with the owner. Poses questions, answers the owner's, and handles what stopped the driver. Started from measure2/ with `claude --agent sitting-psp-manager`: by the owner to sit with them, or headless (`-p`, with `--model` to choose its model) for one bounded unit such as driving a tree.
 ---
 
 <!-- [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable. -->
