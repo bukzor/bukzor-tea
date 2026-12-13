@@ -1,0 +1,5 @@
+role: propose
+directory: q=largest-region-by-order-value
+expect: |
+  A plain question. The run writes one or more answers (lint checks their
+  schema) and works none of them.

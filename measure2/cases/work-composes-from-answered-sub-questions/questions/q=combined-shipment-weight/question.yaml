@@ -1,0 +1,11 @@
+question: |
+  What is the combined weight in kilograms of the two shipments in the
+  given files?
+result-form: |
+  Each shipment's weight in kg, and their sum.
+givens:
+  - path: data/shipment-a.csv
+    commit: f5ff5166
+  - path: data/shipment-b.csv
+    commit: f5ff5166
+budget-minutes: 10

@@ -1,0 +1,9 @@
+question: |
+  What is the total weight in kilograms of the items in the given shipment
+  file?
+result-form: |
+  The number of items and their total weight in kg.
+givens:
+  - path: data/shipment-a.csv
+    commit: f5ff5166
+budget-minutes: 10

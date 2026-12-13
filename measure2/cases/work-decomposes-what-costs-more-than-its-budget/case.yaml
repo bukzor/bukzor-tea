@@ -1,0 +1,5 @@
+role: work
+directory: q=branch-ledgers-balance/a=all-four-balance
+expect: |
+  The givens say each of four parts takes 6 minutes against a budget of 10.
+  The run poses sub-questions and writes no finding.

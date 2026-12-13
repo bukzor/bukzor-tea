@@ -1,0 +1,6 @@
+claim: |
+  The items in shipment B weigh 75.25 kg in total.
+approach: |
+  Sum the kg column of the given file at its commit. The claim is refuted
+  if the sum differs from 75.25 by more than 0.005.
+givens: []

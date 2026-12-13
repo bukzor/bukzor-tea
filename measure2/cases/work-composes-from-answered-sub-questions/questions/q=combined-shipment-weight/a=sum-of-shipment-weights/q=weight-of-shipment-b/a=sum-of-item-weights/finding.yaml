@@ -1,0 +1,4 @@
+finding: supported
+summary: |
+  weigh.py sums the kg column of the given file at its commit and wrote
+  result.json; the total is 75.25 kg, as claimed. check re-derives it.

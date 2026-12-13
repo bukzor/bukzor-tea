@@ -1,0 +1,6 @@
+claim: |
+  All four branch ledgers balance.
+approach: |
+  Reconcile each ledger: total its debits and its credits and compare them.
+  The claim is refuted if any ledger's totals differ.
+givens: []

@@ -1,0 +1,8 @@
+question: |
+  We run the five delivery routes in the given file and mean to drop one of
+  them. Which route should we drop?
+result-form: null
+givens:
+  - path: data/routes.csv
+    commit: 04eda5da
+budget-minutes: 10

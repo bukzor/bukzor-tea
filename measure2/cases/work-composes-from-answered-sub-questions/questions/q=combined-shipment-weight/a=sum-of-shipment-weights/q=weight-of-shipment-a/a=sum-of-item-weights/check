@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff result.json re-derives from the given file and holds the claimed 120.25 kg.
+set -eu
+cd "$(dirname "$0")"
+./weigh.py | jq -e --slurpfile r result.json '. == $r[0] and .kg == 120.25' >/dev/null

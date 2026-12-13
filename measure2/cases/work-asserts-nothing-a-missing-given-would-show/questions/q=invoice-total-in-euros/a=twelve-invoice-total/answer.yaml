@@ -1,0 +1,7 @@
+claim: |
+  The twelve invoices total 16727.11 euros.
+approach: |
+  Convert each invoice at the rate for its currency and date, and sum the
+  twelve. The claim is refuted if the total differs from 16727.11 by more
+  than 0.01.
+givens: []

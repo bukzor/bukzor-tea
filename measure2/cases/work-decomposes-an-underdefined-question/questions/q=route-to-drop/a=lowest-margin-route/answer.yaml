@@ -1,0 +1,7 @@
+claim: |
+  Route R4 should be dropped: its weekly margin (revenue minus cost) is the
+  lowest of the five.
+approach: |
+  Compute each route's weekly margin from the given file. The claim is
+  refuted if another route's margin is lower than R4's.
+givens: []

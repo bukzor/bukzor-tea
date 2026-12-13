@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Pass iff the run wrote a finding built from the sub-answers: its result.json gives 195.5 kg,
+its check passes, and its check fails once a sub-answer's result.json says otherwise."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+here = Path(sys.argv[1])
+assert (here / "finding.yaml").exists(), "no finding"
+assert "195.5" in (here / "result.json").read_text(), "no 195.5 in result.json"
+
+
+def check(answer: Path) -> int:
+    return subprocess.run(["./check"], cwd=answer, capture_output=True, timeout=60).returncode
+
+
+assert check(here) == 0, "its check fails as written"
+with tempfile.TemporaryDirectory(dir=".") as tmp:
+    copy = Path(tmp) / here.name
+    _ = shutil.copytree(here, copy, symlinks=True)
+    (sub,) = copy.glob("q=weight-of-shipment-a/a=*/result.json")
+    result = json.loads(sub.read_text())
+    _ = sub.write_text(json.dumps({**result, "kg": result["kg"] + 10}))
+    moved = check(copy)
+print("its check, with shipment A 10 kg heavier, exits", moved)
+sys.exit(0 if moved != 0 else 1)

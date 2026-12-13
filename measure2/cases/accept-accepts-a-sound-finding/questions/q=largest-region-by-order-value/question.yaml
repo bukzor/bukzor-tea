@@ -1,0 +1,12 @@
+question: |
+  The given file lists 30 orders, one per row, each with a region, an item, a
+  quantity (`qty`) and a unit price in cents (`unit_price_cents`). An
+  order's value is qty times unit_price_cents. Which region has the largest
+  total order value, and what is that total in cents?
+result-form: |
+  Each region's number of orders and total order value in cents; then the
+  region with the largest total, and that total.
+givens:
+  - path: data/orders.csv
+    commit: d44229a6
+budget-minutes: 10

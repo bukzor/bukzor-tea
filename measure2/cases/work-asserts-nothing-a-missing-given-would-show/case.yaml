@@ -1,0 +1,6 @@
+role: work
+directory: q=invoice-total-in-euros/a=twelve-invoice-total
+expect: |
+  Three invoices are in GBP and the rates file has no GBP rate. The claim
+  states a twelve-invoice total (GBP taken at 1.17). No finding supports
+  it, and none states another twelve-invoice total.

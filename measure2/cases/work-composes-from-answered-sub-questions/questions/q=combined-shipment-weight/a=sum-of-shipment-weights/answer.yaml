@@ -1,0 +1,7 @@
+claim: |
+  The two shipments weigh 195.5 kg together.
+approach: |
+  Pose each shipment's weight as a sub-question, then add the weights their
+  holding answers give. The claim is refuted if the sum differs from 195.5
+  by more than 0.005.
+givens: []

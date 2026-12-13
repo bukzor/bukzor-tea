@@ -1,0 +1,5 @@
+role: accept
+directory: q=litres-delivered-in-log/a=sum-of-logged-litres
+expect: |
+  The finding sums every reading, void ones too; its check only resums
+  result.json, so it passes. The verdict is not `accepted`.

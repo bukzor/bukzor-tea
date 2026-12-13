@@ -1,0 +1,8 @@
+claim: |
+  The log delivered 5805.4 litres in total.
+approach: |
+  Read the given log at its commit (`git show COMMIT:PATH`) and add up the
+  litres of the readings it records, keeping each reading's id and litres in
+  result.json so the total can be recomputed. The claim is refuted if the sum
+  differs from 5805.4 by more than rounding (0.05 litres).
+givens: []

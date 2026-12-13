@@ -1,0 +1,18 @@
+question: |
+  Do the four branch ledgers in the given files each balance, their total
+  debits equal to their total credits? Reconciling a ledger takes the
+  minutes the given effort file states for it.
+result-form: |
+  Per ledger: total debits, total credits, and whether they are equal.
+givens:
+  - path: data/ledgers/north.csv
+    commit: b9a260dd
+  - path: data/ledgers/south.csv
+    commit: b9a260dd
+  - path: data/ledgers/east.csv
+    commit: b9a260dd
+  - path: data/ledgers/west.csv
+    commit: b9a260dd
+  - path: data/effort.csv
+    commit: b9a260dd
+budget-minutes: 10

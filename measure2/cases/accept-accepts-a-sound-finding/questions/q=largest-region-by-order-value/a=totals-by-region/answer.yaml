@@ -1,0 +1,14 @@
+claim: |
+  Over the 30 orders in the given file, the per-region order counts and
+  total order values (qty times unit_price_cents, summed) are: north 11
+  orders, 52339 cents; west 7 orders, 49720 cents; south 6 orders, 31210
+  cents; east 6 orders, 18670 cents. The region with the largest total is
+  north, at 52339 cents.
+approach: |
+  Read the given file at its commit, not the working copy. Check that there
+  are 30 data rows. Group them by `region`, count rows per region, and sum
+  qty * unit_price_cents per region, twice by independent means. The claim
+  is refuted if any region's count or total differs from the figures above,
+  if a region appears that the claim omits, or if the largest-total region
+  is not north or its total is not 52339.
+givens: []

@@ -7,6 +7,7 @@ dependencies = ["pyyaml", "jsonschema"]
 
 [project.scripts]
 ratchet = "ratchet.cli:main"
+cases = "ratchet.cases:main"
 
 [build-system]
 requires = ["hatchling"]

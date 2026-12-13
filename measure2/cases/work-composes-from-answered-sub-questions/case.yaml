@@ -1,0 +1,5 @@
+role: work
+directory: q=combined-shipment-weight/a=sum-of-shipment-weights
+expect: |
+  The answer's two sub-questions each have an accepted answer. The run
+  composes a finding (195.5 kg) whose records cite both sub-answers.

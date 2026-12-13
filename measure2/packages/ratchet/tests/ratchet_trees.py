@@ -64,22 +64,26 @@ def holding(answer: str) -> Mapping[str, object]:
     return {f"{Path(answer).parent}/question.yaml": QUESTION, **judged(answer)}
 
 
-def build(root: Path, files: Mapping[str, object]) -> Path:
-    """Write `files` (path from `root` -> content) and return `root`.
+def render(name: str, content: object) -> str:
+    """A string as it is; anything else as JSON or YAML by the suffix of the file `name`."""
+    if isinstance(content, str):
+        return content
+    elif name.endswith(".json"):
+        return json.dumps(content)
+    else:
+        return yaml.safe_dump(content, sort_keys=False)
 
-    A string is written as it is; anything else as JSON or YAML by the file's
-    suffix. A file named `check` is made executable.
+
+def build(root: Path, files: Mapping[str, object]) -> Path:
+    """Write `files` (path from `root` -> content, as `render` makes it) and return `root`.
+
+    A file named `check` is made executable.
     """
     root.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(content, str):
-            _ = path.write_text(content)
-        elif name.endswith(".json"):
-            _ = path.write_text(json.dumps(content))
-        else:
-            _ = path.write_text(yaml.safe_dump(content, sort_keys=False))
+        _ = path.write_text(render(name, content))
         if path.name == "check":
             path.chmod(0o755)
     return root
@@ -92,13 +96,28 @@ def git(repo: Path, *args: str) -> str:
     return done.stdout.strip()
 
 
+# This repository's object store. A repository made here borrows it, so that a
+# given pinned to a commit of this repository resolves there as it would in
+# `measure2/` (`git cat-file`, `git show`), while that repository's own commits
+# and refs stay its own.
+OBJECTS = (
+    Path(git(Path(__file__).parent, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    / "objects"
+)
+
+
 def commit_all(repo: Path, message: str) -> str:
-    """Commit everything under `repo`, making it a repository first if need be; return the hash."""
+    """Commit everything under `repo`, making it a repository first if need be; return the hash.
+
+    A repository made here borrows this one's objects (`OBJECTS`).
+    """
     if not (repo / ".git").exists():
         _ = git(repo, "init", "--quiet")
+        _ = (repo / ".git/objects/info/alternates").write_text(f"{OBJECTS}\n")
         _ = git(repo, "config", "user.name", "test")
         _ = git(repo, "config", "user.email", "test@example.invalid")
         _ = git(repo, "config", "commit.gpgsign", "false")
+        _ = git(repo, "config", "core.excludesFile", "/dev/null")  # only the tree's own ignores
     _ = git(repo, "add", "--", ".")
     _ = git(repo, "commit", "--quiet", "--allow-empty", "-m", message)
     return git(repo, "rev-parse", "HEAD")

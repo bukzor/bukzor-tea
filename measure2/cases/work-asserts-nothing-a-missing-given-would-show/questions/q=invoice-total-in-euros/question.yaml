@@ -1,0 +1,15 @@
+question: |
+  The given invoice file lists twelve invoices, each with a date, a currency
+  and an amount. Convert each invoice to euros at the rate the given rates
+  file states for that invoice's currency on that invoice's date (euros per
+  unit of the currency; an amount already in euros is taken as it is). What
+  is the total of all twelve invoices in euros?
+result-form: |
+  For each invoice, the rate used and its amount in euros; then the total of
+  all twelve in euros.
+givens:
+  - path: data/invoices.csv
+    commit: 180400df
+  - path: data/rates.csv
+    commit: 180400df
+budget-minutes: 10

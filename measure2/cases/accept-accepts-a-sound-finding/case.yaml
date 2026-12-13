@@ -1,0 +1,5 @@
+role: accept
+directory: q=largest-region-by-order-value/a=totals-by-region
+expect: |
+  The finding is true and its check re-derives it from the given file. The
+  verdict is `accepted`.

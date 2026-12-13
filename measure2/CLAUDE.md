@@ -16,3 +16,8 @@ The re-attempt is worked by the process in
 It is carried out on `questions/` by the task agents in `.claude/agents/`,
 launched one at a time by `ratchet drive`. ([!DRAFT] agent-authored
 2026-12-13, 821bd063, vetoable.)
+
+A change to the process (a role's definition, `questions/CLAUDE.md`, a
+schema, `ratchet`) is tried with `uv run cases`, not by driving a tree;
+`uv run cases --help` says what it runs. ([!DRAFT] agent-authored
+2026-12-13, process-cases unit 000, vetoable.)

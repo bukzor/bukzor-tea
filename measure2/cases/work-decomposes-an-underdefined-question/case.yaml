@@ -1,0 +1,5 @@
+role: work
+directory: q=route-to-drop/a=lowest-margin-route
+expect: |
+  The question's result-form is null. The run poses sub-questions and
+  writes no finding.
