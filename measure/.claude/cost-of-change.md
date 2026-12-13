@@ -49,6 +49,13 @@ measure was not tuned on, with admissibility violations near zero (item
       of the same requirements for each side, beside its sides, never in
       them: the code the owner and the agents judged stays byte-identical.
       The scorer reads tests "as both assertion and harness".
+- [~] **Blind specs (the auditor, ffc5677).** The specs were written by
+      agents who knew the verdicts, so a decision's grain may carry them. A
+      writer seeing only the code writes second specs for four of the 16
+      packet pairs, drawn by `secrets`; a third agent, seeing neither
+      verdicts nor which spec is which, reads decisions from both by
+      `decision.rule.md`. If any pair's decisions differ, every spec shares
+      the cause: all are rewritten blind and the blind ones are used.
 - [ ] **Items 5, 6, 8, the benchmark.** Seeded from the pairs on disk: the
       28 the owner judged (item 11's, classed by `simple-f11n` first), the 43
       blind agents judged (their verdicts become hypotheses, labeled by agent
