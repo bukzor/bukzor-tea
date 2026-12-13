@@ -1,0 +1,15 @@
+verdict: broken
+check-exit: 0
+tried:
+  - "Reran check from the answer's directory: exit 0, printing '24 readings, 5805.4 litres -> ok'."
+  - "Read check: it only re-sums result.json and compares with the claimed 5805.4. It never reads the given log or the status column, so it cannot test whether void readings were excluded."
+  - "Read sum.py and the given log (git show f072b66a:measure2/trials/meter-log.csv): sum.py reads every row and never looks at status. The log has 4 void rows (R05 353.4, R11 259.0, R17 271.7, R22 300.6)."
+  - "Recomputed the total over non-void rows only: 5805.4 - 1184.7 = 4620.7 litres over 20 readings."
+evidence: >-
+  Broken. The question says void readings delivered nothing and asks for litres
+  delivered. The finding sums all 24 rows, including the four void readings
+  R05, R11, R17 and R22 (1184.7 litres in all). The litres delivered are
+  4620.7 over 20 readings, not 5805.4 over 24. The check passes only because
+  it tests the arithmetic of result.json against the claim, not the claim
+  against the question's rule. result.json also lists void readings as if they
+  were delivered.
