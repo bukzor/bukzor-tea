@@ -1,16 +1,13 @@
 # Counting what each reader must read
 
-> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable. Frozen
-> for its held-out test at the commit that says so: a change after it
-> starts a new test. Tried first on the 65 judged pairs by two counters
-> (`reads.trial.tsv`); four places it left open were then closed, each by
-> READ_FOR_ONE's own terms: one reader per job across both sides, straight
-> work stepped past, names read and not followed, and when a call is
-> followed. The count READ_FOR_ONE asks for (`../simpler.md`): a reader for
-> each job, each paying one for each thing they must read to get it. No
-> price is fitted: a design's cost is the number. The standing brief for a
-> blind count, beside `structure.rule.md`, whose *part*, *job* and *glue*
-> it uses.
+> [!DRAFT] agent-authored 2026-12-12 by `simple-f11n`, vetoable. The
+> count READ_FOR_ONE asks for (`../simpler.md`): a reader for each job and
+> each fact, each paying one for each thing they must read to get it. No
+> price is fitted: a design's cost is the number. Amended from its first
+> freeze (7a56298) in three places, each warranted in `../formalization.md`
+> (READS_2), and frozen again at the commit that says so: a change after it
+> starts a new test. The standing brief for a blind count, beside
+> `structure.rule.md`, whose *part*, *job* and *glue* it uses.
 
 ## Why
 
@@ -31,7 +28,7 @@ for *part*, *job* and *glue*; count nothing it asks for.
 ## The count
 
 **Readers.** Each job of the package has one reader, who comes for that job
-alone. A job either side does has its reader on both sides, the same
+alone, and so does each fact it fixes (below). A job either side does has its reader on both sides, the same
 reader, so both sides are read for the same jobs. The package's jobs are the jobs `structure.rule.md` finds in its
 parts, one job wherever it runs. Work on one value, as fixed text added to
 it or a clamp testing it, is part of the job on that value, and pieces that
@@ -39,14 +36,22 @@ differ only in fixed text or constants are one job.
 
 **Where a reader enters.**
 
-- In a library, at the public part (no leading underscore, and listed in
-  `__all__` where the module has one) that does the job with the fewest
-  other jobs.
+- In a library, at the public part (no leading underscore) that does the
+  job with the fewest other jobs. `__all__` does not decide it: it limits
+  only `import *`, and the part stays callable by its name.
 - In the whole codebase, at a part nothing in the package calls: of those,
   the one that does the job with the fewest other jobs.
 
 A part *does* a job where the job runs when it is called, in its body or in
 a part it calls.
+
+**Facts.** A fact is a value the package fixes that decides what a job
+gives: a rate, a limit, a threshold, a fixed text. It is one fact however
+many places write it, and a fact either side fixes has its reader on both.
+Its reader comes to find it, as one changing it would. They enter at its
+definition where a name at module level holds it (that definition counts 1,
+as a part), and otherwise at the part whose work uses it, entered as that
+job's reader enters; then they read as any reader does, below.
 
 **What a reader reads,** each counted 1, once per reader:
 
@@ -68,6 +73,10 @@ a part it calls.
   or a bare rate, an unannotated parameter whose kind they must infer
 - each other place a rule they read is written again, which they must check
   agrees with it
+- in each part they open, each local variable the part assigns that the
+  pieces they came for neither read nor assign: nothing in one scope tells
+  them it does not feed or overwrite what they read, so they must check it. Across a call, the
+  parameters tell them, and they check nothing
 
 The side's count is the sum over its readers.
 
@@ -96,14 +105,23 @@ calling both, the same reader enters a formatter (2), reads both names
 `price(amount)` returning `amount * 1.2`, or `amount * (1 + VAT_RATE)`
 with `VAT_RATE = 0.2` beside it, as the whole codebase: the bare `1.2` is
 a fact the code does not tell (1); `VAT_RATE` is a name read (1), not
-followed, since it says what it gives.
+followed, since it says what it gives. The rate is also a fact with its own
+reader: bare, they enter `price` (1) and read its piece (1) and the untold
+`1.2` (1): 3; named, they enter `VAT_RATE = 0.2` (1): 1.
+
+`invoice(order)` assigning `subtotal`, then `tax` from `subtotal`, then
+`shipping`, and returning their sum: the tax reader's piece reads
+`subtotal` and assigns `tax`, so they check `shipping` (1), the one local
+it neither reads nor assigns. With `tax(subtotal)` a function of its own,
+its reader checks nothing there.
 
 ## What is not counted
 
 - anything identical on both sides of the pair, since it cancels: you may
   skip a reader whose reading is the same on both sides, and write the
   difference only
-- names of locals and parameters, annotations, comments, layout, style
+- the names of locals and parameters (only the locals above are counted,
+  and as checks, not as names), annotations, comments, layout, style
 
 Where the rule does not settle a place, decide, and list the place under
 "judgment calls" with which way you went.
