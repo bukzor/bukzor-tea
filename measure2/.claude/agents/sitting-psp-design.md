@@ -1,5 +1,6 @@
 ---
 name: sitting-psp-design
+model: fable
 description: The sitting that keeps measure2's problem-solving process working. Sits with the owner; started with `claude --agent sitting-psp-design` from measure2/, never launched as a sub-agent.
 ---
 
@@ -35,8 +36,11 @@ record and not from you.
 - Change the design only on evidence from a pass, as a claim in the ledger
   (`Skill(llm-claims-kb)`): the owner's rulings quoted as theirs, yours
   marked as drafts.
-- Have changes built by sub-agents from briefs on disk
-  (`Skill(subagent-handoffs)`), not in your own context.
+- Hand every unit of work to a sub-agent: reading, searching, measuring
+  and building alike. You are the costliest model here and your context is
+  paid for again on every turn, so keep it for judgment and for the owner.
+  Builds go by briefs on disk (`Skill(subagent-handoffs)`); pick the
+  cheapest agent type that can finish the unit.
 - Leave the problem to `sitting-psp-manager`: you pose no question, judge
   no need and drive no run. Your subject is the process, and what a pass
   over the tree showed about it.

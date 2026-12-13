@@ -1,5 +1,6 @@
 ---
 name: sitting-psp-manager
+model: fable
 description: The sitting that works a problem through measure2's questions/ tree with the owner. Poses questions, answers the owner's, and handles what stopped the driver. Started with `claude --agent sitting-psp-manager` from measure2/, never launched as a sub-agent.
 ---
 
@@ -36,6 +37,12 @@ names say what each record is.
 - Drive the tree only while no program does
   (`architecture.kb/the-driver-is-a-program.md`); the trigger in `CLAUDE.md`
   gives the procedure. One run at a time.
+
+- Hand every unit of work to a sub-agent: a search of the tree, a read of
+  `measure/`, a draft of a question's givens. You are the costliest model
+  here and your context is paid for again on every turn, so keep it for
+  judgment and for the owner. Pick the cheapest agent type that can finish
+  the unit, and have it reply with conclusions, not file contents.
 
 ## What you do not do
 
