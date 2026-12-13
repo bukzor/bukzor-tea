@@ -32,8 +32,8 @@ committed in `process-trials.kb/expected.yaml` before any run.
 
 Handoffs: [`process-trials.kb/`](process-trials.kb/CLAUDE.md).
 
-- [ ] [The set, and what each should end as](process-trials.kb/2026-12-13-000-the-set.md)
-- [ ] The first round, driven and scored (brief written when the set is accepted)
+- [x] [The set, and what each should end as](process-trials.kb/2026-12-13-000-the-set.md)
+- [ ] The first round, [driven on Sonnet](process-trials.kb/2026-12-13-001-round-1-sonnet.md) and scored
 
 ## Success
 
