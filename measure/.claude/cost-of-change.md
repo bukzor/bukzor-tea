@@ -66,7 +66,9 @@ measure was not tuned on, with admissibility violations near zero (item
       weight is the owner's ruling, "yes, equal weight counts, pretty sure"
       (unruled 010, filed in `../goals.md`, 2ecf953). What counts as one
       decision is fixed by `simple-f11n` before any pair is scored
-      (2025491); the perturbations are enumerated by that definition, and
+      (2025491): `../formalization.certification.d/decision.rule.md`
+      (6aa3236), read from each pair's `spec.md`; the perturbations, and the
+      harness's changes, the pilot's included are enumerated by that definition, and
       none is enumerated before it is committed.
 - [ ] **Item 10, s₀ computed,** and the scorer's present total run beside
       it as a second candidate, both against the same ground truth;
