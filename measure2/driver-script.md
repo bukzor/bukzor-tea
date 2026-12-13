@@ -54,9 +54,13 @@ session did a driver's step by hand.
 
 ## Waiting for the owner
 
-The limit in `questions/spend-limit.yaml` is 500 000 tokens, set when a run
-recorded its final context size (about 24 000). Billed tokens count the
-context again on every turn, so one run may spend the whole limit and the
-script will stop there, as it should. The limit needs a unit that was
-measured: the agent's recommendation is dollars, which weigh a cached token
-at what it costs.
+The unit of the spend limit is ruled: dollars. What waits is the amount,
+which the owner appends as a row to `questions/spend-limit.yaml` once the
+build unit adds a `dollars` row to its schema.
+
+> [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: 10 dollars. The
+> one headless test launch (one turn, no tools, on the task agents' model)
+> was billed $0.033; a run that works a question takes tens of turns, so
+> the estimate is about a dollar a run and about three runs a question.
+> 10 dollars is two questions to a verdict with room, and small enough
+> that an overrun shows early.

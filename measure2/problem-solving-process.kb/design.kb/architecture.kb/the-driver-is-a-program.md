@@ -40,8 +40,9 @@ check looks for, such as a badly posed question, is left to a sitting
 its own: the first system was built by three handoff units in about 35
 minutes. Design is a sitting, convened when a pass shows a gap.
 
-Not yet tested: whether a headless run can be launched as a named agent
-definition.
+A headless run launches as a named agent definition and reports its billed
+tokens and cost (`measure2/driver-script.md`, "What was tested first").
+Not yet tested: a headless run that uses tools.
 
 Closed by a pass driven by the script, or by the owner ruling that
 driving needs judgment.
