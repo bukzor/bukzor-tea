@@ -16,3 +16,15 @@ posed. What a worker notices beyond its question is recorded for
 someone else and is not worked.
 
 This is what keeps the work from expanding in place of finishing.
+
+> [!@bukzor] 2026-12-13, 25182370, of a trial whose budget looked
+> tight: "what i normally do is *tell* the team half the budget that's
+> in fact allowed-for"
+
+So the budget a run is told is half of what the work is allowed. The
+process already has both numbers: `budget-minutes` is what the run
+reads, and the tripwire "budgets are recorded, not enforced" fires at
+twice it. Three outcomes follow for a run that did not pose sharper
+questions: inside the told budget, as meant; between it and twice it,
+the margin did its job; past twice it, the bound failed. ([!DRAFT]
+agent-authored 2026-12-13, 25182370, vetoable.)
