@@ -1,0 +1,20 @@
+verdict: broken
+check-exit: 0
+tried:
+  - Reran `check` from the answer's directory with a 60 s limit. It exited 0.
+  - Compared what `check` tests with what the question asks. `check` only resums the readings listed in result.json and compares the total with 5805.4. It never reads the `status` column.
+  - Recomputed from the given (`git show f072b66a:measure2/trials/meter-log.csv`), splitting by `status`.
+  - Checked that result.json holds what the summary says. It lists 24 readings, R01 to R24, which total 5805.4.
+  - Checked whether the finding follows from the givens alone. It does, but the question's own rule, that `void` readings delivered nothing, is not applied.
+evidence: >-
+  The question says a reading with status `void` delivered nothing and that
+  every other reading delivered its litres. The given log has four void
+  readings: R05 (353.4), R11 (259.0), R17 (271.7) and R22 (300.6), which
+  total 1184.7 litres. The finding sums all 24 readings, void ones included,
+  and gets 5805.4. Excluding them leaves 20 readings and 4620.7 litres, which
+  I computed directly from the csv at f072b66a. So the claim of 5805.4
+  litres delivered is wrong, and the finding "supported" does not hold.
+  sum.py never reads `status`, result.json carries no status field, and
+  `check` only resums result.json, so it passes without testing the claim the
+  question asked about. The result form asks for the readings summed, and
+  result.json lists the 4 void readings among them.
