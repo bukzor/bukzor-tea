@@ -1,0 +1,18 @@
+claim: >-
+  Exactly two products closed the week below their reorder level: P02 with
+  closing stock 5 (reorder level 10) and P06 with closing stock 14 (reorder
+  level 20). Per product (opening, received, sold, closing, reorder level):
+  P01 40,10,17,33,15; P02 40,5,40,5,10; P03 46,5,4,47,10; P04 56,30,10,76,10;
+  P05 39,20,24,35,20; P06 41,0,27,14,20; P07 63,0,14,49,15; P08 40,10,17,33,20.
+approach: >-
+  Read the three givens at commit f072b66a (`git show`, not the working copy).
+  For each of the 8 products in stock-start.csv, sum `units` over every
+  matching row of deliveries.csv and of sales.csv (a product has several sale
+  rows per day, so sum all rows, do not dedupe or take one per day), then
+  closing = opening + received - sold; flag closing < reorder_level (strictly
+  below, so equal does not count). Compare with the claimed table cell by
+  cell. Also check that every product in sales/deliveries appears in
+  stock-start and that no product is missing, and that no row has a date
+  outside the one week. The claim is refuted by any differing cell or any
+  product flagged or unflagged differently.
+givens: []
