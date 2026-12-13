@@ -13,6 +13,6 @@ triggers:
 
 The re-attempt is worked by the process in
 `problem-solving-process.kb/`: start at its `design.md`, "Re-entry".
-It is carried out on `questions/` by the role agents in `.claude/agents/`,
+It is carried out on `questions/` by the task agents in `.claude/agents/`,
 launched one at a time by a driving session. ([!DRAFT] agent-authored
 2026-12-13, 821bd063, vetoable.)

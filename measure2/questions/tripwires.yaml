@@ -50,7 +50,7 @@
 - simplification: role prompts are prose
   underserves: prose is for what is underdefined, and a role is defined
   outgrown-when: >-
-    for f in ../.claude/agents/*.md; do
+    for f in ../.claude/agents/task-*.md; do
     test "$(awk '/^---$/ { n++; next } n >= 2' "$f" | wc -l)" -le 40 || exit 1;
     done
   upgrade: split the role
