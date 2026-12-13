@@ -60,8 +60,13 @@ on my side:
   - differences would clear the noise at about 300 lines per side;
   - the scale estimate is $460 for items 5 and 8 at 5 repetitions.
 
-  So the owner's small pairs sit below the measurable size, and the larger
-  packet (item 4 above) is the likely route. That, the reference changer
+  The second pilot (18a4b357, PILOT.md "The second pilot") overturned the
+  size estimate: at 14 times the lines the noise doubled and the
+  differences grew more slowly, so no size clears the noise at 5
+  repetitions. Repetitions do instead: at 20, 6 of 8 differences resolve.
+  The benchmark stays at the owner's pairs' size, about $1,840 for items 5
+  and 8 (assuming 17 decisions per pair, an agent's count, until the counter
+  in `src/` gives it). The larger packet loses its reason. That, the reference changer
   (`../harness/REFERENCE.md`) and the context-tokens unit (item 3,
   `simple-f11n`'s) go to the owner as one question, through the boss.
   **Nothing runs until then.**
