@@ -18,6 +18,24 @@ these. **Talk it through with:** `clean-room-design`, which holds both designs
 3. Candidate overfit 1: entropy and widths.
 4. Candidate overfit 4: excluding tests.
 
+**Answered 2026-12-12**, to `clean-room-design`, which writes them here at
+the owner's request. The owner's words are quoted; the rest is that
+session's.
+
+1. Yes: "lower cost of change" replaces "simpler" as this measure's goal.
+   (The owner: "yes: 1, 2".)
+2. Yes: drop the whole-codebase premise. Callers are always presumed
+   unknown.
+3. > [!@bukzor] 2026-12-12: "the 'thin waist' was an offhand comment and I
+   > fear it's been vastly overfit. system should do what's best, rather.
+   > I do like the entropy measures, but they should be eliminated if they
+   > don't serve goals."
+
+   So GEOMETRIC's waists are no requirement. Entropy measures stay only
+   where they serve the goal. The clean room's `compare.md` (item 1,
+   amended) finds that today they change no verdict.
+4. Yes: "read tests as both assertion and harness".
+
 **If you say nothing:** the measure keeps "simpler" and goes on as it is; the
 clean room's goals and design stay in its own directory.
 
