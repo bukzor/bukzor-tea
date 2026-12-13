@@ -56,6 +56,10 @@ boss's condition), and its numbers decide how many runs the benchmark needs.
    margin. Write it in `measure/harness/PILOT.md` with the pilot's results.
    The boss puts it to the owner.
 
+The pairs' tests named `test_differ_*` pin one side's form (a helper, a
+constant present or absent), not a requirement: the harness neither gives
+them to the agent nor counts them, so select tests with `-k "not differ"`.
+
 File list: `measure/harness/**`, this file; scratch in `~/trash/cost-of-change/`.
 Do not change the pairs, their specs or their tests; if a test is wrong,
 note it in Open Questions. Commit (not pushing), as the protocol says.
