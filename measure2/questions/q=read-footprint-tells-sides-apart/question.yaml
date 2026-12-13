@@ -1,0 +1,31 @@
+question: >-
+  In the two given pilots, an agent made one small code change on each side of
+  a pair of equivalent programs, five times per side; each JSON line is one
+  run, keyed by `pair`, `change` and `side`, and carries a `session_id`. The
+  run's full transcript is outside this repository, at
+  `~/.claude/projects/*/<session_id>.jsonl`; it records every tool call the
+  agent made, so which files and lines it opened and what it searched for.
+  The edit itself is the same size on both sides of every pair, and context
+  tokens told the sides apart in only 1 of the 8 (pilot, pair, change) cells
+  (the given answer). Does what the agent read and searched for tell the
+  sides apart better: in how many of the 8 cells do the two sides differ in
+  read footprint by more than the footprint varies among one side's five
+  repetitions?
+result-form: >-
+  A stated definition of read footprint that can be computed from a
+  transcript (at least: lines of program source opened; names searched for).
+  Then a table with one row per (pilot, pair, change): each side's footprint
+  over its five runs, the spread within each side, the difference between
+  sides, and whether the difference exceeds the spread; then the count of
+  rows where it does, out of eight, beside context tokens' 1 of 8. The
+  footprint of every run is in `result.json`, because the transcripts are
+  not pinned by any commit.
+givens:
+  - path: measure/harness/runs/pilot-1.jsonl
+    commit: 6ca235d9
+  - path: measure/harness/runs/pilot-2.jsonl
+    commit: 18a4b357
+  - path: measure/harness/PILOT.md
+    commit: 18a4b357
+  - answer: measure2/questions/q=context-tokens-tell-sides-apart/a=no-majority-exceed-margin
+budget-minutes: 30
