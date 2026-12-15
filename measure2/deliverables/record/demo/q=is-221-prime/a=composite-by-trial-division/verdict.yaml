@@ -1,0 +1,10 @@
+verdict: accepted
+check-exit: 0
+tried:
+  - |
+    Reran check from the answer's directory: exit 0, as claimed.
+  - |
+    Multiplied 13 by 17 by hand: 221.
+evidence: |
+  Both attempts to break the finding failed: the product is 221 and both
+  factors are proper.

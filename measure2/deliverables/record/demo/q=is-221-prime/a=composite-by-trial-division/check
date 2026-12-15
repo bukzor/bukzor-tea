@@ -1,0 +1,9 @@
+#!/bin/sh
+# Exits 0 iff the finding follows: the divisor times the quotient is n,
+# and neither is 1 or n.
+python3 -c '
+import json
+r = json.load(open("result.json"))
+assert r["divisor"] * r["quotient"] == r["n"]
+assert 1 < r["divisor"] < r["n"] and 1 < r["quotient"] < r["n"]
+'

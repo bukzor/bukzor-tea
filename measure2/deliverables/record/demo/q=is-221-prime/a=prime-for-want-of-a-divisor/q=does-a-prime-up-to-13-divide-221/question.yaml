@@ -1,0 +1,5 @@
+question: |
+  Does any of 2, 3, 5, 7, 11 or 13 divide 221 exactly?
+result-form: |
+  Yes (naming the prime) or no.
+givens: []

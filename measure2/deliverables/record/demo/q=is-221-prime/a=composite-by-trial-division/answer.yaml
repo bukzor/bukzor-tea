@@ -1,0 +1,6 @@
+claim: |
+  221 is composite: it is the product of two smaller whole numbers.
+approach: |
+  Divide 221 by each whole number from 2 up to 14 and stop at the first
+  that divides it exactly. Record the divisor and the quotient.
+givens: []

@@ -1,0 +1,10 @@
+question: |
+  Is 221 a prime number?
+result-form: |
+  Yes or no; if no, a divisor other than 1 and 221.
+givens:
+  - ruling: |
+      Invented for this demo: trial division by whole numbers is an
+      acceptable method.
+    by: owner
+    at: "2026-12-15"

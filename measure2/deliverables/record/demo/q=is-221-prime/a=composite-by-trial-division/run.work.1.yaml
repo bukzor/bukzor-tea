@@ -1,0 +1,7 @@
+role: work
+agent: demo-worker
+started: "2026-12-15T09:10:00-06:00"
+ended: "2026-12-15T09:15:00-06:00"
+minutes: 5
+tokens: 12000
+budget-minutes: 30

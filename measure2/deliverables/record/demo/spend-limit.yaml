@@ -1,0 +1,5 @@
+- tokens: 100000
+  by: owner
+  at: "2026-12-15"
+  ground: |
+    Invented for the demo: a limit in force, so that `ratchet spend` has one to read.

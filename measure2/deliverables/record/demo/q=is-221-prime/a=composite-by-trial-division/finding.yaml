@@ -1,0 +1,4 @@
+finding: supported
+summary: |
+  221 = 13 * 17, so 221 has a divisor other than 1 and itself. The numbers
+  are in result.json, and check multiplies them back.
