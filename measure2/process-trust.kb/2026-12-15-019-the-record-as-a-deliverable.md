@@ -53,3 +53,61 @@ Append below: the breaks and what caught each; anything lint misses;
 the import list; what the owner should try first; what in the record's
 format you found hard to get right by hand (that is evidence about its
 ergonomics).
+
+## Final report
+
+[!DRAFT] agent-authored 2026-12-15, unit 019, vetoable.
+
+Made: `deliverables/record/demo/` (question `is-221-prime`; answer
+`prime-by-trial-division` accepted but refuted, so state `fails` and the
+question stays `open`; answer `composite-by-a-named-divisor` `decomposed`
+with open sub-question `does-13-divide-221`, so `next` says `propose` there);
+`deliverables/record.md`; `packages/ratchet/tests/test_record_demo.py`.
+The test runs the page: each `console` block is rerun in a scratch repo and
+its output compared to the page's. 27 tests; `uv run pytest packages` gave
+282 passed, 20 xfailed (223 / 18 before, and other sessions added tests
+meanwhile). black clean; basedpyright 0 errors.
+
+Decision: the demo's accepted answer is a refutation, not a support. An
+answered question stops `ready()` descending (`derive.ready` returns before
+visiting children), so with a holding answer `next` is empty everywhere
+beneath; the brief wanted `next` to have something to say.
+
+Breaks and what caught each (all by `lint`, rule in parentheses):
+1 accepted with `check-exit: 1` (record; also `status` drops the answer to
+`worked`); 2 a given with no commit (record); 3 file given at a commit the
+repo lacks (givens); 4 given at `HEAD` (record and givens); 5 finding beside
+an open sub-question (underdefined); 6 missing `givens` (record); 7 a work
+run in a `q=` dir (record); 8 an extra key (record); 9 one agent in work and
+accept (verdict-runs); 10 `a=` inside `a=` (shape).
+
+Lint misses (page section 3): an accepted verdict whose `check` exits 1
+(`lint` never runs checks; the `check` itself or `ratchet checks`, boxed,
+shows it); a hand-typed `need.yaml` (schema-valid, nobody's say; only the
+driver's carry keeps roles from writing one); an uncommitted edit (every
+command reads HEAD); a record rewritten after the fact (lint clean;
+`edits-after-acceptance` catches it, reading git history). Also unshown:
+a forged ruling given, `by: owner`, is unverifiable.
+
+Imports (sibling modules, pinned in the test): `schemas` none; `derive` ->
+`tree`, `schemas`; `lint` -> `derive`, `schemas`, `tree`, `git`; `tree` ->
+`git`. So two imports of `git.py` break "imports nothing from `git.py`":
+`tree.py` `from . import git` for `git.committed_files` (read the tree as
+committed at HEAD: `git ls-tree`, `git cat-file`), and `lint.py`
+`from . import git` for `git.object_exists` (resolve a `{path, commit}`
+given). `git.py` itself imports no sibling. None reaches `drive.py`,
+`cases.py` or `cli.py`; a test pins the closure. I changed no source.
+
+Try first: section 1 of the page (`status`, `next`), then break 1 and
+break 15 (the only one lint passes and another read-only command catches).
+
+Hard to get by hand (ergonomics): (a) an all-digit commit such as
+`0000000` is read by YAML as the integer 0 and fails the schema as "not valid
+under any given schema", with no hint why; (b) the `oneOf` given errors name
+no shape, so a given missing its commit reports only that it matches none;
+(c) the record is read from HEAD, so every hand edit must be committed
+before any command sees it, which surprised me first; (d) a verdict, a run
+record per role and per agent and a `check` with its mode bit make a minimal
+accepted answer 7 files, and the executable bit is only a git mode; (e) a
+sub-question beneath an open-by-default question cannot be worked once a
+sibling answer holds, silently (`next` is empty, `lint` clean).
