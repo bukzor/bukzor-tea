@@ -15,18 +15,23 @@ from .tree import Json, Node, walk
 
 type AnswerState = Literal["broken", "holds", "fails", "worked", "decomposed", "proposed"]
 type QuestionState = Literal["answered", "open"]
-type Action = Literal["accept", "compose", "work", "propose"]
+type Action = Literal["accept", "compose", "work", "decompose", "propose"]
 type Role = Literal["propose", "work", "accept"]
 
 ROLES: Sequence[Role] = ("propose", "work", "accept")
-# Nearest to done first, so that work in flight finishes before more starts.
-ACTIONS: Sequence[Action] = ("accept", "compose", "work", "propose")
+# Each action is launched with its own role definition, `.claude/agents/task-ACTION.md`, and
+# its run is recorded under the role that does it. `work` and `decompose` are both the work on a
+# proposed answer: `decompose` where the question's `result-form` is null, so that sub-questions
+# are its only ending (`lint.WRITE_SETS`).
 ROLE: Mapping[Action, Role] = {
     "accept": "accept",
     "compose": "work",
     "work": "work",
+    "decompose": "work",
     "propose": "propose",
 }
+# Nearest to done first, so that work in flight finishes before more starts.
+STAGE: Mapping[Action, int] = {"accept": 0, "compose": 1, "work": 2, "decompose": 2, "propose": 3}
 LIVE: frozenset[AnswerState] = frozenset({"proposed", "decomposed", "worked"})
 DEFAULT_BUDGET_MINUTES = 30
 
@@ -113,8 +118,14 @@ def state(node: Node) -> AnswerState | QuestionState:
             raise AssertionError(node.path)
 
 
-def ready(node: Node) -> Iterator[tuple[Action, Node]]:
-    """Every action ready at or beneath `node`, in tree order."""
+def underdefined(question: Node) -> bool:
+    """Whether `question` states that it has no result form (`result-form: null`)."""
+    record = question.records.get("question.yaml")
+    return isinstance(record, Mapping) and "result-form" in record and record["result-form"] is None
+
+
+def ready(node: Node, question: Node | None = None) -> Iterator[tuple[Action, Node]]:
+    """Every action ready at or beneath `node`, in tree order; `question` is an answer's own."""
     if node.kind == "q":
         if question_state(node) == "answered":
             return
@@ -128,11 +139,11 @@ def ready(node: Node) -> Iterator[tuple[Action, Node]]:
                 if all(question_state(q) == "answered" for q in questions(node)):
                     yield "compose", node
             case "proposed":
-                yield "work", node
+                yield "decompose" if question and underdefined(question) else "work", node
             case "holds" | "fails" | "broken":
                 return
     for child in node.children:
-        yield from ready(child)
+        yield from ready(child, node if node.kind == "q" else None)
 
 
 def stalled(role: Role, node: Node) -> bool:
@@ -155,7 +166,7 @@ def stalled(role: Role, node: Node) -> bool:
 
 
 def in_order(actions: Iterable[tuple[Action, Node]]) -> Sequence[tuple[Action, Node]]:
-    return sorted(actions, key=lambda pair: ACTIONS.index(pair[0]))
+    return sorted(actions, key=lambda pair: STAGE[pair[0]])
 
 
 def next_actions(root: Node) -> Sequence[tuple[Action, Node]]:

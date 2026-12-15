@@ -58,10 +58,11 @@ UNSCHEMED = frozenset({"check", "result.json"})
 # is a path from the run's directory: `a=*` or `q=*` matches a directory no commit
 # holds yet, and `OTHER` a file outside any `q=` or `a=` directory whose name is
 # not a record's (the code a check runs). Whatever matches none is not carried.
-# No action adds a name beginning with `.`, a run record, or `need.yaml`
+# No action adds a name beginning with `.`, a run record, `need.yaml`, or
+# instructions that a later run started at or below them would load
 # (`NEVER_ADDED`). A work run's ending is one of `ENDINGS`, each marked by the
-# file named there; one that leaves both has neither carried, and one on a
-# question with `result-form: null` may end only in sub-questions.
+# file named there; one that leaves both has neither carried. Each action's role
+# definition names its endings, and a test holds the two to agree.
 type Part = Literal["answers", "finding", "sub-questions", "verdict", "notes"]
 OTHER = "**"
 FINDING = ("finding.yaml", "result.json", "check", OTHER)
@@ -72,11 +73,12 @@ WRITE_SETS: Mapping[Action, Mapping[Part, Sequence[str]]] = {
         "sub-questions": ("q=*/question.yaml",),
         "notes": ("notes.yaml",),
     },
+    "decompose": {"sub-questions": ("q=*/question.yaml",), "notes": ("notes.yaml",)},
     "compose": {"finding": FINDING, "notes": ("notes.yaml",)},
     "accept": {"verdict": ("verdict.yaml",), "notes": ("notes.yaml",)},
 }
 ENDINGS: Mapping[Part, str] = {"finding": "finding.yaml", "sub-questions": "q=*/question.yaml"}
-NEVER_ADDED = frozenset({"need.yaml"})
+NEVER_ADDED = frozenset({"need.yaml", "CLAUDE.md", "CLAUDE.local.md"})
 
 
 class Problem(TypedDict):

@@ -9,8 +9,8 @@ and writes its view and never the working tree. The rest of the host is
 there too, read-only, but for the stand-in's own bookkeeping directory
 (`STANDIN_LOG`), where both stand-ins log their calls. The stand-in plays a
 script of launches: each call of `claude`, a run or a resume, takes the next
-step, leaves its files (a write the box refuses is skipped, as a real run
-would go on past it) and prints its events. A tree's repository borrows this
+step, leaves its files (paths from the test's directory; a write the box
+refuses is skipped, as a real run would go on past it) and prints its events. A tree's repository borrows this
 one's objects (`commit_all`), so a given pinned to a commit of this repository
 resolves in it.
 """
@@ -72,14 +72,14 @@ def leave(path, body):
 
 for name, body in steps[n - 1]["files"].items():
     try:
-        leave(Path(name), body)
+        leave(log.parent / name, body)
     except OSError:
         pass
 if steps[n - 1].get("transcript") is not None:
     # where `bin/boxed` keeps this run's transcripts (the tree is `questions/` here)
     def name(text):
         return re.sub("[^A-Za-z0-9]", "-", text)
-    store = Path(os.environ["BOXED_TRANSCRIPTS"]) / name(str(Path.cwd() / "questions"))
+    store = Path(os.environ["BOXED_TRANSCRIPTS"]) / name(str(log.parent / "questions"))
     store = store / name(os.environ["BOXED_RUN"])
     store.mkdir(parents=True, exist_ok=True)
     with (store / "s-1.jsonl").open("a") as transcript:
@@ -144,6 +144,7 @@ BOXED = f"""\
 n=1; while [ -e "$STANDIN_LOG/boxed.$n.argv" ]; do n=$((n + 1)); done
 printf '%s\\n' "$@" > "$STANDIN_LOG/boxed.$n.argv"
 printf '%s\\n' "${{BOXED_RUN:-}}" > "$STANDIN_LOG/boxed.$n.run"
+pwd -P > "$STANDIN_LOG/boxed.$n.cwd"
 tree=$1 writable=$2; shift 3
 dotgit=$(readlink -f "$(git -C "$tree" rev-parse --show-toplevel)/.git")
 export GIT_DISCOVERY_ACROSS_FILESYSTEM=1
@@ -158,8 +159,9 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
     """Install `put(name, body)`: a stand-in program `name` running the shell `body`.
 
     `claude` is the scripted stand-in, scripted to one clean launch that leaves nothing;
-    `boxed` the stand-in box, logging call `n`'s arguments to `boxed.n.argv` and the run it
-    names to `boxed.n.run`, in the bookkeeping directory (`log`).
+    `boxed` the stand-in box, logging call `n`'s arguments to `boxed.n.argv`, the run it
+    names to `boxed.n.run` and the directory it starts in to `boxed.n.cwd`, in the
+    bookkeeping directory (`log`).
     """
     bin = tmp_path / "bin"
     bin.mkdir()
@@ -234,8 +236,9 @@ def test_a_turn_launches_records_billed_totals_and_commits(
     assert argv(1) == [
         *("--dangerously-skip-permissions", "--verbose"),
         *("-p", "--agent", "task-work", "--output-format", "json"),
-        "Your directory: questions/q=x/a=y",
+        "Begin.",
     ]
+    assert started_in(1) == tmp_path.resolve() / "questions/q=x/a=y"
     assert committed(tmp_path) == ["questions: work q=x/a=y", "tree"]
     assert clean(tmp_path)
     _, lines = cli_lines(capsys, "runs")
@@ -243,6 +246,36 @@ def test_a_turn_launches_records_billed_totals_and_commits(
         **{"input-tokens": 2, "output-tokens": 30, "cache-read-input-tokens": 400},
         **{"cache-creation-input-tokens": 1000, "dollars": 0.25},
     }
+
+
+def started_in(n: int) -> Path:
+    """The directory the `n`th call of the box started in."""
+    return Path((log() / f"boxed.{n}.cwd").read_text().strip())
+
+
+@pytest.mark.parametrize(
+    ("files", "action", "directory"),
+    [
+        (
+            {**PROPOSED, "q=x/question.yaml": {**QUESTION, "result-form": None}},
+            "decompose",
+            "q=x/a=y",
+        ),
+        ({**PROPOSED, "q=x/a=y/answer.yaml": None}, "propose", "q=x"),
+    ],
+)
+def test_a_run_starts_its_actions_definition_in_its_directory(
+    tmp_path: Path,
+    put: Put,
+    capsys: pytest.CaptureFixture[str],
+    files: Mapping[str, object],
+    action: str,
+    directory: str,
+):
+    _ = tree(tmp_path, {n: c for n, c in files.items() if c is not None})
+    assert drive(capsys)[0] == 0
+    assert (argv(1) or [])[3:5] == ["--agent", f"task-{action}"]
+    assert started_in(1) == tmp_path.resolve() / "questions" / directory
 
 
 def test_a_turn_runs_no_tripwire(tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]):

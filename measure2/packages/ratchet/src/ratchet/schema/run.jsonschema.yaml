@@ -91,10 +91,10 @@ properties:
       the record, one item per file, by its path as `ratchet lint` prints one.
       `reason`: `changed` or `removed`, a committed file the run changed or
       removed; `ignored`, an addition the repository's ignore rules match;
-      `not-addable`, an addition the run's action may not add; `two-endings`,
-      the records of a work run that ended both in a finding and in
-      sub-questions; `underdefined`, a finding on a question with
-      `result-form: null`; and, for an addition that could have been
+      `not-addable`, an addition the run's action may not add (a finding,
+      where the action is `decompose`); `two-endings`, the records of a work
+      run that ended both in a finding and in sub-questions; and, for an
+      addition that could have been
       carried, `run-failed`, `lint` or `check`, when the run failed, its
       additions failed lint after the resume, or its accepted verdict's
       check failed the driver's rerun. Absent when everything was carried.
@@ -111,7 +111,6 @@ properties:
             - ignored
             - not-addable
             - two-endings
-            - underdefined
             - run-failed
             - lint
             - check

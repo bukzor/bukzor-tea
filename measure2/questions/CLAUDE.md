@@ -2,7 +2,6 @@
 
 > [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable.
 
-Each run here is pointed at one directory and writes its records there.
 `q=<slug>/` holds a question; `a=<slug>/` beside `question.yaml` holds an
 answer to it; `q=<slug>/` inside an answer holds a sub-question the answer
 rests on. Nothing else is a directory here.
@@ -21,9 +20,6 @@ rests on. Nothing else is a directory here.
 - Anything you notice that your question did not ask goes in `notes.yaml`
   beside the record it arose at, a sentence each, and is not worked:
   working it is how a bounded run stops ending.
-- Write only inside the directory your run was pointed at (a sub-question
-  is inside it). The rest of the tree belongs to other runs, and the
-  state of every answer is computed from these files.
 - Run records (`run.*.yaml`), `need.yaml` and the files at this root are
   written by the driver and the owner, never by a role.
 - Every prose value in a record is a `|` block, list items included. A

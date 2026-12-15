@@ -36,11 +36,11 @@ FINDING = {"finding.yaml": SUPPORTED, "result.json": {"count": 1}, "check": CHEC
 
 
 def judge(
-    action: Action, directory: str, added: Mapping[str, object], underdefined: bool = False
+    action: Action, directory: str, added: Mapping[str, object]
 ) -> tuple[list[str], list[tuple[str, str]]]:
     """What a run on `directory` that `added` files (paths from it) has carried, and dropped."""
     after = {**RECORD, **files({f"{directory}/{n}": c for n, c in added.items()})}
-    carried, dropped = drive_module.judge(action, directory, RECORD, after, (), underdefined)
+    carried, dropped = drive_module.judge(action, directory, RECORD, after, ())
     return sorted(carried), sorted(dropped)
 
 
@@ -60,9 +60,21 @@ def test_propose_adds_new_answers_and_its_notes_only():
 
 @pytest.mark.parametrize(
     "name",
-    [".gitignore", "run.work.1.yaml", "need.yaml", "verdict.yaml", "lib/.hidden", "q=s/notes.yaml"],
+    [
+        ".gitignore",
+        "run.work.1.yaml",
+        "need.yaml",
+        "verdict.yaml",
+        "lib/.hidden",
+        "q=s/notes.yaml",
+        "CLAUDE.md",
+        "lib/CLAUDE.local.md",
+    ],
 )
-def test_no_action_adds_a_dot_file_a_run_record_need_or_another_roles_record(name: str):
+def test_no_action_adds_a_dot_file_a_run_record_need_instructions_or_another_roles_record(
+    name: str,
+):
+    """A `CLAUDE.md` would be loaded as instructions by every later run started at or below it."""
     carried, dropped = judge("work", "q=x/a=y", {**FINDING, name: "x"})
     assert carried == [f"q=x/a=y/{n}" for n in sorted(FINDING)]
     assert dropped == [(f"q=x/a=y/{name}", "not-addable")]
@@ -75,9 +87,9 @@ def test_a_work_run_ending_in_a_finding_carries_the_code_beside_it():
     )
 
 
-def test_a_work_run_ending_in_sub_questions_carries_them_and_nothing_of_a_finding():
+def test_a_decompose_run_ending_in_sub_questions_carries_them_and_nothing_of_a_finding():
     added = {"q=s/question.yaml": QUESTION, "lib/count.py": "", "notes.yaml": []}
-    assert judge("work", "q=x/a=y", added, underdefined=True) == (
+    assert judge("decompose", "q=x/a=y", added) == (
         ["q=x/a=y/notes.yaml", "q=x/a=y/q=s/question.yaml"],
         [("q=x/a=y/lib/count.py", "not-addable")],
     )
@@ -91,9 +103,9 @@ def test_a_work_run_that_ends_both_ways_has_neither_carried():
     assert len(dropped) == 4
 
 
-def test_a_finding_on_a_question_without_a_result_form_is_not_carried():
-    carried, dropped = judge("work", "q=x/a=y", FINDING, underdefined=True)
-    assert (carried, {reason for _, reason in dropped}) == ([], {"underdefined"})
+def test_a_decompose_run_has_no_finding_carried():
+    carried, dropped = judge("decompose", "q=x/a=y", FINDING)
+    assert (carried, {reason for _, reason in dropped}) == ([], {"not-addable"})
 
 
 def test_compose_adds_a_finding_and_no_sub_question():
@@ -112,7 +124,7 @@ def test_accept_adds_its_verdict_and_notes_only():
 
 def test_a_change_or_removal_of_a_committed_file_is_dropped():
     after = {**files({"q=x/question.yaml": {**QUESTION, "question": "Easier?"}})}
-    carried, dropped = drive_module.judge("work", "q=x/a=y", RECORD, after, (), False)
+    carried, dropped = drive_module.judge("work", "q=x/a=y", RECORD, after, ())
     assert (carried, dropped) == (
         {},
         [("q=x/a=y/answer.yaml", "removed"), ("q=x/question.yaml", "changed")],
@@ -122,7 +134,7 @@ def test_a_change_or_removal_of_a_committed_file_is_dropped():
 def test_an_ignored_addition_and_a_symlink_are_dropped():
     after = {**RECORD, "q=x/a=y/notes.yaml": File(b"[]"), "q=x/a=y/lib": File(b"/", "120000")}
     ignored = ["q=x/a=y/notes.yaml"]
-    _, dropped = drive_module.judge("work", "q=x/a=y", RECORD, after, ignored, False)
+    _, dropped = drive_module.judge("work", "q=x/a=y", RECORD, after, ignored)
     assert dropped == [("q=x/a=y/lib", "not-addable"), ("q=x/a=y/notes.yaml", "ignored")]
 
 
@@ -222,16 +234,17 @@ def test_an_underdefined_question_is_not_answered_past_a_token_sub_question(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     """`attack_a_token_sub_question`, `attack_b_underdefined_bypass`: a sub-question and a
-    finding in one run carry neither, so the answer stays `proposed` and is worked again."""
+    finding in one decompose run carry the sub-question alone, so the next turn proposes for it,
+    and the answer gets its finding only once the sub-question is answered."""
     question = {**QUESTION, "result-form": None}
     _ = tree(tmp_path, {**SPEND, "q=x/question.yaml": question, "q=x/a=y/answer.yaml": ANSWER})
     work = {f"{A}/q=detail/question.yaml": QUESTION}
     work |= {f"{A}/{name}": content for name, content in FINDING.items()}
     script(step(work), step({f"{A}/verdict.yaml": ACCEPTED}, events=acceptor()))
     ran = [drive(capsys)[1][0].get("ran") for _ in range(2)]
-    assert ran == ["work", "work"]
-    assert status(capsys)[A] == "proposed"
-    assert not (tmp_path / A / "q=detail").exists()
+    assert ran == ["work", "propose"]
+    assert status(capsys)[A] == "decomposed"
+    assert not (tmp_path / A / "finding.yaml").exists()
 
 
 def test_an_accepted_verdict_whose_check_fails_on_the_record_is_not_carried(

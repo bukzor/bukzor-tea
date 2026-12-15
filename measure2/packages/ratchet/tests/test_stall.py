@@ -132,7 +132,7 @@ def test_a_run_whose_whole_ending_is_dropped_is_one_more_run_that_left_nothing(
         (1, ["nothing-ready"]),
     ]
     _, runs = cli_lines(capsys, "runs")
-    assert {d["reason"] for d in runs[-1]["dropped"]} == {"underdefined"}  # pyright: ignore
+    assert {d["reason"] for d in runs[-1]["dropped"]} == {"not-addable"}  # pyright: ignore
     assert argv(3) is None
 
 
