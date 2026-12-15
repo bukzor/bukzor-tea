@@ -40,3 +40,37 @@ Do not read under `measure/`.
 
 Append below: what changed, the test counts, and any other path by which
 a launch could still leave no record.
+
+## Report (unit 021)
+
+Changed:
+- `run.jsonschema.yaml`: new field `uncosted: true` (cost not readable; the
+  limit charges the told budget). Documented there.
+- `drive.py`: `bill_of` returns `(bill, costed)`; `Turn.tokens_left` added.
+  A launch ended by a signal (exit < 0 or >= 128) with no output and no
+  transcript is now recorded, not a `launch` stop. A run or resume with no
+  readable cost is marked `uncosted`; under a dollars limit it is charged its
+  cap (as before), under a tokens limit all that was left (`tokens` over the
+  sum of `billed`).
+- `derive.py`: `spend.uncosted` also counts records marked `uncosted`.
+- `conftest.py`: both `TEST_BREAKS` marks removed.
+- Tests: three added in `test_bound.py` (killed with no output; costed run
+  unmarked; tokens-limit resume without result). Two existing tests changed
+  to the new rule: `test_bound` tokens-limit no-bill run now charges 1_000_000
+  (was 0); `test_stall` failing runs now carry a result line, since an
+  uncosted crash under a tokens limit now ends the limit in one turn.
+
+Results: `uv run pytest packages` 287 passed, 18 xfailed (the unrelated
+RESTATED/BREAKS marks), 0 failed; black clean; basedpyright 0 errors;
+`uv run cases machinery` pass (284 passed, 18 xfailed).
+
+Decision: a launch whose box failed to start (small exit status, no output, no
+transcript, no run) stays a `launch` stop with no record, since
+nothing ran; telling it from a crash needs a signal as the proxy.
+
+Remaining paths to an unrecorded launch:
+1. The `launch` stop above: exit 1..127, no output, no transcript. A claude
+   that dies by its own error exit before printing anything, having spent,
+   is unrecorded.
+2. `OSError` on starting the box: nothing launched.
+3. A crash of `ratchet drive` itself between launch and record write.

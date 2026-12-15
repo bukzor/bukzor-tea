@@ -44,7 +44,8 @@ class Spend(TypedDict):
     """The limit in force, in its `unit`, against both sums over every run record.
 
     `spent` and `remaining` are in `unit`; `uncosted` counts the records with
-    no `billed.dollars`, which count as zero dollars.
+    no `billed.dollars` (which count as zero dollars) and those marked
+    `uncosted`, which the limit already charges their told budget.
     """
 
     unit: Unit | None
@@ -228,7 +229,11 @@ def spend(root: Node) -> Spend:
         "remaining": None if limit is None else limit - spent,
         "tokens": spent_tokens,
         "dollars": spent_dollars,
-        "uncosted": costs.count(None),
+        "uncosted": sum(
+            cost is None or record.get("uncosted") is True
+            for cost, record in zip(costs, records)
+            if isinstance(record, Mapping)
+        ),
     }
 
 

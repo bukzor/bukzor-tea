@@ -203,14 +203,21 @@ def test_a_killed_run_with_no_transcript_is_charged_its_cap(
     assert (lines[0]["stopped-by"], lines[0]["dollars"]) == ("time", 1.0)
 
 
-def test_under_a_limit_in_tokens_a_run_with_no_bill_is_recorded_with_none(
+def test_under_a_limit_in_tokens_a_run_with_no_bill_is_charged_all_that_was_left(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path, {**PROPOSED, "q=x/question.yaml": SHORT})
     script(step(sleep=6))
     _, lines = drive(capsys)
-    assert (lines[0]["stopped-by"], lines[0]["dollars"], lines[0]["tokens"]) == ("time", 0.0, 0)
+    assert (lines[0]["stopped-by"], lines[0]["dollars"], lines[0]["tokens"]) == (
+        "time",
+        0.0,
+        1_000_000,
+    )
     assert last_run(capsys)["billed"]["dollars"] == 0.0  # pyright: ignore[reportIndexIssue]
+    assert last_run(capsys)["uncosted"] is True
+    _, spend = cli_lines(capsys, "spend")
+    assert (spend[0]["uncosted"], spend[0]["remaining"]) == (1, 0)
 
 
 def test_a_resume_with_no_result_is_charged_what_remained_of_its_cap(
@@ -244,3 +251,39 @@ def test_a_launch_that_never_started_is_a_stop_and_is_charged_nothing(
     assert (code, lines[0]["stop"], lines[0]["recorded"]) == (1, "launch", False)
     _, spend = cli_lines(capsys, "spend")
     assert (spend[0]["spent"], spend[0]["uncosted"]) == (0, 0)
+
+
+def test_a_run_killed_with_no_output_is_recorded_uncosted_and_charged_its_cap(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path, DOLLARS)
+    script(step(events=[], status=137))
+    _ = drive(capsys)
+    assert last_run(capsys)["uncosted"] is True
+    _, spend = cli_lines(capsys, "spend")
+    assert (spend[0]["uncosted"], spend[0]["dollars"]) == (1, 1.0)
+    _, again = drive(capsys)
+    assert again[0]["stop"] == "limit"
+
+
+def test_a_costed_run_is_not_marked_uncosted(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path, DOLLARS)
+    script(step())
+    _ = drive(capsys)
+    assert "uncosted" not in last_run(capsys)
+    _, spend = cli_lines(capsys, "spend")
+    assert spend[0]["uncosted"] == 0
+
+
+def test_under_a_limit_in_tokens_a_resume_with_no_result_is_charged_what_remained(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path, PROPOSED)
+    script(step({NOTES: COLON}), step(events=[], status=1))
+    _ = drive(capsys)
+    assert argv(2) is not None, "the resume was launched"
+    assert last_run(capsys)["uncosted"] is True
+    _, spend = cli_lines(capsys, "spend")
+    assert (spend[0]["uncosted"], spend[0]["remaining"]) == (1, 0)

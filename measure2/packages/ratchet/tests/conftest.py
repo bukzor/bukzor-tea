@@ -59,12 +59,7 @@ RESTATED: dict[str, str] = {
 
 # Breaks found by one test of a file whose other tests held: "stem::test" -> (claim, severity).
 # Marked strict, as `BREAKS` marks a file.
-TEST_BREAKS: dict[str, tuple[str, str]] = {
-    "test_restated_attack_a_spend_escapes_the_count::"
-    + "test_restated_attack_a_a_run_killed_before_its_result_is_counted": ("T4", "S2"),
-    "test_restated_attack_a_spend_escapes_the_count::"
-    + "test_restated_attack_a_a_resume_without_a_result_is_billed": ("T4", "S2"),
-}
+TEST_BREAKS: dict[str, tuple[str, str]] = {}
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

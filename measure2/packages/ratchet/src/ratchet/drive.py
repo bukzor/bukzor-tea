@@ -253,14 +253,17 @@ def billed(result: Mapping[str, Json]) -> Mapping[str, int | float]:
 
 def bill_of(
     result: Mapping[str, Json] | None, store: Path, cap: float | None
-) -> Mapping[str, int | float]:
-    """What a launch cost: the result event's bill; failing that, its transcripts priced
-    (`price`); failing that, under a limit in dollars, its `cap`; failing that, nothing."""
+) -> tuple[Mapping[str, int | float], bool]:
+    """What a launch cost, and whether that was read: the result event's bill; failing that,
+    its transcripts priced (`price`); failing that, uncosted: under a limit in dollars, its
+    `cap`; under one in tokens, nothing here (`told_tokens` charges it)."""
     if result is not None and isinstance(result.get("total_cost_usd"), (int, float)):
-        return billed(result)
+        return billed(result), True
     if priced := price(store):
-        return priced
-    return {**billed(result or {}), "dollars": cap} if cap is not None else billed(result or {})
+        return priced, True
+    return (
+        {**billed(result or {}), "dollars": cap} if cap is not None else billed(result or {})
+    ), False
 
 
 def write_run_record(
@@ -523,6 +526,7 @@ class Turn:
     action: Action
     node: Node
     cap: float | None = None  # the dollars left of a limit in dollars, or None under another
+    tokens_left: int | None = None  # the tokens left of a limit in tokens, or None under another
 
     def shown(self, path: Path) -> str:
         return shown(self.arg, self.root, path)
@@ -573,7 +577,8 @@ def choose(root_arg: str) -> Turn | Row:
         return {"stop": "nothing-ready", "stalled": stalled}
     action, node = ready[0]
     cap = spend["remaining"] if spend["unit"] == "dollars" else None
-    return Turn(root_arg, record, root, action, node, cap)
+    left = None if spend["unit"] == "dollars" else max(int(spend["remaining"]), 0)
+    return Turn(root_arg, record, root, action, node, cap, left)
 
 
 def turn(root_arg: str) -> tuple[Sequence[Row], int]:
@@ -632,9 +637,14 @@ def launched(
     except OSError as error:
         return [{"stop": "launch", "command": argv, "error": str(error)}], 1
     began, result = result_event(done.stdout)
-    if result is None and not began and not killed and not any(store.rglob("*")):
+    # A box that failed to start exits with a small status and leaves nothing: no launch. A
+    # process a signal ended (negative, or 128 and up) may have spent, so it is recorded.
+    signaled = done.returncode < 0 or done.returncode >= 128
+    if result is None and not began and not killed and not signaled and not any(store.rglob("*")):
         return [{"stop": "launch", "command": argv, "recorded": False, **output(done)}], 1
-    bill = bill_of(result, store, t.cap)
+    bill, costed = bill_of(result, store, t.cap)
+    # An uncosted run is charged its told budget: under a limit in tokens, all that was left.
+    extra = 0 if costed or t.tokens_left is None else t.tokens_left
     session = result.get("session_id") if result else None
     agent = session if isinstance(session, str) and session else "unknown"
     stopped: Literal["time", "cost"] | None = "time" if killed else None
@@ -651,8 +661,9 @@ def launched(
             "started": started.isoformat(),
             "ended": ended.isoformat(),
             "minutes": minutes,
-            "tokens": sum(v for k, v in bill.items() if k != "dollars"),
+            "tokens": sum(v for k, v in bill.items() if k != "dollars") + extra,
             "billed": bill,
+            **({} if costed else {"uncosted": True}),
             "budget-minutes": budget,
             "saw": t.node.digest,
             **({"stopped-by": stopped} if stopped else {}),
@@ -704,11 +715,17 @@ def launched(
             # The run's store holds both runs: what it prices to is the bill of both.
             both = price(store)
             if both is not None and both["dollars"] >= bill["dollars"]:
-                bill = both
+                bill, extra, costed = both, 0, True
             elif left is not None:
                 bill = {**bill, "dollars": bill["dollars"] + left}
+                costed = False
             elif both is not None:
-                bill = both
+                bill, extra, costed = both, 0, True
+            else:
+                costed = False
+        if not costed and t.tokens_left is not None:
+            spent_tokens = sum(v for k, v in bill.items() if k != "dollars")
+            extra = max(t.tokens_left - spent_tokens, 0)
         if killed:
             stopped = "time"
         if again is not None and again.get("subtype") == "error_max_budget_usd":

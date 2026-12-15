@@ -36,7 +36,8 @@ properties:
     minimum: 0
     description: >-
       Tokens the run spent; the sum over all runs is what `ratchet spend`
-      counts. For a run with `billed`, the sum of its four token counts.
+      counts. For a run with `billed`, the sum of its four token counts
+      (more, if `uncosted`).
   resumed:
     const: true
     description: >-
@@ -58,6 +59,17 @@ properties:
         path: {type: string}
         rule: {type: string}
         error: {type: string}
+  uncosted:
+    const: true
+    description: >-
+      Present when the run's cost could not be read: its headless result
+      reported none and it left no transcript to price, or its resume did
+      not. The run is still recorded, and `ratchet spend` counts it as
+      `uncosted`. The spend limit charges it its told budget, the safe side:
+      under a limit in dollars, `billed.dollars` is the cap the run was
+      passed (for a resume, plus what the resume was capped at); under a
+      limit in tokens, `tokens` holds all that was left when it launched,
+      over the sum of its `billed` counts.
   budget-minutes:
     type: number
     exclusiveMinimum: 0

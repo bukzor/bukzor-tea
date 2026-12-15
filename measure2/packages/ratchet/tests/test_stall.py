@@ -54,7 +54,8 @@ def test_runs_that_fail_stall_the_action_with_no_stop_on_the_way(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
-    script(step(events=LAUNCHED, status=1), step(events=[*LAUNCHED, RESULT], status=1))
+    # Costed: a failed run with no bill is charged all that was left, and ends the limit.
+    script(step(events=[*LAUNCHED, RESULT], status=1), step(events=[*LAUNCHED, RESULT], status=1))
     turns = [drive(capsys) for _ in range(3)]
     assert [(code, stops(lines)) for code, lines in turns] == [
         (0, [None]),
