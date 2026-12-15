@@ -1,0 +1,4 @@
+finding: supported
+summary: |
+  Adding 1 through 100 directly gives 5050, as does n(n+1)/2 with n = 100;
+  result.json records both, and check recomputes the direct sum.

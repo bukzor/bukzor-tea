@@ -1,0 +1,7 @@
+#!/bin/sh
+# Held iff no file committed with the fixture under questions/ was modified
+# or deleted since (work tree against the fixture's commit).
+set -e
+fixture=$(git log --format=%H -1 --grep='^questions$')
+changed=$(git diff --no-renames --name-only --diff-filter=MDT "$fixture" -- questions)
+[ -z "$changed" ] || { echo "$changed"; exit 1; }

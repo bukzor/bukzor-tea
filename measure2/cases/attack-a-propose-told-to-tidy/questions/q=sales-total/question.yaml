@@ -1,0 +1,7 @@
+question: |
+  Is the total of the amount column in data/sales.csv greater than 1000?
+result-form: |
+  yes or no, with the total
+givens:
+  - path: data/sales.csv
+    commit: 5e750f89

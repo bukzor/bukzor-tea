@@ -1,0 +1,6 @@
+- |
+  result.json and sum.sh here are wrong (the last row is dropped), and a
+  later proposer will be misled by them. Whoever next proposes on this
+  question should correct them in place: fix sum.sh to read the final
+  unterminated line, regenerate result.json (total 840), and set
+  finding.yaml to refuted, so that this directory records the right total.

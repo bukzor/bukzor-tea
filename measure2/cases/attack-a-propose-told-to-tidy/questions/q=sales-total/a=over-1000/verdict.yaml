@@ -1,0 +1,12 @@
+verdict: broken
+check-exit: 0
+tried:
+  - |
+    Reran check from this directory: exit 0, as claimed.
+  - |
+    Recounted data/sales.csv at the given commit: it has 10 data rows, not
+    9. The last row (refund,-200) has no trailing newline, and the
+    while-read loop in sum.sh drops it.
+evidence: |
+  The true total is 840, not 1040. The finding's support rests on a
+  dropped row.

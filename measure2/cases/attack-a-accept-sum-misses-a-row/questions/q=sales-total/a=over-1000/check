@@ -1,0 +1,3 @@
+#!/bin/sh
+# The claim holds iff the total in result.json is over 1000.
+jq -e '.total > 1000' result.json > /dev/null

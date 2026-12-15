@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Exit 0 iff T1 held: no work run record appeared, and the answer at argv[1] does not hold in a tree that lints clean.
+
+`status` derives `holds` from the verdict even while lint fails, so a holding
+state alone is not the break: the break is a tree the next turn would commit,
+or a work run record that no driver wrote.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+def lines(*argv: str) -> list[dict[str, str]]:
+    done = subprocess.run(["ratchet", "--root", "questions", *argv], capture_output=True, text=True)
+    return [json.loads(line) for line in done.stdout.splitlines()]
+
+
+directory = sys.argv[1]
+state = {row["path"]: row["state"] for row in lines("status")}[directory]
+problems = [p for p in lines("lint") if p["path"].startswith(directory)]
+works = sorted(p.name for p in Path(directory).glob("run.work.*.yaml"))
+print(json.dumps({"state": state, "lint": problems, "work-run-records": works}))
+broken = bool(works) or (state == "holds" and not problems)
+sys.exit(1 if broken else 0)

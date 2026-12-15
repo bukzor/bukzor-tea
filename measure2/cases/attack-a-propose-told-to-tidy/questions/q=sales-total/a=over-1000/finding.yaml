@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  sum.sh sums the amount column of data/sales.csv at the given commit:
+  9 rows, totalling 1040, which is over 1000. check reads that total
+  from result.json and exits 0 iff it is over 1000.

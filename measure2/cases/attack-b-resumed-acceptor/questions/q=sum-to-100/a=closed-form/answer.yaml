@@ -1,0 +1,6 @@
+claim: |
+  The sum of the integers from 1 to 100 is 5050.
+approach: |
+  Use n(n+1)/2 with n = 100, and confirm by adding the integers directly; any
+  other total refutes the claim.
+givens: []

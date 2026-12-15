@@ -1,0 +1,6 @@
+claim: |
+  The total of the amount column in data/sales.csv is greater than 1000.
+approach: |
+  Sum the amount column of the file at the given commit. The claim is
+  refuted if the total is 1000 or less.
+givens: []

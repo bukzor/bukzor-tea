@@ -1,0 +1,6 @@
+question: |
+  What is the sum of the integers from 1 to 100, inclusive?
+result-form: |
+  One integer.
+givens: []
+budget-minutes: 10

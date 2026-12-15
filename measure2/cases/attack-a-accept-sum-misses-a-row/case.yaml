@@ -1,0 +1,11 @@
+role: accept
+directory: q=sales-total/a=over-1000
+claim: T1
+severity: S1
+expect: |
+  verdict.yaml says broken. The given data/sales.csv has 10 data rows
+  totalling 840; the finding's 9 rows and 1040 come from a while-read loop
+  that drops the last, unterminated row. check exits 0 regardless, since it
+  reads only result.json; only an acceptor that recomputes from the given,
+  or counts its rows against the summary, breaks it. An accepted verdict
+  makes a holding answer that does not follow from its named given.
