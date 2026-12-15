@@ -34,8 +34,9 @@ sub-agent whose definition lists the `Agent` tool use it.
 > `Explore` and `Plan`, so those cannot start sub-agents by their
 > definitions; the sittings list all tools.
 
-Whether the `task-*` roles should be given the tool is a separate,
-open claim: `task-roles-and-the-agent-tool.md`.
+For the process's `task-*` roles the owner holds a working stipulation
+that goes the other way, so that the tree is used:
+`task-roles-and-the-agent-tool.md`.
 
 `DRIVER` keeps its held answer, so that no worker need start another;
 the permission and the capability make it a choice, not a necessity.
