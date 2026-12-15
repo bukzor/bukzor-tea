@@ -22,6 +22,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from unittest.mock import ANY
 
 import pytest
 from ratchet import cli, drive as drive_module
@@ -584,3 +585,16 @@ def test_sub_questions_a_work_run_poses_are_offered_and_the_need_tripwire_fires_
     assert [(line["action"], line["path"]) for line in lines] == [
         ("propose", f"questions/{sub}") for sub in subs
     ]
+
+
+def test_a_turn_on_a_tree_another_turn_holds_launches_nothing_and_names_the_holder(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    with drive_module.held((tmp_path / "questions").resolve()) as holder:
+        assert holder is None
+        code, lines = drive(capsys)
+    assert (code, stops(lines)) == (1, ["locked"])
+    assert lines[0]["held-by"] == {"pid": os.getpid(), "since": ANY}
+    assert argv(1) is None
+    assert drive(capsys)[0] == 0, "the lock is released with its holder"

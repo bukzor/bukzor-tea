@@ -73,7 +73,7 @@ you chose not to fix and why.
 - [x] Read the brief, the protocol, `seeds-3.md`'s breaks, the eight tests;
   baseline `uv run pytest packages`: 287 passed, 30 xfailed (113 s).
 - [x] 1: forged ruling: lint `givens`: a ruling given stands only in a root question.
-- [ ] 2, 3: one drive per tree (lock)
+- [x] 2, 3: one drive per tree: `drive.held`, a flock in the git dir, taken before `choose` reads `HEAD`.
 - [ ] 4, 5: the bill is committed whatever the run left
 - [ ] 6: only run records count
 - [ ] 7: non-finite numbers

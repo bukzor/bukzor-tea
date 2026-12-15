@@ -3,6 +3,8 @@
 The record is the tree as committed at `HEAD`; a run never writes it. The
 turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
 
+0. Take the tree's lock (`held`), and hold it to the turn's end: one turn at a
+   time per tree. A turn that finds it taken stops, naming its holder.
 1. Lint the record: a problem stops the turn before anything is launched.
    What the working tree holds and `HEAD` does not is never read.
 2. The spend limit: none left, or no limit, stops.
@@ -37,7 +39,7 @@ Output is JSON lines. A turn that launched prints one line naming the run
 (`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
-  before a launch:  lint, limit, nothing-ready, launch
+  before a launch:  locked, lint, limit, nothing-ready, launch
   after a launch:   lint, check, commit
 
 A `lint` stop holds the problems under the run's directory in `own` and the
@@ -51,6 +53,7 @@ nothing is repaired or retried.
 from __future__ import annotations
 
 import datetime
+import fcntl
 import json
 import math
 import os
@@ -581,16 +584,48 @@ def choose(root_arg: str) -> Turn | Row:
     return Turn(root_arg, record, root, action, node, cap, left)
 
 
+@contextmanager
+def held(root: Path) -> Iterator[Json]:
+    """The lock on the tree at `root`, held while the context lasts: None if this process took
+    it, else what its holder wrote of itself (`pid`, `since`).
+
+    It is a `flock` on a file in the repository's git directory, named for the tree, so it
+    is released when its holder exits, however it exits.
+    """
+    gitdir = git.git(root, "rev-parse", "--absolute-git-dir").stdout.strip()
+    path = Path(gitdir) / "ratchet-drive" / (re.sub(r"[^A-Za-z0-9]", "-", str(root)) + ".lock")
+    path.parent.mkdir(exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            try:
+                holder: Json = json.loads(path.read_text())
+            except ValueError:
+                holder = "unknown"
+            yield holder
+            return
+        os.ftruncate(fd, 0)
+        _ = os.write(fd, json.dumps({"pid": os.getpid(), "since": now().isoformat()}).encode())
+        yield None
+    finally:
+        os.close(fd)
+
+
 def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     """Take one turn on the tree at `root_arg`; return the lines to print and the exit status."""
-    chosen = choose(root_arg)
-    if not isinstance(chosen, Turn):
-        return [chosen], 1
-    started = now()
-    begun = time.monotonic()
-    run = f"{started:%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
-    with box(chosen.root.path, chosen.record, chosen.node.path, run) as (copy, env):
-        return launched(chosen, copy, env, started, begun, run)
+    with held(Path(root_arg).resolve()) as holder:
+        if holder is not None:
+            return [{"stop": "locked", "held-by": holder}], 1
+        chosen = choose(root_arg)
+        if not isinstance(chosen, Turn):
+            return [chosen], 1
+        started = now()
+        begun = time.monotonic()
+        run = f"{started:%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
+        with box(chosen.root.path, chosen.record, chosen.node.path, run) as (copy, env):
+            return launched(chosen, copy, env, started, begun, run)
 
 
 def cap_args(cap: float | None) -> list[str]:
