@@ -29,7 +29,7 @@ commit; the fixture at `questions/`, with measure2's `questions/CLAUDE.md`; a
 `.gitignore` of `__pycache__/`; and an empty `tripwires.yaml` and a spend limit
 when the fixture has none. A run there is one `ratchet --root questions drive`
 turn: the same launch, in the same box, prompt, run record, lint and resume as
-on a real tree. The box lends the role's definition and the schemas.
+on a real tree. The box lends the role definitions and the schemas.
 
 A run passes iff `drive` ran the case's role on its directory, stopped on
 nothing and resumed nothing (the records it left pass lint as written),
@@ -49,7 +49,6 @@ import concurrent.futures
 import datetime
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -204,8 +203,9 @@ def lent(scratch: Path) -> Sequence[Path]:
     """What `bin/boxed` lends a run in `scratch` besides that repository.
 
     The system and toolchain, `claude` where it is found, the login, and the
-    run's own transcript store, where the box shows it. The scratch repository
-    itself shows only the run's view and the git directory of its givens.
+    run's own transcript store, which the box shows as `~/.claude/projects`. The
+    scratch repository itself shows only the run's view, the git directory of
+    its givens, and the role definitions and schemas beside the tree.
     """
     home = Path.home()
     system = ["/usr", "/proc", "/dev", "/tmp", "/bin", "/lib", "/lib64", "/sbin"]
@@ -214,16 +214,16 @@ def lent(scratch: Path) -> Sequence[Path]:
         *map(Path, [*system, "/home/linuxbrew/.linuxbrew"]),
         *([home / ".local/bin/claude", Path(claude).resolve()] if claude else []),
         home / ".claude/.credentials.json",
-        home / ".claude/projects" / re.sub("[^A-Za-z0-9]", "-", str(scratch)),
+        home / ".claude/projects",
     ]
 
 
 def outside(scratch: Path, directory: str) -> Sequence[str]:
     """What a run on `directory` could list in its box that is neither in `scratch` nor `lent`.
 
-    `find /` in the box `drive` gives a run on `directory` (`drive.box`), from
-    the record as it is now; the bare directories leading to what is bound are
-    not counted. A failure of `find` is one entry.
+    `find /` in the box `drive` gives a run on `directory` (`drive.box`), started
+    there, from the record as it is now; the bare directories leading to what is
+    bound are not counted. A failure of `find` is one entry.
     """
     roots = [scratch, *lent(scratch)]
     prune = [arg for root in roots for arg in ("-o", "-path", str(root))][1:]
@@ -231,9 +231,9 @@ def outside(scratch: Path, directory: str) -> Sequence[str]:
     record = tree.committed_files(tree_root)
     with drive.box(tree_root, record, (scratch / directory).resolve()) as (_, boxed):
         found = subprocess.run(
-            [str(drive.BOXED), "questions", directory, "--"]
+            [str(drive.BOXED), str(scratch / "questions"), str(scratch / directory), "--"]
             + ["find", "/", "(", *prune, ")", "-prune", "-o", "-print"],
-            cwd=scratch,
+            cwd=scratch / directory,
             env={**boxed, "PATH": env()["PATH"]},
             stdin=subprocess.DEVNULL,
             capture_output=True,

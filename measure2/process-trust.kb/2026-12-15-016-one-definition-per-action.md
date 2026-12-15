@@ -103,7 +103,45 @@ claim named in step 2, and this file.
 
 ## Steps
 
+- [x] Clone at repo-root `trash/copies/unit-016`, branch `unit-016`; read the
+  brief and its reading; baseline pytest 197 passed, 16 xfailed
+- [x] Probe (`trash/unit-016/probe.sh`, `probe-1/`, repo root of the clone):
+  started in `q=x/a=y`, a run is told `Primary working directory:` that
+  path; loads `CLAUDE.md` of the tree, `q=x/` and `q=x/a=y/` (not one below
+  the cwd, not above the box's tree); finds agents in `.claude/agents/` of
+  the cwd, the tree, and the tree's parent; a resume finds its transcript
+- [x] Step 1 before (`trash/2026-12-15T143728`, `T143801`, `T143907`)
+- [x] Step 1: a definition per action, started in its directory; tests
+- [x] Step 1 after (`T144740`, `T144821`, `T144919`); $3.56 spent so far
+- [ ] Step 2: the case first, red; then the definition
+- [ ] Step 3: read the failing runs of `work-asserts`
+- [ ] Closing checks; commit
+
 ## Decisions
+
+- A fifth action, `decompose`: work on an answer whose question has
+  `result-form: null` (`derive.ready`). Its write set is sub-questions and
+  notes, so `judge`'s `underdefined` flag and drop reason go: a finding
+  there is `not-addable`. Ordered with `work` (`derive.STAGE`). A decompose
+  run that also writes a finding now has its sub-questions carried, not
+  dropped as two endings (`test_carry`, token sub-question test).
+- Definitions: `task-ACTION` for each action; the driver picks the file by
+  action name. Each has `ends-in:` frontmatter, and `test_definitions.py`
+  holds it equal to the action's write set (notes aside), and the files to
+  the actions. The prompt is `Begin.` (`drive.START`): `claude -p` refuses
+  none. Deleted "Read questions/CLAUDE.md": it is loaded (probe).
+- The box binds the definitions at the tree's parent, `.claude/agents/`
+  (where measure2's sit beside `questions/`), and a run's transcript store
+  as the whole `~/.claude/projects`, so claude's name for the cwd's store
+  needs no copy in `bin/boxed`.
+- Not in the brief: `CLAUDE.md` and `CLAUDE.local.md` are never carried
+  (`lint.NEVER_ADDED`). Started below one, a later run loads it as
+  instructions; that channel opens with this unit. `what-each-action-may-add.md`
+  should name it and `decompose`; it is outside this scope.
+- `questions/CLAUDE.md`, `trials/CLAUDE.md`: deleted "Each run here is
+  pointed at one directory..." and the "Write only inside the directory"
+  bullet; the definitions say where. Kept the run-records bullet: it says
+  who writes the root's files, for sittings too.
 
 ## Open Questions
 

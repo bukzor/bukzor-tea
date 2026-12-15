@@ -8,11 +8,13 @@ turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
 2. The spend limit: none left, or no limit, stops.
 3. `next`: the first ready action, or a stop when there is none.
 4. Copy the run's view of the record (`view`), and launch `claude -p --agent
-   task-ROLE --output-format json`, with the prompt `Your directory: PATH`
-   and nothing else, from the current directory, in the box (`box`,
-   `launch`): the copy bound at the tree's real path and only PATH writable
-   in it, a git directory holding only the view's file givens, and a
-   transcript store that only this run and its resume share.
+   task-ACTION --output-format json START` in the run's directory, PATH, in
+   the box (`box`, `launch`): the copy bound at the tree's real path and only
+   PATH writable in it, a git directory holding only the view's file givens,
+   and a transcript store that only this run and its resume share. The run
+   is told its definition, `.claude/agents/task-ACTION.md` beside the tree,
+   and the tree's `CLAUDE.md`, which claude loads because PATH is below it.
+   A person restarts a run with `cd PATH && claude --agent task-ACTION`.
 5. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
 6. Judge the copy against the record (`judge`): a path the run added that its
@@ -78,7 +80,6 @@ type Reason = Literal[
     "ignored",
     "not-addable",
     "two-endings",
-    "underdefined",
     "run-failed",
     "lint",
     "check",
@@ -93,6 +94,8 @@ CLAUDE_TOKENS_COST = shutil.which("claude-tokens-cost")
 # How long a run and its resume are told they have, against how long the driver lets them have.
 BOUND = 2
 GRACE = 5.0  # seconds to collect what a killed run printed, before giving up on it
+# A headless run's prompt. `claude -p` needs one; what the run is to do is its definition's.
+START = "Begin."
 
 
 def now() -> datetime.datetime:
@@ -107,10 +110,11 @@ def run(*argv: str, env: Mapping[str, str] | None = None) -> subprocess.Complete
 
 
 def run_until(
-    argv: Sequence[str], env: Mapping[str, str], deadline: float
+    argv: Sequence[str], env: Mapping[str, str], deadline: float, cwd: Path
 ) -> tuple[subprocess.CompletedProcess[str], bool]:
-    """Run `argv` as `run` does, but kill it, and everything it started in its process group,
-    when `time.monotonic()` reaches `deadline`. Returns what it printed and whether it was killed.
+    """Run `argv` in `cwd` as `run` does, but kill it, and everything it started in its process
+    group, when `time.monotonic()` reaches `deadline`. Returns what it printed and whether it
+    was killed.
 
     Raises `OSError` if it cannot be started.
     """
@@ -121,6 +125,7 @@ def run_until(
         stderr=subprocess.PIPE,
         text=True,
         env=env,
+        cwd=cwd,
         start_new_session=True,
     )
     killed = False
@@ -192,14 +197,14 @@ def price(store: Path) -> Mapping[str, int | float] | None:
 
 
 def launch(root: Path, directory: Path, *args: str) -> list[str]:
-    """The command that runs `claude ARGS` for a run on `directory` of the tree at `root`.
+    """The command that runs `claude ARGS` for a run on `directory` of the tree at `root`,
+    to be started in `directory`.
 
     It runs in the box (`bin/boxed`) that the caller's environment names (`box`): a
     copy of the run's view at the tree's path, read-only but for `directory`; its
     file givens; and a transcript store of the run's own, so a resume launched in
-    the same box finds the run. Every role writes only in the directory it is
-    launched on: propose its `q=`, work and accept their `a=`. A box that fails to
-    start is a failed launch; there is no unboxed one.
+    the same box finds the run. A box that fails to start is a failed launch; there
+    is no unboxed one.
 
     The box loads none of the owner's settings, so the permission check would
     refuse a role even its own directory: permissions are skipped, here and
@@ -366,7 +371,6 @@ def judge(
     record: Files,
     after: Files,
     ignored: Collection[str],
-    underdefined: bool,
 ) -> tuple[dict[str, File], list[tuple[str, Reason]]]:
     """What of a run's copy is carried, and each path dropped with the reason.
 
@@ -374,8 +378,7 @@ def judge(
     path from the tree's root; the run was launched for `action` on
     `directory`. Only an addition is ever carried: the file of a part of the
     action's write set (`lint.WRITE_SETS`), not matched by an ignore rule
-    (`ignored`), and of the run's one ending. `underdefined` says the work run's
-    question has `result-form: null`, so that it may end only in sub-questions.
+    (`ignored`), and of the run's one ending.
     """
     dropped: list[tuple[str, Reason]] = []
     for name, file in sorted(record.items()):
@@ -407,8 +410,6 @@ def judge(
             reason = "not-addable"
         elif part in lint.ENDINGS and len(ended) > 1:
             reason = "two-endings"
-        elif part == "finding" and action == "work" and underdefined:
-            reason = "underdefined"
         if reason is None:
             carried |= files
         else:
@@ -620,14 +621,14 @@ def launched(
         t.node.path,
         "-p",
         "--agent",
-        f"task-{role}",
+        f"task-{t.action}",
         *cap_args(t.cap),
         "--output-format",
         "json",
+        START,
     )
-    argv.append(f"Your directory: {path}")
     try:
-        done, killed = run_until(argv, env, deadline)
+        done, killed = run_until(argv, env, deadline, t.node.path)
     except OSError as error:
         return [{"stop": "launch", "command": argv, "error": str(error)}], 1
     began, result = result_event(done.stdout)
@@ -664,14 +665,12 @@ def launched(
     written = write_run_record(t.node.path, record, taken=t.node.files)
     name = str(written.relative_to(t.root.path))
     stops: list[Row] = []
-    question = t.question.records.get("question.yaml")
-    underdefined = isinstance(question, Mapping) and question.get("result-form", "") is None
 
     def judged() -> tuple[dict[str, File], list[tuple[str, Reason]], Sequence[Row], Sequence[Row]]:
         after = tree.read_files(copy)
         added = [n for n in after if n not in before]
         ignored = git.ignored(t.root.path, added)
-        carried, dropped = judge(t.action, t.directory, before, after, ignored, underdefined)
+        carried, dropped = judge(t.action, t.directory, before, after, ignored)
         files = {**t.record, **carried, name: tree.read_file(written)}
         return carried, dropped, *t.problems(files)
 
@@ -693,7 +692,7 @@ def launched(
             "json",
         )
         try:
-            resumed, killed = run_until([*resume, RESUME + lines], env, deadline)
+            resumed, killed = run_until([*resume, RESUME + lines], env, deadline, t.node.path)
         except OSError as error:
             resumed = subprocess.CompletedProcess(resume, 127, "", str(error))
             killed = False

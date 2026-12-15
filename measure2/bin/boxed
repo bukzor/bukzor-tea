@@ -6,8 +6,8 @@
 # directory, at its real path, with: the toolchain; TREE_ROOT read-only and
 # WRITABLE_DIR (under TREE_ROOT) read-write; the record schemas at
 # TREE_ROOT/../packages/ratchet/src/ratchet/schema (where the tree's CLAUDE.md
-# points); the role definitions at ./.claude/agents/; one login file; a
-# transcript store; a private /tmp and home; and the network as it is.
+# points); the role definitions at TREE_ROOT/../.claude/agents/; one login
+# file; a transcript store; a private /tmp and home; and the network as it is.
 # Nothing else exists: no other file of the repository, no CLAUDE.md above the
 # tree, no git history but what BOXED_GIT holds, no other run's transcripts.
 # Everything is read-only except /tmp, the private ~/.claude (lost at exit),
@@ -75,12 +75,14 @@ args+=(--proc /proc --dev /dev --tmpfs /tmp --tmpfs "$home" --tmpfs "$home/.clau
 # needing only libc (`--version` ran with just /usr).
 ro "$claude_bin"
 args+=(--symlink "$claude_bin" "$home/.local/bin/claude")
-# The caller's directory, where the role definitions are looked up and the
-# prompt's relative paths resolve; a bare mount point unless the tree is it.
+# The caller's directory, where the run starts; a bare mount point unless
+# the tree holds it.
 args+=(--dir "$cwd")
-# Role definitions, task-*.md only: dropped -> `--agent 'task-propose' not
-# found`. The sittings' definitions name the repository; no role needs them.
-for f in "$here"/.claude/agents/task-*.md; do ro "$f" "$cwd/.claude/agents/${f##*/}"; done
+# Role definitions, task-*.md only, beside the tree as measure2's are beside
+# questions/: claude looks for them in every directory from its own up.
+# Dropped -> `--agent 'task-propose' not found`. The sittings' definitions
+# name the repository; no role needs them.
+for f in "$here"/.claude/agents/task-*.md; do ro "$f" "${tree%/*}/.claude/agents/${f##*/}"; done
 # The tree under test, read-only; the one directory the run may write, over it.
 # With BOXED_COPY, a copy of the tree (as `ratchet drive` makes one) is bound
 # at the tree's path, and the run writes its own directory of the copy: the
@@ -114,20 +116,19 @@ fi
 # Read-only: see the expiry guard below.
 cred=$home/.claude/.credentials.json
 ro "$cred"
-# Transcripts: the run writes its session as <session_id>.jsonl under
-# ~/.claude/projects/<cwd with non-alphanumerics as ->/. With BOXED_RUN, the
-# run's own host directory is shown there, which its resume shares. Without,
-# an empty directory in the private ~/.claude, lost at exit. Dropped -> the
-# run works, its transcript is lost with the private ~/.claude, and a resume
-# finds nothing.
-store=$home/.claude/projects/${cwd//[^A-Za-z0-9]/-}
+# Transcripts: the run writes its session as <session_id>.jsonl in a
+# directory named for its cwd under ~/.claude/projects/. With BOXED_RUN, the
+# run's own host directory is shown as ~/.claude/projects, which its resume
+# shares. Without, an empty directory in the private ~/.claude, lost at exit.
+# Dropped -> the run works, its transcript is lost with the private
+# ~/.claude, and a resume finds nothing.
 if [[ -n ${BOXED_RUN:-} ]]; then
   tdir=${BOXED_TRANSCRIPTS:-$(git -C "$here" rev-parse --show-toplevel)/trash/boxed-transcripts}
   tdir=$tdir/${tree//[^A-Za-z0-9]/-}/${BOXED_RUN//[^A-Za-z0-9]/-}
   mkdir -p "$tdir"
-  rw "$tdir" "$store"
+  rw "$tdir" "$home/.claude/projects"
 else
-  args+=(--dir "$store")
+  args+=(--dir "$home/.claude/projects/${cwd//[^A-Za-z0-9]/-}")
 fi
 # jq, uv and their libraries are Homebrew's, whose interpreter, libc and
 # rpath are all under the linuxbrew prefix (`ldd`, `readelf -l`): dropped ->

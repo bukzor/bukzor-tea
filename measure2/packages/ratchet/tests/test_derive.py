@@ -88,6 +88,20 @@ class TestNextActions:
     def test_it_works_a_proposed_answer(self, tmp_path: Path):
         assert actions(tmp_path, PROPOSED) == [("work", "q=x/a=y")]
 
+    def test_it_decomposes_a_proposed_answer_to_a_question_with_no_result_form(
+        self, tmp_path: Path
+    ):
+        files = {**PROPOSED, "q=x/question.yaml": {**QUESTION, "result-form": None}}
+        assert actions(tmp_path, files) == [("decompose", "q=x/a=y")]
+
+    def test_it_orders_work_and_decompose_alike(self, tmp_path: Path):
+        files = {
+            **PROPOSED,
+            "q=w/question.yaml": {**QUESTION, "result-form": None},
+            "q=w/a=y/answer.yaml": ANSWER,
+        }
+        assert actions(tmp_path, files) == [("decompose", "q=w/a=y"), ("work", "q=x/a=y")]
+
     def test_it_proposes_for_an_unanswered_question_with_no_live_answer(self, tmp_path: Path):
         files = {**PROPOSED, **judged("q=x/a=y", verdict=BROKEN)}
         assert actions(tmp_path, files) == [("propose", "q=x")]
@@ -122,6 +136,7 @@ class TestNextActions:
             "accept": "accept",
             "compose": "work",
             "work": "work",
+            "decompose": "work",
             "propose": "propose",
         }
 

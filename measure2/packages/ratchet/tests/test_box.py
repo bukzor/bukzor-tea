@@ -24,6 +24,7 @@ from .test_drive import (
     log,
     resume,
     script,
+    started_in,
     step,
     tree,
 )
@@ -97,6 +98,7 @@ def test_the_boxs_git_directory_holds_its_file_givens_and_nothing_else(tmp_path:
 
 
 SEES = """\
+cd "$STANDIN_LOG/.."
 find questions -type f | sort > "$STANDIN_LOG/seen"
 git show {commit}:d/given.csv > "$STANDIN_LOG/given"
 git show {commit}:d/other.csv > "$STANDIN_LOG/other" 2>&1 || echo refused > "$STANDIN_LOG/other"
@@ -130,6 +132,7 @@ def test_a_run_and_its_resume_share_a_transcript_store_and_no_other_turn_does(
     assert [drive(capsys)[0], drive(capsys)[0]] == [0, 0]
     runs = [(log() / f"boxed.{n}.run").read_text().strip() for n in (1, 2, 3)]
     assert runs[0] and runs[0] == runs[1] != runs[2]
+    assert started_in(1) == started_in(2) == tmp_path.resolve() / "questions/q=x/a=y"
 
 
 def test_checks_rerun_each_check_boxed_on_a_throwaway_copy_of_its_view(
@@ -154,7 +157,7 @@ def test_the_real_box_keeps_a_runs_transcripts_for_its_resume_alone(tmp_path: Pa
     root = build(repo / "questions", PROPOSED)
     _ = commit_all(repo, "tree")
     transcripts = tmp_path / "transcripts"
-    store = f"$HOME/.claude/projects/{re.sub('[^A-Za-z0-9]', '-', str(repo.resolve()))}"
+    store = "$HOME/.claude/projects"
 
     def boxed(run: str, script: str) -> str:
         done = subprocess.run(
