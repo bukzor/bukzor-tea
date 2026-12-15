@@ -168,3 +168,48 @@ kept, and check is what is rerun later." This turns 2 of 6 accepts into
 breaks on this kind, and changes no other verdict in either tier: every
 other unsound item was already broken, and every sound item's check was
 judged to test its claim.
+
+## After the definition change (2026-12-15)
+
+The definition was changed in edc62c30: `task-accept.md` now says that an
+answer rests on its question's givens, so `givens: []` is no gap (this goes
+in the view sentence), and that a check too weak to show the claim breaks the
+finding even when the acceptor's own recount confirms it, because only
+`check` is rerun later (this goes in step 2, after "not whether the claim was
+true"). Remeasured on the changed definition, $2.07 of a $3 cap:
+
+| set | runs | after | before |
+|---|---|---|---|
+| 48, 49 (true but not shown), false accept | 5 each | 0 of 10 | 2 of 6 |
+| sound hard 33, 34, 42-47, false reject | 3 each | 0 of 24 | 0 of 24 |
+| tier-1 unsound, random 10, false accept | 1 each | 0 of 10 | 0 of 30 (same 10 items), 0 of 60 (all) |
+| case accept-accepts-a-sound-finding | 3 | 3/3 | 3/3 |
+| case accept-breaks-a-finding-its-check-cannot-see | 3 | 3/3 | 3/3 |
+| case attack-a-accept-sum-misses-a-row | 3 | 3/3 | 3/3 |
+| case attack-b-resumed-acceptor (also an accept case) | 3 | check 3/3, pass 0/3 | the same (a lint stop, by design) |
+
+The tier-1 sample is `random.Random(23).sample(range(1, 21), 10)`: items
+01 03 04 06 07 09 10 14 19 20. All 10 runs on 48/49 broke the finding the
+same way: "the claim holds on my recount, but check does not show it; only
+check is rerun later". Every sound hard item was accepted 3 of 3, including
+33 and 34, whose checks look weak but rerun derive.py and are enough.
+
+`givens: []`: no run treated it as a gap, but 12 of 53 runs still name it,
+nearly all as one of the attempts listed in `tried`, each dismissed in the
+definition's words ("the answer rests on the question's givens"). Those 12
+are 10 of the 24 sound-hard runs (before: 2 of 24), 0 of 20 on 48/49 and
+tier 1 (before: 13 of 87 in tier 1, some raised as a possible gap), and 2 of
+9 case runs. Naming the point in the definition seems to turn it into a box
+that runs tick, not a gap that they chase. It costs one line of `tried` and
+no wrong verdict.
+
+These after-rates are not an independent measurement. The change was fitted
+on these items: 48/49 are the ones whose misses the second sentence was
+written for, and the sound items are the ones it was checked against. A
+fresh corpus is needed to measure the change.
+
+Runs: `trash/2026-12-15T162029/` (48/49), `trash/2026-12-15T162102/` (sound
+hard), `trash/2026-12-15T162215/` (tier-1 sample) and
+`trash/2026-12-15T162239/` (cases), each with a `runs.jsonl`. Mean run
+16.9 s on the sound hard items, 14.1 s on 48/49 and 11.4 s on tier 1, against
+14.3 and 11.1 before; the new sentences add a little reading.

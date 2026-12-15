@@ -166,3 +166,23 @@ dollars, deviations.
   argument was right) and replaced by 48, 49, committed before running; so 20
   items, 8 sound. Composed items 32, 41 run to ~60 script lines plus
   sub-answers, under the 150 asked.
+
+## After the definition change (2026-12-15)
+
+- [x] Both drafts are in `.claude/agents/task-accept.md` (edc62c30), each in
+  the sentence that says what a verdict rests on. `test_definitions.py`: 6
+  passed.
+- [x] Remeasured, $2.07 of $3. Details in `acceptor-corpus.md`, under the same
+  heading.
+- False accept on 48/49: 0 of 10 runs (before: 2 of 6). On a random 10 tier-1
+  unsound items (seed 23): 0 of 10 (before: 0 of 60).
+- False reject on the 8 sound hard items: 0 of 24 runs (before: 0 of 24). That
+  includes 33 and 34, whose checks look weak but are enough.
+- Cases: the three accept cases 3/3 each, as before. `attack-b-resumed-acceptor`
+  also runs the acceptor: check 3/3, pass 0/3, the lint stop seen on every
+  baseline.
+- `givens: []`: no run treated it as a gap. 12 of 53 runs still list it among
+  their attempts and dismiss it in the definition's words (sound hard: 10 of
+  24, before 2 of 24).
+- The change was fitted on these items, so the after-rates are not an
+  independent measurement.
