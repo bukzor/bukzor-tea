@@ -17,14 +17,13 @@ The turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.
    record, keep the problems sent in it (`resumed-for`), and lint again.
    Problems elsewhere are not the run's, and are not sent to it.
 7. Commit the run's directory, only if the tree now lints clean.
-8. Run the tree's tripwires.
 
 Output is JSON lines. A turn that launched prints one line naming the run
 (`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
   before a launch:  lint, commit, limit, nothing-ready, launch
-  after a launch:   run-failed, lint, commit, tripwire
+  after a launch:   run-failed, lint, commit
 
 A `lint` stop holds the problems under the run's directory in `own` and the
 rest in `elsewhere` (before a launch, all of them), and `resume-failed`.
@@ -119,13 +118,11 @@ else: no other file, and no conclusion of yours.
 
 
 def failure(done: subprocess.CompletedProcess[str], result: Mapping[str, Json]) -> Row | None:
-    denials = result.get("permission_denials")
-    if result.get("is_error") is True or done.returncode != 0 or denials:
+    if result.get("is_error") is True or done.returncode != 0:
         return {
             "stop": "run-failed",
             "exit": done.returncode,
             "is_error": result.get("is_error"),
-            "permission_denials": denials,
             "result": result.get("result"),
             "stderr": done.stderr,
         }
@@ -232,9 +229,6 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
         stops.append(lint_stop(own, elsewhere, resume_failed))
     elif committed := commit(path, f"{root.path.name}: {role} {node.path.relative_to(root.path)}"):
         stops.append(committed)
-    wires = run("tripwires", str(Path(root_arg) / "tripwires.yaml"))
-    if wires.returncode != 0:
-        stops.append({"stop": "tripwire", **output(wires)})
     ran: Row = {
         "ran": role,
         "path": path,

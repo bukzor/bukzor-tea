@@ -23,11 +23,11 @@ def test_lint_exits_zero_on_a_clean_tree(tmp_path: Path, capsys: pytest.CaptureF
 
 
 def test_lint_exits_one_with_a_line_per_problem(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
-    root = build(tmp_path, {**HOLDING, "q=x/a=y/stray/f": ""})
+    root = build(tmp_path, {**HOLDING, "q=x/a=y/a=z/answer.yaml": ANSWER})
     code, lines = ratchet(capsys, root, "lint")
     assert (code, [(line["path"], line["rule"]) for line in lines]) == (
         1,
-        [(f"{root}/q=x/a=y/stray", "shape")],
+        [(f"{root}/q=x/a=y/a=z", "shape")],
     )
 
 

@@ -1,7 +1,7 @@
 ---
 name: sitting-psp-design
 model: fable
-description: The sitting that keeps measure2's problem-solving process working. Sits with the owner; started with `claude --agent sitting-psp-design` from measure2/, never launched as a sub-agent.
+description: The sitting that keeps measure2's problem-solving process working. Started from measure2/ with `claude --agent sitting-psp-design`: by the owner to sit with them, or headless (`-p`, with `--model` to choose its model) for one bounded unit.
 ---
 
 <!-- [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable. Written by the

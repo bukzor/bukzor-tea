@@ -1,6 +1,6 @@
 """`ratchet drive`, end to end: real git, real lint, real commits, with a scripted `claude`.
 
-PATH holds only the stand-ins and the system's own directories, so no test can
+PATH holds only the stand-in and the system's own directories, so no test can
 reach a real `claude`. The stand-in plays a script of launches: each call of
 `claude`, a run or a resume, takes the next step, leaves its files and prints
 its events. A tree's repository borrows this one's objects (`commit_all`), so a
@@ -10,6 +10,7 @@ given pinned to a commit of this repository resolves in it.
 import json
 import os
 import shutil
+import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -23,7 +24,6 @@ type Put = Callable[[str, str], None]
 LIMIT = {"by": "owner", "at": "2026-12-13", "ground": "g"}
 PROPOSED = {
     "spend-limit.yaml": [{**LIMIT, "tokens": 1_000_000}],
-    "tripwires.yaml": "[]\n",
     "q=x/question.yaml": QUESTION,
     "q=x/a=y/answer.yaml": ANSWER,
 }
@@ -116,7 +116,6 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
         _ = path.write_text(f"#!{shebang}\n{body}\n")
         path.chmod(0o755)
 
-    put("tripwires", "exit 0")
     put("claude", STANDIN, sys.executable)
     script(step())
     assert shutil.which("claude") == str(bin / "claude")
@@ -183,6 +182,15 @@ def test_a_turn_launches_records_billed_totals_and_commits(
     }
 
 
+def test_a_turn_runs_no_tripwire(tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]):
+    """The register's `ratchet checks` ran every answer's check, which may write (a `cache/`)."""
+    _ = tree(tmp_path)
+    put("tripwires", "mkdir questions/q=x/a=y/cache; exit 1")
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
+    assert not (tmp_path / "questions/q=x/a=y/cache").exists()
+
+
 def test_the_commit_subject_names_the_tree(tmp_path: Path, put: Put):
     _ = build(tmp_path / "trials", PROPOSED)
     _ = commit_all(tmp_path, "tree")
@@ -225,7 +233,6 @@ def test_a_launch_that_never_started_stops_and_records_nothing(
 @pytest.mark.parametrize(
     ("result", "status"),
     [
-        pytest.param({**RESULT, "permission_denials": [{"tool_name": "Write"}]}, 0, id="denied"),
         pytest.param({**RESULT, "is_error": True}, 0, id="is-error"),
         pytest.param(RESULT, 1, id="exit"),
     ],
@@ -237,6 +244,16 @@ def test_a_failed_run_is_still_recorded_and_committed_then_stops(
     script(step(events=[*LAUNCHED, result], status=status))
     code, lines = drive(capsys)
     assert (code, stops(lines)) == (1, [None, "run-failed"])
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+
+
+def test_a_run_with_a_permission_denial_and_clean_records_goes_on(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    script(step(events=[*LAUNCHED, {**RESULT, "permission_denials": [{"tool_name": "Bash"}]}]))
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
 
 
@@ -266,16 +283,14 @@ def test_an_unquoted_colon_the_resume_fixes_goes_on_as_a_clean_turn(
     assert paths(lines[-1]["resumed-for"]) == [NOTES]
 
 
-def test_a_lint_error_the_resume_leaves_stops_uncommitted_with_the_tripwire(
+def test_a_lint_error_the_resume_leaves_stops_uncommitted(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
     script(step({NOTES: COLON}), resume())
-    put("tripwires", "echo '{\"fired\": true}'; exit 1")
     code, lines = drive(capsys)
-    assert (code, stops(lines)) == (1, [None, "lint", "tripwire"])
+    assert (code, stops(lines)) == (1, [None, "lint"])
     assert paths(lines[1]["own"]) == [NOTES]
-    assert lines[2]["stdout"] == '{"fired": true}\n'
     assert committed(tmp_path) == ["tree"]
     _, lines = cli_lines(capsys, "runs")
     assert lines[-1]["resumed"] is True
@@ -305,18 +320,13 @@ def test_a_stray_pycache_git_ignores_is_neither_resumed_for_nor_committed(
     assert "__pycache__" not in git(tmp_path, "ls-files", "--", "questions")
 
 
-STRAY = "questions/q=x/a=y/scratch"
-
-
-def test_a_stray_unignored_directory_is_sent_back_to_its_run(
+def test_a_directory_a_run_leaves_beside_its_records_is_committed_with_them(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
-    script(step({f"{STRAY}/out.txt": "1\n"}), resume({STRAY: None}))
-    code, _ = drive(capsys)
-    assert code == 0
-    _, lines = cli_lines(capsys, "runs")
-    assert paths(lines[-1]["resumed-for"]) == [STRAY]
+    script(step({"questions/q=x/a=y/cache/f": ""}))
+    code, lines = drive(capsys)
+    assert (code, len(lines), argv(2)) == (0, 1, None)
     assert clean(tmp_path)
 
 
@@ -372,18 +382,15 @@ WORKED = {
 def test_a_lint_stop_then_a_clean_turn_commits_what_the_stopped_turn_left(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
-    """Round 2, turn 8, and unit 006's repair: lint came to skip what git ignores."""
+    """Round 2, turn 8: the records a turn stopped on `lint` left go in with the next clean turn."""
     _ = tree(tmp_path, {**PROPOSED, "q=x/question.yaml": {**QUESTION, "givens": [GIVEN]}})
-    pycache = {"questions/q=x/a=y/__pycache__/derive.cpython-314.pyc": "\0"}
     left = {f"questions/{name}": content for name, content in WORKED.items()}
-    script(step({**left, **pycache}), resume(), step())
+    script(step({**left, NOTES: COLON}), resume(), step())
     code, lines = drive(capsys)
     assert (code, stops(lines)) == (1, [None, "lint"])
-    assert paths(lines[1]["own"]) == ["questions/q=x/a=y/__pycache__"]
+    assert paths(lines[1]["own"]) == [NOTES]
     assert committed(tmp_path) == ["tree"]
-    _ = build(tmp_path, {".gitignore": "__pycache__/\n"})
-    _ = git(tmp_path, "add", "--", ".gitignore")
-    _ = git(tmp_path, "commit", "--quiet", "-m", "ignore __pycache__", "--", ".gitignore")
+    _ = build(tmp_path, {NOTES: BLOCK})
     code, lines = drive(capsys)
     assert (code, lines[0]["ran"]) == (0, "accept")
     assert committed(tmp_path)[:2] == [
@@ -393,6 +400,7 @@ def test_a_lint_stop_then_a_clean_turn_commits_what_the_stopped_turn_left(
     left_behind = git(tmp_path, "show", "--name-only", "--format=", "HEAD~1").splitlines()
     assert "questions/q=x/a=y/run.work.1.yaml" in left_behind
     assert "questions/q=x/a=y/finding.yaml" in left_behind
+    assert NOTES in left_behind
     assert clean(tmp_path)
 
 
@@ -406,7 +414,7 @@ def need_register() -> str:
     return "- " + row.strip() + "\n"
 
 
-def test_sub_questions_a_work_run_poses_are_offered_and_fire_the_need_tripwire(
+def test_sub_questions_a_work_run_poses_are_offered_and_the_need_tripwire_fires_on_them(
     tmp_path: Path,
     put: Put,
     capsys: pytest.CaptureFixture[str],
@@ -414,16 +422,19 @@ def test_sub_questions_a_work_run_poses_are_offered_and_fire_the_need_tripwire(
 ):
     assert JQ, "the register's row needs jq"
     os.symlink(JQ, tmp_path / "bin/jq")
-    os.remove(tmp_path / "bin/tripwires")
     monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:{Path(sys.executable).parent}:/usr/bin:/bin")
     need = {"needed": True, "by": "owner", "words": "yes", "at": "2026-12-13"}
     _ = tree(tmp_path, {**PROPOSED, "tripwires.yaml": need_register(), "q=x/need.yaml": need})
     subs = [f"q=x/a=y/q=part-{n}" for n in range(1, 5)]
     script(step({f"questions/{sub}/question.yaml": QUESTION for sub in subs}))
     code, lines = drive(capsys)
-    assert (code, stops(lines)) == (1, [None, "tripwire"])
-    assert "the owner answers every question" in str(lines[1]["stdout"])
+    assert (code, len(lines)) == (0, 1)
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+    wires = subprocess.run(
+        ["tripwires", "questions/tripwires.yaml"], capture_output=True, text=True
+    )
+    assert wires.returncode == 1
+    assert "the owner answers every question" in wires.stdout
     _, lines = cli_lines(capsys, "next")
     assert [(line["action"], line["path"]) for line in lines] == [
         ("propose", f"questions/{sub}") for sub in subs
