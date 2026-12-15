@@ -37,6 +37,26 @@ Ending in exactly one known way is BOUNDED_WORK's demand, and a finding
 on an underdefined question is composed only after its sub-questions
 are answered, which is when `next` offers compose.
 
+## Amended: decompose, and what no action adds
+
+> [!DRAFT] agent-authored 2026-12-15, unit 016 via sitting 25182370,
+> vetoable. Written against `ratchet`'s `lint.WRITE_SETS`,
+> `lint.NEVER_ADDED` and `drive.py`'s carry. It supersedes the table above
+> and the sentence on a null `result-form` where they differ.
+
+- There is a fifth action, `decompose`: work on a proposed answer whose
+  question's `result-form` is null. Its only ending is sub-questions
+  (`q=*/question.yaml`), and `notes.yaml`. A decompose run that leaves both
+  sub-questions and a finding keeps the sub-questions; the finding is not
+  addable to it, so the carry drops it. (A work run that leaves both endings
+  still has neither carried.)
+- No action may add a `CLAUDE.md` or `CLAUDE.local.md` (nor `need.yaml`).
+  A run now starts in its own directory, so any such file at or above it
+  would be loaded as instructions by the next run there.
+- Each role definition's `ends-in:` frontmatter is held equal to the write
+  set of its action (without `notes`) by
+  `packages/ratchet/tests/test_definitions.py`.
+
 ## The cause
 
 A run ending in two ways at once was legal. Lint's `underdefined` rule
