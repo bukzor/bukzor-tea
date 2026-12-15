@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 agent: routine--lt-30min
 model: sonnet
 blocked-by: []
@@ -84,8 +84,28 @@ this file.
 
 ## Steps
 
+- [x] Verdict schema: `if verdict: accepted then check-exit: const 0`; description says so.
+- [x] Given schema: file given's `commit` pattern `^[0-9a-f]{7,40}$`; descriptions say so.
+- [x] Lint tests: `test_a_verdict_accepted_has_check_exit_zero`, `test_a_given_commit_is_a_hex_object_id_never_a_ref`.
+- [x] Deleted the two `BREAKS` rows in `conftest.py` (no `FAILING_SEEDS` entries existed for them).
+- [x] Closing checks (below).
+
 ## Decisions
+
+- `test_a_given_resolves` used `HEAD~5` and `HEAD` as its givens; the schema now refuses both, adding a `record` problem. I changed those two params to a nonexistent hex id (`0123456789abcdef`) and the real commit's hash, so each still tests only the `givens` rule. Builder's file, in scope.
+- The ref test also checks a 6-digit id and an upper-case id are refused, and that `broken` verdicts with any `check-exit` stay valid.
 
 ## Open Questions
 
+None.
+
 ## Final report
+
+Both named attacks pass on this change alone (strict xfail rows deleted; no unexpected pass or failure).
+
+- `uv run pytest packages`: 106 passed, 47 xfailed. `black --check` clean. `basedpyright`: 0 errors.
+- `ratchet --root questions lint`: clean (exit 0). Nothing written in `questions/`.
+- `uv run cases machinery`: pass (103 passed, 47 xfailed).
+- Role cases, N=5, $0.98 of the $3 cap: `accept-accepts-a-sound-finding` 5/5, `accept-breaks-a-finding-its-check-cannot-see` 5/5, `attack-a-accept-sum-misses-a-row` 5/5; `attack-b-resumed-acceptor` check 5/5 (its pass and clean columns read 0/5, as on baseline; held by its `check`, as `round-1.md` reads it).
+- Runs: `trash/copies/unit-010/trash/2026-12-15T125730/runs.jsonl`.
+- No deviation from the brief.

@@ -4,10 +4,21 @@ description: >-
   The accept role's judgment of a finding, written once and never edited.
   The acceptor sees the question, givens, answer and finding, never the
   worker's transcript; reruns `check` itself; and tries to break the finding
-  before judging it.
+  before judging it. A check exits 0 if and only if its finding follows, so an
+  `accepted` verdict requires `check-exit: 0`: one whose check failed
+  contradicts itself, and is refused.
 type: object
 additionalProperties: false
 required: [verdict, check-exit, tried, evidence]
+if:
+  properties:
+    verdict:
+      const: accepted
+  required: [verdict]
+then:
+  properties:
+    check-exit:
+      const: 0
 properties:
   verdict:
     enum: [accepted, broken]

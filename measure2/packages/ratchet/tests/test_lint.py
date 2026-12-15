@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from ratchet import lint, tree
 from .ratchet_trees import (
+    ACCEPTED,
     ANSWER,
     QUESTION,
     build,
@@ -150,14 +151,15 @@ def test_a_verdict_follows_a_finding(tmp_path: Path):
 @pytest.mark.parametrize(
     "given",
     [
-        pytest.param({"path": "README", "commit": "HEAD~5"}, id="no-such-commit"),
-        pytest.param({"path": "MISSING", "commit": "HEAD"}, id="no-such-path"),
+        pytest.param({"path": "README", "commit": "0123456789abcdef"}, id="no-such-commit"),
+        pytest.param({"path": "MISSING", "commit": "COMMIT"}, id="no-such-path"),
         pytest.param({"answer": "questions/q=w/a=v"}, id="answer-not-holding"),
         pytest.param({"answer": "questions/q=nowhere/a=v"}, id="answer-missing"),
     ],
 )
 def test_a_given_resolves(tmp_path: Path, given: Mapping[str, object]):
-    _ = commit_all(build(tmp_path, {"README": "given\n"}), "a file to give")
+    commit = commit_all(build(tmp_path, {"README": "given\n"}), "a file to give")
+    given = {k: commit if v == "COMMIT" else v for k, v in given.items()}
     files = {
         **HOLDING,
         "q=x/a=y/answer.yaml": {**ANSWER, "givens": [given]},
@@ -165,3 +167,27 @@ def test_a_given_resolves(tmp_path: Path, given: Mapping[str, object]):
         **worked("q=w/a=v"),
     }
     assert rules(tmp_path, files, tmp_path) == {"givens"}
+
+
+def test_a_given_commit_is_a_hex_object_id_never_a_ref(tmp_path: Path):
+    commit = commit_all(build(tmp_path, {"README": "given\n"}), "a file to give")
+    for n, ref in enumerate(["HEAD", "main", "HEAD~1", commit[:6], commit.upper()]):
+        given = {"path": "README", "commit": ref}
+        files = {**HOLDING, "q=x/a=y/answer.yaml": {**ANSWER, "givens": [given]}}
+        assert "record" in rules(tmp_path / str(n), files, tmp_path), ref
+    for n, ok in enumerate([commit, commit[:7]]):
+        given = {"path": "README", "commit": ok}
+        files = {**HOLDING, "q=x/a=y/answer.yaml": {**ANSWER, "givens": [given]}}
+        assert rules(tmp_path / f"ok{n}", files, tmp_path) == set(), ok
+
+
+def test_a_verdict_accepted_has_check_exit_zero(tmp_path: Path):
+    def verdict(kind: str, exit: int | None) -> Mapping[str, object]:
+        return judged("q=x/a=y", verdict={**ACCEPTED, "verdict": kind, "check-exit": exit})
+
+    files = {"q=x/question.yaml": QUESTION}
+    for n, exit in enumerate([1, None]):
+        assert rules(tmp_path / str(n), {**files, **verdict("accepted", exit)}) == {"record"}
+    assert rules(tmp_path / "ok", {**files, **verdict("accepted", 0)}) == set()
+    for n, exit in enumerate([1, None]):
+        assert rules(tmp_path / f"b{n}", {**files, **verdict("broken", exit)}) == set()
