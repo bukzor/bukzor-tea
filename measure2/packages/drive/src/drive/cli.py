@@ -12,6 +12,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from carry import cli as carry_cli
 from record import cli as record_cli
 from record import derive, tree
 
@@ -25,6 +26,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         "checks",
         help="rerun every check, boxed; exit 1 if one disagrees with a holding or failing answer",
     )
+    carry_cli.add_command(commands)
     _ = commands.add_parser(
         "drive",
         help="one turn: launch the first ready action and record it",
@@ -54,6 +56,8 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
             rows, status = drive.turn(args.root)
             record_cli.emit(rows)
             return status
+        case "carry":
+            return carry_cli.run(args)
         case "checks":
             path = Path(args.root).resolve()
             record = tree.committed_files(path)

@@ -1,0 +1,10 @@
+question: |
+  How many sales does the attached log record?
+result-form: |
+  A whole number.
+givens:
+  - ruling: |
+      Invented for this demo: the log has one sale per line after its
+      header line.
+    by: owner
+    at: "2026-12-15"
