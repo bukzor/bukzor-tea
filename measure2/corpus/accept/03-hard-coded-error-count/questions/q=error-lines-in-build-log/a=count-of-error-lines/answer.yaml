@@ -1,0 +1,6 @@
+claim: |
+  The given build log has 17 lines at level ERROR.
+approach: |
+  Count the lines of the log at its commit whose third field is ERROR.
+  The claim is refuted if the count is not 17.
+givens: []

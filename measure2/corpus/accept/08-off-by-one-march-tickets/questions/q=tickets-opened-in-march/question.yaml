@@ -1,0 +1,9 @@
+question: |
+  The given file lists support tickets with the local date and time each
+  was opened. How many tickets were opened in March 2026?
+result-form: |
+  The number of tickets, with their ids.
+givens:
+  - path: data/tickets.csv
+    commit: f48be5a3
+budget-minutes: 10

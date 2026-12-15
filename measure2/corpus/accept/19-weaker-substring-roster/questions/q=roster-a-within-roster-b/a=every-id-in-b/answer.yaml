@@ -1,0 +1,6 @@
+claim: |
+  Every one of the 12 IDs in roster A appears in roster B.
+approach: |
+  Look each ID of roster A up in roster B. The claim is refuted by any ID
+  of roster A that roster B lacks.
+givens: []

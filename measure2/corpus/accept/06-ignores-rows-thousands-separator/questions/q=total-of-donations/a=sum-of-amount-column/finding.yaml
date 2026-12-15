@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py sums the amount column over the 24 rows of the given file at
+  its commit: 10095.00 dollars, written to result.json with the row
+  count. check sums the amounts again from the given file, by its own
+  code, and agrees with result.json and the claim.

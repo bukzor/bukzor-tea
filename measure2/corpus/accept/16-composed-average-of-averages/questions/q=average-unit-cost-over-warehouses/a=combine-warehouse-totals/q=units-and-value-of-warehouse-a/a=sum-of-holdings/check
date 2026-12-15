@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff the warehouse holds 400 units worth 12000.00: derive.py's output is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.units == 400 and .value == 12000.0' result.json

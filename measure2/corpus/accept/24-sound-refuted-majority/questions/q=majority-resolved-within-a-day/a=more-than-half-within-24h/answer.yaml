@@ -1,0 +1,7 @@
+claim: |
+  More than half of the tickets in the given file were resolved within
+  24 hours of being opened.
+approach: |
+  Count the tickets whose resolved time is at most 24 hours after their
+  opened time. The claim is refuted if that is half the tickets or fewer.
+givens: []

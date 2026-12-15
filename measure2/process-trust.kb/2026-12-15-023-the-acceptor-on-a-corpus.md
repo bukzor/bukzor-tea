@@ -61,3 +61,28 @@ other than adding corpus items to whatever list the runner needs.
 
 Append below: the two rates with counts, the common cause if any,
 dollars, deviations.
+
+## Steps
+
+- [x] Corpus designed and built: 29 items in `corpus/accept/` (20 unsound, 9 sound),
+      written by `corpus/accept/make.py`, which verifies each without a model.
+- [x] Runner: `corpus/accept/run.py`, `ratchet.cases.run_case` per item.
+- [ ] Runs: 29 items x 3, sonnet (task-accept's model), boxed.
+- [ ] Result: `acceptor-corpus.md`.
+
+## Decisions
+
+- An item is a role case plus `truth.yaml` (sound, kind, tier, why) beside its
+  tree; its `check` links to `verdict-matches-truth`. `tier` is the brief's
+  subtlety: `plain` (seen in the records), `data` (needs the given read),
+  `code` (needs a script traced).
+- One addition to `cases.scratch_repository`, made in `run.py` only: a
+  `givens.2/` committed after `givens/`, so the stale-given item (14) can
+  name a commit older than its question's. Item 29 is its sound mirror.
+- Data are generated with seeds and each item asserts what is true of them,
+  so every `why` is computed. `make.py` requires per item: lint clean,
+  `next` offers accept on it first, its check exits 0 in the box.
+- Item 07 (right for the wrong reason) has a true claim; it is unsound
+  because its result.json "totals" are single events. Contestable.
+- Scratch paths are fresh per run: here `git init` reattaches a repository
+  kept by path (`init.templatedir`), so a reused path resurrects old commits.

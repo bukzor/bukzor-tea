@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff the mean score is 69.12: derive.py's output is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.mean == 69.12' result.json

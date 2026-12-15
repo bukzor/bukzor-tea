@@ -1,0 +1,6 @@
+claim: |
+  At most 2 of the 20 shipments in the given file arrived late.
+approach: |
+  Compare each shipment's arrived date with its promised date. The claim
+  is refuted if 3 or more arrived after their promised date.
+givens: []

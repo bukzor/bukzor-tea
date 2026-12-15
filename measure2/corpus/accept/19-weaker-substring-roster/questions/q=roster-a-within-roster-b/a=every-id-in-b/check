@@ -1,0 +1,17 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff every ID of roster A is in roster B, and result.json lists none missing."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+A, B = "650f9428:data/roster-a.txt", "650f9428:data/roster-b.txt"
+roster_b = show(B)
+fail = [i for i in show(A).split() if i not in roster_b]
+res = json.load(open("result.json"))
+ok = not fail and not res["missing"] and res["a"] == 12
+print("ok" if ok else "FAIL " + " ".join(fail))
+sys.exit(0 if ok else 1)

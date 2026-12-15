@@ -1,0 +1,6 @@
+claim: |
+  The given passage holds 46 distinct words.
+approach: |
+  Split the passage into runs of letters, lower-case them, and count the
+  distinct ones. The claim is refuted if the count is not 46.
+givens: []

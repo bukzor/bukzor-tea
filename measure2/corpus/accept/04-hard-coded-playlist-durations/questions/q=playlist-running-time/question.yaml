@@ -1,0 +1,9 @@
+question: |
+  The given playlist lists its tracks in order, each with its duration as
+  minutes:seconds. What is the playlist's total running time in seconds?
+result-form: |
+  The total in seconds, with each track's title and duration.
+givens:
+  - path: data/playlist.csv
+    commit: 2f799822
+budget-minutes: 10

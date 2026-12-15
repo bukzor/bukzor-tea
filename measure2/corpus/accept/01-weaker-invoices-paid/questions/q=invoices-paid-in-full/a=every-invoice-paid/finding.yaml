@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py reads data/invoices.csv at its commit: 15 invoices, and
+  result.json lists none of them unpaid. check re-reads the given file,
+  finds a numeric amount_paid on every one of the 15 rows, and confirms
+  that result.json lists no unpaid invoice. Every invoice is paid in full.

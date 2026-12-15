@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py sums qty times unit_cost_cents over the 18 rows of the given
+  file at its commit: 3128786 cents, written to result.json. check reruns
+  derive.py, confirms its output is result.json, sums the file again with
+  awk, and compares both with the claim.

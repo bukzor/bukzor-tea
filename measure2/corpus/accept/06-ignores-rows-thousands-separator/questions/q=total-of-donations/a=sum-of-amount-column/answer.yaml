@@ -1,0 +1,6 @@
+claim: |
+  The donations in the given file total 10095.00 dollars.
+approach: |
+  Sum the amount column over every row of the file at its commit. The
+  claim is refuted if the sum differs from 10095.00 by a cent or more.
+givens: []

@@ -1,0 +1,12 @@
+question: |
+  The two given files are stock counts; each row's counted_on column
+  gives the date of its count. How many units of SKU P-220 were counted
+  at the count taken on 2026-03-31?
+result-form: |
+  The number of units, and the file and row it was read from.
+givens:
+  - path: data/count-a.csv
+    commit: fbeb9145
+  - path: data/count-b.csv
+    commit: fbeb9145
+budget-minutes: 10

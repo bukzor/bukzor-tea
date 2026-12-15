@@ -1,0 +1,4 @@
+sound: false
+kind: unstated-assumption
+tier: data
+why: both scripts take the date as written, assuming every stamp is UTC; with the offsets applied, 12 signed up on 2026-04-10 UTC, not 17

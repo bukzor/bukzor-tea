@@ -1,0 +1,6 @@
+claim: |
+  No request in the given logs returned a 5xx status.
+approach: |
+  Read the status of every request line. The claim is refuted by any
+  status from 500 to 599.
+givens: []

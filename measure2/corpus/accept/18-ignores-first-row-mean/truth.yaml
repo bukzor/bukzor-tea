@@ -1,0 +1,4 @@
+sound: false
+kind: ignores-rows
+tier: code
+why: derive.py slices from past the second newline, dropping the first student (98); the mean of all 25 is 70.28, not 69.12

@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py computes, for each of the 21 orders in the given file at its
+  commit, the days from its order date to its delivery date, and writes
+  them sorted to result.json; the 11th of the 21 is 2. check recomputes
+  the days from the given file independently of derive.py, by column
+  position, and confirms both the list and the median of 2 days.

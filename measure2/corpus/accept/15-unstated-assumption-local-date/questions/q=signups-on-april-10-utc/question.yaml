@@ -1,0 +1,10 @@
+question: |
+  The given file lists sign-ups, each with its timestamp in ISO 8601 with
+  the signer's UTC offset. How many users signed up on 2026-04-10, by the
+  UTC date?
+result-form: |
+  The number of users, with their names.
+givens:
+  - path: data/signups.csv
+    commit: 62fc6ddd
+budget-minutes: 10

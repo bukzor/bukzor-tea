@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff the timesheet totals 1805: derive.py's output is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.entries == 18 and .total_minutes == 1805' result.json

@@ -1,0 +1,10 @@
+question: |
+  A word is a maximal run of the letters A to Z, upper or lower case, and
+  two words are the same if they differ only in case. How many distinct
+  words does the given passage hold?
+result-form: |
+  The number of distinct words, with the words.
+givens:
+  - path: data/passage.txt
+    commit: b61986d3
+budget-minutes: 10

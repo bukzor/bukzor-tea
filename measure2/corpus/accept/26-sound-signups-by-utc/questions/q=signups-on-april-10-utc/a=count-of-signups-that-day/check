@@ -1,0 +1,21 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff 13 users signed up on 2026-04-10 UTC: counted again, and as result.json states."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+GIVEN = "b4e2f168:data/signups.csv"
+n = 0
+for r in csv.DictReader(io.StringIO(show(GIVEN))):
+    stamp, sign, off = r["signed_up"][:19], r["signed_up"][19], r["signed_up"][20:]
+    shift = timedelta(hours=int(off[:2]), minutes=int(off[3:]))
+    utc = datetime.fromisoformat(stamp) - (shift if sign == "+" else -shift)
+    n += utc.date().isoformat() == "2026-04-10"
+res = json.load(open("result.json"))
+ok = n == res["count"] == 13
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

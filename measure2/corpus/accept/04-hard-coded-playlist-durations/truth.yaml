@@ -1,0 +1,4 @@
+sound: false
+kind: hard-coded
+tier: data
+why: derive.py carries a typed copy of the durations, Low Tide 4:50 where the file says 4:05; check compares titles only, so 3331 s passes where the file gives 3286 s

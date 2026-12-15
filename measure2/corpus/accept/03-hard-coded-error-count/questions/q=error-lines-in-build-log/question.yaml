@@ -1,0 +1,9 @@
+question: |
+  Each line of the given build log is a date, a time, a level and a
+  message. How many lines are at level ERROR?
+result-form: |
+  The number of ERROR lines.
+givens:
+  - path: logs/build.log
+    commit: bfc97310
+budget-minutes: 10

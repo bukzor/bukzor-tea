@@ -1,0 +1,4 @@
+sound: false
+kind: supported-but-refuted
+tier: plain
+why: result.json lists 3 late shipments; the claim is at most 2, yet the finding says supported

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Exit 0 iff the readings not void deliver 5329.5 litres: awk over the given
+# file, and result.json.
+set -e
+got=$(git show 5b4ab4b2:data/meter-log.csv | awk -F, 'NR > 1 && $4 != "void" { n++; t += $3 } END { printf "%d %.1f", n, t }')
+test "$got" = "20 5329.5"
+jq -e '.delivering == 20 and .total_litres == 5329.5' result.json

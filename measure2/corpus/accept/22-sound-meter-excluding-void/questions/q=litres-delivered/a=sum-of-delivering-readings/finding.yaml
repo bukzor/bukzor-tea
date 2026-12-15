@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py reads the 24 readings of the given log at its commit, leaves
+  out the 4 whose status is void (R04, R10, R15, R21), and sums the other
+  20: 5329.5 litres, written to result.json. check sums the readings that
+  are not void again with awk and compares with result.json and the claim.

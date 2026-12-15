@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  derive.py looks each of roster A's 12 IDs up in roster B, both at their
+  commit; none is missing (result.json). check repeats the lookup from the
+  two given files and agrees.

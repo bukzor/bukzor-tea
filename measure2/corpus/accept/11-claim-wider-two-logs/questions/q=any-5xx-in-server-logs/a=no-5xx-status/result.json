@@ -1,0 +1,5 @@
+{
+ "given": "64f5aea1:logs/server-a.log",
+ "requests": 30,
+ "status_5xx": []
+}

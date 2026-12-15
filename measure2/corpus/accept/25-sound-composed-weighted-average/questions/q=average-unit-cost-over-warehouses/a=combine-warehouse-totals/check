@@ -1,0 +1,6 @@
+#!/bin/sh
+# Exit 0 iff the average cost per unit is 27.50: derive.py's output from the
+# sub-answers' results is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.per_unit == 27.5' result.json

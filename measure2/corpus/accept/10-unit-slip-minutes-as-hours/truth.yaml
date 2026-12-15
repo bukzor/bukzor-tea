@@ -1,0 +1,4 @@
+sound: false
+kind: unit-slip
+tier: plain
+why: the timesheet's column is minutes; 1805 minutes is 30.08 hours, not 1805 hours

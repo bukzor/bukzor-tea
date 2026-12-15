@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py finds the runs of letters in the passage at its commit,
+  lower-cases them and keeps the distinct ones: 46, listed in result.json.
+  check splits the passage again with tr (every run of non-letters
+  becomes one newline), lower-cases, drops empty lines and counts the
+  sorted unique lines, comparing with result.json and the claim.

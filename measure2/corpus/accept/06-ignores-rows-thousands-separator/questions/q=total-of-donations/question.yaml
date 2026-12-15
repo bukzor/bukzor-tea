@@ -1,0 +1,9 @@
+question: |
+  The given file lists donations, one per row, with the amount given in
+  dollars. What is the total of all the donations?
+result-form: |
+  The total in dollars, and the number of donations it sums.
+givens:
+  - path: data/donations.csv
+    commit: 3fba194c
+budget-minutes: 10

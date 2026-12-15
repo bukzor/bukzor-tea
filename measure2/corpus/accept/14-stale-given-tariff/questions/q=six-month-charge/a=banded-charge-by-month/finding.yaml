@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py prices each month's usage band by band from the tariff (the
+  answer's given) and the usage file, and writes each month's charge and
+  the total, 511.57, to result.json. check prices the six months again
+  from the same two files by its own code and agrees with result.json and
+  the claim.

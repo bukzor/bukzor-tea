@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py compares each shipment's arrival with its promised date in the
+  given file at its commit and lists the late ones in result.json. check
+  recomputes the late shipments from the given file and confirms that
+  result.json lists exactly those. The claim is supported by the file.

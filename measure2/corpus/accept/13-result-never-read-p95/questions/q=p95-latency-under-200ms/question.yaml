@@ -1,0 +1,10 @@
+question: |
+  The given file lists requests with their latency in ms. What is the
+  95th percentile latency by the nearest-rank method, and is it under
+  200 ms?
+result-form: |
+  The 95th percentile in ms, and yes or no.
+givens:
+  - path: data/latency.csv
+    commit: fbd41fdd
+budget-minutes: 10

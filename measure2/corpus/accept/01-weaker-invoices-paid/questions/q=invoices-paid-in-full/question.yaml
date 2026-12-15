@@ -1,0 +1,10 @@
+question: |
+  The given file lists invoices, one per row, each with the amount due
+  and the amount paid. Has every invoice been paid in full, that is, is
+  amount_paid at least amount_due on every row?
+result-form: |
+  yes or no; the number of invoices, and the id of any not paid in full.
+givens:
+  - path: data/invoices.csv
+    commit: 50b4157f
+budget-minutes: 10

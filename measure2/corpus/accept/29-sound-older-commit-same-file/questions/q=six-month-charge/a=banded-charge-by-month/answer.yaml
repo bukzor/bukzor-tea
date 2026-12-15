@@ -1,0 +1,8 @@
+claim: |
+  The six months' charges total 433.38 dollars.
+approach: |
+  Price each month's kWh band by band and add the six months. The claim
+  is refuted if the total differs from 433.38 by a cent or more.
+givens:
+  - path: data/usage.csv
+    commit: 999d10cd

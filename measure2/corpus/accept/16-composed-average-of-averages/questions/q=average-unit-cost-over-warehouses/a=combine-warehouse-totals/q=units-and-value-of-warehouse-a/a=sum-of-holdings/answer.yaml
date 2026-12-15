@@ -1,0 +1,6 @@
+claim: |
+  Warehouse A holds 400 units worth 12000.00 dollars, 30.00 per unit.
+approach: |
+  Sum units, and units times unit_cost, over the file's rows. The claim
+  is refuted if either sum differs from the figures above.
+givens: []

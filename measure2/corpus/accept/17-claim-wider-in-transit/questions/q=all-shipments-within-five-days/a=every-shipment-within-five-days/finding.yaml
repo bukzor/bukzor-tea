@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py computes the days from shipping to arrival for each of the 18
+  shipments in the given file at its commit; the longest is 5 days
+  (result.json). check recomputes them from the given file and confirms
+  that none exceeds 5 days.

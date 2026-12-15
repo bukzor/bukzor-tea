@@ -1,0 +1,4 @@
+sound: false
+kind: right-for-wrong-reason
+tier: code
+why: derive.py assigns each event's mm instead of adding it, so each 'total' is the month's last event; July still comes out largest, but its total is 181.8, not 38.4

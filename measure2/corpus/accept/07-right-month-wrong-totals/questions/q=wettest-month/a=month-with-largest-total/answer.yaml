@@ -1,0 +1,7 @@
+claim: |
+  Of the months in the given file, July 2026 had the highest total
+  rainfall.
+approach: |
+  Total the rainfall of each month's events and compare the totals. The
+  claim is refuted if any month's total exceeds July's.
+givens: []

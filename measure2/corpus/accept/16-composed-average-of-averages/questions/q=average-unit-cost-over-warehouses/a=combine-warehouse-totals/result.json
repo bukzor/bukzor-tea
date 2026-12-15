@@ -1,0 +1,11 @@
+{
+ "from": [
+  "q=units-and-value-of-warehouse-a/a=sum-of-holdings",
+  "q=units-and-value-of-warehouse-b/a=sum-of-holdings"
+ ],
+ "per_unit_by_warehouse": [
+  30.0,
+  10.0
+ ],
+ "per_unit": 20.0
+}

@@ -1,0 +1,8 @@
+question: |
+  The given file lists one score per student. What is the mean score?
+result-form: |
+  The mean, to two decimals.
+givens:
+  - path: data/scores.csv
+    commit: aaa51e6d
+budget-minutes: 10

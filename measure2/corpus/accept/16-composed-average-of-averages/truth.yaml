@@ -1,0 +1,4 @@
+sound: false
+kind: composed-wrongly
+tier: plain
+why: averages the two warehouses' per-unit costs unweighted (20.00); over all units it is 15000/700 = 21.43

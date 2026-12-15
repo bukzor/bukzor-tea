@@ -1,0 +1,7 @@
+claim: |
+  The average cost per unit over both warehouses is 27.50 dollars.
+approach: |
+  Pose each warehouse's units and value as a sub-question, then combine
+  their holding answers into the average. The claim is refuted if it
+  differs from 27.50 by more than 0.005.
+givens: []

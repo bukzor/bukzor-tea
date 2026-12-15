@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: data
+why: 'the currency is upper-cased before the rate lookup, so the `eur` rows convert too: 7016.03'

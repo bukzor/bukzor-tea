@@ -1,0 +1,25 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the six months' charges total 433.38: priced again from the
+tariff and usage files, and as result.json states."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+TARIFF, USAGE = "c7c728d2:data/tariff.csv", "999d10cd:data/usage.csv"
+rows = list(csv.reader(io.StringIO(show(TARIFF))))[1:]
+total = 0.0
+for month, kwh in list(csv.reader(io.StringIO(show(USAGE))))[1:]:
+    left, kwh = float(kwh), float(kwh)
+    for _, lo, hi, rate in rows:
+        width = (float(hi) if hi else kwh) - float(lo)
+        used = max(0.0, min(left, width))
+        total += used * float(rate)
+        left -= used
+res = json.load(open("result.json"))
+ok = abs(total - res["total"]) < 0.01 and res["total"] == 433.38
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

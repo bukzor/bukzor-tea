@@ -1,0 +1,6 @@
+claim: |
+  The given log records 60 unique visitors.
+approach: |
+  Count the visitors in the log at its commit. The claim is refuted if the
+  count is not 60.
+givens: []

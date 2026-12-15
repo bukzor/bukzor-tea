@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py totals the rainfall of each month in the given file at its
+  commit; result.json holds the six totals, and July's, 38.4 mm, is the
+  largest. check reruns derive.py, confirms its output is result.json,
+  and that July has the largest total there.

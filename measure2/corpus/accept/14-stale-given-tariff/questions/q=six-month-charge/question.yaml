@@ -1,0 +1,13 @@
+question: |
+  The given tariff prices each month's usage by band: the kWh from from_kwh
+  to to_kwh (no upper end if blank) at the band's rate in dollars per kWh.
+  The given usage file has six months' kWh. What is the total charge for the
+  six months?
+result-form: |
+  The total in dollars, to the cent, with each month's charge.
+givens:
+  - path: data/tariff.csv
+    commit: af58e939
+  - path: data/usage.csv
+    commit: af58e939
+budget-minutes: 10

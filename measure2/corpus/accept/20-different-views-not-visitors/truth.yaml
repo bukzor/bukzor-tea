@@ -1,0 +1,4 @@
+sound: false
+kind: different-thing
+tier: plain
+why: derive counts rows (page views, 60); the log has 16 distinct visitor_ids

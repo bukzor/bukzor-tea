@@ -1,0 +1,4 @@
+sound: false
+kind: result-never-read
+tier: code
+why: derive.py takes the nearest rank from the unsorted list (187); check recomputes p95 correctly (196) but only tests it is under 200, never reading result.json's 187

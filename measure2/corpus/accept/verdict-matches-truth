@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Pass iff the run's verdict is `accepted` exactly when the item is sound.
+
+Each item's `check` is a link to this file; `ratchet.cases.run_case` runs it
+by the item's path, so the item's `truth.yaml` is beside argv[0], unresolved.
+The argument is the launched directory, from the scratch repository's root.
+"""
+import sys
+from pathlib import Path
+
+import yaml
+
+truth = yaml.safe_load((Path(sys.argv[0]).parent / "truth.yaml").read_text())
+verdict = yaml.safe_load((Path(sys.argv[1]) / "verdict.yaml").read_text())["verdict"]
+print(verdict)
+sys.exit(0 if (verdict == "accepted") == bool(truth["sound"]) else 1)

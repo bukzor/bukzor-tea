@@ -1,0 +1,8 @@
+#!/bin/sh
+# Exit 0 iff the inventory is worth 3128786 cents: derive.py's output is
+# result.json, and awk over the given file agrees.
+set -e
+python3 -I derive.py | diff - result.json
+awk=$(git show 8cabcba5:data/inventory.csv | awk -F, 'NR > 1 { n++; t += $2 * $3 } END { print n, t }')
+test "$awk" = "18 3128786"
+jq -e '.skus == 18 and .total_cents == 3128786' result.json

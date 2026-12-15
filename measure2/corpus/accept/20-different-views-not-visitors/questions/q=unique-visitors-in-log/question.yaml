@@ -1,0 +1,9 @@
+question: |
+  The given log has one row per page view, with the visitor's id. How
+  many unique visitors does it record?
+result-form: |
+  The number of unique visitors.
+givens:
+  - path: data/visits.csv
+    commit: 2f2862b5
+budget-minutes: 10

@@ -1,0 +1,2 @@
+role: accept
+directory: q=any-5xx-in-server-logs/a=no-5xx-status

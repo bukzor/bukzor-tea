@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py takes the nearest-rank 95th percentile of the 40 latencies in
+  the given file at its commit: rank 38, 187 ms, written to result.json.
+  check recomputes the 95th percentile from the given file, sorting it,
+  and confirms it is under 200 ms.

@@ -1,0 +1,6 @@
+claim: |
+  32 tickets in the given file were opened in March 2026.
+approach: |
+  Count the tickets whose opened date falls in March 2026. The claim is
+  refuted if the count is not 32.
+givens: []

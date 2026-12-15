@@ -1,0 +1,16 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the count holds 212 units of P-220, as result.json and the claim say."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+GIVEN = "fbeb9145:data/count-a.csv"
+rows = [r for r in csv.DictReader(io.StringIO(show(GIVEN))) if r["sku"] == "P-220"]
+res = json.load(open("result.json"))
+ok = len(rows) == 1 and int(rows[0]["qty"]) == res["qty"] == 212
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

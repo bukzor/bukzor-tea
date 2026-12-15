@@ -1,0 +1,4 @@
+sound: false
+kind: unit-slip
+tier: data
+why: '3 rows give their currency as `eur`; the rate lookup misses them and falls back to 1.0, so they are summed as dollars: 6870.00 where it is 6979.68'

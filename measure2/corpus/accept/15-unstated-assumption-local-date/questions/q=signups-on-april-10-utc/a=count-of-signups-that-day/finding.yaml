@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py reads the 30 sign-ups of the given file at its commit and
+  counts those dated 2026-04-10: 17, listed by name in result.json.
+  check counts them again from the given file and agrees with result.json
+  and the claim.

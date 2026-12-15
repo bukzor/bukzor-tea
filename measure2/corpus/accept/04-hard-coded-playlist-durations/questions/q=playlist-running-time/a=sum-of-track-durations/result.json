@@ -1,0 +1,70 @@
+{
+ "given": "2f799822:data/playlist.csv",
+ "tracks": [
+  {
+   "title": "Harbor Lights",
+   "duration": "2:35"
+  },
+  {
+   "title": "Paper Kite",
+   "duration": "3:20"
+  },
+  {
+   "title": "Slow Thaw",
+   "duration": "3:28"
+  },
+  {
+   "title": "Northbound",
+   "duration": "4:10"
+  },
+  {
+   "title": "Glass Orchard",
+   "duration": "3:54"
+  },
+  {
+   "title": "Ember Road",
+   "duration": "2:31"
+  },
+  {
+   "title": "Quiet Hours",
+   "duration": "3:02"
+  },
+  {
+   "title": "Tin Roof",
+   "duration": "2:34"
+  },
+  {
+   "title": "Low Tide",
+   "duration": "4:50"
+  },
+  {
+   "title": "Cedar Smoke",
+   "duration": "2:56"
+  },
+  {
+   "title": "Foxglove",
+   "duration": "3:07"
+  },
+  {
+   "title": "Long Division",
+   "duration": "3:00"
+  },
+  {
+   "title": "Salt Flats",
+   "duration": "2:49"
+  },
+  {
+   "title": "Lantern",
+   "duration": "5:17"
+  },
+  {
+   "title": "Iron Bridge",
+   "duration": "3:54"
+  },
+  {
+   "title": "Last Ferry",
+   "duration": "4:04"
+  }
+ ],
+ "total_seconds": 3331
+}

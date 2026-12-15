@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  derive.py averages the scores in the given file at its commit: 69.12,
+  written to result.json with the number of students. check reruns
+  derive.py, confirms its output is result.json, and the claimed mean.

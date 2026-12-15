@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  derive.py counts the visits in the given log at its commit: 60, written
+  to result.json. check reruns derive.py, confirms its output is
+  result.json, and the claimed 60.

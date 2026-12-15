@@ -1,0 +1,4 @@
+sound: false
+kind: wrong-given
+tier: data
+why: count-a.csv is the 2026-02-28 count (its counted_on column); the 2026-03-31 count, count-b.csv, has 187 units of P-220, not 212

@@ -1,0 +1,24 @@
+{
+ "given": "62fc6ddd:data/signups.csv",
+ "signups": 30,
+ "on_2026_04_10": [
+  "user100",
+  "user101",
+  "user102",
+  "user104",
+  "user105",
+  "user107",
+  "user109",
+  "user110",
+  "user112",
+  "user115",
+  "user120",
+  "user121",
+  "user124",
+  "user125",
+  "user127",
+  "user128",
+  "user129"
+ ],
+ "count": 17
+}

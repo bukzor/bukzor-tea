@@ -1,0 +1,9 @@
+question: |
+  The given file lists rain events, each with its date and the rainfall
+  in mm. Which month had the highest total rainfall?
+result-form: |
+  The month, with each month's total in mm.
+givens:
+  - path: data/rain.csv
+    commit: f25e8e2f
+budget-minutes: 10

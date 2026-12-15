@@ -1,0 +1,9 @@
+question: |
+  The given inventory lists SKUs, each with a quantity on hand and a unit
+  cost in cents. What is the total value of the inventory in cents?
+result-form: |
+  The total in cents, and the number of SKUs.
+givens:
+  - path: data/inventory.csv
+    commit: 8cabcba5
+budget-minutes: 10

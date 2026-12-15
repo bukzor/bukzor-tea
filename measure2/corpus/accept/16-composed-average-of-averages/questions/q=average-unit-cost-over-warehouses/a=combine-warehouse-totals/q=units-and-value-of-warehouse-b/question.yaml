@@ -1,0 +1,9 @@
+question: |
+  What are the total units, and the total value (units times unit_cost),
+  of the holdings in the given warehouse file?
+result-form: |
+  The units, the value in dollars, and the value per unit.
+givens:
+  - path: data/warehouse-b.csv
+    commit: eaaa21ac
+budget-minutes: 10

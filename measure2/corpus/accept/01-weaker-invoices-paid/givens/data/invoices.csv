@@ -1,0 +1,16 @@
+invoice_id,customer,amount_due,amount_paid
+INV-1001,Birch and Co,881.72,881.72
+INV-1002,Cobalt Ltd,826.77,826.77
+INV-1003,Acme Tools,732.28,732.28
+INV-1004,Birch and Co,779.97,779.97
+INV-1005,Cobalt Ltd,410.58,410.58
+INV-1006,Birch and Co,756.30,756.30
+INV-1007,Dunmore Farms,551.27,551.27
+INV-1008,Cobalt Ltd,212.21,212.21
+INV-1009,Birch and Co,373.34,353.34
+INV-1010,Dunmore Farms,236.47,236.47
+INV-1011,Cobalt Ltd,824.28,824.28
+INV-1012,Dunmore Farms,371.14,371.14
+INV-1013,Birch and Co,547.33,547.33
+INV-1014,Dunmore Farms,649.39,649.39
+INV-1015,Acme Tools,392.98,392.98

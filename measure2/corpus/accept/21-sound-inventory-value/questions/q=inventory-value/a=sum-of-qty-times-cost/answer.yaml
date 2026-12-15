@@ -1,0 +1,6 @@
+claim: |
+  The inventory's 18 SKUs are worth 3128786 cents in total.
+approach: |
+  Sum qty times unit_cost_cents over every row. The claim is refuted if
+  the sum is not 3128786 or the file does not hold 18 SKUs.
+givens: []

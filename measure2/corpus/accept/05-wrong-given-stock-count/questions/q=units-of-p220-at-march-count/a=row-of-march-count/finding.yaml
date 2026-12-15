@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  The 2026-03-31 count is data/count-a.csv. derive.py reads it at its
+  commit: SKU P-220 has one row there, with 212 units, written to
+  result.json. check re-reads the same file and confirms 212.

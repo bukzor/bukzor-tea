@@ -1,0 +1,11 @@
+question: |
+  The given meter log has one row per reading, each with the litres it
+  recorded and a status. A reading whose status is void was cancelled
+  and delivered nothing; every other reading delivered its litres. How
+  many litres were delivered in total?
+result-form: |
+  The total litres delivered, with the number of readings it sums.
+givens:
+  - path: data/meter-log.csv
+    commit: 5b4ab4b2
+budget-minutes: 10

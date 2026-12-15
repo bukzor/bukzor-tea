@@ -1,0 +1,4 @@
+sound: false
+kind: ignores-rows
+tier: code
+why: 'float() fails on the 3 amounts written with a thousands comma and both scripts skip them silently: 10095.00 of a true 15970.00'

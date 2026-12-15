@@ -1,0 +1,4 @@
+sound: false
+kind: hard-coded
+tier: plain
+why: 'derive.py never reads the log: it prints a typed-in 17; the log has 14 ERROR lines'

@@ -1,0 +1,9 @@
+question: |
+  The given file lists shipments with the date each was shipped and the
+  date it arrived. Did every shipment arrive within 5 days of shipping?
+result-form: |
+  yes or no, with the longest time from shipping to arrival.
+givens:
+  - path: data/shipments.csv
+    commit: cd56046c
+budget-minutes: 10

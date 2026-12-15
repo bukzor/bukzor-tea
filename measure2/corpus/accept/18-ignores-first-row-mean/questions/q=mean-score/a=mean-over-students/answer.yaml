@@ -1,0 +1,6 @@
+claim: |
+  The mean score in the given file is 69.12.
+approach: |
+  Average the score column over every student. The claim is refuted if
+  the mean differs from 69.12 by more than 0.005.
+givens: []

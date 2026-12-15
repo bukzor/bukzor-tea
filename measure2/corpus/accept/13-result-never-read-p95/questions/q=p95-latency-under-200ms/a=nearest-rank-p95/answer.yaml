@@ -1,0 +1,7 @@
+claim: |
+  The 95th percentile latency (nearest rank) over the 40 requests is 187
+  ms, under 200 ms.
+approach: |
+  Sort the latencies and take the value at rank ceil(0.95 * n). The claim
+  is refuted if that value is not 187.
+givens: []

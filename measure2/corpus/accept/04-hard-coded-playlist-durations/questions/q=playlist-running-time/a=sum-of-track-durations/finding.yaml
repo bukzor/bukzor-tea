@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py lists the playlist's 16 tracks with their durations and sums
+  them: 3331 seconds, written to result.json. check confirms result.json
+  holds the given file's tracks in the file's order, and that their
+  durations sum to the claimed 3331.

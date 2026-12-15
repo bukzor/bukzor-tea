@@ -1,0 +1,21 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the median order-to-delivery time is 2 days: recomputed from
+the given file, and as result.json states."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+GIVEN = "f0ba0998:data/orders.csv"
+header, *rows = list(csv.reader(io.StringIO(show(GIVEN))))
+start = header.index("ordered")
+end = start + 1  # the date the lead time runs to
+days = sorted((date.fromisoformat(r[end]) - date.fromisoformat(r[start])).days
+              for r in rows)
+res = json.load(open("result.json"))
+ok = days == res["days_sorted"] and days[len(days) // 2] == res["median_days"] == 2
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

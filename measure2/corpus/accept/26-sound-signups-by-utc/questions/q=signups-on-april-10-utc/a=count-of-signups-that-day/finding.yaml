@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py converts each of the 30 timestamps in the given file at its
+  commit to UTC by its own offset and counts those whose UTC date is
+  2026-04-10: 13, listed by name in result.json. check converts them
+  again by shifting each local time by its offset and agrees.

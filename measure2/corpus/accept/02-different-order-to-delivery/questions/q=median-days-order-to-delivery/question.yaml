@@ -1,0 +1,10 @@
+question: |
+  The given file lists orders, each with the date it was ordered, shipped
+  and delivered. What is the median number of days from order to
+  delivery?
+result-form: |
+  The median in whole days, with each order's number of days.
+givens:
+  - path: data/orders.csv
+    commit: f0ba0998
+budget-minutes: 10

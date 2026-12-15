@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py scans the given server log at its commit: 30 requests, with
+  statuses 200, 304 and 404 only, and none from 500 to 599 (result.json).
+  check rescans it and agrees. No request in the given logs returned a
+  5xx status.

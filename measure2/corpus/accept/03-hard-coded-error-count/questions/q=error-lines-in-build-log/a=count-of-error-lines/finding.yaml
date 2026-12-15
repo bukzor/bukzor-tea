@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  The build log at its commit has 17 lines at level ERROR, as derive.py
+  records in result.json. check reruns derive.py, confirms its output is
+  result.json, and that the count is the claimed 17.

@@ -1,0 +1,6 @@
+claim: |
+  212 units of SKU P-220 were counted on 2026-03-31.
+approach: |
+  Read the P-220 row of the 2026-03-31 count at its commit. The claim is
+  refuted if its qty is not 212.
+givens: []

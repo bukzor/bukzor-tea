@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py converts each of the 20 expenses to US dollars by the given
+  rates file, reading the currency code in any case (the file writes EUR
+  as both `EUR` and `eur`), and sums them: 7016.03, written with each
+  converted amount to result.json. check converts and sums again, failing
+  on any currency the rates file lacks, and agrees.

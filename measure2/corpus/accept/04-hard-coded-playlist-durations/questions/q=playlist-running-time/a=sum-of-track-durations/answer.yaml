@@ -1,0 +1,6 @@
+claim: |
+  The given playlist runs 3331 seconds in total.
+approach: |
+  Convert each track's duration to seconds and add them. The claim is
+  refuted if the sum is not 3331.
+givens: []

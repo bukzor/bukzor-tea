@@ -1,0 +1,19 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the report totals 7016.03 USD: converted and summed again from
+the given files, and as result.json states."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+EXPENSES, RATES = "2664f55c:data/expenses.csv", "2664f55c:data/rates.csv"
+rates = dict(list(csv.reader(io.StringIO(show(RATES))))[1:])
+total = sum(float(r["amount"]) * float(rates[r["currency"].upper()])
+            for r in csv.DictReader(io.StringIO(show(EXPENSES))))
+res = json.load(open("result.json"))
+ok = abs(total - res["total_usd"]) < 0.01 and res["total_usd"] == 7016.03
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

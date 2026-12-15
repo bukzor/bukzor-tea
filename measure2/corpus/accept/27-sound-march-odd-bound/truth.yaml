@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: code
+why: 32 tickets in March; the end bound (start + 31 days, then day 1) is 2026-04-01, and the check's literal is compared with a fresh count

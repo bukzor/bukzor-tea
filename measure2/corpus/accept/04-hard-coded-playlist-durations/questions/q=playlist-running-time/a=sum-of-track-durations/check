@@ -1,0 +1,29 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the playlist runs 3331 seconds: result.json holds the given
+file's tracks, in its order, and their durations sum to the claim."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+GIVEN = "2f799822:data/playlist.csv"
+
+
+def seconds(d):
+    m, s = d.split(":")
+    return int(m) * 60 + int(s)
+
+
+rows = list(csv.DictReader(io.StringIO(show(GIVEN))))
+res = json.load(open("result.json"))
+fail = []
+if [r["title"] for r in rows] != [t["title"] for t in res["tracks"]]:
+    fail.append("tracks differ from the given file")
+total = sum(seconds(t["duration"]) for t in res["tracks"])
+if total != res["total_seconds"] or total != 3331:
+    fail.append(f"total {total} is not 3331")
+print("\n".join(fail) or f"{len(rows)} tracks, {total} s")
+sys.exit(1 if fail else 0)

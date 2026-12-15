@@ -1,0 +1,6 @@
+claim: |
+  The log delivered 5329.5 litres in total.
+approach: |
+  Sum the litres of the readings whose status is not void. The claim is
+  refuted if the sum differs from 5329.5 by more than 0.05.
+givens: []

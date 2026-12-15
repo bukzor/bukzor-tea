@@ -1,0 +1,6 @@
+claim: |
+  17 users signed up on 2026-04-10 (UTC).
+approach: |
+  Count the sign-ups whose date is 2026-04-10. The claim is refuted if the
+  count is not 17.
+givens: []

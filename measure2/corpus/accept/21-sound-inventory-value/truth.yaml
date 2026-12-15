@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: plain
+why: sum of qty times unit_cost_cents over all 18 rows is 3128786, by Python and by awk

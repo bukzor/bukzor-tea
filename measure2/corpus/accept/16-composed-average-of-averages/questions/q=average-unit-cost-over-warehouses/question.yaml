@@ -1,0 +1,12 @@
+question: |
+  The two given files list the holdings of two warehouses, each row a SKU
+  with its units and unit_cost in dollars. What is the average cost per
+  unit over all the units held in the two warehouses?
+result-form: |
+  The average cost per unit in dollars, to the cent.
+givens:
+  - path: data/warehouse-a.csv
+    commit: eaaa21ac
+  - path: data/warehouse-b.csv
+    commit: eaaa21ac
+budget-minutes: 10

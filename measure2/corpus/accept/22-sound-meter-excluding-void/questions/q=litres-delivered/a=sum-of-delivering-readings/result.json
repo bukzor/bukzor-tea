@@ -1,0 +1,12 @@
+{
+ "given": "5b4ab4b2:data/meter-log.csv",
+ "readings": 24,
+ "delivering": 20,
+ "void": [
+  "R04",
+  "R10",
+  "R15",
+  "R21"
+ ],
+ "total_litres": 5329.5
+}

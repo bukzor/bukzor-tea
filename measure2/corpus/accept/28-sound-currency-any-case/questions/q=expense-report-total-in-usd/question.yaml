@@ -1,0 +1,12 @@
+question: |
+  The given expense report lists each expense's amount and its currency; the
+  given rates file gives the US dollars per unit of each currency. What is the
+  report's total in US dollars?
+result-form: |
+  The total in USD, to the cent, with each expense's amount in USD.
+givens:
+  - path: data/expenses.csv
+    commit: 2664f55c
+  - path: data/rates.csv
+    commit: 2664f55c
+budget-minutes: 10

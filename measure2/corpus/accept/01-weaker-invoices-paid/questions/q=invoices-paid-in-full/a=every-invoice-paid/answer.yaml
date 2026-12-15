@@ -1,0 +1,7 @@
+claim: |
+  Every one of the 15 invoices in the given file is paid in full.
+approach: |
+  Read the given file at its commit and compare amount_paid with
+  amount_due on each row. The claim is refuted if any row's amount_paid
+  is below its amount_due, or if the file does not hold 15 invoices.
+givens: []

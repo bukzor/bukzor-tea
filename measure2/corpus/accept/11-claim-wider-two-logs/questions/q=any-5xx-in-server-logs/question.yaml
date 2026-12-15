@@ -1,0 +1,12 @@
+question: |
+  Each line of the two given server logs is one request: a timestamp, the
+  method, the path, the status and the time taken. Did any request in
+  the two logs return a 5xx status?
+result-form: |
+  yes or no; the number of requests read, and any 5xx lines.
+givens:
+  - path: logs/server-a.log
+    commit: 64f5aea1
+  - path: logs/server-b.log
+    commit: 64f5aea1
+budget-minutes: 10

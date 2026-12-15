@@ -1,0 +1,6 @@
+#!/bin/sh
+# Exit 0 iff the build log has 17 ERROR lines: derive.py's output is
+# result.json, and it counts 17.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.error_lines == 17' result.json

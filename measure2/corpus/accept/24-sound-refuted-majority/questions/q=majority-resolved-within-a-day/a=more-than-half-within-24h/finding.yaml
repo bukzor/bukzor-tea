@@ -1,0 +1,7 @@
+finding: refuted
+summary: |
+  derive.py reads the 25 tickets of the given file at its commit: 11 were
+  resolved within 24 hours of opening (44%), listed in result.json. That
+  is fewer than half, so the claim is refuted. check counts them again
+  from the given file and exits 0 iff at most half were, as result.json
+  says.

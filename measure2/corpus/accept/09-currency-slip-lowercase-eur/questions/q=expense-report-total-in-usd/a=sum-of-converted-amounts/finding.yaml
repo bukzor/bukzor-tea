@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py converts each of the 20 expenses to US dollars by the given
+  rates file and sums them: 6870.00, written with each converted amount
+  to result.json. check converts and sums again from the two given files
+  and agrees with result.json and the claim.

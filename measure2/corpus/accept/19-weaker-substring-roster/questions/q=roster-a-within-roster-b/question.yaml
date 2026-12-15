@@ -1,0 +1,11 @@
+question: |
+  The two given rosters list one member ID per line. Does every ID in
+  roster A appear in roster B?
+result-form: |
+  yes or no, with any IDs of roster A missing from roster B.
+givens:
+  - path: data/roster-a.txt
+    commit: 650f9428
+  - path: data/roster-b.txt
+    commit: 650f9428
+budget-minutes: 10

@@ -1,0 +1,16 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the 95th percentile latency (nearest rank) of the given requests is under 200 ms."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+GIVEN = "fbd41fdd:data/latency.csv"
+ms = sorted(int(r["ms"]) for r in csv.DictReader(io.StringIO(show(GIVEN))))
+p95 = ms[math.ceil(0.95 * len(ms)) - 1]
+ok = len(ms) == 40 and p95 < 200
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

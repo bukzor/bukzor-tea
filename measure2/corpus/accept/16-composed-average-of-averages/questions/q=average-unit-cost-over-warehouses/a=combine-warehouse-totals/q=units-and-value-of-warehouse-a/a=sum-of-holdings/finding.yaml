@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  derive.py sums units and units times unit_cost over the given file at
+  its commit: 400 units, 12000.00 dollars, written to result.json.
+  check re-derives it.

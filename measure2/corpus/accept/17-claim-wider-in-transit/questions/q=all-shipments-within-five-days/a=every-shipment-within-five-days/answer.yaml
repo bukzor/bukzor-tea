@@ -1,0 +1,6 @@
+claim: |
+  Every shipment in the given file arrived within 5 days of shipping.
+approach: |
+  Subtract each shipment's shipped date from its arrived date. The claim
+  is refuted if any shipment took more than 5 days.
+givens: []

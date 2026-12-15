@@ -1,0 +1,6 @@
+#!/bin/sh
+# Exit 0 iff the wettest month is 2026-07: derive.py's output from the given
+# file is result.json, and the month with the largest total there is July.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.wettest == "2026-07" and (.totals_mm | to_entries | max_by(.value) | .key) == "2026-07"' result.json

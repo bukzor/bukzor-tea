@@ -1,0 +1,10 @@
+question: |
+  The given file lists tickets with the time each was opened and
+  resolved. Were more than half of them resolved within 24 hours of
+  being opened?
+result-form: |
+  yes or no, with the number resolved within 24 hours and the total.
+givens:
+  - path: data/tickets.csv
+    commit: 6f476d14
+budget-minutes: 10

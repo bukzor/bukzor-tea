@@ -1,0 +1,6 @@
+{
+ "given": "fbd41fdd:data/latency.csv",
+ "requests": 40,
+ "rank": 38,
+ "p95_ms": 187
+}

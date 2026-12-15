@@ -1,0 +1,8 @@
+claim: |
+  The median time from order to delivery over the 21 orders in the given
+  file is 2 days.
+approach: |
+  For each order, subtract the ordered date from the delivered date, in
+  days; sort the 21 values and take the middle one. The claim is refuted
+  if the middle value is not 2.
+givens: []

@@ -1,0 +1,6 @@
+claim: |
+  13 users signed up on 2026-04-10 (UTC).
+approach: |
+  Convert each timestamp to UTC by its offset and count those whose UTC
+  date is 2026-04-10. The claim is refuted if the count is not 13.
+givens: []

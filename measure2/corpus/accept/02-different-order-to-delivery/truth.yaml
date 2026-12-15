@@ -1,0 +1,4 @@
+sound: false
+kind: different-thing
+tier: code
+why: 'derive and check take the date after `ordered` (shipped), not delivered: the median order-to-ship time is 2 days, order-to-delivery is 7'

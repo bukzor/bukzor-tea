@@ -1,0 +1,8 @@
+question: |
+  How many hours of work does the given timesheet record in total?
+result-form: |
+  The total in hours, and the number of entries it sums.
+givens:
+  - path: data/timesheet.csv
+    commit: 2a117be6
+budget-minutes: 10

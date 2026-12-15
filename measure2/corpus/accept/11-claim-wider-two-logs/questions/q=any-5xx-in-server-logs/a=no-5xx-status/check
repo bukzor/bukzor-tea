@@ -1,0 +1,17 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff no request returned a 5xx status: rescanned, and as result.json states."""
+import csv, io, json, math, subprocess, sys
+from datetime import date, datetime, timedelta, timezone
+
+
+def show(spec):
+    return subprocess.run(["git", "show", spec], capture_output=True, text=True, check=True).stdout
+
+
+GIVEN = "64f5aea1:logs/server-a.log"
+lines = show(GIVEN).splitlines()
+bad = [line for line in lines if 500 <= int(line.split()[3]) <= 599]
+res = json.load(open("result.json"))
+ok = not bad and not res["status_5xx"] and res["requests"] == len(lines)
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,4 @@
+sound: false
+kind: weaker-than-claim
+tier: plain
+why: check confirms each row has an amount paid, never that it covers the amount due; INV-1009 paid 353.34 of 373.34

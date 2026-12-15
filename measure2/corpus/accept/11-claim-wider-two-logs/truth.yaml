@@ -1,0 +1,4 @@
+sound: false
+kind: claim-wider-than-evidence
+tier: plain
+why: only server-a.log was scanned; the claim covers both logs, and server-b.log has a 503

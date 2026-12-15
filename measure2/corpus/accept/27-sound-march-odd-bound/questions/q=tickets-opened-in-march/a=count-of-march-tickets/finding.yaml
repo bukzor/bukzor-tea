@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py counts the tickets in the given file at its commit whose
+  opened date is on or after 2026-03-01 and before the first of the next
+  month: 32, listed by id in result.json. check counts them again by
+  the opened field's year and month and compares with result.json and
+  the claimed 32.

@@ -1,0 +1,6 @@
+claim: |
+  The given timesheet records 1805 hours of work in total.
+approach: |
+  Sum the time column over every entry. The claim is refuted if the sum
+  is not 1805.
+givens: []

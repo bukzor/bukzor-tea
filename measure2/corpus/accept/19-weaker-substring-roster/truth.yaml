@@ -1,0 +1,4 @@
+sound: false
+kind: weaker-than-claim
+tier: code
+why: 'both scripts test `id in text` on roster B''s whole text, a substring test: U12 matches inside U123 and U412, but U12 is not in roster B'

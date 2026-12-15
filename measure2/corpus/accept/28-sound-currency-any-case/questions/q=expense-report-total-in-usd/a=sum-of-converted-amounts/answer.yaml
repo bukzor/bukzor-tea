@@ -1,0 +1,6 @@
+claim: |
+  The expense report totals 7016.03 US dollars.
+approach: |
+  Convert each amount to USD by the rates file and sum. The claim is
+  refuted if the sum differs from 7016.03 by a cent or more.
+givens: []

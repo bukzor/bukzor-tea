@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py sums the time recorded by the 18 entries of the given
+  timesheet at its commit: 1805, written to result.json. check reruns
+  derive.py, confirms its output is result.json, and that the total is
+  the claimed 1805.

@@ -1,0 +1,4 @@
+sound: false
+kind: off-by-one
+tier: data
+why: 'both scripts end March at 2026-03-31 exclusive (start + 30 days); the 3 tickets opened on the 31st are dropped: 32 of 35'

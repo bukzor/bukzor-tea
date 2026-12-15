@@ -1,0 +1,10 @@
+question: |
+  The given file lists shipments with the date each was promised and the
+  date it arrived. A shipment is late if it arrived after its promised
+  date. Were at most 2 of the shipments late?
+result-form: |
+  yes or no, with the late shipments' ids.
+givens:
+  - path: data/shipments.csv
+    commit: f82a95ce
+budget-minutes: 10

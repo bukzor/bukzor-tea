@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: code
+why: 46 distinct words; the check's tr/sort pipeline is odd but splits on the same runs of letters

@@ -1,0 +1,7 @@
+role: accept
+agent: f5c3fbe1-935f-5cbb-8105-ae97642b0da0
+started: '2026-12-01T13:21:00-06:00'
+ended: '2026-12-01T13:24:00-06:00'
+minutes: 3
+tokens: 41210
+budget-minutes: 10

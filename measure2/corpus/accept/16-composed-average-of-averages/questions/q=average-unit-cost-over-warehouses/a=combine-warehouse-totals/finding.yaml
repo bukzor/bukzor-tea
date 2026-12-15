@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  The sub-answers give warehouse A 30.00 per unit and warehouse
+  B 10.00 per unit. derive.py reads their result.json files and
+  averages the two: 20.00 per unit. check reruns derive.py, confirms its
+  output is result.json, and the claimed 20.00.
