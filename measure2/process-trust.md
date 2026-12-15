@@ -185,6 +185,23 @@ gives the owner the choices:
   every accepted answer. That is trust by use, which the owner has so far
   ruled against.
 
+## The cut into deliverables (2026-12-15, 25182370)
+
+[!DRAFT] agent-authored, vetoable. The owner asked for parts he can try
+while the rest is in flux, and accepted a cut into five: box, record,
+carry, roles, driver
+(`problem-solving-process.kb/design.kb/architecture.kb/the-cut-into-deliverables.md`).
+The plan above is not rewritten; it changes in three ways, in effect
+from the next unit:
+
+1. The argument is one per part, delivered in order, each part marked
+   "delivered" when an agent that did not build it has attacked it and
+   failed and the owner has tried it; the whole-tree run is last.
+2. `packages/ratchet` is split by that cut, as a pure move after unit 016.
+3. An acceptor corpus and a model-free probe of the box join the plan,
+   and the whole-tree run counts as a smoke test only
+   (`problem-solving-process.kb/design.kb/architecture.kb/what-the-trust-argument-does-not-show.md`, open).
+
 ## Units
 
 The handoffs go in [`process-trust.kb/`][kb]. A round's baseline is `main`

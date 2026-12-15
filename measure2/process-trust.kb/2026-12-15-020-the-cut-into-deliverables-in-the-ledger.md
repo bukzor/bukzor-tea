@@ -86,3 +86,30 @@ touch `packages/`, `bin/`, `deliverables/`.
 
 Append below: files written, check output, anything in the cut that
 contradicts a held claim.
+
+## Report (agent, 2026-12-15)
+
+Files written:
+- `problem-solving-process.kb/design.kb/architecture.kb/the-cut-into-deliverables.md`
+  (DELIVERABLE_CUT, agent, todo; the owner's words quoted sensatim, the
+  cut marked `[!DRAFT]`). The ledger has no deliverables rung (design.md
+  dropped it), so the cut sits in architecture.
+- `.../architecture.kb/what-the-trust-argument-does-not-show.md`
+  (TRUST_SCOPE, open, holder agent): the unruled drafts (acceptor
+  corpus, box probe, smoke test, not-shown-vs-one-session).
+- `problem-solving-process.kb/design.md`: Re-entry item 6.
+- `process-trust.md`: dated section "The cut into deliverables" before
+  "Units", listing the plan changes; plan not rewritten.
+
+Checks: `llm-claims-kb-mentions` 0 unresolved tokens; `llm.kb-validate`
+108 files, 0 errors; `llm-claims-kb-graph` acyclic, 108 nodes, 229
+edges, 3 components (two singletons, not examined for pre-existence).
+
+Contradictions with held claims: none found. Notes: TRUST_SHOWN's held
+plan names the cases suite as the evidence; the cut adds per-part
+delivery on top, which TRUST_SHOWN does not exclude. The brief says
+"three plan changes"; I read them as per-part argument, package split,
+and the acceptor corpus plus box probe (smoke-test status folded in).
+Did not edit TRUST_SHOWN. Section numbering in `process-trust.md` and
+the claim ids T1..T5 were not touched; the table's trust claims cite
+`process-trust.claims.md` by description, not label.

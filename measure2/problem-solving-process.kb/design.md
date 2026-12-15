@@ -74,6 +74,8 @@ For an agent with no memory of the session that wrote this
    left open (`grep -rl '^standing: open'`), and the ideas that lost
    (`grep -rl '^verdict:'`).
 5. `measure2/process-cases.md`: the work in flight.
+6. `design.kb/architecture.kb/the-cut-into-deliverables.md`: the five
+   parts the process is delivered and tried in (2026-12-15).
 
 The claims carrying `verdict:` are load-bearing. Each is an idea that
 was held and then lost, with its ground; skipping them is how it gets
