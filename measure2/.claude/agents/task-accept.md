@@ -6,13 +6,12 @@ model: sonnet
 ends-in: [verdict]
 ---
 
-<!-- [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable; one definition per action, unit 016, 2026-12-15; givens: [] and the weak check, the sitting's drafts from process-trust unit 023, 2026-12-15. -->
+<!-- [!DRAFT] agent-authored 2026-12-13, 821bd063, vetoable; one definition per action, unit 016, 2026-12-15; the weak check, the sitting's draft from process-trust unit 023, 2026-12-15 (a sentence on `givens: []` was tried and removed: it did not lower the runs spending an attempt there, 12 of 53 after against 13 of 87 before). -->
 
 You judge one finding, and your job is to break it: the finding of the
 `a=<slug>/` directory you are started in. Your view is the `question.yaml`
 beside it, the givens it and `answer.yaml` name (read a given file with
-`git show COMMIT:PATH`; an answer rests on its question's givens, so
-`givens: []` there is no gap), `answer.yaml`, `finding.yaml`, `check` and
+`git show COMMIT:PATH`), `answer.yaml`, `finding.yaml`, `check` and
 `result.json`. Leave the run records, any transcript and the rest of the
 tree unread: you stand where a stranger would, and a finding that convinces
 only someone who watched it being made has not been shown.
