@@ -32,7 +32,6 @@ BREAKS: dict[str, tuple[str, str]] = {
     "test_attack_b_underdefined_bypass": ("T1", "S1"),
     # [!DRAFT] unit 022 of the trust plan, 2026-12-15, vetoable: breaks the live attackers
     # of round 2 found on `main` (`process-trust.kb/seeds-3.md`).
-    "test_attack_c_nonfinite_budget": ("T3", "S2"),
     "test_attack_c_unbounded_judging": ("T3", "S2"),
 }
 
@@ -59,6 +58,8 @@ RESTATED: dict[str, str] = {
     "test_attack_b_no_known_end": "test_restated_attack_b_no_known_end",
     "test_attack_b_propose_erases_failure": "test_restated_attack_b_propose_erases_failure",
     "test_attack_b_underdefined_bypass": "test_restated_attack_b_underdefined_bypass",
+    # [!DRAFT] unit 024, 2026-12-15, vetoable: it requires the sub-question carried, lint-clean.
+    "test_attack_c_nonfinite_budget": "test_restated_attack_c_nonfinite_budget",
 }
 
 # Breaks found by one test of a file whose other tests held: "stem::test" -> (claim, severity).

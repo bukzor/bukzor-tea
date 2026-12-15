@@ -192,8 +192,9 @@ def run_records(root: Node) -> Iterator[tuple[Node, str]]:
 
 def amount(value: Json) -> float | None:
     """`value` if it is a number that can be spent: finite and not below zero."""
-    ok = isinstance(value, (int, float)) and not isinstance(value, bool)
-    return value if ok and math.isfinite(value) and value >= 0 else None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return value if math.isfinite(value) and value >= 0 else None
 
 
 def tokens(record: Json) -> int:
@@ -213,8 +214,8 @@ def limit_in_force(rows: Json) -> tuple[Unit, float] | None:
     if not isinstance(last, Mapping):
         return None
     for unit in UNITS:
-        value = last.get(unit)
-        if isinstance(value, (int, float)):
+        value = amount(last.get(unit))
+        if value is not None:
             return unit, value
     return None
 
@@ -244,5 +245,6 @@ def spend(root: Node) -> Spend:
 
 
 def budget_minutes(question: Node) -> float:
-    value = field(question, "question.yaml", "budget-minutes")
-    return value if isinstance(value, (int, float)) else DEFAULT_BUDGET_MINUTES
+    """The question's `budget-minutes`, or the default if it has none a run could be held to."""
+    value = amount(field(question, "question.yaml", "budget-minutes"))
+    return value if value else DEFAULT_BUDGET_MINUTES
