@@ -10,7 +10,7 @@ never a record. Each skipped enforcement is a row in
 `questions/tripwires.yaml` with a command that says when it is outgrown.
 
 The shapes this plan first held now live where they are defined: the record
-schemas in `packages/ratchet/src/ratchet/schema/`, states, next actions and
+schemas in `packages/record/src/record/schema/`, states, next actions and
 lint in that package's modules, the roles in `.claude/agents/`, the driver's
 loop in `.claude/must-read.kb/when/driving-the-questions-tree.md`.
 

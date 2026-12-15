@@ -58,7 +58,7 @@ measurable rather than asserted.
 3. **Pre-registration.** Each attack names its claim, its severity and
    its `expect` before it runs at more than N=1. An attacker works in a
    clone of its own and commits there. The round run brings every attack
-   into `cases/` or `packages/ratchet/tests/`, and commits it before any
+   into `cases/` or `packages/*/tests/`, and commits it before any
    fix. A dispute over whether a failure counts stays in the argument with
    both sides. Nobody reclassifies an attack after its result.
 4. **The skeptic.** A fresh reader, given only the argument and its
