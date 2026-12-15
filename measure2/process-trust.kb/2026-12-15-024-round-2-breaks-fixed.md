@@ -79,7 +79,7 @@ you chose not to fix and why.
 - [x] 7: non-finite numbers: `schemas.Validator`, a JSON `number` is finite in every schema; `derive.budget_minutes` and `limit_in_force` read through `amount`. Attack restated (RESTATED): it requires the sub-question carried.
 - [x] 8: judging is bounded: `tree.parse` refuses an alias, and a too-deep value (`RecursionError`); `drive` lists what a run added before reading it, and past `MAX_ADDED_FILES` or `MAX_ADDED_BYTES` drops it all unread (`too-large`).
 - [x] Mutation pass: 14 mutants (`trash/unit-024/mutate.py`), 11 killed, 3 survived (non-UTF-8 name, unreadable file, zero budget); tests added, all 14 killed.
-- [ ] Ledger callouts, checks; `uv run cases machinery`; role cases if needed
+- [x] Ledger callouts (SELF_DEFEATING_RECORDS, WRITE_SETS, RUN_CARRY), `llm.kb-validate`, mentions, graph clean; `uv run cases machinery` pass; role cases N=3 and two at N=5 more, with a base comparison.
 - [ ] Final report
 
 ## Decisions

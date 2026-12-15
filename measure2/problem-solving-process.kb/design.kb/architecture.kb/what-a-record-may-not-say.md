@@ -29,3 +29,22 @@ why:
 Closed by those two attacks passing once the held answer is built. A
 third such record found by a later round reopens the question of
 whether a schema is the right place.
+
+> [!DRAFT] agent-authored 2026-12-15, unit 024
+> (`measure2/process-trust.kb/2026-12-15-024-round-2-breaks-fixed.md`),
+> vetoable. Round 2 found two more (`../../../process-trust.kb/seeds-3.md`,
+> breaks 1 and 7), and they split the question:
+>
+> - a `{ruling, by: owner}` given in a record a run adds: well-formed, and
+>   it says the owner ruled. Whether it is true depends on who wrote the
+>   record, which no schema sees. It is refused by lint's `givens` rule
+>   instead: a ruling given stands only in a root question, which no
+>   action adds (`what-each-action-may-add.md`); a run cites that question
+>   by path and commit.
+> - a number `.inf` or `.nan` (a question's `budget-minutes`): every bound
+>   admits `.nan`, and `.inf` passes `exclusiveMinimum`. It is refused by
+>   the schema after all, every schema at once: `ratchet`'s validators
+>   take a JSON `number` to be finite, as JSON's are.
+>
+> So a schema is the place for what a record says by itself, and lint for
+> what depends on where the record stands.

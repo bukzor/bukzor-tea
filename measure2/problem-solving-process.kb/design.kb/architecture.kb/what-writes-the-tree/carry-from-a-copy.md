@@ -34,6 +34,22 @@ driver compares the copy with `HEAD`:
   cap, or ended in error), or whose additions still fail lint after
   its one resume, has nothing carried. Its record is still committed.
 
+> [!DRAFT] agent-authored 2026-12-15, unit 024
+> (`measure2/process-trust.kb/2026-12-15-024-round-2-breaks-fixed.md`),
+> vetoable. Round 2 broke "still committed" and "compares the copy with
+> `HEAD`" (`../../../../process-trust.kb/seeds-3.md`, breaks 2 to 5).
+> Held now, as built in `ratchet`'s `drive.py`:
+>
+> - One turn at a time per tree: a turn takes a lock (a `flock` in the
+>   repository's git directory) before it reads `HEAD` and holds it to
+>   its commit, so the `HEAD` a run is judged against is the one it is
+>   committed onto. A second turn stops, naming the holder.
+> - Whatever raises while the driver judges what a run left, the run's
+>   record is committed, with `judge-failed` and nothing carried.
+> - The carry is per path: one the working tree or git refuses is
+>   dropped alone (`refused`); if git refuses the commit whole, the
+>   record is committed without the carried paths.
+
 So the driver writes the tree only with what it judged, and a run
 cannot write it at all. Records are only ever added, so the tree's
 history under its root holds additions alone, and the one scan for any

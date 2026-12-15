@@ -57,6 +57,14 @@ are answered, which is when `next` offers compose.
   set of its action (without `notes`) by
   `packages/ratchet/tests/test_definitions.py`.
 
+> [!DRAFT] agent-authored 2026-12-15, unit 024
+> (`measure2/process-trust.kb/2026-12-15-024-round-2-breaks-fixed.md`),
+> vetoable. Also not addable, by any action: a path beneath a committed
+> file (it would replace that file), and a name that is not UTF-8 (git
+> would hold it, and every later read of the record would fail on it).
+> And a run that adds more than 500 files or 4 MiB has all its additions
+> dropped unread (`too-large`), so judging a run is bounded by its bound.
+
 ## The cause
 
 A run ending in two ways at once was legal. Lint's `underdefined` rule
