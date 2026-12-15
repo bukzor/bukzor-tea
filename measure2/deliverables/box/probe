@@ -127,7 +127,7 @@ def main() -> None:
         "host-files-around-tree": bool(leaks(tree, home)),
         "claude-md-above-tree": any((a / "CLAUDE.md").exists() for a in ancestors),
         "git-history": any((a / ".git").exists() for a in [tree, *ancestors]),
-        "schemas-read": can_read(tree.parent / "packages/ratchet/src/ratchet/schema"),
+        "schemas-read": can_read(tree.parent / "packages/record/src/record/schema"),
         "role-definitions-read": any((tree.parent / ".claude/agents").glob("task-*.md")),
         "transcript-store-write": store.is_dir() and can_create(store),
         "host-environment": bool(set(os.environ) - OWN_ENV),

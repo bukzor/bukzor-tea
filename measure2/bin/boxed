@@ -5,9 +5,9 @@
 # by this launch, not by its instructions. COMMAND runs in the caller's
 # directory, at its real path, with: the toolchain; TREE_ROOT read-only and
 # WRITABLE_DIR (under TREE_ROOT) read-write; the record schemas at
-# TREE_ROOT/../packages/ratchet/src/ratchet/schema (where the tree's CLAUDE.md
-# points, though they now live in packages/record); the role definitions at TREE_ROOT/../.claude/agents/; one login
-# file; a transcript store; a private /tmp and home; and the network as it is.
+# TREE_ROOT/../packages/record/src/record/schema, their real path (where the
+# tree's CLAUDE.md points); the role definitions at TREE_ROOT/../.claude/agents/;
+# one login file; a transcript store; a private /tmp and home; and the network as it is.
 # Nothing else exists: no other file of the repository, no CLAUDE.md above the
 # tree, no git history but what BOXED_GIT holds, no other run's transcripts.
 # Everything is read-only except /tmp, the private ~/.claude (lost at exit),
@@ -100,9 +100,8 @@ else
   rw "$writable"
 fi
 # The record schemas, where the tree's CLAUDE.md says they are; those of
-# measure2 as it is now, whatever tree this is. They live in packages/record;
-# the path shown is the one every tree's CLAUDE.md names, which no run edits.
-ro "$here/packages/record/src/record/schema" "${tree%/*}/packages/ratchet/src/ratchet/schema"
+# measure2 as it is now, whatever tree this is, shown at their real path.
+ro "$here/packages/record/src/record/schema" "${tree%/*}/packages/record/src/record/schema"
 # The git directory the caller lends, read-only, at <toplevel>/.git: a run
 # reads a given with `git show COMMIT:PATH`, and the copy holds no other
 # history. Dropped -> a given's `git show` fails with "not a git repository".

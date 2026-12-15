@@ -7,7 +7,7 @@ answer to it; `q=<slug>/` inside an answer holds a sub-question the answer
 rests on. Nothing else is a directory here.
 
 - Every record's shape is its schema in
-  `../packages/ratchet/src/ratchet/schema/`: `<record>.jsonschema.yaml`
+  `../packages/record/src/record/schema/`: `<record>.jsonschema.yaml`
   for `<record>.yaml`. Read the schema of each record before writing it.
 - A record is written once and never edited, not even to fix a typo: other
   records and verdicts rest on it as it stood. A record that proves wrong is
