@@ -6,6 +6,7 @@ valid or not, so that `status` and `next` still answer while `lint` fails.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Literal, TypedDict
 
@@ -182,23 +183,28 @@ def stalled_actions(root: Node) -> Sequence[tuple[Action, Node]]:
 
 
 def run_records(root: Node) -> Iterator[tuple[Node, str]]:
-    """(node, file name) for every `run.*.yaml` in the tree."""
+    """(node, file name) for every run record (`tree.RUN_RECORD`) in the tree."""
     for node in walk(root):
         for name in sorted(node.records):
-            if name.startswith("run."):
+            if tree.RUN_RECORD.fullmatch(name):
                 yield node, name
+
+
+def amount(value: Json) -> float | None:
+    """`value` if it is a number that can be spent: finite and not below zero."""
+    ok = isinstance(value, (int, float)) and not isinstance(value, bool)
+    return value if ok and math.isfinite(value) and value >= 0 else None
 
 
 def tokens(record: Json) -> int:
     value = record.get("tokens") if isinstance(record, Mapping) else None
-    return value if isinstance(value, int) else 0
+    return value if isinstance(value, int) and amount(value) is not None else 0
 
 
 def dollars(record: Json) -> float | None:
-    """A run record's `billed.dollars`, or None if it has none."""
+    """A run record's `billed.dollars`, or None if it has none it could have spent."""
     billed = record.get("billed") if isinstance(record, Mapping) else None
-    value = billed.get("dollars") if isinstance(billed, Mapping) else None
-    return value if isinstance(value, (int, float)) else None
+    return amount(billed.get("dollars")) if isinstance(billed, Mapping) else None
 
 
 def limit_in_force(rows: Json) -> tuple[Unit, float] | None:

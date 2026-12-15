@@ -75,7 +75,7 @@ you chose not to fix and why.
 - [x] 1: forged ruling: lint `givens`: a ruling given stands only in a root question.
 - [x] 2, 3: one drive per tree: `drive.held`, a flock in the git dir, taken before `choose` reads `HEAD`.
 - [x] 4, 5: the bill is committed whatever the run left: a guard (`judge-failed`), unreadable is `other`, non-UTF-8 and beneath-a-committed-file not addable, carry per path (`refused`), record alone if git refuses the commit. Fixed `attack_c_support.scripted_finding_run`, whose run wrote nowhere (Decisions).
-- [ ] 6: only run records count
+- [x] 6: only run records count: `derive.run_records` matches `tree.RUN_RECORD`; `derive.amount` refuses a negative or non-finite bill or count.
 - [ ] 7: non-finite numbers
 - [ ] 8: judging is bounded
 - [ ] Mutation pass (ten)

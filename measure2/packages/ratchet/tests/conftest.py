@@ -34,7 +34,6 @@ BREAKS: dict[str, tuple[str, str]] = {
     # of round 2 found on `main` (`process-trust.kb/seeds-3.md`).
     "test_attack_c_nonfinite_budget": ("T3", "S2"),
     "test_attack_c_unbounded_judging": ("T3", "S2"),
-    "test_attack_c_data_file_named_run_counts_as_spend": ("T4", "S2"),
 }
 
 # For a parametrized attack, the parametrizations (`[id]`) that fail on the

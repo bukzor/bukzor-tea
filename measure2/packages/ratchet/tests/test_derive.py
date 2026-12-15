@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 from pathlib import Path
 
+import pytest
+
 from ratchet import derive, tree
 from .ratchet_trees import (
     ACCEPTED,
@@ -178,3 +180,16 @@ class TestSpend:
             **{"unit": None, "limit": None, "spent": 0, "remaining": None},
             **{"tokens": 0, "dollars": 0, "uncosted": 0},
         }
+
+    @pytest.mark.parametrize("bad", [-100, float("nan"), float("-inf")])
+    def test_a_bill_or_count_no_run_could_spend_lowers_nothing(self, tmp_path: Path, bad: float):
+        files = {
+            "spend-limit.yaml": [{**self.LIMIT, "dollars": 2}],
+            "q=x/question.yaml": QUESTION,
+            "q=x/a=y/answer.yaml": ANSWER,
+            "q=x/a=y/run.work.1.yaml": run("work", "w", tokens=200, dollars=0.5),
+            "q=x/a=y/run.work.2.yaml": {**run("work", "w", dollars=bad), "tokens": -10},
+            "q=x/a=y/run.json": run("work", "w", dollars=0.5),
+        }
+        spend = derive.spend(load(tmp_path, files))
+        assert (spend["dollars"], spend["tokens"], spend["uncosted"]) == (0.5, 200, 1)
