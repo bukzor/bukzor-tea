@@ -2,21 +2,27 @@
 # boxed TREE_ROOT WRITABLE_DIR -- COMMAND...
 #
 # Run COMMAND inside bubblewrap so that what it can see and write is decided
-# by this launch, not by its instructions. COMMAND runs in measure2/ with:
-# the toolchain, the role definitions and CLAUDE.md files, TREE_ROOT
-# read-only, WRITABLE_DIR (under TREE_ROOT) read-write, one login file and
-# one transcript directory of ~/.claude, a private /tmp and home, and the
-# network as it is. Nothing else exists. Everything is read-only except
-# /tmp, the private ~/.claude (lost at exit), WRITABLE_DIR, and the
-# transcript directory.
+# by this launch, not by its instructions. COMMAND runs in the caller's
+# directory, at its real path, with: the toolchain; TREE_ROOT read-only and
+# WRITABLE_DIR (under TREE_ROOT) read-write; the git directory of TREE_ROOT's
+# repository, read-only, so a given can be read at its commit; the record
+# schemas at TREE_ROOT/../packages/ratchet/src/ratchet/schema (where the
+# tree's CLAUDE.md points); the role definitions at ./.claude/agents/; one
+# login file and the tree's own transcript directory of ~/.claude; a private
+# /tmp and home; and the network as it is. Nothing else exists: no other file
+# of the repository, no CLAUDE.md above the tree, no other tree's
+# transcripts. Everything is read-only except /tmp, the private ~/.claude
+# (lost at exit), WRITABLE_DIR, and the transcript directory.
 #
 # A path this script binds that does not exist is an error naming it, before
 # anything is launched. A Claude Code update that needs another path shows as
 # an early, clear failure of the first run: add the bind below.
 #
-# Environment: BOXED_TRANSCRIPTS = host directory kept as the run's session
-# store (default measure2/trash/boxed-transcripts). Give each run or each
-# tree its own to keep boxed runs from seeing each other's transcripts.
+# Transcripts: each tree gets its own host directory, kept as the session
+# store, so `claude -p --resume` run boxed from the same directory on the
+# same tree finds its run, and no run sees another tree's. It is
+# $BOXED_TRANSCRIPTS/<TREE_ROOT, non-alphanumerics as ->, by default under
+# trash/boxed-transcripts at the root of measure2's repository.
 #
 # The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
 # redirect `< /dev/null` unless the prompt is meant to arrive that way.
@@ -24,8 +30,6 @@ set -euo pipefail
 
 here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)  # measure2/
 home=$HOME
-claude_bin=$home/.local/share/claude/versions/2.1.346   # `readlink -f $(command -v claude)`
-uv_python=$home/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu  # .venv/pyvenv.cfg `home =`
 brew=/home/linuxbrew/.linuxbrew                          # `ldd` of the uv binary
 
 usage() { echo "usage: boxed TREE_ROOT WRITABLE_DIR -- COMMAND..." >&2; exit 2; }
@@ -33,7 +37,13 @@ usage() { echo "usage: boxed TREE_ROOT WRITABLE_DIR -- COMMAND..." >&2; exit 2; 
 tree=$(readlink -f "$1"); writable=$(readlink -f "$2"); shift 3
 [[ -d $tree ]] || { echo "boxed: tree root is not a directory: $tree" >&2; exit 1; }
 [[ -d $writable ]] || { echo "boxed: writable dir is not a directory: $writable" >&2; exit 1; }
-case $writable in "$tree"/*) ;; *) echo "boxed: $writable is not under $tree" >&2; exit 1;; esac
+case $writable in "$tree"|"$tree"/*) ;; *) echo "boxed: $writable is not under $tree" >&2; exit 1;; esac
+top=$(git -C "$tree" rev-parse --show-toplevel) ||
+  { echo "boxed: tree root is not in a git repository: $tree" >&2; exit 1; }
+gitdir=$(git -C "$tree" rev-parse --absolute-git-dir)
+claude_bin=$(readlink -f "$(command -v claude)") ||
+  { echo "boxed: no claude on PATH" >&2; exit 1; }
+cwd=$(pwd -P)
 
 args=(--unshare-all --share-net --die-with-parent --new-session --clearenv)
 need() { [[ -e $1 ]] || { echo "boxed: cannot bind, path does not exist: $1" >&2; exit 1; }; }
@@ -44,33 +54,36 @@ rw()   { need "$1"; args+=(--bind "$1" "${2:-$1}"); }
 # inside another mount (or after --remount-ro) must come after its parent.
 
 # BINDLIST-BEGIN
-# Root and base system: bash, coreutils, git, libc for the claude binary --
-# without /usr nothing executes. (symlinks: the usual merged-/usr layout.)
+# Root and base system: bash, coreutils, git, python3, libc for the claude
+# binary -- without /usr nothing executes. (symlinks: merged-/usr layout.)
 ro /usr
 args+=(--symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/sbin /sbin)
 # /proc and /dev: tools expect them; --dev gives only null, tty, urandom etc.
-# /tmp: private, empty (TMPDIR, uv cache). Home: private, empty tmpfs; the
-# real repository paths needed below are made under it as bare mount points.
-# ~/.claude: its own writable tmpfs, because claude writes session-env,
-# sessions, shell-snapshots there at start and the rest of home is read-only.
+# /tmp: private, empty. Home: private, empty tmpfs; the real paths needed
+# below are made under it as bare mount points. ~/.claude: its own writable
+# tmpfs, because claude writes session-env, sessions, shell-snapshots there
+# at start and the rest of home is read-only.
 args+=(--proc /proc --dev /dev --tmpfs /tmp --tmpfs "$home" --tmpfs "$home/.claude")
-# claude: a native ELF needing only libc (`--version` ran with just /usr).
-# Found with `readlink -f`; ~/.local/bin/claude is a symlink to it.
+# claude: whichever one is on the caller's PATH (`readlink -f`), a native ELF
+# needing only libc (`--version` ran with just /usr).
 ro "$claude_bin"
 args+=(--symlink "$claude_bin" "$home/.local/bin/claude")
-# Role definitions: dropped -> `--agent 'task-propose' not found`.
-ro "$here/.claude/agents"
-# CLAUDE.md of measure2/ and of each ancestor directory (what a run from
-# measure2/ would load). Not needed to start; asked for by the brief.
-# ~/.claude/CLAUDE.md (personal global instructions) is deliberately NOT bound.
-d=$here
-while [[ $d != / ]]; do
-  [[ -e $d/CLAUDE.md ]] && ro "$d/CLAUDE.md"
-  d=${d%/*}; d=${d:-/}
-done
+# The caller's directory, where the role definitions are looked up and the
+# prompt's relative paths resolve; a bare mount point unless the tree is it.
+args+=(--dir "$cwd")
+# Role definitions, task-*.md only: dropped -> `--agent 'task-propose' not
+# found`. The sittings' definitions name the repository; no role needs them.
+for f in "$here"/.claude/agents/task-*.md; do ro "$f" "$cwd/.claude/agents/${f##*/}"; done
 # The tree under test, read-only; the one directory the run may write, over it.
 ro "$tree"
 rw "$writable"
+# The record schemas, where the tree's CLAUDE.md says they are; those of
+# measure2 as it is now, whatever tree this is.
+ro "$here/packages/ratchet/src/ratchet/schema" "${tree%/*}/packages/ratchet/src/ratchet/schema"
+# The tree's git directory, read-only, at <toplevel>/.git: a run reads a
+# given with `git show COMMIT:PATH`. It holds the repository's whole history;
+# a scratch repository's holds only its givens and fixture.
+ro "$gitdir" "$top/.git"
 # Login: ~/.claude/.credentials.json. Dropped -> "Not logged in".
 # Nothing else under ~/.claude is needed (settings.json, ~/.claude.json,
 # projects/, history, plugins all absent and the run starts and answers).
@@ -78,34 +91,23 @@ rw "$writable"
 cred=$home/.claude/.credentials.json
 ro "$cred"
 # Transcripts: the run writes its session as <session_id>.jsonl under
-# ~/.claude/projects/<cwd with non-alphanumerics as ->/. A private host
-# directory is shown there, so no other session's transcript is visible and
-# `--resume` run boxed finds this one. Dropped -> the run works, its
-# transcript is lost with the private ~/.claude.
-tdir=${BOXED_TRANSCRIPTS:-$here/trash/boxed-transcripts}
+# ~/.claude/projects/<cwd with non-alphanumerics as ->/. The tree's own host
+# directory is shown there. Dropped -> the run works, its transcript is lost
+# with the private ~/.claude, and a resume finds nothing.
+tdir=${BOXED_TRANSCRIPTS:-$(git -C "$here" rev-parse --show-toplevel)/trash/boxed-transcripts}
+tdir=$tdir/${tree//[^A-Za-z0-9]/-}
 mkdir -p "$tdir"
-enc=${here//[^A-Za-z0-9]/-}
-rw "$tdir" "$home/.claude/projects/$enc"
-# uv is a Homebrew binary whose interpreter, libc and rpath are all under
-# the linuxbrew prefix (`ldd`, `readelf -l`): dropped -> "cannot execute:
-# required file not found". The whole prefix, read-only, is the broadest bind
-# here; a narrower list (lib, Cellar/{uv,glibc,gcc}, opt/{bzip2,xz}) is
-# possible but fragile across `brew upgrade`.
+rw "$tdir" "$home/.claude/projects/${cwd//[^A-Za-z0-9]/-}"
+# jq, uv and their libraries are Homebrew's, whose interpreter, libc and
+# rpath are all under the linuxbrew prefix (`ldd`, `readelf -l`): dropped ->
+# "cannot execute: required file not found". The whole prefix, read-only.
 ro "$brew"
-# The Python that .venv was made for (pyvenv.cfg `home =`, a symlink name
-# and its target).
-ro "$uv_python"
-args+=(--symlink "$uv_python" "$home/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu")
-# The uv workspace, so `uv run ratchet ...` works from measure2/: project
-# file, lock, the editable-installed packages (.pth files in .venv point at
-# packages/) and the venv. Read-only: nothing here is written by running it.
-for f in pyproject.toml uv.lock packages .venv; do ro "$here/$f"; done
 # BINDLIST-END
 
 # Make the root and home read-only so a write to a mount-point directory
-# (the repository, measure2/, ~) fails with EROFS instead of seeming to
-# succeed and vanishing. /tmp, ~/.claude and the rw binds are their own
-# mounts and stay writable. Must follow every bind that needs a writable parent.
+# (the repository, ~) fails with EROFS instead of seeming to succeed and
+# vanishing. /tmp, ~/.claude and the rw binds are their own mounts and stay
+# writable. Must follow every bind that needs a writable parent.
 args+=(--remount-ro "$home" --remount-ro /)
 
 # Expiry guard: the login file is read-only, so a token refresh in the box
@@ -122,9 +124,9 @@ PY
 
 # Environment: nothing is inherited. ANTHROPIC_BASE_URL (a local proxy here)
 # is needed: dropped -> the run hangs past 120 s with no output (no resolver
-# or certificates are bound). PATH reaches uv; UV_CACHE_DIR is under /tmp.
+# or certificates are bound).
 [[ -z ${ANTHROPIC_BASE_URL:-} ]] || args+=(--setenv ANTHROPIC_BASE_URL "$ANTHROPIC_BASE_URL")
 args+=(--setenv HOME "$home" --setenv TMPDIR /tmp --setenv UV_CACHE_DIR /tmp/uv-cache
-       --setenv PATH "$brew/Cellar/uv/0.11.29/bin:/usr/bin:/bin")
-args+=(--chdir "$here")
+       --setenv PATH "$home/.local/bin:/usr/bin:/bin:$brew/bin")
+args+=(--chdir "$cwd")
 exec bwrap "${args[@]}" "$@"

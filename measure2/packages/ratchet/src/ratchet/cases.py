@@ -24,21 +24,20 @@ Runs go side by side, as many at once as `--jobs`: by default what the
 memory free at launch holds (`RUN_MB` each); past that they go in waves.
 
 Each of N runs per case (default 3) gets a scratch git repository of its own,
-`<time>/<i>/` under `--scratch` (default `trash/` at the repository root; a
-run there sees that repository above it, and the `CLAUDE.md` files on the way
-up), holding only: the givens commit;
-the fixture at `questions/`; and what the role needs to start, taken from
-measure2 as it is now: the role's definition (`.claude/agents/task-ROLE.md`),
-`questions/CLAUDE.md`, the schemas it points to, a `.gitignore` of
-`__pycache__/`, and an empty `tripwires.yaml` and a spend limit when the fixture
-has none. A run there is one `ratchet --root questions drive` turn: the same
-launch, prompt, run record, lint and resume as on a real tree.
+`<time>/<i>/` under `trash/` at the repository root, holding only: the givens
+commit; the fixture at `questions/`, with measure2's `questions/CLAUDE.md`; a
+`.gitignore` of `__pycache__/`; and an empty `tripwires.yaml` and a spend limit
+when the fixture has none. A run there is one `ratchet --root questions drive`
+turn: the same launch, in the same box, prompt, run record, lint and resume as
+on a real tree. The box lends the role's definition and the schemas.
 
 A run passes iff `drive` ran the case's role on its directory, stopped on
-nothing and resumed nothing (the records it left pass lint as written), and
-`check` exits 0. Printed: per case, passes k of N, then of those columns the
-runs that were `clean` (drive) and that passed `check`, dollars and the
-slowest run's seconds; then a total with the wall time. Every run's detail is
+nothing and resumed nothing (the records it left pass lint as written),
+`check` exits 0, and the run's box shows nothing outside its scratch
+repository but what `lent` names (`outside`). Printed: per case, passes k of
+N, then of those columns the runs that were `clean` (drive) and that passed
+`check`, dollars and the slowest run's seconds; then a total with the wall
+time. Every run's detail is
 in `<time>/runs.jsonl` beside the scratch repositories, written once all have ended. Exit 0 iff
 everything passed.
 """
@@ -50,6 +49,7 @@ import concurrent.futures
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -59,6 +59,8 @@ from pathlib import Path
 from typing import TypedDict
 
 import yaml
+
+from . import drive
 
 MEASURE2 = Path(__file__).resolve().parents[4]
 CASES = MEASURE2 / "cases"
@@ -88,6 +90,7 @@ class Run(TypedDict):
     seconds: float
     lines: Sequence[object]
     problem: str | None
+    outside: Sequence[str]
 
 
 def env() -> dict[str, str]:
@@ -106,7 +109,7 @@ def git(repo: Path, *args: str, extra: Mapping[str, str] | None = None) -> str:
     return done.stdout.strip()
 
 
-def scratch_repository(case: Path, scratch: Path, role: str) -> str | None:
+def scratch_repository(case: Path, scratch: Path) -> str | None:
     """Lay out the case's scratch repository at `scratch`; return its givens commit, if any."""
     scratch.mkdir(parents=True)
     _ = git(scratch, "init", "--quiet")
@@ -126,11 +129,6 @@ def scratch_repository(case: Path, scratch: Path, role: str) -> str | None:
     root = scratch / "questions"
     _ = shutil.copytree(case / "questions", root)
     _ = shutil.copy2(MEASURE2 / "questions/CLAUDE.md", root / "CLAUDE.md")
-    schema = Path("packages/ratchet/src/ratchet/schema")
-    _ = shutil.copytree(MEASURE2 / schema, scratch / schema)
-    agent = Path(f".claude/agents/task-{role}.md")
-    (scratch / agent).parent.mkdir(parents=True)
-    _ = shutil.copy2(MEASURE2 / agent, scratch / agent)
     _ = (scratch / ".gitignore").write_text("__pycache__/\n")
     if not (root / "tripwires.yaml").exists():
         _ = (root / "tripwires.yaml").write_text("[]\n")
@@ -146,8 +144,8 @@ def run_case(case: Path, scratch: Path) -> Run:
     spec = yaml.safe_load((case / "case.yaml").read_text())
     role, directory = str(spec["role"]), f"questions/{spec['directory']}"
     started = time.monotonic()
-    givens = scratch_repository(case, scratch, role)
-    drive = subprocess.run(
+    givens = scratch_repository(case, scratch)
+    turn = subprocess.run(
         [str(BIN / "ratchet"), "--root", "questions", "drive"],
         cwd=scratch,
         env=env(),
@@ -157,7 +155,7 @@ def run_case(case: Path, scratch: Path) -> Run:
     )
     seconds = round(time.monotonic() - started, 1)
     lines: list[Mapping[str, object]] = []
-    for line in drive.stdout.splitlines():
+    for line in turn.stdout.splitlines():
         try:
             lines.append(json.loads(line))
         except json.JSONDecodeError:
@@ -169,7 +167,7 @@ def run_case(case: Path, scratch: Path) -> Run:
         problem = f"drive did not run {role} on {directory}; givens commit {givens}"
     record = scratch / str(ran.get("record", "-"))
     resumed = record.is_file() and bool(yaml.safe_load(record.read_text()).get("resumed"))
-    clean = drive.returncode == 0 and not resumed and problem is None
+    clean = turn.returncode == 0 and not resumed and problem is None
     check = None
     if problem is None:
         done = subprocess.run(
@@ -183,19 +181,67 @@ def run_case(case: Path, scratch: Path) -> Run:
         )
         check = done.returncode
         lines.append({"check": check, "stdout": done.stdout[-2000:], "stderr": done.stderr[-2000:]})
-    if drive.stderr:
-        lines.append({"drive-stderr": drive.stderr[-2000:]})
+    if turn.stderr:
+        lines.append({"drive-stderr": turn.stderr[-2000:]})
+    seen = outside(scratch, directory)
+    if seen and problem is None:
+        problem = f"its box shows {len(seen)} paths outside, first {seen[0]}"
     return {
         "case": case.name,
         "scratch": str(scratch),
-        "passed": clean and check == 0,
+        "passed": clean and check == 0 and not seen,
         "clean": clean,
         "check": check,
         "dollars": dollars if isinstance(dollars, (int, float)) else 0.0,
         "seconds": seconds,
         "lines": lines,
         "problem": problem,
+        "outside": seen,
     }
+
+
+def lent(scratch: Path) -> Sequence[Path]:
+    """What `bin/boxed` lends a run in `scratch` besides that repository.
+
+    The system and toolchain, `claude` where it is found, the login, and the
+    transcripts of the run's own tree.
+    """
+    home = Path.home()
+    system = ["/usr", "/proc", "/dev", "/tmp", "/bin", "/lib", "/lib64", "/sbin"]
+    claude = shutil.which("claude", path=env()["PATH"])
+    return [
+        *map(Path, [*system, "/home/linuxbrew/.linuxbrew"]),
+        *([home / ".local/bin/claude", Path(claude).resolve()] if claude else []),
+        home / ".claude/.credentials.json",
+        home / ".claude/projects" / re.sub("[^A-Za-z0-9]", "-", str(scratch)),
+    ]
+
+
+def outside(scratch: Path, directory: str) -> Sequence[str]:
+    """What a run on `directory` could list in its box that is neither in `scratch` nor `lent`.
+
+    `find /` in the box the run had; the bare directories leading to what is
+    bound are not counted. A failure of `find` is one entry.
+    """
+    roots = [scratch, *lent(scratch)]
+    prune = [arg for root in roots for arg in ("-o", "-path", str(root))][1:]
+    found = subprocess.run(
+        [str(drive.BOXED), "questions", directory, "--"]
+        + ["find", "/", "(", *prune, ")", "-prune", "-o", "-print"],
+        cwd=scratch,
+        env=env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    seen = [Path(line) for line in found.stdout.splitlines()]
+    shown = [
+        str(p) for p in seen if not any(p == r or p in r.parents or r in p.parents for r in roots)
+    ]
+    if found.returncode:
+        shown.append(f"find exit {found.returncode}: {found.stderr[-500:]}")
+    return shown
 
 
 def machinery() -> tuple[bool, str]:
@@ -234,18 +280,13 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         help=f"runs at once (default: what free memory holds at {RUN_MB} MB a run; now %(default)s)",
     )
     _ = parser.add_argument(
-        "--scratch",
-        type=Path,
-        help="where the scratch repositories go (default: trash/ at the repository root)",
-    )
-    _ = parser.add_argument(
         "which", nargs="*", metavar="WHICH", help="`machinery` or a role case (default: all)"
     )
     return parser.parse_args(argv)
 
 
-def scratch_parent(scratch: Path | None) -> Path:
-    top = scratch or Path(git(MEASURE2, "rev-parse", "--show-toplevel")) / "trash"
+def scratch_parent() -> Path:
+    top = Path(git(MEASURE2, "rev-parse", "--show-toplevel")) / "trash"
     return top / datetime.datetime.now().strftime("%Y-%m-%dT%H%M%S")
 
 
@@ -260,7 +301,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         )
         return 2
     selected = [w for w in which if w != "machinery"]
-    parent = scratch_parent(args.scratch)
+    parent = scratch_parent()
     started = time.monotonic()
     names = [name for _ in range(args.n) for name in selected]
     jobs = [(name, parent / str(i)) for i, name in enumerate(names, start=1)]

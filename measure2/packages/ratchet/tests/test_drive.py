@@ -1,7 +1,9 @@
 """`ratchet drive`, end to end: real git, real lint, real commits, with a scripted `claude`.
 
 PATH holds only the stand-in and the system's own directories, so no test can
-reach a real `claude`. The stand-in plays a script of launches: each call of
+reach a real `claude`; and `drive.BOXED` is a stand-in box that logs its
+arguments and runs its command unboxed, so the stand-in may write where a boxed
+run could not. The stand-in plays a script of launches: each call of
 `claude`, a run or a resume, takes the next step, leaves its files and prints
 its events. A tree's repository borrows this one's objects (`commit_all`), so a
 given pinned to a commit of this repository resolves in it.
@@ -16,7 +18,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 import pytest
-from ratchet import cli
+from ratchet import cli, drive as drive_module
 from .ratchet_trees import ANSWER, QUESTION, build, commit_all, git, render
 
 type Put = Callable[[str, str], None]
@@ -94,17 +96,26 @@ def script(*steps: Mapping[str, object]) -> None:
     _ = Path("claude.script.json").write_text(json.dumps(steps))
 
 
-def argv(n: int) -> list[str] | None:
-    """The arguments of the `n`th call of `claude`, or None if there was none."""
-    path = Path(f"claude.{n}.argv")
+def argv(n: int, program: str = "claude") -> list[str] | None:
+    """The arguments of the `n`th call of `program`, or None if there was none."""
+    path = Path(f"{program}.{n}.argv")
     return path.read_text().splitlines() if path.exists() else None
+
+
+BOXED = """\
+n=1; while [ -e "boxed.$n.argv" ]; do n=$((n + 1)); done
+printf '%s\\n' "$@" > "boxed.$n.argv"
+shift 3
+exec "$@"
+"""
 
 
 @pytest.fixture
 def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
     """Install `put(name, body)`: a stand-in program `name` running the shell `body`.
 
-    `claude` is the scripted stand-in, scripted to one clean launch that leaves nothing.
+    `claude` is the scripted stand-in, scripted to one clean launch that leaves nothing;
+    `boxed` the stand-in box, logging call `n`'s arguments to `boxed.n.argv`.
     """
     bin = tmp_path / "bin"
     bin.mkdir()
@@ -117,6 +128,8 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
         path.chmod(0o755)
 
     put("claude", STANDIN, sys.executable)
+    put("boxed", BOXED)
+    monkeypatch.setattr(drive_module, "BOXED", bin / "boxed")
     script(step())
     assert shutil.which("claude") == str(bin / "claude")
     return put
@@ -170,6 +183,7 @@ def test_a_turn_launches_records_billed_totals_and_commits(
         **{"minutes": "-", "tokens": 1432, "dollars": 0.25},
     }
     assert argv(1) == [
+        *("--dangerously-skip-permissions", "--verbose"),
         *("-p", "--agent", "task-work", "--output-format", "json"),
         "Your directory: questions/q=x/a=y",
     ]
@@ -273,14 +287,41 @@ def test_an_unquoted_colon_the_resume_fixes_goes_on_as_a_clean_turn(
     assert (lines[0]["tokens"], lines[0]["dollars"]) == (1433, 0.75)
     resumed = argv(2)
     assert resumed is not None
-    assert resumed[:5] == ["-p", "--resume", "s-1", "--output-format", "json"]
-    assert NOTES in "\n".join(resumed[5:])
+    assert resumed[2:7] == ["-p", "--resume", "s-1", "--output-format", "json"]
+    assert NOTES in "\n".join(resumed[7:])
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
     assert clean(tmp_path)
     _, lines = cli_lines(capsys, "runs")
     assert (lines[-1]["resumed"], lines[-1]["tokens"]) == (True, 1433)
     assert lines[-1]["billed"]["dollars"] == 0.75  # pyright: ignore[reportIndexIssue]
     assert paths(lines[-1]["resumed-for"]) == [NOTES]
+
+
+def test_every_launch_a_run_and_its_resume_goes_through_the_box_on_its_directory(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    root = tree(tmp_path).resolve()
+    script(step({NOTES: COLON}), resume({NOTES: BLOCK}))
+    code, _ = drive(capsys)
+    assert code == 0
+    for n in (1, 2):
+        box = [str(root), str(root / "q=x/a=y"), "--"]
+        assert argv(n, "boxed") == [*box, "claude", *(argv(n) or ["never called"])]
+    assert (argv(3), argv(3, "boxed")) == (None, None)
+
+
+def test_permissions_are_skipped_in_one_place_only_and_it_launches_in_the_real_box():
+    """With `test_every_launch_...`: no launch of `claude` that skips permissions is unboxed."""
+    flag = "--dangerously-skip-permissions"
+    src = Path(drive_module.__file__).parent
+    found = {p.name: p.read_text().count(f'"{flag}"') for p in src.rglob("*.py")}
+    assert {name: n for name, n in found.items() if n} == {"drive.py": 1}
+    root, directory = Path("/r"), Path("/r/q=x")
+    assert drive_module.launch(root, directory, "-p")[:6] == [
+        *(str(drive_module.BOXED), "/r", "/r/q=x", "--", "claude", flag)
+    ]
+    assert drive_module.BOXED == Path(__file__).parents[3] / "bin/boxed"
+    assert os.access(drive_module.BOXED, os.X_OK)
 
 
 def test_a_lint_error_the_resume_leaves_stops_uncommitted(

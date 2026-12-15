@@ -8,13 +8,15 @@ The turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.
 2. The spend limit: none left, or no limit, stops.
 3. `next`: the first ready action, or a stop when there is none.
 4. Launch `claude -p --agent task-ROLE --output-format json`, with the prompt
-   `Your directory: PATH` and nothing else, from the current directory.
+   `Your directory: PATH` and nothing else, from the current directory, in
+   the box (`launch`).
 5. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
 6. Lint the tree. If it has problems under the run's directory, resume the
-   run's session once (`claude -p --resume SESSION --output-format json`)
-   with those as the prompt, add what the resume was billed to the run's
-   record, keep the problems sent in it (`resumed-for`), and lint again.
+   run's session once (`claude -p --resume SESSION --output-format json`, in
+   the same box) with those as the prompt, add what the resume was billed to
+   the run's record, keep the problems sent in it (`resumed-for`), and lint
+   again.
    Problems elsewhere are not the run's, and are not sent to it.
 7. Commit the run's directory, only if the tree now lints clean.
 
@@ -51,13 +53,37 @@ from .tree import Json
 
 type Row = Mapping[str, object]
 
+BOXED = Path(__file__).resolve().parents[4] / "bin/boxed"
+
 
 def now() -> datetime.datetime:
     return datetime.datetime.now().astimezone().replace(microsecond=0)
 
 
 def run(*argv: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(argv, capture_output=True, text=True, check=False)
+    """Run `argv` to its end, its output captured; stdin is empty, since `claude -p` reads it."""
+    return subprocess.run(
+        argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False
+    )
+
+
+def launch(root: Path, directory: Path, *args: str) -> list[str]:
+    """The command that runs `claude ARGS` for a run on `directory` of the tree at `root`.
+
+    It runs in the box (`bin/boxed`): the tree read-only, `directory` writable,
+    and a transcript store of the tree's own, so a resume launched the same way
+    finds the run. Every role writes only in the directory it is launched on:
+    propose its `q=`, work and accept their `a=`. A box that fails to start is
+    a failed launch; there is no unboxed one.
+
+    The box loads none of the owner's settings, so the permission check would
+    refuse a role even its own directory: permissions are skipped, here and
+    nowhere else, since the box is what bounds the run. What that leaves open
+    is `process-cases.kb/2026-12-15-003-what-the-flag-loses.md`. `--verbose`
+    makes `--output-format json` the list of events that `result_event` reads.
+    """
+    claude = ["claude", "--dangerously-skip-permissions", "--verbose"]
+    return [str(BOXED), str(root), str(directory), "--", *claude, *args]
 
 
 def output(done: subprocess.CompletedProcess[str]) -> Row:
@@ -177,7 +203,9 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     path = shown(node.path)
     started = now()
     prompt = f"Your directory: {path}"
-    argv = ["claude", "-p", "--agent", f"task-{role}", "--output-format", "json", prompt]
+    argv = launch(
+        root.path, node.path, "-p", "--agent", f"task-{role}", "--output-format", "json", prompt
+    )
     try:
         done = run(*argv)
     except OSError as error:
@@ -214,7 +242,9 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     resume_failed: Row | None = None
     if own and not failed:
         lines = "".join(json.dumps(p) + "\n" for p in own)
-        resume = ["claude", "-p", "--resume", agent, "--output-format", "json", RESUME + lines]
+        resume = launch(
+            root.path, node.path, "-p", "--resume", agent, "--output-format", "json", RESUME + lines
+        )
         resumed = run(*resume)
         _, again = result_event(resumed.stdout)
         more: Mapping[str, int | float] = billed(again) if again else {}
