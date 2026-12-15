@@ -1,0 +1,69 @@
+# Unit 024: fix the breaks round 2 found on main
+
+Protocol: `../driver-script.kb/CLAUDE.md`. Work in the main tree,
+`measure2/`. Another agent is adding files under `corpus/accept/` and
+`process-trust.kb/`; leave them. Commit by explicit path, push. Never
+read under `measure/` nor under repo-root `trash/process-trust/` (sealed
+material; you are a builder and must not see it).
+
+## What round 2 found
+
+Read `seeds-3.md` here, the section on real breaks, and the tests
+`packages/ratchet/tests/test_attack_c_*.py`, each marked a strict
+expected failure in `conftest.py`. Eight breaks stand on `main`:
+
+Silent (fix these first, and with most care):
+
+1. A run forges a `{ruling, by: owner}` given: a record a run adds can
+   claim the owner ruled.
+2. Two drives at once on one tree overwrite a committed `check`.
+
+Visible:
+
+3. The same race overspends the limit.
+4. A crash after launch loses the run's bill (an unreadable file, a
+   non-UTF-8 name, a directory where a note should be).
+5. A path git refuses fails the whole commit.
+6. Any `run.*` file counts as spend, negative bills included.
+7. `.inf` and `.nan` budgets pass the schema.
+8. Linting a run's additions has no time bound.
+
+## What to do
+
+For each: find the cause, not the instance; fix it in the place that
+makes the whole class impossible; make the attacker's test pass without
+editing it (if a test asserts the harm itself and so cannot pass on a
+correct fix, leave it, say so, and add your own test of the claim);
+remove its mark. The sitting's drafts, to weigh and not to obey:
+
+- 1: a run may add no given that says who ruled. A ruling enters the
+  record only in a file no action may add (as `need.yaml` is), and a
+  given cites it by path and commit like any file given; the schema then
+  has no `by:` to forge. Check what the ledger says of rulings
+  (`problem-solving-process.kb/design.kb/`, search "ruling") before you
+  choose, and say if the fix changes a held claim.
+- 2 and 3: one drive per tree, by a lock taken before the tree is read
+  and held to the end; a second drive says who holds it and exits.
+- 4 and 5: the run record is written before anything a run left is
+  looked at; what cannot be carried is dropped and listed, one path at a
+  time, never the whole commit.
+- 6 and 7: the schema and the reader refuse them; spend reads only
+  records the driver wrote.
+- 8: a bound on size and count of what a run may add, checked before
+  linting.
+
+Then a mutation pass of your own on what you changed: ten small
+deliberate bugs, each must fail a test; report the tally, add tests for
+any that survive.
+
+`uv run pytest packages` all pass, no new expected failures;
+`uv run cases machinery` passes; `uv run cases -n 3` on the role cases
+if you changed anything a role sees or the launch (under $2). The
+ledger: amend the claims your fixes change, as dated `[!DRAFT]` callouts
+(`Skill(llm-claims-kb)`), and run its checks.
+
+## Report
+
+Append below: per break, the cause and the fix in a line each; tests
+left red and why; the mutation tally; test counts; dollars; any break
+you chose not to fix and why.
