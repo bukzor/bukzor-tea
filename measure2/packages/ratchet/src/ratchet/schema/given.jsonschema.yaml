@@ -3,7 +3,9 @@ title: given
 description: >-
   One thing a question or answer takes as settled, so that its reader need not
   re-derive it. Exactly one of three shapes. `ratchet lint` checks that a file
-  given exists at its commit and that an answer given holds.
+  given exists at its commit and that an answer given holds. A file given's
+  commit is a hex object id, never a ref such as `HEAD` or a branch, which
+  would move under the given.
 oneOf:
   - type: object
     title: a file at a fixed commit
@@ -19,8 +21,11 @@ oneOf:
         description: The file's path from the repository root.
       commit:
         type: string
-        minLength: 1
-        description: A commit (full or abbreviated hash) at which the file exists.
+        pattern: "^[0-9a-f]{7,40}$"
+        description: >-
+          A commit as a hex object id, full or abbreviated to 7 digits or
+          more, at which the file exists. A ref is refused: it names whatever
+          it points at later.
   - type: object
     title: an accepted answer
     description: >-
