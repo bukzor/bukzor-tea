@@ -130,6 +130,14 @@ and this file.
 
 ## Steps
 
+- [x] Read the brief, required reading, old attacks, helpers (HEAD 6b0b4084).
+- [x] Ran `-k attack --runxfail`: 16 fail, `check_runs_unboxed` passes
+  (raw output: repo-root `trash/process-trust/unit-015/runxfail.txt`).
+- [x] Judge each failing assertion; read `ratchet` source for the derived state.
+- [x] Wrote 11 `test_restated_attack_*.py` and helper `restated.py`; black and
+  basedpyright clean; committed as pre-registration, unrun.
+- [~] Run the restated attacks; mark the old ones in `conftest.py`.
+
 ## Decisions
 
 ## Open Questions
