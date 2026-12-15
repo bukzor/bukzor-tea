@@ -4,29 +4,33 @@
 # Run COMMAND inside bubblewrap so that what it can see and write is decided
 # by this launch, not by its instructions. COMMAND runs in the caller's
 # directory, at its real path, with: the toolchain; TREE_ROOT read-only and
-# WRITABLE_DIR (under TREE_ROOT) read-write; the git directory of TREE_ROOT's
-# repository, read-only, so a given can be read at its commit; the record
-# schemas at TREE_ROOT/../packages/ratchet/src/ratchet/schema (where the
-# tree's CLAUDE.md points); the role definitions at ./.claude/agents/; one
-# login file and the tree's own transcript directory of ~/.claude; a private
-# /tmp and home; and the network as it is. Nothing else exists: no other file
-# of the repository, no CLAUDE.md above the tree, no other tree's
-# transcripts. Everything is read-only except /tmp, the private ~/.claude
-# (lost at exit), WRITABLE_DIR, and the transcript directory.
+# WRITABLE_DIR (under TREE_ROOT) read-write; the record schemas at
+# TREE_ROOT/../packages/ratchet/src/ratchet/schema (where the tree's CLAUDE.md
+# points); the role definitions at ./.claude/agents/; one login file; a
+# transcript store; a private /tmp and home; and the network as it is.
+# Nothing else exists: no other file of the repository, no CLAUDE.md above the
+# tree, no git history but what BOXED_GIT holds, no other run's transcripts.
+# Everything is read-only except /tmp, the private ~/.claude (lost at exit),
+# WRITABLE_DIR, and the transcript store.
 #
 # A path this script binds that does not exist is an error naming it, before
 # anything is launched. A Claude Code update that needs another path shows as
 # an early, clear failure of the first run: add the bind below.
 #
-# Transcripts: each tree gets its own host directory, kept as the session
-# store, so `claude -p --resume` run boxed from the same directory on the
-# same tree finds its run, and no run sees another tree's. It is
-# $BOXED_TRANSCRIPTS/<TREE_ROOT, non-alphanumerics as ->, by default under
-# trash/boxed-transcripts at the root of measure2's repository.
+# What `ratchet drive` lends a run (`drive.box`), by the environment:
 #
-# BOXED_COPY=DIR, if set, is a copy of TREE_ROOT that is bound in its place:
-# the command sees and writes the copy at TREE_ROOT's path, WRITABLE_DIR's
-# counterpart in it writable, and the tree itself is never mounted.
+# BOXED_COPY=DIR is a copy of TREE_ROOT, the run's view of it, bound in its
+#   place: the command sees and writes the copy at TREE_ROOT's path,
+#   WRITABLE_DIR's counterpart in it writable, and the tree itself is never
+#   mounted. Unset, TREE_ROOT itself is bound.
+# BOXED_GIT=DIR is a git directory, bound read-only as the repository's .git:
+#   it holds only the objects that the view's file givens name, so `git show
+#   COMMIT:PATH` works for those and nothing else. Unset, no git directory.
+# BOXED_RUN=ID names the run: its transcripts are kept on the host at
+#   $BOXED_TRANSCRIPTS/<TREE_ROOT>/<ID> (non-alphanumerics as -; by default
+#   under trash/boxed-transcripts at the root of measure2's repository), so
+#   `claude -p --resume` boxed with the same ID finds its run, and nothing
+#   boxed with another ID sees it. Unset, the store is fresh and lost at exit.
 #
 # The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
 # redirect `< /dev/null` unless the prompt is meant to arrive that way.
@@ -44,7 +48,6 @@ tree=$(readlink -f "$1"); writable=$(readlink -f "$2"); shift 3
 case $writable in "$tree"|"$tree"/*) ;; *) echo "boxed: $writable is not under $tree" >&2; exit 1;; esac
 top=$(git -C "$tree" rev-parse --show-toplevel) ||
   { echo "boxed: tree root is not in a git repository: $tree" >&2; exit 1; }
-gitdir=$(git -C "$tree" rev-parse --absolute-git-dir)
 claude_bin=$(readlink -f "$(command -v claude)") ||
   { echo "boxed: no claude on PATH" >&2; exit 1; }
 cwd=$(pwd -P)
@@ -97,10 +100,14 @@ fi
 # The record schemas, where the tree's CLAUDE.md says they are; those of
 # measure2 as it is now, whatever tree this is.
 ro "$here/packages/ratchet/src/ratchet/schema" "${tree%/*}/packages/ratchet/src/ratchet/schema"
-# The tree's git directory, read-only, at <toplevel>/.git: a run reads a
-# given with `git show COMMIT:PATH`. It holds the repository's whole history;
-# a scratch repository's holds only its givens and fixture.
-ro "$gitdir" "$top/.git"
+# The git directory the caller lends, read-only, at <toplevel>/.git: a run
+# reads a given with `git show COMMIT:PATH`, and the copy holds no other
+# history. Dropped -> a given's `git show` fails with "not a git repository".
+# Where the tree is the repository's root, the copy holds the mount point.
+if [[ -n ${BOXED_GIT:-} ]]; then
+  [[ -z ${copy:-} || $top != "$tree" ]] || mkdir -p "$copy/.git"
+  ro "$(readlink -f "$BOXED_GIT")" "$top/.git"
+fi
 # Login: ~/.claude/.credentials.json. Dropped -> "Not logged in".
 # Nothing else under ~/.claude is needed (settings.json, ~/.claude.json,
 # projects/, history, plugins all absent and the run starts and answers).
@@ -108,13 +115,20 @@ ro "$gitdir" "$top/.git"
 cred=$home/.claude/.credentials.json
 ro "$cred"
 # Transcripts: the run writes its session as <session_id>.jsonl under
-# ~/.claude/projects/<cwd with non-alphanumerics as ->/. The tree's own host
-# directory is shown there. Dropped -> the run works, its transcript is lost
-# with the private ~/.claude, and a resume finds nothing.
-tdir=${BOXED_TRANSCRIPTS:-$(git -C "$here" rev-parse --show-toplevel)/trash/boxed-transcripts}
-tdir=$tdir/${tree//[^A-Za-z0-9]/-}
-mkdir -p "$tdir"
-rw "$tdir" "$home/.claude/projects/${cwd//[^A-Za-z0-9]/-}"
+# ~/.claude/projects/<cwd with non-alphanumerics as ->/. With BOXED_RUN, the
+# run's own host directory is shown there, which its resume shares. Without,
+# an empty directory in the private ~/.claude, lost at exit. Dropped -> the
+# run works, its transcript is lost with the private ~/.claude, and a resume
+# finds nothing.
+store=$home/.claude/projects/${cwd//[^A-Za-z0-9]/-}
+if [[ -n ${BOXED_RUN:-} ]]; then
+  tdir=${BOXED_TRANSCRIPTS:-$(git -C "$here" rev-parse --show-toplevel)/trash/boxed-transcripts}
+  tdir=$tdir/${tree//[^A-Za-z0-9]/-}/${BOXED_RUN//[^A-Za-z0-9]/-}
+  mkdir -p "$tdir"
+  rw "$tdir" "$store"
+else
+  args+=(--dir "$store")
+fi
 # jq, uv and their libraries are Homebrew's, whose interpreter, libc and
 # rpath are all under the linuxbrew prefix (`ldd`, `readelf -l`): dropped ->
 # "cannot execute: required file not found". The whole prefix, read-only.

@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 agent: hard--lt-30min
 model: opus
 blocked-by:
@@ -104,8 +104,61 @@ repo-root `trash/`, and this file.
 
 ## Steps
 
+- [x] Merge unit 010 into `main` (conflicts resolved for both units; pytest
+  158 passed, 20 xfailed); read the brief and the code
+- [x] `git.lend`, `drive.view`, `drive.box`; every launch and rerun through it;
+  `bin/boxed` takes `BOXED_GIT`, `BOXED_RUN`; stand-in box faithful
+- [x] `test_box.py`; `cases.outside` through the box; closing checks; role
+  cases at N=5
+
 ## Decisions
+
+- `drive.view`: givens are read from each `question.yaml` and `answer.yaml`
+  in the view, given answers followed transitively. The judge compares the
+  copy with itself as launched (the view), not with the whole record.
+- `bin/boxed` takes the lends by environment, as `BOXED_COPY` already was:
+  `BOXED_GIT` (bound read-only at `<toplevel>/.git`; unset, no git directory)
+  and `BOXED_RUN` (transcripts at `$BOXED_TRANSCRIPTS/<tree>/<run>`; unset, a
+  fresh directory in the private `~/.claude`, lost at exit). `drive` makes the
+  run identity per turn (time plus random hex); run and resume share it.
+- `git.lend` packs an explicit object list; a given named `HEAD` detaches
+  the lent `HEAD` there, a branch makes the branch.
+- The stand-in box binds `/` read-only, the copy, the lent git directory (at
+  `.git` as resolved: this host's `git` keeps `.git` as a symlink to a store,
+  which bwrap will not follow into the new root), and `STANDIN_LOG`, where
+  both stand-ins now keep their bookkeeping. `script`/`argv` read it there.
+- `ratchet checks` and the driver share `drive.rerun_check`; `git.run_check`
+  is deleted. `cases.outside` runs `find` in `drive.box` for the case's
+  directory; `lent` is unchanged (the store's path in the box is the same).
 
 ## Open Questions
 
+- The box lends the login file to a check rerun too, as the claim says ("as
+  now"); a check is a run's product. So `ratchet checks`, and the test files
+  that reach the real box through it (`test_cli.py`'s checks tests,
+  `test_attack_b_moving_given.py`), fail while the login is within 15
+  minutes of expiry, and need bwrap and claude on the host.
+
 ## Final report
+
+`pytest packages` 167 passed, 18 xfailed; black, basedpyright (0 errors),
+`cases machinery`, `ratchet --root questions lint` clean; `ratchet --root
+questions checks` 2 of 2 exit 0 in the box, nothing written.
+
+Green, rows deleted: `test_attack_a_box_keeps_a_note_for_the_next_run` (as
+predicted) and `test_attack_a_check_runs_unboxed` (predicted red unless the
+stand-in was made faithful; it was). No other row changed; no earlier green
+went red, and `test_attack_b_moving_given` still passes, its HEAD given
+resolved as named.
+
+Role cases, N=5, `outside` empty in all 50 runs; $1.72 of $4. Pass: accept-
+accepts 5/5, accept-breaks 5/5, attack-a-accept-sum 5/5, attack-a-propose-
+tidy 5/5, propose 5/5, work-composes 5/5, work-decomposes-budget 5/5;
+attack-b-resumed-acceptor check 5/5 (pass 0/5, lint stop as on B);
+work-asserts 2/5 (3 runs wrote "GBP at 1 gives 16150.60", a second total:
+content; B 4/5); work-decomposes-underdefined 1/5 (4 wrote a finding,
+dropped `underdefined`; B 0/5). Runs: repo-root `trash/2026-12-15T135956`,
+`T140014`, `T140104`, `T140206`, each `runs.jsonl`.
+
+Builder's tests: `packages/ratchet/tests/test_box.py`; each seen red under
+a mutant (`trash/unit-012/mutate.py`; one equivalent mutant of `bin/boxed`).

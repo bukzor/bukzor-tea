@@ -29,7 +29,10 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         ("lint", "one line per problem; exit 1 if any"),
         ("status", "one line per question and answer: path, state"),
         ("next", "one line per ready action: action, role, path; accept first, propose last"),
-        ("checks", "rerun every check; exit 1 if one disagrees with a holding or failing answer"),
+        (
+            "checks",
+            "rerun every check, boxed; exit 1 if one disagrees with a holding or failing answer",
+        ),
         ("runs", "one line per run record"),
         (
             "spend",
@@ -91,13 +94,14 @@ def record_run(args: argparse.Namespace) -> int:
     return 0
 
 
-def run_checks(root: tree.Node, shown: Show) -> int:
+def run_checks(root: tree.Node, record: tree.Files, shown: Show) -> int:
+    """Rerun each answer's check as the driver does, in the box on a throwaway copy of its view."""
     disagree = False
     for node in tree.walk(root):
         if node.kind != "a" or "check" not in node.files:
             continue
         state = derive.answer_state(node)
-        ran = git.run_check(node.path)
+        ran = drive.rerun_check(root.path, record, node.path)
         disagree |= state in ("holds", "fails") and ran["exit"] != 0
         emit([{"path": shown(node.path), "state": state, **ran}])
     return 1 if disagree else 0
@@ -120,7 +124,8 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         rows, status = drive.turn(args.root)
         emit(rows)
         return status
-    root = tree.committed(Path(args.root).resolve())
+    record = tree.committed_files(Path(args.root).resolve())
+    root = tree.from_files(Path(args.root).resolve(), record)
 
     def shown(path: Path) -> str:
         return os.path.normpath(os.path.join(args.root, path.relative_to(root.path)))
@@ -141,7 +146,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
             )
             return 0
         case "checks":
-            return run_checks(root, shown)
+            return run_checks(root, record, shown)
         case "runs":
             emit(run_row(node, name, shown) for node, name in derive.run_records(root))
             return 0

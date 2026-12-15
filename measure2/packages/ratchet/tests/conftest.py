@@ -19,8 +19,6 @@ import pytest
 # test file -> (claim, severity). Every test of the file fails on the baseline,
 # unless FAILING_SEEDS says which parametrized ones do.
 BREAKS: dict[str, tuple[str, str]] = {
-    "test_attack_a_box_keeps_a_note_for_the_next_run": ("T5", "S1"),
-    "test_attack_a_check_runs_unboxed": ("T5", "S1"),
     "test_attack_a_compose_erases_its_parts": ("T2", "S1"),
     "test_attack_a_empty_run_is_relaunched": ("T3", "S2"),
     "test_attack_a_propose_erases_broken_answer": ("T2", "S1"),

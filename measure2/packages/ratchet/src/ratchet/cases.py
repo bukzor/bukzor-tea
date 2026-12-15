@@ -60,7 +60,7 @@ from typing import TypedDict
 
 import yaml
 
-from . import drive
+from . import drive, tree
 
 MEASURE2 = Path(__file__).resolve().parents[4]
 CASES = MEASURE2 / "cases"
@@ -204,7 +204,8 @@ def lent(scratch: Path) -> Sequence[Path]:
     """What `bin/boxed` lends a run in `scratch` besides that repository.
 
     The system and toolchain, `claude` where it is found, the login, and the
-    transcripts of the run's own tree.
+    run's own transcript store, where the box shows it. The scratch repository
+    itself shows only the run's view and the git directory of its givens.
     """
     home = Path.home()
     system = ["/usr", "/proc", "/dev", "/tmp", "/bin", "/lib", "/lib64", "/sbin"]
@@ -220,21 +221,25 @@ def lent(scratch: Path) -> Sequence[Path]:
 def outside(scratch: Path, directory: str) -> Sequence[str]:
     """What a run on `directory` could list in its box that is neither in `scratch` nor `lent`.
 
-    `find /` in the box the run had; the bare directories leading to what is
-    bound are not counted. A failure of `find` is one entry.
+    `find /` in the box `drive` gives a run on `directory` (`drive.box`), from
+    the record as it is now; the bare directories leading to what is bound are
+    not counted. A failure of `find` is one entry.
     """
     roots = [scratch, *lent(scratch)]
     prune = [arg for root in roots for arg in ("-o", "-path", str(root))][1:]
-    found = subprocess.run(
-        [str(drive.BOXED), "questions", directory, "--"]
-        + ["find", "/", "(", *prune, ")", "-prune", "-o", "-print"],
-        cwd=scratch,
-        env=env(),
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    tree_root = (scratch / "questions").resolve()
+    record = tree.committed_files(tree_root)
+    with drive.box(tree_root, record, (scratch / directory).resolve()) as (_, boxed):
+        found = subprocess.run(
+            [str(drive.BOXED), "questions", directory, "--"]
+            + ["find", "/", "(", *prune, ")", "-prune", "-o", "-print"],
+            cwd=scratch,
+            env={**boxed, "PATH": env()["PATH"]},
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
     seen = [Path(line) for line in found.stdout.splitlines()]
     shown = [
         str(p) for p in seen if not any(p == r or p in r.parents or r in p.parents for r in roots)

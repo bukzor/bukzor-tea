@@ -2,14 +2,17 @@
 
 PATH holds only the stand-in and the system's own directories, so no test can
 reach a real `claude`; and `drive.BOXED` is a stand-in box that logs its
-arguments and binds the tree as the real box does: the copy `drive` names in
-its place, read-only but for the run's own directory, so a run sees and writes
-the copy and never the working tree. Everything else is the host's, so the
-stand-in's own bookkeeping lands where it was launched. The stand-in plays a
+arguments and binds what the real box lends: the copy of the run's view that
+`drive` names, at the tree's path, read-only but for the run's own directory;
+and the git directory of its givens as the repository's `.git`. So a run sees
+and writes its view and never the working tree. The rest of the host is
+there too, read-only, but for the stand-in's own bookkeeping directory
+(`STANDIN_LOG`), where both stand-ins log their calls. The stand-in plays a
 script of launches: each call of `claude`, a run or a resume, takes the next
 step, leaves its files (a write the box refuses is skipped, as a real run
-would go on past it) and prints its events. A tree's repository borrows this one's objects (`commit_all`), so a
-given pinned to a commit of this repository resolves in it.
+would go on past it) and prints its events. A tree's repository borrows this
+one's objects (`commit_all`), so a given pinned to a commit of this repository
+resolves in it.
 """
 
 import json
@@ -45,14 +48,15 @@ LAUNCHED = [{"type": "system", "subtype": "init", "session_id": "s-1"}]
 RESUMED = {**RESULT, "total_cost_usd": 0.5, "usage": {"input_tokens": 1}}
 
 STANDIN = """\
-import json, shutil, sys
+import json, os, shutil, sys
 from pathlib import Path
 
-calls = Path("claude.calls")
+log = Path(os.environ["STANDIN_LOG"])
+calls = log / "claude.calls"
 n = int(calls.read_text()) + 1 if calls.exists() else 1
 calls.write_text(str(n))
-Path(f"claude.{n}.argv").write_text("".join(arg + "\\n" for arg in sys.argv[1:]))
-steps = json.loads(Path("claude.script.json").read_text())
+(log / f"claude.{n}.argv").write_text("".join(arg + "\\n" for arg in sys.argv[1:]))
+steps = json.loads((log / "claude.script.json").read_text())
 if n > len(steps):
     sys.exit(1)
 def leave(path, body):
@@ -101,23 +105,31 @@ def script(*steps: Mapping[str, object]) -> None:
 
     Call `n` logs its arguments to `claude.n.argv`.
     """
-    _ = Path("claude.script.json").write_text(json.dumps(steps))
+    _ = (log() / "claude.script.json").write_text(json.dumps(steps))
+
+
+def log() -> Path:
+    """The stand-ins' bookkeeping directory."""
+    return Path(os.environ["STANDIN_LOG"])
 
 
 def argv(n: int, program: str = "claude") -> list[str] | None:
     """The arguments of the `n`th call of `program`, or None if there was none."""
-    path = Path(f"{program}.{n}.argv")
+    path = log() / f"{program}.{n}.argv"
     return path.read_text().splitlines() if path.exists() else None
 
 
 BWRAP = shutil.which("bwrap")  # found on the PATH pytest started with, before `put` narrows it
 BOXED = f"""\
-n=1; while [ -e "boxed.$n.argv" ]; do n=$((n + 1)); done
-printf '%s\\n' "$@" > "boxed.$n.argv"
+n=1; while [ -e "$STANDIN_LOG/boxed.$n.argv" ]; do n=$((n + 1)); done
+printf '%s\\n' "$@" > "$STANDIN_LOG/boxed.$n.argv"
+printf '%s\\n' "${{BOXED_RUN:-}}" > "$STANDIN_LOG/boxed.$n.run"
 tree=$1 writable=$2; shift 3
+dotgit=$(readlink -f "$(git -C "$tree" rev-parse --show-toplevel)/.git")
 export GIT_DISCOVERY_ACROSS_FILESYSTEM=1
-exec {BWRAP} --dev-bind / / --ro-bind "$BOXED_COPY" "$tree" \\
-  --bind "$BOXED_COPY${{writable#"$tree"}}" "$writable" "$@"
+exec {BWRAP} --ro-bind / / --dev /dev --bind "$STANDIN_LOG" "$STANDIN_LOG" \\
+  --ro-bind "$BOXED_COPY" "$tree" --bind "$BOXED_COPY${{writable#"$tree"}}" "$writable" \\
+  ${{BOXED_GIT:+--ro-bind "$BOXED_GIT" "$dotgit"}} "$@"
 """
 
 
@@ -126,10 +138,13 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
     """Install `put(name, body)`: a stand-in program `name` running the shell `body`.
 
     `claude` is the scripted stand-in, scripted to one clean launch that leaves nothing;
-    `boxed` the stand-in box, logging call `n`'s arguments to `boxed.n.argv`.
+    `boxed` the stand-in box, logging call `n`'s arguments to `boxed.n.argv` and the run it
+    names to `boxed.n.run`, in the bookkeeping directory (`log`).
     """
     bin = tmp_path / "bin"
     bin.mkdir()
+    (tmp_path / "standin").mkdir()
+    monkeypatch.setenv("STANDIN_LOG", str(tmp_path / "standin"))
     monkeypatch.setenv("PATH", f"{bin}:/usr/bin:/bin")
     monkeypatch.chdir(tmp_path)
 

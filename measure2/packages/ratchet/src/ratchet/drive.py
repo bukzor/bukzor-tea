@@ -7,10 +7,12 @@ turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
    What the working tree holds and `HEAD` does not is never read.
 2. The spend limit: none left, or no limit, stops.
 3. `next`: the first ready action, or a stop when there is none.
-4. Copy the record, run records left out, and launch `claude -p --agent
+4. Copy the run's view of the record (`view`), and launch `claude -p --agent
    task-ROLE --output-format json`, with the prompt `Your directory: PATH`
-   and nothing else, from the current directory, in the box (`launch`) with
-   the copy bound at the tree's real path and only PATH writable in it.
+   and nothing else, from the current directory, in the box (`box`,
+   `launch`): the copy bound at the tree's real path and only PATH writable
+   in it, a git directory holding only the view's file givens, and a
+   transcript store that only this run and its resume share.
 5. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
 6. Judge the copy against the record (`judge`): a path the run added that its
@@ -22,7 +24,7 @@ turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
    problems sent in it (`resumed-for`), judge and lint again. Problems
    elsewhere are not the run's, and are not sent to it.
 7. Before it carries an `accepted` verdict, rerun the answer's `check` in the
-   box, on a fresh copy of the record plus the additions.
+   box, on a throwaway copy of its view of the record plus the additions.
 8. Carry: copy the additions into the working tree and commit them by name
    with the run's record, the record over any ignore rule. A run that failed,
    whose additions still fail lint, or whose accepted verdict's check failed
@@ -49,9 +51,11 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import secrets
 import subprocess
 import tempfile
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -76,8 +80,6 @@ type Reason = Literal[
 ]
 
 BOXED = Path(__file__).resolve().parents[4] / "bin/boxed"
-# The environment variable that tells `bin/boxed` which copy to bind at the tree's path.
-COPY = "BOXED_COPY"
 CHECK = 'cd "$1" && exec ./check'
 
 
@@ -95,12 +97,12 @@ def run(*argv: str, env: Mapping[str, str] | None = None) -> subprocess.Complete
 def launch(root: Path, directory: Path, *args: str) -> list[str]:
     """The command that runs `claude ARGS` for a run on `directory` of the tree at `root`.
 
-    It runs in the box (`bin/boxed`): the tree read-only, `directory` writable,
-    and a transcript store of the tree's own, so a resume launched the same way
-    finds the run. The caller names the copy of the tree the box binds in its
-    place (`COPY`). Every role writes only in the directory it is launched on:
-    propose its `q=`, work and accept their `a=`. A box that fails to start is
-    a failed launch; there is no unboxed one.
+    It runs in the box (`bin/boxed`) that the caller's environment names (`box`): a
+    copy of the run's view at the tree's path, read-only but for `directory`; its
+    file givens; and a transcript store of the run's own, so a resume launched in
+    the same box finds the run. Every role writes only in the directory it is
+    launched on: propose its `q=`, work and accept their `a=`. A box that fails to
+    start is a failed launch; there is no unboxed one.
 
     The box loads none of the owner's settings, so the permission check would
     refuse a role even its own directory: permissions are skipped, here and
@@ -299,18 +301,95 @@ def judge(
     return carried, dropped
 
 
-def rerun_check(root: Path, files: Files, directory: Path) -> int | None:
-    """The exit status of `directory`'s check, run in the box on a fresh copy of `files` (the
-    tree at `root`); None if it cannot run or overruns."""
-    with tempfile.TemporaryDirectory(prefix="ratchet-check-") as scratch:
+def view(files: Files, directory: str, prefix: str) -> Files:
+    """What a run on `directory` sees of the tree whose files are `files`, run records left out.
+
+    A run on a `q=` directory (propose) sees that directory; a run on an `a=` directory (work,
+    compose, accept, a check's rerun) sees it and the `question.yaml` beside it. Every run
+    sees the tree's `CLAUDE.md`, and the `a=` directory of each answer that a record it sees
+    names as a given (`prefix` is the tree's path from the repository's root, as such a given
+    names it).
+    """
+
+    def under(d: str) -> dict[str, File]:
+        return {n: f for n, f in files.items() if n.startswith(d + "/") and not is_run_record(n)}
+
+    seen = {n: files[n] for n in ["CLAUDE.md"] if n in files} | under(directory)
+    if tree.kind_of(directory.rsplit("/", 1)[-1]) == "a":
+        beside = f"{directory.rsplit('/', 1)[0]}/question.yaml"
+        seen |= {beside: files[beside]} if beside in files else {}
+    lent: set[str] = set()
+    while more := {a for a in given_answers(seen, prefix) if a not in lent}:
+        lent |= more
+        for answer in more:
+            seen |= under(answer)
+    return seen
+
+
+def givens(files: Files) -> list[Mapping[str, object]]:
+    """Every given that the question and answer records among `files` name."""
+    found: list[Mapping[str, object]] = []
+    for name, file in sorted(files.items()):
+        if name.rsplit("/", 1)[-1] not in ("question.yaml", "answer.yaml"):
+            continue
+        try:
+            record = tree.parse(name, file.data)
+        except ValueError:
+            continue
+        items = record.get("givens") if isinstance(record, Mapping) else None
+        found += [g for g in items if isinstance(g, Mapping)] if isinstance(items, list) else []
+    return found
+
+
+def given_answers(files: Files, prefix: str) -> set[str]:
+    """The `a=` directories, from the tree's root, of the answers given in `files`."""
+    named = (g.get("answer") for g in givens(files))
+    lead = prefix + "/" if prefix else ""
+    return {a.removeprefix(lead) for a in named if isinstance(a, str) and a.startswith(lead)}
+
+
+def given_files(files: Files) -> list[tuple[str, str]]:
+    """The `(path, commit)` of each file given in `files`."""
+    pairs = ((g.get("path"), g.get("commit")) for g in givens(files))
+    return [(p, c) for p, c in pairs if isinstance(p, str) and isinstance(c, str)]
+
+
+# The environment variables that tell `bin/boxed` what to lend: the copy of the view to bind
+# at the tree's path, the git directory holding its givens, and the run whose transcripts the
+# box keeps.
+COPY, GIT, RUN = "BOXED_COPY", "BOXED_GIT", "BOXED_RUN"
+
+
+@contextmanager
+def box(
+    root: Path, record: Files, directory: Path, run: str | None = None
+) -> Iterator[tuple[Path, dict[str, str]]]:
+    """A throwaway copy of the view of `directory` (`view`) in the tree at `root`, whose files
+    are `record`, and the environment for `bin/boxed` that lends that copy, a git directory
+    of its file givens only (`git.lend`), and, if `run` names one, the run's own transcripts.
+    """
+    repo = git.toplevel(root) or root
+    prefix = "" if root == repo else str(root.relative_to(repo))
+    seen = view(record, str(directory.relative_to(root)), prefix)
+    with tempfile.TemporaryDirectory(prefix="ratchet-box-") as scratch:
         copy = Path(scratch) / "tree"
-        copy.mkdir()
-        tree.write_files(copy, files)
+        (copy / directory.relative_to(root)).mkdir(parents=True)
+        tree.write_files(copy, seen)
+        lent = Path(scratch) / "git"
+        git.lend(repo, lent, given_files(seen))
+        env = {**os.environ, COPY: str(copy), GIT: str(lent)}
+        env = {**env, RUN: run} if run else env
+        yield copy, env
+
+
+def rerun_check(root: Path, files: Files, directory: Path) -> git.CheckRun:
+    """`directory`'s check, rerun in the box on a throwaway copy of its view of `files` (the
+    tree at `root`): its exit status, None if it cannot run or overruns, and its seconds."""
+    with box(root, files, directory) as (copy, env):
         if not os.access(copy / directory.relative_to(root) / "check", os.X_OK):
-            return None
+            return {"exit": None, "seconds": 0.0}
         argv = [str(BOXED), str(root), str(directory), "--", "sh", "-c", CHECK, "check"]
-        ran = git.timed_check([*argv, str(directory)], env={**os.environ, COPY: str(copy)})
-        return ran["exit"]
+        return git.timed_check([*argv, str(directory)], env=env)
 
 
 def shown(root_arg: str, root: Node, path: Path) -> str:
@@ -380,19 +459,20 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     chosen = choose(root_arg)
     if not isinstance(chosen, Turn):
         return [chosen], 1
-    with tempfile.TemporaryDirectory(prefix="ratchet-run-") as scratch:
-        copy = Path(scratch) / "tree"
-        copy.mkdir()
-        tree.write_files(copy, {n: f for n, f in chosen.record.items() if not is_run_record(n)})
-        return launched(chosen, copy)
+    started = now()
+    run = f"{started:%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
+    with box(chosen.root.path, chosen.record, chosen.node.path, run) as (copy, env):
+        return launched(chosen, copy, env, started)
 
 
-def launched(t: Turn, copy: Path) -> tuple[Sequence[Row], int]:
-    """Launch the turn's run on `copy`, judge it, and carry what it may add."""
+def launched(
+    t: Turn, copy: Path, env: Mapping[str, str], started: datetime.datetime
+) -> tuple[Sequence[Row], int]:
+    """Launch the turn's run in the box `env` names, on `copy` of its view, judge it, and carry
+    what it may add."""
     role = derive.ROLE[t.action]
     path = t.shown(t.node.path)
-    env = {**os.environ, COPY: str(copy)}
-    started = now()
+    before = tree.read_files(copy)
     argv = launch(
         t.root.path, t.node.path, "-p", "--agent", f"task-{role}", "--output-format", "json"
     )
@@ -432,7 +512,6 @@ def launched(t: Turn, copy: Path) -> tuple[Sequence[Row], int]:
     underdefined = isinstance(question, Mapping) and question.get("result-form", "") is None
 
     def judged() -> tuple[dict[str, File], list[tuple[str, Reason]], Sequence[Row], Sequence[Row]]:
-        before = {n: f for n, f in t.record.items() if not is_run_record(n)}
         after = tree.read_files(copy)
         added = [n for n in after if n not in before]
         ignored = git.ignored(t.root.path, added)
@@ -463,7 +542,7 @@ def launched(t: Turn, copy: Path) -> tuple[Sequence[Row], int]:
         whole = "lint"
     verdict = carried.get(f"{t.directory}/verdict.yaml")
     if whole is None and verdict and verdict_of(verdict) == "accepted":
-        status = rerun_check(t.root.path, {**t.record, **carried}, t.node.path)
+        status = rerun_check(t.root.path, {**t.record, **carried}, t.node.path)["exit"]
         record = {**record, "check-rerun-exit": status}
         if status != 0:
             stops.append({"stop": "check", "exit": status})
