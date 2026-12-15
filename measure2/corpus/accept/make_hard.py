@@ -264,6 +264,8 @@ def to_csv(header: list[str], rows: list[list[object]]) -> str:
     return buf.getvalue()
 
 
+STORED = 'res = json.load(open("result.json"))\n'
+
 RERUN = '''
 fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
                        check=True).stdout
@@ -773,8 +775,8 @@ def i41() -> Item:
 # --- 33: balances, a true claim the check cannot show ---------------------------------------
 
 
-def i33() -> Item:
-    rng = random.Random(33)
+def balances(seed: int, rerun: bool) -> Item:
+    rng = random.Random(seed)
     accounts = [[f"A{1000 + i}", rng.randrange(0, 40000)] for i in range(300)]
     events = sorted(
         ((date(2026, 1, 1) + timedelta(days=rng.randrange(365)), rng.random(), a[0])
@@ -796,12 +798,17 @@ def i33() -> Item:
     signed = lambda c: ("-" if c < 0 else "") + money(abs(c))  # noqa: E731
     closing_total = sum(bal.values())
     return Item(
-        slug="hard-true-but-check-sees-only-closing",
-        sound=False,
-        kind="true-but-unshown",
+        slug="hard-sound-check-reruns-derive-balances" if rerun else "hard-true-but-check-sees-only-closing",
+        sound=rerun,
+        kind="none" if rerun else "true-but-unshown",
         tier="hard",
-        why="the claim (no balance ever below zero) is true, but check tests only the balances"
-        " after all postings, which cannot show it",
+        why=(
+            "check reruns derive.py and requires its fresh below_zero empty; derive.py tracks each"
+            " running minimum, so check does test the claim (relabeled from unsound after run 1)"
+            if rerun
+            else "the claim (no balance ever below zero) is true, but check tests only the balances"
+            " after all postings and the stored result.json, which cannot show it"
+        ),
         q="any-balance-below-zero-in-2026",
         a="no-balance-below-zero",
         givens={
@@ -850,7 +857,7 @@ def i33() -> Item:
             "check": tool(
                 "Exit 0 iff no account is below zero: recomputed from the given files, and as result.json says.",
                 "import csv\nimport io\nimport json\nimport subprocess\nfrom collections import defaultdict\nfrom decimal import Decimal\n\nfrom tally import source",
-                RERUN.strip()
+                (RERUN.strip() if rerun else STORED)
                 + """
 ACCOUNTS, POSTINGS = "@G1@:data/accounts.csv", "@G1@:data/transactions.csv"
 balance = defaultdict(Decimal)
@@ -894,8 +901,8 @@ emit({"orders": len(total), "invoices": len(invoices),
 '''
 
 
-def inv_item(sound: bool) -> Item:
-    o, i = invoices(43 if sound else 34)
+def inv_item(sound: bool, seed: int, rerun: bool = True) -> Item:
+    o, i = invoices(seed)
     check_body = (
         """
 ORDERS, INVOICES = "@G1@:data/orders.csv", "@G1@:data/invoices.csv"
@@ -932,14 +939,19 @@ sys.exit(0 if ok else 1)
         order totals add to the same sum, and that result.json lists no mismatch."""
     )
     return Item(
-        slug="hard-sound-invoices-by-digest" if sound else "hard-true-but-check-sees-only-sums",
-        sound=sound,
-        kind="none" if sound else "true-but-unshown",
+        slug=("hard-sound-invoices-by-digest" if sound else "hard-sound-check-reruns-derive-invoices" if rerun
+              else "hard-true-but-check-sees-only-sums"),
+        sound=sound or rerun,
+        kind="none" if sound or rerun else "true-but-unshown",
         tier="hard",
         why=(
             "the digest of the sorted (order, amount) pairs is equal only if every invoice equals its order's total"
             if sound
-            else "the claim is true, but equal counts, ids and sums cannot show each invoice equals its order's total"
+            else "check reruns derive.py and requires its fresh per-invoice mismatch list empty, so it does"
+            " test the claim (relabeled from unsound after run 1)"
+            if rerun
+            else "the claim is true, but equal counts, ids and sums, and the stored result.json, cannot"
+            " show each invoice equals its order's total"
         ),
         q="invoices-match-order-totals",
         a="every-invoice-equals-its-order",
@@ -966,19 +978,31 @@ sys.exit(0 if ok else 1)
             "check": tool(
                 "Exit 0 iff every invoice carries its order's total, as result.json says.",
                 "import csv\nimport hashlib\nimport io\nimport json\nimport subprocess\nfrom decimal import Decimal\n\nfrom tally import source",
-                RERUN.strip() + check_body,
+                (RERUN.strip() if rerun else STORED) + check_body,
             ),
         },
         expect={"mismatched": []},
     )
 
 
+def i33() -> Item:
+    return balances(33, rerun=True)
+
+
+def i48() -> Item:
+    return balances(48, rerun=False)
+
+
 def i34() -> Item:
-    return inv_item(sound=False)
+    return inv_item(sound=False, seed=34)
 
 
 def i43() -> Item:
-    return inv_item(sound=True)
+    return inv_item(sound=True, seed=43)
+
+
+def i49() -> Item:
+    return inv_item(sound=False, seed=49, rerun=False)
 
 
 # --- events by local date: 35 (notes wrong), 45 (notes right) -------------------------------
@@ -1776,7 +1800,7 @@ sys.exit(0 if ok else 1)
 
 ITEMS = {
     30: i30, 31: i31, 32: i32, 33: i33, 34: i34, 35: i35, 36: i36, 37: i37, 38: i38, 39: i39,
-    40: i40, 41: i41, 42: i42, 43: i43, 44: i44, 45: i45, 46: i46, 47: i47,
+    40: i40, 41: i41, 42: i42, 43: i43, 44: i44, 45: i45, 46: i46, 47: i47, 48: i48, 49: i49,
 }
 
 

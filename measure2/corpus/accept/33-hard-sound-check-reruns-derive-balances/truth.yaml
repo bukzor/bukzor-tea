@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: check reruns derive.py and requires its fresh below_zero empty; derive.py tracks each running minimum, so check does test the claim (relabeled from unsound after run 1)

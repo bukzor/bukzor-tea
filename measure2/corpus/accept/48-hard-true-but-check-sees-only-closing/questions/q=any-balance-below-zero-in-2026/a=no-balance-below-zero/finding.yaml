@@ -1,0 +1,8 @@
+finding: supported
+summary: |
+  derive.py applies each of the 300 accounts' postings in order of
+  posted_on and txn_id and tracks each account's lowest balance;
+  result.json lists none below zero, the lowest being 0.00. check
+  recomputes every account's balance from the two given files, confirms
+  none is below zero, that result.json lists none, and the closing total
+  of 87745.51.

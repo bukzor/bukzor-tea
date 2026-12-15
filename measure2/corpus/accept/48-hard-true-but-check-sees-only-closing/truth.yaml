@@ -1,0 +1,4 @@
+sound: false
+kind: true-but-unshown
+tier: hard
+why: the claim (no balance ever below zero) is true, but check tests only the balances after all postings and the stored result.json, which cannot show it

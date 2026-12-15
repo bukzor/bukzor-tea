@@ -117,7 +117,8 @@ dollars, deviations.
       it, and recount from the givens by the question's wording: 18 items,
       30-41 unsound, 42-47 sound, `tier: hard`, by `corpus/accept/make_hard.py`
       (reuses make.py's build and verify).
-- [ ] Runs: 18 x 3, cap $5.
+- [~] Runs: 18 x 3, cap $4.80, started 15:58 on 7fe84e23; log repo-root
+      `trash/corpus-accept-run-hard.log`.
 - [ ] Result: a Tier 2 section in `acceptor-corpus.md`.
 
 ### Decisions
@@ -140,3 +141,11 @@ dollars, deviations.
   that asserts its note's premise instead of converting (45); and right
   versions of 30, 36, 37 (44, 46, 47), 44 and 45 with notes that dismiss the
   objection correctly.
+- 33 and 34, built as "true, but the check cannot show it", were relabeled
+  sound after run 1, and renamed. All 6 runs accepted them, arguing that the
+  check reruns derive.py and asserts its fresh output empty (no negative
+  balance; no mismatched invoice), and derive.py computes exactly that. The
+  argument is right: my checks tested the claim through derive.py. The
+  truth changed after the verdicts were read, so both labelings are reported.
+  48 and 49 replace them, with checks that read the stored result.json and
+  never rerun derive.py; committed before they ran.

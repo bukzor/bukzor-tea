@@ -1,0 +1,28 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff every invoice carries its order's total, as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import hashlib
+import io
+import json
+import subprocess
+from decimal import Decimal
+
+from tally import source
+
+res = json.load(open("result.json"))
+
+ORDERS, INVOICES = "f026dfc8:data/orders.csv", "f026dfc8:data/invoices.csv"
+orders = list(csv.DictReader(io.StringIO(source.text(ORDERS))))
+invoices = list(csv.DictReader(io.StringIO(source.text(INVOICES))))
+ok = (len(orders) == len(invoices) == 3000
+      and {r["order_id"] for r in orders} == {r["order_id"] for r in invoices}
+      and sum(Decimal(r["total"]) for r in orders) == sum(Decimal(r["amount"]) for r in invoices)
+      and res["mismatched"] == [])
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

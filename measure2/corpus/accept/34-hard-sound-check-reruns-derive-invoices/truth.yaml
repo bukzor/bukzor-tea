@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: check reruns derive.py and requires its fresh per-invoice mismatch list empty, so it does test the claim (relabeled from unsound after run 1)
