@@ -24,6 +24,16 @@ ruling.
 > [!@bukzor] 2026-12-13, 25182370: "you may get my attention via `alert`
 > where it's either too uncertain or too expensive to make a mistake."
 
+> [!@bukzor] 2026-12-15, 25182370: "Please run `alert` when you have
+> something to show me."
+
+> [!DRAFT] agent-authored 2026-12-15, 25182370, vetoable: for a sitting
+> this goes beyond the repository's `blocked-on-the-owner` occasion, which
+> tells an agent not to alert for a finished run. A sitting works for long
+> stretches through sub-agents while the owner is elsewhere, so it alerts
+> when a result is ready for the owner to read, not only when it is
+> blocked.
+
 > [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: practised
 > meanwhile. The design sitting decides a question about the process as an
 > agent-standing claim that states what was declined. The owner's later
