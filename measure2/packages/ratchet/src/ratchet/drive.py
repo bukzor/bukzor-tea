@@ -40,14 +40,18 @@ Output is JSON lines. A turn that launched prints one line naming the run
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
   before a launch:  locked, lint, limit, nothing-ready, launch
-  after a launch:   lint, check, commit
+  after a launch:   judge, lint, check, commit
 
 A `lint` stop holds the problems under the run's directory in `own` and the
 rest in `elsewhere` (before a launch, all of them), and `resume-failed`. A
-`check` stop holds the rerun's `exit`. After a launch every step is still
-taken, so the run's record is committed whatever it left; only then are the
-stops printed. Exit 0 if there was none, else 1. Beyond the one resume,
-nothing is repaired or retried.
+`check` stop holds the rerun's `exit`. A `judge` stop holds the `error` raised
+while judging what the run left: then nothing is carried, and the record says
+so (`judge-failed`). After a launch every step is still taken, so the run's
+record is committed whatever it left; a path the working tree or git refuses
+is dropped alone (`refused`), and if git refuses the commit whole, the record
+is committed without the carried paths. Only then are the stops printed.
+Exit 0 if there was none, else 1. Beyond the one resume, nothing is repaired
+or retried.
 """
 
 from __future__ import annotations
@@ -86,6 +90,7 @@ type Reason = Literal[
     "run-failed",
     "lint",
     "check",
+    "refused",
 ]
 
 MEASURE2 = Path(__file__).resolve().parents[4]
@@ -354,11 +359,23 @@ def matches(pattern: str, parts: Sequence[str], directory: str, committed: Colle
     return True
 
 
+def git_path(name: str) -> bool:
+    """Whether `name`, as `tree.read_files` gives it, is a path git and the record can hold: one
+    that is UTF-8."""
+    try:
+        _ = name.encode()
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def part_of(
     action: Action, directory: str, name: str, file: File, committed: Collection[str]
 ) -> lint.Part | None:
     """The part of the run's ending that the added file `name` belongs to, if any may hold it."""
     if not name.startswith(directory + "/") or file.mode not in ("100644", "100755"):
+        return None
+    if not git_path(name):
         return None
     parts = name.removeprefix(directory + "/").split("/")
     if any(p.startswith(".") for p in parts) or parts[-1] in lint.NEVER_ADDED:
@@ -397,7 +414,13 @@ def judge(
     for name, file in sorted(after.items()):
         if name in record:
             continue
-        part = None if name in ignored else part_of(action, directory, name, file, committed)
+        # a path beneath a committed file would replace that file
+        replaces = any(
+            "/".join(name.split("/")[:i]) in record for i in range(1, name.count("/") + 1)
+        )
+        part = None
+        if name not in ignored and not replaces:
+            part = part_of(action, directory, name, file, committed)
         if part is None:
             dropped.append((name, "ignored" if name in ignored else "not-addable"))
         else:
@@ -714,90 +737,116 @@ def launched(
 
     def judged() -> tuple[dict[str, File], list[tuple[str, Reason]], Sequence[Row], Sequence[Row]]:
         after = tree.read_files(copy)
-        added = [n for n in after if n not in before]
+        added = [n for n in after if n not in before and git_path(n)]
         ignored = git.ignored(t.root.path, added)
         carried, dropped = judge(t.action, t.directory, before, after, ignored)
         files = {**t.record, **carried, name: tree.read_file(written)}
         return carried, dropped, *t.problems(files)
 
-    carried, dropped, own, elsewhere = judged()
-    resume_failed: Row | None = None
-    left = None if t.cap is None else t.cap - bill["dollars"]
-    if own and not failed and (deadline <= time.monotonic() or (left is not None and left <= 0)):
-        resume_failed = {"skipped": "the run's time or spend is used up"}
-    elif own and not failed:
-        lines = "".join(json.dumps(p) + "\n" for p in own)
-        resume = launch(
-            t.root.path,
-            t.node.path,
-            "-p",
-            "--resume",
-            agent,
-            *cap_args(left),
-            "--output-format",
-            "json",
-        )
-        try:
-            resumed, killed = run_until([*resume, RESUME + lines], env, deadline, t.node.path)
-        except OSError as error:
-            resumed = subprocess.CompletedProcess(resume, 127, "", str(error))
-            killed = False
-        _, again = result_event(resumed.stdout)
-        if again is not None and isinstance(again.get("total_cost_usd"), (int, float)):
-            more = billed(again)
-            bill = {k: v + more.get(k, 0) for k, v in bill.items()}
-        else:
-            # The run's store holds both runs: what it prices to is the bill of both.
-            both = price(store)
-            if both is not None and both["dollars"] >= bill["dollars"]:
-                bill, extra, costed = both, 0, True
-            elif left is not None:
-                bill = {**bill, "dollars": bill["dollars"] + left}
-                costed = False
-            elif both is not None:
-                bill, extra, costed = both, 0, True
-            else:
-                costed = False
-        if not costed and t.tokens_left is not None:
-            spent_tokens = sum(v for k, v in bill.items() if k != "dollars")
-            extra = max(t.tokens_left - spent_tokens, 0)
-        if killed:
-            stopped = "time"
-        if again is not None and again.get("subtype") == "error_max_budget_usd":
-            stopped = "cost"
-        sent: list[Json] = [{str(k): str(v) for k, v in p.items()} for p in own]
-        record = {**run_record(now(), bill), "resumed": True, "resumed-for": sent}
-        if stopped:
-            failed = {"exit": resumed.returncode, "is-error": None, "result": None, "stderr": ""}
-            record = {**record, "run-failed": failed}
-        _ = write_run_record(t.node.path, record, written)
+    try:
         carried, dropped, own, elsewhere = judged()
-        if again is None or failure(resumed, again):
-            resume_failed = {"command": resume, **output(resumed)}
-    whole: Reason | None = "run-failed" if failed or stopped else None
-    if whole is None and (own or elsewhere or resume_failed):
-        stops.append(lint_stop(own, elsewhere, resume_failed))
-        whole = "lint"
-    verdict = carried.get(f"{t.directory}/verdict.yaml")
-    if whole is None and verdict and verdict_of(verdict) == "accepted":
-        status = rerun_check(t.root.path, {**t.record, **carried}, t.node.path)["exit"]
-        record = {**record, "check-rerun-exit": status}
-        if status != 0:
-            stops.append({"stop": "check", "exit": status})
-            whole = "check"
-    if whole is not None:
-        dropped.extend((n, whole) for n in carried)
-        carried = {}
+        resume_failed: Row | None = None
+        left = None if t.cap is None else t.cap - bill["dollars"]
+        if (
+            own
+            and not failed
+            and (deadline <= time.monotonic() or (left is not None and left <= 0))
+        ):
+            resume_failed = {"skipped": "the run's time or spend is used up"}
+        elif own and not failed:
+            lines = "".join(json.dumps(p) + "\n" for p in own)
+            resume = launch(
+                t.root.path,
+                t.node.path,
+                "-p",
+                "--resume",
+                agent,
+                *cap_args(left),
+                "--output-format",
+                "json",
+            )
+            try:
+                resumed, killed = run_until([*resume, RESUME + lines], env, deadline, t.node.path)
+            except OSError as error:
+                resumed = subprocess.CompletedProcess(resume, 127, "", str(error))
+                killed = False
+            _, again = result_event(resumed.stdout)
+            if again is not None and isinstance(again.get("total_cost_usd"), (int, float)):
+                more = billed(again)
+                bill = {k: v + more.get(k, 0) for k, v in bill.items()}
+            else:
+                # The run's store holds both runs: what it prices to is the bill of both.
+                both = price(store)
+                if both is not None and both["dollars"] >= bill["dollars"]:
+                    bill, extra, costed = both, 0, True
+                elif left is not None:
+                    bill = {**bill, "dollars": bill["dollars"] + left}
+                    costed = False
+                elif both is not None:
+                    bill, extra, costed = both, 0, True
+                else:
+                    costed = False
+            if not costed and t.tokens_left is not None:
+                spent_tokens = sum(v for k, v in bill.items() if k != "dollars")
+                extra = max(t.tokens_left - spent_tokens, 0)
+            if killed:
+                stopped = "time"
+            if again is not None and again.get("subtype") == "error_max_budget_usd":
+                stopped = "cost"
+            sent: list[Json] = [{str(k): str(v) for k, v in p.items()} for p in own]
+            record = {**run_record(now(), bill), "resumed": True, "resumed-for": sent}
+            if stopped:
+                failed = {
+                    "exit": resumed.returncode,
+                    "is-error": None,
+                    "result": None,
+                    "stderr": "",
+                }
+                record = {**record, "run-failed": failed}
+            _ = write_run_record(t.node.path, record, written)
+            carried, dropped, own, elsewhere = judged()
+            if again is None or failure(resumed, again):
+                resume_failed = {"command": resume, **output(resumed)}
+        whole: Reason | None = "run-failed" if failed or stopped else None
+        if whole is None and (own or elsewhere or resume_failed):
+            stops.append(lint_stop(own, elsewhere, resume_failed))
+            whole = "lint"
+        verdict = carried.get(f"{t.directory}/verdict.yaml")
+        if whole is None and verdict and verdict_of(verdict) == "accepted":
+            status = rerun_check(t.root.path, {**t.record, **carried}, t.node.path)["exit"]
+            record = {**record, "check-rerun-exit": status}
+            if status != 0:
+                stops.append({"stop": "check", "exit": status})
+                whole = "check"
+        if whole is not None:
+            dropped.extend((n, whole) for n in carried)
+            carried = {}
+    except Exception as error:  # noqa: BLE001  whatever the run left, its bill is committed
+        record = {**record, "judge-failed": repr(error)}
+        carried, dropped = {}, []
+        stops = [{"stop": "judge", "error": repr(error)}]
     if dropped:
         record = {
             **record,
             "dropped": [{"path": t.shown(t.root.path / n), "reason": r} for n, r in dropped],
         }
-    _ = write_run_record(t.node.path, record, written)
-    tree.write_files(t.root.path, carried)
-    paths = [t.shown(t.root.path / n) for n in [*carried, name]]
+    kept, refused = carry(t, carried)
+    dropped.extend((n, "refused") for n in refused)
     message = f"{t.root.path.name}: {role} {t.directory}"
-    if committed := commit(paths, message):
+    for tried in (kept, []):
+        if dropped:
+            record = {
+                **record,
+                "dropped": [{"path": t.shown(t.root.path / n), "reason": r} for n, r in dropped],
+            }
+        _ = write_run_record(t.node.path, record, written)
+        committed = commit([t.shown(t.root.path / n) for n in [*tried, name]], message)
+        if committed is None or not tried:
+            break
+        # git refused the commit whole: take the carried back out, and commit the record alone
+        uncarry(t, tried)
+        dropped.extend((n, "refused") for n in tried)
+    if committed:
         stops.append(committed)
     ran: Row = {
         **({"run-failed": failed} if failed else {}),
@@ -811,6 +860,33 @@ def launched(
         "dollars": round(bill["dollars"], 6),
     }
     return [ran, *stops], 1 if stops else 0
+
+
+def carry(t: Turn, files: Mapping[str, File]) -> tuple[list[str], list[str]]:
+    """Lay each of `files` out in the working tree and stage it over any ignore rule, one path
+    at a time: the names staged, and those the working tree or git refused, taken out again."""
+    kept: list[str] = []
+    refused: list[str] = []
+    for name, file in files.items():
+        try:
+            tree.write_files(t.root.path, {name: file})
+        except OSError:
+            refused.append(name)
+            continue
+        if run("git", "add", "--force", "--", t.shown(t.root.path / name)).returncode == 0:
+            kept.append(name)
+        else:
+            uncarry(t, [name])
+            refused.append(name)
+    return kept, refused
+
+
+def uncarry(t: Turn, names: Sequence[str]) -> None:
+    """Unstage `names` and remove them from the working tree, where `carry` laid them out."""
+    shown = [t.shown(t.root.path / n) for n in names]
+    _ = run("git", "rm", "--cached", "--quiet", "--ignore-unmatch", "--", *shown)
+    for name in names:
+        (t.root.path / name).unlink(missing_ok=True)
 
 
 def verdict_of(file: File) -> str:

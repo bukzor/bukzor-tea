@@ -74,10 +74,30 @@ you chose not to fix and why.
   baseline `uv run pytest packages`: 287 passed, 30 xfailed (113 s).
 - [x] 1: forged ruling: lint `givens`: a ruling given stands only in a root question.
 - [x] 2, 3: one drive per tree: `drive.held`, a flock in the git dir, taken before `choose` reads `HEAD`.
-- [ ] 4, 5: the bill is committed whatever the run left
+- [x] 4, 5: the bill is committed whatever the run left: a guard (`judge-failed`), unreadable is `other`, non-UTF-8 and beneath-a-committed-file not addable, carry per path (`refused`), record alone if git refuses the commit. Fixed `attack_c_support.scripted_finding_run`, whose run wrote nowhere (Decisions).
 - [ ] 6: only run records count
 - [ ] 7: non-finite numbers
 - [ ] 8: judging is bounded
 - [ ] Mutation pass (ten)
 - [ ] Ledger callouts, checks; `uv run cases machinery`; role cases if needed
 - [ ] Final report
+
+## Decisions
+
+- 1, not the sitting's draft: no new ruling file. A root question is
+  already a file no action may add (no write set reaches the tree's
+  root), and it is where the only ruling given on record stands
+  (`deliverables/record/demo`). So lint refuses a ruling given anywhere
+  else, and a run cites the root question by path and commit. Smaller:
+  no schema shape removed, no demo or `questions/CLAUDE.md` edit; and
+  lint's problem reaches the run on its resume, where a dropped path
+  would not.
+- 4: `attack_c_support.scripted_finding_run` wrote from where the run
+  starts (its own directory) to `questions/q=x/a=y`, so two of the three
+  crash tests failed on a launch that wrote nothing, not on the break. I
+  changed the helper's one path, not the tests; then all three failed by
+  the break (`PermissionError`, `UnicodeEncodeError`, `FileExistsError`).
+- 4, 5: a catch-all guard around judging, as well as the per-cause
+  fixes: the class is "anything between launch and commit raises", and
+  the causes found are three of an open set (a deep YAML's
+  `RecursionError` is a fourth).

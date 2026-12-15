@@ -34,10 +34,13 @@ def scripted_finding_run(put: Put, extra: str) -> None:
     """Install a stand-in `claude` that leaves a finding in its answer's copy, runs `extra`
     (Python, with `a` the answer's directory) and prints a clean result."""
     events = json.dumps([*LAUNCHED, RESULT])
+    # [!DRAFT] unit 024, 2026-12-15, vetoable: from the test's directory, as `test_drive`'s
+    # stand-in writes; `A` alone was taken from where the run starts, its own directory, and
+    # so wrote nothing and failed the launch, not the claim.
     body = f"""\
 import os
 from pathlib import Path
-a = Path({A!r})
+a = Path(os.environ["STANDIN_LOG"]).parent / {A!r}
 (a / "finding.yaml").write_text("finding: supported\\nsummary: s\\n")
 (a / "result.json").write_text("{{}}")
 (a / "check").write_text("#!/bin/sh\\nexit 0\\n")

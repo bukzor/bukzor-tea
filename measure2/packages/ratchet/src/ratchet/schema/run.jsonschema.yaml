@@ -109,7 +109,9 @@ properties:
       addition that could have been
       carried, `run-failed`, `lint` or `check`, when the run failed, its
       additions failed lint after the resume, or its accepted verdict's
-      check failed the driver's rerun. Absent when everything was carried.
+      check failed the driver's rerun; `refused`, one the working tree or
+      git would not take (a path git refuses, or every carried path when git
+      refused the commit). Absent when everything was carried.
     items:
       type: object
       additionalProperties: false
@@ -126,6 +128,14 @@ properties:
             - run-failed
             - lint
             - check
+            - refused
+  judge-failed:
+    type: string
+    minLength: 1
+    description: >-
+      Present when `ratchet drive` raised while judging what the run left,
+      as the error it raised. Nothing was carried, and `dropped` is absent;
+      the record is committed all the same, so the run is counted.
   check-rerun-exit:
     type: [integer, "null"]
     description: >-

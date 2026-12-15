@@ -138,6 +138,64 @@ def test_an_ignored_addition_and_a_symlink_are_dropped():
     assert dropped == [("q=x/a=y/lib", "not-addable"), ("q=x/a=y/notes.yaml", "ignored")]
 
 
+def test_an_addition_that_would_replace_a_committed_file_or_is_not_utf_8_is_dropped():
+    record = {**RECORD, **files({"q=x/a=y/notes.yaml": ["n"]})}
+    after = {**record, **files({"q=x/a=y/notes.yaml/t.py": "x", "q=x/a=y/t-\udcff.py": "x"})}
+    carried, dropped = drive_module.judge("work", "q=x/a=y", record, after, ())
+    assert (carried, dropped) == (
+        {},
+        [("q=x/a=y/notes.yaml/t.py", "not-addable"), ("q=x/a=y/t-\udcff.py", "not-addable")],
+    )
+
+
+def test_a_turn_whose_judging_raises_commits_the_run_s_record_and_carries_nothing(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    def raises(*_: object) -> None:
+        raise RecursionError("deep")
+
+    _ = tree(tmp_path)
+    script(step({f"{A}/notes.yaml": ["n"]}))
+    monkeypatch.setattr(drive_module, "judge", raises)
+    code, lines = drive(capsys)
+    assert (code, lines[1]) == (1, {"stop": "judge", "error": "RecursionError('deep')"})
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+    assert record_of(capsys, "work")["judge-failed"] == "RecursionError('deep')"
+    assert not (tmp_path / A / "notes.yaml").exists()
+
+
+def test_a_commit_git_refuses_whole_commits_the_record_alone(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    hook = tmp_path / ".git/hooks/pre-commit"
+    _ = hook.write_text("#!/bin/sh\n! git diff --cached --name-only | grep -q notes.yaml\n")
+    hook.chmod(0o755)
+    script(step({f"{A}/notes.yaml": ["n"]}))
+    code, lines = drive(capsys)
+    assert (code, len(lines)) == (0, 1)
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+    assert record_of(capsys, "work")["dropped"] == [
+        {"path": f"{A}/notes.yaml", "reason": "refused"}
+    ]
+    assert not (tmp_path / A / "notes.yaml").exists()
+    assert git(tmp_path, "status", "--porcelain", "--", "questions") == ""
+
+
+def test_a_path_git_refuses_is_dropped_alone(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    finding = {f"{A}/{n}": c for n, c in FINDING.items()}
+    script(step({**finding, f"{A}/lib/git~1/x.py": "1\n"}))
+    assert drive(capsys)[0] == 0
+    assert record_of(capsys, "work")["dropped"] == [
+        {"path": f"{A}/lib/git~1/x.py", "reason": "refused"}
+    ]
+    assert show(tmp_path, f"{A}/finding.yaml")
+    assert git(tmp_path, "status", "--porcelain", "--", "questions") == ""
+
+
 def status(capsys: pytest.CaptureFixture[str]) -> dict[object, object]:
     return {line["path"]: line["state"] for line in cli_lines(capsys, "status")[1]}
 

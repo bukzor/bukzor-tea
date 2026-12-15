@@ -39,7 +39,8 @@ RUN_RECORD = re.compile(r"run\.(?P<role>[a-z]+)\.[1-9][0-9]*\.yaml")
 @dataclass(frozen=True)
 class File:
     """A file's content and its git mode: regular, executable, a symlink (`data` is its
-    target), or `other` (a fifo, a socket, a device: never read, `data` is empty)."""
+    target), or `other` (a fifo, a socket, a device, or a file that cannot be read: never
+    read, `data` is empty)."""
 
     data: bytes
     mode: Mode = "100644"
@@ -147,14 +148,17 @@ def from_files(path: Path, files: Files, kind: Kind = "root") -> Node:
 
 
 def read_file(path: Path) -> File:
-    """The file at `path`, never following a symlink, nor reading what is not a regular file."""
-    mode = path.lstat().st_mode
-    if stat.S_ISLNK(mode):
-        return File(os.readlink(path).encode(), "120000")
-    elif stat.S_ISREG(mode):
-        return File(path.read_bytes(), "100755" if mode & stat.S_IXUSR else "100644")
-    else:
-        return File(b"", "other")
+    """The file at `path`, never following a symlink, nor reading what is not a regular file;
+    one that cannot be read is `other`."""
+    try:
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            return File(os.fsencode(os.readlink(path)), "120000")
+        elif stat.S_ISREG(mode):
+            return File(path.read_bytes(), "100755" if mode & stat.S_IXUSR else "100644")
+    except OSError:
+        pass
+    return File(b"", "other")
 
 
 def read_files(directory: Path) -> dict[str, File]:
