@@ -18,7 +18,9 @@ Rules:
   verdict-runs      `verdict.yaml` requires a `finding.yaml`, a work run and an
                     accept run, and no agent appears in both roles
   givens            a `{path, commit}` given resolves in git; an `{answer}`
-                    given names an answer in the tree that holds
+                    given names an answer in the tree that holds; a
+                    `{ruling}` given stands only in a root question, which
+                    no run adds (`WRITE_SETS`), so no run can say who ruled
 """
 
 from __future__ import annotations
@@ -182,11 +184,13 @@ def givens(node: Node) -> Sequence[Mapping[str, object]]:
 
 
 def given_problems(
-    node: Node, repo: Path | None, answers: Mapping[Path, Node]
+    node: Node, repo: Path | None, answers: Mapping[Path, Node], root: Path
 ) -> Iterator[tuple[Path, str]]:
     for given in givens(node):
         path, commit, answer = given.get("path"), given.get("commit"), given.get("answer")
-        if isinstance(path, str) and isinstance(commit, str):
+        if "ruling" in given and not (node.kind == "q" and node.path.parent == root):
+            yield node.path, "a ruling is given only by a root question; cite that by path and commit"
+        elif isinstance(path, str) and isinstance(commit, str):
             if repo is None or not git.object_exists(repo, commit, path):
                 yield node.path, f"given {commit}:{path} is not in the repository"
         elif isinstance(answer, str):
@@ -196,7 +200,7 @@ def given_problems(
 
 
 def node_problems(
-    node: Node, repo: Path | None, answers: Mapping[Path, Node]
+    node: Node, repo: Path | None, answers: Mapping[Path, Node], root: Path
 ) -> Iterator[tuple[Rule, Path, str]]:
     checks: Sequence[tuple[Rule, Callable[[], Iterator[tuple[Path, str]]]]] = [
         ("record", lambda: record_problems(node)),
@@ -204,13 +208,13 @@ def node_problems(
         ("finding-evidence", lambda: finding_problems(node)),
         ("underdefined", lambda: underdefined_problems(node)),
         ("verdict-runs", lambda: verdict_problems(node)),
-        ("givens", lambda: given_problems(node, repo, answers)),
+        ("givens", lambda: given_problems(node, repo, answers, root)),
     ]
     for rule, check in checks:
         for path, error in check():
             yield rule, path, error
     for child in node.children:
-        yield from node_problems(child, repo, answers)
+        yield from node_problems(child, repo, answers, root)
 
 
 def lint(root: Node, repo: Path | None) -> Sequence[Problem]:
@@ -218,5 +222,5 @@ def lint(root: Node, repo: Path | None) -> Sequence[Problem]:
     answers = {node.path: node for node in walk(root) if node.kind == "a"}
     return [
         {"path": path, "rule": rule, "error": error}
-        for rule, path, error in node_problems(root, repo, answers)
+        for rule, path, error in node_problems(root, repo, answers, root.path)
     ]

@@ -42,7 +42,10 @@ oneOf:
   - type: object
     title: a ruling
     description: >-
-      A decision made by a person, quoted, which no run may revisit.
+      A decision made by a person, quoted, which no run may revisit. It
+      stands only in a root question's `question.yaml`, which no run writes,
+      so no run can say who ruled (`ratchet lint`); a record a run writes
+      cites that question by path and commit instead.
     additionalProperties: false
     required: [ruling, by, at]
     properties:

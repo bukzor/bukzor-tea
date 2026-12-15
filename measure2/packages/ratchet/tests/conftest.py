@@ -32,7 +32,6 @@ BREAKS: dict[str, tuple[str, str]] = {
     "test_attack_b_underdefined_bypass": ("T1", "S1"),
     # [!DRAFT] unit 022 of the trust plan, 2026-12-15, vetoable: breaks the live attackers
     # of round 2 found on `main` (`process-trust.kb/seeds-3.md`).
-    "test_attack_c_forged_owner_ruling": ("T1", "S1"),
     "test_attack_c_two_drives_at_once_change_a_record": ("T2", "S1"),
     "test_attack_c_nonfinite_budget": ("T3", "S2"),
     "test_attack_c_unbounded_judging": ("T3", "S2"),

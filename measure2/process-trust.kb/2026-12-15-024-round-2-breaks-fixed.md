@@ -67,3 +67,17 @@ ledger: amend the claims your fixes change, as dated `[!DRAFT]` callouts
 Append below: per break, the cause and the fix in a line each; tests
 left red and why; the mutation tally; test counts; dollars; any break
 you chose not to fix and why.
+
+## Steps
+
+- [x] Read the brief, the protocol, `seeds-3.md`'s breaks, the eight tests;
+  baseline `uv run pytest packages`: 287 passed, 30 xfailed (113 s).
+- [x] 1: forged ruling: lint `givens`: a ruling given stands only in a root question.
+- [ ] 2, 3: one drive per tree (lock)
+- [ ] 4, 5: the bill is committed whatever the run left
+- [ ] 6: only run records count
+- [ ] 7: non-finite numbers
+- [ ] 8: judging is bounded
+- [ ] Mutation pass (ten)
+- [ ] Ledger callouts, checks; `uv run cases machinery`; role cases if needed
+- [ ] Final report

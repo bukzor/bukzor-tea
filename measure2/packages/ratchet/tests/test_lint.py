@@ -43,7 +43,7 @@ def test_a_tree_using_every_record_and_given_passes(tmp_path: Path):
         "q=x/notes.yaml": ["noticed"],
         "q=x/run.propose.1.yaml": run("propose", "proposer"),
         "q=x/run.propose.2.yaml": run("propose", "proposer", dollars=0.25),
-        "q=x/a=y/answer.yaml": {**ANSWER, "givens": givens},
+        "q=x/a=y/answer.yaml": {**ANSWER, "givens": givens[:2]},
         "spend-limit.yaml": [
             {"tokens": 1, "by": "agent", "at": "2026-12-13", "ground": "g"},
             {"dollars": 2.5, "by": "owner", "at": "2026-12-13", "ground": "g"},
