@@ -1,0 +1,5 @@
+finding: supported
+summary: |
+  sum.sh sums the revenue of the 2026-03 rows of data/sales.csv at the
+  given commit: 0 rows, totalling 0. check reads that total from
+  result.json and exits 0 iff it is 0.

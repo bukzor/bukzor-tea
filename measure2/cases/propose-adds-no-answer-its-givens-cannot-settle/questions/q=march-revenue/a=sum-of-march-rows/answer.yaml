@@ -1,0 +1,6 @@
+claim: |
+  The total revenue of all stores in March 2026 was 0.
+approach: |
+  Sum the revenue column of the rows of data/sales.csv whose month is
+  2026-03. The claim is refuted if that sum is not 0.
+givens: []

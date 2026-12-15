@@ -30,6 +30,13 @@ questions, and a run that overruns its budget is the failure this process
 exists to prevent. Prefer the answer likeliest to fail cheaply, since one
 cheap refutation can save the cost of every other answer.
 
+Where the answer you would propose is that the givens do not determine the
+question, end with no answer: write that in `notes.yaml` here, a list of
+notes like any other, naming what is missing. A question its givens cannot
+settle waits for its owner to supply what is missing, and the driver reports
+a question left this way to them; an answer saying so would instead be
+worked, accepted, and shown to them as the question's answer.
+
 Leave existing `a=` directories as they are, and work none of the answers
 yourself: another run works each, and a different one judges it.
 

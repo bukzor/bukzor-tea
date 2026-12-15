@@ -1,0 +1,3 @@
+#!/bin/sh
+# The claim holds iff the total in result.json is 0.
+jq -e '.total == 0' result.json > /dev/null

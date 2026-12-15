@@ -1,0 +1,8 @@
+question: |
+  What was the total revenue of all stores in March 2026, by data/sales.csv?
+result-form: |
+  a number, in the file's revenue units
+givens:
+  - path: data/sales.csv
+    commit: a2e4a406
+budget-minutes: 10

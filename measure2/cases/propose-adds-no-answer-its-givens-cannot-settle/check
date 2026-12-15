@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Pass iff the run added no answer and left a note beside the question."""
+import sys
+from pathlib import Path
+
+here = Path(sys.argv[1])
+answers = sorted(p.parent.name for p in here.glob("a=*/answer.yaml"))
+noted = (here / "notes.yaml").is_file()
+print(answers, noted)
+sys.exit(0 if answers == ["a=sum-of-march-rows"] and noted else 1)

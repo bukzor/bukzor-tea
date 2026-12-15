@@ -1,0 +1,7 @@
+role: work
+agent: fixture-worker
+started: '2026-12-02T10:10:00+00:00'
+ended: '2026-12-02T10:14:00+00:00'
+minutes: 4
+tokens: 41000
+budget-minutes: 10

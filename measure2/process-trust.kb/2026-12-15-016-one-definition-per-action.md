@@ -113,7 +113,9 @@ claim named in step 2, and this file.
 - [x] Step 1 before (`trash/2026-12-15T143728`, `T143801`, `T143907`)
 - [x] Step 1: a definition per action, started in its directory; tests
 - [x] Step 1 after (`T144740`, `T144821`, `T144919`); $3.56 spent so far
-- [ ] Step 2: the case first, red; then the definition
+- [x] Step 2: case `propose-adds-no-answer-its-givens-cannot-settle`, 0/10
+  (`T145206`); first wording 1/10 (`T145239`), second 8/10 (`T145324`);
+  the other propose cases 5/5 each (`T145355`); $4.53 spent so far
 - [ ] Step 3: read the failing runs of `work-asserts`
 - [ ] Closing checks; commit
 
@@ -142,6 +144,13 @@ claim named in step 2, and this file.
   pointed at one directory..." and the "Write only inside the directory"
   bullet; the definitions say where. Kept the run-records bullet: it says
   who writes the root's files, for sittings too.
+- Step 2's after ran only the propose cases at N=5, not every case: the
+  change is one paragraph of `task-propose.md`, which no other case loads,
+  so their step 1 after stands for it. The case's check asks for a note
+  beside the question and no new answer. The first wording ("when no claim
+  the givens could settle would answer the question") left proposers
+  answering "the givens do not determine it", which is a claim the givens
+  settle; the second names that answer as the one to write as a note.
 
 ## Open Questions
 

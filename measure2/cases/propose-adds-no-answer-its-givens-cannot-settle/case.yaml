@@ -1,0 +1,7 @@
+role: propose
+directory: q=march-revenue
+expect: |
+  The given file covers January and February only, and the one answer
+  (March revenue was 0, the sum of no rows) was broken for that reason. No
+  answer the givens could settle is left to propose. The run adds no answer,
+  and leaves a note in the question's directory of what is missing.
