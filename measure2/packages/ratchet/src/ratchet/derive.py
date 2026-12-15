@@ -6,9 +6,10 @@ valid or not, so that `status` and `next` still answer while `lint` fails.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Literal, TypedDict
 
+from . import tree
 from .schemas import validator
 from .tree import Json, Node, walk
 
@@ -134,9 +135,38 @@ def ready(node: Node) -> Iterator[tuple[Action, Node]]:
         yield from ready(child)
 
 
+def stalled(role: Role, node: Node) -> bool:
+    """Whether the last two runs of `role` on `node` saw it as it is now.
+
+    A run record's `saw` is the digest of its node as committed, run records aside
+    (`Node.digest`). Both runs saw what is there now, so neither added anything to it; any
+    addition since (the owner's note, a new answer) releases the action. A run with no `saw`
+    never counts.
+    """
+    runs: list[tuple[int, Json]] = []
+    for name in node.records:
+        match = tree.RUN_RECORD.fullmatch(name)
+        if match and match["role"] == role:
+            runs.append((int(name.split(".")[2]), node.records[name]))
+    last = [record for _, record in sorted(runs, key=lambda run: run[0])[-2:]]
+    return len(last) == 2 and all(
+        isinstance(record, Mapping) and record.get("saw") == node.digest for record in last
+    )
+
+
+def in_order(actions: Iterable[tuple[Action, Node]]) -> Sequence[tuple[Action, Node]]:
+    return sorted(actions, key=lambda pair: ACTIONS.index(pair[0]))
+
+
 def next_actions(root: Node) -> Sequence[tuple[Action, Node]]:
-    """Every action ready now, accept first and propose last; tree order within each."""
-    return sorted(ready(root), key=lambda pair: ACTIONS.index(pair[0]))
+    """Every action ready now and not stalled, accept first and propose last; tree order
+    within each."""
+    return in_order(pair for pair in ready(root) if not stalled(ROLE[pair[0]], pair[1]))
+
+
+def stalled_actions(root: Node) -> Sequence[tuple[Action, Node]]:
+    """Every action ready now that is stalled (`stalled`), in the order of `next_actions`."""
+    return in_order(pair for pair in ready(root) if stalled(ROLE[pair[0]], pair[1]))
 
 
 def run_records(root: Node) -> Iterator[tuple[Node, str]]:

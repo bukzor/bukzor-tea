@@ -11,8 +11,10 @@ directory holds an answer's records and its `q=` directories.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import stat
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -30,6 +32,8 @@ type Mode = Literal["100644", "100755", "120000", "other"]
 type Files = Mapping[str, File]
 
 ROOT_RECORDS = frozenset({"spend-limit.yaml"})
+# A run record's file name; `lint.RUN` is the same pattern.
+RUN_RECORD = re.compile(r"run\.(?P<role>[a-z]+)\.[1-9][0-9]*\.yaml")
 
 
 @dataclass(frozen=True)
@@ -59,7 +63,8 @@ class Node:
     `.json` file that parsed; `unreadable` maps the rest of them to the parse
     error. `files` names every regular file, parsed or not. `children` are the
     `q=` and `a=` subdirectories, whatever their parent; other subdirectories
-    are not read.
+    are not read. `digest` is what a run that saw this node saw of it: the node's files and
+    everything beneath it, run records left out (`digest_of`).
     """
 
     path: Path
@@ -69,6 +74,18 @@ class Node:
     files: frozenset[str]
     executable: frozenset[str]
     children: Sequence[Node]
+    digest: str = ""
+
+
+def digest_of(files: Files) -> str:
+    """A digest of `files`, their paths, modes and contents, run records left out."""
+    seen = hashlib.sha256()
+    for name, file in sorted(files.items()):
+        if RUN_RECORD.fullmatch(name.rsplit("/", 1)[-1]):
+            continue
+        for part in (name.encode(), file.mode.encode(), file.data):
+            seen.update(len(part).to_bytes(8, "big") + part)
+    return seen.hexdigest()
 
 
 def kind_of(name: str) -> Kind | None:
@@ -125,6 +142,7 @@ def from_files(path: Path, files: Files, kind: Kind = "root") -> Node:
         files=frozenset(here),
         executable=frozenset(n for n, f in here.items() if f.mode == "100755"),
         children=[from_files(path / d, below[d], k) for d in sorted(below) if (k := kind_of(d))],
+        digest=digest_of(files),
     )
 
 

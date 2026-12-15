@@ -120,3 +120,31 @@ properties:
       the box, on the record plus the run's additions, before carrying an
       accepted verdict; null if it could not run or overran. The verdict was
       carried only if it is 0. Present only on an accept run that left one.
+  saw:
+    type: string
+    minLength: 1
+    description: >-
+      A digest of the run's node as committed when it was launched (the
+      question for a propose run, the answer for the others), with run
+      records left out: its paths, modes and contents, and those of
+      everything beneath it. `ratchet next` does not offer an action whose
+      last two runs of its role on that node saw it as it is now, which
+      means neither carried anything: it is stalled, and any addition to
+      the node releases it. Written by `ratchet drive`; absent on runs
+      recorded by hand, which never count toward a stall.
+  run-failed:
+    type: object
+    additionalProperties: false
+    required: [exit]
+    description: >-
+      Present when the run ended in error: its exit status was not 0, its
+      result event said `is_error`, or it started and printed no result
+      event. Nothing of such a run is carried. It is not a stop: it is one
+      more run that left nothing, and the second stalls the action.
+    properties:
+      exit: {type: [integer, "null"]}
+      is-error: {type: [boolean, "null"]}
+      result:
+        type: [string, "null"]
+        description: The result event's text, if it had one.
+      stderr: {type: string}

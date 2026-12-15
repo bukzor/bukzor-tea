@@ -36,7 +36,7 @@ Output is JSON lines. A turn that launched prints one line naming the run
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
   before a launch:  lint, limit, nothing-ready, launch
-  after a launch:   run-failed, lint, check, commit
+  after a launch:   lint, check, commit
 
 A `lint` stop holds the problems under the run's directory in `own` and the
 rest in `elsewhere` (before a launch, all of them), and `resume-failed`. A
@@ -177,13 +177,19 @@ else: no other file, and no conclusion of yours.
 """
 
 
-def failure(done: subprocess.CompletedProcess[str], result: Mapping[str, Json]) -> Row | None:
-    if result.get("is_error") is True or done.returncode != 0:
+def failure(
+    done: subprocess.CompletedProcess[str], result: Mapping[str, Json] | None
+) -> dict[str, Json] | None:
+    """What a run's record says of its ending in error (`run-failed`), or None if it did not.
+
+    A run that started and printed no result event ended in error.
+    """
+    if result is None or result.get("is_error") is True or done.returncode != 0:
+        said = result.get("result") if result else None
         return {
-            "stop": "run-failed",
             "exit": done.returncode,
-            "is_error": result.get("is_error"),
-            "result": result.get("result"),
+            "is-error": result.get("is_error") if result else None,
+            "result": said if isinstance(said, str) else None,
             "stderr": done.stderr,
         }
     return None
@@ -449,7 +455,11 @@ def choose(root_arg: str) -> Turn | Row:
         return {"stop": "limit", **spend}
     ready = derive.next_actions(root)
     if not ready:
-        return {"stop": "nothing-ready"}
+        stalled = [
+            {"action": a, "role": derive.ROLE[a], "path": shown(root_arg, root, n.path)}
+            for a, n in derive.stalled_actions(root)
+        ]
+        return {"stop": "nothing-ready", "stalled": stalled}
     action, node = ready[0]
     return Turn(root_arg, record, root, action, node)
 
@@ -482,11 +492,10 @@ def launched(
     except OSError as error:
         return [{"stop": "launch", "command": argv, "error": str(error)}], 1
     began, result = result_event(done.stdout)
-    if result is None:
-        reason = "run-failed" if began else "launch"
-        return [{"stop": reason, "command": argv, "recorded": False, **output(done)}], 1
-    bill = billed(result)
-    session = result.get("session_id")
+    if result is None and not began:
+        return [{"stop": "launch", "command": argv, "recorded": False, **output(done)}], 1
+    bill = billed(result or {})
+    session = result.get("session_id") if result else None
     agent = session if isinstance(session, str) and session else "unknown"
 
     def run_record(ended: datetime.datetime, bill: Mapping[str, int | float]) -> dict[str, Json]:
@@ -499,15 +508,14 @@ def launched(
             "tokens": sum(v for k, v in bill.items() if k != "dollars"),
             "billed": bill,
             "budget-minutes": derive.budget_minutes(t.question),
+            "saw": t.node.digest,
         }
 
-    record = run_record(now(), bill)
+    failed = failure(done, result)
+    record = {**run_record(now(), bill), **({"run-failed": failed} if failed else {})}
     written = write_run_record(t.node.path, record, taken=t.node.files)
     name = str(written.relative_to(t.root.path))
     stops: list[Row] = []
-    failed = failure(done, result)
-    if failed:
-        stops.append(failed)
     question = t.question.records.get("question.yaml")
     underdefined = isinstance(question, Mapping) and question.get("result-form", "") is None
 
@@ -562,6 +570,7 @@ def launched(
     if committed := commit(paths, message):
         stops.append(committed)
     ran: Row = {
+        **({"run-failed": failed} if failed else {}),
         "ran": role,
         "path": path,
         "record": t.shown(written),

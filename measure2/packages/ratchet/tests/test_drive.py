@@ -257,7 +257,7 @@ def test_since_is_rejected(tmp_path: Path, put: Put):
 
 def test_nothing_ready_stops(tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]):
     _ = tree(tmp_path, {"spend-limit.yaml": PROPOSED["spend-limit.yaml"]})
-    assert drive(capsys) == (1, [{"stop": "nothing-ready"}])
+    assert drive(capsys) == (1, [{"stop": "nothing-ready", "stalled": []}])
 
 
 def test_a_launch_that_never_started_stops_and_records_nothing(
@@ -271,20 +271,24 @@ def test_a_launch_that_never_started_stops_and_records_nothing(
 
 
 @pytest.mark.parametrize(
-    ("result", "status"),
+    ("events", "status"),
     [
-        pytest.param({**RESULT, "is_error": True}, 0, id="is-error"),
-        pytest.param(RESULT, 1, id="exit"),
+        pytest.param([*LAUNCHED, {**RESULT, "is_error": True}], 0, id="is-error"),
+        pytest.param([*LAUNCHED, RESULT], 1, id="exit"),
+        pytest.param(LAUNCHED, 1, id="no-result"),
     ],
 )
-def test_a_failed_run_is_still_recorded_and_committed_then_stops(
-    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str], result: object, status: int
+def test_a_failed_run_is_recorded_and_committed_and_is_no_stop(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str], events: list[object], status: int
 ):
     _ = tree(tmp_path)
-    script(step(events=[*LAUNCHED, result], status=status))
+    script(step(events=events, status=status))
     code, lines = drive(capsys)
-    assert (code, stops(lines)) == (1, [None, "run-failed"])
+    assert (code, stops(lines), lines[0]["ran"]) == (0, [None], "work")
+    assert lines[0]["run-failed"]["exit"] == status  # pyright: ignore[reportIndexIssue]
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+    _, runs = cli_lines(capsys, "runs")
+    assert runs[-1]["run-failed"]["exit"] == status  # pyright: ignore[reportIndexIssue]
 
 
 def test_a_run_with_a_permission_denial_and_clean_records_goes_on(
