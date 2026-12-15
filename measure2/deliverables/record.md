@@ -10,7 +10,7 @@ see what it says. Nothing here costs anything, and nothing writes to the
 demo.
 
 Every command below was run, and its output is what it printed, by
-`packages/ratchet/tests/test_record_demo.py`, which reruns the page on every
+`packages/record/tests/test_record_demo.py`, which reruns the page on every
 test run and fails if the output differs. Run them from `measure2/`. You need
 `uv`, `git` and `python3`.
 
@@ -37,7 +37,7 @@ deliverables/record/demo/spend-limit.yaml
 
 - `q=is-221-prime/question.yaml`: the question, what a result looks like
   (`result-form`) and what it takes as settled (`givens`; here one invented
-  `ruling`). Schema: `packages/ratchet/src/ratchet/schema/question.jsonschema.yaml`.
+  `ruling`). Schema: `packages/record/src/record/schema/question.jsonschema.yaml`.
   The other schemas sit beside it, one per file name.
 - `a=prime-by-trial-division/`: an answer that was worked and judged.
   `answer.yaml` is the claim and how to test it. `finding.yaml` says
