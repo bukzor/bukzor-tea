@@ -14,7 +14,7 @@ import json
 from collections.abc import Mapping, Sequence
 
 import pytest
-from ratchet import cli
+from drive import cli
 
 FLAGGING = ("lint", "checks", "edits-after-acceptance")
 

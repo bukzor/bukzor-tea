@@ -1,0 +1,10 @@
+[project]
+name = "box"
+version = "0"
+description = "The box a run is launched in: bin/boxed, as a program calls it"
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

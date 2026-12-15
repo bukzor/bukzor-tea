@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from ratchet import drive as drive_module
+from drive import drive as drive_module
 from test_drive import LIMIT, PROPOSED, Put, cli_lines, tree
 from test_drive import put as put  # the fixture
 

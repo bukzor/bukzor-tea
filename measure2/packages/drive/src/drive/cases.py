@@ -66,7 +66,7 @@ from . import drive
 MEASURE2 = Path(__file__).resolve().parents[4]
 CASES = MEASURE2 / "cases"
 # The packages whose tests are the machinery: everything `ratchet` is made of.
-MACHINERY = ["record", "carry", "ratchet"]
+MACHINERY = ["box", "record", "carry", "drive"]
 BIN = Path(sys.executable).parent
 GIVENS_AUTHOR = {
     "GIT_AUTHOR_NAME": "owner",

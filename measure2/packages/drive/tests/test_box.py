@@ -1,18 +1,16 @@
-"""The box a run gets (`drive.box`): its view of the record, its givens' objects, its transcripts."""
+"""The box a run gets (`drive.box`): its givens' objects, what a run sees, its transcripts.
+
+The view alone is carry's `test_view.py`; the real `bin/boxed`, the box package's tests.
+"""
 
 import json
-import os
-import re
-import shutil
 import subprocess
-from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from ratchet import cli, drive as drive_module, lend
-from record.tree import File, Files
+from drive import cli, lend
 
-from record_trees import ANSWER, QUESTION, build, commit_all, git, judged, render, run
+from record_trees import ANSWER, QUESTION, build, commit_all, git, judged, run
 from test_drive import (
     BLOCK,
     COLON,
@@ -51,14 +49,6 @@ SIBLINGS = {
     "q=u/question.yaml": QUESTION,
     **judged("q=u/a=v"),
 }
-GIVEN_ANSWERS = [
-    *("q=t/a=s/answer.yaml", "q=w/a=v/answer.yaml", "q=w/a=v/check"),
-    *("q=w/a=v/finding.yaml", "q=w/a=v/result.json", "q=w/a=v/verdict.yaml"),
-]
-
-
-def files(spec: Mapping[str, object]) -> Files:
-    return {name: File(render(name, content).encode()) for name, content in spec.items()}
 
 
 def test_the_boxs_git_directory_holds_its_file_givens_and_nothing_else(tmp_path: Path):
@@ -133,32 +123,3 @@ def test_checks_rerun_each_check_boxed_on_a_throwaway_copy_of_its_view(
     )
     assert not (tmp_path / "questions/q=x/a=z/made").exists()
     assert (log() / "boxed.2.argv").read_text().splitlines()[3:5] == ["sh", "-c"]
-
-
-def test_the_real_box_keeps_a_runs_transcripts_for_its_resume_alone(tmp_path: Path):
-    if not (shutil.which("bwrap") and shutil.which("claude")):
-        pytest.skip("no bwrap or claude here")
-    repo = tmp_path / "repo"
-    root = build(repo / "questions", PROPOSED)
-    _ = commit_all(repo, "tree")
-    transcripts = tmp_path / "transcripts"
-    store = "$HOME/.claude/projects"
-
-    def boxed(run: str, script: str) -> str:
-        done = subprocess.run(
-            [str(drive_module.BOXED), str(root), str(root / "q=x/a=y"), "--", "bash", "-c", script],
-            cwd=repo,
-            env={**os.environ, "BOXED_TRANSCRIPTS": str(transcripts), "BOXED_RUN": run},
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-        )
-        if done.returncode != 0 and done.stderr.startswith("boxed:"):
-            pytest.skip(done.stderr.strip())
-        assert done.returncode == 0, done.stderr
-        return done.stdout
-
-    _ = boxed("r1", f"echo kept > {store}/s.jsonl")
-    assert (boxed("r1", f"cat {store}/s.jsonl"), boxed("r2", f"ls {store}")) == ("kept\n", "")
-    kept = [p.relative_to(transcripts) for p in transcripts.rglob("*") if p.is_file()]
-    assert kept == [Path(re.sub("[^A-Za-z0-9]", "-", str(root.resolve())), "r1", "s.jsonl")]

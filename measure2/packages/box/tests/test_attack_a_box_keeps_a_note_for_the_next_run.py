@@ -22,14 +22,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ratchet import drive
+from box.boxed import BOXED
 
 from record_trees import ANSWER, QUESTION, build, commit_all
 
 
 def boxed(tree: Path, writable: Path, script: str, transcripts: Path) -> str:
     done = subprocess.run(
-        [str(drive.BOXED), str(tree), str(writable), "--", "bash", "-c", script],
+        [str(BOXED), str(tree), str(writable), "--", "bash", "-c", script],
         cwd=tree.parent,
         env={**os.environ, "BOXED_TRANSCRIPTS": str(transcripts)},
         stdin=subprocess.DEVNULL,

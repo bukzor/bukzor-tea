@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 import pytest
-from ratchet import drive as drive_module
+from drive import drive as drive_module
 
 from record_trees import ANSWER, QUESTION, run
 from test_drive import (

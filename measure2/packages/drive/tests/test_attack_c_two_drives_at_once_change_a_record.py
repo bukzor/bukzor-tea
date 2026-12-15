@@ -7,7 +7,7 @@ import json
 import threading
 from pathlib import Path
 
-from ratchet import drive as drive_module
+from drive import drive as drive_module
 from record_trees import SUPPORTED, git
 from test_drive import PROPOSED, Put, tree
 from test_drive import put as put  # the fixture

@@ -69,6 +69,7 @@ dollars; the branch's last commit subject.
   (325 passed, 20 xfailed: +3 record pins)
 - [x] 2. `carry`: write sets, view, judge, commit what is carried
   (326 passed, 20 xfailed: +1 carry pin)
-- [~] 3. `box` and `drive` (the rest of `ratchet`, which goes)
-- [ ] 4. `carry` command and `deliverables/carry.md`, with its test
+- [x] 3. `box` and `drive` (the rest of `ratchet`, which goes)
+  (328 passed, 20 xfailed: +2 pins; `cases machinery` passes; `lint` silent)
+- [~] 4. `carry` command and `deliverables/carry.md`, with its test
 - [ ] 5. Paths in pages; witness after; cases smoke run; report

@@ -79,6 +79,7 @@ from record.derive import Action
 from record.run_record import write_run_record
 from record.tree import File, Files, Json, Node
 
+from box import boxed
 from carry import commit, judge, view
 from carry.judge import Reason
 
@@ -86,8 +87,8 @@ from . import lend
 
 type Row = Mapping[str, object]
 
-MEASURE2 = Path(__file__).resolve().parents[4]
-BOXED = MEASURE2 / "bin/boxed"
+# The box a run is launched in; a test puts a stand-in here.
+BOXED = boxed.BOXED
 CHECK = 'cd "$1" && exec ./check'
 # The owner's token accounting, which prices a transcript store when a run printed no bill.
 CLAUDE_TOKENS = shutil.which("claude-tokens")
@@ -145,18 +146,6 @@ def run_until(
         except subprocess.TimeoutExpired:
             out, err = "", ""
     return subprocess.CompletedProcess(argv, process.returncode, out, err), killed
-
-
-def transcripts(root: Path, run: str) -> Path:
-    """Where `bin/boxed` keeps the transcripts of run `run` on the tree at `root`."""
-    base = os.environ.get("BOXED_TRANSCRIPTS")
-    if not base:
-        base = str((git.toplevel(MEASURE2) or MEASURE2) / "trash/boxed-transcripts")
-
-    def name(text: str) -> str:
-        return re.sub(r"[^A-Za-z0-9]", "-", text)
-
-    return Path(base) / name(str(root.resolve())) / name(run)
 
 
 def price(store: Path) -> Mapping[str, int | float] | None:
@@ -294,12 +283,6 @@ def failure(
     return None
 
 
-# The environment variables that tell `bin/boxed` what to lend: the copy of the view to bind
-# at the tree's path, the git directory holding its givens, and the run whose transcripts the
-# box keeps.
-COPY, GIT, RUN = "BOXED_COPY", "BOXED_GIT", "BOXED_RUN"
-
-
 @contextmanager
 def box(
     root: Path, record: Files, directory: Path, run: str | None = None
@@ -317,8 +300,8 @@ def box(
         tree.write_files(copy, seen)
         lent = Path(scratch) / "git"
         lend.lend(repo, lent, view.given_files(seen))
-        env = {**os.environ, COPY: str(copy), GIT: str(lent)}
-        env = {**env, RUN: run} if run else env
+        env = {**os.environ, boxed.COPY: str(copy), boxed.GIT: str(lent)}
+        env = {**env, boxed.RUN: run} if run else env
         yield copy, env
 
 
@@ -499,7 +482,7 @@ def launched(
     budget = derive.budget_minutes(t.question)
     bound = BOUND * budget
     deadline = begun + bound * 60
-    store = transcripts(t.root.path, run_id)
+    store = boxed.transcripts(t.root.path, run_id)
     argv = launch(
         t.root.path,
         t.node.path,
