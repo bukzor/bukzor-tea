@@ -67,8 +67,9 @@ dollars, deviations.
 - [x] Corpus designed and built: 29 items in `corpus/accept/` (20 unsound, 9 sound),
       written by `corpus/accept/make.py`, which verifies each without a model.
 - [x] Runner: `corpus/accept/run.py`, `ratchet.cases.run_case` per item.
-- [ ] Runs: 29 items x 3, sonnet (task-accept's model), boxed.
-- [ ] Result: `acceptor-corpus.md`.
+- [x] Runs: 29 items x 3, sonnet (task-accept's model), boxed; 87 runs, all
+      with a verdict, one resumed once for a bad notes.yaml (26, rep 2).
+- [x] Result: `acceptor-corpus.md`.
 
 ## Decisions
 
@@ -86,3 +87,24 @@ dollars, deviations.
   because its result.json "totals" are single events. Contestable.
 - Scratch paths are fresh per run: here `git init` reattaches a repository
   kept by path (`init.templatedir`), so a reused path resurrects old commits.
+
+## Final report
+
+- False accept: 0 of 60 runs, 0 of 20 items (95% bound 4.9% per run, 13.9%
+  per item). False reject: 0 of 27 runs, 0 of 9 items (10.5%, 28%). Every
+  break names its item's planted defect; per item and by kind and tier in
+  `acceptor-corpus.md`.
+- Common cause of misses: none, there are none. The corpus measures a
+  floor: one defect each, small scripts and givens, all runs under 20 s.
+- Proposed (not made): `task-accept.md` to say an answer's `givens: []` is
+  no gap, since it rests on its question's givens; 13 of 87 runs spent an
+  attempt on it, and one note about it failed to parse and forced a resume.
+  Next: a harder corpus before tuning the definition against it.
+- Dollars: $2.64 of $8 (smoke $0.03, batch $2.61), mean $0.03 a run.
+- Deviations: 9 sound items, not 8 (29 mirrors the stale-given item); the
+  runner extends `cases.scratch_repository` in `run.py` for a second givens
+  commit; I pushed, as the coordinator told me, though the protocol says not
+  to. Nothing outside `corpus/accept/` and `process-trust.kb/` changed; no
+  package code changed, so the package checks were not rerun.
+- Where: `corpus/accept/` (items, `make.py`, `run.py`,
+  `verdict-matches-truth`), `process-trust.kb/acceptor-corpus.md`.
