@@ -191,3 +191,20 @@ def test_a_verdict_accepted_has_check_exit_zero(tmp_path: Path):
     assert rules(tmp_path / "ok", {**files, **verdict("accepted", 0)}) == set()
     for n, exit in enumerate([1, None]):
         assert rules(tmp_path / f"b{n}", {**files, **verdict("broken", exit)}) == set()
+
+
+@pytest.mark.parametrize(
+    ("name", "body"),
+    [
+        ("q=x/notes.yaml", "- &a [x, x]\n- [*a, *a]\n"),
+        ("q=x/notes.yaml", "[" * 100_000 + "]" * 100_000),
+        ("q=x/a=y/result.json", "[" * 100_000 + "]" * 100_000),
+    ],
+    ids=["alias", "deep-yaml", "deep-json"],
+)
+def test_a_record_too_large_to_judge_for_its_length_does_not_parse(
+    tmp_path: Path, name: str, body: str
+):
+    root = tree.load(build(tmp_path / "questions", {**HOLDING, name: body}))
+    errors = [p["error"] for p in lint.lint(root, None) if p["path"].name == name.split("/")[-1]]
+    assert [e.split(":")[0] for e in errors] == ["does not parse"], errors

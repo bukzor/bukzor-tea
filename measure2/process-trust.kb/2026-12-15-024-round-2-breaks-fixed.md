@@ -77,7 +77,7 @@ you chose not to fix and why.
 - [x] 4, 5: the bill is committed whatever the run left: a guard (`judge-failed`), unreadable is `other`, non-UTF-8 and beneath-a-committed-file not addable, carry per path (`refused`), record alone if git refuses the commit. Fixed `attack_c_support.scripted_finding_run`, whose run wrote nowhere (Decisions).
 - [x] 6: only run records count: `derive.run_records` matches `tree.RUN_RECORD`; `derive.amount` refuses a negative or non-finite bill or count.
 - [x] 7: non-finite numbers: `schemas.Validator`, a JSON `number` is finite in every schema; `derive.budget_minutes` and `limit_in_force` read through `amount`. Attack restated (RESTATED): it requires the sub-question carried.
-- [ ] 8: judging is bounded
+- [x] 8: judging is bounded: `tree.parse` refuses an alias, and a too-deep value (`RecursionError`); `drive` lists what a run added before reading it, and past `MAX_ADDED_FILES` or `MAX_ADDED_BYTES` drops it all unread (`too-large`).
 - [ ] Mutation pass (ten)
 - [ ] Ledger callouts, checks; `uv run cases machinery`; role cases if needed
 - [ ] Final report

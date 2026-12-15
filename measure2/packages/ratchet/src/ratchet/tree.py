@@ -22,6 +22,7 @@ from pathlib import Path, PurePosixPath
 from typing import Literal
 
 import yaml
+from yaml.composer import ComposerError
 
 from . import git
 
@@ -47,7 +48,14 @@ class File:
 
 
 class _Loader(yaml.SafeLoader):
-    """Safe YAML whose values are all JSON values: timestamps stay strings."""
+    """Safe YAML whose values are all JSON values: timestamps stay strings, and an alias is
+    refused, since it can make a short file a value too large to judge."""
+
+    def compose_node(self, parent: yaml.Node | None, index: object) -> yaml.Node | None:
+        if self.check_event(yaml.AliasEvent):
+            mark = self.peek_event().start_mark
+            raise ComposerError(None, None, "a record holds no alias", mark)
+        return super().compose_node(parent, index)  # pyright: ignore[reportArgumentType]
 
 
 _Loader.yaml_implicit_resolvers = {
@@ -101,13 +109,12 @@ def kind_of(name: str) -> Kind | None:
 def parse(name: str, data: bytes) -> Json:
     """Raises ValueError (or a subclass) if the data does not parse."""
     text = data.decode()
-    if name.endswith(".json"):
-        return json.loads(text)
-    else:
-        try:
-            return yaml.load(text, Loader=_Loader)
-        except yaml.YAMLError as error:
-            raise ValueError(str(error)) from error
+    try:
+        if name.endswith(".json"):
+            return json.loads(text)
+        return yaml.load(text, Loader=_Loader)
+    except (yaml.YAMLError, RecursionError) as error:
+        raise ValueError(str(error)) from error
 
 
 def load_records(files: Mapping[str, File]) -> tuple[dict[str, Json], dict[str, str]]:
@@ -161,16 +168,25 @@ def read_file(path: Path) -> File:
     return File(b"", "other")
 
 
-def read_files(directory: Path) -> dict[str, File]:
-    """Every file beneath `directory`, by its path from there; a symlink is never followed."""
-    files: dict[str, File] = {}
+def list_files(directory: Path) -> dict[str, int]:
+    """Every file beneath `directory`, by its path from there, and its size, none of it read; a
+    symlink is never followed."""
+    sizes: dict[str, int] = {}
     for parent, dirs, names in os.walk(directory):
         here = Path(parent)
         prefix = PurePosixPath(here.relative_to(directory))
         names += [d for d in dirs if (here / d).is_symlink()]
         for name in names:
-            files[str(prefix / name)] = read_file(here / name)
-    return files
+            try:
+                sizes[str(prefix / name)] = (here / name).lstat().st_size
+            except OSError:
+                sizes[str(prefix / name)] = 0
+    return sizes
+
+
+def read_files(directory: Path) -> dict[str, File]:
+    """Every file beneath `directory`, by its path from there; a symlink is never followed."""
+    return {name: read_file(directory / name) for name in list_files(directory)}
 
 
 def write_files(directory: Path, files: Files) -> None:

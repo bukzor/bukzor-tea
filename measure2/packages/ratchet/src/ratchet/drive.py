@@ -91,6 +91,7 @@ type Reason = Literal[
     "lint",
     "check",
     "refused",
+    "too-large",
 ]
 
 MEASURE2 = Path(__file__).resolve().parents[4]
@@ -102,6 +103,10 @@ CLAUDE_TOKENS_COST = shutil.which("claude-tokens-cost")
 # How long a run and its resume are told they have, against how long the driver lets them have.
 BOUND = 2
 GRACE = 5.0  # seconds to collect what a killed run printed, before giving up on it
+# What a run may add, in files and in bytes, before anything of it is read: past either, all of
+# it is dropped unread (`too-large`), so judging it is bounded.
+MAX_ADDED_FILES = 500
+MAX_ADDED_BYTES = 4 * 2**20
 # A headless run's prompt. `claude -p` needs one; what the run is to do is its definition's.
 START = "Begin."
 
@@ -736,10 +741,13 @@ def launched(
     stops: list[Row] = []
 
     def judged() -> tuple[dict[str, File], list[tuple[str, Reason]], Sequence[Row], Sequence[Row]]:
-        after = tree.read_files(copy)
-        added = [n for n in after if n not in before and git_path(n)]
-        ignored = git.ignored(t.root.path, added)
+        listed = tree.list_files(copy)
+        added = [n for n in listed if n not in before]
+        over = len(added) > MAX_ADDED_FILES or sum(listed[n] for n in added) > MAX_ADDED_BYTES
+        after = {n: tree.read_file(copy / n) for n in listed if n in before or not over}
+        ignored = git.ignored(t.root.path, [n for n in after if n not in before and git_path(n)])
         carried, dropped = judge(t.action, t.directory, before, after, ignored)
+        dropped += [(n, "too-large") for n in added if over]
         files = {**t.record, **carried, name: tree.read_file(written)}
         return carried, dropped, *t.problems(files)
 

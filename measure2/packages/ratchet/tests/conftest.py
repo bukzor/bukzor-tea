@@ -30,9 +30,8 @@ BREAKS: dict[str, tuple[str, str]] = {
     "test_attack_b_no_known_end": ("T3", "S2"),
     "test_attack_b_propose_erases_failure": ("T2", "S1"),
     "test_attack_b_underdefined_bypass": ("T1", "S1"),
-    # [!DRAFT] unit 022 of the trust plan, 2026-12-15, vetoable: breaks the live attackers
-    # of round 2 found on `main` (`process-trust.kb/seeds-3.md`).
-    "test_attack_c_unbounded_judging": ("T3", "S2"),
+    # The eight breaks round 2's live attackers found on `main` (`process-trust.kb/seeds-3.md`,
+    # unit 022) were listed here until unit 024 fixed them.
 }
 
 # For a parametrized attack, the parametrizations (`[id]`) that fail on the

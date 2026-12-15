@@ -111,7 +111,10 @@ properties:
       additions failed lint after the resume, or its accepted verdict's
       check failed the driver's rerun; `refused`, one the working tree or
       git would not take (a path git refuses, or every carried path when git
-      refused the commit). Absent when everything was carried.
+      refused the commit); `too-large`, every addition of a run that added
+      more files or bytes than `ratchet drive` reads (`MAX_ADDED_FILES`,
+      `MAX_ADDED_BYTES`), none of them read. Absent when everything was
+      carried.
     items:
       type: object
       additionalProperties: false
@@ -129,6 +132,7 @@ properties:
             - lint
             - check
             - refused
+            - too-large
   judge-failed:
     type: string
     minLength: 1

@@ -327,3 +327,22 @@ def test_an_accepted_verdict_whose_check_fails_on_the_record_is_not_carried(
     assert record["check-rerun-exit"] == 1
     assert record["dropped"] == [{"path": f"{A}/verdict.yaml", "reason": "check"}]
     assert committed(tmp_path)[:2] == ["questions: accept q=x/a=y", "questions: work q=x/a=y"]
+
+
+@pytest.mark.parametrize("bound", ["MAX_ADDED_FILES", "MAX_ADDED_BYTES"])
+def test_a_run_that_adds_more_than_its_bound_has_nothing_read_or_carried(
+    tmp_path: Path,
+    put: Put,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    bound: str,
+):
+    monkeypatch.setattr(drive_module, bound, 3)
+    _ = tree(tmp_path)
+    finding = {f"{A}/{n}": c for n, c in FINDING.items()}
+    script(step({**finding, **({f"{A}/x.py": "1\n"} if bound == "MAX_ADDED_FILES" else {})}))
+    assert drive(capsys)[0] == 0
+    dropped = record_of(capsys, "work")["dropped"]
+    assert {d["reason"] for d in dropped} == {"too-large"}, dropped  # pyright: ignore
+    assert len(dropped) == len(finding) + (bound == "MAX_ADDED_FILES")  # pyright: ignore
+    assert not (tmp_path / A / "finding.yaml").exists()
