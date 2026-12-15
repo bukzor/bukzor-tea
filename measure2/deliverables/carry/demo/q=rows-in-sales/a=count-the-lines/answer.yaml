@@ -1,0 +1,5 @@
+claim: |
+  The log records three sales.
+approach: |
+  Count the log's lines and take one away for the header.
+givens: []

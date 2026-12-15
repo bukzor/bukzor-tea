@@ -84,7 +84,7 @@ git log -1                 # refused: no git directory is lent
 "box" is the default launch, none of the variables above set. "ledger" is
 what the claim `problem-solving-process.kb/design.kb/architecture.kb/what-a-run-can-see/its-view-and-nothing-else.md`
 says; `-` is a row it does not speak to. The test
-`packages/ratchet/tests/test_box_view.py` reads this table.
+`packages/box/tests/test_box_view.py` reads this table.
 
 | row | what the probe tries | box | ledger |
 | --- | --- | --- | --- |

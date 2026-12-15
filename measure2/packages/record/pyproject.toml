@@ -1,0 +1,10 @@
+[project]
+name = "record"
+version = "0"
+description = "The record: a tree of questions and answers, its schemas, and the commands that only read it"
+requires-python = ">=3.13"
+dependencies = ["pyyaml", "jsonschema"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

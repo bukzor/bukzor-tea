@@ -1,0 +1,14 @@
+[project]
+name = "drive"
+version = "0"
+description = "The driver: one turn of launching the first ready action, boxed, bounded and billed; and the cases"
+requires-python = ">=3.13"
+dependencies = ["record", "carry", "box", "pyyaml"]
+
+[project.scripts]
+ratchet = "drive.cli:main"
+cases = "drive.cases:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
