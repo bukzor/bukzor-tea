@@ -55,7 +55,7 @@ are answered, which is when `next` offers compose.
   would be loaded as instructions by the next run there.
 - Each role definition's `ends-in:` frontmatter is held equal to the write
   set of its action (without `notes`) by
-  `packages/ratchet/tests/test_definitions.py`.
+  `packages/carry/tests/test_definitions.py`.
 
 > [!DRAFT] agent-authored 2026-12-15, unit 024
 > (`measure2/process-trust.kb/2026-12-15-024-round-2-breaks-fixed.md`),

@@ -12,7 +12,7 @@ why:
 > [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: held
 > meanwhile, accept first and propose last, and tree order within each
 > kind, so answers are worked in slug order
-> (`next_actions` in `measure2/packages/ratchet/src/ratchet/derive.py`).
+> (`next_actions` in `measure2/packages/record/src/record/derive.py`).
 > Once one answer holds, its question offers nothing more, and the
 > other answers stay `proposed`. Whether a false answer is ever worked
 > depends on how its slug sorts, so REFUTATION_FIRST is not served.

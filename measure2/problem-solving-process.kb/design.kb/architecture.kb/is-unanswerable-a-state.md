@@ -12,7 +12,7 @@ why:
 
 > [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable: held
 > meanwhile, two question states, `answered` and `open`
-> (`measure2/packages/ratchet/src/ratchet/derive.py`). An open question
+> (`measure2/packages/record/src/record/derive.py`). An open question
 > with no live answer is always ready for `propose`, so it rests only
 > when an answer claiming "not determinable from the givens" holds, and
 > then it shows `answered`, the same as a real answer. Found building
