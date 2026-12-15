@@ -1,10 +1,10 @@
 """run.py [-n N] [-j JOBS] [--cap DOLLARS] [ITEM ...]: the acceptor on the corpus.
 
-Each item `NN-slug/` here is a role case (`ratchet.cases`): `case.yaml`, the
+Each item `NN-slug/` here is a role case (`drive.cases`): `case.yaml`, the
 fixture `questions/`, `givens/`, and a `check` (a link to
 `verdict-matches-truth`) that passes iff the verdict is `accepted` exactly when
 `truth.yaml` says `sound: true`. `truth.yaml` sits beside the tree, so no run
-can read it. Each run is `ratchet.cases.run_case`: one `ratchet drive` turn,
+can read it. Each run is `drive.cases.run_case`: one `ratchet drive` turn,
 boxed, on the item's own scratch repository under the repository root's
 `trash/`. The one difference: after `givens/`, a `givens.2/` is committed too
 when present (a second commit, a day later), so an item can name a given at an
@@ -29,7 +29,7 @@ from pathlib import Path
 
 import yaml
 
-from ratchet import cases
+from drive import cases
 
 HERE = Path(__file__).resolve().parent
 LATER = {k: v.replace("2026-12-01", "2026-12-02") for k, v in cases.GIVENS_AUTHOR.items()}
