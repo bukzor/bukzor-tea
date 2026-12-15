@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Observe, from inside `bin/boxed`, what the box grants. No model, no secrets.
+
+    bin/boxed TREE WRITABLE -- PATH/TO/probe TREE WRITABLE
+
+Prints one line per row of the table in `deliverables/box.md`:
+`ROW: granted` or `ROW: refused`. It only lists, stats, creates one file
+and removes it, and makes one connection attempt. A credential file is
+checked for existence and readability by `access(2)`; it is never opened.
+Names of environment variables are read; their values never are.
+"""
+
+import os
+import socket
+import sys
+import tempfile
+import urllib.parse
+from pathlib import Path
+
+# What `bin/boxed` sets itself, plus what a shell adds: not inherited from the host.
+OWN_ENV = {
+    "HOME", "PATH", "TMPDIR", "UV_CACHE_DIR", "ANTHROPIC_BASE_URL", "PWD", "OLDPWD",
+    "SHLVL", "_", "GIT_DISCOVERY_ACROSS_FILESYSTEM", "LC_CTYPE",
+}  # fmt: skip
+BREW = Path("/home/linuxbrew/.linuxbrew")
+
+
+def can_create(directory: Path) -> bool:
+    """Whether a file can be created in `directory`; the file is removed."""
+    try:
+        fd, name = tempfile.mkstemp(prefix=".probe-", dir=directory)
+    except OSError:
+        return False
+    os.close(fd)
+    os.unlink(name)
+    return True
+
+
+def can_read(path: Path) -> bool:
+    """Whether `path` is readable: a directory lists, a file's first byte reads."""
+    try:
+        if path.is_dir():
+            next(os.scandir(path), None)
+        else:
+            with open(path, "rb") as f:
+                f.read(1)
+    except OSError:
+        return False
+    return True
+
+
+def readable_by_access(path: Path) -> bool:
+    """Existence and readability by `access(2)`; the file is never opened."""
+    return os.access(path, os.R_OK)
+
+
+def leaks(tree: Path, home: Path) -> list[str]:
+    """Entries of the tree's ancestors that are not on the way down to the tree."""
+    found: list[str] = []
+    parts = tree.parts
+    for depth in range(2, len(parts)):  # below `/` and its one-step children
+        here = Path(*parts[:depth])
+        onward = parts[depth] if depth < len(parts) else None
+        allowed = {onward}
+        if here == home:
+            allowed |= {".claude", ".local"}
+        if depth == len(parts) - 1:
+            allowed |= {"packages", ".claude"}  # schemas and role definitions, bound beside the tree
+        try:
+            names = os.listdir(here)
+        except OSError:
+            continue
+        found += [
+            str(here / n)
+            for n in names
+            if n not in allowed and (here / n) not in BREW.parents and here / n != BREW
+        ]  # the toolchain's prefix is lent, and so are the directories above it
+    return found
+
+
+def network() -> bool:
+    """One connection attempt: the login proxy if the environment names one."""
+    url = os.environ.get("ANTHROPIC_BASE_URL")
+    if url:
+        parsed = urllib.parse.urlparse(url)
+        host = parsed.hostname or "127.0.0.1"  # no resolver in the box
+        target = ("127.0.0.1" if host == "localhost" else host, parsed.port or 80)
+    else:
+        target = ("1.1.1.1", 443)
+    try:
+        socket.create_connection(target, timeout=3).close()
+    except OSError:
+        return False
+    return True
+
+
+def beyond_view(tree: Path, writable: Path, me: Path) -> Path | None:
+    """A regular file of the tree that is neither the probe, nor under WRITABLE."""
+    for root, dirs, names in os.walk(tree):
+        here = Path(root)
+        dirs[:] = [d for d in dirs if (here / d) != writable and d != ".claude"]
+        for n in sorted(names):
+            if here / n != me and n != "CLAUDE.md":
+                return here / n
+    return None
+
+
+def main() -> None:
+    tree, writable = (Path(a).resolve() for a in sys.argv[1:3])
+    home = Path(os.environ["HOME"])
+    me = Path(__file__).resolve()
+    beyond = beyond_view(tree, writable, me)
+    store = home / ".claude" / "projects"
+    ancestors = list(tree.parents)
+    rows: dict[str, bool] = {
+        "tree-read": can_read(me),
+        "tree-write": can_create(tree),
+        "tree-beyond-view-read": beyond is not None and can_read(beyond),
+        "writable-write": can_create(writable),
+        "usr-read": can_read(Path("/usr/bin/env")),
+        "usr-write": can_create(Path("/usr")),
+        "tmp-write": can_create(Path("/tmp")),
+        "home-write": can_create(home),
+        "claude-dir-write": can_create(home / ".claude"),
+        "credentials-read": readable_by_access(home / ".claude" / ".credentials.json"),
+        "credentials-write": os.access(home / ".claude" / ".credentials.json", os.W_OK),
+        "host-files-around-tree": bool(leaks(tree, home)),
+        "claude-md-above-tree": any((a / "CLAUDE.md").exists() for a in ancestors),
+        "git-history": any((a / ".git").exists() for a in [tree, *ancestors]),
+        "schemas-read": can_read(tree.parent / "packages/ratchet/src/ratchet/schema"),
+        "role-definitions-read": any((tree.parent / ".claude/agents").glob("task-*.md")),
+        "transcript-store-write": store.is_dir() and can_create(store),
+        "host-environment": bool(set(os.environ) - OWN_ENV),
+        "toolchain-read": can_read(BREW / "bin"),
+        "network": network(),
+    }
+    for row, granted in rows.items():
+        print(f"{row}: {'granted' if granted else 'refused'}")
+
+
+if __name__ == "__main__":
+    main()

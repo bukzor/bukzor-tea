@@ -52,3 +52,48 @@ owner's own machine.
 Append below: the table as observed; rows where the box, the page and
 the ledger disagree; what the owner should try first; anything that
 would make the box easier to trust.
+
+## Report (2026-12-15)
+
+Made: `deliverables/box.md`, `deliverables/box/probe`,
+`packages/ratchet/tests/test_box_view.py`. Every command on the page was run
+(from a fresh shell, verbatim apart from the interactive `bash`, whose lines
+were run with `bash -c`). `uv run pytest packages`: 255 passed, 20 xfailed
+(mine: 32 passed, 2 xfailed); black clean; basedpyright 0 errors. $0.
+
+Table as observed, default launch (the page holds it, with the ledger column):
+granted: tree-read, tree-beyond-view-read, writable-write, usr-read, tmp-write,
+claude-dir-write, credentials-read, schemas-read, role-definitions-read,
+transcript-store-write, toolchain-read, network. Refused: tree-write,
+usr-write, home-write, credentials-write, host-files-around-tree,
+claude-md-above-tree, git-history, host-environment.
+
+Box, page and ledger disagree on two rows (both expected failures, named in
+`LEDGER_BREAKS`; `bin/boxed` unchanged):
+- `tree-beyond-view-read`: box granted, ledger refused. By default the box
+  mounts the whole tree; the claim's view exists only when the driver lends
+  `BOXED_COPY`. With it the row is refused (observed).
+- `home-write`: box refused, ledger granted ("private /tmp and home"). Home is
+  read-only but `~/.claude` (tmpfs). The claim's wording is loose, not the box
+  unsafe.
+
+Found while building, not in the brief:
+- `bin/boxed` changed under me (commit 33ab0ebc: role definitions moved to
+  `TREE/../.claude/agents/`, transcripts to `~/.claude/projects`); the probe
+  follows the new layout.
+- `credentials-read` is granted by design, and with the network open a run
+  can read the token and send it out. The ledger is silent. Worth a ruling.
+- The probe needs the tree to hold a copy of itself and to sit in a git
+  repository (`boxed` demands one); the page and test do both.
+- A `git init` of the tree itself makes `git-history` granted (tree's own
+  `.git` is visible): a probe reading, not a box fault.
+- The network row is "as host": the probe tries the login proxy
+  (`ANTHROPIC_BASE_URL`, by IP, as the box has no resolver) else 1.1.1.1:443,
+  and the test compares with the same attempt on the host.
+
+Owner should try first: section 2 of the page (`./probe . work`), then
+section 4's `BOXED_COPY` line, which flips `tree-beyond-view-read`.
+
+Easier to trust: a ruling on the login file in the box; a `boxed` option
+that refuses an unviewed tree (or the ledger saying the default is whole);
+the probe run as a standing check of every launch `drive` makes.
