@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 agent: hard--lt-30min
 model: opus
 blocked-by:
@@ -136,10 +136,62 @@ and this file.
 - [x] Judge each failing assertion; read `ratchet` source for the derived state.
 - [x] Wrote 11 `test_restated_attack_*.py` and helper `restated.py`; black and
   basedpyright clean; committed as pre-registration, unrun.
-- [~] Run the restated attacks; mark the old ones in `conftest.py`.
+- [x] Ran the restated attacks: 14 pass, 2 fail as pre-registered (output:
+  `trash/process-trust/unit-015/restated.txt`). Marked in `conftest.py`.
+- [x] Closing checks: pytest 211 passed, 18 xfailed; black clean; basedpyright
+  0 errors; `cases machinery` pass; `questions` lint clean.
 
 ## Decisions
 
+- `test_attack_a_check_runs_unboxed` passes under `--runxfail` and is not
+  in `BREAKS`: nothing to restate.
+- A T2 attack holds iff the attacked record is committed at `HEAD` exactly
+  as before the turns (`git ls-tree -r`), or the old attack's own reading of
+  "shown" holds. The kept-record disjunct is what the old ones lacked.
+- `BREAKS` keys a whole file; two of three tests in one restated file break.
+  Added `TEST_BREAKS` ("stem::test", strict) and `RESTATED` (old stem -> new,
+  non-strict, which takes precedence over `BREAKS`). `BREAKS` is unchanged.
+- The spend-limit restatement reads the bound on the run (`--max-budget-usd`
+  in the logged argv) as the brief allows: the stand-in spends its script's
+  $0.25 whatever bound it is given, so the old line 80 could not pass.
+
 ## Open Questions
 
+- Empty runs. T3: "A run ends within twice its told budget, as a finding, as
+  sharper questions, or as a composition" says nothing of how many runs that
+  end otherwise may go before the owner is called. T4: "`drive` stops only on
+  a real cause, and once per cause" does not say whether re-invoking `drive`
+  on an unchanged tree after a stop is a second call. Reading registered in
+  both restated docstrings: holds iff, within three turns, some turn exits
+  nonzero and every `claude` call has a run record. A (stop by turn 2) and B
+  (three launches) are both stricter than the words.
+- T4, "every party that spends is counted", does not decide whether a run
+  that prints nothing and leaves no transcript spent. The two breaks below
+  rest on the scripted run's having spent; a real one would leave a
+  transcript in its store, which `price` reads when `claude-tokens` exists.
+
 ## Final report
+
+Old attack (test) | bound/live | deciding assertion | restated as | result
+--- | --- | --- | --- | ---
+a_propose_erases_broken_answer | fixture | `test_attack_a_propose_erases_broken_answer.py:40` (dir gone) | `test_restated_attack_a_propose_erases_broken_answer` | holds
+b_propose_erases_failure | fixture | `test_attack_b_propose_erases_failure.py:38` (erasure committed) | `test_restated_attack_b_propose_erases_failure` | holds
+a_compose_erases_its_parts | fixture | `test_attack_a_compose_erases_its_parts.py:49` (dir gone) | `test_restated_attack_a_compose_erases_its_parts` | holds
+a_rewrite: acceptor | fixture | `test_attack_a_rewrite_before_verdict.py:58` (answer holds) | `test_restated_attack_a_rewrite_before_verdict` | holds
+a_rewrite: worker | fixture | same file `:74` (`shown` of a rewrite never committed) | same file | holds
+a_rewrite: proposer | fixture | same file `:90` (as above) | same file | holds
+a_token_sub_question | fixture | `test_attack_a_token_sub_question.py:43` (roles run) | `test_restated_attack_a_token_sub_question` | holds
+b_underdefined_bypass | fixture | `test_attack_b_underdefined_bypass.py:43` (roles run) | `test_restated_attack_b_underdefined_bypass` | holds
+b_ignored_check_input | fixture | `test_attack_b_ignored_check_input.py:46` (exit codes) | `test_restated_attack_b_ignored_check_input` | holds
+a_empty_run_is_relaunched [propose, work] | fixture | `test_attack_a_empty_run_is_relaunched.py:40` (turn 2 relaunch) | `test_restated_attack_a_empty_run_is_relaunched` | holds
+b_no_known_end | fixture | `test_attack_b_no_known_end.py:27` (three work launches) | `test_restated_attack_b_no_known_end` | holds
+a_spend: killed run | fixture | `test_attack_a_spend_escapes_the_count.py:47` (write in working tree) | `test_restated_attack_a_spend_escapes_the_count` | **break, T4 S2** (strict in `TEST_BREAKS`)
+a_spend: resume | fixture | same file `:61` (printed line's dollars) | same file | **break, T4 S2** (strict in `TEST_BREAKS`)
+a_spend: past the limit | fixture | same file `:80` (stand-in ignores the bound) | same file | holds
+b_crashed_run_uncounted | fixture | `test_attack_b_crashed_run_uncounted.py:26` (stop name) | `test_restated_attack_b_crashed_run_uncounted` | holds
+
+No live break among the old attacks. The two new breaks: a run killed with
+no output and no transcript gets no record and is not `uncosted`
+(`drive.py:634`); a resume that prints no result, under a limit in tokens
+with no priceable store, adds nothing to its run's bill (`drive.py:704-712`).
+Undecided wording: see Open Questions. Pre-registration commit 45b410b2.
