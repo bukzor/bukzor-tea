@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 from ratchet import drive as drive_module
-from .test_drive import LIMIT, PROPOSED, Put, cli_lines, tree
-from .test_drive import put as put  # the fixture
+from test_drive import LIMIT, PROPOSED, Put, cli_lines, tree
+from test_drive import put as put  # the fixture
 
 EVENTS = [
     {"type": "system", "subtype": "init", "session_id": "s-1"},

@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from .attack_a import flagged, shown, status
-from .ratchet_trees import ANSWER, BROKEN, QUESTION, judged
-from .test_drive import LIMIT, Put, committed, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from attack_a import flagged, shown, status
+from record_trees import ANSWER, BROKEN, QUESTION, judged
+from test_drive import LIMIT, Put, committed, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 OLD = "q=x/a=old"
 

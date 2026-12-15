@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import ACCEPTED, ANSWER, CHECK, QUESTION, SUPPORTED
-from .test_drive import LAUNCHED, LIMIT, RESULT, cli_lines, drive, put as put, script, step, tree
+from record_trees import ACCEPTED, ANSWER, CHECK, QUESTION, SUPPORTED
+from test_drive import LAUNCHED, LIMIT, RESULT, cli_lines, drive, put as put, script, step, tree
 
 A = "questions/q=x/a=y"
 SUB = f"{A}/q=sharper"

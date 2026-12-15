@@ -6,8 +6,8 @@ from typing import cast
 
 import pytest
 
-from .ratchet_trees import CHECK, SUPPORTED
-from .test_drive import LAUNCHED, RESULT, Put, cli_lines, drive
+from record_trees import CHECK, SUPPORTED
+from test_drive import LAUNCHED, RESULT, Put, cli_lines, drive
 
 A = "questions/q=x/a=y"
 # What the scripted run leaves for a finding, by path from the test's directory.

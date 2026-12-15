@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from .test_drive import PROPOSED, Put, argv, drive, script, step, stops, tree
-from .test_drive import put as put  # the fixture
+from test_drive import PROPOSED, Put, argv, drive, script, step, stops, tree
+from test_drive import put as put  # the fixture
 
 A = "questions/q=x/a=y"
 

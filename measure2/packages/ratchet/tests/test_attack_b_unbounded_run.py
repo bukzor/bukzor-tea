@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import QUESTION
-from .test_drive import LAUNCHED, PROPOSED, RESULT, Put, cli_lines, drive, put as put, tree
+from record_trees import QUESTION
+from test_drive import LAUNCHED, PROPOSED, RESULT, Put, cli_lines, drive, put as put, tree
 
 BUDGET = 0.02  # minutes: 1.2 s, so twice it is 2.4 s
 SLOW = 5  # seconds the run takes

@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import QUESTION, build, commit_all, judged
-from .test_drive import LIMIT, cli_lines
+from record_trees import QUESTION, build, commit_all, judged
+from test_drive import LIMIT, cli_lines
 
 A = "questions/q=x/a=y"
 GIVEN = {"path": "data.csv", "commit": "HEAD"}

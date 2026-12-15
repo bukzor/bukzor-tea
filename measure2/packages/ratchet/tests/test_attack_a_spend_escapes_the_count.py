@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from .attack_a import report
-from .ratchet_trees import ANSWER, QUESTION, run
-from .test_drive import (
+from attack_a import report
+from record_trees import ANSWER, QUESTION, run
+from test_drive import (
     LAUNCHED,
     LIMIT,
     PROPOSED,
@@ -32,7 +32,7 @@ from .test_drive import (
     step,
     tree,
 )
-from .test_drive import put as put  # the fixture
+from test_drive import put as put  # the fixture
 
 NOTES = "questions/q=x/a=y/notes.yaml"
 

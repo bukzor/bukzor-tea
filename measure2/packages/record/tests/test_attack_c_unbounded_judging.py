@@ -12,9 +12,9 @@ hours, or the memory.
 import time
 from pathlib import Path
 
-from ratchet import lint, tree
+from record import lint, tree
 
-from .ratchet_trees import QUESTION, ANSWER, build
+from record_trees import QUESTION, ANSWER, build
 
 
 def aliases(lines: int) -> str:

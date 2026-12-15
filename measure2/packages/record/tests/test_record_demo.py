@@ -23,12 +23,12 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import pytest
-from .ratchet_trees import commit_all
+from record_trees import commit_all
 
 MEASURE2 = Path(__file__).parents[3]
 PAGE = MEASURE2 / "deliverables" / "record.md"
 DEMO = Path("deliverables/record/demo")
-SOURCE = Path(__file__).parents[1] / "src" / "ratchet"
+SOURCE = Path(__file__).parents[1] / "src" / "record"
 BLOCK = re.compile(r"^```(?P<kind>\w+)\n(?P<body>.*?)^```$", re.DOTALL | re.MULTILINE)
 
 type Block = tuple[Sequence[str], str]  # its commands, and the output the page shows
@@ -57,7 +57,7 @@ def workplace(path: Path) -> Path:
     (path / "trash").mkdir()
     shim = path / "bin" / "ratchet"
     shim.parent.mkdir()
-    _ = shim.write_text(f'#!/bin/sh\nexec "{sys.executable}" -m ratchet.cli "$@"\n')
+    _ = shim.write_text(f'#!/bin/sh\nexec "{sys.executable}" -m record.cli "$@"\n')
     shim.chmod(0o755)
     return path
 
@@ -105,9 +105,11 @@ def test_a_block_of_the_page_gives_the_output_it_shows(tmp_path: Path, block: Bl
     assert run_block(workplace(tmp_path), SETUP, commands) == shown
 
 
-# The record stands alone: what reads it imports nothing that launches a run or a case.
-# Each module's imports of its siblings, as they are; a new one is a change to pin here.
+# The record stands alone: it imports no other package of ours, so nothing that launches a run
+# or a case. Each module's imports of its siblings, as they are; a new one is a change to pin here.
 READS: Mapping[str, frozenset[str]] = {
+    "cli": frozenset({"derive", "git", "lint", "run_record", "schemas", "tree"}),
+    "run_record": frozenset({"schemas", "tree"}),
     "schemas": frozenset(),
     "derive": frozenset({"tree", "schemas"}),
     "lint": frozenset({"git", "derive", "schemas", "tree"}),
@@ -116,7 +118,8 @@ READS: Mapping[str, frozenset[str]] = {
     "tree": frozenset({"git"}),
     "git": frozenset(),
 }
-NOT_THE_RECORD = frozenset({"drive", "cases", "cli"})
+# The packages of this workspace that are not the record.
+NOT_THE_RECORD = frozenset({"box", "carry", "drive", "ratchet", "tripwires"})
 
 
 def sibling_imports(module: str) -> frozenset[str]:
@@ -125,10 +128,21 @@ def sibling_imports(module: str) -> frozenset[str]:
     for node in ast.walk(ast.parse((SOURCE / f"{module}.py").read_text())):
         if isinstance(node, ast.ImportFrom) and node.level == 1:
             found.update([node.module] if node.module else [a.name for a in node.names])
-        elif isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("ratchet"):
+        elif isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("record"):
             found.update(node.module.split(".")[1:2] or [a.name for a in node.names])
         elif isinstance(node, ast.Import):
-            found.update(a.name.split(".")[1] for a in node.names if a.name.startswith("ratchet."))
+            found.update(a.name.split(".")[1] for a in node.names if a.name.startswith("record."))
+    return frozenset(found)
+
+
+def package_imports(module: str) -> frozenset[str]:
+    """The top-level packages that `module` imports absolutely, by any form of import."""
+    found: set[str] = set()
+    for node in ast.walk(ast.parse((SOURCE / f"{module}.py").read_text())):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            found.add(node.module.split(".")[0])
+        elif isinstance(node, ast.Import):
+            found.update(a.name.split(".")[0] for a in node.names)
     return frozenset(found)
 
 
@@ -137,12 +151,10 @@ def test_a_module_that_reads_the_record_imports_what_it_did(module: str):
     assert sibling_imports(module) == READS[module]
 
 
-def test_the_record_does_not_reach_the_driver_the_cases_or_the_cli():
-    reached: set[str] = set()
-    todo = list(READS)
-    while todo:
-        module = todo.pop()
-        if module not in reached:
-            reached.add(module)
-            todo.extend(sibling_imports(module))
-    assert not reached & NOT_THE_RECORD
+def test_every_module_of_the_record_is_pinned():
+    assert sorted(p.stem for p in SOURCE.glob("*.py") if p.stem != "__init__") == sorted(READS)
+
+
+def test_the_record_imports_no_other_package_of_ours():
+    reached = {module: package_imports(module) & NOT_THE_RECORD for module in READS}
+    assert reached == {module: frozenset() for module in READS}

@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from .restated import codes, launches, lines
-from .test_drive import drive, put as put, script, step, tree
+from restated import codes, launches, lines
+from test_drive import drive, put as put, script, step, tree
 
 
 def test_restated_attack_b_a_work_run_that_leaves_nothing_does_not_pass_as_a_clean_turn(

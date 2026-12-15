@@ -17,11 +17,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-from ratchet import derive, tree as tree_module
+from record import derive, tree as tree_module
 
-from .ratchet_trees import ACCEPTED, ANSWER, BROKEN, CHECK, QUESTION, REFUTED, SUPPORTED
-from .ratchet_trees import build, commit_all, git, run
-from .test_drive import LIMIT, cli_lines, drive, put as put, script, step
+from record_trees import ACCEPTED, ANSWER, BROKEN, CHECK, QUESTION, REFUTED, SUPPORTED
+from record_trees import build, commit_all, git, run
+from test_drive import LIMIT, cli_lines, drive, put as put, script, step
 
 SEEDS = range(40)
 STATES = ("proposed", "worked", "holds", "fails", "broken", "decomposed")

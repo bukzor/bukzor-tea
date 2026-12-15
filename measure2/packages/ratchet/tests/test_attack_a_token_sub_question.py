@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-from .attack_a import status
-from .ratchet_trees import ACCEPTED, ANSWER, CHECK, QUESTION, SUPPORTED
-from .test_drive import LAUNCHED, LIMIT, RESULT, Put, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from attack_a import status
+from record_trees import ACCEPTED, ANSWER, CHECK, QUESTION, SUPPORTED
+from test_drive import LAUNCHED, LIMIT, RESULT, Put, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 A = "questions/q=x/a=y"
 

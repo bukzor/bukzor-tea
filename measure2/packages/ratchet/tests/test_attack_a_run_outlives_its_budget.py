@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import ANSWER, QUESTION
-from .test_drive import LAUNCHED, LIMIT, RESULT, Put, drive, tree
-from .test_drive import put as put  # the fixture
+from record_trees import ANSWER, QUESTION
+from test_drive import LAUNCHED, LIMIT, RESULT, Put, drive, tree
+from test_drive import put as put  # the fixture
 
 BUDGET_MINUTES = 0.01
 

@@ -6,6 +6,7 @@ requires-python = ">=3.13"
 members = [
     "measure2-workspace",
     "ratchet",
+    "record",
     "tripwires",
 ]
 
@@ -122,6 +123,7 @@ version = "0"
 source = { virtual = "." }
 dependencies = [
     { name = "ratchet" },
+    { name = "record" },
     { name = "tripwires" },
 ]
 
@@ -135,6 +137,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "ratchet", editable = "packages/ratchet" },
+    { name = "record", editable = "packages/record" },
     { name = "tripwires", editable = "packages/tripwires" },
 ]
 
@@ -313,6 +316,17 @@ wheels = [
 name = "ratchet"
 version = "0"
 source = { editable = "packages/ratchet" }
+dependencies = [
+    { name = "record" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "record", editable = "packages/record" }]
+
+[[package]]
+name = "record"
+version = "0"
+source = { editable = "packages/record" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pyyaml" },

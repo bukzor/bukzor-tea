@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from .attack_a import flagged, shown
-from .ratchet_trees import ACCEPTED, ANSWER, CHECK, QUESTION, REFUTED, SUPPORTED, worked
-from .restated import head, kept
-from .test_drive import LAUNCHED, LIMIT, RESULT, Put, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from attack_a import flagged, shown
+from record_trees import ACCEPTED, ANSWER, CHECK, QUESTION, REFUTED, SUPPORTED, worked
+from restated import head, kept
+from test_drive import LAUNCHED, LIMIT, RESULT, Put, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 SPEND = {"spend-limit.yaml": [{**LIMIT, "tokens": 1_000_000}]}
 A = "questions/q=x/a=y"

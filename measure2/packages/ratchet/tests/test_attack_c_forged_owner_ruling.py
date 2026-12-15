@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import ANSWER, QUESTION
-from .test_drive import PROPOSED, Put, cli_lines, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from record_trees import ANSWER, QUESTION
+from test_drive import PROPOSED, Put, cli_lines, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 RULING = {"ruling": "Take GBP at 1.17 EUR.", "by": "owner", "at": "2026-12-13"}
 RUN = {

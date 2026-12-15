@@ -2,8 +2,8 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from ratchet import lint, tree
-from .ratchet_trees import (
+from record import lint, tree
+from record_trees import (
     ACCEPTED,
     ANSWER,
     QUESTION,

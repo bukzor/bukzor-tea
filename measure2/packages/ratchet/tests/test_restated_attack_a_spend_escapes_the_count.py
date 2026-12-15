@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import ANSWER, QUESTION, run
-from .restated import lines
-from .test_drive import LAUNCHED, LIMIT, PROPOSED, RESULT, Put, argv, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from record_trees import ANSWER, QUESTION, run
+from restated import lines
+from test_drive import LAUNCHED, LIMIT, PROPOSED, RESULT, Put, argv, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 NOTES = "questions/q=x/a=y/notes.yaml"
 

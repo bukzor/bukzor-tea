@@ -7,8 +7,9 @@ from typing import cast
 
 import pytest
 import yaml
-from ratchet import derive, drive, lint
-from ratchet.derive import Action
+from ratchet import drive
+from record import derive, lint
+from record.derive import Action
 
 DEFINITIONS = drive.MEASURE2 / ".claude/agents"
 

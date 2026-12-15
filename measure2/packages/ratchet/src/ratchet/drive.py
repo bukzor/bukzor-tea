@@ -72,13 +72,14 @@ from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypedDict
 
-import yaml
+from record import derive, git, lint, tree
+from record.derive import Action
+from record.run_record import write_run_record
+from record.tree import File, Files, Json, Node
 
-from . import derive, git, lint, schemas, tree
-from .derive import Action
-from .tree import File, Files, Json, Node
+from . import lend
 
 type Row = Mapping[str, object]
 type Reason = Literal[
@@ -102,6 +103,7 @@ CLAUDE_TOKENS = shutil.which("claude-tokens")
 CLAUDE_TOKENS_COST = shutil.which("claude-tokens-cost")
 # How long a run and its resume are told they have, against how long the driver lets them have.
 BOUND = 2
+CHECK_SECONDS = 60  # how long a check's rerun may take before it counts as failed
 GRACE = 5.0  # seconds to collect what a killed run printed, before giving up on it
 # What a run may add, in files and in bytes, before anything of it is read: past either, all of
 # it is dropped unread (`too-large`), so judging it is bounded.
@@ -277,26 +279,6 @@ def bill_of(
     return (
         {**billed(result or {}), "dollars": cap} if cap is not None else billed(result or {})
     ), False
-
-
-def write_run_record(
-    directory: Path,
-    record: Mapping[str, Json],
-    path: Path | None = None,
-    taken: Collection[str] = (),
-) -> Path:
-    """Write `record` at `path`, or as the next `run.ROLE.N.yaml` in `directory` that neither
-    exists nor is in `taken`; it must validate."""
-    errors = [e.message for e in schemas.validator("run").iter_errors(record)]
-    assert not errors, (directory, errors)
-    if path is None:
-        role = record["role"]
-        n = 1
-        while (name := f"run.{role}.{n}.yaml") in taken or (directory / name).exists():
-            n += 1
-        path = directory / name
-    _ = path.write_text(yaml.safe_dump(dict(record), sort_keys=False))
-    return path
 
 
 RESUME = """\
@@ -526,20 +508,46 @@ def box(
         (copy / directory.relative_to(root)).mkdir(parents=True)
         tree.write_files(copy, seen)
         lent = Path(scratch) / "git"
-        git.lend(repo, lent, given_files(seen))
+        lend.lend(repo, lent, given_files(seen))
         env = {**os.environ, COPY: str(copy), GIT: str(lent)}
         env = {**env, RUN: run} if run else env
         yield copy, env
 
 
-def rerun_check(root: Path, files: Files, directory: Path) -> git.CheckRun:
+class CheckRun(TypedDict):
+    exit: int | None
+    seconds: float
+
+
+def timed_check(
+    argv: Sequence[str], cwd: Path | None = None, env: Mapping[str, str] | None = None
+) -> CheckRun:
+    """Run a check by `argv` to its end or `CHECK_SECONDS`; an overrun exits None."""
+    started = time.monotonic()
+    try:
+        done = subprocess.run(
+            argv,
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=CHECK_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        status = None
+    else:
+        status = done.returncode
+    return {"exit": status, "seconds": round(time.monotonic() - started, 3)}
+
+
+def rerun_check(root: Path, files: Files, directory: Path) -> CheckRun:
     """`directory`'s check, rerun in the box on a throwaway copy of its view of `files` (the
     tree at `root`): its exit status, None if it cannot run or overruns, and its seconds."""
     with box(root, files, directory) as (copy, env):
         if not os.access(copy / directory.relative_to(root) / "check", os.X_OK):
             return {"exit": None, "seconds": 0.0}
         argv = [str(BOXED), str(root), str(directory), "--", "sh", "-c", CHECK, "check"]
-        return git.timed_check([*argv, str(directory)], env=env)
+        return timed_check([*argv, str(directory)], env=env)
 
 
 def shown(root_arg: str, root: Node, path: Path) -> str:

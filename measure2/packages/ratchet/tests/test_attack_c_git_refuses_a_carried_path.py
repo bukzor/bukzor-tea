@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from .test_drive import LIMIT, PROPOSED, Put, cli_lines, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from test_drive import LIMIT, PROPOSED, Put, cli_lines, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 A = "questions/q=x/a=y"
 FINDING = {

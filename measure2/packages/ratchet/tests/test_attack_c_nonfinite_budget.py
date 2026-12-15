@@ -7,8 +7,8 @@ turn ends in a traceback, and nothing of the run is recorded."""
 from pathlib import Path
 
 import pytest
-from .test_drive import Put, argv, cli_lines, drive, git, script, step, tree
-from .test_drive import put as put  # the fixture
+from test_drive import Put, argv, cli_lines, drive, git, script, step, tree
+from test_drive import put as put  # the fixture
 
 A = "questions/q=x/a=y"
 

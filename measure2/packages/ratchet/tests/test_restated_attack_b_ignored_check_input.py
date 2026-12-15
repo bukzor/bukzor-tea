@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import ACCEPTED, SUPPORTED, build, commit_all, git
-from .restated import lines, states
-from .test_drive import LAUNCHED, PROPOSED, RESULT, drive, put as put, script, step
+from record_trees import ACCEPTED, SUPPORTED, build, commit_all, git
+from restated import lines, states
+from test_drive import LAUNCHED, PROPOSED, RESULT, drive, put as put, script, step
 
 A = "questions/q=x/a=y"
 CHECK = '#!/bin/sh\ntest "$(cat __pycache__/count)" = 3\n'

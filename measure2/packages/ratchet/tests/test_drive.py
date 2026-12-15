@@ -26,7 +26,7 @@ from unittest.mock import ANY
 
 import pytest
 from ratchet import cli, drive as drive_module
-from .ratchet_trees import ANSWER, QUESTION, build, commit_all, git, render, run
+from record_trees import ANSWER, QUESTION, build, commit_all, git, render, run
 
 type Put = Callable[[str, str], None]
 

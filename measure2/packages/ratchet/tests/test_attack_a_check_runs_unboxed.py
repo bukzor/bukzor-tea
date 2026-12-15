@@ -18,9 +18,9 @@ from pathlib import Path
 import pytest
 from ratchet import cli
 
-from .ratchet_trees import BROKEN, QUESTION, holding, judged
-from .test_drive import LIMIT, Put, committed, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from record_trees import BROKEN, QUESTION, holding, judged
+from test_drive import LIMIT, Put, committed, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 ESCAPE = """\
 #!/bin/sh

@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import ACCEPTED, CHECK, SUPPORTED, run
-from .test_drive import argv, cli_lines, drive, put as put, script, step, tree
+from record_trees import ACCEPTED, CHECK, SUPPORTED, run
+from test_drive import argv, cli_lines, drive, put as put, script, step, tree
 
 ANSWER = "questions/q=x/a=y"
 

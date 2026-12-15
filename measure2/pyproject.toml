@@ -3,12 +3,13 @@ name = "measure2-workspace"
 version = "0"
 description = "The problem-solving process's own tools, from packages/, installed into .venv"
 requires-python = ">=3.13"
-dependencies = ["ratchet", "tripwires"]
+dependencies = ["record", "ratchet", "tripwires"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
 
 [tool.uv.sources]
+record = { workspace = true }
 ratchet = { workspace = true }
 tripwires = { workspace = true }
 
@@ -19,6 +20,12 @@ dev = ["basedpyright", "black", "pytest"]
 include = ["packages"]
 venvPath = "."
 venv = ".venv"
+extraPaths = ["packages/record/tests", "packages/ratchet/tests"]  # as pytest's `pythonpath`
+
+[tool.pytest.ini_options]
+# The test directories whose helpers other tests import (`record_trees`, `test_drive`). A test
+# directory is no package: its modules are imported by name, so each test file's name is unique.
+pythonpath = ["packages/record/tests", "packages/ratchet/tests"]
 
 [tool.black]
 line-length = 100

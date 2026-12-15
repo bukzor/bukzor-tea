@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from .restated import lines
-from .test_drive import LAUNCHED, drive, put as put, script, step, tree
+from restated import lines
+from test_drive import LAUNCHED, drive, put as put, script, step, tree
 
 A = "questions/q=x/a=y"
 

@@ -9,11 +9,11 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from ratchet import cli, drive as drive_module, git as ratchet_git
-from ratchet.tree import File, Files
+from ratchet import cli, drive as drive_module, lend
+from record.tree import File, Files
 
-from .ratchet_trees import ANSWER, QUESTION, build, commit_all, git, judged, render, run
-from .test_drive import (
+from record_trees import ANSWER, QUESTION, build, commit_all, git, judged, render, run
+from test_drive import (
     BLOCK,
     COLON,
     LIMIT,
@@ -28,7 +28,7 @@ from .test_drive import (
     step,
     tree,
 )
-from .test_drive import put as put  # the fixture
+from test_drive import put as put  # the fixture
 
 RECORD = {
     "CLAUDE.md": "How runs work.\n",
@@ -83,7 +83,7 @@ def test_the_boxs_git_directory_holds_its_file_givens_and_nothing_else(tmp_path:
     _ = commit_all(build(repo, {"d/given.csv": "4\n"}), "later")
     lent = tmp_path / "lent"
     givens = [("d/given.csv", first[:7]), ("d/given.csv", "HEAD"), ("nowhere", first)]
-    ratchet_git.lend(repo, lent, givens)
+    lend.lend(repo, lent, givens)
 
     def show(name: str) -> str | None:
         done = subprocess.run(

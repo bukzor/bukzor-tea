@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from .ratchet_trees import BROKEN, QUESTION, judged
-from .restated import head, kept, lines
-from .test_drive import LIMIT, drive, put as put, script, step, tree
+from record_trees import BROKEN, QUESTION, judged
+from restated import head, kept, lines
+from test_drive import LIMIT, drive, put as put, script, step, tree
 
 A = "questions/q=x/a=y"
 OTHER = {"claim": "It is not so.", "approach": "Count again.", "givens": []}

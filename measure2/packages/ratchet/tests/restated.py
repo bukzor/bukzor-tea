@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 from ratchet import cli
 
-from .ratchet_trees import git
-from .test_drive import log
+from record_trees import git
+from test_drive import log
 
 
 def lines(capsys: pytest.CaptureFixture[str], command: str) -> tuple[int, list[dict[str, object]]]:

@@ -59,3 +59,15 @@ Append below (in the clone): the cut as built and where it differs from
 the table; anything that would not move cleanly (a cycle, a function
 serving two packages) and what you did; test counts before and after;
 dollars; the branch's last commit subject.
+
+## Steps
+
+- [x] Clone at repo-root `trash/copies/unit-025`, branch `unit-025`; witness
+  before: 322 passed, 20 xfailed (the brief expected 319; three tests were
+  added since it was written). Ids kept in the main tree's `trash/unit-025/`.
+- [x] 1. `record`: schemas, tree, derive, lint, read-only git, its commands
+  (325 passed, 20 xfailed: +3 record pins)
+- [~] 2. `carry`: write sets, view, judge, commit what is carried
+- [ ] 3. `box` and `drive` (the rest of `ratchet`, which goes)
+- [ ] 4. `carry` command and `deliverables/carry.md`, with its test
+- [ ] 5. Paths in pages; witness after; cases smoke run; report

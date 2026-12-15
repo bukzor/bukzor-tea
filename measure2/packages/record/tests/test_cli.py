@@ -3,8 +3,8 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from ratchet import cli
-from .ratchet_trees import ANSWER, QUESTION, build, commit_all, holding, run
+from record import cli
+from record_trees import ANSWER, QUESTION, build, commit_all, holding, run
 
 HOLDING = holding("q=x/a=y")
 LIMIT = {"by": "owner", "at": "2026-12-13", "ground": "g"}
@@ -55,21 +55,6 @@ def test_next_exits_zero_naming_action_and_role(tmp_path: Path, capsys: pytest.C
     root = record(tmp_path, {"q=x/question.yaml": QUESTION, "q=x/a=y/answer.yaml": ANSWER})
     code, lines = ratchet(capsys, root, "next")
     assert (code, lines) == (0, [{"action": "work", "role": "work", "path": f"{root}/q=x/a=y"}])
-
-
-def test_checks_exits_zero_when_every_check_agrees(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-):
-    code, lines = ratchet(capsys, record(tmp_path, HOLDING), "checks")
-    assert (code, [line["exit"] for line in lines]) == (0, [0])
-
-
-def test_checks_exits_one_when_a_holding_answer_fails_its_check(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-):
-    root = record(tmp_path, {**HOLDING, "q=x/a=y/check": "#!/bin/sh\nexit 3\n"})
-    code, lines = ratchet(capsys, root, "checks")
-    assert (code, [line["exit"] for line in lines]) == (1, [3])
 
 
 def test_runs_exits_zero_with_a_line_per_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]):

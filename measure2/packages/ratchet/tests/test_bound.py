@@ -15,8 +15,8 @@ from pathlib import Path
 import pytest
 from ratchet import drive as drive_module
 
-from .ratchet_trees import ANSWER, QUESTION, run
-from .test_drive import (
+from record_trees import ANSWER, QUESTION, run
+from test_drive import (
     COLON,
     BLOCK,
     LAUNCHED,
@@ -34,7 +34,7 @@ from .test_drive import (
     step,
     tree,
 )
-from .test_drive import put as put  # the fixture
+from test_drive import put as put  # the fixture
 
 DOLLARS = {**PROPOSED, "spend-limit.yaml": [{**LIMIT, "dollars": 1.0}]}
 ROWS = "input cache_create cache_read output model\n".replace(" ", "\t")

@@ -1,22 +1,14 @@
-"""Everything that runs another program: git, and a check; and the git directory a box lends."""
+"""The git the record needs, and only reading: the tree at `HEAD`, ignore rules, objects, history."""
 
 from __future__ import annotations
 
 import subprocess
-import time
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Literal, TypedDict, cast
 
-CHECK_SECONDS = 60
-
 type BlobMode = Literal["100644", "100755", "120000"]
 BLOB_MODES: Sequence[BlobMode] = ("100644", "100755", "120000")
-
-
-class CheckRun(TypedDict):
-    exit: int | None
-    seconds: float
 
 
 class Change(TypedDict):
@@ -115,73 +107,3 @@ def changes(root: Path, pathspec: str) -> Sequence[Change]:
             status, name = line.split("\t", 1)
             found.append({"commit": current, "status": status, "path": root / name})
     return found
-
-
-def lend(repo: Path, dest: Path, givens: Iterable[tuple[str, str]]) -> None:
-    """Make `dest` a git directory that holds, of `repo`'s objects, only what resolves each
-    `(path, commit)` given: the commit, the trees on the path, and the file.
-
-    `git show COMMIT:PATH` then works for each given, and for nothing else. A given named by
-    a ref (`HEAD`, a branch) resolves as it is named: the ref is made in `dest`, pointing
-    where it points in `repo` now. A given that does not resolve in `repo` lends nothing.
-    """
-    _ = subprocess.run(["git", "init", "--quiet", "--bare", str(dest)], check=True)
-    oids: set[str] = set()
-    refs: list[tuple[list[str], str]] = []
-    for path, commit in givens:
-        found = given_objects(repo, path, commit)
-        if found is None:
-            continue
-        oids.update(found)
-        ref = git(repo, "rev-parse", "--symbolic-full-name", commit).stdout.strip()
-        if commit == "HEAD":
-            refs.append((["--no-deref", "HEAD"], found[0]))
-        elif ref.startswith("refs/"):
-            refs.append(([ref], found[0]))
-    if oids:
-        pack = subprocess.run(
-            ["git", "-C", str(repo), "pack-objects", "--stdout", "-q"],
-            input="".join(f"{oid}\n" for oid in sorted(oids)).encode(),
-            capture_output=True,
-            check=True,
-        ).stdout
-        _ = subprocess.run(
-            ["git", "--git-dir", str(dest), "unpack-objects", "-q"], input=pack, check=True
-        )
-    for args, oid in refs:
-        _ = subprocess.run(["git", "--git-dir", str(dest), "update-ref", *args, oid], check=True)
-    _ = subprocess.run(["git", "--git-dir", str(dest), "config", "core.bare", "false"], check=True)
-
-
-def given_objects(repo: Path, path: str, commit: str) -> Sequence[str] | None:
-    """The commit `commit` names in `repo`, the trees on `path` in it, and the file at `path`,
-    by object id, commit first; None if any of them is missing, or a name could be an option."""
-    if commit.startswith("-"):
-        return None
-    names = [f"{commit}^{{commit}}", f"{commit}^{{tree}}"]
-    parts = path.strip("/").split("/")
-    names += [f"{commit}:{'/'.join(parts[:n])}" for n in range(1, len(parts) + 1)]
-    done = git(repo, "rev-parse", *names)
-    found = done.stdout.split()
-    return found if done.returncode == 0 and len(found) == len(names) else None
-
-
-def timed_check(
-    argv: Sequence[str], cwd: Path | None = None, env: Mapping[str, str] | None = None
-) -> CheckRun:
-    """Run a check by `argv` to its end or `CHECK_SECONDS`; an overrun exits None."""
-    started = time.monotonic()
-    try:
-        done = subprocess.run(
-            argv,
-            cwd=cwd,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=CHECK_SECONDS,
-        )
-    except subprocess.TimeoutExpired:
-        status = None
-    else:
-        status = done.returncode
-    return {"exit": status, "seconds": round(time.monotonic() - started, 3)}

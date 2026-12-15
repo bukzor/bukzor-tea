@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from .test_drive import LIMIT, PROPOSED, cli_lines, drive, put as put, script, step, tree
+from test_drive import LIMIT, PROPOSED, cli_lines, drive, put as put, script, step, tree
 
 A = "questions/q=x/a=y"
 

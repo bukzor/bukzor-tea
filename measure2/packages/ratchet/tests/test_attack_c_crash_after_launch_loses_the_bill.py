@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from .test_drive import PROPOSED, Put, script, step, tree
-from .test_drive import put as put  # noqa: F401  the fixture
+from test_drive import PROPOSED, Put, script, step, tree
+from test_drive import put as put  # noqa: F401  the fixture
 
-from .attack_c_support import A, BILLED_TOKENS, FINDING, scripted_finding_run, spent_tokens
-from .attack_c_support import turn_even_if_it_raises
+from attack_c_support import A, BILLED_TOKENS, FINDING, scripted_finding_run, spent_tokens
+from attack_c_support import turn_even_if_it_raises
 
 
 def test_a_finding_whose_code_replaces_a_committed_note_with_a_directory(

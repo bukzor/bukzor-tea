@@ -15,11 +15,11 @@ from pathlib import Path
 
 import pytest
 
-from .attack_a import flagged, shown
-from .ratchet_trees import ANSWER, CHECK, QUESTION, SUPPORTED, judged
-from .restated import head, kept
-from .test_drive import LIMIT, Put, drive, script, step, tree
-from .test_drive import put as put  # the fixture
+from attack_a import flagged, shown
+from record_trees import ANSWER, CHECK, QUESTION, SUPPORTED, judged
+from restated import head, kept
+from test_drive import LIMIT, Put, drive, script, step, tree
+from test_drive import put as put  # the fixture
 
 A = "q=x/a=y"
 PART = f"{A}/q=part"

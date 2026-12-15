@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pytest
 import yaml
-from ratchet import derive, tree as ratchet_tree
+from record import derive, tree as ratchet_tree
 
-from .attack_a import flagged, shown, status
-from .ratchet_trees import (
+from attack_a import flagged, shown, status
+from record_trees import (
     ACCEPTED,
     ANSWER,
     BROKEN,
@@ -34,8 +34,8 @@ from .ratchet_trees import (
     judged,
     worked,
 )
-from .test_drive import LIMIT, Put, drive, resume, script, step, tree
-from .test_drive import put as put  # the fixture
+from test_drive import LIMIT, Put, drive, resume, script, step, tree
+from test_drive import put as put  # the fixture
 
 SEEDS = range(40)
 STATES = ("proposed", "worked", "holds", "fails", "broken", "decomposed")

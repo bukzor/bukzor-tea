@@ -3,7 +3,7 @@
 WHICH is `machinery` or the name of a role case; with none, all of them.
 Everything selected runs at once, so the whole is bounded by its slowest run.
 
-machinery: `pytest` on `packages/ratchet/tests`, where `test_drive.py` drives
+machinery: `pytest` on the tests of `MACHINERY`'s packages, where `test_drive.py` drives
 whole `ratchet drive` turns with a scripted stand-in for `claude`. No model.
 
 A role case is a directory `cases/NAME/` of measure2:
@@ -59,10 +59,14 @@ from typing import TypedDict
 
 import yaml
 
-from . import drive, tree
+from record import tree
+
+from . import drive
 
 MEASURE2 = Path(__file__).resolve().parents[4]
 CASES = MEASURE2 / "cases"
+# The packages whose tests are the machinery: everything `ratchet` is made of.
+MACHINERY = ["record", "ratchet"]
 BIN = Path(sys.executable).parent
 GIVENS_AUTHOR = {
     "GIT_AUTHOR_NAME": "owner",
@@ -251,7 +255,8 @@ def outside(scratch: Path, directory: str) -> Sequence[str]:
 
 def machinery() -> tuple[bool, str]:
     done = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "packages/ratchet/tests"],
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+        + [f"packages/{name}/tests" for name in MACHINERY],
         cwd=MEASURE2,
         capture_output=True,
         text=True,
