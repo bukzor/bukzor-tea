@@ -80,7 +80,7 @@ you chose not to fix and why.
 - [x] 8: judging is bounded: `tree.parse` refuses an alias, and a too-deep value (`RecursionError`); `drive` lists what a run added before reading it, and past `MAX_ADDED_FILES` or `MAX_ADDED_BYTES` drops it all unread (`too-large`).
 - [x] Mutation pass: 14 mutants (`trash/unit-024/mutate.py`), 11 killed, 3 survived (non-UTF-8 name, unreadable file, zero budget); tests added, all 14 killed.
 - [x] Ledger callouts (SELF_DEFEATING_RECORDS, WRITE_SETS, RUN_CARRY), `llm.kb-validate`, mentions, graph clean; `uv run cases machinery` pass; role cases N=3 and two at N=5 more, with a base comparison.
-- [ ] Final report
+- [x] Final report
 
 ## Decisions
 
@@ -101,3 +101,52 @@ you chose not to fix and why.
   fixes: the class is "anything between launch and commit raises", and
   the causes found are three of an open set (a deep YAML's
   `RecursionError` is a fourth).
+
+## Open Questions
+
+- `.claude/must-read.kb/when/driving-the-questions-tree.md` (not mine)
+  lists the stops; it lacks `locked` and `judge`, and the reasons
+  `refused`, `too-large`.
+- `MAX_ADDED_FILES` 500 and `MAX_ADDED_BYTES` 4 MiB are my guesses; no
+  finding on record comes near either.
+
+## Final report
+
+All eight fixed; every attack-C test passes unmarked, except 7's, which
+asserts the harm's first step and is moved to `RESTATED` with
+`test_restated_attack_c_nonfinite_budget.py` (passes). Commits
+bda6410..c2c7b78 on `main`, pushed.
+
+| # | cause | fix |
+| --- | --- | --- |
+| 1 | a ruling given was valid in any record, whoever wrote it | lint `givens`: a ruling stands only in a root question, which no action adds (`lint.given_problems`) |
+| 2, 3 | no lock from `choose`'s read of `HEAD` to the commit | `drive.held`: a `flock` in the git dir, taken first; a second turn stops `locked`, naming the pid |
+| 4 | the record was committed last, after code that reads untrusted leavings | guard (`judge-failed`); unreadable reads as `other`; non-UTF-8 and beneath-a-committed-file not addable |
+| 5 | carried paths and the record went in one `git add` | `drive.carry`, one path at a time (`refused`); the record alone if the commit is refused whole |
+| 6 | `startswith("run.")` | `tree.RUN_RECORD`; `derive.amount` refuses negative or non-finite |
+| 7 | `.nan` passes every bound; `.inf` passes `exclusiveMinimum` | `schemas.Validator`: a `number` is finite; readers use `amount` |
+| 8 | YAML aliases expand a short file exponentially | `tree.parse` refuses an alias and a too-deep value; `drive` bounds additions before reading (`too-large`) |
+
+Also: `attack_c_support.scripted_finding_run` wrote from the run's
+directory to a path from the test's, so two crash tests failed on a
+launch that wrote nothing; fixed (Decisions).
+
+- Tests left red: none. Expected failures: 20 (was 30), no new one.
+- `uv run pytest packages`: 319 passed, 20 xfailed (was 287, 30);
+  `uv run cases machinery` pass; black clean; basedpyright 0 errors.
+- Mutation: 14 mutants, 11 killed at once; 3 survived (non-UTF-8 name
+  made addable, unreadable file raising under the guard, zero budget);
+  tests added, all 14 killed.
+- Role cases ($1.54 of $2): N=3 all 11, 28/33. attack-b-resumed-acceptor
+  0/3 pass, check 3/3, as on baseline. propose-adds-no-answer and
+  work-decomposes-budget each 2/3, so both again at N=5 (4/5, 4/5), and
+  on 5449444d (before this unit) at N=5: 2/5 and 5/5. Combined here 6/8
+  and 6/8, against base 2/5 and 5/5: model variance, not this change;
+  both failures are content (an extra answer; a finding where it should
+  decompose), every run drive-clean. Runs: repo-root
+  `trash/2026-12-15T161145`, `T161302`, `T161337`.
+- Ledger: dated drafts on SELF_DEFEATING_RECORDS, WRITE_SETS, RUN_CARRY;
+  no standing changed. The held claim that changes: a ruling given is
+  confined to root questions (GIVENS still holds; the rule narrows where
+  it may be stated).
+- Breaks not fixed: none.
