@@ -40,7 +40,8 @@ Build `RUN_VIEW` as its claim file says:
   `test_attack_a_box_keeps_a_note_for_the_next_run` makes them, share
   nothing;
 - `ratchet checks` reruns each check through the box, on a throwaway copy
-  of its view;
+  of its view, and so does the driver's own rerun before it carries an
+  accepted verdict (unit 011 built it on a copy of the whole tree);
 - `cases.py`: its `lent` list and its transcript lookup for `outside`
   follow the new box.
 
@@ -54,7 +55,9 @@ a command from writing outside its copy, because the attack runs
 Making the stand-in faithful is in scope (for example, `bwrap` with the root
 read-only, the copy bound writable, and the scripted `claude`'s own
 bookkeeping moved to a directory of its own). If you cannot, report it. No
-attack that went green in 010 or 011 may go red.
+attack that went green in 010 or 011 may go red. Attacks that stay red on
+their fixtures are restated afterwards by unit 015: leave their files and
+marks as they are.
 
 **Role cases owed:** the box changes, so every role case at N=5. Cap: $4.
 Check that `outside` is empty in each.

@@ -21,8 +21,10 @@ why:
 >   (`attack_b_moving_given`), which lint resolves and so passes, though
 >   the given then moves with every commit.
 >
-> The answer held is `what-a-record-may-not-say/refused-by-the-schema.md`,
-> and the answers it beat are beside it.
+> The answers held are `what-a-record-may-not-say/refused-by-the-schema.md`
+> and, since the design sitting's ruling of 2026-12-15,
+> `what-a-record-may-not-say/drive-reruns-the-check.md`. The answers they
+> beat are beside them.
 
 Closed by those two attacks passing once the held answer is built. A
 third such record found by a later round reopens the question of

@@ -55,10 +55,13 @@ written by a party nobody judged.
   `attack_a_rewrite_before_verdict`, `attack_a_compose_erases_its_parts`,
   and the two generative attacks, `attack_a_random_leavings` and
   `attack_b_generative_t2`. A change or removal is never carried.
-- T2: `attack_b_ignored_check_input`. A file that git ignores is never
-  carried, and every later run, the acceptor's included, sees only
-  what was carried. A check that needs such a file fails at the
-  acceptor's rerun.
+- T2: `attack_b_ignored_check_input`, but only together with
+  `../what-a-record-may-not-say/drive-reruns-the-check.md`. A file that
+  git ignores is never carried, but the carry alone relies on the
+  acceptor rerunning the check, and that attack's acceptor does not.
+  The driver's own rerun, on `HEAD` plus the carried additions, is what
+  keeps such an answer from `holds`. ([!DRAFT] corrected 2026-12-15, on
+  the design sitting's ruling.)
 - T1: `attack_b_forged_accept_record`. A work run may not add a verdict
   or a run record.
 - T4: `attack_b_ignored_run_records`. A `.gitignore` is no action's to

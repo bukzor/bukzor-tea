@@ -23,6 +23,10 @@ why:
   and a given is fixed. Every given on `questions/` and in the cases is
   already an 8-digit id.
 
+> [!DRAFT] the design sitting, 2026-12-15, vetoable: the `check-exit`
+> rule is now a second line, kept for trees written by hand. For runs, the
+> driver's own rerun of the check comes first (`drive-reruns-the-check.md`).
+
 A record the schema refuses fails lint, so the run that wrote it is
 resumed once with the problem, and otherwise has nothing carried
 (`../what-writes-the-tree/carry-from-a-copy.md`). The contradiction

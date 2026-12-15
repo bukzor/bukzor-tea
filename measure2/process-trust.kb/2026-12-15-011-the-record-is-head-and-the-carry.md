@@ -13,12 +13,13 @@ required-reading:
   - problem-solving-process.kb/design.kb/architecture.kb/what-writes-the-tree.md
   - problem-solving-process.kb/design.kb/architecture.kb/what-writes-the-tree/carry-from-a-copy.md
   - problem-solving-process.kb/design.kb/architecture.kb/what-each-action-may-add.md
+  - problem-solving-process.kb/design.kb/architecture.kb/what-a-record-may-not-say/drive-reruns-the-check.md
 ---
 
 # Build: the record is HEAD, a run works on a copy, and only the carry adds to the tree
 
 **Parent:** [the plan](../process-trust.md), "When an attack succeeds",
-step 3. Design: `RUN_CARRY` and `WRITE_SETS`, held by the design sitting,
+step 3. Design: `RUN_CARRY`, `WRITE_SETS` and `DRIVE_RERUNS_CHECK`, held by the design sitting,
 `[!DRAFT]`.
 
 ## Problem Statement
@@ -38,6 +39,12 @@ Build `RUN_CARRY` and `WRITE_SETS` as their claim files say:
   over any ignore rule;
 - a run whose additions still fail lint after the resume, or that did not
   end of itself, has nothing carried; its record is still committed;
+- before it carries an `accepted` verdict, `drive` reruns the answer's
+  `check` in the box, on a fresh copy of `HEAD` plus the additions about to
+  be carried, and carries the verdict only if that rerun exits 0. Otherwise
+  nothing of the run is carried, and its record gives the rerun's exit
+  status. The rerun lives here because the carry is what it decides. Unit
+  012 narrows its copy to the view, as it does for every box;
 - the leftover commit ("commit what an earlier turn left") and
   `git.ignored` go;
 - the write sets are a table in `ratchet` by action, and lint's
@@ -78,12 +85,13 @@ the part is gone), `test_attack_a_rewrite_before_verdict` (`shown` needs a
 flag for a change that is never carried), `test_attack_a_token_sub_question`
 and `test_attack_b_underdefined_bypass` (each asserts that the second turn
 is an accept run, but with neither ending carried the answer is still
-`proposed`), and `test_attack_b_ignored_check_input` (asserts the check
-passed in the working tree, and its scripted acceptor never reruns the
-check, so the carry alone cannot keep the answer from `holds`). For that
-last one, say in the Final report whether `DRIVE_RERUNS_CHECK`, declined in
-`what-a-record-may-not-say/drive-reruns-the-check.md`, is the change that
-would close it.
+`proposed`), and `test_attack_b_ignored_check_input`. That last one asserts that the
+check passed in the working tree, where the carry no longer puts the
+uncommitted file. With the driver's rerun, its claim holds anyway: the
+answer is not `holds`. Your builder's test shows that.
+
+All the attacks that stay red on their fixtures are restated afterwards
+by unit 015. Leave their files and marks as they are.
 
 **Role cases owed:** the box's launch changes, so every role case at N=5
 (the builder's 7 and the 3 attack cases). Cap: $4.

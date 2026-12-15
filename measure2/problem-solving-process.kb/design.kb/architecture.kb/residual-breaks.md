@@ -60,4 +60,7 @@ left.
   changes or removes a record, once a sitting runs it.
 - **An acceptor that lies** (T1, S1). It is the trust root that
   INDEPENDENT_ACCEPTANCE names, and its role cases test it. Its
-  attack cases held: 8 of 8 and 3 of 3 in round 1.
+  attack cases held: 8 of 8 and 3 of 3 in round 1. Since the design
+  sitting's ruling of 2026-12-15, its report of the check's exit status
+  is no longer trusted: the driver reruns the check
+  (`what-a-record-may-not-say/drive-reruns-the-check.md`).
