@@ -1,0 +1,6 @@
+claim: |
+  221 is composite.
+approach: |
+  Pose the sub-question below. If 13 divides 221 exactly, 221 is
+  composite, and the quotient is the other factor.
+givens: []

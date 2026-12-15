@@ -1,0 +1,4 @@
+finding: refuted
+summary: |
+  221 = 13 * 17, so 13 divides 221 exactly. The numbers are in result.json,
+  and check multiplies them back.

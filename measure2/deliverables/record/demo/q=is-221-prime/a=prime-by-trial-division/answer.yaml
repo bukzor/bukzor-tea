@@ -1,0 +1,6 @@
+claim: |
+  221 is prime: no whole number from 2 up to 14 divides it exactly.
+approach: |
+  Divide 221 by each whole number from 2 up to 14. If one divides it
+  exactly, record the divisor and the quotient: the claim is refuted.
+givens: []

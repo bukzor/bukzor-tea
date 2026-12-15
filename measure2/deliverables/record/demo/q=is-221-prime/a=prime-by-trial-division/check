@@ -1,5 +1,5 @@
 #!/bin/sh
-# Exits 0 iff the finding follows: the divisor times the quotient is n,
+# Exits 0 iff the finding follows (221 is not prime): the divisor times the quotient is n,
 # and neither is 1 or n.
 python3 -c '
 import json

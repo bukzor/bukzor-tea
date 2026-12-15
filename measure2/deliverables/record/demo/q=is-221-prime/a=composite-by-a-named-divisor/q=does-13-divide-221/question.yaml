@@ -1,0 +1,5 @@
+question: |
+  Does 13 divide 221 exactly?
+result-form: |
+  Yes (with the quotient) or no.
+givens: []

@@ -1,6 +1,0 @@
-claim: |
-  221 is prime.
-approach: |
-  Pose the sub-question below. If no prime up to 13 divides 221, no
-  larger factor pair exists, and 221 is prime.
-givens: []
