@@ -40,12 +40,38 @@ why:
 > pass, on the neutral copy of a set. The answer it replaced is
 > `trust-by-whole-problem-rounds.md`.
 
-Undecided:
+> [!@bukzor] 2026-12-15, 25182370, answering what ends the trust-first
+> phase
+>
+> You need to devise arguments from evidence that convince me.
+> Something along the lines of: Show that you've done your best to
+> prove it untrustworthy and failed.
 
-- what rate k of N is enough for a role case to pass;
-- when a whole-tree round is still owed;
+> [!DRAFT] agent-authored 2026-12-15, 25182370, vetoable: the sitting's
+> consequence. The exit artifact is a written argument, one row per
+> attempt to break the process: what was attacked, how, and what
+> happened. The owner is its judge. Pass counts of the cases are
+> evidence in it, not the test.
+
+> [!DRAFT] agent-authored 2026-12-15, 25182370, vetoable: the sitting's
+> earlier draft exit test, two clean passes of the whole case suite in a
+> row with every role case at 3/3 and no process change between them,
+> followed by one whole-tree run on a small real sub-question, is
+> superseded. A suite passing says only that the attempts it makes did
+> not break the process; the owner asked what the attempts at breaking it
+> were and how hard they tried.
+
+Held meanwhile: the cases of each part, run as the plan in
+[process-cases] has them, and the argument written as attempts to break
+the process accumulate.
+
+Undecided, each now evidence the argument carries, not a test of its own:
+
+- what rate k of N a role case needs to count as passing;
+- whether a whole-tree round is owed before the return to the real
+  problem;
 - what shows that making the process trustworthy is converging.
 
-Closed by the owner's ruling on these, or by a suite that settles them.
+Closed by the owner accepting the argument.
 
 [process-cases]: ../../../process-cases.md

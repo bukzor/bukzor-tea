@@ -55,5 +55,20 @@ larger context, recorded nothing.
 > "What the window cost"). A headless manager costs cents a round, so
 > the spend to bound is still the sittings'.
 
+> [!@bukzor] 2026-12-15, 25182370, answering which model the design
+> sitting should run on
+>
+> we'll stay on fable. I want full nuance on these decisions. I've
+> started a secondary agent to do secondary tasks that would "waste"
+> fable tokens.
+
+> [!DRAFT] agent-authored 2026-12-15, 25182370, vetoable: the sitting's
+> consequences. The design sitting stays on Fable, so the spend that
+> dominates the figures above stays; bounding what the sittings spend
+> remains open. The secondary agent is `assistant-to-the-fable` (session
+> 2ece389f, Sonnet): the sitting sends it small tasks that need no
+> nuance, and its transcript is spend to count as a party of its own,
+> beside the sitting's.
+
 Closed by run records that carry billed totals, for every party that
 spends.
