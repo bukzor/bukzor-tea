@@ -3,13 +3,14 @@ name = "measure2-workspace"
 version = "0"
 description = "The problem-solving process's own tools, from packages/, installed into .venv"
 requires-python = ">=3.13"
-dependencies = ["record", "ratchet", "tripwires"]
+dependencies = ["record", "carry", "ratchet", "tripwires"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
 
 [tool.uv.sources]
 record = { workspace = true }
+carry = { workspace = true }
 ratchet = { workspace = true }
 tripwires = { workspace = true }
 

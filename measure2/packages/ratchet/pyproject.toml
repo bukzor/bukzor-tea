@@ -3,7 +3,7 @@ name = "ratchet"
 version = "0"
 description = "Derive the state of a graph of questions and answers from its records"
 requires-python = ">=3.13"
-dependencies = ["record"]
+dependencies = ["record", "carry"]
 
 [project.scripts]
 ratchet = "ratchet.cli:main"

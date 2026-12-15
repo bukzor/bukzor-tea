@@ -20,7 +20,7 @@ turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
 5. Record the run, from the result event: its `session_id` is the agent, and
    what it was billed goes in `billed`.
 6. Judge the copy against the record (`judge`): a path the run added that its
-   action may add (`lint.WRITE_SETS`) is to be carried; everything else is
+   action may add (`carry.judge.WRITE_SETS`) is to be carried; everything else is
    dropped. Lint the record with those additions. If it has problems under the
    run's directory, resume the run's session once (`claude -p --resume
    SESSION --output-format json`, in the same box and copy) with those as the
@@ -68,7 +68,7 @@ import signal
 import subprocess
 import tempfile
 import time
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,21 +79,12 @@ from record.derive import Action
 from record.run_record import write_run_record
 from record.tree import File, Files, Json, Node
 
+from carry import commit, judge, view
+from carry.judge import Reason
+
 from . import lend
 
 type Row = Mapping[str, object]
-type Reason = Literal[
-    "changed",
-    "removed",
-    "ignored",
-    "not-addable",
-    "two-endings",
-    "run-failed",
-    "lint",
-    "check",
-    "refused",
-    "too-large",
-]
 
 MEASURE2 = Path(__file__).resolve().parents[4]
 BOXED = MEASURE2 / "bin/boxed"
@@ -105,10 +96,6 @@ CLAUDE_TOKENS_COST = shutil.which("claude-tokens-cost")
 BOUND = 2
 CHECK_SECONDS = 60  # how long a check's rerun may take before it counts as failed
 GRACE = 5.0  # seconds to collect what a killed run printed, before giving up on it
-# What a run may add, in files and in bytes, before anything of it is read: past either, all of
-# it is dropped unread (`too-large`), so judging it is bounded.
-MAX_ADDED_FILES = 500
-MAX_ADDED_BYTES = 4 * 2**20
 # A headless run's prompt. `claude -p` needs one; what the run is to do is its definition's.
 START = "Begin."
 
@@ -307,185 +294,6 @@ def failure(
     return None
 
 
-def commit(paths: Sequence[str], message: str) -> Row | None:
-    """Commit only `paths`, over any ignore rule, whatever else is staged; a stop if git refuses."""
-    for argv in (
-        ["git", "add", "--force", "--", *paths],
-        ["git", "commit", "--quiet", "-m", message, "--", *paths],
-    ):
-        done = run(*argv)
-        if done.returncode != 0:
-            return {"stop": "commit", "command": argv, **output(done)}
-    return None
-
-
-def is_run_record(name: str) -> bool:
-    return lint.run_role(name.rsplit("/", 1)[-1]) is not None
-
-
-def matches(pattern: str, parts: Sequence[str], directory: str, committed: Collection[str]) -> bool:
-    """Whether `parts`, a path from the run's `directory`, matches a pattern of `lint.WRITE_SETS`.
-
-    `committed` holds every directory (from the tree's root) that the record has.
-    """
-    if pattern == lint.OTHER:
-        names = lint.RECORDS["q"] | lint.RECORDS["a"]
-        nested = any(tree.kind_of(part) for part in parts)
-        return not nested and (len(parts) > 1 or parts[0] not in names)
-    pieces = pattern.split("/")
-    if len(pieces) != len(parts):
-        return False
-    for n, (piece, part) in enumerate(zip(pieces, parts)):
-        if piece.endswith("=*"):
-            if not part.startswith(piece[:-1]):
-                return False
-            if "/".join([directory, *parts[: n + 1]]) in committed:
-                return False
-        elif piece != part:
-            return False
-    return True
-
-
-def git_path(name: str) -> bool:
-    """Whether `name`, as `tree.read_files` gives it, is a path git and the record can hold: one
-    that is UTF-8."""
-    try:
-        _ = name.encode()
-    except UnicodeEncodeError:
-        return False
-    return True
-
-
-def part_of(
-    action: Action, directory: str, name: str, file: File, committed: Collection[str]
-) -> lint.Part | None:
-    """The part of the run's ending that the added file `name` belongs to, if any may hold it."""
-    if not name.startswith(directory + "/") or file.mode not in ("100644", "100755"):
-        return None
-    if not git_path(name):
-        return None
-    parts = name.removeprefix(directory + "/").split("/")
-    if any(p.startswith(".") for p in parts) or parts[-1] in lint.NEVER_ADDED:
-        return None
-    if is_run_record(name):
-        return None
-    for part, patterns in lint.WRITE_SETS[action].items():
-        if any(matches(pattern, parts, directory, committed) for pattern in patterns):
-            return part
-    return None
-
-
-def judge(
-    action: Action,
-    directory: str,
-    record: Files,
-    after: Files,
-    ignored: Collection[str],
-) -> tuple[dict[str, File], list[tuple[str, Reason]]]:
-    """What of a run's copy is carried, and each path dropped with the reason.
-
-    `record` is what the copy held at launch and `after` what it holds now, by
-    path from the tree's root; the run was launched for `action` on
-    `directory`. Only an addition is ever carried: the file of a part of the
-    action's write set (`lint.WRITE_SETS`), not matched by an ignore rule
-    (`ignored`), and of the run's one ending.
-    """
-    dropped: list[tuple[str, Reason]] = []
-    for name, file in sorted(record.items()):
-        if name not in after:
-            dropped.append((name, "removed"))
-        elif after[name] != file:
-            dropped.append((name, "changed"))
-    committed = {"/".join(n.split("/")[:i]) for n in record for i in range(1, n.count("/") + 1)}
-    parts: dict[lint.Part, dict[str, File]] = {}
-    for name, file in sorted(after.items()):
-        if name in record:
-            continue
-        # a path beneath a committed file would replace that file
-        replaces = any(
-            "/".join(name.split("/")[:i]) in record for i in range(1, name.count("/") + 1)
-        )
-        part = None
-        if name not in ignored and not replaces:
-            part = part_of(action, directory, name, file, committed)
-        if part is None:
-            dropped.append((name, "ignored" if name in ignored else "not-addable"))
-        else:
-            parts.setdefault(part, {})[name] = file
-
-    def marked(part: lint.Part) -> bool:
-        mark = lint.ENDINGS[part]
-        found = (n.removeprefix(directory + "/").split("/") for n in parts.get(part, {}))
-        return any(matches(mark, p, directory, committed) for p in found)
-
-    ended = [part for part in lint.ENDINGS if marked(part)]
-    carried: dict[str, File] = {}
-    for part, files in parts.items():
-        reason: Reason | None = None
-        if part in lint.ENDINGS and part not in ended:
-            reason = "not-addable"
-        elif part in lint.ENDINGS and len(ended) > 1:
-            reason = "two-endings"
-        if reason is None:
-            carried |= files
-        else:
-            dropped.extend((name, reason) for name in files)
-    return carried, dropped
-
-
-def view(files: Files, directory: str, prefix: str) -> Files:
-    """What a run on `directory` sees of the tree whose files are `files`, run records left out.
-
-    A run on a `q=` directory (propose) sees that directory; a run on an `a=` directory (work,
-    compose, accept, a check's rerun) sees it and the `question.yaml` beside it. Every run
-    sees the tree's `CLAUDE.md`, and the `a=` directory of each answer that a record it sees
-    names as a given (`prefix` is the tree's path from the repository's root, as such a given
-    names it).
-    """
-
-    def under(d: str) -> dict[str, File]:
-        return {n: f for n, f in files.items() if n.startswith(d + "/") and not is_run_record(n)}
-
-    seen = {n: files[n] for n in ["CLAUDE.md"] if n in files} | under(directory)
-    if tree.kind_of(directory.rsplit("/", 1)[-1]) == "a":
-        beside = f"{directory.rsplit('/', 1)[0]}/question.yaml"
-        seen |= {beside: files[beside]} if beside in files else {}
-    lent: set[str] = set()
-    while more := {a for a in given_answers(seen, prefix) if a not in lent}:
-        lent |= more
-        for answer in more:
-            seen |= under(answer)
-    return seen
-
-
-def givens(files: Files) -> list[Mapping[str, object]]:
-    """Every given that the question and answer records among `files` name."""
-    found: list[Mapping[str, object]] = []
-    for name, file in sorted(files.items()):
-        if name.rsplit("/", 1)[-1] not in ("question.yaml", "answer.yaml"):
-            continue
-        try:
-            record = tree.parse(name, file.data)
-        except ValueError:
-            continue
-        items = record.get("givens") if isinstance(record, Mapping) else None
-        found += [g for g in items if isinstance(g, Mapping)] if isinstance(items, list) else []
-    return found
-
-
-def given_answers(files: Files, prefix: str) -> set[str]:
-    """The `a=` directories, from the tree's root, of the answers given in `files`."""
-    named = (g.get("answer") for g in givens(files))
-    lead = prefix + "/" if prefix else ""
-    return {a.removeprefix(lead) for a in named if isinstance(a, str) and a.startswith(lead)}
-
-
-def given_files(files: Files) -> list[tuple[str, str]]:
-    """The `(path, commit)` of each file given in `files`."""
-    pairs = ((g.get("path"), g.get("commit")) for g in givens(files))
-    return [(p, c) for p, c in pairs if isinstance(p, str) and isinstance(c, str)]
-
-
 # The environment variables that tell `bin/boxed` what to lend: the copy of the view to bind
 # at the tree's path, the git directory holding its givens, and the run whose transcripts the
 # box keeps.
@@ -502,13 +310,13 @@ def box(
     """
     repo = git.toplevel(root) or root
     prefix = "" if root == repo else str(root.relative_to(repo))
-    seen = view(record, str(directory.relative_to(root)), prefix)
+    seen = view.view(record, str(directory.relative_to(root)), prefix)
     with tempfile.TemporaryDirectory(prefix="ratchet-box-") as scratch:
         copy = Path(scratch) / "tree"
         (copy / directory.relative_to(root)).mkdir(parents=True)
         tree.write_files(copy, seen)
         lent = Path(scratch) / "git"
-        lend.lend(repo, lent, given_files(seen))
+        lend.lend(repo, lent, view.given_files(seen))
         env = {**os.environ, COPY: str(copy), GIT: str(lent)}
         env = {**env, RUN: run} if run else env
         yield copy, env
@@ -749,13 +557,7 @@ def launched(
     stops: list[Row] = []
 
     def judged() -> tuple[dict[str, File], list[tuple[str, Reason]], Sequence[Row], Sequence[Row]]:
-        listed = tree.list_files(copy)
-        added = [n for n in listed if n not in before]
-        over = len(added) > MAX_ADDED_FILES or sum(listed[n] for n in added) > MAX_ADDED_BYTES
-        after = {n: tree.read_file(copy / n) for n in listed if n in before or not over}
-        ignored = git.ignored(t.root.path, [n for n in after if n not in before and git_path(n)])
-        carried, dropped = judge(t.action, t.directory, before, after, ignored)
-        dropped.extend((n, "too-large") for n in added if over)
+        carried, dropped = judge.judge_copy(t.action, t.root.path, t.directory, before, copy)
         files = {**t.record, **carried, name: tree.read_file(written)}
         return carried, dropped, *t.problems(files)
 
@@ -846,7 +648,7 @@ def launched(
             **record,
             "dropped": [{"path": t.shown(t.root.path / n), "reason": r} for n, r in dropped],
         }
-    kept, refused = carry(t, carried)
+    kept, refused = commit.stage(t.root.path, t.shown, carried)
     dropped.extend((n, "refused") for n in refused)
     message = f"{t.root.path.name}: {role} {t.directory}"
     for tried in (kept, []):
@@ -856,11 +658,11 @@ def launched(
                 "dropped": [{"path": t.shown(t.root.path / n), "reason": r} for n, r in dropped],
             }
         _ = write_run_record(t.node.path, record, written)
-        committed = commit([t.shown(t.root.path / n) for n in [*tried, name]], message)
+        committed = commit.commit([t.shown(t.root.path / n) for n in [*tried, name]], message)
         if committed is None or not tried:
             break
         # git refused the commit whole: take the carried back out, and commit the record alone
-        uncarry(t, tried)
+        commit.unstage(t.root.path, t.shown, tried)
         dropped.extend((n, "refused") for n in tried)
     if committed:
         stops.append(committed)
@@ -876,33 +678,6 @@ def launched(
         "dollars": round(bill["dollars"], 6),
     }
     return [ran, *stops], 1 if stops else 0
-
-
-def carry(t: Turn, files: Mapping[str, File]) -> tuple[list[str], list[str]]:
-    """Lay each of `files` out in the working tree and stage it over any ignore rule, one path
-    at a time: the names staged, and those the working tree or git refused, taken out again."""
-    kept: list[str] = []
-    refused: list[str] = []
-    for name, file in files.items():
-        try:
-            tree.write_files(t.root.path, {name: file})
-        except OSError:
-            refused.append(name)
-            continue
-        if run("git", "add", "--force", "--", t.shown(t.root.path / name)).returncode == 0:
-            kept.append(name)
-        else:
-            uncarry(t, [name])
-            refused.append(name)
-    return kept, refused
-
-
-def uncarry(t: Turn, names: Sequence[str]) -> None:
-    """Unstage `names` and remove them from the working tree, where `carry` laid them out."""
-    shown = [t.shown(t.root.path / n) for n in names]
-    _ = run("git", "rm", "--cached", "--quiet", "--ignore-unmatch", "--", *shown)
-    for name in names:
-        (t.root.path / name).unlink(missing_ok=True)
 
 
 def verdict_of(file: File) -> str:

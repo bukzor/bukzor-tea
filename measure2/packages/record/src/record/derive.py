@@ -23,7 +23,7 @@ ROLES: Sequence[Role] = ("propose", "work", "accept")
 # Each action is launched with its own role definition, `.claude/agents/task-ACTION.md`, and
 # its run is recorded under the role that does it. `work` and `decompose` are both the work on a
 # proposed answer: `decompose` where the question's `result-form` is null, so that sub-questions
-# are its only ending (`lint.WRITE_SETS`).
+# are its only ending (`carry.judge.WRITE_SETS`).
 ROLE: Mapping[Action, Role] = {
     "accept": "accept",
     "compose": "work",

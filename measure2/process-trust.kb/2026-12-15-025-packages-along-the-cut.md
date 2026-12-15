@@ -67,7 +67,8 @@ dollars; the branch's last commit subject.
   added since it was written). Ids kept in the main tree's `trash/unit-025/`.
 - [x] 1. `record`: schemas, tree, derive, lint, read-only git, its commands
   (325 passed, 20 xfailed: +3 record pins)
-- [~] 2. `carry`: write sets, view, judge, commit what is carried
-- [ ] 3. `box` and `drive` (the rest of `ratchet`, which goes)
+- [x] 2. `carry`: write sets, view, judge, commit what is carried
+  (326 passed, 20 xfailed: +1 carry pin)
+- [~] 3. `box` and `drive` (the rest of `ratchet`, which goes)
 - [ ] 4. `carry` command and `deliverables/carry.md`, with its test
 - [ ] 5. Paths in pages; witness after; cases smoke run; report

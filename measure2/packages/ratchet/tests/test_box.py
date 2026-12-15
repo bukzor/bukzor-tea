@@ -61,21 +61,6 @@ def files(spec: Mapping[str, object]) -> Files:
     return {name: File(render(name, content).encode()) for name, content in spec.items()}
 
 
-def test_a_run_on_an_answer_sees_it_the_question_beside_it_and_its_given_answers_only():
-    seen = drive_module.view(files(RECORD), "q=x/a=y", "questions")
-    assert sorted(seen) == sorted(
-        ["CLAUDE.md", "q=x/question.yaml", "q=x/a=y/answer.yaml", *GIVEN_ANSWERS]
-    )
-
-
-def test_a_run_on_a_question_sees_it_whole_but_its_run_records():
-    seen = drive_module.view(files(RECORD), "q=x", "questions")
-    assert sorted(seen) == sorted(
-        ["CLAUDE.md", "q=x/question.yaml", "q=x/a=y/answer.yaml", "q=x/a=z/answer.yaml"]
-        + GIVEN_ANSWERS
-    )
-
-
 def test_the_boxs_git_directory_holds_its_file_givens_and_nothing_else(tmp_path: Path):
     repo = tmp_path / "repo"
     first = commit_all(build(repo, {"d/given.csv": "3\n", "d/other.csv": "x\n"}), "givens")

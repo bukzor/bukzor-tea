@@ -1,5 +1,6 @@
 """The role definitions: one per action the driver launches, each naming the endings the carry
-allows that action, so that the definitions and `lint.WRITE_SETS` cannot disagree silently."""
+allows that action, so that the definitions and `carry.judge.WRITE_SETS` cannot disagree silently.
+"""
 
 from collections.abc import Mapping
 from pathlib import Path
@@ -7,11 +8,11 @@ from typing import cast
 
 import pytest
 import yaml
-from ratchet import drive
-from record import derive, lint
+from carry.judge import WRITE_SETS
+from record import derive
 from record.derive import Action
 
-DEFINITIONS = drive.MEASURE2 / ".claude/agents"
+DEFINITIONS = Path(__file__).resolve().parents[3] / ".claude/agents"  # measure2's
 
 
 def frontmatter(path: Path) -> Mapping[str, object]:
@@ -28,7 +29,7 @@ def test_there_is_one_definition_per_action_and_no_other():
 @pytest.mark.parametrize("action", sorted(derive.ROLE))
 def test_a_definition_is_named_for_its_action_and_ends_as_its_write_set_allows(action: str):
     meta = frontmatter(DEFINITIONS / f"task-{action}.md")
-    endings = set(lint.WRITE_SETS[cast(Action, action)]) - {"notes"}
+    endings = set(WRITE_SETS[cast(Action, action)]) - {"notes"}
     ends_in = meta["ends-in"]
     assert isinstance(ends_in, list)
     assert (meta["name"], set(cast(list[str], ends_in))) == (f"task-{action}", endings)

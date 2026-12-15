@@ -20,7 +20,7 @@ Rules:
   givens            a `{path, commit}` given resolves in git; an `{answer}`
                     given names an answer in the tree that holds; a
                     `{ruling}` given stands only in a root question, which
-                    no run adds (`WRITE_SETS`), so no run can say who ruled
+                    no run adds (`carry.judge.WRITE_SETS`), so no run can say who ruled
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Literal, TypedDict
 
 from . import git
-from .derive import Action, Role, answer_state, field, question_state, questions
+from .derive import Role, answer_state, field, question_state, questions
 from .schemas import validator
 from .tree import Kind, Node, walk
 
@@ -54,33 +54,6 @@ RUN_ROLES: Mapping[Kind, frozenset[Role]] = {
     "a": frozenset({"work", "accept"}),
 }
 UNSCHEMED = frozenset({"check", "result.json"})
-
-# WRITE_SETS: what a run may add inside its own directory, by the action it was
-# launched for, and by the part of its ending each addition belongs to. A pattern
-# is a path from the run's directory: `a=*` or `q=*` matches a directory no commit
-# holds yet, and `OTHER` a file outside any `q=` or `a=` directory whose name is
-# not a record's (the code a check runs). Whatever matches none is not carried.
-# No action adds a name beginning with `.`, a run record, `need.yaml`, or
-# instructions that a later run started at or below them would load
-# (`NEVER_ADDED`). A work run's ending is one of `ENDINGS`, each marked by the
-# file named there; one that leaves both has neither carried. Each action's role
-# definition names its endings, and a test holds the two to agree.
-type Part = Literal["answers", "finding", "sub-questions", "verdict", "notes"]
-OTHER = "**"
-FINDING = ("finding.yaml", "result.json", "check", OTHER)
-WRITE_SETS: Mapping[Action, Mapping[Part, Sequence[str]]] = {
-    "propose": {"answers": ("a=*/answer.yaml", "a=*/notes.yaml"), "notes": ("notes.yaml",)},
-    "work": {
-        "finding": FINDING,
-        "sub-questions": ("q=*/question.yaml",),
-        "notes": ("notes.yaml",),
-    },
-    "decompose": {"sub-questions": ("q=*/question.yaml",), "notes": ("notes.yaml",)},
-    "compose": {"finding": FINDING, "notes": ("notes.yaml",)},
-    "accept": {"verdict": ("verdict.yaml",), "notes": ("notes.yaml",)},
-}
-ENDINGS: Mapping[Part, str] = {"finding": "finding.yaml", "sub-questions": "q=*/question.yaml"}
-NEVER_ADDED = frozenset({"need.yaml", "CLAUDE.md", "CLAUDE.local.md"})
 
 
 class Problem(TypedDict):
@@ -148,7 +121,7 @@ def underdefined_problems(node: Node) -> Iterator[tuple[Path, str]]:
     """A finding composed from sub-questions waits for each of them to be answered.
 
     That a question with `result-form: null` is answered only through
-    sub-questions is kept by what the driver carries (`WRITE_SETS`), not here.
+    sub-questions is kept by what the driver carries (`carry.judge.WRITE_SETS`), not here.
     """
     if node.kind != "a" or "finding.yaml" not in node.files:
         return

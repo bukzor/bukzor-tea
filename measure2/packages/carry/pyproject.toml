@@ -1,0 +1,10 @@
+[project]
+name = "carry"
+version = "0"
+description = "What a run may add to the record: its view, the write sets, judging a copy, committing what is carried"
+requires-python = ">=3.13"
+dependencies = ["record"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
