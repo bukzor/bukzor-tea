@@ -33,8 +33,8 @@ Its ground, from the first pass:
   runs do not (`spend-counts-every-party.md`).
 
 Oversight is by exception: the script stops and writes what it saw on a
-lint error, a fired tripwire, a spent limit or a failed run; the
-acceptor checks each answer; the tripwires check the system. What no
+lint error, a spent limit or a failed run; the acceptor checks each
+answer; the tripwires, run by a sitting, check the system. What no
 check looks for, such as a badly posed question, is left to a sitting
 (`who-poses-and-who-judges-need.md`). Implementation needs no party of
 its own: the first system was built by three handoff units in about 35

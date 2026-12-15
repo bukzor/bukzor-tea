@@ -40,7 +40,7 @@ holds no state of the work.
   it needed in `need.yaml` only from the owner's words, quoted, with
   `by: surrogate`; where no words of theirs cover it, ask them.
 - When the driver stopped (a spent limit, a
-  lint error, a fired tripwire, a failed run), bring the owner the output
+  lint error, a failed run), bring the owner the output
   and what each choice would do. Raising a limit, granting an upgrade or
   fixing a record is theirs to rule.
 - Drive the tree by calling `uv run ratchet drive`
