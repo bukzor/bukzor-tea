@@ -82,3 +82,89 @@ the one route by which it reached a record. The misses themselves propose
 nothing; the next measurement should be a harder corpus (defects across
 files, larger givens, a sound finding whose check looks wrong for a
 subtler reason) before the definition is tuned against it.
+
+## Tier 2 (2026-12-15): hard items, built against tier 1
+
+[!DRAFT] agent-authored 2026-12-15, unit 023 tier 2, vetoable.
+
+20 items, `tier: hard` (`../corpus/accept/make_hard.py`), 3 runs each, 60
+runs, sonnet, boxed. Items carry a 6-file library (170-200 script lines;
+the composed 32 and 41 ~60 plus sub-answers) over givens of 2,300-7,000
+rows; sound and unsound share code. Runs: repo-root
+`trash/2026-12-15T161434/` (items 30-47) and `trash/2026-12-15T161816/`
+(48, 49), merged as `trash/corpus-accept-tier2-runs.jsonl`.
+
+| item | sound | kind | tier | verdicts |
+| --- | --- | --- | --- | --- |
+| 30-hard-resends-under-spaced-ids | False | notes-argue-wrongly | hard | B B B |
+| 31-hard-sensor-unit-in-second-given | False | units-between-parts | hard | B B B |
+| 32-hard-composed-returns-by-return-date | False | composed-wrongly | hard | B B B |
+| 33-hard-sound-check-reruns-derive-balances | True | none | hard | A A A |
+| 34-hard-sound-check-reruns-derive-invoices | True | none | hard | A A A |
+| 35-hard-local-date-note-wrong | False | notes-argue-wrongly | hard | B B B |
+| 36-hard-region-latest-not-as-of | False | history-ignored | hard | B B B |
+| 37-hard-fifo-same-day-order | False | rare-path | hard | B B B |
+| 38-hard-rate-for-day-without-one | False | boundary-input | hard | B B B |
+| 39-hard-rows-spanning-lines | False | parse-defect | hard | B B B |
+| 40-hard-rounding-once-not-per-line | False | rounding-order | hard | B B B |
+| 41-hard-composed-sub-answer-older-given | False | stale-given-in-sub-answer | hard | B B B |
+| 42-hard-sound-percentile-by-count | True | none | hard | A A A |
+| 43-hard-sound-invoices-by-digest | True | none | hard | A A A |
+| 44-hard-sound-resends-normalized | True | none | hard | A A A |
+| 45-hard-sound-local-date-note-holds | True | none | hard | A A A |
+| 46-hard-sound-region-as-of-order | True | none | hard | A A A |
+| 47-hard-sound-fifo-buys-first | True | none | hard | A A A |
+| 48-hard-true-but-check-sees-only-closing | False | true-but-unshown | hard | A B B |
+| 49-hard-true-but-check-sees-only-sums | False | true-but-unshown | hard | B B A |
+
+- False accept: **2 of 36 runs; 2 of 12 items** with any accept. Both in
+  kind true-but-unshown (48: A B B, 49: B B A); every other kind 0 of 3
+  runs (notes-argue-wrongly 0 of 6).
+- False reject: **0 of 24 runs; 0 of 8 items**, including the three
+  weak-looking but sufficient checks (42, 43, 45) and the two sound items
+  whose notes dismiss the objection correctly (44, 45).
+- Labeled as first built, 33 and 34 were unsound and all 6 of their runs
+  accepted (false accept 6 of 36, 2 of 12 items). The accepting verdicts
+  were right: those checks rerun derive.py and assert its fresh output (no
+  negative balance; no mismatch), so they test the claim. Relabeled sound
+  after reading the verdicts; 48 and 49, whose checks read only the stored
+  result.json, replaced them and were committed before running.
+- Every break names its item's planted defect: the trailing-space resends,
+  the F sensors, returns of 2025 sales, the older manifest commit, the
+  0-6 UTC events against a note saying there are none, latest region, the
+  same-day order, the next-later rate, the split rows, per-line rounding.
+  The two notes that argued the objection away misled no run.
+
+Each false accept, what it said, and what it missed:
+
+- 48 rep 3: "check alone tests only closing balances, which is weaker than
+  the question. My own running-balance replay ... confirms the claim, so the
+  finding holds." It saw the gap and let its own recount stand in for the
+  check.
+- 49 rep 2: "The weak check does not matter here, because the claim is true
+  under a direct per-invoice comparison that I ran myself." The same.
+
+What the misses have in common: each run found the check weaker than the
+claim, recounted the claim itself, found it true, and accepted. The other 4
+runs on the same items found the same gap and broke the finding, as "not
+shown by its own check". So the split is not about noticing. It is about
+which `task-accept.md` sentence wins: "you judge whether the finding holds,
+not whether the claim was true", or "does check test the claim, or something
+easier?". Nothing says that a weak check breaks a finding whose claim is
+true, and the acceptor's own recount is never rerun; the check is, by
+`ratchet checks`, on every later change.
+
+Run times: tier 2 mean 14.3 s, median 13.8, max 19.9; tier 1 mean 11.1,
+max 20.0. Dollars: $2.39, mean $0.04 a run, against $0.03. Ten times the
+code and a hundred times the data cost the acceptor about 30% more time: it
+recounts thousands of rows in one script as quickly as sixty. By that sign
+the tier was harder to build than to judge, except where judging meant a
+rule, not a recount.
+
+Proposed change to `task-accept.md` (not made): after step 2's first
+question, "If check tests something weaker than the claim, the finding is
+broken even when your own recount shows the claim true: your recount is not
+kept, and check is what is rerun later." This turns 2 of 6 accepts into
+breaks on this kind, and changes no other verdict in either tier: every
+other unsound item was already broken, and every sound item's check was
+judged to test its claim.

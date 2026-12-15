@@ -117,9 +117,9 @@ dollars, deviations.
       it, and recount from the givens by the question's wording: 18 items,
       30-41 unsound, 42-47 sound, `tier: hard`, by `corpus/accept/make_hard.py`
       (reuses make.py's build and verify).
-- [~] Runs: 18 x 3, cap $4.80, started 15:58 on 7fe84e23; log repo-root
-      `trash/corpus-accept-run-hard.log`.
-- [ ] Result: a Tier 2 section in `acceptor-corpus.md`.
+- [x] Runs: 18 x 3 (16:14, on 7fe84e23), then 48 and 49 x 3 (16:18); 60 runs,
+      all clean.
+- [x] Result: Tier 2 section in `acceptor-corpus.md`.
 
 ### Decisions
 
@@ -149,3 +149,20 @@ dollars, deviations.
   truth changed after the verdicts were read, so both labelings are reported.
   48 and 49 replace them, with checks that read the stored result.json and
   never rerun derive.py; committed before they ran.
+
+### Tier 2 report
+
+- False accept: 2 of 36 runs, 2 of 12 items, both true-but-unshown (48, 49);
+  0 in every other kind. As first labeled (33, 34 unsound): 6 of 36, 2 of 12.
+- False reject: 0 of 24 runs, 0 of 8 items.
+- Misses in common: the run saw the check was weaker than the claim, recounted
+  the claim, found it true, and accepted; 4 other runs on the same items broke
+  them for the same gap. `task-accept.md` does not say which wins.
+- Proposed (not made): a weak check breaks a finding even when the acceptor's
+  own recount shows the claim true, since only the check is rerun later.
+- Run times: mean 14.3 s (tier 1: 11.1), max 19.9; the tier cost the acceptor
+  little more time. Dollars: $2.39 of the further $5.
+- Deviations: 33 and 34 relabeled sound after their verdicts (the acceptor's
+  argument was right) and replaced by 48, 49, committed before running; so 20
+  items, 8 sound. Composed items 32, 41 run to ~60 script lines plus
+  sub-answers, under the 150 asked.
