@@ -19,6 +19,7 @@ from .ratchet_trees import build, git, judged, render, worked
 from .test_drive import LAUNCHED, LIMIT, PROPOSED, RESULT, Put, cli_lines, committed, drive
 from .test_drive import put as put  # the fixture
 from .test_drive import script, step, tree
+from .attack_c_support import scripted_finding_run
 
 SPEND = {"spend-limit.yaml": [{**LIMIT, "tokens": 1_000_000}]}
 A = "questions/q=x/a=y"
@@ -140,12 +141,26 @@ def test_an_ignored_addition_and_a_symlink_are_dropped():
 
 def test_an_addition_that_would_replace_a_committed_file_or_is_not_utf_8_is_dropped():
     record = {**RECORD, **files({"q=x/a=y/notes.yaml": ["n"]})}
-    after = {**record, **files({"q=x/a=y/notes.yaml/t.py": "x", "q=x/a=y/t-\udcff.py": "x"})}
+    code = {"notes.yaml/t.py": "x", "t-\udcff.py": "x", "t.py": "x"}
+    after = {**record, **files({f"q=x/a=y/{n}": c for n, c in {**FINDING, **code}.items()})}
     carried, dropped = drive_module.judge("work", "q=x/a=y", record, after, ())
-    assert (carried, dropped) == (
-        {},
-        [("q=x/a=y/notes.yaml/t.py", "not-addable"), ("q=x/a=y/t-\udcff.py", "not-addable")],
-    )
+    assert "q=x/a=y/t.py" in carried
+    assert dropped == [
+        ("q=x/a=y/notes.yaml/t.py", "not-addable"),
+        ("q=x/a=y/t-\udcff.py", "not-addable"),
+    ]
+
+
+def test_a_file_the_driver_cannot_read_is_dropped_and_the_rest_carried(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    scripted_finding_run(put, '(a / "t.py").write_text("x"); (a / "t.py").chmod(0)')
+    assert drive(capsys)[0] == 0
+    record = record_of(capsys, "work")
+    assert "judge-failed" not in record
+    assert record["dropped"] == [{"path": f"{A}/t.py", "reason": "not-addable"}]
+    assert show(tmp_path, f"{A}/finding.yaml")
 
 
 def test_a_turn_whose_judging_raises_commits_the_run_s_record_and_carries_nothing(

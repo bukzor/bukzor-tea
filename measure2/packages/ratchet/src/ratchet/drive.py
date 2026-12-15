@@ -747,7 +747,7 @@ def launched(
         after = {n: tree.read_file(copy / n) for n in listed if n in before or not over}
         ignored = git.ignored(t.root.path, [n for n in after if n not in before and git_path(n)])
         carried, dropped = judge(t.action, t.directory, before, after, ignored)
-        dropped += [(n, "too-large") for n in added if over]
+        dropped.extend((n, "too-large") for n in added if over)
         files = {**t.record, **carried, name: tree.read_file(written)}
         return carried, dropped, *t.problems(files)
 

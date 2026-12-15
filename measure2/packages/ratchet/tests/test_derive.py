@@ -195,11 +195,11 @@ class TestSpend:
         assert (spend["dollars"], spend["tokens"], spend["uncosted"]) == (0.5, 200, 1)
 
     @pytest.mark.parametrize("bad", [float("inf"), float("nan"), -1])
-    def test_a_limit_or_budget_no_run_could_be_held_to_is_none(self, tmp_path: Path, bad: float):
-        files = {
-            "spend-limit.yaml": [{**self.LIMIT, "dollars": bad}],
-            "q=x/question.yaml": {**QUESTION, "budget-minutes": bad},
-        }
-        root = load(tmp_path, files)
+    def test_a_limit_no_run_could_be_held_to_is_none(self, tmp_path: Path, bad: float):
+        root = load(tmp_path, {"spend-limit.yaml": [{**self.LIMIT, "dollars": bad}]})
         assert derive.spend(root)["limit"] is None
+
+    @pytest.mark.parametrize("bad", [float("inf"), float("nan"), -1, 0])
+    def test_a_budget_no_run_could_be_held_to_is_the_default(self, tmp_path: Path, bad: float):
+        root = load(tmp_path, {"q=x/question.yaml": {**QUESTION, "budget-minutes": bad}})
         assert derive.budget_minutes(root.children[0]) == derive.DEFAULT_BUDGET_MINUTES

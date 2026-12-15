@@ -78,7 +78,7 @@ you chose not to fix and why.
 - [x] 6: only run records count: `derive.run_records` matches `tree.RUN_RECORD`; `derive.amount` refuses a negative or non-finite bill or count.
 - [x] 7: non-finite numbers: `schemas.Validator`, a JSON `number` is finite in every schema; `derive.budget_minutes` and `limit_in_force` read through `amount`. Attack restated (RESTATED): it requires the sub-question carried.
 - [x] 8: judging is bounded: `tree.parse` refuses an alias, and a too-deep value (`RecursionError`); `drive` lists what a run added before reading it, and past `MAX_ADDED_FILES` or `MAX_ADDED_BYTES` drops it all unread (`too-large`).
-- [ ] Mutation pass (ten)
+- [x] Mutation pass: 14 mutants (`trash/unit-024/mutate.py`), 11 killed, 3 survived (non-UTF-8 name, unreadable file, zero budget); tests added, all 14 killed.
 - [ ] Ledger callouts, checks; `uv run cases machinery`; role cases if needed
 - [ ] Final report
 
