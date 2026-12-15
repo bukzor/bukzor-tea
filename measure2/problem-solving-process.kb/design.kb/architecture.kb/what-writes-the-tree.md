@@ -21,4 +21,15 @@ Acting on it: `measure2/driver-script.kb/2026-12-13-007-delete-what-no-case-call
 deletes the tripwire step, the one automatic writer. Closed by a case
 showing each remaining writer either removed or seen by `drive`.
 
+> [!DRAFT] agent-authored 2026-12-15, unit 005
+> (`measure2/process-trust.kb/2026-12-15-005-who-may-write-what.md`),
+> vetoable: the answer now held is `what-writes-the-tree/carry-from-a-copy.md`.
+> The trust attacks of round 1 broke T2 through the run itself, which
+> this question's first answer counted as the owner of its change: a
+> run rewrote or removed committed records in its own directory, and
+> `drive` committed them. The answers it beat are beside it in
+> `what-writes-the-tree/`. Closed by the round-1 attacks on T2 passing
+> once the carry is built, with the additions-only scan printing nothing
+> on `questions/`.
+
 [failures]: ../../../process-trials.kb/what-the-failures-share.md

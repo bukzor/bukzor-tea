@@ -21,4 +21,15 @@ Acting on it: `measure2/process-cases.kb/2026-12-13-001-the-box.md`,
 on the owner's ruling `a-run-sees-only-its-binds.md`. Closed by a role
 case run in the box that leaves its records with nothing else visible.
 
+> [!DRAFT] agent-authored 2026-12-15, unit 005
+> (`measure2/process-trust.kb/2026-12-15-005-who-may-write-what.md`),
+> vetoable: the answer now held is
+> `what-a-run-can-see/its-view-and-nothing-else.md`. The box as built
+> (`what-a-run-can-see/the-tree-and-its-transcripts-whole.md`) lends
+> every run the whole tree, every transcript of the tree, and the whole
+> history. The trust attacks of round 1 and the known breaks used those
+> lends, and so did a check rerun outside any box. The answers the held
+> one beat are beside it. Closed by the round-1 attacks on T5 passing,
+> with `cases.outside` empty in every role case, once the view is built.
+
 [failures]: ../../../process-trials.kb/what-the-failures-share.md
