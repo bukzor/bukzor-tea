@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 blocked-by: []
 required-reading:
   - process-cases.kb/CLAUDE.md
@@ -87,8 +87,39 @@ Never read anything under `measure/`.
 
 ## Steps
 
+- [x] Required reading; the ledger's goals, requirements, open claims and
+      verdicts; trials, failures review, blind readings, cases units, `cases`.
+- [x] Placed against the owner's goals (`~/.claude/user-intent.md`: new
+      levels of means on stalled ones); the plan carries caps for that.
+- [x] Wrote `process-trust.md`.
+
 ## Decisions
+
+- Trust is defined at the first scale of the real problem: the owner acts on
+  it there (SCALE_FOLLOWS_TRUST). That ranks the claims by what a failure
+  costs, as S1 (silent, compounding) and S2 (visible waste).
+- Best effort is measured, not asserted: independent attackers with an
+  overlap estimate, sealed seeded defects, and a held-out half. Historical
+  reverts are the headline seeds. Fresh mutants share their authors' blind
+  spots with the attackers, and real past defects do not.
+- Attackers are kept from the failure history, so that rediscovering it is
+  part of the measurement and not handed to them.
+- One whole-tree round, at the end and not iterated: the only attack on
+  composition across turns. Set 2 already has its expectations committed.
+- No model is on Fable. Opus does attack and seed design, Sonnet runs and
+  tabulates.
+- Instrument additions: none required. Conditional ones: transcript path to
+  `check` (if 003 step 4 does not land); a manager case kind (if attacked).
 
 ## Open Questions
 
+- The bars (0 of 20 for S1, 75% of the fresh seeds, three rounds, $120) are
+  my commitments. The owner may set them otherwise before unit 0.
+- The attackers are Claude models, as the builders are, so blind spots
+  shared across models are uncovered. Only the owner's optional attack
+  reaches them.
+
 ## Final report
+
+Deliverable: `process-trust.md`. Nothing built, no model launched, no checks
+needed (no code touched). Deviations: none.
