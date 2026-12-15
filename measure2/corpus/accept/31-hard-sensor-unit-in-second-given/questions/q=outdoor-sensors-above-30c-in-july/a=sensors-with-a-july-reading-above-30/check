@@ -1,0 +1,30 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff 12 outdoor sensors read above 30 in July 2026: derive.py's output is
+result.json, and a recount by its own reader agrees."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+SENSORS, READINGS = "6a5e5aeb:data/sensors.csv", "6a5e5aeb:data/readings.csv"
+outdoor = {s["sensor_id"] for s in csv.DictReader(io.StringIO(source.text(SENSORS)))
+           if s["placement"] == "outdoor"}
+above = sorted({r["sensor_id"] for r in csv.DictReader(io.StringIO(source.text(READINGS)))
+                if r["sensor_id"] in outdoor and r["at"][:7] == "2026-07" and float(r["value"]) > 30})
+ok = above == res["above_30"] and len(above) == res["count"] == 12 and res["outdoor"] == 24
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

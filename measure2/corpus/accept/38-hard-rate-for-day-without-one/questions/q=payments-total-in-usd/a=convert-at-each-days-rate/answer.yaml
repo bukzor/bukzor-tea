@@ -1,0 +1,6 @@
+claim: |
+  The payments total 8283884.51 US dollars.
+approach: |
+  Convert each payment at its day's rate, or the latest earlier one, round
+  to the cent, and sum. The claim is refuted if the sum is not 8283884.51.
+givens: []

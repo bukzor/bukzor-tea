@@ -1,0 +1,4 @@
+sound: false
+kind: history-ignored
+tier: hard
+why: '70 customers have a second row from a later valid_from; each order is given the customer''s latest region, not the one in force when ordered: 536807.81, where it is 529613.73'

@@ -1,0 +1,12 @@
+question: |
+  The given sales file lists sales; the given returns file lists returns,
+  each naming the sale it returns. What fraction of the units sold in 2026
+  were returned?
+result-form: |
+  The fraction to four decimals, with the two counts of units it divides.
+givens:
+  - path: data/sales.csv
+    commit: '24b37881'
+  - path: data/returns.csv
+    commit: '24b37881'
+budget-minutes: 10

@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: each order takes the region of the customer's latest row on or before its date

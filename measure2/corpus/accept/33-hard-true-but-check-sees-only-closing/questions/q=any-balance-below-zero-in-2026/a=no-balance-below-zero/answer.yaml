@@ -1,0 +1,6 @@
+claim: |
+  No account's balance went below zero at any point in 2026.
+approach: |
+  Apply each account's postings in order and track its lowest balance. The
+  claim is refuted if any account's lowest balance is below zero.
+givens: []

@@ -1,0 +1,28 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff 132 high-priority tickets were opened in April to June 2026, as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import json
+import subprocess
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+TICKETS = "5f39a636:data/tickets.csv"
+tickets = source.records(TICKETS)
+ids = [t["ticket_id"] for t in tickets]
+q2 = sorted(t["ticket_id"] for t in tickets
+            if t["priority"] == "high" and "2026-04-01" <= t["opened_on"] < "2026-07-01")
+ok = (len(set(ids)) == len(ids) == res["tickets"] and q2 == res["high_q2"]
+      and len(q2) == res["count"] == 132 and sum(res["by_priority"].values()) == len(ids))
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Exit 0 iff the two manifests weigh 587690.51 kg: derive.py's output from the sub-answers
+# is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.kg == 587690.51 and .crates == 2900' result.json

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff the manifest's crates weigh 302407.20 kg: derive.py's output is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.kg == 302407.20' result.json

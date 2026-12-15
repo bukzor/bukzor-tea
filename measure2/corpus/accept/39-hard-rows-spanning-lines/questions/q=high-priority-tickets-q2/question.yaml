@@ -1,0 +1,9 @@
+question: |
+  How many high-priority tickets in the given file were opened in the
+  second quarter of 2026, April to June?
+result-form: |
+  The number of tickets, with their ids.
+givens:
+  - path: data/tickets.csv
+    commit: '5f39a636'
+budget-minutes: 10

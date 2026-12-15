@@ -1,0 +1,5 @@
+- |
+  The feed has 4165 rows and 4100 distinct payment ids once spaces around
+  an id are dropped: 25 ids arrive with a trailing space, each a resend of
+  the same id without it (same payer and amount, same day). No two rows
+  with different ids share payer, amount and received date.

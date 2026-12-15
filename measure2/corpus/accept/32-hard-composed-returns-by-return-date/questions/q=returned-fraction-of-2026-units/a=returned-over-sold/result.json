@@ -1,0 +1,9 @@
+{
+ "from": [
+  "q=units-sold-in-2026/a=sum-of-sale-units",
+  "q=units-returned-in-2026/a=sum-of-return-units"
+ ],
+ "units_sold": 12868,
+ "units_returned": 689,
+ "fraction": 0.0535
+}

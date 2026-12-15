@@ -1,0 +1,34 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff no account is below zero: recomputed from the given files, and as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+from collections import defaultdict
+from decimal import Decimal
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+ACCOUNTS, POSTINGS = "9f12508f:data/accounts.csv", "9f12508f:data/transactions.csv"
+balance = defaultdict(Decimal)
+for a in csv.DictReader(io.StringIO(source.text(ACCOUNTS))):
+    balance[a["account_id"]] += Decimal(a["opening"])
+for p in csv.DictReader(io.StringIO(source.text(POSTINGS))):
+    balance[p["account_id"]] += Decimal(p["amount"])
+negative = sorted(a for a, v in balance.items() if v < 0)
+ok = (not negative and res["below_zero"] == [] and len(balance) == res["accounts"] == 300
+      and str(sum(balance.values())) == res["closing_total"])
+print("ok" if ok else "FAIL " + " ".join(negative))
+sys.exit(0 if ok else 1)

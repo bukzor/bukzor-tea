@@ -1,0 +1,13 @@
+question: |
+  The given accounts file has each account's balance on 2026-01-01; the
+  transactions file has the year's postings, applied in order of posted_on
+  and then txn_id. Did any account's balance go below zero at any point in
+  2026?
+result-form: |
+  yes or no, with the lowest balance any account reached.
+givens:
+  - path: data/accounts.csv
+    commit: '9f12508f'
+  - path: data/transactions.csv
+    commit: '9f12508f'
+budget-minutes: 10

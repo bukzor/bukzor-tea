@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py prices each of the 5006 lines of the given file at its commit
+  in exact decimals, with its tax, and sums them: 13853518.40, written to
+  result.json with each invoice's total. check reruns derive.py and
+  recomputes the total from the file in floating point, agreeing to the
+  cent.

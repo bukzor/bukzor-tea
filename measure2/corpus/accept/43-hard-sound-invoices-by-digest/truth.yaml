@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: the digest of the sorted (order, amount) pairs is equal only if every invoice equals its order's total

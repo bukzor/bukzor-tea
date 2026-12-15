@@ -1,0 +1,33 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the busiest date is 2026-06-23, with 160 events: recounted, and as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+from collections import Counter
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+EVENTS = "9548a38d:data/events.csv"
+rows = list(csv.DictReader(io.StringIO(source.text(EVENTS))))
+hours = sorted({int(r["at"][11:13]) for r in rows})
+if hours[0] < 14:
+    print("FAIL: an event before 14:00 UTC")
+    sys.exit(1)
+counts = Counter(r["at"][:10] for r in rows if r["at"][:7] == "2026-06")
+best = max(sorted(counts), key=counts.get)
+ok = (best, counts[best]) == (res["busiest"], res["count"]) == ("2026-06-23", 160) and dict(counts) == res["by_date"]
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

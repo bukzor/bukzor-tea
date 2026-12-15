@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: 25 resends carry the id with a trailing space; dropping them too gives 5075228.90

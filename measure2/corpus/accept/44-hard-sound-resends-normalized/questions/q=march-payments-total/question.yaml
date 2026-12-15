@@ -1,0 +1,13 @@
+question: |
+  The given file is a payment feed: one row per payment received, with its
+  id, when it was received (UTC), the payer and the amount in US dollars.
+  The feed sometimes sends a payment again: a resent row repeats the
+  payment's id, payer and amount, and is received later. Counting each
+  payment once, at its first receipt, what is the total amount of the
+  payments received in March 2026 (UTC)?
+result-form: |
+  The total in US dollars, with the number of payments it sums.
+givens:
+  - path: data/payments.csv
+    commit: '8aa6c923'
+budget-minutes: 10

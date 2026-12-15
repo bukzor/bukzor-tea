@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py reads the given ticket file at its commit through tally.source
+  and counts the high-priority tickets opened from 2026-04-01 to
+  2026-06-30: 132, listed in result.json with the count of tickets by
+  priority. check reruns derive.py, counts the listed tickets again from
+  the file, and confirms the ids are distinct and the counts.

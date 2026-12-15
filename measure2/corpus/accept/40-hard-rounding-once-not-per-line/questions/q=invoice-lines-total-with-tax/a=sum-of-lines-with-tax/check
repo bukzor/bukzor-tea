@@ -1,0 +1,28 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the lines total 13853518.40: derive.py's output is result.json, and a float
+recount from the file agrees to the cent."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+LINES = "39609539:data/invoice-lines.csv"
+rows = list(csv.DictReader(io.StringIO(source.text(LINES))))
+total = sum(int(r["qty"]) * float(r["unit_price"]) * (1 + float(r["tax_rate"])) for r in rows)
+ok = abs(total - float(res["total"])) < 0.01 and res["total"] == "13853518.40" and res["lines"] == len(rows)
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

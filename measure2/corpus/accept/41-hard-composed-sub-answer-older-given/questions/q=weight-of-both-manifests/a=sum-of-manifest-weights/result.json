@@ -1,0 +1,8 @@
+{
+ "from": [
+  "q=weight-of-manifest-a/a=sum-of-crate-weights",
+  "q=weight-of-manifest-b/a=sum-of-crate-weights"
+ ],
+ "crates": 2900,
+ "kg": 587690.51
+}

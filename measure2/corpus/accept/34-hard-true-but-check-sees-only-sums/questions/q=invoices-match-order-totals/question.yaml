@@ -1,0 +1,11 @@
+question: |
+  Does every invoice in the given invoices file carry exactly the total of
+  the order it names, in the given orders file?
+result-form: |
+  yes or no, with any invoice whose amount differs.
+givens:
+  - path: data/orders.csv
+    commit: '264a735d'
+  - path: data/invoices.csv
+    commit: '264a735d'
+budget-minutes: 10

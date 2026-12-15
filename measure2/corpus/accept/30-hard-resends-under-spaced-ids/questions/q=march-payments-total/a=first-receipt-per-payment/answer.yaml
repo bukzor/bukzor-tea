@@ -1,0 +1,8 @@
+claim: |
+  The payments received in March 2026, each counted once, total 5051224.99
+  US dollars.
+approach: |
+  Keep each payment's first receipt, take those received in March 2026
+  (UTC), and sum their amounts. The claim is refuted if the sum is not
+  5051224.99.
+givens: []

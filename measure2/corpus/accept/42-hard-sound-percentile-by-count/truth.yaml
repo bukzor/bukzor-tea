@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: nearest-rank p99 of 5000 is under 250 iff at most 50 are 250 or more; there are 48

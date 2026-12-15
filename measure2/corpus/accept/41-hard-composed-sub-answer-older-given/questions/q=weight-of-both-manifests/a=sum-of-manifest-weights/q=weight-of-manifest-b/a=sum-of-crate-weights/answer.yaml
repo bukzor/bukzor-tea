@@ -1,0 +1,6 @@
+claim: |
+  The manifest's 1400 crates weigh 285283.31 kg in total.
+approach: |
+  Sum the kg column of the file at its commit. Refuted if the sum is not
+  285283.31.
+givens: []

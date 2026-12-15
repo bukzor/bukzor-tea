@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py joins each of the 3000 invoices to its order in the given
+  files at their commit and finds no amount differing from its order's
+  total (result.json). check confirms that both files hold 3000 rows over
+  the same order ids, that the invoice amounts and the order totals add to
+  the same sum, and that result.json lists no mismatch.

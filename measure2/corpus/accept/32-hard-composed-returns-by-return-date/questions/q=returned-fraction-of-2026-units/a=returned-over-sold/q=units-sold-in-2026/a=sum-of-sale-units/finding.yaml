@@ -1,0 +1,4 @@
+finding: supported
+summary: |
+  derive.py sums the units of the 2026 rows of the given file at its
+  commit: 12868. check re-derives it.

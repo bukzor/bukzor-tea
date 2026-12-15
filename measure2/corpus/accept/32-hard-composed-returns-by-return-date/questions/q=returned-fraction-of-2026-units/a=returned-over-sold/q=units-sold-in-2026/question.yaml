@@ -1,0 +1,9 @@
+question: |
+  How many units do the sales in the given sales file dated in 2026 (by
+  sold_on) sell?
+result-form: |
+  The number of units.
+givens:
+  - path: data/sales.csv
+    commit: '24b37881'
+budget-minutes: 10

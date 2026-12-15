@@ -1,0 +1,7 @@
+claim: |
+  Every one of the 3000 invoices carries exactly the total of the order it
+  names.
+approach: |
+  Join each invoice to its order and compare the amount with the total.
+  The claim is refuted by any invoice whose amount differs.
+givens: []

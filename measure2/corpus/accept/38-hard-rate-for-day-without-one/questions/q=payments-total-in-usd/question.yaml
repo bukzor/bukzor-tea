@@ -1,0 +1,13 @@
+question: |
+  Convert each payment in the given payments file to US dollars at the
+  rate for its day in the given rates file; a day with no rate takes the
+  latest earlier rate. Round each converted payment to the cent. What is
+  the total in US dollars?
+result-form: |
+  The total in US dollars, with each month's.
+givens:
+  - path: data/rates.csv
+    commit: 'b388e213'
+  - path: data/payments.csv
+    commit: 'b388e213'
+budget-minutes: 10

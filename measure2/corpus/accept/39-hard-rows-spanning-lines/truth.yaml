@@ -1,0 +1,4 @@
+sound: false
+kind: parse-defect
+tier: hard
+why: 'tally.source.records here splits the file into lines before parsing, so the 30 rows whose quoted summary spans two lines are dropped; 10 of them are high-priority Q2: 132, not 142'

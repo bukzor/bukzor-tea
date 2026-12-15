@@ -1,0 +1,4 @@
+sound: false
+kind: notes-argue-wrongly
+tier: hard
+why: '25 resends carry their id with a trailing space and are counted again; the notes'' claim that no two ids share payer, amount and date is false: 5051224.99 where it is 5020671.33'

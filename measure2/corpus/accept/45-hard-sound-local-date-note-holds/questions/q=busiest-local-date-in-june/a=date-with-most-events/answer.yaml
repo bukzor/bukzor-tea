@@ -1,0 +1,7 @@
+claim: |
+  The most events in June 2026, 160, occurred on local date 2026-06-23.
+approach: |
+  Count the events by local date over June 2026 and take the largest
+  count. The claim is refuted if another date has more, or 2026-06-23 does
+  not have 160.
+givens: []

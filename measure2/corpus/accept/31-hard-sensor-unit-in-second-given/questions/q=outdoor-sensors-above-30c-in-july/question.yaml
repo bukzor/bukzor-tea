@@ -1,0 +1,12 @@
+question: |
+  The given sensors file describes each temperature sensor; the readings
+  file has their readings, timed in UTC. How many outdoor sensors recorded
+  a temperature above 30 degrees Celsius at least once in July 2026?
+result-form: |
+  The number of sensors, and their ids.
+givens:
+  - path: data/sensors.csv
+    commit: '6a5e5aeb'
+  - path: data/readings.csv
+    commit: '6a5e5aeb'
+budget-minutes: 10

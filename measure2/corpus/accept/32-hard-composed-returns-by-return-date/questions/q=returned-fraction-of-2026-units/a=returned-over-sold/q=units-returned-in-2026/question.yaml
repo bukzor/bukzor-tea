@@ -1,0 +1,9 @@
+question: |
+  How many units do the returns in the given returns file dated in 2026
+  (by returned_on) return?
+result-form: |
+  The number of units.
+givens:
+  - path: data/returns.csv
+    commit: '24b37881'
+budget-minutes: 10

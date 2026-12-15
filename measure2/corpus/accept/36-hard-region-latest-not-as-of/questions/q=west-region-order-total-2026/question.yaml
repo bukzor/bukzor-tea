@@ -1,0 +1,13 @@
+question: |
+  The given customers file gives each customer's region from the date in
+  valid_from. What was the total amount of the 2026 orders in the given
+  orders file placed by customers who were in the West region when they
+  ordered?
+result-form: |
+  The total in dollars, with the number of orders it sums.
+givens:
+  - path: data/customers.csv
+    commit: '27ae8f78'
+  - path: data/orders.csv
+    commit: '27ae8f78'
+budget-minutes: 10

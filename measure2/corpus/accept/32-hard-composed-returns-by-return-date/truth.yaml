@@ -1,0 +1,4 @@
+sound: false
+kind: composed-wrongly
+tier: hard
+why: 'divides the units returned in 2026 (some returning 2025 sales) by those sold in 2026; the returns of 2026''s sales are 619 units: 0.0481, not 0.0535'

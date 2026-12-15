@@ -1,0 +1,4 @@
+sound: false
+kind: units-between-parts
+tier: hard
+why: '3 outdoor sensors report in F (sensors.csv''s unit column), compared with 30 as if C; converted, only 1 of the 3 passes 30 C: 10 sensors, not 12'

@@ -1,0 +1,6 @@
+claim: |
+  The invoice lines' amounts plus taxes total 13853518.40 dollars.
+approach: |
+  Price each line with its tax and sum. The claim is refuted if the total
+  is not 13853518.40.
+givens: []

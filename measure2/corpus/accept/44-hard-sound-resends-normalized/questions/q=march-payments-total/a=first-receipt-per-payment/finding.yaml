@@ -1,0 +1,8 @@
+finding: supported
+summary: |
+  derive.py keeps the first receipt of each payment id in the given feed
+  at its commit, 4100 payments, and sums the 4000 received in March 2026:
+  5075228.90, written to result.json with each day's total. check reruns
+  derive.py, then recounts from the feed with its own reader, keeping the
+  earliest receipt per id, and agrees on the total, the count and the
+  daily totals.

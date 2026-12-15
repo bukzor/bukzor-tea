@@ -1,0 +1,6 @@
+claim: |
+  The sales dated in 2026 sell 12868 units.
+approach: |
+  Sum the units of the rows whose sold_on is in 2026. Refuted if the sum
+  is not 12868.
+givens: []

@@ -1,0 +1,12 @@
+question: |
+  The given file lists 2026's stock moves: purchases, with their unit
+  cost, and sales. Stock starts empty. Cost the sales first in, first out:
+  a sale takes the oldest units of its SKU in stock first. On a day with
+  both, a SKU's purchases come before its sales. What is the cost of goods
+  sold for 2026?
+result-form: |
+  The cost of goods sold in dollars, to the cent, with each SKU's.
+givens:
+  - path: data/stock-moves.csv
+    commit: '2dd14c4e'
+budget-minutes: 10

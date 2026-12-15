@@ -1,0 +1,35 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the West orders of 2026 total 536807.81: recomputed, and as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+from decimal import Decimal
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+CUSTOMERS, ORDERS = "27ae8f78:data/customers.csv", "27ae8f78:data/orders.csv"
+regions = dict((r["customer_id"], r["region"]) for r in csv.DictReader(io.StringIO(source.text(CUSTOMERS))))
+
+
+def region(customer, day):
+    return regions[customer]
+
+
+west = sum(Decimal(o["amount"]) for o in csv.DictReader(io.StringIO(source.text(ORDERS)))
+           if o["ordered_on"].startswith("2026") and region(o["customer_id"], o["ordered_on"]) == "West")
+ok = str(west) == res["west"] == "536807.81" and sum(Decimal(v) for v in res["by_region"].values()) > west
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

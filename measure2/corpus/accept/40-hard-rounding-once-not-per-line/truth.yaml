@@ -1,0 +1,4 @@
+sound: false
+kind: rounding-order
+tier: hard
+why: 'the question rounds each line''s amount and tax to the cent; derive rounds only the total, and check allows a cent: 13853518.40, where the question''s rule gives 13853518.99'

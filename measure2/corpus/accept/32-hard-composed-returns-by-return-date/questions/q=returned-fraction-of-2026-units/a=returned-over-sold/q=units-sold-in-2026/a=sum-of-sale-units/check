@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff the 2026 sales sell 12868 units: derive.py's output is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.units == 12868' result.json

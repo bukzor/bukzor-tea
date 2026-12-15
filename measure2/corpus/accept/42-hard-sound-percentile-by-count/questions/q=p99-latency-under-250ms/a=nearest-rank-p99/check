@@ -1,0 +1,29 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the nearest-rank 99th percentile is under 250 ms: at most n - ceil(0.99 n)
+requests take 250 ms or more."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import math
+import subprocess
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+LATENCY = "12075035:data/latency.csv"
+ms = [int(r["ms"]) for r in csv.DictReader(io.StringIO(source.text(LATENCY)))]
+slow = sum(m >= 250 for m in ms)
+ok = slow <= len(ms) - math.ceil(0.99 * len(ms)) and res["p99_ms"] < 250 and res["requests"] == len(ms)
+print(f"{slow} of {len(ms)} at 250 ms or more" if ok else "FAIL")
+sys.exit(0 if ok else 1)

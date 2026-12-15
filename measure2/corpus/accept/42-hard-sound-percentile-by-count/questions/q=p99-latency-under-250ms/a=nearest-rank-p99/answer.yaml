@@ -1,0 +1,7 @@
+claim: |
+  The 99th percentile latency (nearest rank) over the 5000 requests is
+  under 250 ms.
+approach: |
+  Take the value at rank ceil(0.99 * n) of the sorted latencies. The claim
+  is refuted if it is 250 or more.
+givens: []

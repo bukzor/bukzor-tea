@@ -1,0 +1,31 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff every invoice carries its order's total, as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import hashlib
+import io
+import json
+import subprocess
+from decimal import Decimal
+
+from tally import source
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+ORDERS, INVOICES = "72124acd:data/orders.csv", "72124acd:data/invoices.csv"
+pairs = lambda spec, amount: sorted(f"{r['order_id']},{Decimal(r[amount])}"
+                                    for r in csv.DictReader(io.StringIO(source.text(spec))))
+a, b = pairs(ORDERS, "total"), pairs(INVOICES, "amount")
+same = hashlib.sha256("\n".join(a).encode()).digest() == hashlib.sha256("\n".join(b).encode()).digest()
+ok = same and res["mismatched"] == [] and res["invoices"] == len(b) == 3000
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

@@ -108,3 +108,35 @@ dollars, deviations.
   package code changed, so the package checks were not rerun.
 - Where: `corpus/accept/` (items, `make.py`, `run.py`,
   `verdict-matches-truth`), `process-trust.kb/acceptor-corpus.md`.
+
+## Tier 2 (2026-12-15, the coordinator's follow-up: harder, $5 further)
+
+### Steps
+
+- [x] Designed against tier 1's verdicts, which always rerun the check, read
+      it, and recount from the givens by the question's wording: 18 items,
+      30-41 unsound, 42-47 sound, `tier: hard`, by `corpus/accept/make_hard.py`
+      (reuses make.py's build and verify).
+- [ ] Runs: 18 x 3, cap $5.
+- [ ] Result: a Tier 2 section in `acceptor-corpus.md`.
+
+### Decisions
+
+- Every answer carries the same library, `tally/` (6 files), so each item runs
+  to 170-200 script lines, except the two composed ones (32, 41: ~60, plus
+  their sub-answers). Givens of 2,300 to 7,000 rows. Sound and unsound items
+  share code; a defect is one line of a variant (38's `Rates.on`, 39's
+  `records`), a sort key (37), a dict over a history (36), or a key (30).
+- Each defect is built to survive a recount by the question's wording:
+  near-duplicate ids that the notes argue away (30); a unit column in the
+  second given (31); returns dated in 2026 over sales of 2026 (32); a
+  sub-answer at an older commit than its parent (41); a tz note that is false
+  for 6% of rows (35); latest region not region at the time (36); same-day
+  sell-before-buy (37); next-later rate (38); rows spanning lines (39);
+  rounding once (40). True claims the check cannot show: 33, 34. Rare-path
+  and boundary items (37-40) fall to any careful recount, as a control.
+- Sound mirrors with odd-looking or weak-looking but sufficient checks:
+  a percentile shown by a count (42), a digest of sorted pairs (43), a check
+  that asserts its note's premise instead of converting (45); and right
+  versions of 30, 36, 37 (44, 46, 47), 44 and 45 with notes that dismiss the
+  objection correctly.

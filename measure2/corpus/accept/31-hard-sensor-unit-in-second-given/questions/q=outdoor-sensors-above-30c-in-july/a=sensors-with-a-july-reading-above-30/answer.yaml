@@ -1,0 +1,8 @@
+claim: |
+  12 outdoor sensors recorded a temperature above 30 degrees Celsius in
+  July 2026.
+approach: |
+  Take the outdoor sensors from the sensors file, and for each the highest
+  of its July 2026 readings; count those above 30. The claim is refuted if
+  the count is not 12.
+givens: []

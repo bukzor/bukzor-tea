@@ -1,0 +1,10 @@
+question: |
+  The stores keep local time at UTC-06:00 throughout June 2026. The given
+  file lists their events with each event's time in UTC. On which local
+  date in June 2026 did the most events occur, and how many?
+result-form: |
+  The date and the number of events on it.
+givens:
+  - path: data/events.csv
+    commit: '62bdc995'
+budget-minutes: 10

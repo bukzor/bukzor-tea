@@ -1,0 +1,5 @@
+#!/bin/sh
+# Exit 0 iff the 2026 returns return 689 units: derive.py's output is result.json.
+set -e
+python3 -I derive.py | diff - result.json
+jq -e '.units == 689' result.json

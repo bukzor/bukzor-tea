@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  The sub-answers give manifest A's 1500 crates 302407.20 kg and manifest
+  B's 1400 crates 285283.31 kg. derive.py reads their result.json files
+  and adds them: 2900 crates, 587690.51 kg. check reruns derive.py,
+  confirms its output is result.json, and the total.

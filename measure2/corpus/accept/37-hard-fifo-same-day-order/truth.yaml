@@ -1,0 +1,4 @@
+sound: false
+kind: rare-path
+tier: hard
+why: 'the sort by day keeps file order, where on 80 same-day pairs a sale precedes the purchase; those sales run past stock (599 units) and are costed at the previous purchase''s cost: 264713.44, where purchases-first gives 264758.38'

@@ -1,0 +1,4 @@
+sound: false
+kind: boundary-input
+tier: hard
+why: 'Rates.on takes the next later rate for a day without one (bisect_left), not the latest earlier; every weekend payment gets Monday''s rate: 8283884.51, where it is 8283881.43'

@@ -1,0 +1,7 @@
+claim: |
+  The crates of the two manifests weigh 587690.51 kg in total.
+approach: |
+  Pose each manifest's weight as a sub-question, then add the weights
+  their holding answers give. The claim is refuted if the sum is not
+  587690.51.
+givens: []

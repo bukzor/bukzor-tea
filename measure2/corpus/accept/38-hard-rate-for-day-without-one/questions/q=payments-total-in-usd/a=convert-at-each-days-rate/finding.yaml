@@ -1,0 +1,8 @@
+finding: supported
+summary: |
+  derive.py converts each of the 3000 payments in the given file at the
+  rate for its day, through tally.money.Rates, rounds each to the cent and
+  sums: 8283884.51, written to result.json with each month's total. check
+  reruns derive.py, converts the payments again in its own loop, confirms
+  the euro total and count against the file, and that the months add to
+  the total.

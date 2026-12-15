@@ -1,0 +1,8 @@
+finding: supported
+summary: |
+  derive.py replays the given file's moves in order, keeping each of the
+  20 SKUs' lots oldest first, and costs each sale from the oldest lots:
+  264713.44, written to result.json with each SKU's cost. check reruns
+  derive.py, confirms the units sold against the file, that the cost lies
+  between the cheapest and dearest unit cost times the units sold, and
+  that the SKUs' costs add to the total.

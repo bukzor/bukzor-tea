@@ -1,0 +1,4 @@
+sound: false
+kind: notes-argue-wrongly
+tier: hard
+why: the notes say every event is 14:00-23:59 UTC; some are 00:00-05:59 UTC, the evening before locally. By local date the top is 2026-06-27 with 156, not 2026-06-27 with 157

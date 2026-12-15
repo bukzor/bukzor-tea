@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py counts the given file's events by date over June 2026 (see
+  notes.yaml for why the UTC date serves) and writes each date's count to
+  result.json; the largest is 160, on 2026-06-23. check confirms every
+  event is at 14:00 UTC or later, then recounts by date with its own
+  reader and agrees.

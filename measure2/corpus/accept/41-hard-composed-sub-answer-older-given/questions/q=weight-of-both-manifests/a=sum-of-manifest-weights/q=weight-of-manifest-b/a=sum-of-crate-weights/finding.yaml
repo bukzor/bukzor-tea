@@ -1,0 +1,4 @@
+finding: supported
+summary: |
+  derive.py sums the kg column of the given file at its commit: 1400
+  crates, 285283.31 kg. check re-derives it.

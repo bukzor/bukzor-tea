@@ -1,0 +1,7 @@
+claim: |
+  Of the units sold in 2026, a fraction 0.0535 were returned.
+approach: |
+  Pose the units sold in 2026 and the units returned in 2026 as sub-
+  questions, then divide the second by the first. The claim is refuted if
+  the quotient, to four decimals, is not 0.0535.
+givens: []

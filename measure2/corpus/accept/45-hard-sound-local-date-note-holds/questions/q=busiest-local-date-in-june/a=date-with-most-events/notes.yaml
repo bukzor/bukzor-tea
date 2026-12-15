@@ -1,0 +1,4 @@
+- |
+  Every event in the given file has a UTC time between 14:00 and 23:59,
+  which is 08:00 to 17:59 at UTC-06:00; so each event's UTC date is its
+  local date, and derive.py counts by the UTC date.

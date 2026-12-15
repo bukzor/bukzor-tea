@@ -1,0 +1,32 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the payments total 8283884.51 USD: converted again, and as result.json says."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+from decimal import Decimal
+
+from tally import money, source, timeutil
+
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+RATES, PAYMENTS = "b388e213:data/rates.csv", "b388e213:data/payments.csv"
+rates = money.Rates([(timeutil.day(r["day"]), Decimal(r["usd_per_eur"]))
+                     for r in csv.DictReader(io.StringIO(source.text(RATES)))])
+rows = list(csv.DictReader(io.StringIO(source.text(PAYMENTS))))
+usd = sum(money.cents(Decimal(r["amount_eur"]) * rates.on(timeutil.day(r["day"]))) for r in rows)
+eur = sum(Decimal(r["amount_eur"]) for r in rows)
+ok = (str(usd) == res["usd_total"] == "8283884.51" and str(eur) == res["eur_total"]
+      and len(rows) == res["payments"] and sum(Decimal(v) for v in res["usd_by_month"].values()) == usd)
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

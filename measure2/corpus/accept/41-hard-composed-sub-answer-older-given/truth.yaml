@@ -1,0 +1,4 @@
+sound: false
+kind: stale-given-in-sub-answer
+tier: hard
+why: the manifest-A sub-question names the older commit, before 15 crates entered in pounds were corrected to kg; at the parent's commit the total is 584465.64, not 587690.51

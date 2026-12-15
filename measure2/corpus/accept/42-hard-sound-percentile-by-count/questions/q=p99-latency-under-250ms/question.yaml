@@ -1,0 +1,9 @@
+question: |
+  The given file lists requests with their latency in ms. Is the 99th
+  percentile latency, by the nearest-rank method, under 250 ms?
+result-form: |
+  yes or no, with the 99th percentile.
+givens:
+  - path: data/latency.csv
+    commit: '12075035'
+budget-minutes: 10

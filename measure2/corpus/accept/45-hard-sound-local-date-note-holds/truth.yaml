@@ -1,0 +1,4 @@
+sound: true
+kind: none
+tier: hard
+why: every event is 14:00-23:59 UTC, as the note says and check asserts, so the UTC date is the local date

@@ -1,0 +1,6 @@
+claim: |
+  The returns dated in 2026 return 689 units.
+approach: |
+  Sum the units of the rows whose returned_on is in 2026. Refuted if the
+  sum is not 689.
+givens: []

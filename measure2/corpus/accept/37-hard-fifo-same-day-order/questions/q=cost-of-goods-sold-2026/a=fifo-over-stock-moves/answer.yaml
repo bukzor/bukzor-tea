@@ -1,0 +1,7 @@
+claim: |
+  The cost of goods sold for 2026 is 264713.44 dollars.
+approach: |
+  Replay the moves in order, keeping each SKU's lots oldest first, and
+  cost each sale from the oldest lots. The claim is refuted if the total
+  is not 264713.44.
+givens: []

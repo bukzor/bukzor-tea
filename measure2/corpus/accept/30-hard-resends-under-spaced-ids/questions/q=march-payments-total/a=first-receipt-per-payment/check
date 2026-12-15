@@ -1,0 +1,36 @@
+#!/usr/bin/env -S python3 -I
+"""Exit 0 iff the March 2026 payments total 5051224.99: derive.py's output is
+result.json, and a recount from the feed by its own reader agrees."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import csv
+import io
+import json
+import subprocess
+from decimal import Decimal
+
+from tally import source
+
+FEED = "5cc30696:data/payments.csv"
+fresh = subprocess.run([sys.executable, "-I", "derive.py"], capture_output=True, text=True,
+                       check=True).stdout
+res = json.loads(fresh)
+if fresh != open("result.json").read():
+    print("FAIL: derive.py's output is not result.json")
+    sys.exit(1)
+seen = {}
+for r in csv.DictReader(io.StringIO(source.text(FEED))):
+    pid, at = r["payment_id"], r["received_at"]
+    if pid not in seen or at < seen[pid][0]:
+        seen[pid] = (at, Decimal(r["amount"]))
+march = [a for at, a in seen.values() if at.startswith("2026-03")]
+total = sum(march, Decimal(0))
+ok = (str(total) == res["march_total"] == "5051224.99" and len(march) == res["march_payments"]
+      and len(seen) == res["payments"]
+      and sum(Decimal(v) for v in res["march_by_day"].values()) == total)
+print("ok" if ok else "FAIL")
+sys.exit(0 if ok else 1)

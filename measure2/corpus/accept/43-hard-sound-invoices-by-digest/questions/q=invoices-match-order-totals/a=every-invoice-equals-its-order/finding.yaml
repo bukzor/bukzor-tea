@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py joins each of the 3000 invoices to its order in the given
+  files at their commit and finds no amount differing from its order's
+  total (result.json). check pairs each order id with its amount in both
+  files, sorts the pairs, and compares the two sorted lists by their
+  sha256 digest; it also confirms result.json lists no mismatch.

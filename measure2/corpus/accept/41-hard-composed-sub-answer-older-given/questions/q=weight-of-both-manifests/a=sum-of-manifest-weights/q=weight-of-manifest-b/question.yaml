@@ -1,0 +1,8 @@
+question: |
+  What is the total weight in kg of the crates in the given manifest?
+result-form: |
+  The number of crates and their total weight in kg.
+givens:
+  - path: data/manifest-b.csv
+    commit: '90e53b21'
+budget-minutes: 10

@@ -1,0 +1,11 @@
+question: |
+  For each line of the given invoice lines, its amount is qty times
+  unit_price, rounded to the cent (half up), and its tax is that rounded
+  amount times tax_rate, rounded to the cent (half up). What is the total
+  of all the amounts plus all the taxes?
+result-form: |
+  The total in dollars, to the cent.
+givens:
+  - path: data/invoice-lines.csv
+    commit: '39609539'
+budget-minutes: 10

@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py takes the 24 outdoor sensors from the given sensors file and,
+  from the readings file, the highest July 2026 reading of each; 12 are
+  above 30, listed in result.json. check reruns derive.py and recounts
+  from the two files with its own reader, by the readings' month, and
+  agrees.

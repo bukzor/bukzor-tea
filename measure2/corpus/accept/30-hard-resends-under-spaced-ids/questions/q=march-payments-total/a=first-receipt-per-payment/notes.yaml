@@ -1,0 +1,6 @@
+- |
+  The feed has 4165 rows and 4125 distinct payment_id values; each
+  repeated id's later rows carry the same payer and amount as its first,
+  so keeping the first row per id drops every resend. No two rows with
+  different payment_id values share payer, amount and received date, so no
+  resend hides under a second id.

@@ -1,0 +1,7 @@
+claim: |
+  The 2026 orders placed by customers in the West region total 558730.76
+  dollars.
+approach: |
+  Give each order its customer's region and sum the amounts of the orders
+  whose region is West. The claim is refuted if the sum is not 558730.76.
+givens: []

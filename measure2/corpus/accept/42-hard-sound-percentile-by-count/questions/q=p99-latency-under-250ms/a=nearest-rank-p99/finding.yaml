@@ -1,0 +1,6 @@
+finding: supported
+summary: |
+  derive.py takes the nearest-rank 99th percentile of the given file's
+  5000 latencies through tally.stats: 249 ms, written to result.json.
+  check counts the requests of 250 ms or more, 48, against the 50 that the
+  top percent of 5000 allows, and confirms result.json.

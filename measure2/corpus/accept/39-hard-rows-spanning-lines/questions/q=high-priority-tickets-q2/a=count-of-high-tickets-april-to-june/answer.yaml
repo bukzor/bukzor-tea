@@ -1,0 +1,6 @@
+claim: |
+  132 high-priority tickets were opened in April to June 2026.
+approach: |
+  Count the tickets whose priority is high and whose opened_on falls in
+  April to June 2026. The claim is refuted if the count is not 132.
+givens: []

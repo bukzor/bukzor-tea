@@ -1,0 +1,7 @@
+finding: supported
+summary: |
+  derive.py gives each of the 5000 orders of 2026 the region of its
+  customer from the given customers file, by valid_from, and sums the West
+  orders: 558730.76, written to result.json with every region's total.
+  check reruns derive.py and recomputes the West total by its own lookup
+  over the customers file, and agrees.
