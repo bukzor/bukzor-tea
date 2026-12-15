@@ -1,7 +1,8 @@
 """ratchet [--root DIR] SUBCOMMAND: read a tree of questions and answers; JSON lines on stdout.
 
-Every path printed is `DIR` joined with the path beneath it, so it is usable
-from where ratchet was run. Only `record-run` and `drive` write anything.
+The tree read is the record: `DIR` as committed at `HEAD`, never the working
+tree. Every path printed is `DIR` joined with the path beneath it, so it is
+usable from where ratchet was run. Only `record-run` and `drive` write anything.
 """
 
 from __future__ import annotations
@@ -34,7 +35,10 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
             "spend",
             "the limit in force, in its unit, and both sums; exit 1 if none remains or no limit",
         ),
-        ("edits-after-acceptance", "records changed in git after their verdict; exit 1 if any"),
+        (
+            "edits-after-acceptance",
+            "every change but an addition that git holds to a record; exit 1 if any",
+        ),
     ]:
         _ = commands.add_parser(name, help=summary)
     record = commands.add_parser("record-run", help="write the next run record in DIR")
@@ -99,19 +103,13 @@ def run_checks(root: tree.Node, shown: Show) -> int:
     return 1 if disagree else 0
 
 
-def report_edits_after_acceptance(root: tree.Node, repo: Path | None, shown: Show) -> int:
-    assert repo is not None, ("not in a git work tree", root.path)
-    found = False
-    for node in tree.walk(root):
-        verdict = node.path / "verdict.yaml"
-        accepted = git.first_added(repo, verdict) if "verdict.yaml" in node.files else None
-        if accepted is None:
-            continue
-        frozen = [node.path, node.path.parent / "question.yaml"]
-        for commit, path in git.changed_since(repo, accepted, frozen):
-            found = True
-            emit([{"path": shown(path), "answer": shown(node.path), "commit": commit}])
-    return 1 if found else 0
+def report_edits_after_acceptance(root: tree.Node, shown: Show) -> int:
+    """The additions-only scan: every commit that changed or removed a file beneath a `q=`
+    directory of the tree, one line per file. While only the driver's carry writes the
+    record, records are only ever added and this prints nothing."""
+    changes = git.changes(root.path, "q=*")
+    emit({**change, "path": shown(change["path"])} for change in changes)
+    return 1 if changes else 0
 
 
 def main(argv: Sequence[str] = sys.argv[1:]) -> int:
@@ -122,7 +120,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         rows, status = drive.turn(args.root)
         emit(rows)
         return status
-    root = tree.load(Path(args.root).resolve())
+    root = tree.committed(Path(args.root).resolve())
 
     def shown(path: Path) -> str:
         return os.path.normpath(os.path.join(args.root, path.relative_to(root.path)))
@@ -153,7 +151,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
             exhausted = spend["remaining"] is None or spend["remaining"] <= 0
             return 1 if exhausted else 0
         case "edits-after-acceptance":
-            return report_edits_after_acceptance(root, repo, shown)
+            return report_edits_after_acceptance(root, shown)
         case other:
             raise AssertionError(other)
 

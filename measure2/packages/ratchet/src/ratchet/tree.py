@@ -1,7 +1,10 @@
-"""Read a record tree from disk into plain values; nothing else here touches the filesystem.
+"""Read a record tree into plain values, from a commit or from disk; nothing else here reads files.
 
-The tree is what git would keep: an untracked path git ignores (a
-`__pycache__/` a check left) is not in it. The tree's root holds `q=<slug>/` directories and `spend-limit.yaml`. A `q=`
+The record is the tree as committed at `HEAD` (`committed`): lint, the derived
+state, `next` and the spend read it, never the working tree. `load` reads a
+directory on disk as it stands, for a tree no commit holds yet.
+
+The tree's root holds `q=<slug>/` directories and `spend-limit.yaml`. A `q=`
 directory holds a question's records and its `a=` directories; an `a=`
 directory holds an answer's records and its `q=` directories.
 """
@@ -10,9 +13,10 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Literal
 
 import yaml
@@ -21,8 +25,20 @@ from . import git
 
 type Kind = Literal["root", "q", "a"]
 type Json = str | int | float | bool | None | Sequence[Json] | Mapping[str, Json]
+type Mode = Literal["100644", "100755", "120000", "other"]
+# A tree's files by their path beneath its root, as git writes paths (`q=x/a=y/check`).
+type Files = Mapping[str, File]
 
 ROOT_RECORDS = frozenset({"spend-limit.yaml"})
+
+
+@dataclass(frozen=True)
+class File:
+    """A file's content and its git mode: regular, executable, a symlink (`data` is its
+    target), or `other` (a fifo, a socket, a device: never read, `data` is empty)."""
+
+    data: bytes
+    mode: Mode = "100644"
 
 
 class _Loader(yaml.SafeLoader):
@@ -64,8 +80,9 @@ def kind_of(name: str) -> Kind | None:
         return None
 
 
-def parse(name: str, text: str) -> Json:
-    """Raises ValueError (or a subclass) if the text does not parse."""
+def parse(name: str, data: bytes) -> Json:
+    """Raises ValueError (or a subclass) if the data does not parse."""
+    text = data.decode()
     if name.endswith(".json"):
         return json.loads(text)
     else:
@@ -75,41 +92,106 @@ def parse(name: str, text: str) -> Json:
             raise ValueError(str(error)) from error
 
 
-def load_records(path: Path, names: Sequence[str]) -> tuple[dict[str, Json], dict[str, str]]:
+def load_records(files: Mapping[str, File]) -> tuple[dict[str, Json], dict[str, str]]:
     records: dict[str, Json] = {}
     unreadable: dict[str, str] = {}
-    for name in names:
+    for name, file in files.items():
         if not name.endswith((".yaml", ".json")):
             continue
-        text = (path / name).read_text()
         try:
-            records[name] = parse(name, text)
+            records[name] = parse(name, file.data)
         except ValueError as error:
             unreadable[name] = str(error)
     return records, unreadable
 
 
-def load_node(path: Path, kind: Kind, ignored: frozenset[Path] = frozenset()) -> Node:
-    """The node at `path` and everything beneath it, but no path in `ignored`."""
-    entries = sorted(e for e in path.iterdir() if e not in ignored)
-    files = [e.name for e in entries if e.is_file()]
-    dirs = [e for e in entries if e.is_dir()]
-    parsed = [f for f in files if f in ROOT_RECORDS] if kind == "root" else files
-    records, unreadable = load_records(path, parsed)
+def from_files(path: Path, files: Files, kind: Kind = "root") -> Node:
+    """The node of `kind` at `path` whose files, by their path beneath it, are `files`."""
+    here: dict[str, File] = {}
+    below: dict[str, dict[str, File]] = {}
+    for name, file in files.items():
+        first, _, rest = name.partition("/")
+        if rest:
+            below.setdefault(first, {})[rest] = file
+        elif file.mode in ("100644", "100755"):
+            here[name] = file
+    parsed = {n: f for n, f in here.items() if kind != "root" or n in ROOT_RECORDS}
+    records, unreadable = load_records(parsed)
     return Node(
         path=path,
         kind=kind,
         records=records,
         unreadable=unreadable,
-        files=frozenset(files),
-        executable=frozenset(f for f in files if os.access(path / f, os.X_OK)),
-        children=[load_node(d, k, ignored) for d in dirs if (k := kind_of(d.name))],
+        files=frozenset(here),
+        executable=frozenset(n for n, f in here.items() if f.mode == "100755"),
+        children=[from_files(path / d, below[d], k) for d in sorted(below) if (k := kind_of(d))],
     )
 
 
+def read_file(path: Path) -> File:
+    """The file at `path`, never following a symlink, nor reading what is not a regular file."""
+    mode = path.lstat().st_mode
+    if stat.S_ISLNK(mode):
+        return File(os.readlink(path).encode(), "120000")
+    elif stat.S_ISREG(mode):
+        return File(path.read_bytes(), "100755" if mode & stat.S_IXUSR else "100644")
+    else:
+        return File(b"", "other")
+
+
+def read_files(directory: Path) -> dict[str, File]:
+    """Every file beneath `directory`, by its path from there; a symlink is never followed."""
+    files: dict[str, File] = {}
+    for parent, dirs, names in os.walk(directory):
+        here = Path(parent)
+        prefix = PurePosixPath(here.relative_to(directory))
+        names += [d for d in dirs if (here / d).is_symlink()]
+        for name in names:
+            files[str(prefix / name)] = read_file(here / name)
+    return files
+
+
+def write_files(directory: Path, files: Files) -> None:
+    """Lay `files` out beneath `directory`: an executable as such, a symlink as one."""
+    for name, file in files.items():
+        path = directory / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if file.mode == "120000":
+            path.symlink_to(file.data.decode())
+        else:
+            _ = path.write_bytes(file.data)
+            path.chmod(0o755 if file.mode == "100755" else 0o644)
+
+
+def load_node(path: Path, kind: Kind) -> Node:
+    """The node at `path` and everything beneath it, as it is on disk."""
+    return from_files(path, read_files(path), kind)
+
+
 def load(root: Path) -> Node:
-    """The whole tree beneath `root`, which is itself the node of kind `root`."""
-    return load_node(root, "root", git.ignored(root))
+    """The whole tree beneath `root` as it is on disk, which is itself the node of kind `root`."""
+    return load_node(root, "root")
+
+
+def committed_files(root: Path) -> Files:
+    """The files beneath `root` as committed at `HEAD`."""
+    blobs = git.committed_files(root)
+    return {name: File(data, mode) for name, (mode, data) in blobs.items()}
+
+
+def committed(root: Path) -> Node:
+    """The tree beneath `root` as committed at `HEAD`: the record."""
+    return from_files(root, committed_files(root))
+
+
+def find(node: Node, path: Path) -> Node | None:
+    """The node at `path` at or beneath `node`, if there is one."""
+    if node.path == path:
+        return node
+    for child in node.children:
+        if path.is_relative_to(child.path):
+            return find(child, path)
+    return None
 
 
 def walk(node: Node) -> Iterator[Node]:

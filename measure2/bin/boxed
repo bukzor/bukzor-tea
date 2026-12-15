@@ -24,6 +24,10 @@
 # $BOXED_TRANSCRIPTS/<TREE_ROOT, non-alphanumerics as ->, by default under
 # trash/boxed-transcripts at the root of measure2's repository.
 #
+# BOXED_COPY=DIR, if set, is a copy of TREE_ROOT that is bound in its place:
+# the command sees and writes the copy at TREE_ROOT's path, WRITABLE_DIR's
+# counterpart in it writable, and the tree itself is never mounted.
+#
 # The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
 # redirect `< /dev/null` unless the prompt is meant to arrive that way.
 set -euo pipefail
@@ -75,8 +79,21 @@ args+=(--dir "$cwd")
 # found`. The sittings' definitions name the repository; no role needs them.
 for f in "$here"/.claude/agents/task-*.md; do ro "$f" "$cwd/.claude/agents/${f##*/}"; done
 # The tree under test, read-only; the one directory the run may write, over it.
-ro "$tree"
-rw "$writable"
+# With BOXED_COPY, a copy of the tree (as `ratchet drive` makes one) is bound
+# at the tree's path, and the run writes its own directory of the copy: the
+# tree itself is not lent at all.
+# The copy may be on another filesystem than the repository around it, where
+# git's search for the repository would stop: dropped -> a check's `git show`
+# fails with "Stopping at filesystem boundary".
+if [[ -n ${BOXED_COPY:-} ]]; then
+  copy=$(readlink -f "$BOXED_COPY")
+  ro "$copy" "$tree"
+  rw "$copy${writable#"$tree"}" "$writable"
+  args+=(--setenv GIT_DISCOVERY_ACROSS_FILESYSTEM 1)
+else
+  ro "$tree"
+  rw "$writable"
+fi
 # The record schemas, where the tree's CLAUDE.md says they are; those of
 # measure2 as it is now, whatever tree this is.
 ro "$here/packages/ratchet/src/ratchet/schema" "${tree%/*}/packages/ratchet/src/ratchet/schema"

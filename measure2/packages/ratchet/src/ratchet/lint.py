@@ -1,7 +1,7 @@
 """The rules a record tree obeys. Each problem names the rule it breaks.
 
-The tree is what `tree.load` reads: an untracked path git ignores is not in it,
-so no rule sees it.
+The tree is what it is given: the record (`tree.committed`), or what the
+driver would make of it by carrying a run's additions.
 
 Rules:
   record            every named record in a `q=`/`a=` directory parses and
@@ -13,8 +13,8 @@ Rules:
   shape             `q=` and `a=` alternate, and roots are `q=`
   finding-evidence  `finding.yaml` requires an executable `check` and a
                     `result.json`
-  underdefined      an answer to a question with `result-form: null` has a
-                    finding only if it has `q=` children
+  underdefined      an answer with a finding and sub-questions has each of
+                    them answered
   verdict-runs      `verdict.yaml` requires a `finding.yaml`, a work run and an
                     accept run, and no agent appears in both roles
   givens            a `{path, commit}` given resolves in git; an `{answer}`
@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Literal, TypedDict
 
 from . import git
-from .derive import Role, answer_state, field, questions
+from .derive import Action, Role, answer_state, field, question_state, questions
 from .schemas import validator
 from .tree import Kind, Node, walk
 
@@ -52,6 +52,31 @@ RUN_ROLES: Mapping[Kind, frozenset[Role]] = {
     "a": frozenset({"work", "accept"}),
 }
 UNSCHEMED = frozenset({"check", "result.json"})
+
+# WRITE_SETS: what a run may add inside its own directory, by the action it was
+# launched for, and by the part of its ending each addition belongs to. A pattern
+# is a path from the run's directory: `a=*` or `q=*` matches a directory no commit
+# holds yet, and `OTHER` a file outside any `q=` or `a=` directory whose name is
+# not a record's (the code a check runs). Whatever matches none is not carried.
+# No action adds a name beginning with `.`, a run record, or `need.yaml`
+# (`NEVER_ADDED`). A work run's ending is one of `ENDINGS`, each marked by the
+# file named there; one that leaves both has neither carried, and one on a
+# question with `result-form: null` may end only in sub-questions.
+type Part = Literal["answers", "finding", "sub-questions", "verdict", "notes"]
+OTHER = "**"
+FINDING = ("finding.yaml", "result.json", "check", OTHER)
+WRITE_SETS: Mapping[Action, Mapping[Part, Sequence[str]]] = {
+    "propose": {"answers": ("a=*/answer.yaml", "a=*/notes.yaml"), "notes": ("notes.yaml",)},
+    "work": {
+        "finding": FINDING,
+        "sub-questions": ("q=*/question.yaml",),
+        "notes": ("notes.yaml",),
+    },
+    "compose": {"finding": FINDING, "notes": ("notes.yaml",)},
+    "accept": {"verdict": ("verdict.yaml",), "notes": ("notes.yaml",)},
+}
+ENDINGS: Mapping[Part, str] = {"finding": "finding.yaml", "sub-questions": "q=*/question.yaml"}
+NEVER_ADDED = frozenset({"need.yaml"})
 
 
 class Problem(TypedDict):
@@ -115,13 +140,17 @@ def finding_problems(node: Node) -> Iterator[tuple[Path, str]]:
         yield node.path / "result.json", "a finding needs a result.json"
 
 
-def underdefined_problems(node: Node, parent: Node) -> Iterator[tuple[Path, str]]:
-    if node.kind != "a" or parent.kind != "q" or "finding.yaml" not in node.files:
+def underdefined_problems(node: Node) -> Iterator[tuple[Path, str]]:
+    """A finding composed from sub-questions waits for each of them to be answered.
+
+    That a question with `result-form: null` is answered only through
+    sub-questions is kept by what the driver carries (`WRITE_SETS`), not here.
+    """
+    if node.kind != "a" or "finding.yaml" not in node.files:
         return
-    question = parent.records.get("question.yaml")
-    stated = isinstance(question, Mapping) and "result-form" in question
-    if stated and field(parent, "question.yaml", "result-form") is None and not questions(node):
-        yield node.path, "answers an underdefined question but has no sub-questions"
+    for question in questions(node):
+        if question_state(question) != "answered":
+            yield node.path, f"has a finding while its sub-question {question.path.name} is open"
 
 
 def agents(node: Node, role: str) -> set[str]:
@@ -165,13 +194,13 @@ def given_problems(
 
 
 def node_problems(
-    node: Node, parent: Node | None, repo: Path | None, answers: Mapping[Path, Node]
+    node: Node, repo: Path | None, answers: Mapping[Path, Node]
 ) -> Iterator[tuple[Rule, Path, str]]:
     checks: Sequence[tuple[Rule, Callable[[], Iterator[tuple[Path, str]]]]] = [
         ("record", lambda: record_problems(node)),
         ("shape", lambda: shape_problems(node)),
         ("finding-evidence", lambda: finding_problems(node)),
-        ("underdefined", lambda: underdefined_problems(node, parent) if parent else iter(())),
+        ("underdefined", lambda: underdefined_problems(node)),
         ("verdict-runs", lambda: verdict_problems(node)),
         ("givens", lambda: given_problems(node, repo, answers)),
     ]
@@ -179,7 +208,7 @@ def node_problems(
         for path, error in check():
             yield rule, path, error
     for child in node.children:
-        yield from node_problems(child, node, repo, answers)
+        yield from node_problems(child, repo, answers)
 
 
 def lint(root: Node, repo: Path | None) -> Sequence[Problem]:
@@ -187,5 +216,5 @@ def lint(root: Node, repo: Path | None) -> Sequence[Problem]:
     answers = {node.path: node for node in walk(root) if node.kind == "a"}
     return [
         {"path": path, "rule": rule, "error": error}
-        for rule, path, error in node_problems(root, None, repo, answers)
+        for rule, path, error in node_problems(root, repo, answers)
     ]

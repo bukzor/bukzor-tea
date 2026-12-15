@@ -122,12 +122,6 @@ def test_a_check_is_executable(tmp_path: Path):
     assert rules(tmp_path, {}) == {"finding-evidence"}
 
 
-def test_an_underdefined_question_is_answered_only_through_sub_questions(tmp_path: Path):
-    underdefined = {"q=x/question.yaml": {**QUESTION, "result-form": None}}
-    assert rules(tmp_path / "1", {**HOLDING, **underdefined, **holding("q=x/a=y/q=z/a=v")}) == set()
-    assert rules(tmp_path / "2", {**HOLDING, **underdefined}) == {"underdefined"}
-
-
 @pytest.mark.parametrize(
     "files",
     [
@@ -171,14 +165,3 @@ def test_a_given_resolves(tmp_path: Path, given: Mapping[str, object]):
         **worked("q=w/a=v"),
     }
     assert rules(tmp_path, files, tmp_path) == {"givens"}
-
-
-def test_what_git_ignores_is_not_in_the_tree(tmp_path: Path):
-    ignored = {
-        ".gitignore": "/questions/q=x/notes.yaml\n",
-        "questions/q=x/notes.yaml": "[unclosed\n",
-    }
-    _ = commit_all(build(tmp_path, {"README": "\n"}), "a repository")
-    _ = build(tmp_path, ignored)
-    assert rules(tmp_path, HOLDING, tmp_path) == set()
-    assert rules(tmp_path, {"q=x/a=y/notes.yaml": "[unclosed\n"}, tmp_path) == {"record"}

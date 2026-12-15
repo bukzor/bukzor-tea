@@ -2,10 +2,13 @@
 
 PATH holds only the stand-in and the system's own directories, so no test can
 reach a real `claude`; and `drive.BOXED` is a stand-in box that logs its
-arguments and runs its command unboxed, so the stand-in may write where a boxed
-run could not. The stand-in plays a script of launches: each call of
-`claude`, a run or a resume, takes the next step, leaves its files and prints
-its events. A tree's repository borrows this one's objects (`commit_all`), so a
+arguments and binds the tree as the real box does: the copy `drive` names in
+its place, read-only but for the run's own directory, so a run sees and writes
+the copy and never the working tree. Everything else is the host's, so the
+stand-in's own bookkeeping lands where it was launched. The stand-in plays a
+script of launches: each call of `claude`, a run or a resume, takes the next
+step, leaves its files (a write the box refuses is skipped, as a real run
+would go on past it) and prints its events. A tree's repository borrows this one's objects (`commit_all`), so a
 given pinned to a commit of this repository resolves in it.
 """
 
@@ -19,7 +22,7 @@ from pathlib import Path
 
 import pytest
 from ratchet import cli, drive as drive_module
-from .ratchet_trees import ANSWER, QUESTION, build, commit_all, git, render
+from .ratchet_trees import ANSWER, QUESTION, build, commit_all, git, render, run
 
 type Put = Callable[[str, str], None]
 
@@ -52,8 +55,7 @@ Path(f"claude.{n}.argv").write_text("".join(arg + "\\n" for arg in sys.argv[1:])
 steps = json.loads(Path("claude.script.json").read_text())
 if n > len(steps):
     sys.exit(1)
-for name, body in steps[n - 1]["files"].items():
-    path = Path(name)
+def leave(path, body):
     if body is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body)
@@ -63,6 +65,12 @@ for name, body in steps[n - 1]["files"].items():
         shutil.rmtree(path)
     else:
         path.unlink()
+
+for name, body in steps[n - 1]["files"].items():
+    try:
+        leave(Path(name), body)
+    except OSError:
+        pass
 print(json.dumps(steps[n - 1]["events"]))
 sys.exit(steps[n - 1]["status"])
 """
@@ -102,11 +110,14 @@ def argv(n: int, program: str = "claude") -> list[str] | None:
     return path.read_text().splitlines() if path.exists() else None
 
 
-BOXED = """\
+BWRAP = shutil.which("bwrap")  # found on the PATH pytest started with, before `put` narrows it
+BOXED = f"""\
 n=1; while [ -e "boxed.$n.argv" ]; do n=$((n + 1)); done
 printf '%s\\n' "$@" > "boxed.$n.argv"
-shift 3
-exec "$@"
+tree=$1 writable=$2; shift 3
+export GIT_DISCOVERY_ACROSS_FILESYSTEM=1
+exec {BWRAP} --dev-bind / / --ro-bind "$BOXED_COPY" "$tree" \\
+  --bind "$BOXED_COPY${{writable#"$tree"}}" "$writable" "$@"
 """
 
 
@@ -324,7 +335,15 @@ def test_permissions_are_skipped_in_one_place_only_and_it_launches_in_the_real_b
     assert os.access(drive_module.BOXED, os.X_OK)
 
 
-def test_a_lint_error_the_resume_leaves_stops_uncommitted(
+def dropped(capsys: pytest.CaptureFixture[str]) -> list[tuple[object, object]]:
+    """(path, reason) for each file the last committed run record lists as dropped."""
+    _, lines = cli_lines(capsys, "runs")
+    items = lines[-1].get("dropped", [])
+    assert isinstance(items, list)
+    return [(d["path"], d["reason"]) for d in items]  # pyright: ignore[reportUnknownVariableType]
+
+
+def test_a_lint_error_the_resume_leaves_carries_nothing_but_the_record(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
@@ -332,9 +351,12 @@ def test_a_lint_error_the_resume_leaves_stops_uncommitted(
     code, lines = drive(capsys)
     assert (code, stops(lines)) == (1, [None, "lint"])
     assert paths(lines[1]["own"]) == [NOTES]
-    assert committed(tmp_path) == ["tree"]
+    assert committed(tmp_path)[:2] == ["questions: work q=x/a=y", "tree"]
+    assert not (tmp_path / NOTES).exists()
+    assert clean(tmp_path)
     _, lines = cli_lines(capsys, "runs")
     assert lines[-1]["resumed"] is True
+    assert dropped(capsys) == [(NOTES, "lint")]
 
 
 def test_a_failed_resume_stops_on_lint_even_if_the_tree_is_clean(
@@ -346,7 +368,8 @@ def test_a_failed_resume_stops_on_lint_even_if_the_tree_is_clean(
     assert (code, stops(lines)) == (1, [None, "lint"])
     assert (lines[1]["own"], lines[1]["elsewhere"]) == ([], [])
     assert lines[1]["resume-failed"]["exit"] == 1  # pyright: ignore[reportIndexIssue]
-    assert committed(tmp_path) == ["tree"]
+    assert committed(tmp_path)[0] == "questions: work q=x/a=y"
+    assert clean(tmp_path)
 
 
 def test_a_stray_pycache_git_ignores_is_neither_resumed_for_nor_committed(
@@ -354,37 +377,56 @@ def test_a_stray_pycache_git_ignores_is_neither_resumed_for_nor_committed(
 ):
     _ = build(tmp_path, {".gitignore": "__pycache__/\n"})
     _ = tree(tmp_path)
-    script(step({"questions/q=x/a=y/__pycache__/derive.cpython-314.pyc": "\0"}))
+    pyc = "questions/q=x/a=y/__pycache__/derive.cpython-314.pyc"
+    script(step({pyc: "\0"}))
     code, _ = drive(capsys)
     assert (code, argv(2)) == (0, None)
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
     assert "__pycache__" not in git(tmp_path, "ls-files", "--", "questions")
+    assert dropped(capsys) == [(pyc, "ignored")]
 
 
-def test_a_directory_a_run_leaves_beside_its_records_is_committed_with_them(
+def test_the_code_beside_a_finding_is_carried_with_it(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
-    script(step({"questions/q=x/a=y/cache/f": ""}))
+    left = {f"questions/{name}": content for name, content in WORKED.items()}
+    script(step({**left, "questions/q=x/a=y/lib/count.py": "print(3)\n"}))
     code, lines = drive(capsys)
     assert (code, len(lines), argv(2)) == (0, 1, None)
+    shown = git(tmp_path, "show", "--name-only", "--format=", "HEAD").splitlines()
+    assert sorted(shown) == sorted(
+        [*left, "questions/q=x/a=y/lib/count.py", str(lines[0]["record"])]
+    )
     assert clean(tmp_path)
+
+
+def test_the_run_record_is_committed_over_an_ignore_rule_and_never_over_a_committed_one(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    """A record the working tree lost is still the record's: the next number is taken."""
+    answer = tree(tmp_path, {**PROPOSED, "q=x/a=y/run.work.1.yaml": run("work", "w")})
+    _ = build(answer, {"q=x/a=y/.gitignore": "run.*\n"})
+    _ = commit_all(tmp_path, "ignore run records")
+    (answer / "q=x/a=y/run.work.1.yaml").unlink()
+    code, lines = drive(capsys)
+    assert (code, lines[0]["record"]) == (0, "questions/q=x/a=y/run.work.2.yaml")
+    tracked = git(tmp_path, "ls-files", "--", "questions/q=x/a=y").splitlines()
+    assert "questions/q=x/a=y/run.work.2.yaml" in tracked
 
 
 ELSEWHERE = "questions/q=x/notes.yaml"
 
 
-def test_a_lint_error_outside_the_runs_directory_stops_without_a_resume(
+def test_a_write_outside_the_runs_directory_lands_nowhere(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
     _ = tree(tmp_path)
     script(step({ELSEWHERE: "[unclosed\n"}))
     code, lines = drive(capsys)
-    assert (code, stops(lines)) == (1, [None, "lint"])
-    assert lines[1]["own"] == []
-    assert paths(lines[1]["elsewhere"]) == [ELSEWHERE]
-    assert argv(2) is None
-    assert committed(tmp_path) == ["tree"]
+    assert (code, len(lines), argv(2)) == (0, 1, None)
+    assert not (tmp_path / ELSEWHERE).exists()
+    assert clean(tmp_path)
 
 
 def test_a_tree_that_fails_lint_stops_before_a_launch(
@@ -397,22 +439,18 @@ def test_a_tree_that_fails_lint_stops_before_a_launch(
     assert argv(1) is None
 
 
-def test_records_an_earlier_turn_left_are_committed_before_a_launch(
+def test_what_the_working_tree_holds_uncommitted_is_neither_read_nor_committed(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
-    _ = build(tree(tmp_path), {"q=x/notes.yaml": ["noticed"]})
-    code, _ = drive(capsys)
-    assert code == 0
-    assert committed(tmp_path) == [
-        "questions: work q=x/a=y",
-        "questions: commit what an earlier turn left",
-        "tree",
-    ]
-    assert clean(tmp_path)
+    """A hand edit reaches `drive` only once it is committed."""
+    _ = build(tree(tmp_path), {"q=x/notes.yaml": "[unclosed\n", "q=x/a=y/verdict.yaml": "x"})
+    code, lines = drive(capsys)
+    assert (code, lines[0]["ran"]) == (0, "work")
+    assert committed(tmp_path) == ["questions: work q=x/a=y", "tree"]
+    untracked = git(tmp_path, "status", "--porcelain", "--", "questions").splitlines()
+    assert untracked == ["?? questions/q=x/a=y/verdict.yaml", "?? questions/q=x/notes.yaml"]
 
 
-# A file of this repository, at a commit of it: resolves only by the borrowed objects.
-GIVEN = {"path": "measure2/trials/meter-log.csv", "commit": "f072b66a"}
 WORKED = {
     "q=x/a=y/finding.yaml": {"finding": "supported", "summary": "The sum is 4620.7."},
     "q=x/a=y/result.json": {"litres": 4620.7},
@@ -420,28 +458,19 @@ WORKED = {
 }
 
 
-def test_a_lint_stop_then_a_clean_turn_commits_what_the_stopped_turn_left(
+def test_a_lint_stop_carries_nothing_and_the_next_turn_works_the_answer_again(
     tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
 ):
-    """Round 2, turn 8: the records a turn stopped on `lint` left go in with the next clean turn."""
-    _ = tree(tmp_path, {**PROPOSED, "q=x/question.yaml": {**QUESTION, "givens": [GIVEN]}})
+    """Round 2, turn 8: a turn that stopped on `lint` once left its records for the next."""
+    _ = tree(tmp_path)
     left = {f"questions/{name}": content for name, content in WORKED.items()}
     script(step({**left, NOTES: COLON}), resume(), step())
     code, lines = drive(capsys)
     assert (code, stops(lines)) == (1, [None, "lint"])
-    assert paths(lines[1]["own"]) == [NOTES]
-    assert committed(tmp_path) == ["tree"]
-    _ = build(tmp_path, {NOTES: BLOCK})
+    assert not any((tmp_path / name).exists() for name in left)
     code, lines = drive(capsys)
-    assert (code, lines[0]["ran"]) == (0, "accept")
-    assert committed(tmp_path)[:2] == [
-        "questions: accept q=x/a=y",
-        "questions: commit what an earlier turn left",
-    ]
-    left_behind = git(tmp_path, "show", "--name-only", "--format=", "HEAD~1").splitlines()
-    assert "questions/q=x/a=y/run.work.1.yaml" in left_behind
-    assert "questions/q=x/a=y/finding.yaml" in left_behind
-    assert NOTES in left_behind
+    assert (code, lines[0]["ran"]) == (0, "work")
+    assert committed(tmp_path) == ["questions: work q=x/a=y"] * 2 + ["tree"]
     assert clean(tmp_path)
 
 

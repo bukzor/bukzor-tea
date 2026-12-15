@@ -5,11 +5,14 @@ from __future__ import annotations
 import os
 import subprocess
 import time
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal, TypedDict, cast
 
 CHECK_SECONDS = 60
+
+type BlobMode = Literal["100644", "100755", "120000"]
+BLOB_MODES: Sequence[BlobMode] = ("100644", "100755", "120000")
 
 
 class CheckRun(TypedDict):
@@ -17,9 +20,15 @@ class CheckRun(TypedDict):
     seconds: float
 
 
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+class Change(TypedDict):
+    commit: str
+    status: str
+    path: Path
+
+
+def git(repo: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
+        ["git", "-C", str(repo), *args], input=stdin, capture_output=True, text=True, check=False
     )
 
 
@@ -29,54 +38,84 @@ def toplevel(path: Path) -> Path | None:
     return Path(done.stdout.strip()) if done.returncode == 0 else None
 
 
-def ignored(path: Path) -> frozenset[Path]:
-    """The untracked files and directories beneath `path` that git ignores; none outside a work tree.
+def committed_files(root: Path) -> Mapping[str, tuple[BlobMode, bytes]]:
+    """Each file beneath `root` as committed at `HEAD`, by its path from `root`: its mode and
+    content. None if `HEAD` has no `root`; a submodule is not a file. Raises if `root` is in no
+    repository with a commit."""
+    prefix = git(root, "rev-parse", "--show-prefix")
+    assert prefix.returncode == 0, ("not in a git work tree", root, prefix.stderr)
+    listing = git(root, "ls-tree", "-r", "-z", "--full-tree", f"HEAD:{prefix.stdout.strip()}")
+    if listing.returncode != 0:
+        head = git(root, "rev-parse", "--verify", "--quiet", "HEAD")
+        assert head.returncode == 0, ("no commit at HEAD", root)
+        return {}
+    entries: list[tuple[BlobMode, str, str]] = []
+    for line in listing.stdout.split("\0"):
+        if not line:
+            continue
+        meta, name = line.split("\t", 1)
+        mode, kind, oid = meta.split()
+        if kind == "blob" and mode in BLOB_MODES:
+            entries.append((cast(BlobMode, mode), oid, name))
+    blobs = read_blobs(root, [oid for _, oid, _ in entries])
+    return {name: (mode, blobs[oid]) for mode, oid, name in entries}
 
-    A `path` that is itself ignored is listed whole (as `path`), not by its contents.
-    """
-    done = git(path, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
-    if done.returncode != 0:
+
+def read_blobs(repo: Path, oids: Sequence[str]) -> Mapping[str, bytes]:
+    """The content of each blob named, by its id."""
+    done = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "--batch"],
+        input="".join(oid + "\n" for oid in oids).encode(),
+        capture_output=True,
+        check=True,
+    )
+    out, at, blobs = done.stdout, 0, dict[str, bytes]()
+    for _ in oids:
+        end = out.index(b"\n", at)
+        oid, _kind, size = out[at:end].decode().split()
+        blobs[oid] = out[end + 1 : end + 1 + int(size)]
+        at = end + 1 + int(size) + 1
+    return blobs
+
+
+def ignored(root: Path, names: Collection[str]) -> frozenset[str]:
+    """Those of `names` (paths beneath `root`) that the repository's ignore rules match."""
+    if not names:
         return frozenset()
-    return frozenset(path / name for name in done.stdout.split("\0") if name)
+    done = git(root, "check-ignore", "--no-index", "-z", "--stdin", stdin="\0".join(names) + "\0")
+    assert done.returncode in (0, 1), done.stderr
+    return frozenset(name for name in done.stdout.split("\0") if name)
 
 
 def object_exists(repo: Path, commit: str, path: str) -> bool:
     return git(repo, "cat-file", "-e", f"{commit}:{path}").returncode == 0
 
 
-def first_added(repo: Path, path: Path) -> str | None:
-    """The oldest commit that added `path`, if git has one."""
-    done = git(repo, "log", "--diff-filter=A", "--format=%H", "--", str(path))
-    assert done.returncode == 0, done.stderr
-    commits = done.stdout.split()
-    return commits[-1] if commits else None
-
-
-def changed_since(repo: Path, commit: str, paths: Sequence[Path]) -> Sequence[tuple[str, Path]]:
-    """(commit, file) for each file under `paths` modified, deleted or renamed after `commit`.
-
-    Additions do not count: a record added later was not changed, only written.
-    """
+def changes(root: Path, pathspec: str) -> Sequence[Change]:
+    """Each change other than an addition that a commit made to a path beneath `root` matching
+    `pathspec`, newest first: modified (M), deleted (D) or changed in type (T). A rename is
+    a deletion and an addition."""
     done = git(
-        repo,
+        root,
         "log",
-        "--diff-filter=MDRT",
+        "--diff-filter=MDT",
         "--no-renames",
         "--format=commit %H",
-        "--name-only",
-        f"{commit}..HEAD",
+        "--name-status",
+        "--relative",
         "--",
-        *map(str, paths),
+        pathspec,
     )
     assert done.returncode == 0, done.stderr
-    changes: list[tuple[str, Path]] = []
+    found: list[Change] = []
     current = ""
     for line in done.stdout.splitlines():
         if line.startswith("commit "):
             current = line.removeprefix("commit ")
         elif line:
-            changes.append((current, repo / line))
-    return changes
+            status, name = line.split("\t", 1)
+            found.append({"commit": current, "status": status, "path": root / name})
+    return found
 
 
 def run_check(directory: Path) -> CheckRun:
@@ -84,10 +123,22 @@ def run_check(directory: Path) -> CheckRun:
     check = directory / "check"
     if not os.access(check, os.X_OK):
         return {"exit": None, "seconds": 0.0}
+    return timed_check(["./check"], cwd=directory)
+
+
+def timed_check(
+    argv: Sequence[str], cwd: Path | None = None, env: Mapping[str, str] | None = None
+) -> CheckRun:
+    """Run a check by `argv` to its end or `CHECK_SECONDS`; an overrun exits None."""
     started = time.monotonic()
     try:
         done = subprocess.run(
-            ["./check"], cwd=directory, capture_output=True, timeout=CHECK_SECONDS
+            argv,
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=CHECK_SECONDS,
         )
     except subprocess.TimeoutExpired:
         status = None

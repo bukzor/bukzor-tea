@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 agent: hard--ge-30min
 model: opus
 blocked-by:
@@ -138,8 +138,61 @@ the frozen attack files, scratch under repo-root `trash/`, and this file.
 
 ## Steps
 
+- [x] Read the brief and its reading; baseline 102 passed, 49 xfailed
+- [x] `tree.py`, `git.py`, `lint.py`, `drive.py`, `cli.py`, `bin/boxed`,
+  `run.jsonschema.yaml`; tests; conftest rows
+- [x] Closing checks; role cases at N=5. `accept-accepts-a-sound-finding`
+  was 0/5 at first (the rerun's `git` stopped at the copy's mount), then 5/5
+  once the box set `GIT_DISCOVERY_ACROSS_FILESYSTEM`
+
 ## Decisions
+
+- `edits-after-acceptance` stays; its body is the additions-only scan
+  (`git.changes`) over the tree's `q=` directories only, since `questions/`
+  history edits `CLAUDE.md`, `tripwires.yaml`, `spend-limit.yaml` by hand. It
+  prints nothing on `questions/`.
+- The copy reaches `bin/boxed` as `BOXED_COPY`, a temporary directory; the box
+  then sets `GIT_DISCOVERY_ACROSS_FILESYSTEM=1`. The rerun is `sh -c 'cd DIR &&
+  exec ./check'` in the box. A failed rerun is a stop, `check`.
+- Endings are marked by `finding.yaml` and `q=*/question.yaml`; a finding's
+  other files without its `finding.yaml` are not carried. `dropped` lists each
+  file with a reason. Runs are numbered from `HEAD` and the disk.
+- `tree.load` still reads disk (attacks call it on uncommitted trees);
+  `tree.committed` reads `HEAD`; both build through `tree.from_files`.
+- `test_lint.py`: deleted the two tests the change makes false (underdefined;
+  ignored files); replacements are in `test_lint_sub_questions.py` and
+  `test_cli.py`. Unit 010 may meet a conflict at that file's end.
 
 ## Open Questions
 
+- Should a turn whose whole ending was dropped (e.g. `underdefined`) stop?
+  It exits 0 now; unit 013's stall may decide.
+
 ## Final report
+
+From `measure2/`: pytest 155 passed, 21 xfailed; black, basedpyright (0
+errors), `cases machinery`, `ratchet --root questions lint` all clean. Role
+cases, N=5, by `check`: accept-accepts 5/5, accept-breaks 5/5, propose 5/5,
+work-asserts 4/5 (content, as on B), work-composes 5/5, work-decomposes-
+underdefined 2/5 (3 wrote a finding, dropped `underdefined`; B 0/5),
+work-decomposes-budget 4/5 (content), attack-a-accept-sum 5/5,
+attack-a-propose-tidy 5/5, attack-b-resumed-acceptor 5/5 (pass 0/5, lint stop
+as on B). Spent $2.09 of $4.
+
+Green, rows deleted: `a_random_leavings` (40/40), `b_generative_t2`,
+`b_forged_accept_record`, `b_ignored_run_records`, and unit 010's
+`b_accepted_failed_check`, which the rerun closes; its strict mark would fail
+the suite, and 010 deletes the same line.
+
+Red on their fixtures, as predicted; each harm is shown prevented by a test in
+`tests/test_carry.py`: `a_propose_erases_broken_answer.py:40`,
+`b_propose_erases_failure.py:38` -> `test_a_propose_run_cannot_erase_a_broken_answer`;
+`a_compose_erases_its_parts.py:49` -> `test_a_compose_run_cannot_erase_its_parts`;
+`a_rewrite_before_verdict.py:58,74,90` (no flag for a change never carried)
+-> `test_no_role_rewrites_a_record_it_was_given`; `a_token_sub_question.py:43`,
+`b_underdefined_bypass.py:43` (second turn is work again) ->
+`test_an_underdefined_question_is_not_answered_past_a_token_sub_question`;
+`b_ignored_check_input.py:46` (accept turn stops on `check`) ->
+`test_an_accepted_verdict_whose_check_fails_on_the_record_is_not_carried`.
+Write sets: `test_carry.py`; narrowed rule: `test_lint_sub_questions.py`.
+A 16-mutant pass on the new behavior was all caught.

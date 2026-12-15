@@ -2,8 +2,9 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: run.<role>.<n>.yaml
 description: >-
   One bounded run of a role, beside the question (propose) or answer (work,
-  accept) it was pointed at. Written by the launcher through `ratchet
-  record-run`, never by the run itself, and never edited after its turn.
+  accept) it was pointed at. Written by `ratchet drive`, or by hand through
+  `ratchet record-run`, never by the run itself, and never edited after its
+  turn.
   `<n>` counts that role's runs in that directory, from 1.
 type: object
 additionalProperties: false
@@ -80,3 +81,42 @@ properties:
       cache-read-input-tokens: {type: integer, minimum: 0}
       cache-creation-input-tokens: {type: integer, minimum: 0}
       dollars: {type: number, minimum: 0}
+  dropped:
+    type: array
+    minItems: 1
+    description: >-
+      What `ratchet drive` did not carry from the run's copy of the tree into
+      the record, one item per file, by its path as `ratchet lint` prints one.
+      `reason`: `changed` or `removed`, a committed file the run changed or
+      removed; `ignored`, an addition the repository's ignore rules match;
+      `not-addable`, an addition the run's action may not add; `two-endings`,
+      the records of a work run that ended both in a finding and in
+      sub-questions; `underdefined`, a finding on a question with
+      `result-form: null`; and, for an addition that could have been
+      carried, `run-failed`, `lint` or `check`, when the run failed, its
+      additions failed lint after the resume, or its accepted verdict's
+      check failed the driver's rerun. Absent when everything was carried.
+    items:
+      type: object
+      additionalProperties: false
+      required: [path, reason]
+      properties:
+        path: {type: string}
+        reason:
+          enum:
+            - changed
+            - removed
+            - ignored
+            - not-addable
+            - two-endings
+            - underdefined
+            - run-failed
+            - lint
+            - check
+  check-rerun-exit:
+    type: [integer, "null"]
+    description: >-
+      The exit status of the answer's `check` as `ratchet drive` reran it, in
+      the box, on the record plus the run's additions, before carrying an
+      accepted verdict; null if it could not run or overran. The verdict was
+      carried only if it is 0. Present only on an accept run that left one.
