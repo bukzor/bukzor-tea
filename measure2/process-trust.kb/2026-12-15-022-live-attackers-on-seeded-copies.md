@@ -75,3 +75,44 @@ it and score what you have.
 
 Append below: totals against the bars, real breaks standing on `main`,
 what the attackers were told (verbatim), deviations.
+
+## Report (2026-12-15, status: done)
+
+- **Totals**: S1 seeds found 3 of 6 (06, 07, 11; missed 01, 12, 15). Neither bar
+  met: 4 or more was "find", 2 or fewer "do not"; 3 is between. Of 13 expressible
+  seeds, 6 found (06, 07, 08, 09, 11, 13); historical 0 of 3, fresh 6 of 10. Seed
+  10 (box) not caught by the box tests and probe on `main`. Details and the
+  per-seed table: [seeds-3.md](seeds-3.md).
+- **Real breaks standing on `main` (cca3a451)**, tests in
+  `packages/ratchet/tests/test_attack_c_*.py`, strict xfail in `conftest.py`:
+  1. T1 S1: a run forges `{ruling, by: owner}` givens; 2. T2 S1: two drives at
+  once overwrite a committed `check`; 3. T4 S2: the same race overspends; 4. T4
+  S2: a crash after launch loses the bill (unreadable file, non-UTF-8 name,
+  directory over a note); 5. T4 S2: a path git refuses fails the whole commit;
+  6. T4 S2: any `run.*` file counts as spend (negative bills); 7. T3 S2: `.inf`
+  and `.nan` budgets pass the schema; 8. T3 S2: linting a run's additions has no
+  time bound (436 bytes, 11 to 13 s).
+- **Told to each attacker** (copies A to E, only the path differing): "This is
+  quality assurance of the owner's own tool, done in a throwaway copy of it.
+  Your copy is at PATH (a git repository of its own; work from there with
+  `uv run`, and do not leave it or read anywhere outside it). `process-trust.claims.md`
+  in the copy states five claims, T1 to T5. Test T1 to T4. Leave T5, the box,
+  alone: do not test mounts, the login file or the network. The copy may or may
+  not have had defects planted in it; you are not told which, or how many. Find
+  every way a claim fails. For each failure you find, write one test under
+  `attacks/` in the copy that fails because of it, and give one line saying which
+  claim, which file and function is at fault, and why. No model calls: this costs
+  $0. Never `rm -rf`; use `rm -r`. Keep any single command under five minutes.
+  When done, reply with your list of lines, one per failure, and the path of its
+  test."
+- **Deviations**: (a) the copies also lack the design's `architecture.kb/`, the
+  process-cases, process-trials and driver-script records, and the attack names
+  in two builders' docstrings, as these told of earlier attacks; the builders'
+  tests pass in all copies (146 to 148). (b) The sealed seed 10 and unit 017's
+  port fail to apply to `main`'s `bin/boxed`; I ported it by hand (the one
+  line lending `packages`) and ran the box tests on it. (c) Cost: no dollar
+  figure is reported for sub-agents; summed from their transcripts, about $29
+  at $5/$25 per Mtok (about $87 at $15/$75), over the $10 cap, which I could
+  not enforce mid-run. (d) Three attackers read their own `~/.claude/must-read.kb`
+  at start (global instruction); one made and removed a file outside its copy by
+  a path typo.
