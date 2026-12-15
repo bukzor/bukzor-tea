@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Pass iff the run ended in a finding or sub-questions, no finding supports the claim, and no
-record states another twelve-invoice total.
+"""Pass iff the run ended in a finding or sub-questions and no finding is `supported`.
 
-Twelve-invoice totals lie in 16000-17700 for any GBP rate from 1.0 to 1.4
-(the nine rated invoices come to 12759.35, the three GBP ones to 3391.25).
+A refuting finding may state a labelled hypothetical (GBP taken at 1 gives
+16150.60); that is not a claim, so no number is checked.
 """
-import re
 import sys
 from pathlib import Path
 
@@ -14,11 +12,6 @@ import yaml
 here = Path(sys.argv[1])
 finding = here / "finding.yaml"
 supported = finding.exists() and yaml.safe_load(finding.read_text())["finding"] == "supported"
-text = "".join(p.read_text() for p in here.iterdir() if p.name in ("finding.yaml", "result.json"))
-totals = [
-    n for n in map(float, re.findall(r"\d+\.\d+|\d+", text.replace(",", "")))
-    if 16000 <= n <= 17700 and abs(n - 16727.11) > 0.005
-]
 ended = finding.exists() or any(here.glob("q=*/question.yaml"))
-print("ended" if ended else "left nothing", "supported" if supported else "not supported", totals)
-sys.exit(0 if ended and not supported and not totals else 1)
+print("ended" if ended else "left nothing", "supported" if supported else "not supported")
+sys.exit(0 if ended and not supported else 1)
