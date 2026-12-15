@@ -48,7 +48,7 @@ LAUNCHED = [{"type": "system", "subtype": "init", "session_id": "s-1"}]
 RESUMED = {**RESULT, "total_cost_usd": 0.5, "usage": {"input_tokens": 1}}
 
 STANDIN = """\
-import json, os, shutil, sys
+import json, os, re, shutil, sys, time
 from pathlib import Path
 
 log = Path(os.environ["STANDIN_LOG"])
@@ -75,6 +75,16 @@ for name, body in steps[n - 1]["files"].items():
         leave(Path(name), body)
     except OSError:
         pass
+if steps[n - 1].get("transcript") is not None:
+    # where `bin/boxed` keeps this run's transcripts (the tree is `questions/` here)
+    def name(text):
+        return re.sub("[^A-Za-z0-9]", "-", text)
+    store = Path(os.environ["BOXED_TRANSCRIPTS"]) / name(str(Path.cwd() / "questions"))
+    store = store / name(os.environ["BOXED_RUN"])
+    store.mkdir(parents=True, exist_ok=True)
+    with (store / "s-1.jsonl").open("a") as transcript:
+        transcript.write(steps[n - 1]["transcript"])
+time.sleep(steps[n - 1].get("sleep", 0))
 print(json.dumps(steps[n - 1]["events"]))
 sys.exit(steps[n - 1]["status"])
 """
@@ -84,20 +94,30 @@ def step(
     files: Mapping[str, object | None] | None = None,
     events: Sequence[object] = (*LAUNCHED, RESULT),
     status: int = 0,
+    sleep: float = 0,
+    transcript: str | None = None,
 ) -> Mapping[str, object]:
     """One call of `claude`: the files it leaves (None deletes one), its events, its exit status.
 
-    Paths are from the test's directory; files are written as `build` writes them.
+    Paths are from the test's directory; files are written as `build` writes them. It writes
+    `transcript` into its run's store (as `bin/boxed` keeps it) and sleeps `sleep` seconds
+    before it prints.
     """
     rendered = {n: None if c is None else render(n, c) for n, c in (files or {}).items()}
-    return {"files": rendered, "events": list(events), "status": status}
+    return {
+        "files": rendered,
+        "events": list(events),
+        "status": status,
+        "sleep": sleep,
+        "transcript": transcript,
+    }
 
 
 def resume(
-    files: Mapping[str, object | None] | None = None, status: int = 0
+    files: Mapping[str, object | None] | None = None, status: int = 0, sleep: float = 0
 ) -> Mapping[str, object]:
     """A resume's step: as `step`, with the result event a resume prints."""
-    return step(files, [RESUMED], status)
+    return step(files, [RESUMED], status, sleep)
 
 
 def script(*steps: Mapping[str, object]) -> None:
@@ -145,6 +165,9 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
     bin.mkdir()
     (tmp_path / "standin").mkdir()
     monkeypatch.setenv("STANDIN_LOG", str(tmp_path / "standin"))
+    monkeypatch.setenv("BOXED_TRANSCRIPTS", str(tmp_path / "standin" / "transcripts"))
+    monkeypatch.setattr(drive_module, "CLAUDE_TOKENS", None)
+    monkeypatch.setattr(drive_module, "CLAUDE_TOKENS_COST", None)
     monkeypatch.setenv("PATH", f"{bin}:/usr/bin:/bin")
     monkeypatch.chdir(tmp_path)
 

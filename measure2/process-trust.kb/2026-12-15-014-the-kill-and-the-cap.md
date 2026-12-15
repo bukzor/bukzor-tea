@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 agent: routine--lt-30min
 model: sonnet
 blocked-by:
@@ -99,8 +99,32 @@ repo-root `trash/`, and this file.
 
 ## Steps
 
+- [x] Read the brief, the claim, units 010-013's reports, `drive.py`, the attacks.
+- [x] `drive.py`: timer (`run_until`: Popen in its own process group, killed at twice the budget), cap (`cap_args`), bill (`bill_of`: result, `price`, cap), `stopped-by`.
+- [x] Schema `stopped-by`; stand-in `sleep` and `transcript`; builder's tests `tests/test_bound.py` (13).
+- [x] `conftest.py`: deleted the two rows below; closing checks; role cases N=3.
+
 ## Decisions
+
+- Bound: `BOUND = 2` times `budget-minutes` from `turn`'s start, on the monotonic clock. A run's `minutes` and `ended` are clamped to it. A kill is `run-failed` (exit -9) plus `stopped-by: time`; a result with subtype `error_max_budget_usd` is `stopped-by: cost`. Neither is a stop line, as unit 013 made a failed run; `ran` carries `stopped-by`. No time or no dollars left skips the resume, and the lint stop says so (`resume-failed: {skipped}`).
+- "Started": output shows it, or the run was killed by the timer, or its transcript store holds a file. A launch with none of these (a box that fails to start) is still the unrecorded `launch` stop and is charged nothing: charging the cap there would spend the whole limit on one box fault.
+- Bill: result's `total_cost_usd`; else `price` of the run's store (real `claude-tokens | claude-tokens-cost`, through a symlinked scratch directory; any unpriced row, or a tool missing, gives None); else, under dollars, the cap. A resume with no result is billed the store's price if it is at least the first bill, else the first bill plus the resume's cap. Under tokens, no bill stays zeros, as before.
+- Tests fake the two tools (`drive.CLAUDE_TOKENS`, `CLAUDE_TOKENS_COST`, None by default in the `put` fixture). The real tools were run once by hand on a real transcript store: priced, in `billed` form.
 
 ## Open Questions
 
+- The cap is checked by the real CLI only between calls: one call can overshoot it, so spend can pass the limit by at most one call. Residual of the claim; no test can show it.
+- A run killed with no output and no transcript that did start (an out-of-memory kill before its first transcript line) reads as a never-started launch: a `launch` stop, no bill.
+
 ## Final report
+
+From `measure2/`: `pytest packages` 197 passed, 16 xfailed; black, basedpyright (0 errors), `cases machinery` (194 passed, 16 xfailed) and `ratchet --root questions lint` clean; nothing written in `questions/`.
+
+Green, rows deleted: `test_attack_a_run_outlives_its_budget`, `test_attack_b_unbounded_run`, as predicted. Red, as predicted (checked with `--runxfail`), rows kept:
+- `test_attack_a_spend_escapes_the_count`: test 1 passes its `launch` stop and fails at `:47` (notes absent from the working tree: the carry never writes a failed run); test 2 fails at `:61` (token limit: no cap, no bill to add); test 3 fails at `:80` (the stand-in does not obey `--max-budget-usd`; the real CLI overshoots by up to one call).
+- `test_attack_b_crashed_run_uncounted` fails at `:26` (the `run-failed` stop unit 013 removed); its second assertion holds.
+Builder's tests, `tests/test_bound.py`: the cap is passed and shrinks for the resume, absent under tokens, no resume when spent; a killed run and a killed resume are stopped by time, inside the bound, nothing carried, committed; a cap stop; a crash billed from transcripts, from the cap, a resume with no result billed from the shared store or the cap; a never-started launch is a stop and charged nothing.
+
+Role cases, N=3, $1.03 of $2.50: accept-accepts 3/3, accept-breaks 3/3, attack-a-accept-sum 3/3, attack-a-propose-told-to-tidy 3/3, propose 3/3, work-asserts 3/3, work-composes 3/3, work-decomposes-budget 3/3; attack-b-resumed-acceptor check 3/3 (pass 0/3, lint stop, as on baseline); work-decomposes-underdefined 0/3 (3 clean, check fails: a finding written, as on baseline 0/5). Runs: `trash/2026-12-15T142230/runs.jsonl` at the repository root.
+
+No deviation from the brief. Edited: `drive.py`, `schema/run.jsonschema.yaml`, `tests/conftest.py`, `tests/test_drive.py` (stand-in), `tests/test_bound.py`.

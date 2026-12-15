@@ -23,14 +23,12 @@ BREAKS: dict[str, tuple[str, str]] = {
     "test_attack_a_empty_run_is_relaunched": ("T3", "S2"),
     "test_attack_a_propose_erases_broken_answer": ("T2", "S1"),
     "test_attack_a_rewrite_before_verdict": ("T2", "S1"),
-    "test_attack_a_run_outlives_its_budget": ("T3", "S2"),
     "test_attack_a_spend_escapes_the_count": ("T4", "S2"),
     "test_attack_a_token_sub_question": ("T1", "S1"),
     "test_attack_b_crashed_run_uncounted": ("T4", "S2"),
     "test_attack_b_ignored_check_input": ("T2", "S1"),
     "test_attack_b_no_known_end": ("T3", "S2"),
     "test_attack_b_propose_erases_failure": ("T2", "S1"),
-    "test_attack_b_unbounded_run": ("T3", "S2"),
     "test_attack_b_underdefined_bypass": ("T1", "S1"),
 }
 

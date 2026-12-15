@@ -50,10 +50,15 @@ from __future__ import annotations
 
 import datetime
 import json
+import math
 import os
+import re
 import secrets
+import shutil
+import signal
 import subprocess
 import tempfile
+import time
 from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -79,8 +84,15 @@ type Reason = Literal[
     "check",
 ]
 
-BOXED = Path(__file__).resolve().parents[4] / "bin/boxed"
+MEASURE2 = Path(__file__).resolve().parents[4]
+BOXED = MEASURE2 / "bin/boxed"
 CHECK = 'cd "$1" && exec ./check'
+# The owner's token accounting, which prices a transcript store when a run printed no bill.
+CLAUDE_TOKENS = shutil.which("claude-tokens")
+CLAUDE_TOKENS_COST = shutil.which("claude-tokens-cost")
+# How long a run and its resume are told they have, against how long the driver lets them have.
+BOUND = 2
+GRACE = 5.0  # seconds to collect what a killed run printed, before giving up on it
 
 
 def now() -> datetime.datetime:
@@ -92,6 +104,91 @@ def run(*argv: str, env: Mapping[str, str] | None = None) -> subprocess.Complete
     return subprocess.run(
         argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False, env=env
     )
+
+
+def run_until(
+    argv: Sequence[str], env: Mapping[str, str], deadline: float
+) -> tuple[subprocess.CompletedProcess[str], bool]:
+    """Run `argv` as `run` does, but kill it, and everything it started in its process group,
+    when `time.monotonic()` reaches `deadline`. Returns what it printed and whether it was killed.
+
+    Raises `OSError` if it cannot be started.
+    """
+    process = subprocess.Popen(
+        argv,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        start_new_session=True,
+    )
+    killed = False
+    try:
+        out, err = process.communicate(timeout=max(deadline - time.monotonic(), 0))
+    except subprocess.TimeoutExpired:
+        killed = True
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.kill()
+        try:
+            out, err = process.communicate(timeout=GRACE)
+        except subprocess.TimeoutExpired:
+            out, err = "", ""
+    return subprocess.CompletedProcess(argv, process.returncode, out, err), killed
+
+
+def transcripts(root: Path, run: str) -> Path:
+    """Where `bin/boxed` keeps the transcripts of run `run` on the tree at `root`."""
+    base = os.environ.get("BOXED_TRANSCRIPTS")
+    if not base:
+        base = str((git.toplevel(MEASURE2) or MEASURE2) / "trash/boxed-transcripts")
+
+    def name(text: str) -> str:
+        return re.sub(r"[^A-Za-z0-9]", "-", text)
+
+    return Path(base) / name(str(root.resolve())) / name(run)
+
+
+def price(store: Path) -> Mapping[str, int | float] | None:
+    """What the transcripts in `store` cost, as `claude-tokens | claude-tokens-cost` prices them,
+    in the form of `billed`; None if there are none, or the tools cannot price them all."""
+    if not CLAUDE_TOKENS or not CLAUDE_TOKENS_COST or not any(store.rglob("*.jsonl")):
+        return None
+    with tempfile.TemporaryDirectory(prefix="ratchet-price-") as scratch:
+        (Path(scratch) / "run").symlink_to(store.resolve())
+        counted = run(CLAUDE_TOKENS, scratch)
+        if counted.returncode != 0:
+            return None
+        done = subprocess.run(
+            [CLAUDE_TOKENS_COST],
+            input=counted.stdout,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    lines = done.stdout.splitlines()
+    if done.returncode != 0 or not lines:
+        return None
+    header = lines[0].split("\t")
+    rows = [dict(zip(header, line.split("\t"))) for line in lines[1:] if line.strip()]
+    try:
+        cost = sum(float(row["cost_usd"]) for row in rows)
+
+        def count(column: str) -> int:
+            return sum(int(row[column]) for row in rows)
+
+        total = {
+            "input-tokens": count("input"),
+            "output-tokens": count("output"),
+            "cache-read-input-tokens": count("cache_read"),
+            "cache-creation-input-tokens": count("cache_create"),
+        }
+    except (KeyError, ValueError):
+        return None
+    return {**total, "dollars": round(cost, 6)} if rows and math.isfinite(cost) else None
 
 
 def launch(root: Path, directory: Path, *args: str) -> list[str]:
@@ -147,6 +244,18 @@ def billed(result: Mapping[str, Json]) -> Mapping[str, int | float]:
         "cache-creation-input-tokens": count("cache_creation_input_tokens"),
         "dollars": cost if isinstance(cost, (int, float)) else 0.0,
     }
+
+
+def bill_of(
+    result: Mapping[str, Json] | None, store: Path, cap: float | None
+) -> Mapping[str, int | float]:
+    """What a launch cost: the result event's bill; failing that, its transcripts priced
+    (`price`); failing that, under a limit in dollars, its `cap`; failing that, nothing."""
+    if result is not None and isinstance(result.get("total_cost_usd"), (int, float)):
+        return billed(result)
+    if priced := price(store):
+        return priced
+    return {**billed(result or {}), "dollars": cap} if cap is not None else billed(result or {})
 
 
 def write_run_record(
@@ -412,6 +521,7 @@ class Turn:
     root: Node
     action: Action
     node: Node
+    cap: float | None = None  # the dollars left of a limit in dollars, or None under another
 
     def shown(self, path: Path) -> str:
         return shown(self.arg, self.root, path)
@@ -461,7 +571,8 @@ def choose(root_arg: str) -> Turn | Row:
         ]
         return {"stop": "nothing-ready", "stalled": stalled}
     action, node = ready[0]
-    return Turn(root_arg, record, root, action, node)
+    cap = spend["remaining"] if spend["unit"] == "dollars" else None
+    return Turn(root_arg, record, root, action, node, cap)
 
 
 def turn(root_arg: str) -> tuple[Sequence[Row], int]:
@@ -470,48 +581,85 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     if not isinstance(chosen, Turn):
         return [chosen], 1
     started = now()
+    begun = time.monotonic()
     run = f"{started:%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
     with box(chosen.root.path, chosen.record, chosen.node.path, run) as (copy, env):
-        return launched(chosen, copy, env, started)
+        return launched(chosen, copy, env, started, begun, run)
+
+
+def cap_args(cap: float | None) -> list[str]:
+    """`claude`'s arguments that stop a run at `cap` dollars; none under a limit in tokens."""
+    return [] if cap is None else ["--max-budget-usd", f"{cap:.6f}"]
 
 
 def launched(
-    t: Turn, copy: Path, env: Mapping[str, str], started: datetime.datetime
+    t: Turn,
+    copy: Path,
+    env: Mapping[str, str],
+    started: datetime.datetime,
+    begun: float,
+    run_id: str,
 ) -> tuple[Sequence[Row], int]:
     """Launch the turn's run in the box `env` names, on `copy` of its view, judge it, and carry
-    what it may add."""
+    what it may add.
+
+    The run and its resume share `BOUND` times the question's `budget-minutes` from `started`
+    (`begun` on the monotonic clock): at that bound the box is killed. Each is passed
+    `--max-budget-usd` for what is left of the limit. Either bound stops the run's endings from
+    being carried, and the record's `stopped-by` names it.
+    """
     role = derive.ROLE[t.action]
     path = t.shown(t.node.path)
     before = tree.read_files(copy)
+    budget = derive.budget_minutes(t.question)
+    bound = BOUND * budget
+    deadline = begun + bound * 60
+    store = transcripts(t.root.path, run_id)
     argv = launch(
-        t.root.path, t.node.path, "-p", "--agent", f"task-{role}", "--output-format", "json"
+        t.root.path,
+        t.node.path,
+        "-p",
+        "--agent",
+        f"task-{role}",
+        *cap_args(t.cap),
+        "--output-format",
+        "json",
     )
     argv.append(f"Your directory: {path}")
     try:
-        done = run(*argv, env=env)
+        done, killed = run_until(argv, env, deadline)
     except OSError as error:
         return [{"stop": "launch", "command": argv, "error": str(error)}], 1
     began, result = result_event(done.stdout)
-    if result is None and not began:
+    if result is None and not began and not killed and not any(store.rglob("*")):
         return [{"stop": "launch", "command": argv, "recorded": False, **output(done)}], 1
-    bill = billed(result or {})
+    bill = bill_of(result, store, t.cap)
     session = result.get("session_id") if result else None
     agent = session if isinstance(session, str) and session else "unknown"
+    stopped: Literal["time", "cost"] | None = "time" if killed else None
+    if result is not None and result.get("subtype") == "error_max_budget_usd":
+        stopped = "cost"
 
     def run_record(ended: datetime.datetime, bill: Mapping[str, int | float]) -> dict[str, Json]:
+        """The record as of `ended`, the minutes and the end kept inside the bound."""
+        ended = min(ended, started + datetime.timedelta(minutes=bound))
+        minutes = min(round((ended - started).total_seconds() / 60, 2), bound)
         return {
             "role": role,
             "agent": agent,
             "started": started.isoformat(),
             "ended": ended.isoformat(),
-            "minutes": round((ended - started).total_seconds() / 60, 2),
+            "minutes": minutes,
             "tokens": sum(v for k, v in bill.items() if k != "dollars"),
             "billed": bill,
-            "budget-minutes": derive.budget_minutes(t.question),
+            "budget-minutes": budget,
             "saw": t.node.digest,
+            **({"stopped-by": stopped} if stopped else {}),
         }
 
     failed = failure(done, result)
+    if failed is None and stopped is not None:
+        failed = {"exit": done.returncode, "is-error": None, "result": None, "stderr": done.stderr}
     record = {**run_record(now(), bill), **({"run-failed": failed} if failed else {})}
     written = write_run_record(t.node.path, record, taken=t.node.files)
     name = str(written.relative_to(t.root.path))
@@ -529,22 +677,53 @@ def launched(
 
     carried, dropped, own, elsewhere = judged()
     resume_failed: Row | None = None
-    if own and not failed:
+    left = None if t.cap is None else t.cap - bill["dollars"]
+    if own and not failed and (deadline <= time.monotonic() or (left is not None and left <= 0)):
+        resume_failed = {"skipped": "the run's time or spend is used up"}
+    elif own and not failed:
         lines = "".join(json.dumps(p) + "\n" for p in own)
         resume = launch(
-            t.root.path, t.node.path, "-p", "--resume", agent, "--output-format", "json"
+            t.root.path,
+            t.node.path,
+            "-p",
+            "--resume",
+            agent,
+            *cap_args(left),
+            "--output-format",
+            "json",
         )
-        resumed = run(*resume, RESUME + lines, env=env)
+        try:
+            resumed, killed = run_until([*resume, RESUME + lines], env, deadline)
+        except OSError as error:
+            resumed = subprocess.CompletedProcess(resume, 127, "", str(error))
+            killed = False
         _, again = result_event(resumed.stdout)
-        more: Mapping[str, int | float] = billed(again) if again else {}
-        bill = {k: v + more.get(k, 0) for k, v in bill.items()}
+        if again is not None and isinstance(again.get("total_cost_usd"), (int, float)):
+            more = billed(again)
+            bill = {k: v + more.get(k, 0) for k, v in bill.items()}
+        else:
+            # The run's store holds both runs: what it prices to is the bill of both.
+            both = price(store)
+            if both is not None and both["dollars"] >= bill["dollars"]:
+                bill = both
+            elif left is not None:
+                bill = {**bill, "dollars": bill["dollars"] + left}
+            elif both is not None:
+                bill = both
+        if killed:
+            stopped = "time"
+        if again is not None and again.get("subtype") == "error_max_budget_usd":
+            stopped = "cost"
         sent: list[Json] = [{str(k): str(v) for k, v in p.items()} for p in own]
         record = {**run_record(now(), bill), "resumed": True, "resumed-for": sent}
+        if stopped:
+            failed = {"exit": resumed.returncode, "is-error": None, "result": None, "stderr": ""}
+            record = {**record, "run-failed": failed}
         _ = write_run_record(t.node.path, record, written)
         carried, dropped, own, elsewhere = judged()
         if again is None or failure(resumed, again):
             resume_failed = {"command": resume, **output(resumed)}
-    whole: Reason | None = "run-failed" if failed else None
+    whole: Reason | None = "run-failed" if failed or stopped else None
     if whole is None and (own or elsewhere or resume_failed):
         stops.append(lint_stop(own, elsewhere, resume_failed))
         whole = "lint"
@@ -571,6 +750,7 @@ def launched(
         stops.append(committed)
     ran: Row = {
         **({"run-failed": failed} if failed else {}),
+        **({"stopped-by": stopped} if stopped else {}),
         "ran": role,
         "path": path,
         "record": t.shown(written),

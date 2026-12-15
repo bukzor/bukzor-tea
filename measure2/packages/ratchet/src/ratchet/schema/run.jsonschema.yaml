@@ -73,7 +73,9 @@ properties:
       - dollars
     description: >-
       What the run was billed, as its headless result reported it (`usage`
-      and `total_cost_usd`). Present on runs launched by `ratchet drive`;
+      and `total_cost_usd`); failing that, its transcripts priced as
+      `claude-tokens | claude-tokens-cost` prices them; failing that, under a
+      limit in dollars, its cap, as `dollars`. Present on runs launched by `ratchet drive`;
       absent on runs recorded by hand, whose `tokens` is a context size.
     properties:
       input-tokens: {type: integer, minimum: 0}
@@ -132,6 +134,15 @@ properties:
       means neither carried anything: it is stalled, and any addition to
       the node releases it. Written by `ratchet drive`; absent on runs
       recorded by hand, which never count toward a stall.
+  stopped-by:
+    enum: [time, cost]
+    description: >-
+      Present when a bound of `ratchet drive` stopped the run, and then with
+      `run-failed` and nothing carried. `time`: the run and its resume
+      together reached twice the question's `budget-minutes` from the launch,
+      and the driver killed the box; `minutes` does not pass that bound.
+      `cost`: the run reached the `--max-budget-usd` it was passed, the
+      remainder of the spend limit, which a limit in dollars sets.
   run-failed:
     type: object
     additionalProperties: false
