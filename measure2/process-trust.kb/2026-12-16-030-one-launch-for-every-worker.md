@@ -163,7 +163,31 @@ a unit and read its result; anything that leaves residue.
 - [x] 3. `uv run unit`, `.claude/agents/unit.md`; the protocol line by line.
 - [x] 4. Kept changes: `changes.patch` made in the box at exit, `--keep-changes`.
 - [~] 6. Two real units (mutation passes on `box`, `record`).
-- [ ] 7. `deliverables/launch.md` and its test; ledger callouts and rulings; tripwire rows.
+- [x] 7. `deliverables/launch.md` and its test; ledger callouts and rulings; tripwire rows.
 - [ ] Checks: pytest, `cases machinery`, black, basedpyright; `cases -n 2`.
 
 ## Decisions
+
+- Item 4: the patch, not a writable bind. A bind of the named paths
+  would put a worker's every edit, a mutant included, into the shared
+  working tree as it is made, seen by other sessions and left there if
+  the worker is killed. The patch is made in the box at the worker's end
+  by the launch (`inbox.sh`), whatever the worker does, and comes back
+  whole or not at all, after the suite. Cost: about 40 lines of shell.
+- Units live in `units/NAME/`, not beside the briefs: a directory under
+  `process-trust.kb/` would load its `CLAUDE.md`, which makes the old
+  protocol the worker's.
+- The launch imports `box` and `record`, not `carry` (the brief named
+  it): the carry's commit forces ignored files in, wrong for a unit's
+  directory, so `unit` commits with its own two git commands. The pin
+  says `{box, record}` and never `drive`.
+- The cut is a move but for three test edits that retarget what they
+  patch (`launch.worker.BOXED`, `CLAUDE_TOKENS`) and the one-place
+  check of the permission flag, now across every package's source.
+- In overlay mode the git directory is under a memory layer of its own,
+  not read-only: a sparse index made by `GIT_INDEX_FILE` broke every
+  other repository a worker makes (the suite's own), and a layer lets
+  git write and forget. Hooks are switched off there.
+- The machine guard reads metadata as one number: unused metadata less
+  the global reserve plus unallocated over the metadata ratio, since
+  either half alone is no danger.
