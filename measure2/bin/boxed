@@ -34,6 +34,22 @@
 #   Every run's are kept, for audit; nothing removes them (`box.boxed.held` warns and then
 #   stops the driver if they grow far past what the runs on record should take).
 #
+# What `unit` lends a worker (`launch.unit`), by the environment:
+#
+# BOXED_OVERLAY=1 shows TREE_ROOT at its real path, writable, over a memory
+#   layer that ends with the process: what the command writes there is gone
+#   at exit, but WRITABLE_DIR, bound through from the host, which is all that
+#   persists. The repository's .git (read-only; GIT_DISCOVERY_ACROSS_FILESYSTEM
+#   set, since the layer is a filesystem of its own) and its root .gitignore,
+#   and uv's Pythons (what the tree's .venv links to) are lent too. The role
+#   definitions and schemas are the tree's own. A TREE_ROOT holding the
+#   repository's measure/ is refused: that is never shown. Not with BOXED_COPY.
+# BOXED_HIDE=PATHS, newline-separated, each under TREE_ROOT (with
+#   BOXED_OVERLAY): each directory is shown empty and each file empty; the
+#   repository's .git named here is not lent at all (no history).
+# BOXED_SECONDS=N: how long the command may run; the expiry guard below then
+#   wants the login to outlast it, not only its 15 minutes.
+#
 # The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
 # redirect `< /dev/null` unless the prompt is meant to arrive that way.
 set -euo pipefail
@@ -53,6 +69,17 @@ top=$(git -C "$tree" rev-parse --show-toplevel) ||
 claude_bin=$(readlink -f "$(command -v claude)") ||
   { echo "boxed: no claude on PATH" >&2; exit 1; }
 cwd=$(pwd -P)
+if [[ -n ${BOXED_OVERLAY:-} ]]; then
+  [[ -z ${BOXED_COPY:-} && -z ${BOXED_GIT:-} ]] ||
+    { echo "boxed: BOXED_OVERLAY lends the tree itself; not with BOXED_COPY or BOXED_GIT" >&2; exit 1; }
+  case $top/measure in "$tree"|"$tree"/*)
+    echo "boxed: $tree holds $top/measure, which is never shown" >&2; exit 1;; esac
+fi
+while IFS= read -r h; do
+  [[ -n $h ]] || continue
+  [[ -n ${BOXED_OVERLAY:-} ]] || { echo "boxed: BOXED_HIDE needs BOXED_OVERLAY" >&2; exit 1; }
+  case $h in "$top/.git"|"$tree"/*) ;; *) echo "boxed: cannot hide $h: not under $tree" >&2; exit 1;; esac
+done <<<"${BOXED_HIDE:-}"
 
 args=(--unshare-all --share-net --die-with-parent --new-session --clearenv)
 need() { [[ -e $1 ]] || { echo "boxed: cannot bind, path does not exist: $1" >&2; exit 1; }; }
@@ -84,7 +111,8 @@ args+=(--dir "$cwd")
 # questions/: claude looks for them in every directory from its own up.
 # Dropped -> `--agent 'task-propose' not found`. The sittings' definitions
 # name the repository; no role needs them.
-for f in "$here"/.claude/agents/task-*.md; do ro "$f" "${tree%/*}/.claude/agents/${f##*/}"; done
+[[ -n ${BOXED_OVERLAY:-} ]] ||
+  for f in "$here"/.claude/agents/task-*.md; do ro "$f" "${tree%/*}/.claude/agents/${f##*/}"; done
 # The tree under test, read-only; the one directory the run may write, over it.
 # With BOXED_COPY, a copy of the tree (as `ratchet drive` makes one) is bound
 # at the tree's path, and the run writes its own directory of the copy: the
@@ -92,7 +120,15 @@ for f in "$here"/.claude/agents/task-*.md; do ro "$f" "${tree%/*}/.claude/agents
 # The copy may be on another filesystem than the repository around it, where
 # git's search for the repository would stop: dropped -> a check's `git show`
 # fails with "Stopping at filesystem boundary".
-if [[ -n ${BOXED_COPY:-} ]]; then
+# With BOXED_OVERLAY, the tree is a memory layer over itself: writable, forgotten
+# at exit (`--tmp-overlay`), and only WRITABLE_DIR is the host's, bound through
+# it. The layer is its own filesystem: dropped GIT_DISCOVERY_ACROSS_FILESYSTEM
+# -> every `git` in the tree fails with "Stopping at filesystem boundary".
+if [[ -n ${BOXED_OVERLAY:-} ]]; then
+  args+=(--overlay-src "$tree" --tmp-overlay "$tree")
+  rw "$writable"
+  args+=(--setenv GIT_DISCOVERY_ACROSS_FILESYSTEM 1)
+elif [[ -n ${BOXED_COPY:-} ]]; then
   copy=$(readlink -f "$BOXED_COPY")
   ro "$copy" "$tree"
   rw "$copy${writable#"$tree"}" "$writable"
@@ -103,12 +139,23 @@ else
 fi
 # The record schemas, where the tree's CLAUDE.md says they are; those of
 # measure2 as it is now, whatever tree this is, shown at their real path.
-ro "$here/packages/record/src/record/schema" "${tree%/*}/packages/record/src/record/schema"
+[[ -n ${BOXED_OVERLAY:-} ]] ||
+  ro "$here/packages/record/src/record/schema" "${tree%/*}/packages/record/src/record/schema"
 # The git directory the caller lends, read-only, at <toplevel>/.git: a run
 # reads a given with `git show COMMIT:PATH`, and the copy holds no other
 # history. Dropped -> a given's `git show` fails with "not a git repository".
 # Where the tree is the repository's root, the copy holds the mount point.
-if [[ -n ${BOXED_GIT:-} ]]; then
+# With BOXED_OVERLAY, the repository's own git directory, read-only, wherever
+# it really is (here a link into the owner's store; only this repository's is
+# shown), unless BOXED_HIDE names it; and the root .gitignore, so that `git
+# status` in the layer ignores what the host's does. Dropped -> `git log` fails
+# with "not a git repository".
+if [[ -n ${BOXED_OVERLAY:-} ]]; then
+  hidden_git=
+  while IFS= read -r h; do [[ $h != "$top/.git" ]] || hidden_git=1; done <<<"${BOXED_HIDE:-}"
+  [[ -n $hidden_git ]] || ro "$(readlink -f "$top/.git")" "$top/.git"
+  [[ ! -e $top/.gitignore ]] || ro "$top/.gitignore"
+elif [[ -n ${BOXED_GIT:-} ]]; then
   [[ -z ${copy:-} || $top != "$tree" ]] || mkdir -p "$copy/.git"
   ro "$(readlink -f "$BOXED_GIT")" "$top/.git"
 fi
@@ -136,6 +183,16 @@ fi
 # rpath are all under the linuxbrew prefix (`ldd`, `readelf -l`): dropped ->
 # "cannot execute: required file not found". The whole prefix, read-only.
 ro "$brew"
+# With BOXED_OVERLAY, the Pythons uv installs, which the tree's .venv links to:
+# dropped -> `.venv/bin/python` is a dangling link. Where uv has installed none,
+# nothing to lend.
+if [[ -n ${BOXED_OVERLAY:-} && -d $home/.local/share/uv ]]; then ro "$home/.local/share/uv"; fi
+# BOXED_HIDE: each path shown empty, after everything it might sit under.
+while IFS= read -r h; do
+  [[ -n $h && $h != "$top/.git" ]] || continue
+  # A file: the empty contents of a descriptor of its own (a device bound into the layer cannot be read).
+  if [[ -d $h ]]; then args+=(--tmpfs "$h"); else exec {empty}</dev/null; args+=(--ro-bind-data "$empty" "$h"); fi
+done <<<"${BOXED_HIDE:-}"
 # BINDLIST-END
 
 # Make the root and home read-only so a write to a mount-point directory
@@ -148,11 +205,11 @@ args+=(--remount-ro "$home" --remount-ro /)
 # cannot be saved and would use up the refresh token the host holds. Refuse to
 # launch within 15 minutes of expiry (only expiresAt is read, never printed
 # with anything else): renew by running claude outside once.
-python3 -I - "$cred" <<'PY'
+python3 -I - "$cred" "${BOXED_SECONDS:-0}" <<'PY'
 import json, sys, time
 exp = json.load(open(sys.argv[1]))["claudeAiOauth"]["expiresAt"] / 1000
 left = exp - time.time()
-if left < 900:
+if left < max(900, float(sys.argv[2]) + 60):
     sys.exit(f"boxed: login expires in {int(left)}s; run claude outside the box once to renew it")
 PY
 
@@ -163,4 +220,22 @@ PY
 args+=(--setenv HOME "$home" --setenv TMPDIR /tmp --setenv UV_CACHE_DIR /tmp/uv-cache
        --setenv PATH "$home/.local/bin:/usr/bin:/bin:$brew/bin")
 args+=(--chdir "$cwd")
+# With BOXED_OVERLAY and the git directory lent: the rest of the repository is
+# not shown, so to git every file outside the tree looks deleted. The command
+# gets an index of its own in the box's /tmp, a copy of the repository's, with
+# every entry outside the tree marked skip-worktree (as a sparse checkout
+# does): `git status` and `git diff` then speak of the tree alone.
+# Dropped -> `git status` lists every file outside the tree as deleted.
+if [[ -n ${BOXED_OVERLAY:-} && -z ${hidden_git:-} && $tree != "$top" ]]; then
+  # shellcheck disable=SC2016  # expanded in the box, by the inner bash
+  set -- bash -c 'cp "$1/.git/index" "$GIT_INDEX_FILE" &&
+    git -C "$1" ls-files -z -- ":(exclude)$2" | git -C "$1" update-index -z --skip-worktree --stdin &&
+    shift 2 && exec "$@"' boxed-index "$top" "${tree#"$top"/}" "$@"
+  args+=(--setenv GIT_INDEX_FILE /tmp/boxed.index)
+fi
+# With BOXED_OVERLAY, the repository's hooks are the owner's and call tools the
+# box does not show: none runs. Dropped -> each `git` that changes the index
+# prints a hook's "No such file or directory".
+[[ -z ${BOXED_OVERLAY:-} ]] || args+=(--setenv GIT_CONFIG_COUNT 1
+  --setenv GIT_CONFIG_KEY_0 core.hooksPath --setenv GIT_CONFIG_VALUE_0 /dev/null)
 exec bwrap "${args[@]}" "$@"
