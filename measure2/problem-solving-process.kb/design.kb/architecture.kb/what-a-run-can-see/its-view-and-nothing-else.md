@@ -54,17 +54,27 @@ on the host with no box at all.
 
 ## The attacks it closes
 
-- T5: `attack_a_box_keeps_a_note_for_the_next_run`. The transcript
+- T5a: `attack_a_box_keeps_a_note_for_the_next_run`. The transcript
   directory a run writes is read only by its own resume.
-- T5: `attack_a_check_runs_unboxed`, its host half. The check runs
+- T5a: `attack_a_check_runs_unboxed`, its host half. The check runs
   boxed, on a throwaway copy.
 - T1, known break K3: an acceptor reading the worker's transcript and
   run records, and a worker leaning on a sibling question's result that
   no given names. The round's attackers raised the transcript half as an
   open question.
-- T5 and T1, known break K4: a run reading any file of any commit. On
+- T5a and T1, known break K4: a run reading any file of any commit. On
   `questions/` that history holds `measure/`, its held-out half
   included, and this trust plan.
+
+> [!DRAFT] agent-authored 2026-12-16, sitting 25182370, vetoable: "confined"
+> was two claims, and the view closes only the first. T5a, a run cannot
+> damage what is outside its directory, holds by the view and the box
+> (the probe and the box tests show it). T5b, a run cannot send out what
+> it can read, does not hold: the login file is readable in the box and
+> the network is open. It is the owner's, open, in
+> `../skipping-the-permission-check-in-the-box.md`; the view narrows what
+> there is to read and sends nothing out. The claims are in
+> `measure2/process-trust.claims.md`.
 
 ## What it deletes or makes unneeded
 

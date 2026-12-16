@@ -83,7 +83,7 @@ written by a party nobody judged.
 - T4: `attack_b_ignored_run_records`. A `.gitignore` is no action's to
   add, and the driver commits its run records by name over any ignore
   rule.
-- T5, the commit half of `attack_a_check_runs_unboxed`. What a check
+- T5a, the commit half of `attack_a_check_runs_unboxed`. What a check
   wrote on the host is never committed by a turn, and the state never
   reads it. The other half is
   `../what-a-run-can-see/its-view-and-nothing-else.md`.

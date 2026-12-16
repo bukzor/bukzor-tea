@@ -51,7 +51,7 @@ left.
   `givens-outside-the-repository.md`). A check that rests on files that
   no commit pins reruns only while they stay. The view makes such a
   read fail where it is made, but cannot pin the evidence.
-- **Names in the given objects** (T5, S2). The git directory that a run
+- **Names in the given objects** (T5a, S2). The git directory that a run
   is lent holds the trees on the path to each given, so a run can list
   the names, though not the contents, of the files beside the path at
   that commit.
