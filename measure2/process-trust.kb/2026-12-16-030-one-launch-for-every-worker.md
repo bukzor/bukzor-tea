@@ -143,6 +143,21 @@ first only.
    "worker", by dated draft callouts; the owner's three quoted rulings
    above go where they govern, marked `[!@bukzor] 2026-12-16, 25182370`.
 
+   Also record, as an option not taken now (a claim with
+   `standing: open`, beside the one-drive-per-tree lock, not built):
+   the owner, 2026-12-16, "if we can devise an rwlock, we can
+   accommodate multiple readers". The sitting's reading: the commands
+   that only read (`status`, `next`, `lint`, `spend`) read the committed
+   tree and need no lock already. What the one lock forbids is two runs
+   at once, and a run is mostly a reader: it takes a snapshot, works for
+   minutes in its own layer, and writes only at the end, into its own
+   directory. So the lock could be exclusive only while a node is
+   chosen and its budget reserved, and again while the result is
+   committed, with a per-node claim held in between. Not now: two
+   drives at once is where round 2 found its silent breaks, and the
+   first real use is one question. It buys wall time when a tree has
+   several nodes ready.
+
 `uv run pytest packages -q`, `uv run cases machinery`, black,
 basedpyright clean; `uv run cases -n 2` over the role cases (under $2)
 to see role runs unharmed. $8 cap in all.
