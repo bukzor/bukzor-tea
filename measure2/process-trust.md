@@ -233,6 +233,50 @@ Units 0, 1, 2a and 2b run side by side.
   design-level ruling (0 to 2 expected), and about 15 minutes on the
   argument.
 
+> [!@bukzor] 2026-12-16, 25182370, sensatim, on the spend of the
+> `btfs-metadata-usage` discursion, the incident that filled the disk's
+> metadata: "Please discount the btfs-metadata-usage discursion. It's
+> produced solutions and policy that will be broadly applicable to all
+> projects on this machine."
+>
+> [!DRAFT] agent-authored 2026-12-16, sitting 25182370, vetoable: so
+> the $120 above counts the plan's own units. Units 027, 028 and 029,
+> and the cleanups that followed the incident, are outside it.
+
+## The rounds reduce to one attack per deliverable (2026-12-16, 25182370)
+
+[!DRAFT] agent-authored 2026-12-16, sitting 25182370, vetoable. The plan
+above is not rewritten; this section says what of it remains. The reason
+is in `overview.md` ("Cuts", the rounds): the rounds, bars and seed scoring
+gave one inconclusive number for about $30, and the deliverables
+(`problem-solving-process.kb/design.kb/architecture.kb/the-cut-into-deliverables.md`)
+ask the same question of each part at a smaller price.
+
+What remains, for each deliverable:
+
+1. **Tests that notice planted bugs.** Done for carry
+   (`process-trust.kb/mutation-carry.md`: 201 mutants, 50 holes closed).
+   Box, record and driver have passes written or in flight.
+2. **One attack by a non-builder**, who may read the part and its tests.
+   An attack that succeeds is handled as in "When an attack succeeds"
+   above; the test it leaves is the regression test, and is not a net for
+   other defects.
+3. **The owner's own try**, from the part's page under `deliverables/`.
+
+What is retired: the seed bars ("every historical seed is caught, at
+least 75% of the fresh seeds"; and round 2's bars of 4 or more silent
+seeds found for "attackers find silent defects", 2 or fewer for "they do
+not"), and the rounds from round 3 on. The seed measurement is recorded
+as inconclusive: 3 of 6 silent seeds were found
+(`process-trust.kb/seeds-3.md`), between the bars. "Argued" and "Not
+converging" are replaced by the per-part marks of the cut: a part is
+delivered when its tests notice planted bugs, a non-builder attacked it
+and failed, and the owner tried it.
+
+The remaining mutation passes and attacks will be launched through the box
+(`process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`, unit
+030), so that a unit is held as a role run is.
+
 [brief]: process-cases.kb/2026-12-15-004-a-plan-to-close-the-trust-question.md
 [process-cases]: process-cases.md
 [claims]: process-trust.claims.md
