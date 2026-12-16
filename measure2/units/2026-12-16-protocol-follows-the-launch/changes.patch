@@ -1,0 +1,220 @@
+diff --git a/measure2/.claude/agents/sitting-psp-design.md b/measure2/.claude/agents/sitting-psp-design.md
+index 07e83481..daefa83c 100644
+--- a/measure2/.claude/agents/sitting-psp-design.md
++++ b/measure2/.claude/agents/sitting-psp-design.md
+@@ -49,8 +49,11 @@ holds no state of the work.
+ - Hand every unit of work to a sub-agent: reading, searching, measuring
+   and building alike. You are the costliest model here and your context is
+   paid for again on every turn, so keep it for judgment and for the owner.
+-  Builds go by briefs on disk (`Skill(subagent-handoffs)`); pick the
+-  cheapest agent type that can finish the unit.
++  Send each unit through `uv run unit` (a brief in `units/NAME/brief.md`;
++  `units/CLAUDE.md`), the cheapest model that can finish it. Keep the Agent
++  tool for what the box cannot do: work outside `measure2/`, such as the
++  sessions entry. ([!DRAFT] agent-authored 2026-12-16, unit
++  protocol-follows-the-launch, vetoable.)
+ - Leave the problem to `sitting-psp-manager`: you pose no question, judge
+   no need and drive no run. Your subject is the process, and what a pass
+   over the tree showed about it.
+diff --git a/measure2/driver-script.kb/CLAUDE.md b/measure2/driver-script.kb/CLAUDE.md
+index 42e86b41..97a3c5e8 100644
+--- a/measure2/driver-script.kb/CLAUDE.md
++++ b/measure2/driver-script.kb/CLAUDE.md
+@@ -1,72 +1,34 @@
+-# Sub-agent handoffs for the driver as a script
++# Frozen records of units launched the old way
+ 
+-Each file here is one sub-agent's unit of work toward the parent plan,
+-`../driver-script.md`. It carries both directions of the handoff: the
+-coordinator's brief, then the agent's own record and report. Belongs here:
+-work one agent can finish in one sitting (≤60 min), scoped to named files.
+-Does not belong: design (`../problem-solving-process.kb/`), or work
+-spanning waves (split it).
++[!DRAFT] agent-authored 2026-12-16, unit protocol-follows-the-launch, vetoable.
+ 
+-A handoff file holds only what has no other home: what the unit was asked,
+-how far it got, what it chose and still doubts. Design, interfaces and
+-findings live in their own homes, and a handoff file links to them, never
+-copies them.
++Each file here is one sub-agent's unit of work toward `../driver-script.md`,
++launched by the Agent tool under the old handoff protocol: the brief, then
++the agent's record and report. They are frozen. Do not add files here and
++do not edit these.
+ 
+-## Protocol
++Units go in `units/NAME/brief.md` now, `NAME` as `YYYY-MM-DD-slug`, launched
++by `uv run unit units/NAME ...` (`deliverables/launch.md`; `units/CLAUDE.md`).
++Read the line it prints, then `units/NAME/report.md` and `git show`. The
++launch holds the old protocol's rules but those below; the report is the end
++of `process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`, "The
++protocol, line by line", and `.claude/agents/unit.md` is what the worker is
++told.
+ 
+-1. The coordinator writes the file before launch, named
+-   `YYYY-MM-DD-NNN-slug.md`: frontmatter `required-reading:` and
+-   `blocked-by:`; a **Problem Statement** (goal, scope as a file list,
+-   decisions already made for it).
+-2. The agent works from the file and keeps it current: **Steps** as
+-   checkboxes, marked `[~]` on starting one and `[x]` on finishing it, so an
+-   interrupted unit can resume where it stopped; **Decisions** with reasons;
+-   **Open Questions**. At the end, a **Final report**: check results,
+-   deviations from the brief, and where each result lives. `status:` stays
+-   `open` while it works; at the end it sets `status: done`, commits its
+-   unit, and replies with the path only.
+-3. While open, a later instruction is an in-place edit of the brief, and the
+-   message is just "reread PATH". An edit cannot take back what the agent has
+-   read: to withdraw something (a leak, a bias, a wrong premise), stop the
+-   agent, edit, and start a fresh one. Once done, the file is a frozen record.
++Kept as words:
+ 
+-## Every agent, every task
++- The brief's required reading is the brief's: it names the files, paths
++  relative to `measure2/` unless they start with `/` or `~` (old E1).
++- An interface a unit produces is documented where it is defined
++  (docstrings, types, schema), not restated in its report (old E5).
++- Before the unit's work is kept, black and basedpyright on the files it
++  changed are clean: the launch runs the suite only (old E8, in part).
++- The memory layer is RAM: a unit that writes a great deal outside its
++  directory spends the machine's memory, though not its disk (old E11, in
++  part).
+ 
+-- Read first: the brief's `required-reading:`. Paths are relative to
+-  `measure2/` unless they start with `/` or `~`.
+-- Stay inside the brief's file list. Other sessions work this repository at
+-  once; never edit their files or the parent plan. Never read
+-  `measure/held-out/`.
+-- Never launch a run on `questions/`, and write nothing there: each run on
+-  that tree is a record the process rests on. Try things on a tree of your
+-  own under `trash/`, with `ratchet --root`.
+-- Where the plan and your judgment differ, say so in Decisions and follow
+-  the plan unless it cannot work; then deviate and report it.
+-- An interface you produce is documented where it is defined (docstrings,
+-  types, schema), not restated in your report.
+-- Git: every command names its paths. Stage as you finish each step
+-  (`git add PATHS`); before handing back, commit your scope and your handoff
+-  file with `git commit-files PATHS -- -m MSG`. Never `git stash`, never a
+-  bare commit. On an `index.lock` collision, retry. Do not push.
+-- Python: run everything from `measure2/` through its own uv workspace
+-  (`uv sync`, `uv run ...`). Do not touch the repository root's
+-  `pyproject.toml`, `packages/` or `.pre-commit-config.yaml`.
+-- Finish with, from `measure2/`, all clean: `uv run pytest packages`,
+-  `uv run black --check packages`, `uv run basedpyright packages` (0 errors;
+-  warnings allowed).
+-- Run builds and checks in the foreground. Never end your turn waiting on a
+-  background job.
+-- Scratch goes in the repository root's `trash/` (gitignored), never `/tmp`.
+-- What you put in `trash/` you remove before you report, all but the small
+-  files your report cites (results, logs, patches). A clone of this
+-  repository is about 19,000 files once `uv` has made its `.venv` (13,500
+-  of them): never keep one past your unit, never hold more than two at
+-  once, and to try many variants of the code use one clone and apply each
+-  patch in turn, not a clone per variant. Run test suites one at a time,
+-  not in parallel copies. ([!DRAFT] agent-authored 2026-12-16, 25182370,
+-  vetoable. Why: on 2026-12-15 this sitting's units left about 55 clones,
+-  a million files, in `trash/`, and the disk's metadata filled; the owner:
+-  "this is happening because usage under trash/ is getting out of control
+-  ... we need this to stop happening.")
+-- The brief (frontmatter, Problem Statement) is the coordinator's; edit only
+-  your own sections, in place, ≤60 lines.
++The `trash/` rule of 2026-12-16 (a unit removes what it put there) is
++replaced by the launch: scratch outside the unit's directory is forgotten
++when the box ends. The owner, 2026-12-16, of the incident behind it: "this
++is happening because usage under trash/ is getting out of control ... we
++need this to stop happening."
+diff --git a/measure2/overview.md b/measure2/overview.md
+index 7f9e6681..cedd3a90 100644
+--- a/measure2/overview.md
++++ b/measure2/overview.md
+@@ -85,9 +85,17 @@ The store cleanup is another session's
+   `transcripts/runs/<time>.jsonl`, the 40 old ones moved there, unit 029's
+   count of runs (512) reading them; the paper items below.
+ 
++- Unit 030: one launch for every worker, cut out of the driver: the
++  package `launch`, and `uv run unit DIR` (`deliverables/launch.md`;
++  `process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`). It
++  holds twelve of the old handoff protocol's fifteen rules.
++- Unit protocol-follows-the-launch: `driver-script.kb/CLAUDE.md` is now
++  the frozen records' note, `units/CLAUDE.md` is new, and the sitting's
++  agent sends units through `uv run unit`.
++
+ ### In flight
+-Unit 030: one launch for every worker, the launch cut out of the driver
+-(`process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`).
++Nothing is marked in flight here; this snapshot may be stale (see its
++header).
+ 
+ ## 3. What waits on the owner
+ 
+@@ -122,12 +130,15 @@ Each is the owner's ruling unless marked draft. "Where" is its home.
+ - Costs in order: the owner's time, Fable quota, generic quota. The
+   sitting decides alone where being wrong is cheap.
+   Where: `.../architecture.kb/what-the-surrogate-may-decide-alone.md`.
+-- Every unit of work goes to a sub-agent, the cheapest that can do it;
+-  the sitting keeps judgment.
++- Every unit of work goes through `uv run unit` (a brief in
++  `units/NAME/`), the cheapest model that can do it; the sitting keeps
++  judgment. The Agent tool stays for what the box cannot do, work outside
++  `measure2/`.
+ - `alert` when there is something to show.
+ - (draft, new) No cost is stated without a measurement.
+ 
+-**Confinement** (for role runs: built; for the sitting's units: not yet).
++**Confinement** (for role runs and for units launched by `uv run unit`:
++built; for any other sub-agent: not).
+ Two claims, not one: a run cannot damage what is outside its directory
+ (T5a, shown by the probe and the box tests); it cannot send out what it
+ can read (T5b, false as built, the owner's, open)
+@@ -152,8 +163,8 @@ can read (T5b, false as built, the owner's, open)
+   size, stop at 10×. Case results are records, not scratch: each
+   invocation's `runs/<time>.jsonl` beside the transcripts, in
+   `transcripts/`, never in `trash/`.
+-- Interim, to be replaced by the launch (section 6, fold 1): "a unit
+-  removes what it put in `trash/`" (`driver-script.kb/CLAUDE.md`).
++- The interim rule "a unit removes what it put in `trash/`" is gone: the
++  launch replaced it (scratch outside the unit's directory is forgotten).
+ 
+ **Hygiene**
+ - Never read under `measure/held-out/`. Never print or commit a
+diff --git a/measure2/units/CLAUDE.md b/measure2/units/CLAUDE.md
+new file mode 100644
+index 00000000..8e90041d
+--- /dev/null
++++ b/measure2/units/CLAUDE.md
+@@ -0,0 +1,37 @@
++# Units: a sitting's work, launched by `uv run unit`
++
++[!DRAFT] agent-authored 2026-12-16, unit protocol-follows-the-launch, vetoable.
++
++One directory per unit, `units/YYYY-MM-DD-slug/`. It holds `brief.md`
++(the sitting's; the launch commits it first and puts it back if the worker
++changes it), then what the worker leaves: `report.md`, and
++`changes.patch` if it changed files outside the directory. `message.md`
++is a later instruction, for `--resume`. Launching, the printed line and
++the options: `uv run unit --help`, `deliverables/launch.md`.
++
++## Writing a brief
++
++The worker is `claude -p --agent unit` in the box (`bin/boxed`'s header,
++`packages/launch/src/launch/unit.py`). A brief must not assume what it
++cannot do:
++
++- It sees measure2 at its real path, writable, but only the unit's
++  directory persists. Other writes become `changes.patch`, kept only
++  under the `--keep-changes` paths the launch was given, and only if the
++  suite passes; say which paths the work lands in.
++- It sees the repository's history read-only, not the repository root's
++  other files, and never `measure/`. What `--hide` names is empty to it.
++- It has no sub-agent tool, and cannot push, stash or commit: the launch
++  commits.
++- Its minutes, dollars and model are the launch's; the brief does not
++  set them. It starts no model run of its own.
++- The network is open and the login is readable (`overview.md`, section 3).
++- A brief names its required reading, and where an interface it asks for
++  is to be documented (old E1, E5).
++- A brief asks for what the unit left on the machine outside the
++  repository, if anything (files in `/tmp`, processes, caches), since the
++  launch sees none of it.
++
++Where the plan and the worker's judgment differ, the worker says so in
++`report.md` and follows the plan unless it cannot work (old E4;
++`.claude/agents/unit.md` asks only for departures).

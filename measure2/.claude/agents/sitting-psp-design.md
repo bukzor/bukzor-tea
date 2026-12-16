@@ -49,8 +49,11 @@ holds no state of the work.
 - Hand every unit of work to a sub-agent: reading, searching, measuring
   and building alike. You are the costliest model here and your context is
   paid for again on every turn, so keep it for judgment and for the owner.
-  Builds go by briefs on disk (`Skill(subagent-handoffs)`); pick the
-  cheapest agent type that can finish the unit.
+  Send each unit through `uv run unit` (a brief in `units/NAME/brief.md`;
+  `units/CLAUDE.md`), the cheapest model that can finish it. Keep the Agent
+  tool for what the box cannot do: work outside `measure2/`, such as the
+  sessions entry. ([!DRAFT] agent-authored 2026-12-16, unit
+  protocol-follows-the-launch, vetoable.)
 - Leave the problem to `sitting-psp-manager`: you pose no question, judge
   no need and drive no run. Your subject is the process, and what a pass
   over the tree showed about it.

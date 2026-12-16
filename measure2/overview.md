@@ -85,9 +85,17 @@ The store cleanup is another session's
   `transcripts/runs/<time>.jsonl`, the 40 old ones moved there, unit 029's
   count of runs (512) reading them; the paper items below.
 
+- Unit 030: one launch for every worker, cut out of the driver: the
+  package `launch`, and `uv run unit DIR` (`deliverables/launch.md`;
+  `process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`). It
+  holds twelve of the old handoff protocol's fifteen rules.
+- Unit protocol-follows-the-launch: `driver-script.kb/CLAUDE.md` is now
+  the frozen records' note, `units/CLAUDE.md` is new, and the sitting's
+  agent sends units through `uv run unit`.
+
 ### In flight
-Unit 030: one launch for every worker, the launch cut out of the driver
-(`process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`).
+Nothing is marked in flight here; this snapshot may be stale (see its
+header).
 
 ## 3. What waits on the owner
 
@@ -122,12 +130,15 @@ Each is the owner's ruling unless marked draft. "Where" is its home.
 - Costs in order: the owner's time, Fable quota, generic quota. The
   sitting decides alone where being wrong is cheap.
   Where: `.../architecture.kb/what-the-surrogate-may-decide-alone.md`.
-- Every unit of work goes to a sub-agent, the cheapest that can do it;
-  the sitting keeps judgment.
+- Every unit of work goes through `uv run unit` (a brief in
+  `units/NAME/`), the cheapest model that can do it; the sitting keeps
+  judgment. The Agent tool stays for what the box cannot do, work outside
+  `measure2/`.
 - `alert` when there is something to show.
 - (draft, new) No cost is stated without a measurement.
 
-**Confinement** (for role runs: built; for the sitting's units: not yet).
+**Confinement** (for role runs and for units launched by `uv run unit`:
+built; for any other sub-agent: not).
 Two claims, not one: a run cannot damage what is outside its directory
 (T5a, shown by the probe and the box tests); it cannot send out what it
 can read (T5b, false as built, the owner's, open)
@@ -152,8 +163,8 @@ can read (T5b, false as built, the owner's, open)
   size, stop at 10×. Case results are records, not scratch: each
   invocation's `runs/<time>.jsonl` beside the transcripts, in
   `transcripts/`, never in `trash/`.
-- Interim, to be replaced by the launch (section 6, fold 1): "a unit
-  removes what it put in `trash/`" (`driver-script.kb/CLAUDE.md`).
+- The interim rule "a unit removes what it put in `trash/`" is gone: the
+  launch replaced it (scratch outside the unit's directory is forgotten).
 
 **Hygiene**
 - Never read under `measure/held-out/`. Never print or commit a
