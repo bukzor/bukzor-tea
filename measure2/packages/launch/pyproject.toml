@@ -3,7 +3,10 @@ name = "launch"
 version = "0"
 description = "What starts one boxed worker and ends it: the box invocation, the kill at the bound, the dollar cap, the reminders, the bill, and committing what is kept"
 requires-python = ">=3.13"
-dependencies = ["box", "record", "carry", "pyyaml"]
+dependencies = ["box", "record", "pyyaml"]
+
+[project.scripts]
+unit = "launch.unit:main"
 
 [build-system]
 requires = ["hatchling"]

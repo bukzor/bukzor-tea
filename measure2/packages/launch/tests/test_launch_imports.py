@@ -1,5 +1,6 @@
-"""What the launch imports of this workspace: the box, the record and the carry, and never the
-driver, so that a unit is launched without the schedule.
+"""What the launch imports of this workspace: the box and the record, and never the driver, so
+that a unit is launched without the schedule. (The brief named the carry too; the launch commits
+a unit's directory by its own two git commands, since the carry's commit forces ignored files.)
 
 [!DRAFT] agent-authored 2026-12-16, unit 030 of the trust plan, vetoable.
 """
@@ -22,6 +23,6 @@ def imported(path: Path) -> frozenset[str]:
     return frozenset(found)
 
 
-def test_the_launch_imports_the_box_the_record_and_the_carry_but_not_the_driver():
+def test_the_launch_imports_the_box_and_the_record_but_not_the_driver():
     reached = set[str]().union(*(imported(p) for p in SOURCE.glob("*.py")))
-    assert reached & WORKSPACE - {"launch"} <= {"box", "record", "carry"}
+    assert reached & WORKSPACE - {"launch"} == {"box", "record"}

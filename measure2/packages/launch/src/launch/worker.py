@@ -123,9 +123,10 @@ def price(store: Path) -> Mapping[str, int | float] | None:
     return {**total, "dollars": round(cost, 6)} if rows and math.isfinite(cost) else None
 
 
-def command(root: Path, directory: Path, *args: str) -> list[str]:
+def command(root: Path, directory: Path, *args: str, inside: Sequence[str] = ()) -> list[str]:
     """The command that runs `claude ARGS` for a run on `directory` of the tree at `root`,
-    to be started in `directory`.
+    to be started in `directory`; inside the box, as the argument of `inside` if given (a
+    wrapper that runs the rest).
 
     It runs in the box (`bin/boxed`) that the caller's environment names (`drive.box`): a
     copy of the run's view at the tree's path, read-only but for `directory`; its
@@ -140,7 +141,7 @@ def command(root: Path, directory: Path, *args: str) -> list[str]:
     makes `--output-format json` the list of events that `result_event` reads.
     """
     claude = ["claude", "--dangerously-skip-permissions", "--verbose"]
-    return [str(BOXED), str(root), str(directory), "--", *claude, *args]
+    return [str(BOXED), str(root), str(directory), "--", *inside, *claude, *args]
 
 
 def output(done: subprocess.CompletedProcess[str]) -> Row:

@@ -163,7 +163,6 @@ version = "0"
 source = { editable = "packages/launch" }
 dependencies = [
     { name = "box" },
-    { name = "carry" },
     { name = "pyyaml" },
     { name = "record" },
 ]
@@ -171,7 +170,6 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "box", editable = "packages/box" },
-    { name = "carry", editable = "packages/carry" },
     { name = "pyyaml" },
     { name = "record", editable = "packages/record" },
 ]
