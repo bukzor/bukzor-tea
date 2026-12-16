@@ -1,16 +1,3 @@
-diff --git a/measure2/packages/record/src/record/derive.py b/measure2/packages/record/src/record/derive.py
-index 5076b3a0..5c41c433 100644
---- a/measure2/packages/record/src/record/derive.py
-+++ b/measure2/packages/record/src/record/derive.py
-@@ -136,7 +136,7 @@ def ready(node: Node, question: Node | None = None) -> Iterator[tuple[Action, No
-     elif node.kind == "a":
-         match answer_state(node):
-             case "worked":
--                yield "accept", node
-+                pass
-             case "decomposed":
-                 if all(question_state(q) == "answered" for q in questions(node)):
-                     yield "compose", node
 diff --git a/measure2/packages/record/tests/test_record_mutation_holes.py b/measure2/packages/record/tests/test_record_mutation_holes.py
 new file mode 100644
 index 00000000..945432d0
