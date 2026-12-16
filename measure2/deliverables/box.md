@@ -71,7 +71,8 @@ git log -1                 # refused: no git directory is lent
   `git-history` turns to granted, and only for what `DIR` holds.
 - `BOXED_RUN=ID` and `BOXED_TRANSCRIPTS=DIR`: the box's `~/.claude/projects`
   is `DIR/<tree>/<ID>` on the host, so a later launch with the same ID finds
-  it. Unset, it is empty and lost at exit.
+  it. With `BOXED_TRANSCRIPTS` unset it is `measure2/transcripts/`, gitignored,
+  kept for audit. Without `BOXED_RUN`, it is empty and lost at exit.
   ```
   BOXED_RUN=r1 BOXED_TRANSCRIPTS=$PWD/../box-demo-tr \
     $BOX . work -- touch /home/$USER/.claude/projects/mark

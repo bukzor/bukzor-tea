@@ -42,11 +42,15 @@ time. Every run's detail is
 in `<time>/runs.jsonl`, written once all have ended. Exit 0 iff everything passed and nothing
 was left behind.
 
-What stays: `runs.jsonl`, always; and the scratch repository and transcripts of a run that did
-not pass, `<time>/<i>/` and `trash/boxed-transcripts/`, for diagnosis. A run that passed has
-both removed. The next invocation removes those of all but the `KEPT` newest earlier
-invocations (their `runs.jsonl` stay). The invocation fails if it added an entry to the owner's
-git store or left a directory in `trash/` that this list does not name.
+What stays: `runs.jsonl`, always, and the transcripts of every run, passed or not, under
+`measure2/transcripts/` (`box.boxed.home`), kept for audit and never removed. A run's scratch
+repository, `<time>/<i>/`, is removed when the run ends: its transcript (everything the run read
+and wrote) and its line of `runs.jsonl` (the stops, the check's output, the problem, and the run
+record as `drive` committed it, with what it dropped and why) are what diagnosing a run needs.
+Before it launches anything, `cases` sets the transcripts of its scratch repositories against
+what the runs in every `runs.jsonl` should take (`box.boxed.held`): a warning on stderr at
+twice, and at ten times it stops, exit 2, launching nothing. The invocation fails if it added an
+entry to the owner's git store or left a directory in `trash/` that this list does not name.
 """
 
 from __future__ import annotations
@@ -56,6 +60,7 @@ import concurrent.futures
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -88,8 +93,6 @@ GIVENS_AUTHOR = {
 # 2026-12-13 at 467 MB; with headroom. A box that cannot hold every run at once
 # runs them in waves, and the whole takes a multiple of the slowest run.
 RUN_MB = 600
-# How many earlier invocations keep the scratch of their failed runs.
-KEPT = 3
 LIMIT = [{"dollars": 1, "by": "owner", "at": "2026-12-01", "ground": "One run at a time."}]
 
 
@@ -102,6 +105,7 @@ class Run(TypedDict):
     dollars: float
     seconds: float
     lines: Sequence[object]
+    record: Mapping[str, object] | None
     problem: str | None
     outside: Sequence[str]
 
@@ -155,25 +159,22 @@ def scratch_repository(case: Path, scratch: Path) -> str | None:
 
 
 def forget(scratch: Path) -> None:
-    """Remove a run's scratch repository and the transcripts the box kept for its tree."""
-    shutil.rmtree(boxed.transcripts(scratch / "questions", "x").parent, ignore_errors=True)
+    """Remove a run's scratch repository; its transcripts are kept."""
     shutil.rmtree(scratch, ignore_errors=True)
 
 
-def prune(parent: Path) -> None:
-    """Remove the scratch of the failed runs of all but the `KEPT` newest invocations before
-    the one at `parent`: those holding a `runs.jsonl`, which stays."""
-    earlier = sorted(
-        p
-        for p in parent.parent.glob("*")
-        if p != parent
-        and isolated_git.INVOCATION.fullmatch(p.name)
-        and (p / "runs.jsonl").is_file()
+def watch(parent: Path) -> boxed.Held:
+    """The transcripts kept for the scratch repositories of `cases` (those under `trash/`, in
+    the directories `<time>/<i>/` of every invocation) against the runs in the `runs.jsonl`
+    files, with a warning on stderr at twice the expected and more."""
+    mine = re.compile(re.escape(boxed.name(str(trash()))) + r"-\d{4}-\d\d-\d\dT\d{6}-.*")
+    stores = [p for p in boxed.home().glob("*") if mine.fullmatch(p.name)]
+    runs = sum(
+        sum(1 for _ in lines.open())
+        for lines in parent.parent.glob("*/runs.jsonl")
+        if isolated_git.INVOCATION.fullmatch(lines.parent.name)
     )
-    for old in earlier[: max(len(earlier) - KEPT, 0)]:
-        for scratch in old.glob("*"):
-            if scratch.is_dir():
-                forget(scratch)
+    return boxed.warn(boxed.held(stores, runs))
 
 
 def run_case(case: Path, scratch: Path) -> Run:
@@ -202,8 +203,9 @@ def run_case(case: Path, scratch: Path) -> Run:
     problem = None
     if (ran.get("ran"), ran.get("path")) != (role, directory):
         problem = f"drive did not run {role} on {directory}; givens commit {givens}"
-    record = scratch / str(ran.get("record", "-"))
-    resumed = record.is_file() and bool(yaml.safe_load(record.read_text()).get("resumed"))
+    written = scratch / str(ran.get("record", "-"))
+    record = yaml.safe_load(written.read_text()) if written.is_file() else None
+    resumed = isinstance(record, Mapping) and bool(record.get("resumed"))
     clean = turn.returncode == 0 and not resumed and problem is None
     check = None
     if problem is None:
@@ -224,8 +226,7 @@ def run_case(case: Path, scratch: Path) -> Run:
     if seen and problem is None:
         problem = f"its box shows {len(seen)} paths outside, first {seen[0]}"
     passed = clean and check == 0 and not seen
-    if passed:
-        forget(scratch)
+    forget(scratch)
     return {
         "case": case.name,
         "scratch": str(scratch),
@@ -235,6 +236,7 @@ def run_case(case: Path, scratch: Path) -> Run:
         "dollars": dollars if isinstance(dollars, (int, float)) else 0.0,
         "seconds": seconds,
         "lines": lines,
+        "record": record if isinstance(record, Mapping) else None,
         "problem": problem,
         "outside": seen,
     }
@@ -341,17 +343,12 @@ def scratch_parent() -> Path:
 
 
 def left_behind(
-    entries: Collection[str] | None, kept: Collection[str], parent: Path, runs: Sequence[Run]
+    entries: Collection[str] | None, kept: Collection[str], parent: Path
 ) -> Sequence[str]:
     """What this invocation left that `cases` does not name: entries added to the owner's git
     store (`entries`, as it was before) and what is new in `trash/` (`kept`, as it was before)
-    but this invocation's directory (`parent`) and the transcripts of its runs that failed."""
-    allowed = {parent.name} | {
-        f"boxed-transcripts/{boxed.transcripts(Path(r['scratch']) / 'questions', 'x').parent.name}"
-        for r in runs
-        if not r["passed"]
-    }
-    new = isolated_git.kept_in_trash(trash()) - set(kept) - allowed
+    but this invocation's directory (`parent`)."""
+    new = isolated_git.kept_in_trash(trash()) - set(kept) - {parent.name}
     added = isolated_git.added(entries)
     return [f"in trash/: {n}" for n in sorted(new)] + [f"in the git store: {n}" for n in added]
 
@@ -369,7 +366,9 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
     selected = [w for w in which if w != "machinery"]
     parent = scratch_parent()
     entries, kept = isolated_git.entries(), isolated_git.kept_in_trash(trash())
-    prune(parent)
+    if (big := watch(parent)).level == "stop":
+        print(f"cases: stopped before launching anything: {big.line()}", file=sys.stderr)
+        return 2
     started = time.monotonic()
     names = [name for _ in range(args.n) for name in selected]
     jobs = [(name, parent / str(i)) for i, name in enumerate(names, start=1)]
@@ -413,7 +412,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         print(f"detail: {parent / 'runs.jsonl'}")
     if entries is None:
         print(f"store check skipped: no git store at {isolated_git.STORE}")
-    if left := left_behind(entries, kept, parent, runs):
+    if left := left_behind(entries, kept, parent):
         print(f"LEFT BEHIND: {len(left)}, first {left[:3]}")
         ok = False
     return 0 if ok else 1

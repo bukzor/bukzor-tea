@@ -56,6 +56,10 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
             rows, status = drive.turn(args.root)
             record_cli.emit(rows)
             return status
+        case "status":
+            status = record_cli.run(args)
+            big = drive.watch(tree.committed(Path(args.root).resolve()))
+            return 1 if big.level == "stop" else status
         case "carry":
             return carry_cli.run(args)
         case "checks":

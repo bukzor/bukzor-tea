@@ -63,3 +63,57 @@ $0.50) to see transcripts land in the new home and the bill still read.
 
 Append below: the measurements; the allowance and how derived; what was
 removed from unit 027; where transcripts now live; test counts; dollars.
+
+## Steps (agent, 2026-12-16)
+
+- [x] 1 every transcript kept; unit 027's `boxed.tidy`/`KEPT`, `cases.prune`/`KEPT` and their tests removed
+- [x] 2 home `measure2/transcripts/` (gitignored); 34 trees moved with `mv` from `trash/boxed-transcripts`
+- [x] 3 measured  [x] 4 `boxed.held`, two levels  [x] 5 tests  [x] 6 ledger  [x] checks and two cases
+
+## Final report (agent, 2026-12-16)
+
+**Measured** (36 run directories, all `cases` runs: 34 kept by unit 027, 2 from my first `cases`
+run): 35 hold exactly 1 file, 1 holds none; entries per run
+(run directory, project directory, session file) 3. Bytes per run: median 80,516, largest 102,647,
+smallest 71,123; total 2,873,357. By role (runs, median, max): accept 26, 80,516, 102,647; propose
+4, 81,379, 90,218; work 2, 93,273, 93,783; compose 2, 80,771, 81,629; decompose 1, 74,394. Besides:
+one old tree (`trash/box3/s1`, 5 one-line sessions, 839,127 bytes) with no run level. Billed
+$0.018 to $0.055 a run, so 1.5 to 4.1 MB stored a dollar (median 2.7), from `runs.jsonl`.
+
+**Allowance.** `box.boxed.PER_RUN_BYTES` = 4 MiB (the dearest measured, 4.1 MB a dollar, times the
+$1 a `cases` run may spend, `cases.LIMIT`; a longer run stores less a dollar) and
+`PER_RUN_ENTRIES` = 6 (the 3 measured, twice over). Derivation sits beside them. Expected total =
+runs on record x allowance, at least one run's. The runs on record: a tree's run records; for
+`cases`, the lines of every `trash/*/runs.jsonl`, set against the stores of its scratch trees only.
+"Files" are counted as entries, files and directories both (the disk failed on inodes). One
+function, `boxed.held`, sets actual against expected; `boxed.warn` prints.
+
+**Removed from unit 027.** `boxed.tidy`, `boxed.KEPT`; the `drive.turn` keep/remove decision;
+`cases.prune`, `cases.KEPT`, the removal of a passed run's transcripts, and `kept_in_trash`'s
+transcripts half; the five tests of them. Kept from 027: the scratch repository's removal (now
+for failed runs too), the git isolation and the session-end check. A failed run's line of
+`runs.jsonl` was short of one thing the scratch held, the committed run record (`dropped`,
+`run-failed`): `runs.jsonl` now carries it as `record`. The files a run left are in its transcript.
+
+**Home.** `measure2/transcripts/<tree>/<run>/`, `BOXED_TRANSCRIPTS` overrides; `bin/boxed`,
+`box.boxed.home`; `bin/boxed` comment, `deliverables/box.md`, the driving page and `cases --help`
+updated. Empty run directories from a launch that never started are now left (1 entry each).
+
+**Levels.** Warning, stderr, from `ratchet status`, `drive` (only a turn about to launch) and
+`cases`: `warn: transcripts: 2.0x the expected: 12 files and directories against 6 (6 a run), 0.0
+MiB against 4.0 (4 MiB a run), for 0 runs on record; warning at 2x, a stop at 10x, nothing is
+deleted`. At 10x the same line with `stop:`; `drive` prints `{"stop": "transcripts", times, runs,
+entries, expected-entries, bytes, expected-bytes}` and exits 1, launching nothing; `cases` prints
+"stopped before launching anything" and exits 2; `ratchet status` exits 1. Nothing is deleted.
+
+**Checks.** `uv run pytest packages -q`: 742 passed, 20 xfailed (was 717 + 20; +30 new, -5 old
+tests of the bound). `uv run cases machinery`: 739 passed, 20 xfailed. black clean. basedpyright 20
+errors, all in the untracked test files, none in committed code. Session-end checks pass.
+`uv run cases -n 1` on 4 role cases (propose, work-composes, accept-accepts, work-decomposes): 4/4,
+$0.1175; transcripts landed in `measure2/transcripts/` (34 -> 38), bills read. Ledger:
+`killed-at-twice-capped-at-what-remains.md` (KILL_AND_CAP), the ruling quoted and marked, a
+Transcripts bullet; `llm.kb-validate`, `-graph`, `-mentions`, `-ownership` clean.
+
+**Decisions.** The three expectations in untracked `test_boxed_launch.py` named the old default
+path; I edited them to the new one and left the file uncommitted. That test now writes (and
+removes) one directory in the real `measure2/transcripts/` by design. Dollars: $0.1175.

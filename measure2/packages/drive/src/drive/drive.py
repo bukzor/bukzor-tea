@@ -39,8 +39,12 @@ Output is JSON lines. A turn that launched prints one line naming the run
 (`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
-  before a launch:  locked, lint, limit, nothing-ready, launch
+  before a launch:  locked, lint, limit, nothing-ready, transcripts, launch
   after a launch:   judge, lint, check, commit
+
+A `transcripts` stop holds the numbers (`times`, `entries`, `bytes` and what was expected):
+the transcripts kept for the tree take ten times what its runs on record should
+(`box.boxed.held`). At twice, a turn warns on stderr and goes on. Nothing is deleted.
 
 A `lint` stop holds the problems under the run's directory in `own` and the
 rest in `elsewhere` (before a launch, all of them), and `resume-failed`. A
@@ -448,17 +452,23 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
         chosen = choose(root_arg)
         if not isinstance(chosen, Turn):
             return [chosen], 1
+        if (big := watch(chosen.root)).level == "stop":
+            return [{"stop": "transcripts", **big.fields()}], 1
         started = now()
         begun = time.monotonic()
         run = f"{started:%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
         with box(chosen.root.path, chosen.record, chosen.node.path, run) as (copy, env):
             rows, status = launched(chosen, copy, env, started, begun, run)
-        # The copy and the lent git directory went with `box`. The run's transcripts stay only
-        # for a turn a person must look into: one that stopped, or whose run failed or was cut
-        # off; and then only the newest `boxed.KEPT` of the tree's.
-        kept = status != 0 or any(r.get("run-failed") or r.get("stopped-by") for r in rows)
-        boxed.tidy(boxed.transcripts(chosen.root.path, run), kept)
+        # The copy and the lent git directory went with `box`. The run's transcripts stay,
+        # whatever the turn: they are the record for audit, and nothing here removes one.
         return rows, status
+
+
+def watch(root: Node) -> boxed.Held:
+    """What the transcripts kept for the tree at `root` take against what its runs on record
+    should take, with a warning on stderr at twice and more."""
+    runs = sum(1 for _ in derive.run_records(root))
+    return boxed.warn(boxed.held([boxed.store(root.path)], runs))
 
 
 def cap_args(cap: float | None) -> list[str]:

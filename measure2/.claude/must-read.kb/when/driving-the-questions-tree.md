@@ -2,7 +2,7 @@
 
 > [!DRAFT] agent-authored 2026-12-13, 25182370, vetoable. Amended 2026-12-15,
 > unit 025 follow-up: the stops, the drop reasons and what is not a stop, as
-> the code now has them.
+> the code now has them. Amended 2026-12-16, unit 029: the `transcripts` stop.
 
 A turn is one call of `uv run ratchet drive`, from `measure2/`, with nothing
 carried from the turn before. What it does inside a turn, and what each stop
@@ -29,13 +29,20 @@ naming them.
 ## The stops
 
 - Before a launch: `locked`, `lint` (the committed record has problems; no
-  run), `limit` (no spend left, or no limit), `nothing-ready`, `launch` (the
-  box or `claude` would not start).
+  run), `limit` (no spend left, or no limit), `nothing-ready`, `transcripts` (the
+  transcripts kept for the tree take ten times what its runs on record should;
+  see below), `launch` (the box or `claude` would not start).
 - After a launch (the run is recorded and committed first): `judge` (judging
   what the run left raised; nothing is carried and the record says
   `judge-failed`), `lint` (what the run left fails lint, after its one
   resume), `check` (an accepted verdict whose `check` failed its rerun),
   `commit` (git refused).
+
+Every run's transcripts are kept, in `measure2/transcripts/`, for audit; the
+driver never removes one. At twice the expected size (runs on record times an
+allowance, in files and in bytes) `drive` and `ratchet status` print a warning
+on stderr and go on; at ten times `drive` stops on `transcripts` before
+launching and `ratchet status` exits 1. Only the owner moves or removes records.
 
 Not stops: a run that failed (`run-failed` on the `ran` line) or hit its time
 or dollar bound (`stopped-by`), which is recorded with nothing carried and

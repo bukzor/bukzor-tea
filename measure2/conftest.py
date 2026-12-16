@@ -28,8 +28,8 @@ import pytest
 from record import isolated_git
 
 MEASURE2 = Path(__file__).resolve().parent
-# The scratch the process's own runs keep at the repository's root: a `cases` invocation's
-# `<time>` directory, and a driven run's transcripts. No test writes either.
+# The scratch `cases` keeps at the repository's root: an invocation's `<time>` directory. No
+# test writes one, and none writes under `measure2/transcripts/` either (`BOXED_TRANSCRIPTS`, below).
 TRASH = MEASURE2.parent / "trash"
 
 os.environ.update(isolated_git.ENV)

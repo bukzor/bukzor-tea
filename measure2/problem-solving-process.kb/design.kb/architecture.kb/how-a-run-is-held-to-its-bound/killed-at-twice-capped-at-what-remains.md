@@ -26,9 +26,30 @@ why:
   one its result event reports. Failing that, the bill is priced from
   the run's own transcript, the way `claude-tokens | claude-tokens-cost`
   prices one. A run with no transcript either is charged its cap.
+- **Transcripts.** The transcripts of every run, clean or not, are kept
+  under `measure2/transcripts/<tree>/<run>/` for audit and analysis, and
+  the driver and `cases` never remove one. The bill priced from a
+  transcript is read from there. Their size is watched, not bounded: the
+  expected total is the runs on record times an allowance (bytes and
+  files, each a named constant with its derivation beside it), a warning
+  on stderr at twice it from `ratchet status`, `ratchet drive` and
+  `cases`, and a stop at ten times (`drive` and `cases` launch nothing;
+  `status` exits 1; the stop is `transcripts`).
 - A run stopped by either bound did not end of itself, so it has
   nothing carried (`../what-writes-the-tree/carry-from-a-copy.md`). Its
   record says which bound stopped it.
+
+> [!@bukzor] 2026-12-16, 25182370, sensatim, of a bound on the transcripts
+> kept (the newest ten failed runs a tree, a clean turn's removed): that
+> makes me nervous; I want historical records available for audit and
+> analysis, especially if they're cheap. Instead of a bound, throw a
+> warning at 2x the expected total size, and an error at 10x.
+
+> [!DRAFT] agent-authored 2026-12-16, unit 029
+> (`measure2/process-trust.kb/2026-12-16-029-transcripts-are-kept.md`),
+> vetoable: the Transcripts bullet above is that ruling kept. It replaces
+> unit 027's bound, which removed a clean turn's transcripts and all but
+> the newest few of the rest.
 
 ## The cause
 

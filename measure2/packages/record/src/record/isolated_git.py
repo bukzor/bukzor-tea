@@ -29,17 +29,14 @@ STORE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") /
 SUITE = re.compile(r"-measure2-suite-[a-z0-9-]{8}-")
 
 
-# What `cases` and `ratchet drive` keep at the repository's root: a `cases` invocation's
-# directory, named for the time, and a driven run's transcripts.
+# What `cases` keeps at the repository's root, in `trash/`: an invocation's directory, named for
+# the time.
 INVOCATION = re.compile(r"\d{4}-\d\d-\d\dT\d{6}")
 
 
 def kept_in_trash(trash: Path) -> frozenset[str]:
-    """The invocation directories of `cases` and the runs' transcript directories in `trash`."""
-    transcripts = trash / "boxed-transcripts"
-    found = [p.name for p in trash.glob("*") if INVOCATION.fullmatch(p.name)]
-    found += [f"boxed-transcripts/{p.name}" for p in transcripts.glob("*")]
-    return frozenset(found)
+    """The invocation directories of `cases` in `trash`."""
+    return frozenset(p.name for p in trash.glob("*") if INVOCATION.fullmatch(p.name))
 
 
 def environ(extra: Mapping[str, str] | None = None) -> dict[str, str]:

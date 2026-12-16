@@ -28,10 +28,11 @@
 #   COMMIT:PATH` works for those and nothing else. Unset, no git directory.
 # BOXED_RUN=ID names the run: its transcripts are kept on the host at
 #   $BOXED_TRANSCRIPTS/<TREE_ROOT>/<ID> (non-alphanumerics as -; by default
-#   under trash/boxed-transcripts at the root of measure2's repository), so
+#   measure2/transcripts, gitignored), so
 #   `claude -p --resume` boxed with the same ID finds its run, and nothing
 #   boxed with another ID sees it. Unset, the store is fresh and lost at exit.
-#   This script keeps them; `ratchet drive` removes a clean turn's (`box.boxed.tidy`).
+#   Every run's are kept, for audit; nothing removes them (`box.boxed.held` warns and then
+#   stops the driver if they grow far past what the runs on record should take).
 #
 # The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
 # redirect `< /dev/null` unless the prompt is meant to arrive that way.
@@ -124,7 +125,7 @@ ro "$cred"
 # Dropped -> the run works, its transcript is lost with the private
 # ~/.claude, and a resume finds nothing.
 if [[ -n ${BOXED_RUN:-} ]]; then
-  tdir=${BOXED_TRANSCRIPTS:-$(git -C "$here" rev-parse --show-toplevel)/trash/boxed-transcripts}
+  tdir=${BOXED_TRANSCRIPTS:-$here/transcripts}
   tdir=$tdir/${tree//[^A-Za-z0-9]/-}/${BOXED_RUN//[^A-Za-z0-9]/-}
   mkdir -p "$tdir"
   rw "$tdir" "$home/.claude/projects"
