@@ -1,0 +1,106 @@
+BASELINE	green	-	unmutated suite passes, fresh bytecode prefix
+D01	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestExits::test_a_tree_that_lint_fails_still_has_a_status_and_a_next	broken verdict never counts
+D02	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_it_fails_when_a_refuting_finding_is_accepted	accepted holds without supported
+D03	SURVIVED	-	accepted fails for any finding
+D04	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_a_verdict_that_fails_its_schema_counts_for_nothing	invalid verdict counts as present
+D05	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_a_verdict_that_fails_its_schema_counts_for_nothing	invalid verdict's value used
+D06	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAnAnswerRestsOnlyOnRecordsThatObeyTheirSchemas::test_an_accepted_finding_that_is_invalid_is_no_finding	invalid finding's value used
+D07	SURVIVED	-	worked ignores verdict presence
+D08	SURVIVED	-	decomposed ignores finding
+D09	KILLED	FAILED packages/record/tests/test_derive.py::TestQuestionState::test_it_is_open_while_no_answer_holds	question answered by a failed answer
+D10	KILLED	FAILED packages/record/tests/test_cli.py::test_status_exits_zero_with_each_state	question_state inverted
+D11	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	underdefined inverted
+D12	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	answered question still proposed
+D13	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestWhatIsReady::test_a_decomposed_answer_is_composed_only_once_every_sub_question_is_answered	compose with one sub-question answered
+D14	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	decompose for any question
+D15	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestWhatIsReady::test_a_broken_answers_open_sub_question_is_not_worked_on	broken answer still gets child actions
+D16	KILLED	FAILED packages/record/tests/test_derive.py::TestNextActions::test_it_accepts_a_worked_answer	accept never ready
+D17	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestOutput::test_next_names_the_role_that_does_each_action_not_the_action	sub-question loses its answer context
+D18	KILLED	FAILED packages/record/tests/test_cli.py::test_status_exits_zero_with_each_state	answers() returns questions
+D19	KILLED	FAILED packages/record/tests/test_derive.py::TestNextActions::test_it_composes_a_decomposed_answer_whose_sub_questions_are_answered	decomposed not live
+D20	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_a_verdict_that_fails_its_schema_counts_for_nothing	valid() always true
+D21	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAStalledAction::test_the_runs_of_another_role_do_not_count	stalled counts every role
+D22	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAStalledAction::test_only_the_last_two_runs_count	stalled looks at the first two runs
+D23	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAStalledAction::test_one_run_does_not	one run suffices to stall
+D24	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAStalledAction::test_two_runs_one_of_which_saw_something_else_do_not	any saw stalls
+D25	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAStalledAction::test_only_the_last_two_runs_count	stalled uses oldest runs
+D26	KILLED	FAILED packages/record/tests/test_derive.py::TestNextActions::test_it_orders_accept_compose_work_propose_across_the_tree	order reversed
+D27	KILLED	FAILED packages/record/tests/test_derive.py::TestNextActions::test_it_orders_accept_compose_work_propose_across_the_tree	accept sorted last
+D28	KILLED	FAILED packages/record/tests/test_derive.py::TestNextActions::test_it_names_the_role_that_does_each_action	compose recorded under wrong role
+D29	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestSpendAtTheEdges::test_a_limit_that_is_a_bool_is_none	bool counts as a number
+D30	KILLED	FAILED packages/record/tests/test_derive.py::TestSpend::test_a_limit_no_run_could_be_held_to_is_none[inf]	infinite amount allowed
+D31	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestExits::test_spend_exits_one_exactly_when_nothing_remains[no-dollars]	zero amount refused
+D32	KILLED	FAILED packages/record/tests/test_record_mutation_holes.py::TestUncostedIsTheRunsWithNoDollars::test_a_billed_run_with_no_dollars_is_uncosted_and_spends_no_dollars	missing dollars counted as zero, not uncosted
+D33	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestSpendAtTheEdges::test_dollars_are_summed_to_a_millionth	dollar rounding
+D34	KILLED	FAILED packages/record/tests/test_cli.py::test_spend_exits_one_once_spent_reaches_the_limit[reached]	spent in wrong unit
+D35	KILLED	FAILED packages/record/tests/test_cli.py::test_spend_exits_one_once_spent_reaches_the_limit[under]	remaining off by one
+D36	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestSpendAtTheEdges::test_a_record_marked_uncosted_is_counted_even_with_a_cost	marked uncosted not counted
+D37	KILLED	FAILED packages/record/tests/test_derive.py::TestSpend::test_it_sums_every_run_against_the_last_limit	first limit row in force
+D38	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestTotalOverAnyTree::test_a_limit_row_naming_both_units_is_in_tokens	unit precedence
+D39	SURVIVED	-	EQUIVALENT candidate: missing tokens is 0 either way
+D40	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestSpendAtTheEdges::test_a_float_token_count_spends_nothing	float tokens counted
+D41	KILLED	FAILED packages/record/tests/test_derive.py::TestSpend::test_a_budget_no_run_could_be_held_to_is_the_default[0]	zero budget kept
+D42	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestRecordRun::test_a_question_that_names_no_budget_gives_the_default	default budget value
+L01	KILLED	FAILED packages/record/tests/test_lint.py::test_a_check_is_executable - Asser...	non-executable check accepted
+L02	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	result.json must be executable
+L03	KILLED	FAILED packages/record/tests/test_cli.py::test_lint_exits_one_with_a_line_per_problem	finding evidence required of every answer
+L04	KILLED	FAILED packages/record/tests/test_lint_edges.py::TestUnderdefined::test_each_open_sub_question_of_a_finding_is_named	underdefined inverted
+L05	KILLED	FAILED packages/record/tests/test_lint_edges.py::TestUnderdefined::test_a_sub_question_whose_answer_only_fails_or_is_broken_is_open	first sub-question not checked
+L06	KILLED	FAILED packages/record/tests/test_lint.py::test_a_verdict_follows_a_finding	verdict without finding allowed
+L07	KILLED	FAILED packages/record/tests/test_lint.py::test_a_verdict_follows_a_work_run_and_a_separate_accept_run[no-accept-run]	verdict without accept run allowed
+L08	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	agent-overlap rule inverted
+L09	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	every run counts as work/accept
+L10	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestExits::test_lint_resolves_a_file_given_in_the_repository_the_tree_is_in	given commit not checked
+L11	KILLED	FAILED packages/record/tests/test_lint.py::test_a_given_resolves[answer-not-holding]	given answer need not hold
+L12	KILLED	FAILED packages/record/tests/test_lint_edges.py::TestGivens::test_a_ruling_stands_in_a_root_question_only	ruling allowed in a sub-question
+L13	KILLED	FAILED packages/record/tests/test_record_demo.py::test_a_block_of_the_page_gives_the_output_it_shows[fresh ; printf '  - path: README.md\\n' >> $Q/question.yaml ;]	path given without commit
+L14	KILLED	FAILED packages/record/tests/test_lint.py::test_every_record_is_known_and_valid[role-at-a]	unknown files reported
+L15	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	unschemed files validated
+L16	KILLED	FAILED packages/record/tests/test_lint.py::test_every_record_is_known_and_valid[role-name]	run role field not checked
+L17	KILLED	FAILED packages/record/tests/test_record_mutation_holes.py::TestAnUnparseableRecordIsReportedOnlyAsUnparseable::test_an_unparseable_question_is_reported_once_as_not_parsing	unparsable own record counted absent
+L18	KILLED	FAILED packages/record/tests/test_lint.py::test_every_record_is_known_and_valid[role-at-a]	run role a directory does not hold accepted
+L19	KILLED	FAILED packages/record/tests/test_cli.py::test_lint_exits_one_with_a_line_per_problem	shape rule
+L20	KILLED	FAILED packages/record/tests/test_lint.py::test_every_record_is_known_and_valid[unparseable]	notes.yaml not a q record
+L21	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	accept run not held by a
+L22	KILLED	FAILED packages/record/tests/test_lint.py::test_every_record_is_known_and_valid[spend-limit]	spend-limit not a root record
+L23	KILLED	FAILED packages/record/tests/test_lint_edges.py::TestRecords::test_a_run_record_numbered_zero_or_otherwise_odd_is_not_a_run_record	run number may be zero
+S01	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestSchemasAreStrictAboutNumbers::test_a_number_field_takes_only_a_finite_number[nan]	NaN admitted as a number
+T01	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestDigest::test_any_change_to_a_file_or_to_the_set_of_them_changes_it[mode]	digest ignores modes
+T02	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestDigest::test_run_records_are_left_out_wherever_they_lie[q=x/a=y/run.accept.12.yaml]	nested run records in digest
+T03	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestOnDisk::test_every_file_is_listed_by_its_path_with_its_size_and_a_linked_directory_is_a_file	symlinked directories not listed
+T04	KILLED	FAILED packages/record/tests/test_lint.py::test_a_tree_using_every_record_and_given_passes	executable bit not seen
+T05	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestFromFiles::test_a_symlink_or_a_file_that_is_not_regular_is_no_file_of_the_node	symlink treated as record file
+T06	KILLED	FAILED packages/record/tests/test_attack_c_unbounded_judging.py::test_linting_a_run_s_short_notes_file_takes_no_time	answer subdirectories dropped
+T07	KILLED	FAILED packages/record/tests/test_lint.py::test_a_record_too_large_to_judge_for_its_length_does_not_parse[deep-yaml]	deep nesting crashes instead of not parsing
+T08	KILLED	FAILED packages/record/tests/test_lint.py::test_a_record_too_large_to_judge_for_its_length_does_not_parse[deep-json]	json records not parsed
+T09	KILLED	FAILED packages/record/tests/test_attack_c_unbounded_judging.py::test_linting_a_run_s_short_notes_file_takes_no_time	aliases allowed
+T10	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestSpendAtTheEdges::test_a_record_marked_uncosted_is_counted_even_with_a_cost	bool resolver removed
+T11	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	walk not recursive
+T12	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestParse::test_directory_kinds_are_named_by_their_prefix	q-prefix too loose
+T13	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestOnDisk::test_a_symlink_is_read_as_its_target_never_followed	symlink hidden from the tree
+T14	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestOnDisk::test_what_cannot_be_read_is_other_and_never_read	unreadable file raises
+T15	KILLED	FAILED packages/record/tests/test_attack_c_unbounded_judging.py::test_linting_a_run_s_short_notes_file_takes_no_time	parse error swallowed
+G01	KILLED	FAILED packages/record/tests/test_cli.py::test_edits_after_acceptance_names_every_change_to_a_record_but_an_addition	additions count as edits
+G02	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestGitQuestions::test_changes_are_every_modify_delete_and_type_change_newest_first_not_additions	renames not split
+G03	KILLED	FAILED packages/record/tests/test_tree_edges.py::TestCommittedFiles::test_a_symlink_is_a_file_of_mode_120000_holding_its_target	symlinks not in committed record
+G04	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	committed listing error inverted
+C01	KILLED	FAILED packages/record/tests/test_cli.py::test_record_run_exits_one_where_the_role_is_not_run[work-at-a-question]	run of a role not held is recorded
+C02	KILLED	FAILED packages/record/tests/test_cli.py::test_record_run_writes_the_next_numbered_record	budget read from the wrong question
+C03	KILLED	FAILED packages/record/tests/test_cli.py::test_spend_exits_one_once_spent_reaches_the_limit[reached]	spend exit at zero remaining
+C04	KILLED	FAILED packages/record/tests/test_cli.py::test_what_is_not_committed_is_not_read	record read from working tree
+C05	KILLED	FAILED packages/record/tests/test_cli.py::test_lint_exits_one_with_a_line_per_problem	lint exit status lost
+C06	KILLED	FAILED packages/record/tests/test_cli.py::test_edits_after_acceptance_names_every_change_to_a_record_but_an_addition	edits-after-acceptance exit status lost
+C07	KILLED	FAILED packages/record/tests/test_cli.py::test_edits_after_acceptance_names_every_change_to_a_record_but_an_addition	edits scan pathspec too wide
+C08	KILLED	FAILED packages/record/tests/test_cli.py::test_record_run_writes_the_next_numbered_record	question budget ignored
+C09	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestRecordRun::test_a_record_that_fails_its_schema_is_refused_and_nothing_is_written	invalid run exit status lost
+C10	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	next lists stalled actions
+R01	KILLED	FAILED packages/record/tests/test_cli.py::test_record_run_writes_the_next_numbered_record	existing run record overwritten
+R02	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestWriteRunRecord::test_a_record_that_fails_its_schema_is_not_written	invalid run written
+R03	KILLED	FAILED packages/record/tests/test_cli.py::test_record_run_writes_the_next_numbered_record	run numbering starts at zero
+I01	SURVIVED	-	invocation name matched loosely
+I02	KILLED	FAILED packages/record/tests/test_isolated_git.py::test_entries_added_are_those_new_since_before_but_not_another_session_s	own store entries not kept
+I03	SURVIVED	-	no store crashes
+D32	KILLED	FAILED packages/record/tests/test_record_mutation_holes.py::TestUncostedIsTheRunsWithNoDollars::test_a_billed_run_with_no_dollars_is_uncosted_and_spends_no_dollars	missing dollars counted as zero, not uncosted
+L17	KILLED	FAILED packages/record/tests/test_record_mutation_holes.py::TestAnUnparseableRecordIsReportedOnlyAsUnparseable::test_an_unparseable_question_is_reported_once_as_not_parsing	unparsable own record counted absent
+I01	KILLED	FAILED packages/record/tests/test_record_mutation_holes.py::TestWhatIsKeptInTrashIsOnlyInvocationNames::test_only_a_directory_named_exactly_for_an_invocation_is_kept	invocation name matched loosely
+I03	KILLED	FAILED packages/record/tests/test_record_mutation_holes.py::TestAddedWithNoStoreIsNothing::test_a_store_that_vanishes_after_the_snapshot_adds_nothing_and_does_not_raise	no store crashes

@@ -1,0 +1,16 @@
+BASELINE	green	-	unmutated suite passes, fresh bytecode prefix
+D01	KILLED	FAILED packages/record/tests/test_cli_edges.py::TestExits::test_a_tree_that_lint_fails_still_has_a_status_and_a_next	broken verdict never counts
+D02	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_it_fails_when_a_refuting_finding_is_accepted	accepted holds without supported
+D03	SURVIVED	-	accepted fails for any finding
+D04	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_a_verdict_that_fails_its_schema_counts_for_nothing	invalid verdict counts as present
+D05	KILLED	FAILED packages/record/tests/test_derive.py::TestAnswerState::test_a_verdict_that_fails_its_schema_counts_for_nothing	invalid verdict's value used
+D06	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestAnAnswerRestsOnlyOnRecordsThatObeyTheirSchemas::test_an_accepted_finding_that_is_invalid_is_no_finding	invalid finding's value used
+D07	SURVIVED	-	worked ignores verdict presence
+D08	SURVIVED	-	decomposed ignores finding
+D09	KILLED	FAILED packages/record/tests/test_derive.py::TestQuestionState::test_it_is_open_while_no_answer_holds	question answered by a failed answer
+D10	KILLED	FAILED packages/record/tests/test_cli.py::test_status_exits_zero_with_each_state	question_state inverted
+D11	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	underdefined inverted
+D12	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	answered question still proposed
+D13	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestWhatIsReady::test_a_decomposed_answer_is_composed_only_once_every_sub_question_is_answered	compose with one sub-question answered
+D14	KILLED	FAILED packages/record/tests/test_cli.py::test_next_exits_zero_naming_action_and_role	decompose for any question
+D15	KILLED	FAILED packages/record/tests/test_derive_edges.py::TestWhatIsReady::test_a_broken_answers_open_sub_question_is_not_worked_on	broken answer still gets child actions
