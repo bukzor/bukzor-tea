@@ -115,6 +115,17 @@ first only.
    and paying is the owner's: the process stops and says so
    (`.claude/must-read.kb/when/blocked-on-the-owner.md`), and never
    chooses.
+   Give each row of the table a **scope**, as data: `worker` (minutes,
+   dollars of one launch), `tree` (the limit a tree's `drive` already
+   holds, of which a launch's cap is what remains), `machine` (the disk
+   rows). A row is then: resource, scope, how it is read, levels. No
+   more than that now: no sharing-out among sessions, no kinds defined
+   by a tree. The owner, 2026-12-16, likened this to resources in EDA
+   job scheduling ("some are per-node, some are global, some are
+   regional ... the ability to define, share, schedule new
+   resource-kinds per application. But that shows up rarely enough it
+   can be left for later"); the scope column is what keeps "later"
+   cheap.
 6. **Try it for real**, as the first units launched this way, each
    under $1.50, on the cheapest model that finishes:
    a. a mutation pass on `packages/box` per
