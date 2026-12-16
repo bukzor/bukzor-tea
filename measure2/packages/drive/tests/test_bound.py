@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 import pytest
-from drive import drive as drive_module
+from launch import worker
 
 from record_trees import ANSWER, QUESTION, run
 from test_drive import (
@@ -68,7 +68,7 @@ def priced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         _ = (tools / name).write_text(f"#!{sys.executable}\n{body}")
         (tools / name).chmod(0o755)
-        monkeypatch.setattr(drive_module, attr, str(tools / name))
+        monkeypatch.setattr(worker, attr, str(tools / name))
 
 
 def last_run(capsys: pytest.CaptureFixture[str]) -> dict[str, object]:

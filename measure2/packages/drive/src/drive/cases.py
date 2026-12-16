@@ -76,6 +76,7 @@ from typing import TypedDict
 import yaml
 
 from box import boxed
+from launch import worker
 from record import isolated_git, tree
 
 from . import drive
@@ -83,7 +84,7 @@ from . import drive
 MEASURE2 = Path(__file__).resolve().parents[4]
 CASES = MEASURE2 / "cases"
 # The packages whose tests are the machinery: everything `ratchet` is made of.
-MACHINERY = ["box", "record", "carry", "drive"]
+MACHINERY = ["box", "record", "carry", "launch", "drive"]
 BIN = Path(sys.executable).parent
 GIVENS_AUTHOR = {
     "GIT_AUTHOR_NAME": "owner",
@@ -297,7 +298,7 @@ def outside(scratch: Path, directory: str) -> Sequence[str]:
     record = tree.committed_files(tree_root)
     with drive.box(tree_root, record, (scratch / directory).resolve()) as (_, boxed):
         found = subprocess.run(
-            [str(drive.BOXED), str(scratch / "questions"), str(scratch / directory), "--"]
+            [str(worker.BOXED), str(scratch / "questions"), str(scratch / directory), "--"]
             + ["find", "/", "(", *prune, ")", "-prune", "-o", "-print"],
             cwd=scratch / directory,
             env={**boxed, "PATH": env()["PATH"]},

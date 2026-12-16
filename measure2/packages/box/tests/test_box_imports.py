@@ -7,7 +7,7 @@ import ast
 from pathlib import Path
 
 SOURCE = Path(__file__).parents[1] / "src" / "box"
-WORKSPACE = frozenset({"box", "record", "carry", "drive", "ratchet", "tripwires"})
+WORKSPACE = frozenset({"box", "record", "carry", "drive", "launch", "ratchet", "tripwires"})
 
 
 def imported(path: Path) -> frozenset[str]:

@@ -7,6 +7,7 @@ members = [
     "box",
     "carry",
     "drive",
+    "launch",
     "measure2-workspace",
     "record",
     "tripwires",
@@ -106,6 +107,7 @@ source = { editable = "packages/drive" }
 dependencies = [
     { name = "box" },
     { name = "carry" },
+    { name = "launch" },
     { name = "pyyaml" },
     { name = "record" },
 ]
@@ -114,6 +116,7 @@ dependencies = [
 requires-dist = [
     { name = "box", editable = "packages/box" },
     { name = "carry", editable = "packages/carry" },
+    { name = "launch", editable = "packages/launch" },
     { name = "pyyaml" },
     { name = "record", editable = "packages/record" },
 ]
@@ -155,6 +158,25 @@ wheels = [
 ]
 
 [[package]]
+name = "launch"
+version = "0"
+source = { editable = "packages/launch" }
+dependencies = [
+    { name = "box" },
+    { name = "carry" },
+    { name = "pyyaml" },
+    { name = "record" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "box", editable = "packages/box" },
+    { name = "carry", editable = "packages/carry" },
+    { name = "pyyaml" },
+    { name = "record", editable = "packages/record" },
+]
+
+[[package]]
 name = "measure2-workspace"
 version = "0"
 source = { virtual = "." }
@@ -162,6 +184,7 @@ dependencies = [
     { name = "box" },
     { name = "carry" },
     { name = "drive" },
+    { name = "launch" },
     { name = "record" },
     { name = "tripwires" },
 ]
@@ -178,6 +201,7 @@ requires-dist = [
     { name = "box", editable = "packages/box" },
     { name = "carry", editable = "packages/carry" },
     { name = "drive", editable = "packages/drive" },
+    { name = "launch", editable = "packages/launch" },
     { name = "record", editable = "packages/record" },
     { name = "tripwires", editable = "packages/tripwires" },
 ]

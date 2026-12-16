@@ -1,4 +1,4 @@
-"""What the driver imports of this workspace: the record, the carry and the box, all three.
+"""What the driver imports of this workspace: the record, the carry, the box and the launch.
 
 [!DRAFT] agent-authored 2026-12-15, unit 025 of the trust plan, vetoable.
 """
@@ -7,7 +7,7 @@ import ast
 from pathlib import Path
 
 SOURCE = Path(__file__).parents[1] / "src" / "drive"
-WORKSPACE = frozenset({"box", "record", "carry", "drive", "ratchet", "tripwires"})
+WORKSPACE = frozenset({"box", "record", "carry", "drive", "launch", "ratchet", "tripwires"})
 
 
 def imported(path: Path) -> frozenset[str]:
@@ -21,6 +21,6 @@ def imported(path: Path) -> frozenset[str]:
     return frozenset(found)
 
 
-def test_the_driver_imports_the_record_the_carry_and_the_box():
+def test_the_driver_imports_the_record_the_carry_the_box_and_the_launch():
     reached = set[str]().union(*(imported(p) for p in SOURCE.glob("*.py")))
-    assert reached & WORKSPACE - {"drive"} == {"record", "carry", "box"}
+    assert reached & WORKSPACE - {"drive"} == {"record", "carry", "box", "launch"}

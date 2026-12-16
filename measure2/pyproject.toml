@@ -3,7 +3,7 @@ name = "measure2-workspace"
 version = "0"
 description = "The problem-solving process's own tools, from packages/, installed into .venv"
 requires-python = ">=3.13"
-dependencies = ["box", "record", "carry", "drive", "tripwires"]
+dependencies = ["box", "record", "carry", "launch", "drive", "tripwires"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -12,6 +12,7 @@ members = ["packages/*"]
 box = { workspace = true }
 record = { workspace = true }
 carry = { workspace = true }
+launch = { workspace = true }
 drive = { workspace = true }
 tripwires = { workspace = true }
 

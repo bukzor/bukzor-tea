@@ -1,7 +1,7 @@
 """`ratchet drive`, end to end: real git, real lint, real commits, with a scripted `claude`.
 
 PATH holds only the stand-in and the system's own directories, so no test can
-reach a real `claude`; and `drive.BOXED` is a stand-in box that logs its
+reach a real `claude`; and `launch.worker.BOXED` is a stand-in box that logs its
 arguments and binds what the real box lends: the copy of the run's view that
 `drive` names, at the tree's path, read-only but for the run's own directory;
 and the git directory of its givens as the repository's `.git`. So a run sees
@@ -26,6 +26,7 @@ from unittest.mock import ANY
 
 import pytest
 from drive import cli, drive as drive_module
+from launch import worker
 from record_trees import ANSWER, QUESTION, build, commit_all, git, render, run
 
 type Put = Callable[[str, str], None]
@@ -169,8 +170,8 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
     (tmp_path / "standin").mkdir()
     monkeypatch.setenv("STANDIN_LOG", str(tmp_path / "standin"))
     monkeypatch.setenv("BOXED_TRANSCRIPTS", str(tmp_path / "standin" / "transcripts"))
-    monkeypatch.setattr(drive_module, "CLAUDE_TOKENS", None)
-    monkeypatch.setattr(drive_module, "CLAUDE_TOKENS_COST", None)
+    monkeypatch.setattr(worker, "CLAUDE_TOKENS", None)
+    monkeypatch.setattr(worker, "CLAUDE_TOKENS_COST", None)
     monkeypatch.setenv("PATH", f"{bin}:/usr/bin:/bin")
     monkeypatch.chdir(tmp_path)
 
@@ -181,7 +182,7 @@ def put(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Put:
 
     put("claude", STANDIN, sys.executable)
     put("boxed", BOXED)
-    monkeypatch.setattr(drive_module, "BOXED", bin / "boxed")
+    monkeypatch.setattr(worker, "BOXED", bin / "boxed")
     script(step())
     assert shutil.which("claude") == str(bin / "claude")
     return put
@@ -400,15 +401,15 @@ def test_every_launch_a_run_and_its_resume_goes_through_the_box_on_its_directory
 def test_permissions_are_skipped_in_one_place_only_and_it_launches_in_the_real_box():
     """With `test_every_launch_...`: no launch of `claude` that skips permissions is unboxed."""
     flag = "--dangerously-skip-permissions"
-    src = Path(drive_module.__file__).parent
-    found = {p.name: p.read_text().count(f'"{flag}"') for p in src.rglob("*.py")}
-    assert {name: n for name, n in found.items() if n} == {"drive.py": 1}
+    src = Path(__file__).parents[2]  # every package's source
+    found = {p.name: p.read_text().count(f'"{flag}"') for p in src.glob("*/src/**/*.py")}
+    assert {name: n for name, n in found.items() if n} == {"worker.py": 1}
     root, directory = Path("/r"), Path("/r/q=x")
-    assert drive_module.launch(root, directory, "-p")[:6] == [
-        *(str(drive_module.BOXED), "/r", "/r/q=x", "--", "claude", flag)
+    assert worker.command(root, directory, "-p")[:6] == [
+        *(str(worker.BOXED), "/r", "/r/q=x", "--", "claude", flag)
     ]
-    assert drive_module.BOXED == Path(__file__).parents[3] / "bin/boxed"
-    assert os.access(drive_module.BOXED, os.X_OK)
+    assert worker.BOXED == Path(__file__).parents[3] / "bin/boxed"
+    assert os.access(worker.BOXED, os.X_OK)
 
 
 def dropped(capsys: pytest.CaptureFixture[str]) -> list[tuple[object, object]]:

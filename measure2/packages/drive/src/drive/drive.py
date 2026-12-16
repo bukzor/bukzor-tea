@@ -11,7 +11,7 @@ turn, in order, as in `.claude/must-read.kb/when/driving-the-questions-tree.md`:
 3. `next`: the first ready action, or a stop when there is none.
 4. Copy the run's view of the record (`view`), and launch `claude -p --agent
    task-ACTION --output-format json START` in the run's directory, PATH, in
-   the box (`box`, `launch`): the copy bound at the tree's real path and only
+   the box (`box`, `launch.worker.command`): the copy bound at the tree's real path and only
    PATH writable in it, a git directory holding only the view's file givens,
    and a transcript store that only this run and its resume share. The run
    is told its definition, `.claude/agents/task-ACTION.md` beside the tree,
@@ -63,12 +63,9 @@ from __future__ import annotations
 import datetime
 import fcntl
 import json
-import math
 import os
 import re
 import secrets
-import shutil
-import signal
 import subprocess
 import tempfile
 import time
@@ -86,179 +83,20 @@ from record.tree import File, Files, Json, Node
 from box import boxed
 from carry import commit, judge, view
 from carry.judge import Reason
+from launch import worker
 
 from . import lend
 
 type Row = Mapping[str, object]
 
-# The box a run is launched in; a test puts a stand-in here.
-BOXED = boxed.BOXED
 CHECK = 'cd "$1" && exec ./check'
-# The owner's token accounting, which prices a transcript store when a run printed no bill.
-CLAUDE_TOKENS = shutil.which("claude-tokens")
-CLAUDE_TOKENS_COST = shutil.which("claude-tokens-cost")
 # How long a run and its resume are told they have, against how long the driver lets them have.
 BOUND = 2
 CHECK_SECONDS = 60  # how long a check's rerun may take before it counts as failed
-GRACE = 5.0  # seconds to collect what a killed run printed, before giving up on it
-# A headless run's prompt. `claude -p` needs one; what the run is to do is its definition's.
-START = "Begin."
 
 
 def now() -> datetime.datetime:
     return datetime.datetime.now().astimezone().replace(microsecond=0)
-
-
-def run(*argv: str, env: Mapping[str, str] | None = None) -> subprocess.CompletedProcess[str]:
-    """Run `argv` to its end, its output captured; stdin is empty, since `claude -p` reads it."""
-    return subprocess.run(
-        argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False, env=env
-    )
-
-
-def run_until(
-    argv: Sequence[str], env: Mapping[str, str], deadline: float, cwd: Path
-) -> tuple[subprocess.CompletedProcess[str], bool]:
-    """Run `argv` in `cwd` as `run` does, but kill it, and everything it started in its process
-    group, when `time.monotonic()` reaches `deadline`. Returns what it printed and whether it
-    was killed.
-
-    Raises `OSError` if it cannot be started.
-    """
-    process = subprocess.Popen(
-        argv,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        env=env,
-        cwd=cwd,
-        start_new_session=True,
-    )
-    killed = False
-    try:
-        out, err = process.communicate(timeout=max(deadline - time.monotonic(), 0))
-    except subprocess.TimeoutExpired:
-        killed = True
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        process.kill()
-        try:
-            out, err = process.communicate(timeout=GRACE)
-        except subprocess.TimeoutExpired:
-            out, err = "", ""
-    return subprocess.CompletedProcess(argv, process.returncode, out, err), killed
-
-
-def price(store: Path) -> Mapping[str, int | float] | None:
-    """What the transcripts in `store` cost, as `claude-tokens | claude-tokens-cost` prices them,
-    in the form of `billed`; None if there are none, or the tools cannot price them all."""
-    if not CLAUDE_TOKENS or not CLAUDE_TOKENS_COST or not any(store.rglob("*.jsonl")):
-        return None
-    with tempfile.TemporaryDirectory(prefix="ratchet-price-") as scratch:
-        (Path(scratch) / "run").symlink_to(store.resolve())
-        counted = run(CLAUDE_TOKENS, scratch)
-        if counted.returncode != 0:
-            return None
-        done = subprocess.run(
-            [CLAUDE_TOKENS_COST],
-            input=counted.stdout,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    lines = done.stdout.splitlines()
-    if done.returncode != 0 or not lines:
-        return None
-    header = lines[0].split("\t")
-    rows = [dict(zip(header, line.split("\t"))) for line in lines[1:] if line.strip()]
-    try:
-        cost = sum(float(row["cost_usd"]) for row in rows)
-
-        def count(column: str) -> int:
-            return sum(int(row[column]) for row in rows)
-
-        total = {
-            "input-tokens": count("input"),
-            "output-tokens": count("output"),
-            "cache-read-input-tokens": count("cache_read"),
-            "cache-creation-input-tokens": count("cache_create"),
-        }
-    except (KeyError, ValueError):
-        return None
-    return {**total, "dollars": round(cost, 6)} if rows and math.isfinite(cost) else None
-
-
-def launch(root: Path, directory: Path, *args: str) -> list[str]:
-    """The command that runs `claude ARGS` for a run on `directory` of the tree at `root`,
-    to be started in `directory`.
-
-    It runs in the box (`bin/boxed`) that the caller's environment names (`box`): a
-    copy of the run's view at the tree's path, read-only but for `directory`; its
-    file givens; and a transcript store of the run's own, so a resume launched in
-    the same box finds the run. A box that fails to start is a failed launch; there
-    is no unboxed one.
-
-    The box loads none of the owner's settings, so the permission check would
-    refuse a role even its own directory: permissions are skipped, here and
-    nowhere else, since the box is what bounds the run. What that leaves open
-    is `process-cases.kb/2026-12-15-003-what-the-flag-loses.md`. `--verbose`
-    makes `--output-format json` the list of events that `result_event` reads.
-    """
-    claude = ["claude", "--dangerously-skip-permissions", "--verbose"]
-    return [str(BOXED), str(root), str(directory), "--", *claude, *args]
-
-
-def output(done: subprocess.CompletedProcess[str]) -> Row:
-    return {"exit": done.returncode, "stdout": done.stdout, "stderr": done.stderr}
-
-
-def result_event(stdout: str) -> tuple[bool, Mapping[str, Json] | None]:
-    """Whether the run's output shows it started, and its result event if it has one."""
-    try:
-        events: Json = json.loads(stdout)  # pyright: ignore[reportAny]
-    except json.JSONDecodeError:
-        return False, None
-    if not isinstance(events, list):
-        return False, None
-    started = any(isinstance(e, Mapping) and e.get("type") == "system" for e in events)
-    results = [e for e in events if isinstance(e, Mapping) and e.get("type") == "result"]
-    return started or bool(results), results[-1] if results else None
-
-
-def billed(result: Mapping[str, Json]) -> Mapping[str, int | float]:
-    usage = result.get("usage")
-    usage = usage if isinstance(usage, Mapping) else {}
-
-    def count(key: str) -> int:
-        value = usage.get(key)
-        return value if isinstance(value, int) else 0
-
-    cost = result.get("total_cost_usd")
-    return {
-        "input-tokens": count("input_tokens"),
-        "output-tokens": count("output_tokens"),
-        "cache-read-input-tokens": count("cache_read_input_tokens"),
-        "cache-creation-input-tokens": count("cache_creation_input_tokens"),
-        "dollars": cost if isinstance(cost, (int, float)) else 0.0,
-    }
-
-
-def bill_of(
-    result: Mapping[str, Json] | None, store: Path, cap: float | None
-) -> tuple[Mapping[str, int | float], bool]:
-    """What a launch cost, and whether that was read: the result event's bill; failing that,
-    its transcripts priced (`price`); failing that, uncosted: under a limit in dollars, its
-    `cap`; under one in tokens, nothing here (`told_tokens` charges it)."""
-    if result is not None and isinstance(result.get("total_cost_usd"), (int, float)):
-        return billed(result), True
-    if priced := price(store):
-        return priced, True
-    return (
-        {**billed(result or {}), "dollars": cap} if cap is not None else billed(result or {})
-    ), False
 
 
 RESUME = """\
@@ -267,24 +105,6 @@ line each. Correct your own records so that they pass, and change nothing
 else: no other file, and no conclusion of yours.
 
 """
-
-
-def failure(
-    done: subprocess.CompletedProcess[str], result: Mapping[str, Json] | None
-) -> dict[str, Json] | None:
-    """What a run's record says of its ending in error (`run-failed`), or None if it did not.
-
-    A run that started and printed no result event ended in error.
-    """
-    if result is None or result.get("is_error") is True or done.returncode != 0:
-        said = result.get("result") if result else None
-        return {
-            "exit": done.returncode,
-            "is-error": result.get("is_error") if result else None,
-            "result": said if isinstance(said, str) else None,
-            "stderr": done.stderr,
-        }
-    return None
 
 
 @contextmanager
@@ -341,7 +161,7 @@ def rerun_check(root: Path, files: Files, directory: Path) -> CheckRun:
     with box(root, files, directory) as (copy, env):
         if not os.access(copy / directory.relative_to(root) / "check", os.X_OK):
             return {"exit": None, "seconds": 0.0}
-        argv = [str(BOXED), str(root), str(directory), "--", "sh", "-c", CHECK, "check"]
+        argv = [str(worker.BOXED), str(root), str(directory), "--", "sh", "-c", CHECK, "check"]
         return timed_check([*argv, str(directory)], env=env)
 
 
@@ -471,11 +291,6 @@ def watch(root: Node) -> boxed.Held:
     return boxed.warn(boxed.held([boxed.store(root.path)], runs))
 
 
-def cap_args(cap: float | None) -> list[str]:
-    """`claude`'s arguments that stop a run at `cap` dollars; none under a limit in tokens."""
-    return [] if cap is None else ["--max-budget-usd", f"{cap:.6f}"]
-
-
 def launched(
     t: Turn,
     copy: Path,
@@ -499,28 +314,28 @@ def launched(
     bound = BOUND * budget
     deadline = begun + bound * 60
     store = boxed.transcripts(t.root.path, run_id)
-    argv = launch(
+    argv = worker.command(
         t.root.path,
         t.node.path,
         "-p",
         "--agent",
         f"task-{t.action}",
-        *cap_args(t.cap),
+        *worker.cap_args(t.cap),
         "--output-format",
         "json",
-        START,
+        worker.START,
     )
     try:
-        done, killed = run_until(argv, env, deadline, t.node.path)
+        done, killed = worker.run_until(argv, env, deadline, t.node.path)
     except OSError as error:
         return [{"stop": "launch", "command": argv, "error": str(error)}], 1
-    began, result = result_event(done.stdout)
+    began, result = worker.result_event(done.stdout)
     # A box that failed to start exits with a small status and leaves nothing: no launch. A
     # process a signal ended (negative, or 128 and up) may have spent, so it is recorded.
     signaled = done.returncode < 0 or done.returncode >= 128
     if result is None and not began and not killed and not signaled and not any(store.rglob("*")):
-        return [{"stop": "launch", "command": argv, "recorded": False, **output(done)}], 1
-    bill, costed = bill_of(result, store, t.cap)
+        return [{"stop": "launch", "command": argv, "recorded": False, **worker.output(done)}], 1
+    bill, costed = worker.bill_of(result, store, t.cap)
     # An uncosted run is charged its told budget: under a limit in tokens, all that was left.
     extra = 0 if costed or t.tokens_left is None else t.tokens_left
     session = result.get("session_id") if result else None
@@ -547,7 +362,7 @@ def launched(
             **({"stopped-by": stopped} if stopped else {}),
         }
 
-    failed = failure(done, result)
+    failed = worker.failure(done, result)
     if failed is None and stopped is not None:
         failed = {"exit": done.returncode, "is-error": None, "result": None, "stderr": done.stderr}
     record = {**run_record(now(), bill), **({"run-failed": failed} if failed else {})}
@@ -572,28 +387,30 @@ def launched(
             resume_failed = {"skipped": "the run's time or spend is used up"}
         elif own and not failed:
             lines = "".join(json.dumps(p) + "\n" for p in own)
-            resume = launch(
+            resume = worker.command(
                 t.root.path,
                 t.node.path,
                 "-p",
                 "--resume",
                 agent,
-                *cap_args(left),
+                *worker.cap_args(left),
                 "--output-format",
                 "json",
             )
             try:
-                resumed, killed = run_until([*resume, RESUME + lines], env, deadline, t.node.path)
+                resumed, killed = worker.run_until(
+                    [*resume, RESUME + lines], env, deadline, t.node.path
+                )
             except OSError as error:
                 resumed = subprocess.CompletedProcess(resume, 127, "", str(error))
                 killed = False
-            _, again = result_event(resumed.stdout)
+            _, again = worker.result_event(resumed.stdout)
             if again is not None and isinstance(again.get("total_cost_usd"), (int, float)):
-                more = billed(again)
+                more = worker.billed(again)
                 bill = {k: v + more.get(k, 0) for k, v in bill.items()}
             else:
                 # The run's store holds both runs: what it prices to is the bill of both.
-                both = price(store)
+                both = worker.price(store)
                 if both is not None and both["dollars"] >= bill["dollars"]:
                     bill, extra, costed = both, 0, True
                 elif left is not None:
@@ -622,8 +439,8 @@ def launched(
                 record = {**record, "run-failed": failed}
             _ = write_run_record(t.node.path, record, written)
             carried, dropped, own, elsewhere = judged()
-            if again is None or failure(resumed, again):
-                resume_failed = {"command": resume, **output(resumed)}
+            if again is None or worker.failure(resumed, again):
+                resume_failed = {"command": resume, **worker.output(resumed)}
         whole: Reason | None = "run-failed" if failed or stopped else None
         if whole is None and (own or elsewhere or resume_failed):
             stops.append(lint_stop(own, elsewhere, resume_failed))
