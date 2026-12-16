@@ -26,7 +26,8 @@ from unittest.mock import ANY
 
 import pytest
 from drive import cli, drive as drive_module
-from launch import worker
+from launch import bounds, worker
+from record.derive import DEFAULT_BUDGET_MINUTES
 from record_trees import ANSWER, QUESTION, build, commit_all, git, render, run
 
 type Put = Callable[[str, str], None]
@@ -235,11 +236,15 @@ def test_a_turn_launches_records_billed_totals_and_commits(
         **{"ran": "work", "path": "questions/q=x/a=y", "record": record, "agent": "s-1"},
         **{"minutes": "-", "tokens": 1432, "dollars": 0.25},
     }
-    assert argv(1) == [
+    launched = argv(1)
+    assert launched is not None
+    assert launched == [
         *("--dangerously-skip-permissions", "--verbose"),
-        *("-p", "--agent", "task-work", "--output-format", "json"),
+        *("-p", "--agent", "task-work", "--settings", ANY, "--output-format", "json"),
         "Begin.",
     ]
+    hook = json.loads(launched[6])["hooks"]["PostToolUse"][0]["hooks"][0]["command"]
+    assert "remind.py --started " in hook and hook.endswith(f" --told {DEFAULT_BUDGET_MINUTES:g}")
     assert started_in(1) == tmp_path.resolve() / "questions/q=x/a=y"
     assert committed(tmp_path) == ["questions: work q=x/a=y", "tree"]
     assert clean(tmp_path)
@@ -375,8 +380,8 @@ def test_an_unquoted_colon_the_resume_fixes_goes_on_as_a_clean_turn(
     assert (lines[0]["tokens"], lines[0]["dollars"]) == (1433, 0.75)
     resumed = argv(2)
     assert resumed is not None
-    assert resumed[2:7] == ["-p", "--resume", "s-1", "--output-format", "json"]
-    assert NOTES in "\n".join(resumed[7:])
+    assert resumed[2:9] == ["-p", "--resume", "s-1", "--settings", ANY, "--output-format", "json"]
+    assert NOTES in "\n".join(resumed[9:])
     assert committed(tmp_path)[0] == "questions: work q=x/a=y"
     assert clean(tmp_path)
     _, lines = cli_lines(capsys, "runs")
@@ -599,3 +604,26 @@ def test_a_turn_on_a_tree_another_turn_holds_launches_nothing_and_names_the_hold
     assert lines[0]["held-by"] == {"pid": os.getpid(), "since": ANY}
     assert argv(1) is None
     assert drive(capsys)[0] == 0, "the lock is released with its holder"
+
+
+def test_a_locked_turn_is_a_line_of_the_held_back_record(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str]
+):
+    _ = tree(tmp_path)
+    with drive_module.held((tmp_path / "questions").resolve()):
+        _ = drive(capsys)
+    (line,) = [json.loads(x) for x in bounds.held_back_record().read_text().splitlines()]
+    assert (line["by"], line["event"], line["tree"]) == ("ratchet drive", "locked", "questions")
+
+
+def test_a_turn_launches_nothing_when_the_machine_has_too_little_left(
+    tmp_path: Path, put: Put, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    _ = tree(tmp_path)
+    monkeypatch.setitem(bounds.READERS, "statvfs-bytes", lambda _: 1024)
+    code, lines = drive(capsys)
+    assert (code, stops(lines)) == (1, ["machine"])
+    assert lines[0]["left"]["free-bytes"]["left"] == 1024  # pyright: ignore[reportIndexIssue]
+    assert argv(1) is None
+    (line,) = [json.loads(x) for x in bounds.held_back_record().read_text().splitlines()]
+    assert line["event"] == "machine-refused"

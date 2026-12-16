@@ -53,7 +53,7 @@ stops, the check's output, the problem, and the run record as `drive` committed 
 dropped and why) are what diagnosing a run needs. Before it launches anything, `cases` sets the
 transcripts of its scratch repositories against what the runs in every `runs/<time>.jsonl`
 should take (`box.boxed.held`): a warning on stderr at twice, and at ten times it stops, exit 2,
-launching nothing. The invocation fails if it added an entry to the owner's git store or left a
+launching nothing; and, first, what the machine has left (`launch.bounds.guard`), likewise. The invocation fails if it added an entry to the owner's git store or left a
 directory in `trash/` that this list does not name.
 """
 
@@ -76,7 +76,7 @@ from typing import TypedDict
 import yaml
 
 from box import boxed
-from launch import worker
+from launch import bounds, worker
 from record import isolated_git, tree
 
 from . import drive
@@ -269,8 +269,9 @@ def run_case(case: Path, scratch: Path) -> Run:
 def lent(scratch: Path) -> Sequence[Path]:
     """What `bin/boxed` lends a run in `scratch` besides that repository.
 
-    The system and toolchain, `claude` where it is found, the login, and the
-    run's own transcript store, which the box shows as `~/.claude/projects`. The
+    The system and toolchain, `claude` where it is found, the login, the reminders hook and its
+    table (`~/.claude/boxed`), and the run's own transcript store, which the box shows as
+    `~/.claude/projects`. The
     scratch repository itself shows only the run's view, the git directory of
     its givens, and the role definitions and schemas beside the tree.
     """
@@ -282,6 +283,7 @@ def lent(scratch: Path) -> Sequence[Path]:
         *([home / ".local/bin/claude", Path(claude).resolve()] if claude else []),
         home / ".claude/.credentials.json",
         home / ".claude/projects",
+        home / ".claude/boxed",
     ]
 
 
@@ -390,6 +392,12 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
     selected = [w for w in which if w != "machinery"]
     parent = scratch_parent()
     entries, kept = isolated_git.entries(), isolated_git.kept_in_trash(trash())
+    if bounds.guard("cases", MEASURE2)[0] == "stop":
+        print(
+            "cases: stopped before launching anything: the machine has too little left",
+            file=sys.stderr,
+        )
+        return 2
     if (big := watch()).level == "stop":
         print(f"cases: stopped before launching anything: {big.line()}", file=sys.stderr)
         return 2

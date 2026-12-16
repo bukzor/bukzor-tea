@@ -23,6 +23,8 @@ from pathlib import Path
 from box import boxed
 from record.tree import Json
 
+from . import bounds
+
 type Row = Mapping[str, object]
 
 # The box a run is launched in; a test puts a stand-in here.
@@ -210,5 +212,6 @@ def failure(
 
 
 def cap_args(cap: float | None) -> list[str]:
-    """`claude`'s arguments that stop a run at `cap` dollars; none under a limit in tokens."""
-    return [] if cap is None else ["--max-budget-usd", f"{cap:.6f}"]
+    """`claude`'s arguments that stop a run told `cap` dollars at the multiple of it that
+    `bounds.yaml` sets; none under a limit in tokens."""
+    return [] if cap is None else ["--max-budget-usd", f"{cap * bounds.stop('dollars'):.6f}"]

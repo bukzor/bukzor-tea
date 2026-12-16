@@ -23,12 +23,13 @@ dev = ["basedpyright", "black", "pytest"]
 include = ["packages"]
 venvPath = "."
 venv = ".venv"
-extraPaths = ["packages/record/tests", "packages/drive/tests"]  # as pytest's `pythonpath`
+extraPaths = ["packages/record/tests", "packages/drive/tests", "packages/box/tests"]  # as pytest's `pythonpath`
 
 [tool.pytest.ini_options]
-# The test directories whose helpers other tests import (`record_trees`, `test_drive`). A test
+# The test directories whose helpers other tests import (`record_trees`, `test_drive`,
+# `test_boxed_launch`). A test
 # directory is no package: its modules are imported by name, so each test file's name is unique.
-pythonpath = ["packages/record/tests", "packages/drive/tests"]
+pythonpath = ["packages/record/tests", "packages/drive/tests", "packages/box/tests"]
 tmp_path_retention_policy = "none"
 tmp_path_retention_count = 0
 

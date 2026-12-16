@@ -183,6 +183,11 @@ fi
 # rpath are all under the linuxbrew prefix (`ldd`, `readelf -l`): dropped ->
 # "cannot execute: required file not found". The whole prefix, read-only.
 ro "$brew"
+# The reminders hook a launch gives the worker by --settings (`launch.bounds`)
+# and the table it reads, read-only, in ~/.claude/boxed/ (where nothing else of
+# the host is shown): dropped -> each tool call's hook fails, and the worker is
+# told nothing as its minutes pass.
+for f in remind.py bounds.yaml; do ro "$here/packages/launch/src/launch/$f" "$home/.claude/boxed/$f"; done
 # With BOXED_OVERLAY, the Pythons uv installs, which the tree's .venv links to:
 # dropped -> `.venv/bin/python` is a dangling link. Where uv has installed none,
 # nothing to lend.

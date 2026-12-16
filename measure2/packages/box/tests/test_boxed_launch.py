@@ -409,6 +409,8 @@ def lent(world: World, tree: Path | None = None) -> dict[str, bool]:
         str(tree / "work"): True,
         str(BREW): False,
         f"{tree.parent}/packages/record/src/record/schema": False,
+        f"{world.home}/.claude/boxed/remind.py": False,
+        f"{world.home}/.claude/boxed/bounds.yaml": False,
     }
     expect |= {f"{tree.parent}/.claude/agents/{a.name}": False for a in agents}
     return expect
@@ -477,7 +479,7 @@ def test_what_the_box_shows_of_the_host_is_the_lent_paths_and_the_way_to_them(wo
 def test_the_boxs_private_tmp_and_claude_directory_start_empty_and_are_lost_at_exit(world: World):
     _ = world.out(*sh("echo x > /tmp/a; echo y > ~/.claude/b; mkdir ~/.claude/c"))
     assert world.out(*sh("ls -A /tmp")) == ""
-    assert world.out(*sh("ls -A ~/.claude")).split() == [".credentials.json", "projects"]
+    assert world.out(*sh("ls -A ~/.claude")).split() == [".credentials.json", "boxed", "projects"]
     assert not Path("/tmp/a").exists() and not (world.home / ".claude/b").exists()
 
 

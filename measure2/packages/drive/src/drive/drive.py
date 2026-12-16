@@ -39,8 +39,14 @@ Output is JSON lines. A turn that launched prints one line naming the run
 (`ran`, `path`, `record`, `agent`, `minutes`, `tokens`, `dollars`).
 Each stop prints a line with `stop` (the reason) and the output that raised it:
 
-  before a launch:  locked, lint, limit, nothing-ready, transcripts, launch
+  before a launch:  machine, locked, lint, limit, nothing-ready, transcripts, launch
   after a launch:   judge, lint, check, commit
+
+A `machine` stop holds, in `left`, each row of `launch/bounds.yaml` of scope `machine` that the
+filesystem is below a level of, with its numbers (`launch.bounds.guard`): it is read before the
+lock is taken, and a warning goes to stderr and the turn goes on. A `locked` stop, and a
+`machine` stop or warning, is also a line of the held-back record (`launch.bounds.held_back`).
+Each run and its resume are given the reminders hook (`launch.bounds.reminders`).
 
 A `transcripts` stop holds the numbers (`times`, `entries`, `bytes` and what was expected):
 the transcripts kept for the tree take ten times what its runs on record should
@@ -83,7 +89,7 @@ from record.tree import File, Files, Json, Node
 from box import boxed
 from carry import commit, judge, view
 from carry.judge import Reason
-from launch import worker
+from launch import bounds, worker
 
 from . import lend
 
@@ -91,7 +97,7 @@ type Row = Mapping[str, object]
 
 CHECK = 'cd "$1" && exec ./check'
 # How long a run and its resume are told they have, against how long the driver lets them have.
-BOUND = 2
+BOUND = bounds.stop("minutes")  # the kill, as a multiple of the told budget (`bounds.yaml`)
 CHECK_SECONDS = 60  # how long a check's rerun may take before it counts as failed
 
 
@@ -266,8 +272,12 @@ def held(root: Path) -> Iterator[Json]:
 
 def turn(root_arg: str) -> tuple[Sequence[Row], int]:
     """Take one turn on the tree at `root_arg`; return the lines to print and the exit status."""
+    level, left = bounds.guard("ratchet drive", Path(root_arg).resolve())
+    if level == "stop":
+        return [{"stop": "machine", "left": left}], 1
     with held(Path(root_arg).resolve()) as holder:
         if holder is not None:
+            bounds.held_back("ratchet drive", "locked", {"tree": root_arg, "held-by": holder})
             return [{"stop": "locked", "held-by": holder}], 1
         chosen = choose(root_arg)
         if not isinstance(chosen, Turn):
@@ -321,6 +331,7 @@ def launched(
         "--agent",
         f"task-{t.action}",
         *worker.cap_args(t.cap),
+        *bounds.reminders(budget, started.timestamp()),
         "--output-format",
         "json",
         worker.START,
@@ -394,6 +405,7 @@ def launched(
                 "--resume",
                 agent,
                 *worker.cap_args(left),
+                *bounds.reminders(budget, started.timestamp()),
                 "--output-format",
                 "json",
             )

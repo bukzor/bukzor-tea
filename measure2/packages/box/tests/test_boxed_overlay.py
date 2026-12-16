@@ -11,7 +11,7 @@ from test_boxed_launch import World, login, refused, sh
 from test_boxed_launch import pytestmark as pytestmark  # skipped where there is no box
 from test_boxed_launch import world as world  # the fixture
 
-OVERLAY = {"BOXED_OVERLAY": "1"}
+OVERLAY: dict[str, str | None] = {"BOXED_OVERLAY": "1"}
 
 
 def test_writes_in_the_tree_are_forgotten_and_the_writable_directory_is_kept(world: World):

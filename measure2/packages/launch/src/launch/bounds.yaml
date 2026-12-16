@@ -1,0 +1,75 @@
+# What a worker is told, warned of and stopped at, and what the machine must have left before
+# anything is launched: one row per resource and scope. Read by `launch.bounds` (the kill, the
+# cap, the machine guard) and by `remind.py` (the hook a boxed worker runs after each tool call).
+# Changing a level or a wording is an edit here and nowhere else.
+#
+# [!DRAFT] agent-authored 2026-12-16, unit 030 of the trust plan, vetoable. The levels and the
+# wording are the owner's to set (2026-12-16: "At what intervals, levels it should be reminded,
+# and what such reminders should say exactly TBD"); these are placeholders.
+#
+# A row: `resource`, `scope`, `read` (how the number is had), and its levels.
+#   scope `worker`:  one launch's own use. `warn` are fractions of what the worker is told, each
+#                    said once, in `say`, by the hook; `stop` is a multiple of what it is told.
+#   scope `tree`:    what a tree's `ratchet drive` holds (its spend limit); a launch's cap is
+#                    what remains of it.
+#   scope `machine`: a quota everything on the machine shares. Read before a launch: below
+#                    `warn-below` the launch warns, below `stop-below` it refuses, saying the
+#                    numbers, and either is written to the held-back record (`launch.bounds`).
+#   `read` names a reader in `launch.bounds.READERS`; a reader that does not apply (another
+#   filesystem, one that counts no entries) skips its row.
+
+- resource: minutes
+  scope: worker
+  read: clock
+  warn: [0.5, 0.75, 1.0]
+  say: "{used:.0f} of {told:g} minutes used"
+  stop: 2  # the kill: twice the told budget, as role runs have been held since unit 014
+
+- resource: dollars
+  scope: worker
+  read: result-event
+  # No `warn`: under --max-budget-usd the harness already tells the worker after each tool
+  # call what it has spent of what (unit 028), and this would only repeat it.
+  warn: []
+  stop: 1  # --max-budget-usd at what it is told
+
+- resource: dollars
+  scope: tree
+  read: spend-limit
+  stop-below: 0  # `ratchet drive` stops with `limit` when nothing is left
+
+# The machine. Measured 2026-12-16 15:00 on this machine's one btrfs filesystem (`btrfs
+# filesystem usage -b`, `stat -f`): 35.3 GB free; metadata 8.60 GB allocated, 5.69 GB used,
+# 0.30 GB global reserve, 23.8 GB unallocated at a metadata ratio of 2 (DUP). On 2026-12-15 a
+# write failed with 1 MiB unallocated and metadata 96% used: about 0.3 GB of metadata left,
+# all of it the reserve. A clone of the repository is about 19,000 entries; 55 of them (about
+# a million entries) took the metadata from roomy to full, so one clone costs about 1/55 of
+# 8 GB, 0.15 GB of metadata.
+
+- resource: free-metadata
+  scope: machine
+  # Metadata allocated and not used, less the global reserve, plus what unallocated space
+  # could still become metadata (unallocated / metadata ratio). One number because either
+  # half alone is no danger: a full metadata grows into unallocated space, and unallocated
+  # space is moot while metadata has room. The incident was both low at once.
+  read: btrfs-metadata
+  # Now 14.5 GB. Refuse below 1 GiB: about six clones' worth, three times what the incident's
+  # last hours had. Warn below 4 GiB: four times that, still a quarter of today's.
+  warn-below: 4294967296
+  stop-below: 1073741824
+
+- resource: free-bytes
+  scope: machine
+  read: statvfs-bytes
+  # Now 35.3 GB. A unit's transcripts are megabytes; a clone with its .venv about 0.5 GB.
+  # Refuse below 2 GiB (four clones' worth), warn below 8 GiB.
+  warn-below: 8589934592
+  stop-below: 2147483648
+
+- resource: free-entries
+  scope: machine
+  # Where the filesystem counts entries (btrfs does not: `stat -f` reports 0 of 0).
+  read: statvfs-entries
+  # Refuse below one clone's worth (19,000), warn below five.
+  warn-below: 95000
+  stop-below: 19000
