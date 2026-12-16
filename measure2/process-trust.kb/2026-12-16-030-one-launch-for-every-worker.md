@@ -107,7 +107,14 @@ first only.
    stays as it is: that is one consumer's use; this is the shared
    quota. Put the owner's words in the ledger where cost is ordered
    (`what-the-surrogate-may-decide-alone.md` or the spend claim; find
-   the right one), quoted and marked.
+   the right one), quoted and marked. With it, the owner's correction of
+   the same day: "claude quotas *can* be refilled via dollars, via the
+   "extra credits" flow, and I probably would if my wall-time costs
+   would be large enough or i found the paused work high-enough
+   urgency". So when a Claude quota runs out the choice between waiting
+   and paying is the owner's: the process stops and says so
+   (`.claude/must-read.kb/when/blocked-on-the-owner.md`), and never
+   chooses.
 6. **Try it for real**, as the first units launched this way, each
    under $1.50, on the cheapest model that finishes:
    a. a mutation pass on `packages/box` per
