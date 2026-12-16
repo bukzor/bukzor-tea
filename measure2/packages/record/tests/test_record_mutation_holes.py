@@ -28,7 +28,7 @@ class TestUncostedIsTheRunsWithNoDollars:
     def test_a_billed_run_with_no_dollars_is_uncosted_and_spends_no_dollars(self, tmp_path: Path):
         """`uncosted` counts the records with no `billed.dollars`, which count as zero dollars.
         This record fails its schema (`billed` requires `dollars`); spend is total over any tree."""
-        files = {
+        files: dict[str, object] = {
             "q=x/question.yaml": QUESTION,
             f"{A}/answer.yaml": ANSWER,
             f"{A}/run.work.1.yaml": {**run("work", "w"), "billed": BILLED_TOKENS},
@@ -39,10 +39,13 @@ class TestUncostedIsTheRunsWithNoDollars:
 
     def test_a_billed_run_with_dollars_is_costed(self, tmp_path: Path):
         """The control: with `billed.dollars` present, the same run is costed and not uncosted."""
-        files = {
+        files: dict[str, object] = {
             "q=x/question.yaml": QUESTION,
             f"{A}/answer.yaml": ANSWER,
-            f"{A}/run.work.1.yaml": {**run("work", "w"), "billed": {**BILLED_TOKENS, "dollars": 0.25}},
+            f"{A}/run.work.1.yaml": {
+                **run("work", "w"),
+                "billed": {**BILLED_TOKENS, "dollars": 0.25},
+            },
         }
         spend = derive.spend(load(tmp_path, files))
         assert spend["uncosted"] == 0
