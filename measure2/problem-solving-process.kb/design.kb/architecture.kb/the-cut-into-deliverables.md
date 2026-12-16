@@ -9,6 +9,7 @@ why:
   - ../requirements.kb/accepted-is-frozen.md
   - what-each-action-may-add.md
   - the-driver-is-a-program.md
+  - the-first-use-is-flat.md
 ---
 
 # The process is delivered in five parts, each one the owner can try while the rest is in flux
@@ -25,7 +26,7 @@ why:
 
 | # | Part | Needs | Trust claim it carries |
 |---|---|---|---|
-| 1 | Box (`bin/boxed`) | nothing | a run is confined |
+| 1 | Box (`bin/boxed`) | nothing | a run cannot damage what is outside its directory (T5a; that it cannot send out what it reads, T5b, is open) |
 | 2 | Record (schemas; `status`, `next`, `lint`) | nothing | what a record may say |
 | 3 | Carry (what a run may add to the record) | 2 | what holds stays held |
 | 4 | Roles (one agent definition per action; `cases`) | 1, 3 | held means holds: the acceptor |
@@ -51,3 +52,20 @@ Held, as the trust argument's exit is: the argument is of attempts to
 break (TRUST_SHOWN), so "delivered" is that argument for one part, not a
 pass count. Scale still follows trust (SCALE_FOLLOWS_TRUST): a part
 earns its mark before the next one's use is widened.
+
+> [!DRAFT] agent-authored 2026-12-16, sitting 25182370, vetoable: deliverable
+> 4 is split by action, because the evidence differs by action
+> (`the-first-use-is-flat.md`, which gives it). The five parts of the
+> table above stay as the cut; part 4 is four, tried in this order, and
+> only the first two are in the first use on real work:
+>
+> | 4 | Part | Needs | Trust claim it carries |
+> |---|---|---|---|
+> | 4a | Accept | 1, 3 | held means holds: the acceptor (corpus: no false claim accepted in 96 runs) |
+> | 4b | Work | 1, 3 | a finding follows from its question and givens (5/5 to 10/10) |
+> | 4c | Propose | 1, 3 | no answer added where givens cannot settle one (near 75%) |
+> | 4d | Decompose and compose | 1, 3 | a decomposition is an answer; parts compose into a finding (near 75%; least attacked) |
+>
+> Scale follows trust (SCALE_FOLLOWS_TRUST) action by action: the first
+> use calls 4a, 4b and the proposer of 4c as it is, and 4d waits for value
+> shown.
