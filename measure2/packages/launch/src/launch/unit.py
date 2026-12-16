@@ -155,6 +155,29 @@ def touched(patch: str) -> list[str]:
     return found
 
 
+def theirs(top: Path, patch: str) -> str:
+    """`patch` less the files the working tree already holds as the patch leaves them.
+
+    The worker's layer lies over the live tree, so a file the worker never wrote shows the host's
+    edits made while it ran, and the box's diff counts them as the worker's. Those files are
+    already as the patch would leave them; a file the worker did write is not, unless both wrote
+    the same thing, when dropping it changes nothing."""
+    kept: list[str] = []
+    for section in re.split(r"(?m)^(?=diff --git )", patch):
+        if not section.startswith("diff --git "):
+            continue
+        there = subprocess.run(
+            ["git", "-C", str(top), "apply", "-R", "--check", "--binary", "-"],
+            input=section,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if there.returncode != 0:
+            kept.append(section)
+    return "".join(kept)
+
+
 def outside(paths: Sequence[str], specs: Sequence[str], unit: Unit) -> list[str]:
     """Of `paths`, those under no PATHSPEC of `specs` (paths from measure2)."""
     base = unit.tree.relative_to(unit.top)
@@ -168,7 +191,13 @@ def keep_changes(unit: Unit, specs: Sequence[str]) -> tuple[dict[str, str], list
     patch = unit.dir / "changes.patch"
     if not patch.exists():
         return {"state": "none"}, []
-    paths = touched(patch.read_text())
+    text = patch.read_text()
+    if (mine := theirs(unit.top, text)) != text:
+        if not mine:
+            patch.unlink()
+            return {"state": "none"}, []
+        _ = patch.write_text(mine)
+    paths = touched(mine)
     if not specs:
         return {"state": "refused", "why": "no --keep-changes named; left in changes.patch"}, []
     if bad := outside(paths, specs, unit):

@@ -195,3 +195,20 @@ def test_a_directory_outside_the_tree_is_refused(repo: Path, tmp_path: Path):
         **{**vars(unit.parse_args([str(tmp_path), "--model", "m", "--minutes", "1", "--usd", "1"]))}
     )
     assert unit.unit(args, repo / "tree")[0]["ended"] == "refused"
+
+
+def test_what_the_host_changed_while_the_worker_ran_is_not_counted_as_the_workers(repo: Path):
+    # The box's diff of a file the worker never wrote shows the host's edit made meanwhile.
+    script(repo, **{"../notes.txt": "worker\n"})
+    _ = run(repo)
+    _ = (repo / "tree/other.txt").write_text("host, meanwhile\n")
+    _ = git(repo, "add", "-N", "tree/other.txt")
+    host = git(repo, "diff", "--binary", "--", "tree/other.txt")
+    _ = git(repo, "reset", "-q", "tree/other.txt")
+    assert host.startswith("diff --git a/tree/other.txt")
+    worker = (repo / "tree/u/changes.patch").read_text()
+    _ = (repo / "tree/u/changes.patch").write_text(worker + host)
+    u = unit.Unit(repo / "tree/u", repo / "tree", repo)
+    state, paths = unit.keep_changes(u, ["notes.txt"])
+    assert (state["state"], paths) == ("applied", ["tree/notes.txt"])
+    assert (repo / "tree/u/changes.patch").read_text() == worker
