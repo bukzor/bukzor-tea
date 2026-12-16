@@ -160,8 +160,19 @@ the hook's three reminders. It was charged its cap, $0.10, because the
 pricing of a killed run's transcripts read the wrong directory; fixed
 since, it prices to $0.0024.
 
-The mutation passes on `box` and `record` (`units/2026-12-16-mutation-*`)
-and what they cost are in the report of
+Then a real one, a mutation pass on `packages/box`:
+
+```text
+$ uv run unit units/2026-12-16-mutation-box --model haiku --minutes 12 --usd 1.40 --keep-changes packages/box/tests
+{"ended": "done", "minutes": 12.09, "dollars": 0.084906, "kept": ["brief.md", "changes.patch", "report.md"], "changes": {"state": "refused", "why": "touches ['measure2/deliverables/launch.md', ...] outside --keep-changes; the whole patch is refused"}, ...}
+```
+
+Its patch was refused for files it never wrote: this page, among
+others, written on the host while it ran, which its layer showed it. The
+launch now leaves out of the patch each file the tree already holds as
+the patch would leave it; through that, its one new test file applied,
+the suite passed, and it was committed. The pass on `packages/record`,
+and both units' findings, are in the report of
 `process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`.
 
 To read a unit's result: its line, then `report.md` and, if it changed
