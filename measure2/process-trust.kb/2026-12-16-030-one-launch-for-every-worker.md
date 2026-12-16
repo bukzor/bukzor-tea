@@ -162,9 +162,9 @@ a unit and read its result; anything that leaves residue.
 - [x] 5. The bounds table (`launch/bounds.yaml`), the hook, the machine guard for unit, drive, cases; the held-back record.
 - [x] 3. `uv run unit`, `.claude/agents/unit.md`; the protocol line by line.
 - [x] 4. Kept changes: `changes.patch` made in the box at exit, `--keep-changes`.
-- [~] 6. Two real units (mutation passes on `box`, `record`).
+- [x] 6. Two real units (mutation passes on `box`, `record`).
 - [x] 7. `deliverables/launch.md` and its test; ledger callouts and rulings; tripwire rows.
-- [ ] Checks: pytest, `cases machinery`, black, basedpyright; `cases -n 2`.
+- [x] Checks: pytest, `cases machinery`, black, basedpyright; `cases -n 2`.
 
 ## Decisions
 
@@ -191,3 +191,120 @@ a unit and read its result; anything that leaves residue.
 - The machine guard reads metadata as one number: unused metadata less
   the global reserve plus unallocated over the metadata ratio, since
   either half alone is no danger.
+
+## Final report
+
+> [!DRAFT] agent-authored 2026-12-16, unit 030, vetoable.
+
+### The cut as built
+
+`packages/launch` (imports `box`, `record`; never `drive`, pinned by
+`test_launch_imports.py`): `worker.py` (the box command, the kill at
+twice the minutes, the dollar cap, the bill from the result or the
+transcripts), moved out of `drive.drive` unchanged but for one fix (a
+killed run's transcripts were priced one directory too high, so it was
+charged its cap); `bounds.yaml` + `bounds.py` (the one table, with a
+`scope` column, and its readers); `remind.py` (the PostToolUse hook,
+lent into every box at `~/.claude/boxed/`); `inbox.sh` (what runs in
+the box around the worker: planted patches, the end-of-run patch);
+`unit.py` (`uv run unit`). `drive` and `cases` call `launch`; both run
+the machine guard first and give the hook to every role run.
+`bin/boxed` gains `BOXED_OVERLAY`, `BOXED_HIDE`, `BOXED_SECONDS`.
+
+### The choice in item 4
+
+The patch; see Decisions. It earned its keep twice: the record worker
+was killed with `derive.py` still mutated, and the patch carrying that
+mutant was refused whole; the box worker's patch carried files the
+host changed while it ran (below), and was refused rather than applied.
+
+### The protocol, line by line
+
+Fifteen rules: the protocol's three (P1-P3) and "Every agent"'s twelve
+(E1-E12), in `driver-script.kb/CLAUDE.md`'s order.
+
+| # | Rule | Now |
+|---|---|---|
+| P1 | The coordinator writes the brief first | In part: `unit` refuses a DIR without `brief.md` and commits it before launch. Its naming: words, the sitting's |
+| P2 | Steps, Decisions, Final report; commit; reply with the path | Held: `unit` commits DIR and prints the line; resume is from the transcript, so Steps-for-resuming are moot. Words (`unit.md`): `report.md`, departures, what is unfinished |
+| P3 | A later instruction edits the brief; withdraw by stopping | Held: `--resume` with `message.md`; without it a launch is fresh |
+| E1 | Read the brief's required reading first | Words: the brief's |
+| E2 | Stay inside the file list; never read `measure/` | Held: writes outside DIR are forgotten or come back under `--keep-changes` only; `measure/` is never shown |
+| E3 | No run on `questions/`; write nothing there | Writing: held. Launching a model: words (`unit.md`); the lent login could start one, uncounted |
+| E4 | Say where plan and judgment differ | Words (`unit.md`) |
+| E5 | Document an interface where it is defined | Words: the brief's |
+| E6 | Git by named paths; never stash; do not push | Held: the git directory is under a memory layer; the command commits |
+| E7 | Python via measure2's workspace; not the root's files | Held: the root is not shown |
+| E8 | pytest, black, basedpyright clean | In part: the suite runs before kept changes are committed. black and basedpyright: words, and both kept test files failed them (fixed by hand) |
+| E9 | Never end waiting on a background job | Held: nothing outlives the box |
+| E10 | Scratch in `trash/`, never `/tmp` | Held, reversed: scratch anywhere is forgotten; `trash/` is not shown |
+| E11 | Remove what you put in `trash/`; no clone kept | Held for the disk. Not for memory: the layer is RAM |
+| E12 | The brief is the coordinator's | Held: a changed `brief.md` is put back |
+
+Twelve of fifteen are held, eight whole (P2, P3, E2, E6, E7, E9, E10,
+E12) and four in part (P1, E3, E8, E11); three stay as words only (E1,
+E4, E5). `unit.md` carries the brief's four sentences and two more
+(start no model run; report departures).
+
+### The two real units, on haiku
+
+- **box** (`units/2026-12-16-mutation-box`): 12 min told, ended itself
+  at 12.09, $0.085. 48 mutants of `bin/boxed` run, 39 killed, 9
+  survived: 4 holes it killed with a new file of 4 tests
+  (`packages/box/tests/test_boxed_holes.py`), 4 it argued equivalent,
+  1 left. It ran out of time before any `boxed.py` mutant and says so:
+  `held`/`warn` have no test. Stumbles: inside the box, 7 overlay tests
+  fail (a box cannot nest an overlay box under `/var/tmp`), so it
+  dropped `-x` and counted only new failures as kills; sound. Its patch
+  was refused for files the host changed during its run (the layer lies
+  over the live tree, so its end diff showed my edits as its own). Fixed
+  in `unit.keep_changes`: each file the tree already holds as the patch
+  leaves it is dropped, with a test; through that its file applied and
+  the suite passed.
+- **record** (`units/2026-12-16-mutation-record`): 12 min told, killed
+  at 24.02, $0.196; resumed with a `message.md` for 6 min, done in 0.7,
+  $0.248 for the unit. 101 mutants (+4 re-runs), 95 killed, 4 argued
+  equivalent, 2 holes plus 2 more found by its first batch, all killed
+  by 6 new tests (`test_record_mutation_holes.py`). Stumbles: it threw
+  away a whole batch to stale bytecode and reran it; it waited in
+  10-minute blocking calls, so the hook (which speaks only after a tool
+  call) reminded it at 10 and 21 minutes, not at 6 and 9; it never wrote
+  `report.md` before the kill. The resume did, applied its tests, and
+  the suite passed.
+- After each: `git status` clean but for what was kept; `trash/`
+  unchanged; the store's entries the same by name across the record
+  unit; across the box unit's window 36690 to 36691, one entry no newer
+  than 15:03 by mtime, which the box cannot reach (no host home), so not
+  the unit's, and not traced.
+
+### What a sitting types
+
+Write `units/NAME/brief.md`, then
+`uv run unit units/NAME --model haiku --minutes N --usd X [--keep-changes PATHS]`;
+read the printed line, then `units/NAME/report.md` and `git show`. To
+go on: write `units/NAME/message.md`, same line plus `--resume`. By
+hand still: choosing the model, minutes and dollars, the paths to keep,
+and black/basedpyright on kept files.
+
+### Checks and cost
+
+`uv run pytest packages -q`: 794 passed, 2 xfailed. `cases machinery`:
+pass. black clean; basedpyright 0 errors. `cases -n 2` over the eleven
+role cases: 20/22, $0.70; the two failures are
+`attack-b-resumed-acceptor`, a lint stop, as in all 25 runs before.
+Dollars: units $0.34 (smoke $0.003, reminders $0.002 actual / $0.10
+recorded before the pricing fix, box $0.085, record $0.248), cases
+$0.70; $1.04 in all.
+
+### Residue
+
+- Kept by design, gitignored: transcripts and each unit's record under
+  `transcripts/<measure2>/unit-units-*`.
+- None on disk outside DIR from any unit. A unit's layer is RAM while
+  it runs; a worker that clones the repository many times can fill it.
+- The reminder hook speaks only after a tool call; a worker blocked in
+  one long call gets no reminder. Not fixed.
+- A host edit to a file the worker also changed makes its patch fail to
+  apply, and it is refused whole; conservative, not fixed.
+- Departure: once, a `grep -r` from the repository root read files
+  under `measure/` (nothing matched or was shown).
