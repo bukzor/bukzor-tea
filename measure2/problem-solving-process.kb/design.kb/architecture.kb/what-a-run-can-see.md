@@ -33,3 +33,19 @@ case run in the box that leaves its records with nothing else visible.
 > with `cases.outside` empty in every role case, once the view is built.
 
 [failures]: ../../../process-trials.kb/what-the-failures-share.md
+
+> [!@bukzor] 2026-12-16, 25182370
+>
+> I'd like to avoid creating things that "need" deletion
+
+> [!DRAFT] agent-authored 2026-12-16, unit 030 of the trust plan
+> (`measure2/process-trust.kb/2026-12-16-030-one-launch-for-every-worker.md`),
+> vetoable: this asks of every **worker**, not of role runs alone. A
+> worker is a role run (`ratchet drive`) or a unit of a sitting's work
+> (`uv run unit`), both launched by `measure2/packages/launch`. A role
+> run sees its view, as above. A unit sees measure2 whole at its real
+> path, writable over a memory layer that ends with its box
+> (`bin/boxed`, `BOXED_OVERLAY`), the repository's history under a
+> layer of its own, less the paths its launch hides; the repository's
+> `measure/` is never shown. What it writes outside its directory is
+> gone when it stops, so it makes nothing that needs deleting.

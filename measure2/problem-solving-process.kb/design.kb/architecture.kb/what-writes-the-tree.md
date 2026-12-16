@@ -33,3 +33,17 @@ showing each remaining writer either removed or seen by `drive`.
 > on `questions/`.
 
 [failures]: ../../../process-trials.kb/what-the-failures-share.md
+
+> [!@bukzor] 2026-12-16, 25182370, of a rule that left the worker to
+> choose where its scratch goes
+>
+> that's too much responsibility for a haiku agent ... instead, devise a
+> unconditional policy/process
+
+> [!DRAFT] agent-authored 2026-12-16, unit 030 of the trust plan,
+> vetoable: for a unit, the writer is `uv run unit`, not the worker.
+> What is in the unit's directory when the worker stops is committed;
+> what it changed elsewhere is a patch made in its box at its end
+> (`changes.patch`), kept only if the launch named every path it
+> touches, whole or not at all, and only after the suite passes on it.
+> A role run's writes are carried as before.

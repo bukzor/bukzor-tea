@@ -26,7 +26,10 @@
 
 - simplification: one run at a time on a tree, held by one lock
   underserves: wall time, when a tree has several nodes ready
-  outgrown-when: "true  # not visible yet: no record says a drive was refused as locked, or how many nodes were ready at a turn"
+  # [!DRAFT] agent-authored 2026-12-16, unit 030, vetoable: each drive refused as `locked` is a
+  # line of the held-back record (`launch.bounds.held_back`); three is when the lock costs.
+  outgrown-when: >-
+    test "$(cat transcripts/held-back.jsonl 2>/dev/null | grep -c '"event": "locked"')" -lt 3
   upgrade: >-
     the lock exclusive only while a node is chosen and its budget
     reserved, and again while the result is committed, with a claim on
@@ -41,7 +44,10 @@
 
 - simplification: a shared quota is covered, not shared out
   underserves: sessions that run workers at once on one machine or one account
-  outgrown-when: "true  # not visible yet: no record says a launch was warned or refused for what the machine had left"
+  # [!DRAFT] agent-authored 2026-12-16, unit 030, vetoable: each launch warned or refused for
+  # what the machine had left (`launch.bounds.guard`) is a line of the held-back record.
+  outgrown-when: >-
+    test "$(cat transcripts/held-back.jsonl 2>/dev/null | grep -c '"event": "machine-')" -lt 3
   upgrade: >-
     an arbiter that sessions ask before they launch. The owner,
     2026-12-16, of resources in job scheduling: "we need to both cover

@@ -25,3 +25,16 @@ why:
 How large the budget is stays `how-large-a-budget.md`. This asks only
 how it is kept. Closed by the round-1 attacks on T3's bound and T4's
 count passing once the held answer is built.
+
+> [!@bukzor] 2026-12-16, 25182370
+>
+> I'd like to not lean that hard on "instruction", if we can help it
+
+> [!DRAFT] agent-authored 2026-12-16, unit 030 of the trust plan,
+> vetoable: every **worker**, a unit as much as a role run, is held by
+> one table, `measure2/packages/launch/src/launch/bounds.yaml`: told its
+> minutes and dollars, reminded as its minutes pass by a hook the box
+> runs after each tool call (the harness already reminds it of dollars),
+> killed at twice its minutes, capped at its dollars, and billed from
+> its result or, killed, from its transcripts. Before any launch the
+> table's machine rows are read, and a launch is refused below them.
