@@ -154,3 +154,16 @@ Append below: the cut as built; the choice in 4 and why; the protocol
 file line by line (held by the launch / stays as words); what the two
 real units did and cost; what a sitting must still do by hand to launch
 a unit and read its result; anything that leaves residue.
+
+## Steps
+
+- [~] 1. The cut: `packages/launch` (worker start/kill/cap/bill), `drive` calls it; import pin.
+- [ ] 2. Overlay mode in `bin/boxed` (`BOXED_OVERLAY`, `BOXED_HIDE`), with box tests.
+- [ ] 5. The bounds table (`launch/bounds.yaml`), the hook, the machine guard for unit, drive, cases; the held-back record.
+- [ ] 3. `uv run unit`, `.claude/agents/unit.md`; the protocol line by line.
+- [ ] 4. Kept changes: `changes.patch` made in the box at exit, `--keep-changes`.
+- [ ] 6. Two real units (mutation passes on `box`, `record`).
+- [ ] 7. `deliverables/launch.md` and its test; ledger callouts and rulings; tripwire rows.
+- [ ] Checks: pytest, `cases machinery`, black, basedpyright; `cases -n 2`.
+
+## Decisions
