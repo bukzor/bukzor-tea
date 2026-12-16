@@ -83,6 +83,31 @@ first only.
    used") and make changing them an edit to the table only. The harness
    already tells a worker its dollars under `--max-budget-usd`; do not
    repeat it. The role runs get the same hook through the same code.
+   **The machine is in the table too.** The owner, 2026-12-16, of what
+   cost is: "more: filesystem usage, in three flavors: bytes, inodes,
+   btrfs metadata / these are comparable to claude quota, as work will
+   halt if the "global quota" (the physical allowances) is expended /
+   but somewhat less expensive than claude quota, as it just expends
+   wall-time (usually) to rectify, not dollars / on the other hand,
+   wall-time is the resource we can't make more of". So two kinds of
+   row. A worker's own use (minutes, dollars): told, warn, stop, as
+   above. A quota shared by everything on the machine (free bytes; free
+   metadata and unallocated space as `btrfs filesystem usage` reports
+   them, readable without root; entries, where the filesystem counts
+   them): the launch reads what is left **before it starts anything**,
+   warns below one level and refuses to launch below another, saying
+   the numbers, as `bin/boxed` already refuses near the login's expiry.
+   On 2026-12-15 the disk had 1 MiB unallocated and metadata 96% used
+   for hours before a write failed; a refusal at, say, metadata 90%
+   used with nothing unallocated would have stopped the day's damage at
+   its start. Set the two levels from what the machine shows now, with
+   the derivation beside them; where the filesystem is not btrfs, bytes
+   and entries only. The same guard for `ratchet drive` and `cases`,
+   through the same code. Unit 029's count of a tree's own records
+   stays as it is: that is one consumer's use; this is the shared
+   quota. Put the owner's words in the ledger where cost is ordered
+   (`what-the-surrogate-may-decide-alone.md` or the spend claim; find
+   the right one), quoted and marked.
 6. **Try it for real**, as the first units launched this way, each
    under $1.50, on the cheapest model that finishes:
    a. a mutation pass on `packages/box` per
