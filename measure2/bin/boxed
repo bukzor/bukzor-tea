@@ -100,6 +100,7 @@ args+=(--symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 
 # tmpfs, because claude writes session-env, sessions, shell-snapshots there
 # at start and the rest of home is read-only.
 args+=(--proc /proc --dev /dev --tmpfs /tmp --tmpfs "$home" --tmpfs "$home/.claude")
+[[ -z ${BOXED_OVERLAY:-} ]] || args+=(--tmpfs /var/tmp)  # TMPDIR in overlay mode, below
 # claude: whichever one is on the caller's PATH (`readlink -f`), a native ELF
 # needing only libc (`--version` ran with just /usr).
 ro "$claude_bin"
@@ -145,15 +146,19 @@ fi
 # reads a given with `git show COMMIT:PATH`, and the copy holds no other
 # history. Dropped -> a given's `git show` fails with "not a git repository".
 # Where the tree is the repository's root, the copy holds the mount point.
-# With BOXED_OVERLAY, the repository's own git directory, read-only, wherever
-# it really is (here a link into the owner's store; only this repository's is
-# shown), unless BOXED_HIDE names it; and the root .gitignore, so that `git
-# status` in the layer ignores what the host's does. Dropped -> `git log` fails
-# with "not a git repository".
+# With BOXED_OVERLAY, the repository's own git directory, wherever it really is
+# (here a link into the owner's store; only this repository's is shown), under
+# a memory layer of its own as the tree is: git works as on the host, and what
+# it writes (an index, a commit) is gone at exit. Unless BOXED_HIDE names it.
+# And the root .gitignore, so that `git status` in the layer ignores what the
+# host's does. Dropped -> `git log` fails with "not a git repository".
 if [[ -n ${BOXED_OVERLAY:-} ]]; then
   hidden_git=
   while IFS= read -r h; do [[ $h != "$top/.git" ]] || hidden_git=1; done <<<"${BOXED_HIDE:-}"
-  [[ -n $hidden_git ]] || ro "$(readlink -f "$top/.git")" "$top/.git"
+  if [[ -z $hidden_git ]]; then
+    gitdir=$(readlink -f "$top/.git"); need "$gitdir"
+    args+=(--overlay-src "$gitdir" --tmp-overlay "$top/.git")
+  fi
   [[ ! -e $top/.gitignore ]] || ro "$top/.gitignore"
 elif [[ -n ${BOXED_GIT:-} ]]; then
   [[ -z ${copy:-} || $top != "$tree" ]] || mkdir -p "$copy/.git"
@@ -225,22 +230,24 @@ PY
 args+=(--setenv HOME "$home" --setenv TMPDIR /tmp --setenv UV_CACHE_DIR /tmp/uv-cache
        --setenv PATH "$home/.local/bin:/usr/bin:/bin:$brew/bin")
 args+=(--chdir "$cwd")
-# With BOXED_OVERLAY and the git directory lent: the rest of the repository is
-# not shown, so to git every file outside the tree looks deleted. The command
-# gets an index of its own in the box's /tmp, a copy of the repository's, with
-# every entry outside the tree marked skip-worktree (as a sparse checkout
-# does): `git status` and `git diff` then speak of the tree alone.
-# Dropped -> `git status` lists every file outside the tree as deleted.
-if [[ -n ${BOXED_OVERLAY:-} && -z ${hidden_git:-} && $tree != "$top" ]]; then
+# With BOXED_OVERLAY, temporary files go in a /var/tmp of their own, not /tmp:
+# the suite run in the box launches boxes of its own, which bind directories
+# of its temporary files into their own private /tmp. Dropped -> two box
+# tests run in the box find their /tmp not empty.
+[[ -z ${BOXED_OVERLAY:-} ]] || args+=(--setenv TMPDIR /var/tmp)  # made with /tmp, above
+# With BOXED_OVERLAY and the git directory lent, two changes to it, in its layer,
+# before the command starts. The repository's hooks are the owner's and call
+# tools the box does not show: none runs (dropped -> each `git` that changes
+# the index prints a hook's "No such file or directory"). And the rest of the
+# repository is not shown, so to git every file outside the tree looks
+# deleted: every entry outside the tree is marked skip-worktree in the index,
+# as a sparse checkout does, and `git status` and `git diff` speak of the tree
+# alone (dropped -> `git status` lists every file outside the tree as deleted).
+if [[ -n ${BOXED_OVERLAY:-} && -z ${hidden_git:-} ]]; then
   # shellcheck disable=SC2016  # expanded in the box, by the inner bash
-  set -- bash -c 'cp "$1/.git/index" "$GIT_INDEX_FILE" &&
-    git -C "$1" ls-files -z -- ":(exclude)$2" | git -C "$1" update-index -z --skip-worktree --stdin &&
-    shift 2 && exec "$@"' boxed-index "$top" "${tree#"$top"/}" "$@"
-  args+=(--setenv GIT_INDEX_FILE /tmp/boxed.index)
+  set -- bash -c 'git -C "$1" config core.hooksPath /dev/null &&
+    { [[ $2 == . ]] || git -C "$1" ls-files -z -- ":(exclude)$2" |
+      git -C "$1" update-index -z --skip-worktree --stdin; } &&
+    shift 2 && exec "$@"' boxed-git "$top" "$(realpath --relative-to="$top" "$tree")" "$@"
 fi
-# With BOXED_OVERLAY, the repository's hooks are the owner's and call tools the
-# box does not show: none runs. Dropped -> each `git` that changes the index
-# prints a hook's "No such file or directory".
-[[ -z ${BOXED_OVERLAY:-} ]] || args+=(--setenv GIT_CONFIG_COUNT 1
-  --setenv GIT_CONFIG_KEY_0 core.hooksPath --setenv GIT_CONFIG_VALUE_0 /dev/null)
 exec bwrap "${args[@]}" "$@"

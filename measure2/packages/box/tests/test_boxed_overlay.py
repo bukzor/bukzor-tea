@@ -22,12 +22,23 @@ def test_writes_in_the_tree_are_forgotten_and_the_writable_directory_is_kept(wor
     assert (world.work / "k.txt").read_text() == "kept\n"
 
 
-def test_the_repositorys_history_is_readable_and_not_writable(world: World):
+def test_the_repositorys_history_is_readable_and_what_git_writes_is_forgotten(world: World):
     assert world.out("git", "log", "--format=%s", env=OVERLAY) == "one\n"
-    assert world.out(*sh("git diff --stat; echo x >> notes.txt; git diff --stat"), env=OVERLAY)
-    done = world.run(*sh(f"touch {world.repo}/.git/x"), env=OVERLAY)
-    assert done.returncode != 0 and "Read-only file system" in done.stderr
+    script = "echo x >> notes.txt; git -c user.name=t -c user.email=t@t commit -qam two; git log --format=%s; touch $(git rev-parse --git-dir)/x"
+    assert world.out(*sh(script), env=OVERLAY) == "two\none\n"
+    assert git_log(world) == "one\n"
     assert not (world.repo / ".git/x").exists()
+
+
+def git_log(world: World) -> str:
+    return subprocess.run(
+        ["git", "-C", str(world.repo), "log", "--format=%s"], capture_output=True, text=True
+    ).stdout
+
+
+def test_a_repository_the_command_makes_is_its_own(world: World):
+    script = "cd /tmp && git init -q r && cd r && echo a > a && git add a && git -c user.name=t -c user.email=t@t commit -qm x && git log --format=%s"
+    assert world.out(*sh(script), env=OVERLAY) == "x\n"
 
 
 def test_hidden_paths_are_shown_empty_and_a_hidden_git_is_not_lent(world: World):
