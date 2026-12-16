@@ -15,7 +15,6 @@ import os
 import shutil
 import signal
 import subprocess
-import tempfile
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -89,18 +88,18 @@ def price(store: Path) -> Mapping[str, int | float] | None:
     in the form of `billed`; None if there are none, or the tools cannot price them all."""
     if not CLAUDE_TOKENS or not CLAUDE_TOKENS_COST or not any(store.rglob("*.jsonl")):
         return None
-    with tempfile.TemporaryDirectory(prefix="ratchet-price-") as scratch:
-        (Path(scratch) / "run").symlink_to(store.resolve())
-        counted = run(CLAUDE_TOKENS, scratch)
-        if counted.returncode != 0:
-            return None
-        done = subprocess.run(
-            [CLAUDE_TOKENS_COST],
-            input=counted.stdout,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+    # The store is laid out as `~/.claude/projects` is, since the box shows it there: a directory
+    # per working directory, holding the sessions; it is what `claude-tokens` reads.
+    counted = run(CLAUDE_TOKENS, str(store.resolve()))
+    if counted.returncode != 0:
+        return None
+    done = subprocess.run(
+        [CLAUDE_TOKENS_COST],
+        input=counted.stdout,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     lines = done.stdout.splitlines()
     if done.returncode != 0 or not lines:
         return None

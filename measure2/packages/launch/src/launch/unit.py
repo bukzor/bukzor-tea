@@ -284,6 +284,9 @@ def unit(args: argparse.Namespace, tree: Path = MEASURE2) -> tuple[dict[str, obj
     restored = restore_brief(u)
     changes, paths = keep_changes(u, args.keep_changes)
     said = result.get("session_id") if result else None
+    if not isinstance(said, str):  # killed before its result: the session it left, if any
+        left = sorted(u.store.glob("*/*.jsonl"), key=lambda p: p.stat().st_mtime)
+        said = left[-1].stem if left else None
     record = {
         "run": u.run,
         "session": said if isinstance(said, str) else session,

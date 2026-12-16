@@ -83,7 +83,7 @@ if steps[n - 1].get("transcript") is not None:
     def name(text):
         return re.sub("[^A-Za-z0-9]", "-", text)
     store = Path(os.environ["BOXED_TRANSCRIPTS"]) / name(str(log.parent / "questions"))
-    store = store / name(os.environ["BOXED_RUN"])
+    store = store / name(os.environ["BOXED_RUN"]) / name(str(Path.cwd()))  # as ~/.claude/projects
     store.mkdir(parents=True, exist_ok=True)
     with (store / "s-1.jsonl").open("a") as transcript:
         transcript.write(steps[n - 1]["transcript"])
