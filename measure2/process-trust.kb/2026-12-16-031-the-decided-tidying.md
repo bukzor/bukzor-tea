@@ -109,7 +109,7 @@ basedpyright: clean after each of 1 to 3.
 - [x] 1 the old attack tests (18938a2b)
 - [x] 2 the stray test files (9c5cac5e)
 - [x] 3 case results are records (16b097c7)
-- [ ] 4 to 8 the paper
+- [x] 4 to 8 the paper (fac6abf, a2f0441, 120d9e2, f5bb37c)
 
 code items done
 
@@ -117,3 +117,17 @@ code items done
 
 Append below: per item done or not; marks before and after; test
 counts; anything you left and why.
+
+### Final report (agent, 2026-12-16)
+
+All eight items done. Commits: 1 `18938a2b`, 2 `9c5cac5e`, 3 `16b097c7`, "code items done" `897d3bd5`, 4 `fac6abf`, 5 `a2f0441`, 6 and 7 `120d9e2`, 8 `f5bb37c` (items 6 and 7 both edit `process-trust.md`; item 5's row-1 edit of the box in `the-cut-into-deliverables.md` is in item 4's commit, one file).
+
+**Marks and counts.** Known-failure marks before: 20 xfailed tests (12 `RESTATED` entries covering 18 tests, `BREAKS` entries for the same 11 files that `RESTATED` shadowed, 2 `LEDGER_BREAKS` in the box). After: 2 (`LEDGER_BREAKS`). The brief's "sixteen" was 18 tests in 12 files; every one had its `test_restated_attack_*` twin collected and passing, so none was left. `BREAKS` is now empty (its 11 entries named deleted files). Suite: 742 passed, 20 xfailed before; 745 passed, 2 xfailed after (the +3 are new tests of item 3). `uv run cases machinery`: 742 passed, 2 xfailed. black clean; basedpyright 0 errors (was 20, all in the six stray files; fixed by annotation and a typed helper `jrun`, no assertion touched).
+
+**Item 3 layout.** `transcripts/runs/<time>.jsonl` (`boxed.home()/runs`, so `$BOXED_TRANSCRIPTS` moves it, as in tests); `trash/<time>/` is removed when empty. Moved with `mv`: 40 invocation records and `corpus-accept-tier2-runs.jsonl` (not counted: not an invocation's, as before). `cases.watch()` reads them: 512 runs, the same 512 lines the old 40 files held. `cases --help` says it. `corpus/accept/run.py` writes there too. Updated the citations in `acceptor-corpus.md` and `known-breaks.md`; frozen unit records keep the old paths. Four old `trash/2026-12-15T*` directories hold other things (scratch, `answer.yaml.orig`) and stay.
+
+**Judgment calls.** (a) `black` run on `corpus` reformatted 148 files; I reverted them with `git checkout -- corpus` and re-applied only my edit to `corpus/accept/run.py` (not in the suite's black scope). (b) The brief's "no false claim accepted in 96 runs": true as 60 + 36, but the hard tier had 2 accepts of true claims with a check that did not show them; `FIRST_USE_FLAT` and `overview.md` say so. (c) `FIRST_USE_FLAT` is in `architecture.kb/`, `standing: agent`, why: SCALE_FOLLOWS_TRUST and the trust-argument claim, not the cut (that would be a cycle; the cut cites it). (d) The spend quote is in `process-trust.md` after "Expected cost", where the $120 is stated. (e) T5 is relabelled T5a in `its-view-and-nothing-else.md`, `carry-from-a-copy.md`, `residual-breaks.md`; dated records keep "T5".
+
+**Ledger checks.** `llm.kb-validate` on `design.kb`: 108 files, 0 errors. `llm-claims-kb-graph`: acyclic (one cycle I made, then removed). `llm-claims-kb-mentions`: 0 unresolved. `llm-claims-kb-ownership --trespass`: 0 over 0 stipulations from `measure2/`; from the repository root both fleet scans crash on `docs/dev/claims.kb/generalized-mvc.md` (no frontmatter), not mine, so the ownership scan was not run over the whole fleet.
+
+**Left.** Nothing in the brief. Untracked and not mine: `process-trust.kb/mutation-{box,drive,record}.md`, `result.json`, `trials-2-haiku/...`. Noted for the owner: the overview's status for deliverables 1, 2 and 5 says the mutation passes are interrupted; those three mutation reports are on disk uncommitted, and I did not read or update the status from them.
