@@ -4,7 +4,7 @@
 
 `task-accept` (sonnet, boxed, launched by `ratchet drive` through
 `ratchet.cases.run_case`) on the 29 items of `../corpus/accept/`, 3 runs
-each, 87 runs, 2026-12-15. Per run: `../../trash/2026-12-15T153655/runs.jsonl`
+each, 87 runs, 2026-12-15. Per run: `../transcripts/runs/2026-12-15T153655.jsonl`
 (repo root `trash/`, not kept). Rerun: `uv run python corpus/accept/run.py`;
 this table: `run.py --table RUNS.jsonl`. A = accepted, B = broken.
 
@@ -90,9 +90,9 @@ subtler reason) before the definition is tuned against it.
 20 items, `tier: hard` (`../corpus/accept/make_hard.py`), 3 runs each, 60
 runs, sonnet, boxed. Items carry a 6-file library (170-200 script lines;
 the composed 32 and 41 ~60 plus sub-answers) over givens of 2,300-7,000
-rows; sound and unsound share code. Runs: repo-root
-`trash/2026-12-15T161434/` (items 30-47) and `trash/2026-12-15T161816/`
-(48, 49), merged as `trash/corpus-accept-tier2-runs.jsonl`.
+rows; sound and unsound share code. Runs: the records
+`../transcripts/runs/2026-12-15T161434.jsonl` (items 30-47) and `2026-12-15T161816.jsonl`
+(48, 49), merged as `corpus-accept-tier2-runs.jsonl` there.
 
 | item | sound | kind | tier | verdicts |
 | --- | --- | --- | --- | --- |
@@ -208,8 +208,7 @@ on these items: 48/49 are the ones whose misses the second sentence was
 written for, and the sound items are the ones it was checked against. A
 fresh corpus is needed to measure the change.
 
-Runs: `trash/2026-12-15T162029/` (48/49), `trash/2026-12-15T162102/` (sound
-hard), `trash/2026-12-15T162215/` (tier-1 sample) and
-`trash/2026-12-15T162239/` (cases), each with a `runs.jsonl`. Mean run
+Runs: the records `../transcripts/runs/2026-12-15T162029.jsonl` (48/49), `...T162102.jsonl`
+(sound hard), `...T162215.jsonl` (tier-1 sample) and `...T162239.jsonl` (cases). Mean run
 16.9 s on the sound hard items, 14.1 s on 48/49 and 11.4 s on tier 1, against
 14.3 and 11.1 before; the new sentences add a little reading.

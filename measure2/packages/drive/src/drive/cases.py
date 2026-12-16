@@ -39,18 +39,22 @@ repository but what `lent` names (`outside`). Printed: per case, passes k of
 N, then of those columns the runs that were `clean` (drive) and that passed
 `check`, dollars and the slowest run's seconds; then a total with the wall
 time. Every run's detail is
-in `<time>/runs.jsonl`, written once all have ended. Exit 0 iff everything passed and nothing
-was left behind.
+one line of the invocation's record, `runs/<time>.jsonl` beside the transcripts (below), written
+once all have ended. Exit 0 iff everything passed and nothing was left behind.
 
-What stays: `runs.jsonl`, always, and the transcripts of every run, passed or not, under
-`measure2/transcripts/` (`box.boxed.home`), kept for audit and never removed. A run's scratch
-repository, `<time>/<i>/`, is removed when the run ends: its transcript (everything the run read
-and wrote) and its line of `runs.jsonl` (the stops, the check's output, the problem, and the run
-record as `drive` committed it, with what it dropped and why) are what diagnosing a run needs.
-Before it launches anything, `cases` sets the transcripts of its scratch repositories against
-what the runs in every `runs.jsonl` should take (`box.boxed.held`): a warning on stderr at
-twice, and at ten times it stops, exit 2, launching nothing. The invocation fails if it added an
-entry to the owner's git store or left a directory in `trash/` that this list does not name.
+What stays, under `measure2/transcripts/` (`box.boxed.home`; `$BOXED_TRANSCRIPTS` moves it),
+kept for audit and never removed, and gitignored: the transcripts of every run, passed or not,
+as `<scratch repository's path>/<run>/`; and each invocation's record `runs/<time>.jsonl`, a
+record and not scratch (`cases` once wrote it to `trash/<time>/runs.jsonl`; those were moved
+here, and the merged `runs/corpus-accept-tier2-runs.jsonl` is not an invocation's). A run's
+scratch repository, `trash/<time>/<i>/`, is removed when the run ends, and so is `trash/<time>/`
+when empty: the run's transcript (everything it read and wrote) and its line of the record (the
+stops, the check's output, the problem, and the run record as `drive` committed it, with what it
+dropped and why) are what diagnosing a run needs. Before it launches anything, `cases` sets the
+transcripts of its scratch repositories against what the runs in every `runs/<time>.jsonl`
+should take (`box.boxed.held`): a warning on stderr at twice, and at ten times it stops, exit 2,
+launching nothing. The invocation fails if it added an entry to the owner's git store or left a
+directory in `trash/` that this list does not name.
 """
 
 from __future__ import annotations
@@ -163,16 +167,35 @@ def forget(scratch: Path) -> None:
     shutil.rmtree(scratch, ignore_errors=True)
 
 
-def watch(parent: Path) -> boxed.Held:
+def records() -> Path:
+    """Where each invocation's record of runs is kept: beside the transcripts."""
+    return boxed.home() / "runs"
+
+
+def record_of(parent: Path) -> Path:
+    """The record of the invocation whose scratch directory is `parent` (`trash/<time>`)."""
+    return records() / f"{parent.name}.jsonl"
+
+
+def forget_parent(parent: Path) -> None:
+    """Remove the invocation's scratch directory once its runs have removed theirs; if anything
+    is still in it, it stays, for `left_behind` to name."""
+    try:
+        parent.rmdir()
+    except OSError:
+        pass
+
+
+def watch() -> boxed.Held:
     """The transcripts kept for the scratch repositories of `cases` (those under `trash/`, in
-    the directories `<time>/<i>/` of every invocation) against the runs in the `runs.jsonl`
-    files, with a warning on stderr at twice the expected and more."""
+    the directories `<time>/<i>/` of every invocation) against the runs in every invocation's
+    record, with a warning on stderr at twice the expected and more."""
     mine = re.compile(re.escape(boxed.name(str(trash()))) + r"-\d{4}-\d\d-\d\dT\d{6}-.*")
     stores = [p for p in boxed.home().glob("*") if mine.fullmatch(p.name)]
     runs = sum(
         sum(1 for _ in lines.open())
-        for lines in parent.parent.glob("*/runs.jsonl")
-        if isolated_git.INVOCATION.fullmatch(lines.parent.name)
+        for lines in records().glob("*.jsonl")
+        if isolated_git.INVOCATION.fullmatch(lines.stem)
     )
     return boxed.warn(boxed.held(stores, runs))
 
@@ -366,7 +389,7 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
     selected = [w for w in which if w != "machinery"]
     parent = scratch_parent()
     entries, kept = isolated_git.entries(), isolated_git.kept_in_trash(trash())
-    if (big := watch(parent)).level == "stop":
+    if (big := watch()).level == "stop":
         print(f"cases: stopped before launching anything: {big.line()}", file=sys.stderr)
         return 2
     started = time.monotonic()
@@ -386,8 +409,8 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         ok &= mechanics[0]
         print(f"{'machinery':<48} {'pass' if mechanics[0] else 'FAIL'}  {mechanics[1]}")
     if runs:
-        parent.mkdir(parents=True, exist_ok=True)
-        with (parent / "runs.jsonl").open("w") as out:
+        records().mkdir(parents=True, exist_ok=True)
+        with record_of(parent).open("w") as out:
             for run in runs:
                 _ = out.write(json.dumps(run) + "\n")
         print(
@@ -409,7 +432,8 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         total = sum(r["dollars"] for r in runs)
         passed = sum(r["passed"] for r in runs)
         print(f"{'total':<48} {passed:>3}/{len(runs)} {'':>11} {total:>8.4f} {wall:>7.1f} wall")
-        print(f"detail: {parent / 'runs.jsonl'}")
+        print(f"detail: {record_of(parent)}")
+    forget_parent(parent)
     if entries is None:
         print(f"store check skipped: no git store at {isolated_git.STORE}")
     if left := left_behind(entries, kept, parent):

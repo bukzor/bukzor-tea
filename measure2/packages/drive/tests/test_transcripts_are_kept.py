@@ -210,10 +210,9 @@ def test_status_warns_at_twice_and_exits_nonzero_at_ten_times_and_deletes_nothin
 
 
 def stores_for_cases(trash: Path, runs: int, entries: int, size: int) -> list[Path]:
-    """`runs` runs in one invocation's `runs.jsonl`, and a scratch tree's store of that size."""
-    invocation = trash / "2026-12-16T000000"
-    invocation.mkdir(parents=True)
-    _ = (invocation / "runs.jsonl").write_text("{}\n" * runs)
+    """`runs` runs in one invocation's record, and a scratch tree's store of that size."""
+    cases.records().mkdir(parents=True)
+    _ = cases.record_of(trash / "2026-12-16T000000").write_text("{}\n" * runs)
     store = boxed.home() / f"{boxed.name(str(trash))}-2026-12-16T000000-1-questions"
     fill(store, entries=entries, size=size)
     return [store]
@@ -228,9 +227,9 @@ def trash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return found
 
 
-def test_cases_expects_what_the_runs_in_every_runs_jsonl_should_take(trash: Path):
+def test_cases_expects_what_the_runs_in_every_record_should_take(trash: Path):
     _ = stores_for_cases(trash, runs=4, entries=2 * 4 * boxed.PER_RUN_ENTRIES - 1, size=0)
-    got = cases.watch(trash / "2026-12-16T235959")
+    got = cases.watch()
     assert (got.runs, got.level) == (4, "ok")
 
 
@@ -238,12 +237,12 @@ def test_cases_leaves_alone_the_transcripts_of_trees_that_are_not_its_scratch(tr
     store = boxed.home() / "-somewhere-else-questions"
     fill(store, entries=50 * boxed.PER_RUN_ENTRIES)
     _ = stores_for_cases(trash, runs=1, entries=1, size=0)
-    assert cases.watch(trash / "2026-12-16T235959").level == "ok"
+    assert cases.watch().level == "ok"
 
 
 def test_cases_warns_at_twice_and_goes_on(trash: Path, capsys: pytest.CaptureFixture[str]):
     _ = stores_for_cases(trash, runs=1, entries=2 * boxed.PER_RUN_ENTRIES, size=0)
-    assert cases.watch(trash / "2026-12-16T235959").level == "warn"
+    assert cases.watch().level == "warn"
     assert "warn: transcripts:" in capsys.readouterr().err
 
 
@@ -275,3 +274,25 @@ def test_a_cases_run_removes_its_scratch_repository_and_not_its_transcripts(
     cases.forget(scratch)
     assert not scratch.exists()
     assert (store / "p" / "s.jsonl").read_text() == "{}\n"
+
+
+def test_an_invocations_record_is_kept_beside_the_transcripts_not_in_trash(trash: Path):
+    parent = trash / "2026-12-16T000000"
+    assert cases.record_of(parent) == boxed.home() / "runs" / "2026-12-16T000000.jsonl"
+    assert not (trash / "2026-12-16T000000" / "runs.jsonl").exists()
+
+
+def test_a_file_in_the_records_that_is_not_an_invocations_is_not_counted_as_runs(trash: Path):
+    _ = stores_for_cases(trash, runs=3, entries=1, size=0)
+    _ = (cases.records() / "corpus-accept-tier2-runs.jsonl").write_text("{}\n" * 5)
+    assert cases.watch().runs == 3
+
+
+def test_the_scratch_directory_of_an_invocation_goes_when_empty_and_not_otherwise(trash: Path):
+    empty, busy = trash / "2026-12-16T000000", trash / "2026-12-16T000001"
+    (busy / "1").mkdir(parents=True)
+    empty.mkdir()
+    cases.forget_parent(empty)
+    cases.forget_parent(busy)
+    assert not empty.exists()
+    assert (busy / "1").is_dir()

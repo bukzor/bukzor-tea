@@ -6,13 +6,14 @@ fixture `questions/`, `givens/`, and a `check` (a link to
 `truth.yaml` says `sound: true`. `truth.yaml` sits beside the tree, so no run
 can read it. Each run is `drive.cases.run_case`: one `ratchet drive` turn,
 boxed, on the item's own scratch repository under the repository root's
-`trash/`. The one difference: after `givens/`, a `givens.2/` is committed too
-when present (a second commit, a day later), so an item can name a given at an
+`trash/` (removed when the run ends). The one difference: after `givens/`, a
+`givens.2/` is committed too when present (a second commit, a day later), so an item can name a given at an
 older commit than its question does.
 
 Runs go rep by rep (every item once, then again), as many at once as `--jobs`.
 A run is not started once the dollars spent reach `--cap`. Each run's line is
-appended to `<scratch>/runs.jsonl` as it ends, with the verdict it left.
+appended to the invocation's record, `runs/<time>.jsonl` beside the transcripts
+(`cases --help`), as it ends, with the verdict it left.
 `run.py --table RUNS.jsonl` prints the tables of `acceptor-corpus.md` instead.
 """
 
@@ -98,7 +99,8 @@ def main(argv: Sequence[str]) -> int:
     chosen = items(args.which)
     parent = cases.scratch_parent()
     parent.mkdir(parents=True)
-    out = (parent / "runs.jsonl").open("a")
+    cases.records().mkdir(parents=True, exist_ok=True)
+    out = cases.record_of(parent).open("a")
     lock = threading.Lock()
     spent = [0.0]
     print(f"{len(chosen)} items x {args.n}, cap {args.cap}: {parent}", flush=True)
@@ -125,7 +127,8 @@ def main(argv: Sequence[str]) -> int:
         for f in futures:
             f.result()
     out.close()
-    print(f"spent ${spent[0]:.2f}; detail {parent / 'runs.jsonl'}")
+    cases.forget_parent(parent)
+    print(f"spent ${spent[0]:.2f}; detail {cases.record_of(parent)}")
     return 0
 
 
