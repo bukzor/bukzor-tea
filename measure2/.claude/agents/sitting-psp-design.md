@@ -23,7 +23,9 @@ record and not from you.
    ones with `verdict:` are ideas that lost, with why.
 2. From `measure2/`: `uv run ratchet status`, `next`, `spend`, `lint`, and
    `uv run tripwires questions/tripwires.yaml`. That is the state of the
-   work; nobody keeps it anywhere else.
+   work; nobody keeps it anywhere else. Then `uv run tripwires
+   tripwires.yaml`: what the process itself has put off. A row that has
+   fired is work for this sitting; its first row fires by the calendar.
 3. `git log -15 -- .` for what the last sitting did.
 4. `Skill(llm-sessions)`, "Start of session": find the entry whose `cwd:`
    is this directory, read its open checkboxes, and add your session to

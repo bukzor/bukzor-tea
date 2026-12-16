@@ -1,0 +1,98 @@
+# [!DRAFT] agent-authored 2026-12-16, sitting 25182370, vetoable.
+# What the process itself puts off, and when to take it up. The sibling
+# of `questions/tripwires.yaml`, which holds what the running of a tree
+# puts off. Run from measure2/: `uv run tripwires tripwires.yaml`. Each
+# `outgrown-when` runs from this directory and exits nonzero once fired.
+#
+# The owner, 2026-12-16: "as long as we have "tripwires" of some kind to
+# hold future improvements for later, i'm happy to leave them as "future
+# improvements" that may never be worthwhile"; and "can i request a
+# simple date-driven tripwire to review the tripwire system, check that
+# it's sound and working?"
+#
+# A row whose condition no record shows yet has the check `true` and
+# says, in `upgrade`, the record it would need. The first row is what
+# keeps such rows honest: it fires by the calendar.
+
+- simplification: nobody checks that the tripwires still work
+  underserves: every row below, and every row of questions/tripwires.yaml
+  outgrown-when: test "$(date +%Y%m%d)" -lt 20270116
+  upgrade: >-
+    a review of both files, by a design sitting: each check still runs;
+    each can fire (make its condition true in a scratch tree and see it);
+    each premise is still true of the code (a row whose upgrade is built
+    is retired); each `true` row either has its record now, and gets a
+    real check, or is still worth holding. Then move this date a month on.
+
+- simplification: one run at a time on a tree, held by one lock
+  underserves: wall time, when a tree has several nodes ready
+  outgrown-when: "true  # not visible yet: no record says a drive was refused as locked, or how many nodes were ready at a turn"
+  upgrade: >-
+    the lock exclusive only while a node is chosen and its budget
+    reserved, and again while the result is committed, with a claim on
+    the one node held between. The owner, 2026-12-16: "if we can devise
+    an rwlock, we can accommodate multiple readers". The reading
+    commands (`status`, `next`, `lint`, `spend`) read the committed tree
+    and need no lock already; what the lock forbids is two runs at once,
+    and a run is mostly a reader of a snapshot that writes at the end,
+    into its own directory. Mind that two drives at once is where the
+    second attack round found its silent breaks. To see this row fire: a
+    count of `locked` stops, or of ready nodes, in a record.
+
+- simplification: a shared quota is covered, not shared out
+  underserves: sessions that run workers at once on one machine or one account
+  outgrown-when: "true  # not visible yet: no record says a launch was warned or refused for what the machine had left"
+  upgrade: >-
+    an arbiter that sessions ask before they launch. The owner,
+    2026-12-16, of resources in job scheduling: "we need to both cover
+    but also fairshare our resources, and some are per-node, some are
+    global, some are regional". Covering (refusing a launch when too
+    little is left) is built with the launch; sharing out is not. To see
+    this row fire: the launch's refusals and warnings, counted in a
+    record.
+
+- simplification: the kinds of resource are fixed in the launch's table
+  underserves: a tree whose work spends something the table does not name
+  outgrown-when: "true  # not visible yet: no tree has asked"
+  upgrade: >-
+    rows a tree may add: the owner, 2026-12-16, "the ability to define,
+    share, schedule new resource-kinds per application. But that shows up
+    rarely enough it can be left for later". Each row of the table has a
+    scope (worker, tree, machine) so that this is adding a row and a
+    reader. To see this row fire: a question or a ruling that names a
+    resource the table lacks.
+
+- simplification: a Claude quota is watched by the sitting, not read by the launch
+  underserves: work that halts when the account's quota is spent
+  outgrown-when: "true  # not visible yet: nothing the launch can read says what quota is left"
+  upgrade: >-
+    an `account` scope in the table, once what is left can be read.
+    Until then the process stops and says so when a quota runs out; the
+    choice between waiting and buying more is the owner's.
+
+- simplification: the transcripts' allowance of bytes is set from 20-second case runs
+  underserves: a warning that means something; 4 MiB a run is fifty times the measured median
+  outgrown-when: "! ls -d transcripts/*-measure2-questions >/dev/null 2>&1"
+  upgrade: >-
+    reset `PER_RUN_BYTES` from the first real runs' transcripts, with
+    its derivation beside it (`packages/box`; unit 029's report).
+
+- simplification: the first real use is flat (propose, work, accept; no sub-questions)
+  underserves: questions too large for one run
+  outgrown-when: >-
+    ratchet --root questions status
+    | jq -e -s '[.[] | select(.state == "holds")] | length < 5' >/dev/null
+  upgrade: >-
+    bring decompose and compose into real use: first their measurement
+    (the cases near 75%; no attack has been made on them), then one real
+    question that needs them.
+
+- simplification: four folds are noted and not made
+  underserves: a reader who meets one idea under several names
+  outgrown-when: "true  # not visible yet: fires by judgment, at the dated review"
+  upgrade: >-
+    `overview.md`, "Folds" (one principle stated once; planted defects
+    as one procedure; cases, corpus items and tests as one kind; the six
+    registers of what is not yet true). Take one when a second
+    measurement of a checker is written from scratch, or a register is
+    found stale.

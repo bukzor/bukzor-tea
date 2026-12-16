@@ -118,14 +118,13 @@ first only.
    Give each row of the table a **scope**, as data: `worker` (minutes,
    dollars of one launch), `tree` (the limit a tree's `drive` already
    holds, of which a launch's cap is what remains), `machine` (the disk
-   rows). A row is then: resource, scope, how it is read, levels. No
-   more than that now: no sharing-out among sessions, no kinds defined
-   by a tree. The owner, 2026-12-16, likened this to resources in EDA
-   job scheduling ("some are per-node, some are global, some are
-   regional ... the ability to define, share, schedule new
-   resource-kinds per application. But that shows up rarely enough it
-   can be left for later"); the scope column is what keeps "later"
-   cheap.
+   rows). A row is then: resource, scope, how it is read, levels. Why
+   a column and not three pieces of code: `../tripwires.yaml` holds, for
+   later, sharing a quota out among sessions and kinds of resource a
+   tree defines; with scope as data each is a row and a reader. Build
+   neither. Where a launch warns or refuses for what the machine has
+   left, write that in a record a tripwire can count (two rows there
+   wait on it), and likewise a drive refused as `locked`.
 6. **Try it for real**, as the first units launched this way, each
    under $1.50, on the cheapest model that finishes:
    a. a mutation pass on `packages/box` per
@@ -142,21 +141,8 @@ first only.
    what writes the tree and how a run is held to its bound now say
    "worker", by dated draft callouts; the owner's three quoted rulings
    above go where they govern, marked `[!@bukzor] 2026-12-16, 25182370`.
-
-   Also record, as an option not taken now (a claim with
-   `standing: open`, beside the one-drive-per-tree lock, not built):
-   the owner, 2026-12-16, "if we can devise an rwlock, we can
-   accommodate multiple readers". The sitting's reading: the commands
-   that only read (`status`, `next`, `lint`, `spend`) read the committed
-   tree and need no lock already. What the one lock forbids is two runs
-   at once, and a run is mostly a reader: it takes a snapshot, works for
-   minutes in its own layer, and writes only at the end, into its own
-   directory. So the lock could be exclusive only while a node is
-   chosen and its budget reserved, and again while the result is
-   committed, with a per-node claim held in between. Not now: two
-   drives at once is where round 2 found its silent breaks, and the
-   first real use is one question. It buys wall time when a tree has
-   several nodes ready.
+   What is put off is in `../tripwires.yaml`, not here; once the two
+   records above exist, give those rows real checks in place of `true`.
 
 `uv run pytest packages -q`, `uv run cases machinery`, black,
 basedpyright clean; `uv run cases -n 2` over the role cases (under $2)
