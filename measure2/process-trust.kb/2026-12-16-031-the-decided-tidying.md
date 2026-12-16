@@ -104,6 +104,15 @@ basedpyright: clean after each of 1 to 3.
 | Cases, corpus items and tests as one kind | mothball | `overview.md` |
 | The six registers folded | mothball | `overview.md` |
 
+## Steps
+
+- [x] 1 the old attack tests (18938a2b)
+- [x] 2 the stray test files (9c5cac5e)
+- [x] 3 case results are records (16b097c7)
+- [ ] 4 to 8 the paper
+
+code items done
+
 ## Report
 
 Append below: per item done or not; marks before and after; test
