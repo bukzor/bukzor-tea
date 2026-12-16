@@ -57,5 +57,16 @@ copies them.
 - Run builds and checks in the foreground. Never end your turn waiting on a
   background job.
 - Scratch goes in the repository root's `trash/` (gitignored), never `/tmp`.
+- What you put in `trash/` you remove before you report, all but the small
+  files your report cites (results, logs, patches). A clone of this
+  repository is about 19,000 files once `uv` has made its `.venv` (13,500
+  of them): never keep one past your unit, never hold more than two at
+  once, and to try many variants of the code use one clone and apply each
+  patch in turn, not a clone per variant. Run test suites one at a time,
+  not in parallel copies. ([!DRAFT] agent-authored 2026-12-16, 25182370,
+  vetoable. Why: on 2026-12-15 this sitting's units left about 55 clones,
+  a million files, in `trash/`, and the disk's metadata filled; the owner:
+  "this is happening because usage under trash/ is getting out of control
+  ... we need this to stop happening.")
 - The brief (frontmatter, Problem Statement) is the coordinator's; edit only
   your own sections, in place, ≤60 lines.
