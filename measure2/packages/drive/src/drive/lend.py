@@ -6,6 +6,7 @@ import subprocess
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
+from record import isolated_git
 from record.git import git
 
 
@@ -17,7 +18,9 @@ def lend(repo: Path, dest: Path, givens: Iterable[tuple[str, str]]) -> None:
     a ref (`HEAD`, a branch) resolves as it is named: the ref is made in `dest`, pointing
     where it points in `repo` now. A given that does not resolve in `repo` lends nothing.
     """
-    _ = subprocess.run(["git", "init", "--quiet", "--bare", str(dest)], check=True)
+    _ = subprocess.run(
+        ["git", "init", "--quiet", "--bare", str(dest)], env=isolated_git.environ(), check=True
+    )
     oids: set[str] = set()
     refs: list[tuple[list[str], str]] = []
     for path, commit in givens:

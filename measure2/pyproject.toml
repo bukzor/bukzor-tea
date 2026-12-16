@@ -28,6 +28,8 @@ extraPaths = ["packages/record/tests", "packages/drive/tests"]  # as pytest's `p
 # The test directories whose helpers other tests import (`record_trees`, `test_drive`). A test
 # directory is no package: its modules are imported by name, so each test file's name is unique.
 pythonpath = ["packages/record/tests", "packages/drive/tests"]
+tmp_path_retention_policy = "none"
+tmp_path_retention_count = 0
 
 [tool.black]
 line-length = 100

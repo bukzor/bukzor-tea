@@ -117,6 +117,7 @@ READS: Mapping[str, frozenset[str]] = {
     # lint.given_problems runs `git cat-file -e` to resolve a {path, commit} given.
     "tree": frozenset({"git"}),
     "git": frozenset(),
+    "isolated_git": frozenset(),  # the git a scratch repository is made with: no owner config
 }
 # The packages of this workspace that are not the record.
 NOT_THE_RECORD = frozenset({"box", "carry", "drive", "ratchet", "tripwires"})

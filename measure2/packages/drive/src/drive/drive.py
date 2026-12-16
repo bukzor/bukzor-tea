@@ -452,7 +452,13 @@ def turn(root_arg: str) -> tuple[Sequence[Row], int]:
         begun = time.monotonic()
         run = f"{started:%Y%m%dT%H%M%S}-{secrets.token_hex(4)}"
         with box(chosen.root.path, chosen.record, chosen.node.path, run) as (copy, env):
-            return launched(chosen, copy, env, started, begun, run)
+            rows, status = launched(chosen, copy, env, started, begun, run)
+        # The copy and the lent git directory went with `box`. The run's transcripts stay only
+        # for a turn a person must look into: one that stopped, or whose run failed or was cut
+        # off; and then only the newest `boxed.KEPT` of the tree's.
+        kept = status != 0 or any(r.get("run-failed") or r.get("stopped-by") for r in rows)
+        boxed.tidy(boxed.transcripts(chosen.root.path, run), kept)
+        return rows, status
 
 
 def cap_args(cap: float | None) -> list[str]:

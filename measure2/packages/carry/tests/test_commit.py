@@ -84,6 +84,7 @@ def test_a_commit_a_hook_refuses_is_a_stop_with_the_hook_s_exit_kept_and_nothing
     repo: Path,
 ):
     hook = repo / ".git/hooks/pre-commit"
+    hook.parent.mkdir(exist_ok=True)
     _ = hook.write_text("#!/bin/sh\necho refused by hook >&2\nexit 1\n")
     hook.chmod(0o755)
     _ = (repo / "a.txt").write_text("a")

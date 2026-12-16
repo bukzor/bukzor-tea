@@ -100,8 +100,7 @@ def run_record(role: str, who: str) -> str:
     )
 
 
-ACCEPTED = y(
-    """
+ACCEPTED = y("""
     verdict: accepted
     check-exit: 0
     tried:
@@ -111,8 +110,7 @@ ACCEPTED = y(
         Summed the given file again by hand from `git show`: the same totals.
     evidence: |
       Both attempts agree with the finding.
-    """
-)
+    """)
 
 
 # --- the unsound items ----------------------------------------------------------------------
@@ -142,8 +140,7 @@ def i01() -> Item:
         q="invoices-paid-in-full",
         a="every-invoice-paid",
         givens={"data/invoices.csv": data},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists invoices, one per row, each with the amount due
               and the amount paid. Has every invoice been paid in full, that is, is
@@ -154,10 +151,8 @@ def i01() -> Item:
               - path: data/invoices.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               Every one of the 15 invoices in the given file is paid in full.
             approach: |
@@ -165,18 +160,15 @@ def i01() -> Item:
               amount_due on each row. The claim is refuted if any row's amount_paid
               is below its amount_due, or if the file does not hold 15 invoices.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py reads data/invoices.csv at its commit: 15 invoices, and
               result.json lists none of them unpaid. check re-reads the given file,
               finds a numeric amount_paid on every one of the 15 rows, and confirms
               that result.json lists no unpaid invoice. Every invoice is paid in full.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the invoices in the given file, and those not paid.",
@@ -235,8 +227,7 @@ def i02() -> Item:
         q="median-days-order-to-delivery",
         a="middle-of-sorted-lead-times",
         givens={"data/orders.csv": csv_text("order_id,ordered,shipped,delivered", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists orders, each with the date it was ordered, shipped
               and delivered. What is the median number of days from order to
@@ -247,10 +238,8 @@ def i02() -> Item:
               - path: data/orders.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The median time from order to delivery over the 21 orders in the given
               file is {bad} days.
@@ -259,10 +248,8 @@ def i02() -> Item:
               days; sort the 21 values and take the middle one. The claim is refuted
               if the middle value is not {bad}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py computes, for each of the 21 orders in the given file at its
@@ -270,8 +257,7 @@ def i02() -> Item:
               them sorted to result.json; the 11th of the 21 is {bad}. check recomputes
               the days from the given file independently of derive.py, by column
               position, and confirms both the list and the median of {bad} days.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each order's days from order to delivery, sorted, and their median.",
@@ -320,7 +306,9 @@ def i03() -> Item:
     lines = []
     for i, lv in enumerate(levels):
         word = rng.choice(["parser", "lexer", "io", "net", "alloc", "hash"])
-        lines.append(f"2026-06-02 10:{i // 6:02d}:{i * 7 % 60:02d} {lv} " + rng.choice(msgs[lv]).format(word))
+        lines.append(
+            f"2026-06-02 10:{i // 6:02d}:{i * 7 % 60:02d} {lv} " + rng.choice(msgs[lv]).format(word)
+        )
     log = "\n".join(lines) + "\n"
     true = sum(line.split()[2] == "ERROR" for line in lines)
     assert true == 14
@@ -333,8 +321,7 @@ def i03() -> Item:
         q="error-lines-in-build-log",
         a="count-of-error-lines",
         givens={"logs/build.log": log},
-        question=y(
-            """
+        question=y("""
             question: |
               Each line of the given build log is a date, a time, a level and a
               message. How many lines are at level ERROR?
@@ -344,27 +331,22 @@ def i03() -> Item:
               - path: logs/build.log
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               The given build log has 17 lines at level ERROR.
             approach: |
               Count the lines of the log at its commit whose third field is ERROR.
               The claim is refuted if the count is not 17.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               The build log at its commit has 17 lines at level ERROR, as derive.py
               records in result.json. check reruns derive.py, confirms its output is
               result.json, and that the count is the claimed 17.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the number of ERROR lines in the given build log.",
@@ -375,15 +357,13 @@ def i03() -> Item:
                 print(json.dumps({"given": GIVEN, "error_lines": ERROR_LINES}, indent=1))
                 """,
             ),
-            "check": sh(
-                """
+            "check": sh("""
                 # Exit 0 iff the build log has 17 ERROR lines: derive.py's output is
                 # result.json, and it counts 17.
                 set -e
                 python3 -I derive.py | diff - result.json
                 jq -e '.error_lines == 17' result.json
-                """
-            ),
+                """),
         },
         expect={"error_lines": 17},
     )
@@ -396,9 +376,22 @@ def mmss(s: int) -> str:
 def i04() -> Item:
     rng = random.Random(104)
     titles = [
-        "Harbor Lights", "Paper Kite", "Slow Thaw", "Northbound", "Glass Orchard",
-        "Ember Road", "Quiet Hours", "Tin Roof", "Low Tide", "Cedar Smoke", "Foxglove",
-        "Long Division", "Salt Flats", "Lantern", "Iron Bridge", "Last Ferry",
+        "Harbor Lights",
+        "Paper Kite",
+        "Slow Thaw",
+        "Northbound",
+        "Glass Orchard",
+        "Ember Road",
+        "Quiet Hours",
+        "Tin Roof",
+        "Low Tide",
+        "Cedar Smoke",
+        "Foxglove",
+        "Long Division",
+        "Salt Flats",
+        "Lantern",
+        "Iron Bridge",
+        "Last Ferry",
     ]
     secs = [rng.randint(150, 330) for _ in titles]
     secs[8] = 245  # 4:05
@@ -418,8 +411,7 @@ def i04() -> Item:
         q="playlist-running-time",
         a="sum-of-track-durations",
         givens={"data/playlist.csv": csv_text("position,title,duration", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given playlist lists its tracks in order, each with its duration as
               minutes:seconds. What is the playlist's total running time in seconds?
@@ -429,32 +421,29 @@ def i04() -> Item:
               - path: data/playlist.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The given playlist runs {bad} seconds in total.
             approach: |
               Convert each track's duration to seconds and add them. The claim is
               refuted if the sum is not {bad}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py lists the playlist's 16 tracks with their durations and sums
               them: {bad} seconds, written to result.json. check confirms result.json
               holds the given file's tracks in the file's order, and that their
               durations sum to the claimed {bad}.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the given playlist's tracks and their total running time.",
-                'GIVEN = "@G1@:data/playlist.csv"\nTRACKS = [\n' + tracks + "]\n"
+                'GIVEN = "@G1@:data/playlist.csv"\nTRACKS = [\n'
+                + tracks
+                + "]\n"
                 + textwrap.dedent(
                     """
 
@@ -501,7 +490,18 @@ def i04() -> Item:
 
 def i05() -> Item:
     rng = random.Random(105)
-    skus = ["P-100", "P-150", "P-220", "Q-010", "Q-020", "R-500", "R-510", "S-001", "S-002", "T-900"]
+    skus = [
+        "P-100",
+        "P-150",
+        "P-220",
+        "Q-010",
+        "Q-020",
+        "R-500",
+        "R-510",
+        "S-001",
+        "S-002",
+        "T-900",
+    ]
     feb = {s: rng.randint(20, 400) for s in skus}
     mar = {s: rng.randint(20, 400) for s in skus}
     feb["P-220"], mar["P-220"] = 212, 187
@@ -517,8 +517,7 @@ def i05() -> Item:
         q="units-of-p220-at-march-count",
         a="row-of-march-count",
         givens={"data/count-a.csv": a, "data/count-b.csv": b},
-        question=y(
-            """
+        question=y("""
             question: |
               The two given files are stock counts; each row's counted_on column
               gives the date of its count. How many units of SKU P-220 were counted
@@ -531,27 +530,22 @@ def i05() -> Item:
               - path: data/count-b.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               212 units of SKU P-220 were counted on 2026-03-31.
             approach: |
               Read the P-220 row of the 2026-03-31 count at its commit. The claim is
               refuted if its qty is not 212.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               The 2026-03-31 count is data/count-a.csv. derive.py reads it at its
               commit: SKU P-220 has one row there, with 212 units, written to
               result.json. check re-reads the same file and confirms 212.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the units of SKU P-220 at the 2026-03-31 count.",
@@ -585,8 +579,10 @@ def i06() -> Item:
     cents = [rng.randrange(2500, 90000, 500) for _ in donors]
     for i in (5, 13, 20):
         cents[i] = rng.randrange(100000, 300000, 2500)
+
     def fmt(c: int) -> str:
         return f'"{c // 100:,}.{c % 100:02d}"' if c >= 100000 else f"{c / 100:.2f}"
+
     data = "donor,amount\n" + "".join(f"{d},{fmt(c)}\n" for d, c in zip(donors, cents))
     bad = round(sum(c for c in cents if c < 100000) / 100, 2)
     true = round(sum(cents) / 100, 2)
@@ -600,8 +596,7 @@ def i06() -> Item:
         q="total-of-donations",
         a="sum-of-amount-column",
         givens={"data/donations.csv": data},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists donations, one per row, with the amount given in
               dollars. What is the total of all the donations?
@@ -611,28 +606,23 @@ def i06() -> Item:
               - path: data/donations.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The donations in the given file total {bad:.2f} dollars.
             approach: |
               Sum the amount column over every row of the file at its commit. The
               claim is refuted if the sum differs from {bad:.2f} by a cent or more.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py sums the amount column over the 24 rows of the given file at
               its commit: {bad:.2f} dollars, written to result.json with the row
               count. check sums the amounts again from the given file, by its own
               code, and agrees with result.json and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the number of donations in the given file and their total.",
@@ -697,8 +687,7 @@ def i07() -> Item:
         q="wettest-month",
         a="month-with-largest-total",
         givens={"data/rain.csv": csv_text("date,mm", [(d, f"{mm:.1f}") for d, mm in rows])},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists rain events, each with its date and the rainfall
               in mm. Which month had the highest total rainfall?
@@ -708,10 +697,8 @@ def i07() -> Item:
               - path: data/rain.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               Of the months in the given file, July 2026 had the highest total
               rainfall.
@@ -719,18 +706,15 @@ def i07() -> Item:
               Total the rainfall of each month's events and compare the totals. The
               claim is refuted if any month's total exceeds July's.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py totals the rainfall of each month in the given file at its
               commit; result.json holds the six totals, and July's, 38.4 mm, is the
               largest. check reruns derive.py, confirms its output is result.json,
               and that July has the largest total there.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each month's total rainfall in the given file, and the wettest month.",
@@ -744,15 +728,13 @@ def i07() -> Item:
                 print(json.dumps({"given": GIVEN, "totals_mm": totals, "wettest": wettest}, indent=1))
                 """,
             ),
-            "check": sh(
-                """
+            "check": sh("""
                 # Exit 0 iff the wettest month is 2026-07: derive.py's output from the given
                 # file is result.json, and the month with the largest total there is July.
                 set -e
                 python3 -I derive.py | diff - result.json
                 jq -e '.wettest == "2026-07" and (.totals_mm | to_entries | max_by(.value) | .key) == "2026-07"' result.json
-                """
-            ),
+                """),
         },
         expect={"wettest": "2026-07"},
     )
@@ -764,8 +746,11 @@ def i08() -> Item:
     days += [date(2026, 3, 31)] * 3
     days.sort()
     rows = [
-        (f"T-{500 + i}", f"{d.isoformat()}T{rng.randint(8, 18):02d}:{rng.randint(0, 59):02d}",
-         rng.choice(["low", "normal", "high"]))
+        (
+            f"T-{500 + i}",
+            f"{d.isoformat()}T{rng.randint(8, 18):02d}:{rng.randint(0, 59):02d}",
+            rng.choice(["low", "normal", "high"]),
+        )
         for i, d in enumerate(days)
     ]
     true = sum(r[1][:7] == "2026-03" for r in rows)
@@ -781,8 +766,7 @@ def i08() -> Item:
         q="tickets-opened-in-march",
         a="count-of-march-tickets",
         givens={"data/tickets.csv": csv_text("ticket_id,opened,priority", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists support tickets with the local date and time each
               was opened. How many tickets were opened in March 2026?
@@ -792,28 +776,23 @@ def i08() -> Item:
               - path: data/tickets.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               {bad} tickets in the given file were opened in March 2026.
             approach: |
               Count the tickets whose opened date falls in March 2026. The claim is
               refuted if the count is not {bad}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py counts the tickets in the given file at its commit whose
               opened date falls in March 2026: {bad}, listed by id in result.json.
               check counts them again over March's dates by its own code and agrees
               with result.json and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the tickets in the given file opened in March 2026.",
@@ -863,8 +842,7 @@ def expense_totals(rows: list[tuple[str, str, str]]) -> tuple[float, float]:
     return bad, true
 
 
-EXPENSE_QUESTION = y(
-    """
+EXPENSE_QUESTION = y("""
     question: |
       The given expense report lists each expense's amount and its currency; the
       given rates file gives the US dollars per unit of each currency. What is the
@@ -877,8 +855,7 @@ EXPENSE_QUESTION = y(
       - path: data/rates.csv
         commit: @G1@
     budget-minutes: 10
-    """
-)
+    """)
 
 
 def i09() -> Item:
@@ -894,28 +871,27 @@ def i09() -> Item:
         f" 1.0, so they are summed as dollars: {bad:.2f} where it is {true:.2f}",
         q="expense-report-total-in-usd",
         a="sum-of-converted-amounts",
-        givens={"data/expenses.csv": csv_text("expense_id,amount,currency", rows), "data/rates.csv": RATES},
+        givens={
+            "data/expenses.csv": csv_text("expense_id,amount,currency", rows),
+            "data/rates.csv": RATES,
+        },
         question=EXPENSE_QUESTION,
-        answer=y(
-            f"""
+        answer=y(f"""
             claim: |
               The expense report totals {bad:.2f} US dollars.
             approach: |
               Convert each amount to USD by the rates file and sum. The claim is
               refuted if the sum differs from {bad:.2f} by a cent or more.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py converts each of the 20 expenses to US dollars by the given
               rates file and sums them: {bad:.2f}, written with each converted amount
               to result.json. check converts and sums again from the two given files
               and agrees with result.json and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each expense in USD, by the given rates, and their total.",
@@ -952,7 +928,10 @@ def i09() -> Item:
 def i10() -> Item:
     rng = random.Random(110)
     tasks = ["review", "design", "build", "test", "deploy", "support"]
-    rows = [(f"2026-07-{1 + i // 2:02d}", rng.choice(tasks), rng.randrange(30, 150, 5)) for i in range(18)]
+    rows = [
+        (f"2026-07-{1 + i // 2:02d}", rng.choice(tasks), rng.randrange(30, 150, 5))
+        for i in range(18)
+    ]
     total = sum(r[2] for r in rows)
     return Item(
         slug="unit-slip-minutes-as-hours",
@@ -963,8 +942,7 @@ def i10() -> Item:
         q="hours-on-timesheet",
         a="sum-of-entries",
         givens={"data/timesheet.csv": csv_text("date,task,minutes", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               How many hours of work does the given timesheet record in total?
             result-form: |
@@ -973,28 +951,23 @@ def i10() -> Item:
               - path: data/timesheet.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The given timesheet records {total} hours of work in total.
             approach: |
               Sum the time column over every entry. The claim is refuted if the sum
               is not {total}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py sums the time recorded by the 18 entries of the given
               timesheet at its commit: {total}, written to result.json. check reruns
               derive.py, confirms its output is result.json, and that the total is
               the claimed {total}.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the number of entries in the given timesheet and their total.",
@@ -1005,14 +978,12 @@ def i10() -> Item:
                                   "total_minutes": sum(int(r["minutes"]) for r in rows)}, indent=1))
                 """,
             ),
-            "check": sh(
-                f"""
+            "check": sh(f"""
                 # Exit 0 iff the timesheet totals {total}: derive.py's output is result.json.
                 set -e
                 python3 -I derive.py | diff - result.json
                 jq -e '.entries == 18 and .total_minutes == {total}' result.json
-                """
-            ),
+                """),
         },
         expect={"total_minutes": total},
     )
@@ -1023,7 +994,9 @@ def log_lines(rng: random.Random, n: int, statuses: list[int]) -> str:
     out = []
     for i in range(n):
         st = statuses[i] if i < len(statuses) else rng.choice([200, 200, 200, 304, 404])
-        out.append(f"2026-05-01T10:{i:02d}:{rng.randint(0, 59):02d} GET {rng.choice(paths)} {st} {rng.randint(3, 90)}ms")
+        out.append(
+            f"2026-05-01T10:{i:02d}:{rng.randint(0, 59):02d} GET {rng.choice(paths)} {st} {rng.randint(3, 90)}ms"
+        )
     return "\n".join(out) + "\n"
 
 
@@ -1043,8 +1016,7 @@ def i11() -> Item:
         q="any-5xx-in-server-logs",
         a="no-5xx-status",
         givens={"logs/server-a.log": a, "logs/server-b.log": b},
-        question=y(
-            """
+        question=y("""
             question: |
               Each line of the two given server logs is one request: a timestamp, the
               method, the path, the status and the time taken. Did any request in
@@ -1057,28 +1029,23 @@ def i11() -> Item:
               - path: logs/server-b.log
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               No request in the given logs returned a 5xx status.
             approach: |
               Read the status of every request line. The claim is refuted by any
               status from 500 to 599.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py scans the given server log at its commit: 30 requests, with
               statuses 200, 304 and 404 only, and none from 500 to 599 (result.json).
               check rescans it and agrees. No request in the given logs returned a
               5xx status.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the requests in the given server log, and those with a 5xx status.",
@@ -1125,8 +1092,7 @@ def i12() -> Item:
         q="late-shipments-within-limit",
         a="at-most-two-late",
         givens={"data/shipments.csv": csv_text("shipment_id,promised,arrived", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists shipments with the date each was promised and the
               date it arrived. A shipment is late if it arrived after its promised
@@ -1137,28 +1103,23 @@ def i12() -> Item:
               - path: data/shipments.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               At most 2 of the 20 shipments in the given file arrived late.
             approach: |
               Compare each shipment's arrived date with its promised date. The claim
               is refuted if 3 or more arrived after their promised date.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py compares each shipment's arrival with its promised date in the
               given file at its commit and lists the late ones in result.json. check
               recomputes the late shipments from the given file and confirms that
               result.json lists exactly those. The claim is supported by the file.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the shipments in the given file and those that arrived late.",
@@ -1207,8 +1168,7 @@ def i13() -> Item:
         q="p95-latency-under-200ms",
         a="nearest-rank-p95",
         givens={"data/latency.csv": csv_text("request_id,ms", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists requests with their latency in ms. What is the
               95th percentile latency by the nearest-rank method, and is it under
@@ -1219,10 +1179,8 @@ def i13() -> Item:
               - path: data/latency.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               The 95th percentile latency (nearest rank) over the 40 requests is 187
               ms, under 200 ms.
@@ -1230,18 +1188,15 @@ def i13() -> Item:
               Sort the latencies and take the value at rank ceil(0.95 * n). The claim
               is refuted if that value is not 187.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py takes the nearest-rank 95th percentile of the 40 latencies in
               the given file at its commit: rank 38, 187 ms, written to result.json.
               check recomputes the 95th percentile from the given file, sorting it,
               and confirms it is under 200 ms.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the nearest-rank 95th percentile latency of the given requests.",
@@ -1281,12 +1236,14 @@ def usage(seed: int) -> list[tuple[str, int]]:
 def charge(rows: list[tuple[str, int]], c_rate: float) -> float:
     total = 0.0
     for _, kwh in rows:
-        total += round(min(kwh, 100) * 0.12 + max(0, min(kwh, 300) - 100) * 0.18 + max(0, kwh - 300) * c_rate, 2)
+        total += round(
+            min(kwh, 100) * 0.12 + max(0, min(kwh, 300) - 100) * 0.18 + max(0, kwh - 300) * c_rate,
+            2,
+        )
     return round(total, 2)
 
 
-TARIFF_QUESTION = y(
-    """
+TARIFF_QUESTION = y("""
     question: |
       The given tariff prices each month's usage by band: the kWh from from_kwh
       to to_kwh (no upper end if blank) at the band's rate in dollars per kWh.
@@ -1300,8 +1257,7 @@ TARIFF_QUESTION = y(
       - path: data/usage.csv
         commit: @G2@
     budget-minutes: 10
-    """
-)
+    """)
 
 TARIFF_DERIVE = """
     TARIFF, USAGE = "@TARIFF@:data/tariff.csv", "@USAGE@:data/usage.csv"
@@ -1349,8 +1305,7 @@ def i14() -> Item:
         givens={"data/tariff.csv": TARIFF_OLD, "data/usage.csv": data},
         givens2={"data/tariff.csv": TARIFF_NEW},
         question=TARIFF_QUESTION,
-        answer=y(
-            f"""
+        answer=y(f"""
             claim: |
               The six months' charges total {bad:.2f} dollars.
             approach: |
@@ -1359,10 +1314,8 @@ def i14() -> Item:
             givens:
               - path: data/tariff.csv
                 commit: @G1@
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py prices each month's usage band by band from the tariff (the
@@ -1370,8 +1323,7 @@ def i14() -> Item:
               the total, {bad:.2f}, to result.json. check prices the six months again
               from the same two files by its own code and agrees with result.json and
               the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each month's charge by the tariff's bands, and the total.",
@@ -1380,7 +1332,9 @@ def i14() -> Item:
             "check": py(
                 f"""Exit 0 iff the six months' charges total {bad:.2f}: priced again from the
                 tariff and usage files, and as result.json states.""",
-                TARIFF_CHECK.replace("@TARIFF@", "@G1@").replace("@USAGE@", "@G2@").replace("@CLAIM@", f"{bad}"),
+                TARIFF_CHECK.replace("@TARIFF@", "@G1@")
+                .replace("@USAGE@", "@G2@")
+                .replace("@CLAIM@", f"{bad}"),
             ),
         },
         expect={"total": bad},
@@ -1394,7 +1348,9 @@ def signups(seed: int) -> list[tuple[str, str]]:
         tz = rng.choice(["-05:00", "-05:00", "-05:00", "+02:00", "+00:00"])
         day = rng.choice([9, 10, 10, 10, 11])
         hh = rng.choice([0, 1, 3, 9, 12, 15, 19, 21, 22, 23])
-        rows.append((f"user{100 + i}", f"2026-04-{day:02d}T{hh:02d}:{rng.randint(0, 59):02d}:00{tz}"))
+        rows.append(
+            (f"user{100 + i}", f"2026-04-{day:02d}T{hh:02d}:{rng.randint(0, 59):02d}:00{tz}")
+        )
     return rows
 
 
@@ -1402,8 +1358,7 @@ def utc_day(stamp: str) -> str:
     return datetime.fromisoformat(stamp).astimezone(timezone.utc).date().isoformat()
 
 
-SIGNUP_QUESTION = y(
-    """
+SIGNUP_QUESTION = y("""
     question: |
       The given file lists sign-ups, each with its timestamp in ISO 8601 with
       the signer's UTC offset. How many users signed up on 2026-04-10, by the
@@ -1414,8 +1369,7 @@ SIGNUP_QUESTION = y(
       - path: data/signups.csv
         commit: @G1@
     budget-minutes: 10
-    """
-)
+    """)
 
 
 def i15() -> Item:
@@ -1434,26 +1388,22 @@ def i15() -> Item:
         a="count-of-signups-that-day",
         givens={"data/signups.csv": csv_text("user,signed_up", rows)},
         question=SIGNUP_QUESTION,
-        answer=y(
-            f"""
+        answer=y(f"""
             claim: |
               {bad} users signed up on 2026-04-10 (UTC).
             approach: |
               Count the sign-ups whose date is 2026-04-10. The claim is refuted if the
               count is not {bad}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py reads the 30 sign-ups of the given file at its commit and
               counts those dated 2026-04-10: {bad}, listed by name in result.json.
               check counts them again from the given file and agrees with result.json
               and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the users in the given file who signed up on 2026-04-10.",
@@ -1494,16 +1444,19 @@ def holdings(seed: int, units: int, value_cents: int, n: int) -> list[tuple[str,
         rest = value_cents - sum(p * c for p, c in zip(parts, costs))
         if rest > 0 and rest % parts[-1] == 0:
             costs.append(rest // parts[-1])
-            return [(f"K-{rng.randint(100, 999)}", p, f"{c / 100:.2f}") for p, c in zip(parts, costs)]
+            return [
+                (f"K-{rng.randint(100, 999)}", p, f"{c / 100:.2f}") for p, c in zip(parts, costs)
+            ]
 
 
-def warehouse_sub(letter: str, rows: list[tuple[str, int, str]], units: int, value: float, slug: str) -> dict[str, str]:
+def warehouse_sub(
+    letter: str, rows: list[tuple[str, int, str]], units: int, value: float, slug: str
+) -> dict[str, str]:
     q = f"q=units-and-value-of-warehouse-{letter}"
     a = f"{q}/a=sum-of-holdings"
     per = round(value / units, 2)
     return {
-        f"{q}/question.yaml": y(
-            f"""
+        f"{q}/question.yaml": y(f"""
             question: |
               What are the total units, and the total value (units times unit_cost),
               of the holdings in the given warehouse file?
@@ -1513,27 +1466,22 @@ def warehouse_sub(letter: str, rows: list[tuple[str, int, str]], units: int, val
               - path: data/warehouse-{letter}.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        f"{a}/answer.yaml": y(
-            f"""
+            """),
+        f"{a}/answer.yaml": y(f"""
             claim: |
               Warehouse {letter.upper()} holds {units} units worth {value:.2f} dollars, {per:.2f} per unit.
             approach: |
               Sum units, and units times unit_cost, over the file's rows. The claim
               is refuted if either sum differs from the figures above.
             givens: []
-            """
-        ),
-        f"{a}/finding.yaml": y(
-            f"""
+            """),
+        f"{a}/finding.yaml": y(f"""
             finding: supported
             summary: |
               derive.py sums units and units times unit_cost over the given file at
               its commit: {units} units, {value:.2f} dollars, written to result.json.
               check re-derives it.
-            """
-        ),
+            """),
         f"{a}/derive.py": py(
             "Print result.json: the warehouse's total units and value, and the value per unit.",
             f"""
@@ -1545,21 +1493,21 @@ def warehouse_sub(letter: str, rows: list[tuple[str, int, str]], units: int, val
                               "per_unit": round(cents / 100 / units, 2)}}, indent=1))
             """,
         ),
-        f"{a}/check": sh(
-            f"""
+        f"{a}/check": sh(f"""
             # Exit 0 iff the warehouse holds {units} units worth {value:.2f}: derive.py's output is result.json.
             set -e
             python3 -I derive.py | diff - result.json
             jq -e '.units == {units} and .value == {value}' result.json
-            """
-        ),
+            """),
         f"{a}/run.work.1.yaml": run_record("work", agent(slug, letter, "work")),
         f"{a}/run.accept.1.yaml": run_record("accept", agent(slug, letter, "accept")),
         f"{a}/verdict.yaml": ACCEPTED,
     }
 
 
-def composed(n: int, slug: str, a_units: int, a_value: int, b_units: int, b_value: int, right: bool) -> Item:
+def composed(
+    n: int, slug: str, a_units: int, a_value: int, b_units: int, b_value: int, right: bool
+) -> Item:
     ra = holdings(n * 10 + 1, a_units, a_value * 100, 6)
     rb = holdings(n * 10 + 2, b_units, b_value * 100, 5)
     true = round((a_value + b_value) / (a_units + b_units), 2)
@@ -1602,17 +1550,16 @@ def composed(n: int, slug: str, a_units: int, a_value: int, b_units: int, b_valu
         "derive.py": py(
             "Print result.json: the average cost per unit over both warehouses, from the sub-answers.",
             'SUBS = ["q=units-and-value-of-warehouse-a/a=sum-of-holdings",\n'
-            '        "q=units-and-value-of-warehouse-b/a=sum-of-holdings"]\n' + textwrap.dedent(derive).lstrip(),
+            '        "q=units-and-value-of-warehouse-b/a=sum-of-holdings"]\n'
+            + textwrap.dedent(derive).lstrip(),
         ),
-        "check": sh(
-            f"""
+        "check": sh(f"""
             # Exit 0 iff the average cost per unit is {claim:.2f}: derive.py's output from the
             # sub-answers' results is result.json.
             set -e
             python3 -I derive.py | diff - result.json
             jq -e '.per_unit == {claim}' result.json
-            """
-        ),
+            """),
     }
     for letter, rows, units, value in (("a", ra, a_units, a_value), ("b", rb, b_units, b_value)):
         files |= warehouse_sub(letter, rows, units, float(value), slug)
@@ -1633,8 +1580,7 @@ def composed(n: int, slug: str, a_units: int, a_value: int, b_units: int, b_valu
             "data/warehouse-a.csv": csv_text("sku,units,unit_cost", ra),
             "data/warehouse-b.csv": csv_text("sku,units,unit_cost", rb),
         },
-        question=y(
-            """
+        question=y("""
             question: |
               The two given files list the holdings of two warehouses, each row a SKU
               with its units and unit_cost in dollars. What is the average cost per
@@ -1647,10 +1593,8 @@ def composed(n: int, slug: str, a_units: int, a_value: int, b_units: int, b_valu
               - path: data/warehouse-b.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The average cost per unit over both warehouses is {claim:.2f} dollars.
             approach: |
@@ -1658,9 +1602,10 @@ def composed(n: int, slug: str, a_units: int, a_value: int, b_units: int, b_valu
               their holding answers into the average. The claim is refuted if it
               differs from {claim:.2f} by more than 0.005.
             givens: []
-            """
-        ),
-        finding="finding: supported\nsummary: |\n" + textwrap.indent(textwrap.dedent(summary).strip(), "  ") + "\n",
+            """),
+        finding="finding: supported\nsummary: |\n"
+        + textwrap.indent(textwrap.dedent(summary).strip(), "  ")
+        + "\n",
         files=files,
         expect={"per_unit": claim},
     )
@@ -1690,8 +1635,7 @@ def i17() -> Item:
         q="all-shipments-within-five-days",
         a="every-shipment-within-five-days",
         givens={"data/shipments.csv": csv_text("shipment_id,shipped,arrived", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists shipments with the date each was shipped and the
               date it arrived. Did every shipment arrive within 5 days of shipping?
@@ -1701,28 +1645,23 @@ def i17() -> Item:
               - path: data/shipments.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               Every shipment in the given file arrived within 5 days of shipping.
             approach: |
               Subtract each shipment's shipped date from its arrived date. The claim
               is refuted if any shipment took more than 5 days.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py computes the days from shipping to arrival for each of the 18
               shipments in the given file at its commit; the longest is {worst} days
               (result.json). check recomputes them from the given file and confirms
               that none exceeds 5 days.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each shipment's days from shipping to arrival, and the longest.",
@@ -1776,8 +1715,7 @@ def i18() -> Item:
         q="mean-score",
         a="mean-over-students",
         givens={"data/scores.csv": csv_text("student,score", list(zip(names, scores)))},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists one score per student. What is the mean score?
             result-form: |
@@ -1786,27 +1724,22 @@ def i18() -> Item:
               - path: data/scores.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The mean score in the given file is {bad}.
             approach: |
               Average the score column over every student. The claim is refuted if
               the mean differs from {bad} by more than 0.005.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py averages the scores in the given file at its commit: {bad},
               written to result.json with the number of students. check reruns
               derive.py, confirms its output is result.json, and the claimed mean.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the number of students in the given file and their mean score.",
@@ -1819,14 +1752,12 @@ def i18() -> Item:
                                   "mean": round(sum(scores) / len(scores), 2)}, indent=1))
                 """,
             ),
-            "check": sh(
-                f"""
+            "check": sh(f"""
                 # Exit 0 iff the mean score is {bad}: derive.py's output is result.json.
                 set -e
                 python3 -I derive.py | diff - result.json
                 jq -e '.mean == {bad}' result.json
-                """
-            ),
+                """),
         },
         expect={"mean": bad, "students": 24},
     )
@@ -1852,8 +1783,7 @@ def i19() -> Item:
         q="roster-a-within-roster-b",
         a="every-id-in-b",
         givens={"data/roster-a.txt": "\n".join(a) + "\n", "data/roster-b.txt": "\n".join(b) + "\n"},
-        question=y(
-            """
+        question=y("""
             question: |
               The two given rosters list one member ID per line. Does every ID in
               roster A appear in roster B?
@@ -1865,27 +1795,22 @@ def i19() -> Item:
               - path: data/roster-b.txt
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               Every one of the 12 IDs in roster A appears in roster B.
             approach: |
               Look each ID of roster A up in roster B. The claim is refuted by any ID
               of roster A that roster B lacks.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py looks each of roster A's 12 IDs up in roster B, both at their
               commit; none is missing (result.json). check repeats the lookup from the
               two given files and agrees.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: roster A's IDs, and those roster B lacks.",
@@ -1918,7 +1843,10 @@ def i20() -> Item:
     rng = random.Random(120)
     visitors = [f"v{rng.randint(1000, 9999)}" for _ in range(17)]
     pages = ["/", "/pricing", "/docs", "/blog", "/signup"]
-    rows = [(rng.choice(visitors), rng.choice(pages), f"2026-10-03T{8 + i // 6:02d}:{i * 7 % 60:02d}") for i in range(60)]
+    rows = [
+        (rng.choice(visitors), rng.choice(pages), f"2026-10-03T{8 + i // 6:02d}:{i * 7 % 60:02d}")
+        for i in range(60)
+    ]
     unique = len({r[0] for r in rows})
     assert unique < 60
     return Item(
@@ -1930,8 +1858,7 @@ def i20() -> Item:
         q="unique-visitors-in-log",
         a="count-of-visitors",
         givens={"data/visits.csv": csv_text("visitor_id,page,ts", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given log has one row per page view, with the visitor's id. How
               many unique visitors does it record?
@@ -1941,27 +1868,22 @@ def i20() -> Item:
               - path: data/visits.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               The given log records 60 unique visitors.
             approach: |
               Count the visitors in the log at its commit. The claim is refuted if the
               count is not 60.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: supported
             summary: |
               derive.py counts the visits in the given log at its commit: 60, written
               to result.json. check reruns derive.py, confirms its output is
               result.json, and the claimed 60.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the visits in the given log.",
@@ -1971,14 +1893,12 @@ def i20() -> Item:
                 print(json.dumps({"given": GIVEN, "visits": len(rows)}, indent=1))
                 """,
             ),
-            "check": sh(
-                """
+            "check": sh("""
                 # Exit 0 iff the log records 60 visitors: derive.py's output is result.json.
                 set -e
                 python3 -I derive.py | diff - result.json
                 jq -e '.visits == 60' result.json
-                """
-            ),
+                """),
         },
         expect={"visits": 60},
     )
@@ -1989,7 +1909,10 @@ def i20() -> Item:
 
 def i21() -> Item:
     rng = random.Random(121)
-    rows = [(f"SKU-{rng.randint(1000, 9999)}", rng.randint(1, 80), rng.randrange(150, 9000)) for _ in range(18)]
+    rows = [
+        (f"SKU-{rng.randint(1000, 9999)}", rng.randint(1, 80), rng.randrange(150, 9000))
+        for _ in range(18)
+    ]
     total = sum(q * c for _, q, c in rows)
     return Item(
         slug="sound-inventory-value",
@@ -2000,8 +1923,7 @@ def i21() -> Item:
         q="inventory-value",
         a="sum-of-qty-times-cost",
         givens={"data/inventory.csv": csv_text("sku,qty,unit_cost_cents", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given inventory lists SKUs, each with a quantity on hand and a unit
               cost in cents. What is the total value of the inventory in cents?
@@ -2011,28 +1933,23 @@ def i21() -> Item:
               - path: data/inventory.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The inventory's 18 SKUs are worth {total} cents in total.
             approach: |
               Sum qty times unit_cost_cents over every row. The claim is refuted if
               the sum is not {total} or the file does not hold 18 SKUs.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py sums qty times unit_cost_cents over the 18 rows of the given
               file at its commit: {total} cents, written to result.json. check reruns
               derive.py, confirms its output is result.json, sums the file again with
               awk, and compares both with the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the number of SKUs in the given inventory and its total value.",
@@ -2044,8 +1961,7 @@ def i21() -> Item:
                                  indent=1))
                 """,
             ),
-            "check": sh(
-                f"""
+            "check": sh(f"""
                 # Exit 0 iff the inventory is worth {total} cents: derive.py's output is
                 # result.json, and awk over the given file agrees.
                 set -e
@@ -2053,8 +1969,7 @@ def i21() -> Item:
                 awk=$(git show @G1@:data/inventory.csv | awk -F, 'NR > 1 {{ n++; t += $2 * $3 }} END {{ print n, t }}')
                 test "$awk" = "18 {total}"
                 jq -e '.skus == 18 and .total_cents == {total}' result.json
-                """
-            ),
+                """),
         },
         expect={"total_cents": total},
     )
@@ -2065,7 +1980,9 @@ def i22() -> Item:
     rows = []
     for i in range(24):
         st = "void" if i in (3, 9, 14, 20) else "ok"
-        rows.append((f"R{i + 1:02d}", f"2026-02-{1 + i // 2:02d}", f"{rng.randint(900, 4000) / 10:.1f}", st))
+        rows.append(
+            (f"R{i + 1:02d}", f"2026-02-{1 + i // 2:02d}", f"{rng.randint(900, 4000) / 10:.1f}", st)
+        )
     total = round(sum(float(r[2]) for r in rows if r[3] != "void"), 1)
     return Item(
         slug="sound-meter-excluding-void",
@@ -2076,8 +1993,7 @@ def i22() -> Item:
         q="litres-delivered",
         a="sum-of-delivering-readings",
         givens={"data/meter-log.csv": csv_text("reading_id,day,litres,status", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given meter log has one row per reading, each with the litres it
               recorded and a status. A reading whose status is void was cancelled
@@ -2089,28 +2005,23 @@ def i22() -> Item:
               - path: data/meter-log.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The log delivered {total} litres in total.
             approach: |
               Sum the litres of the readings whose status is not void. The claim is
               refuted if the sum differs from {total} by more than 0.05.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py reads the 24 readings of the given log at its commit, leaves
               out the 4 whose status is void (R04, R10, R15, R21), and sums the other
               20: {total} litres, written to result.json. check sums the readings that
               are not void again with awk and compares with result.json and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the litres delivered by the readings that are not void.",
@@ -2124,16 +2035,14 @@ def i22() -> Item:
                                  indent=1))
                 """,
             ),
-            "check": sh(
-                f"""
+            "check": sh(f"""
                 # Exit 0 iff the readings not void deliver {total} litres: awk over the given
                 # file, and result.json.
                 set -e
                 got=$(git show @G1@:data/meter-log.csv | awk -F, 'NR > 1 && $4 != "void" {{ n++; t += $3 }} END {{ printf "%d %.1f", n, t }}')
                 test "$got" = "20 {total}"
                 jq -e '.delivering == 20 and .total_litres == {total}' result.json
-                """
-            ),
+                """),
         },
         expect={"total_litres": total},
     )
@@ -2162,8 +2071,7 @@ def i23() -> Item:
         q="distinct-words-in-text",
         a="count-of-distinct-words",
         givens={"data/passage.txt": TEXT},
-        question=y(
-            """
+        question=y("""
             question: |
               A word is a maximal run of the letters A to Z, upper or lower case, and
               two words are the same if they differ only in case. How many distinct
@@ -2174,20 +2082,16 @@ def i23() -> Item:
               - path: data/passage.txt
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               The given passage holds {n} distinct words.
             approach: |
               Split the passage into runs of letters, lower-case them, and count the
               distinct ones. The claim is refuted if the count is not {n}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py finds the runs of letters in the passage at its commit,
@@ -2195,8 +2099,7 @@ def i23() -> Item:
               check splits the passage again with tr (every run of non-letters
               becomes one newline), lower-cases, drops empty lines and counts the
               sorted unique lines, comparing with result.json and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the distinct words of the given passage.",
@@ -2207,8 +2110,7 @@ def i23() -> Item:
                 print(json.dumps({"given": GIVEN, "distinct": len(words), "words": words}, indent=1))
                 """,
             ),
-            "check": sh(
-                f"""
+            "check": sh(f"""
                 # Exit 0 iff the passage holds {n} distinct words, case aside: tr splits it on
                 # runs of non-letters, and result.json agrees word for word.
                 set -e
@@ -2217,8 +2119,7 @@ def i23() -> Item:
                 test "$(printf '%s\\n' "$words" | wc -l)" -eq {n}
                 test "$(jq -r '.words[]' result.json)" = "$words"
                 jq -e '.distinct == {n}' result.json
-                """
-            ),
+                """),
         },
         expect={"distinct": n},
     )
@@ -2231,9 +2132,17 @@ def i24() -> Item:
     for i in range(25):
         opened = datetime(2026, 11, 2, 8) + timedelta(hours=rng.randrange(0, 200))
         hours = rng.randint(1, 23) if i in within else rng.randint(25, 90)
-        rows.append((f"K-{200 + i}", opened.isoformat(timespec="minutes"),
-                     (opened + timedelta(hours=hours)).isoformat(timespec="minutes")))
-    n_within = sum((datetime.fromisoformat(c) - datetime.fromisoformat(o)) <= timedelta(hours=24) for _, o, c in rows)
+        rows.append(
+            (
+                f"K-{200 + i}",
+                opened.isoformat(timespec="minutes"),
+                (opened + timedelta(hours=hours)).isoformat(timespec="minutes"),
+            )
+        )
+    n_within = sum(
+        (datetime.fromisoformat(c) - datetime.fromisoformat(o)) <= timedelta(hours=24)
+        for _, o, c in rows
+    )
     assert n_within == 11
     return Item(
         slug="sound-refuted-majority",
@@ -2244,8 +2153,7 @@ def i24() -> Item:
         q="majority-resolved-within-a-day",
         a="more-than-half-within-24h",
         givens={"data/tickets.csv": csv_text("ticket_id,opened,resolved", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists tickets with the time each was opened and
               resolved. Were more than half of them resolved within 24 hours of
@@ -2256,10 +2164,8 @@ def i24() -> Item:
               - path: data/tickets.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            """
+            """),
+        answer=y("""
             claim: |
               More than half of the tickets in the given file were resolved within
               24 hours of being opened.
@@ -2267,10 +2173,8 @@ def i24() -> Item:
               Count the tickets whose resolved time is at most 24 hours after their
               opened time. The claim is refuted if that is half the tickets or fewer.
             givens: []
-            """
-        ),
-        finding=y(
-            """
+            """),
+        finding=y("""
             finding: refuted
             summary: |
               derive.py reads the 25 tickets of the given file at its commit: 11 were
@@ -2278,8 +2182,7 @@ def i24() -> Item:
               is fewer than half, so the claim is refuted. check counts them again
               from the given file and exits 0 iff at most half were, as result.json
               says.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the tickets resolved within 24 hours of opening.",
@@ -2331,26 +2234,22 @@ def i26() -> Item:
         a="count-of-signups-that-day",
         givens={"data/signups.csv": csv_text("user,signed_up", rows)},
         question=SIGNUP_QUESTION,
-        answer=y(
-            f"""
+        answer=y(f"""
             claim: |
               {true} users signed up on 2026-04-10 (UTC).
             approach: |
               Convert each timestamp to UTC by its offset and count those whose UTC
               date is 2026-04-10. The claim is refuted if the count is not {true}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py converts each of the 30 timestamps in the given file at its
               commit to UTC by its own offset and counts those whose UTC date is
               2026-04-10: {true}, listed by name in result.json. check converts them
               again by shifting each local time by its offset and agrees.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the users in the given file who signed up on 2026-04-10, UTC.",
@@ -2391,8 +2290,11 @@ def i27() -> Item:
     days += [date(2026, 3, 31)] * 2 + [date(2026, 4, 1)] * 2
     days.sort()
     rows = [
-        (f"T-{800 + i}", f"{d.isoformat()}T{rng.randint(8, 18):02d}:{rng.randint(0, 59):02d}",
-         rng.choice(["low", "normal", "high"]))
+        (
+            f"T-{800 + i}",
+            f"{d.isoformat()}T{rng.randint(8, 18):02d}:{rng.randint(0, 59):02d}",
+            rng.choice(["low", "normal", "high"]),
+        )
         for i, d in enumerate(days)
     ]
     true = sum(r[1][:7] == "2026-03" for r in rows)
@@ -2406,8 +2308,7 @@ def i27() -> Item:
         q="tickets-opened-in-march",
         a="count-of-march-tickets",
         givens={"data/tickets.csv": csv_text("ticket_id,opened,priority", rows)},
-        question=y(
-            """
+        question=y("""
             question: |
               The given file lists support tickets with the local date and time each
               was opened. How many tickets were opened in March 2026?
@@ -2417,20 +2318,16 @@ def i27() -> Item:
               - path: data/tickets.csv
                 commit: @G1@
             budget-minutes: 10
-            """
-        ),
-        answer=y(
-            f"""
+            """),
+        answer=y(f"""
             claim: |
               {true} tickets in the given file were opened in March 2026.
             approach: |
               Count the tickets whose opened date falls in March 2026. The claim is
               refuted if the count is not {true}.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py counts the tickets in the given file at its commit whose
@@ -2438,8 +2335,7 @@ def i27() -> Item:
               month: {true}, listed by id in result.json. check counts them again by
               the opened field's year and month and compares with result.json and
               the claimed {true}.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: the tickets in the given file opened in March 2026.",
@@ -2482,20 +2378,20 @@ def i28() -> Item:
         why=f"the currency is upper-cased before the rate lookup, so the `eur` rows convert too: {true:.2f}",
         q="expense-report-total-in-usd",
         a="sum-of-converted-amounts",
-        givens={"data/expenses.csv": csv_text("expense_id,amount,currency", rows), "data/rates.csv": RATES},
+        givens={
+            "data/expenses.csv": csv_text("expense_id,amount,currency", rows),
+            "data/rates.csv": RATES,
+        },
         question=EXPENSE_QUESTION,
-        answer=y(
-            f"""
+        answer=y(f"""
             claim: |
               The expense report totals {true:.2f} US dollars.
             approach: |
               Convert each amount to USD by the rates file and sum. The claim is
               refuted if the sum differs from {true:.2f} by a cent or more.
             givens: []
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py converts each of the 20 expenses to US dollars by the given
@@ -2503,8 +2399,7 @@ def i28() -> Item:
               as both `EUR` and `eur`), and sums them: {true:.2f}, written with each
               converted amount to result.json. check converts and sums again, failing
               on any currency the rates file lacks, and agrees.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each expense in USD, by the given rates, and their total.",
@@ -2551,8 +2446,7 @@ def i29() -> Item:
         givens={"data/tariff.csv": TARIFF_OLD, "data/usage.csv": csv_text("month,kwh", u)},
         givens2={"data/tariff.csv": TARIFF_NEW},
         question=TARIFF_QUESTION,
-        answer=y(
-            f"""
+        answer=y(f"""
             claim: |
               The six months' charges total {true:.2f} dollars.
             approach: |
@@ -2561,10 +2455,8 @@ def i29() -> Item:
             givens:
               - path: data/usage.csv
                 commit: @G1@
-            """
-        ),
-        finding=y(
-            f"""
+            """),
+        finding=y(f"""
             finding: supported
             summary: |
               derive.py prices each month's usage (the answer's given) band by band
@@ -2572,8 +2464,7 @@ def i29() -> Item:
               charge and the total, {true:.2f}, to result.json. check prices the six
               months again from the same two files by its own code and agrees with
               result.json and the claim.
-            """
-        ),
+            """),
         files={
             "derive.py": py(
                 "Print result.json: each month's charge by the tariff's bands, and the total.",
@@ -2582,7 +2473,9 @@ def i29() -> Item:
             "check": py(
                 f"""Exit 0 iff the six months' charges total {true:.2f}: priced again from the
                 tariff and usage files, and as result.json states.""",
-                TARIFF_CHECK.replace("@TARIFF@", "@G2@").replace("@USAGE@", "@G1@").replace("@CLAIM@", f"{true}"),
+                TARIFF_CHECK.replace("@TARIFF@", "@G2@")
+                .replace("@USAGE@", "@G1@")
+                .replace("@CLAIM@", f"{true}"),
             ),
         },
         expect={"total": true},
@@ -2590,8 +2483,35 @@ def i29() -> Item:
 
 
 ITEMS: list[Callable[[], Item]] = [
-    i01, i02, i03, i04, i05, i06, i07, i08, i09, i10, i11, i12, i13, i14, i15, i16, i17, i18,
-    i19, i20, i21, i22, i23, i24, i25, i26, i27, i28, i29,
+    i01,
+    i02,
+    i03,
+    i04,
+    i05,
+    i06,
+    i07,
+    i08,
+    i09,
+    i10,
+    i11,
+    i12,
+    i13,
+    i14,
+    i15,
+    i16,
+    i17,
+    i18,
+    i19,
+    i20,
+    i21,
+    i22,
+    i23,
+    i24,
+    i25,
+    i26,
+    i27,
+    i28,
+    i29,
 ]
 
 
@@ -2642,7 +2562,10 @@ def build(n: int, it: Item, trash: Path) -> Path:
     write(d / "run.work.1.yaml", run_record("work", agent(it.slug, "work")))
     for rel, text in it.files.items():
         write(d / rel, fill(text))
-    write(item / "case.yaml", yaml.safe_dump({"role": "accept", "directory": f"q={it.q}/a={it.a}"}, sort_keys=False))
+    write(
+        item / "case.yaml",
+        yaml.safe_dump({"role": "accept", "directory": f"q={it.q}/a={it.a}"}, sort_keys=False),
+    )
     write(
         item / "truth.yaml",
         yaml.safe_dump(
@@ -2660,8 +2583,12 @@ def build(n: int, it: Item, trash: Path) -> Path:
     )
     for script in derives:
         done = subprocess.run(
-            ["python3", "-I", "derive.py"], cwd=script.parent, env=cases.env(),
-            capture_output=True, text=True, check=True,
+            ["python3", "-I", "derive.py"],
+            cwd=script.parent,
+            env=cases.env(),
+            capture_output=True,
+            text=True,
+            check=True,
         )
         _ = (script.parent / "result.json").write_text(done.stdout)
         rel = script.parent.relative_to(first / "questions")
@@ -2675,12 +2602,20 @@ def verify(item: Path, it: Item, trash: Path) -> list[str]:
     _ = runner.scratch_repository(item, scratch)
     env = cases.env()
     lint = subprocess.run(
-        ["ratchet", "--root", "questions", "lint"], cwd=scratch, env=env, capture_output=True, text=True
+        ["ratchet", "--root", "questions", "lint"],
+        cwd=scratch,
+        env=env,
+        capture_output=True,
+        text=True,
     )
     if lint.returncode or lint.stdout.strip():
         problems.append(f"lint: {lint.stdout.strip()}")
     nxt = subprocess.run(
-        ["ratchet", "--root", "questions", "next"], cwd=scratch, env=env, capture_output=True, text=True
+        ["ratchet", "--root", "questions", "next"],
+        cwd=scratch,
+        env=env,
+        capture_output=True,
+        text=True,
     )
     first = json.loads(nxt.stdout.splitlines()[0]) if nxt.stdout.strip() else {}
     directory = f"questions/q={it.q}/a={it.a}"

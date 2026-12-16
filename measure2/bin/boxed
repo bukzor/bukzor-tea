@@ -31,6 +31,7 @@
 #   under trash/boxed-transcripts at the root of measure2's repository), so
 #   `claude -p --resume` boxed with the same ID finds its run, and nothing
 #   boxed with another ID sees it. Unset, the store is fresh and lost at exit.
+#   This script keeps them; `ratchet drive` removes a clean turn's (`box.boxed.tidy`).
 #
 # The caller's stdin is inherited: `claude -p` appends stdin to its prompt, so
 # redirect `< /dev/null` unless the prompt is meant to arrive that way.

@@ -121,9 +121,7 @@ def main(argv: Sequence[str]) -> int:
 
     jobs = [(item, rep) for rep in range(1, args.n + 1) for item in chosen]
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        futures = [
-            pool.submit(one, item, rep, parent / f"{item.name}.{rep}") for item, rep in jobs
-        ]
+        futures = [pool.submit(one, item, rep, parent / f"{item.name}.{rep}") for item, rep in jobs]
         for f in futures:
             f.result()
     out.close()

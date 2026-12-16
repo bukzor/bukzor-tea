@@ -64,7 +64,7 @@ git log -1                 # refused: no git directory is lent
   `tree-beyond-view-read` turns to refused: `notes.txt` is not in the copy.
 - `BOXED_GIT=DIR`: `DIR` is shown read-only as the repository's `.git`.
   ```
-  git init -q --bare ../box-demo-git
+  git init -q --template= --bare ../box-demo-git
   BOXED_GIT=$(git rev-parse --show-toplevel)/trash/box-demo-git \
     $BOX . work -- ./probe . work
   ```

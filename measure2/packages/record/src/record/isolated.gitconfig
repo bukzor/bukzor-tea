@@ -1,0 +1,12 @@
+# The only git configuration a repository made by measure2's code or tests sees:
+# `isolated_git.ENV` points GIT_CONFIG_GLOBAL here and turns the system config off.
+# No template: the owner's `init.templatedir` installs hooks that move a repository's `.git`
+# into a shared store, one entry per path, that outlives the repository.
+[user]
+	name = measure2
+	email = measure2@localhost
+[init]
+	defaultBranch = main
+	templateDir = ""
+[commit]
+	gpgsign = false

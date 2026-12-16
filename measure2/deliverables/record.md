@@ -110,7 +110,7 @@ fresh() {
   rm -r trash/try 2>/dev/null
   mkdir -p trash
   cp -r deliverables/record/demo trash/try
-  git -C trash/try init -q
+  git -C trash/try init -q --template=
   git -C trash/try add -- .
   git -C trash/try commit -qm demo
 }

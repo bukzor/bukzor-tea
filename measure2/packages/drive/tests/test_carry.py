@@ -59,6 +59,7 @@ def test_a_commit_git_refuses_whole_commits_the_record_alone(
 ):
     _ = tree(tmp_path)
     hook = tmp_path / ".git/hooks/pre-commit"
+    hook.parent.mkdir(exist_ok=True)
     _ = hook.write_text("#!/bin/sh\n! git diff --cached --name-only | grep -q notes.yaml\n")
     hook.chmod(0o755)
     script(step({f"{A}/notes.yaml": ["n"]}))

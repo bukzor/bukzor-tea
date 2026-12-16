@@ -45,7 +45,7 @@ fresh() {
   rm -r trash/try trash/copy 2>/dev/null
   mkdir -p trash/copy/q=rows-in-sales
   cp -r deliverables/carry/demo trash/try
-  git -C trash/try init -q
+  git -C trash/try init -q --template=
   git -C trash/try add -- .
   git -C trash/try commit -qm demo
   cp trash/try/q=rows-in-sales/question.yaml trash/copy/q=rows-in-sales/

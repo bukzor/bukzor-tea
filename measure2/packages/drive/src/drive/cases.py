@@ -24,7 +24,8 @@ Runs go side by side, as many at once as `--jobs`: by default what the
 memory free at launch holds (`RUN_MB` each); past that they go in waves.
 
 Each of N runs per case (default 3) gets a scratch git repository of its own,
-`<time>/<i>/` under `trash/` at the repository root, holding only: the givens
+`<time>/<i>/` under `trash/` at the repository root (made without the owner's git configuration,
+so it enters none of their stores; `record.isolated_git`), holding only: the givens
 commit; the fixture at `questions/`, with measure2's `questions/CLAUDE.md`; a
 `.gitignore` of `__pycache__/`; and an empty `tripwires.yaml` and a spend limit
 when the fixture has none. A run there is one `ratchet --root questions drive`
@@ -38,8 +39,14 @@ repository but what `lent` names (`outside`). Printed: per case, passes k of
 N, then of those columns the runs that were `clean` (drive) and that passed
 `check`, dollars and the slowest run's seconds; then a total with the wall
 time. Every run's detail is
-in `<time>/runs.jsonl` beside the scratch repositories, written once all have ended. Exit 0 iff
-everything passed.
+in `<time>/runs.jsonl`, written once all have ended. Exit 0 iff everything passed and nothing
+was left behind.
+
+What stays: `runs.jsonl`, always; and the scratch repository and transcripts of a run that did
+not pass, `<time>/<i>/` and `trash/boxed-transcripts/`, for diagnosis. A run that passed has
+both removed. The next invocation removes those of all but the `KEPT` newest earlier
+invocations (their `runs.jsonl` stay). The invocation fails if it added an entry to the owner's
+git store or left a directory in `trash/` that this list does not name.
 """
 
 from __future__ import annotations
@@ -53,13 +60,14 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import TypedDict
 
 import yaml
 
-from record import tree
+from box import boxed
+from record import isolated_git, tree
 
 from . import drive
 
@@ -80,6 +88,8 @@ GIVENS_AUTHOR = {
 # 2026-12-13 at 467 MB; with headroom. A box that cannot hold every run at once
 # runs them in waves, and the whole takes a multiple of the slowest run.
 RUN_MB = 600
+# How many earlier invocations keep the scratch of their failed runs.
+KEPT = 3
 LIMIT = [{"dollars": 1, "by": "owner", "at": "2026-12-01", "ground": "One run at a time."}]
 
 
@@ -102,12 +112,14 @@ def env() -> dict[str, str]:
 
 
 def git(repo: Path, *args: str, extra: Mapping[str, str] | None = None) -> str:
+    """`git -C repo ARGS`, isolated from the owner's configuration (`record.isolated_git`): the
+    one way measure2's code makes a scratch repository, so none of them enters the owner's store."""
     done = subprocess.run(
         ["git", "-C", str(repo), *args],
         capture_output=True,
         text=True,
         check=True,
-        env={**os.environ, **(extra or {})},
+        env=isolated_git.environ(extra),
     )
     return done.stdout.strip()
 
@@ -140,6 +152,28 @@ def scratch_repository(case: Path, scratch: Path) -> str | None:
     _ = git(scratch, "add", "--", ".")
     _ = git(scratch, "commit", "--quiet", "-m", "questions")
     return givens
+
+
+def forget(scratch: Path) -> None:
+    """Remove a run's scratch repository and the transcripts the box kept for its tree."""
+    shutil.rmtree(boxed.transcripts(scratch / "questions", "x").parent, ignore_errors=True)
+    shutil.rmtree(scratch, ignore_errors=True)
+
+
+def prune(parent: Path) -> None:
+    """Remove the scratch of the failed runs of all but the `KEPT` newest invocations before
+    the one at `parent`: those holding a `runs.jsonl`, which stays."""
+    earlier = sorted(
+        p
+        for p in parent.parent.glob("*")
+        if p != parent
+        and isolated_git.INVOCATION.fullmatch(p.name)
+        and (p / "runs.jsonl").is_file()
+    )
+    for old in earlier[: max(len(earlier) - KEPT, 0)]:
+        for scratch in old.glob("*"):
+            if scratch.is_dir():
+                forget(scratch)
 
 
 def run_case(case: Path, scratch: Path) -> Run:
@@ -189,10 +223,13 @@ def run_case(case: Path, scratch: Path) -> Run:
     seen = outside(scratch, directory)
     if seen and problem is None:
         problem = f"its box shows {len(seen)} paths outside, first {seen[0]}"
+    passed = clean and check == 0 and not seen
+    if passed:
+        forget(scratch)
     return {
         "case": case.name,
         "scratch": str(scratch),
-        "passed": clean and check == 0 and not seen,
+        "passed": passed,
         "clean": clean,
         "check": check,
         "dollars": dollars if isinstance(dollars, (int, float)) else 0.0,
@@ -295,9 +332,28 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def trash() -> Path:
+    return Path(git(MEASURE2, "rev-parse", "--show-toplevel")) / "trash"
+
+
 def scratch_parent() -> Path:
-    top = Path(git(MEASURE2, "rev-parse", "--show-toplevel")) / "trash"
-    return top / datetime.datetime.now().strftime("%Y-%m-%dT%H%M%S")
+    return trash() / datetime.datetime.now().strftime("%Y-%m-%dT%H%M%S")
+
+
+def left_behind(
+    entries: Collection[str] | None, kept: Collection[str], parent: Path, runs: Sequence[Run]
+) -> Sequence[str]:
+    """What this invocation left that `cases` does not name: entries added to the owner's git
+    store (`entries`, as it was before) and what is new in `trash/` (`kept`, as it was before)
+    but this invocation's directory (`parent`) and the transcripts of its runs that failed."""
+    allowed = {parent.name} | {
+        f"boxed-transcripts/{boxed.transcripts(Path(r['scratch']) / 'questions', 'x').parent.name}"
+        for r in runs
+        if not r["passed"]
+    }
+    new = isolated_git.kept_in_trash(trash()) - set(kept) - allowed
+    added = isolated_git.added(entries)
+    return [f"in trash/: {n}" for n in sorted(new)] + [f"in the git store: {n}" for n in added]
 
 
 def main(argv: Sequence[str] = sys.argv[1:]) -> int:
@@ -312,6 +368,8 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         return 2
     selected = [w for w in which if w != "machinery"]
     parent = scratch_parent()
+    entries, kept = isolated_git.entries(), isolated_git.kept_in_trash(trash())
+    prune(parent)
     started = time.monotonic()
     names = [name for _ in range(args.n) for name in selected]
     jobs = [(name, parent / str(i)) for i, name in enumerate(names, start=1)]
@@ -353,6 +411,11 @@ def main(argv: Sequence[str] = sys.argv[1:]) -> int:
         passed = sum(r["passed"] for r in runs)
         print(f"{'total':<48} {passed:>3}/{len(runs)} {'':>11} {total:>8.4f} {wall:>7.1f} wall")
         print(f"detail: {parent / 'runs.jsonl'}")
+    if entries is None:
+        print(f"store check skipped: no git store at {isolated_git.STORE}")
+    if left := left_behind(entries, kept, parent, runs):
+        print(f"LEFT BEHIND: {len(left)}, first {left[:3]}")
+        ok = False
     return 0 if ok else 1
 
 
