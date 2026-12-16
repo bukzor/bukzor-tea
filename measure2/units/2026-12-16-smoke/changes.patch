@@ -1,0 +1,6 @@
+diff --git a/measure2/packages/launch/src/launch/__init__.py b/measure2/packages/launch/src/launch/__init__.py
+index e69de29b..f3ea25d8 100644
+--- a/measure2/packages/launch/src/launch/__init__.py
++++ b/measure2/packages/launch/src/launch/__init__.py
+@@ -0,0 +1 @@
++# smoke
